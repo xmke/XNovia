@@ -67,12 +67,7 @@ function MissionCaseStayAlly ( $FleetRow ) {
 									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
 									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
 			SendSimpleMessage ( $TargetOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
-		} elseif ( $FleetRow['fleet_end_stay'] <= time() ) {
-			$QryUpdateFleet  = "UPDATE {{table}} SET ";
-			$QryUpdateFleet .= "`fleet_mess` = 2 ";
-			$QryUpdateFleet .= "WHERE `fleet_id` = ? ";
-			$QryUpdateFleet .= "LIMIT 1 ;";
-			Database::query($QryUpdateFleet, 'fleets', [$FleetRow['fleet_id']]);
+            Database::query('UPDATE {{table}} SET fleet_mess = 2 WHERE fleet_id = ?', 'fleets', [$FleetRow['fleet_id']]);
 		}
 	} else {
 		if ($FleetRow['fleet_end_time'] < time()) {
