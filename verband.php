@@ -33,76 +33,48 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 	includeLang('fleet');
 
-	$user = MergeUserTechnology($user);
-	$fleetid = intval($_POST['fleetid'] ?? 0);
-
-	if (!is_numeric($fleetid) || empty($fleetid)) {
-		header("Location: overview.php");
-		exit();
-	}
-
-	$query = Database::query('SELECT * FROM {{table}} WHERE fleet_id = ?', 'fleets', [$fleetid]);
-
-	if ($query->rowCount() != 1) {
-		message('Cette flotte n\'existe pas (ou plus)!', 'Erreur');
-	}
-
-	$data = $query->fetch(PDO::FETCH_BOTH);
-
-	if ($data['fleet_start_time'] <= time() || $data['fleet_end_time'] < time() || $data['fleet_mess'] == 1) {
-		message('Votre flotte est déjà sur le chemin du retour!', 'Erreur');
-	}
-
-	if (!isset($_POST['send'])) {
-		SetSelectedPlanet ( $user );
-
-		$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
-		$galaxyrow = Database::fetch('SELECT * FROM {{table}} WHERE `id_planet` = ?;', 'galaxy', [$planetrow['id']]);
-		$maxfleet = Database::fetch('SELECT COUNT(fleet_owner) as ilosc FROM {{table}} WHERE fleet_owner=?', 'fleets', [$user['id']]);
-		$maxfleet_count = $maxfleet["ilosc"];
-
-		CheckPlanetUsedFields($planetrow);
-
-		$fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ?', 'fleets', [$fleetid]);
-
-		if (empty($fleet['fleet_group'])) {
-			$rand = mt_rand(100000, 999999999);
-
-		Database::query('INSERT INTO {{table}} SET
-		`name` = ?,
-		`teilnehmer` = ?,
-		`flotten` = ?,
-		`ankunft` = ?,
-		`galaxy` = ?,
-		`system` = ?,
-		`planet` = ?,
-		`eingeladen` = ?
-		', 'aks', ['KV' . $rand, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]);
-
-		$aks = Database::fetch('SELECT * FROM {{table}} WHERE
-		`name` = ? AND
-		`teilnehmer` = ? AND
-		`flotten` = ? AND
-		`ankunft` = ? AND
-		`galaxy` = ? AND
-		`system` = ? AND
-		`planet` = ? AND
-		`eingeladen` = ?
-		', 'aks', ['KV' . $rand, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]);
-
-		Database::query('UPDATE {{table}} SET
-		fleet_group = ?
-		WHERE
-		fleet_id = ?', 'fleets', [$aks['id'], $fleetid]);
-	} else {
-		$aks = Database::query('SELECT * FROM {{table}} WHERE
-		id = ?', 'aks', [$fleet['fleet_group']]);
-
-		if ($aks->rowCount() != 1) {
-			message('AKS nicht gefunden!', 'Fehler');
-		}
-		$aks = $aks->rowCount();
-	}
+    requireCsrfPost();
+    $user = MergeUserTechnology($user);
+    $fleetid = filter_var($_POST['fleetid'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$fleetid) {
+        http_response_code(400);
+        exit;
+    }
+    $group = Database::transaction(static function () use ($fleetid, $user): ?array {
+        $fleet = Database::fetch(
+            'SELECT fleet_group, fleet_start_time, fleet_start_galaxy, fleet_start_system, fleet_start_planet
+             FROM {{table}} WHERE fleet_id = ? AND fleet_owner = ? AND fleet_mission = 1
+             AND fleet_mess = 0 AND fleet_start_time > ? AND fleet_end_time > ? FOR UPDATE',
+            'fleets', [$fleetid, $user['id'], time(), time()]
+        );
+        if ($fleet === null) {
+            return null;
+        }
+        if ((int) $fleet['fleet_group'] !== 0) {
+            return Database::fetch('SELECT id, name FROM {{table}} WHERE id = ?', 'aks', [$fleet['fleet_group']]);
+        }
+        $name = 'KV' . random_int(100000, 999999999);
+        Database::query(
+            'INSERT INTO {{table}} (name, teilnehmer, flotten, ankunft, galaxy, `system`, planet, eingeladen)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'aks', [$name, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'],
+                $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]
+        );
+        $id = Database::fetch('SELECT LAST_INSERT_ID() AS id', '')['id'];
+        Database::query('UPDATE {{table}} SET fleet_group = ? WHERE fleet_id = ? AND fleet_owner = ?', 'fleets', [$id, $fleetid, $user['id']]);
+        return ['id' => $id, 'name' => $name];
+    });
+    if ($group === null) {
+        http_response_code(403);
+        exit;
+    }
+    $groupName = htmlspecialchars($group['name']);
+    $maxfleet_count = Database::fetch('SELECT COUNT(*) AS total FROM {{table}} WHERE fleet_owner = ?', 'fleets', [$user['id']])['total'];
+    $fleetLimitMessage = '';
+    $galaxy = $planetrow['galaxy'];
+    $system = $planetrow['system'];
+    $planet = $planetrow['planet'];
+    $planettype = $planetrow['planet_type'];
 
 	$missiontype = array(1 => 'Attaquer',
 		2 => 'Zerst&ouml;ren',
@@ -222,18 +194,19 @@ require_once dirname(__FILE__) .'/common.php';
 	  </center>
     <table width="519" border="0" cellpadding="0" cellspacing="1">
    <tr height="20">
-     <td class="c" colspan="2">	Association de flotte KV50502025</td>
+     <td class="c" colspan="2">	Association de flotte ' . $groupName . '</td>
    </tr>
 
    <form action="verband.php" method="POST">
-   <input type="hidden" name="fleet_id value="' . $fleetid . '" />
+   <input type="hidden" name="csrf_token" value="' . csrfToken() . '">
+   <input type="hidden" name="fleetid" value="' . $fleetid . '" />
    <input type="hidden" name="changename" value="49021" />
    <tr height="20">
 
   <td class="c" colspan="2">VModifiez le nom de l\'Association</td>
    </tr>
    <tr>
-    <th colspan="2"><input name="groupname" value="KV50502025" /> <br /> <input type="submit" value="OK" /></th>
+    <th colspan="2"><input name="groupname" value="' . $groupName . '" /> <br /> <input type="submit" value="OK" /></th>
    </tr>
    </form>
 
@@ -362,6 +335,5 @@ require_once dirname(__FILE__) .'/common.php';
 	  </center>
 	</form>';
 	}
-}
 
 display($page, "Flotten");

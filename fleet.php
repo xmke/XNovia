@@ -165,6 +165,7 @@ require_once dirname(__FILE__) .'/common.php';
 				$page .= "</form>";
 			if ($f['fleet_mission'] == 1) {
 				$page .= "<form action=\"verband.php\" method=\"post\">";
+                $page .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
 				$page .= "<input name=\"fleetid\" value=\"". $f['fleet_id'] ."\" type=\"hidden\">";
 				$page .= "<input value=\" ".$lang['fl_associate']." \" type=\"submit\">";
 				$page .= "</form>";
