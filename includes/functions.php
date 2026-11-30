@@ -32,6 +32,41 @@ error_reporting(E_ALL);
  *
  */
 
+function escapeAllianceUrl(string $storedUrl): string
+{
+    $url = trim(html_entity_decode($storedUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    if (!in_array($scheme, ['http', 'https'], true) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+        return '';
+    }
+    return htmlspecialchars($url);
+}
+
+function renderAllianceText(string $text): string
+{
+    $escaped = htmlspecialchars($text);
+    $escaped = preg_replace(
+        '~\[fc\](#[0-9a-f]{3,8}|[a-z]{1,20})\[/fc\](.*?)\[/f\]~is',
+        '<span style="color:$1">$2</span>',
+        $escaped
+    );
+    $escaped = preg_replace_callback('~\[img\](.*?)\[/img\]~is', static function (array $match): string {
+        $url = escapeAllianceUrl($match[1]);
+        return $url === '' ? $match[0] : '<img src="' . $url . '" alt="">';
+    }, $escaped);
+    return nl2br($escaped);
+}
+
+function renderMessageBody(array $message): string
+{
+    $text = stripslashes($message['message_text'] ?? '');
+    if (in_array((int) $message['message_type'], [1, 2], true)) {
+        $text = preg_replace('~<br\b[^>]*>~i', "\n", $text);
+        $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    }
+    return nl2br($text);
+}
+
 function check_urlaubmodus ($user) {
 	if ($user['urlaubs_modus'] == 1) {
 		message("Vous êtes en mode vacances!", $title = $user['username'], $dest = "", $time = "3");

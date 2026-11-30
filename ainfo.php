@@ -44,25 +44,27 @@ $ally_member_scount = $count[0];
 
 $page = "<table width=519><tr><td class=c colspan=2>Informations sur l'alliance</td></tr>";
 
-	if($allyrow["ally_image"] != ""){
-		$page .= "<tr><th colspan=2><img src=\"".$allyrow["ally_image"]."\"></td></tr>";
+	$image = escapeAllianceUrl($allyrow['ally_image'] ?? '');
+    $website = escapeAllianceUrl($allyrow['ally_web'] ?? '');
+    if ($image !== '') {
+		$page .= "<tr><th colspan=2><img src=\"". $image ."\"></td></tr>";
 	}
 
-	$page .= "<tr><th>Tag</th><th>".$allyrow["ally_tag"]."</th></tr><tr><th>Nom</th><th>".$allyrow["ally_name"]."</th></tr><tr><th>Membres</th><th>$ally_member_scount</th></tr>";
+	$page .= "<tr><th>Tag</th><th>".htmlspecialchars($allyrow['ally_tag'])."</th></tr><tr><th>Nom</th><th>".htmlspecialchars($allyrow['ally_name'])."</th></tr><tr><th>Membres</th><th>$ally_member_scount</th></tr>";
 
 	if($allyrow["ally_description"] != ""){
-		$page .= "<tr><th colspan=2 height=100>".$allyrow["ally_description"]."</th></tr>";
+		$page .= "<tr><th colspan=2 height=100>".renderAllianceText($allyrow['ally_description'])."</th></tr>";
 	}
 
 
-	if($allyrow["ally_web"] != ""){
+	if ($website !== '') {
 		$page .="<tr>
 		<th>Site internet</th>
-		<th><a href=\"".$allyrow["ally_web"]."\">".$allyrow["ally_web"]."</a></th>
+		<th><a href=\"".$website ."\">".$website ."</a></th>
 		</tr>";
 	}
 	$page .= "</table>";
 
-	display($page,"Information sur l'alliance [".$allyrow["ally_name"]."]",false);
+	display($page,"Information sur l'alliance [".htmlspecialchars($allyrow['ally_name'])."]",false);
 
 // Created by Perberos. All rights reversed (C) 2006

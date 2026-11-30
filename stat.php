@@ -217,9 +217,9 @@ require_once dirname(__FILE__) .'/common.php';
 			}
 			$parse['player_mes']      = "<a href=\"messages.php?mode=write&id=" . $StatRow['id'] . "\"><img src=\"skins/epicblue/img/m.gif\" border=\"0\" alt=\"". $lang['Ecrire'] ."\" /></a>";
 			if ($StatRow['ally_name'] == $user['ally_name']) {
-				$parse['player_alliance'] = "<font color=\"#33CCFF\">".$StatRow['ally_name']."</font>";
+				$parse['player_alliance'] = "<font color=\"#33CCFF\">".htmlspecialchars($StatRow['ally_name'] ?? '')."</font>";
 			} else {
-				$parse['player_alliance'] = $StatRow['ally_name'];
+				$parse['player_alliance'] = htmlspecialchars($StatRow['ally_name'] ?? '');
 			}
 			$parse['player_points']   = pretty_number( $StatRow['points'] );
 			$parse['stat_values']    .= $MustacheEngine->render(gettemplate('stat_playertable'), $parse);

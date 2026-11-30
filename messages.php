@@ -224,8 +224,8 @@ if ($MessPageMode !== 'write') {
 					$page .= "<input name=\"showmes". $CurMess['message_id'] . "\" type=\"hidden\" value=\"1\">";
 					$page .= "<th><input name=\"delmes". $CurMess['message_id'] . "\" type=\"checkbox\"></th>";
 					$page .= "<th>". date("m-d H:i:s O", $CurMess['message_time']) ."</th>";
-					$page .= "<th>". stripslashes( $CurMess['message_from'] ) ."</th>";
-					$page .= "<th>". stripslashes( $CurMess['message_subject'] ) ." ";
+					$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_from'] ?? '')) ."</th>";
+					$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_subject'] ?? '')) ." ";
 					if ($CurMess['message_type'] == 1) {
 						$page .= "<a href=\"messages.php?mode=write&amp;id=". $CurMess['message_sender'] ."&amp;subject=".$lang['mess_answer_prefix'] . htmlspecialchars( $CurMess['message_subject']) ."\">";
 						$page .= "<img src=\"skins/epicblue/img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
@@ -234,7 +234,7 @@ if ($MessPageMode !== 'write') {
 					}
 					$page .= "</tr><tr>";
 					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; class=\"b\"> </td>";
-					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; colspan=\"3\" class=\"b\">". stripslashes( nl2br( $CurMess['message_text'] ) ) ."</td>";
+					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; colspan=\"3\" class=\"b\">". renderMessageBody($CurMess) ."</td>";
 					$page .= "</tr>";
 				}
 			} else {
@@ -253,8 +253,8 @@ if ($MessPageMode !== 'write') {
 						$page .= "<input name=\"showmes". $CurMess['message_id'] . "\" type=\"hidden\" value=\"1\">";
 						$page .= "<th><input name=\"delmes". $CurMess['message_id'] ."\" type=\"checkbox\"></th>";
 						$page .= "<th>". date("m-d H:i:s O", $CurMess['message_time']) ."</th>";
-						$page .= "<th>". stripslashes( $CurMess['message_from'] ) ."</th>";
-						$page .= "<th>". stripslashes( $CurMess['message_subject'] ) ." ";
+						$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_from'] ?? '')) ."</th>";
+						$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_subject'] ?? '')) ." ";
 						if ($CurMess['message_type'] == 1) {
 							$page .= "<a href=\"messages.php?mode=write&amp;id=". $CurMess['message_sender'] ."&amp;subject=".$lang['mess_answer_prefix'] . htmlspecialchars( $CurMess['message_subject']) ."\">";
 							$page .= "<img src=\"skins/epicblue/img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
@@ -263,7 +263,7 @@ if ($MessPageMode !== 'write') {
 						}
 						$page .= "</tr><tr>";
 						$page .= "<td class=\"b\"> </td>";
-						$page .= "<td colspan=\"3\" class=\"b\">". nl2br( stripslashes( $CurMess['message_text'] ) ) ."</td>";
+						$page .= "<td colspan=\"3\" class=\"b\">". renderMessageBody($CurMess) ."</td>";
 						$page .= "</tr>";
 					}
 				}

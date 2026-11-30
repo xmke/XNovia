@@ -111,9 +111,12 @@ if ($mode === 'ainfo') {
 	if (!$allyrow) {
       message("Cette alliance n'existe pas !", "Information Alliance (1)");
 	}
-	extract($allyrow);
+    extract($allyrow, EXTR_SKIP);
+    $ally_image = escapeAllianceUrl($ally_image ?? '');
+    $ally_web = escapeAllianceUrl($ally_web ?? '');
+    $ally_description = renderAllianceText($ally_description ?? '');
 
-	if ($ally_image != "") {
+	if ($ally_image !== "") {
 		$ally_image = "<tr><th colspan=2><img src=\"{$ally_image}\"></td></tr>";
 	}
 
@@ -130,20 +133,9 @@ if ($mode === 'ainfo') {
 	}
 
 	$lang['ally_member_scount'] = $ally_members;
-	$lang['ally_name'] = $ally_name;
-	$lang['ally_tag'] = $ally_tag;
-	// Legacy code.
-	$patterns[] = "#\[fc\]([a-z0-9\#]+)\[/fc\](.*?)\[/f\]#Ssi";
-	$replacements[] = '<font color="\1">\2</font>';
-	$patterns[] = '#\[img\](.*?)\[/img\]#Smi';
-	$replacements[] = '<img src="\1" alt="\1" style="border:0px;" />';
-	$patterns[] = "#\[fc\]([a-z0-9\#\ \[\]]+)\[/fc\]#Ssi";
-	$replacements[] = '<font color="\1">';
-	$patterns[] = "#\[/f\]#Ssi";
-	$replacements[] = '</font>';
-	$ally_description = preg_replace($patterns, $replacements, $ally_description);
-
-	$lang['ally_description'] = nl2br($ally_description);
+	$lang['ally_name'] = htmlspecialchars($ally_name);
+	$lang['ally_tag'] = htmlspecialchars($ally_tag);
+	$lang['ally_description'] = $ally_description;
 	$lang['ally_image'] = $ally_image;
 	$lang['ally_web'] = $ally_web;
 
@@ -180,7 +172,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 			$tagquery = Database::fetch('SELECT 1 FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
 
 			if ($tagquery) {
-				message(str_replace('%s', $_POST['atag'], $lang['always_exist']), $lang['make_alliance']);
+				message(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['always_exist']), $lang['make_alliance']);
 			}
 
 			Database::query('INSERT INTO {{table}} SET
@@ -199,9 +191,9 @@ if ($user['ally_id'] == 0) { // Sin alianza
 			`ally_register_time`=?
 			WHERE `id`=?', "users", [$allyquery['id'], $allyquery['ally_name'], (time()), $user['id']]);
 
-			$page = MessageForm(str_replace('%s', $_POST['atag'], $lang['ally_maked']),
+			$page = MessageForm(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['ally_maked']),
 
-				str_replace('%s', $_POST['atag'], $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
+				str_replace('%s', htmlspecialchars($_POST['atag']), $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
 		} else {
 			$page .= parsetemplate(gettemplate('alliance_make'), $lang);
 		}
@@ -224,8 +216,8 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 				while ($s = $search->fetch(PDO::FETCH_BOTH)) {
 					$entry = array();
-					$entry['ally_tag'] = "[<a href=\"alliance.php?mode=apply&allyid={$s['id']}\">{$s['ally_tag']}</a>]";
-					$entry['ally_name'] = $s['ally_name'];
+                    $entry['ally_tag'] = '[<a href="alliance.php?mode=apply&amp;allyid=' . (int) $s['id'] . '">' . htmlspecialchars($s['ally_tag']) . '</a>]';
+					$entry['ally_name'] = htmlspecialchars($s['ally_name']);
 					$entry['ally_members'] = $s['ally_members'];
 
 					$parse['result'] .= parsetemplate($template, $entry);
@@ -265,7 +257,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		$parse['allyid'] = intval($_GET['allyid']);
 		$parse['chars_count'] = mb_strlen($text_apply, 'UTF-8');
 		$parse['text_apply'] = $text_apply;
-		$parse['Write_to_alliance'] = str_replace('%s', $ally_tag, $lang['Write_to_alliance']);
+		$parse['Write_to_alliance'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Write_to_alliance']);
 
 		$page = parsetemplate(gettemplate('alliance_applyform'), $parse);
 
@@ -280,11 +272,11 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		if ($_POST['bcancel']) {
 			Database::query('UPDATE {{table}} SET `ally_request`=0 WHERE `id`=?', "users", [$user['id']]);
 
-			$lang['request_text'] = str_replace('%s', $ally_tag, $lang['Canceled_a_request_text']);
+			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Canceled_a_request_text']);
 			$lang['button_text'] = $lang['Ok'];
 			$page = parsetemplate(gettemplate('alliance_apply_waitform'), $lang);
 		} else {
-			$lang['request_text'] = str_replace('%s', $ally_tag, $lang['Waiting_a_request_text']);
+			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Waiting_a_request_text']);
 			$lang['button_text'] = $lang['Delete_apply'];
 			$page = parsetemplate(gettemplate('alliance_apply_waitform'), $lang);
 		}
@@ -769,22 +761,22 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		}
 
 		if ($t == 2) {
-			$lang['text'] = $ally['ally_text'];
+			$lang['text'] = htmlspecialchars($ally['ally_text'] ?? '');
 			$lang['Texts'] = "Interner Text";
 			$lang['Show_of_request_text'] = "Internet Allianz Text";
 		} else {
-			$lang['text'] = $ally['ally_description'];
+			$lang['text'] = htmlspecialchars($ally['ally_description'] ?? '');
 		}
 
 		if ($t == 3) {
 		}
 		$lang['t'] = $t;
 
-		$lang['ally_web'] = $ally['ally_web'];
-		$lang['ally_image'] = $ally['ally_image'];
+		$lang['ally_web'] = escapeAllianceUrl($ally['ally_web'] ?? '');
+		$lang['ally_image'] = escapeAllianceUrl($ally['ally_image'] ?? '');
 		$lang['ally_request_notallow_0'] = (($ally['ally_request_notallow'] == 1) ? ' SELECTED' : '');
 		$lang['ally_request_notallow_1'] = (($ally['ally_request_notallow'] == 0) ? ' SELECTED' : '');
-		$lang['ally_owner_range'] = $ally['ally_owner_range'];
+		$lang['ally_owner_range'] = htmlspecialchars($ally['ally_owner_range'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 		$lang['Transfer_alliance'] = MessageForm("Abandonner / Transf&eacute;rer L'alliance", "", "?mode=admin&edit=give", $lang['Continue']);
 		$lang['Disolve_alliance'] = MessageForm("Dissoudre L'alliance", "", "?mode=admin&edit=exit", $lang['Continue']);
 
@@ -1006,7 +998,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			// Collect the selected applicant's details.
 			if (isset($show) && $r['id'] == $show) {
 				$s['username'] = $r['username'];
-				$s['ally_request_text'] = nl2br($r['ally_request_text']);
+				$s['ally_request_text'] = nl2br(htmlspecialchars($r['ally_request_text']));
 				$s['id'] = $r['id'];
 			}
 			// Application submission date.
@@ -1028,7 +1020,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$parse['request'] = '';
 		}
 
-		$parse['ally_tag'] = $ally['ally_tag'];
+		$parse['ally_tag'] = htmlspecialchars($ally['ally_tag']);
 		$parse['Back'] = $lang['Back'];
 
 		$parse['There_is_hanging_request'] = str_replace('%n', $i, $lang['There_is_hanging_request']);
@@ -1052,7 +1044,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE `ally_id` = ?;', 'users', [$ally['ally_name'], $ally['id']]);
 		}
 
-		$parse['question']           = str_replace('%s', $ally['ally_name'], $lang['How_you_will_call_the_alliance_in_the_future']);
+		$parse['question']           = str_replace('%s', htmlspecialchars($ally['ally_name']), $lang['How_you_will_call_the_alliance_in_the_future']);
 		$parse['New_name']           = $lang['New_name'];
 		$parse['Change']             = $lang['Change'];
 		$parse['name']               = 'newname';
@@ -1076,7 +1068,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			Database::query('UPDATE {{table}} SET `ally_tag` = ? WHERE `id` = ?;', 'alliance', [$ally['ally_tag'], $user['ally_id']]);
 		}
 
-		$parse['question']           = str_replace('%s', $ally['ally_tag'], $lang['How_you_will_call_the_alliance_in_the_future']);
+		$parse['question']           = str_replace('%s', htmlspecialchars($ally['ally_tag']), $lang['How_you_will_call_the_alliance_in_the_future']);
 		$parse['New_name']           = $lang['New_name'];
 		$parse['Change']             = $lang['Change'];
 		$parse['name']               = 'newtag';
@@ -1146,29 +1138,16 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$lang['ally_owner'] .= '';
 		}
 		// Alliance logo.
-		$lang['ally_image'] = ($ally['ally_image'] != '')?
-		"<tr><th colspan=2><img src=\"{$ally['ally_image']}\"></td></tr>":'';
+		$imageUrl = escapeAllianceUrl($ally['ally_image'] ?? '');
+        $lang['ally_image'] = $imageUrl === '' ? '' : '<tr><th colspan="2"><img src="' . $imageUrl . '"></th></tr>';
 		// $ally_image =
 		$lang['range'] = $range;
-		// Legacy code.
-		$patterns[] = "#\[fc\]([a-z0-9\#]+)\[/fc\](.*?)\[/f\]#Ssi";
-		$replacements[] = '<font color="\1">\2</font>';
-		$patterns[] = '#\[img\](.*?)\[/img\]#Smi';
-		$replacements[] = '<img src="\1" alt="\1" style="border:0px;" />';
-		$patterns[] = "#\[fc\]([a-z0-9\#\ \[\]]+)\[/fc\]#Ssi";
-		$replacements[] = '<font color="\1">';
-		$patterns[] = "#\[/f\]#Ssi";
-		$replacements[] = '</font>';
-		$ally['ally_description'] = preg_replace($patterns, $replacements, $ally['ally_description']);
-		$lang['ally_description'] = nl2br($ally['ally_description']);
-
-		$ally['ally_text'] = preg_replace($patterns, $replacements, $ally['ally_text']);
-		$lang['ally_text'] = nl2br($ally['ally_text']);
-
-		$lang['ally_web'] = $ally['ally_web'];
-		$lang['ally_tag'] = $ally['ally_tag'];
+        $lang['ally_description'] = renderAllianceText($ally['ally_description'] ?? '');
+        $lang['ally_text'] = renderAllianceText($ally['ally_text'] ?? '');
+        $lang['ally_web'] = escapeAllianceUrl($ally['ally_web'] ?? '');
+        $lang['ally_tag'] = htmlspecialchars($ally['ally_tag']);
 		$lang['ally_members'] = $ally['ally_members'];
-		$lang['ally_name'] = $ally['ally_name'];
+		$lang['ally_name'] = htmlspecialchars($ally['ally_name']);
 
 		$page .= parsetemplate(gettemplate('alliance_frontpage'), $lang);
 		display($page, $lang['your_alliance']);

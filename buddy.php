@@ -177,7 +177,7 @@ while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 	if ( $u["ally_id"] != 0 ) { // Alianza
 
 		// if($allyrow){
-		$UserAlly = "<a href=alliance.php?mode=ainfo&a=" . $u["ally_id"] . ">" . $u["ally_name"] . "</a>";
+		$UserAlly = "<a href=alliance.php?mode=ainfo&a=" . $u["ally_id"] . ">" . htmlspecialchars($u["ally_name"]) . "</a>";
 		// }
 	}
 

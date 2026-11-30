@@ -28,46 +28,28 @@
  *
  */
 
-function GalaxyRowAlly(array $alliance) {
-	global $lang;
+function GalaxyRowAlly(array $alliance): string
+{
+    global $lang;
+    if ($alliance === []) {
+        return '<th width="80"></th>';
+    }
 
-	// Alliances
-	$Result  = "<th width=80>";
-    if ($alliance !== []) {
-        $add = $alliance['members'] > 1 ? 's' : '';
-
-			$Result .= "<a style=\"cursor: pointer;\"";
-			$Result .= " onmouseover='return overlib(\"";
-			$Result .= "<table width=240>";
-			$Result .= "<tr>";
-			$Result .= "<td class=c>".$lang['Alliance']." ". $alliance['ally_name'] ." ".$lang['gl_with']." ". $alliance['members'] ." ". $lang['gl_membre'] . $add ."</td>";
-			$Result .= "</tr>";
-			$Result .= "<th>";
-			$Result .= "<table>";
-			$Result .= "<tr>";
-			$Result .= "<td><a href=alliance.php?mode=ainfo&a=". $alliance['id'] .">".$lang['gl_ally_internal']."</a></td>";
-			$Result .= "</tr><tr>";
-			$Result .= "<td><a href=stat.php?start=101&who=ally>".$lang['gl_stats']."</a></td>";
-			if ($alliance["ally_web"] != "") {
-				$Result .= "</tr><tr>";
-				$Result .= "<td><a href=". $alliance["ally_web"] ." target=_new>".$lang['gl_ally_web']."</td>";
-			}
-			$Result .= "</tr>";
-			$Result .= "</table>";
-			$Result .= "</th>";
-			$Result .= "</table>\"";
-			$Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
-			$Result .= " onmouseout='return nd();'>";
-			//if ($user['ally_id'] == $GalaxyRowPlayer['ally_id']) {
-			//	$Result .= "<span class=\"allymember\">". $alliance['ally_tag'] ."</span></a>";
-			//} else {
-				$Result .= $alliance['ally_tag'] ."</a>";
-			//}
-			//@Todo
-	}
-	$Result .= "</th>";
-
-	return $Result;
+    $id = (int) $alliance['id'];
+    $members = (int) $alliance['members'];
+    $label = $lang['gl_membre'] . ($members > 1 ? 's' : '');
+    $website = escapeAllianceUrl($alliance['ally_web'] ?? '');
+    $tooltip = '<table width="240"><tr><td class="c">' . $lang['Alliance'] . ' '
+        . htmlspecialchars($alliance['ally_name']) . ' ' . $lang['gl_with'] . ' ' . $members . ' ' . $label
+        . '</td></tr><tr><td><a href="alliance.php?mode=ainfo&amp;a=' . $id . '">' . $lang['gl_ally_internal']
+        . '</a></td></tr><tr><td><a href="stat.php?who=2">' . $lang['gl_stats'] . '</a></td></tr>';
+    if ($website !== '') {
+        $tooltip .= '<tr><td><a href="' . $website . '" target="_blank" rel="noopener noreferrer">'
+            . $lang['gl_ally_web'] . '</a></td></tr>';
+    }
+    $tooltip .= '</table>';
+    $handler = 'return overlib(' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)
+        . ', STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40);';
+    return '<th width="80"><a style="cursor:pointer" onmouseover="' . htmlspecialchars($handler)
+        . '" onmouseout="return nd();">' . htmlspecialchars($alliance['ally_tag']) . '</a></th>';
 }
-
-?>
