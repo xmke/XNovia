@@ -60,7 +60,7 @@
     $Body = "Voici votre nouveau mot de passe : ";
     $Body .= $NewPass;
 
-    mail($mail,$Title,$Body);
+    mail($mail, $Title, $Body, ['MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => '8bit']);
 
     //Update the password in the database after sending the email.
 

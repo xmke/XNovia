@@ -61,10 +61,20 @@ EOF;
         $sql =<<<EOF
 SELECT * FROM {{table}} AS user
     WHERE id=?
-      AND CAST(? AS BINARY)=CONCAT(LEFT(CAST(? AS BINARY), 3), SHA1(CONCAT(CAST(user.username AS BINARY), CAST(user.password AS BINARY), LEFT(CAST(? AS BINARY), 3))))
+      AND (
+          CAST(? AS BINARY)=CONCAT(?, SHA1(CONCAT(CAST(user.username AS BINARY), CAST(user.password AS BINARY), ?)))
+          OR (
+              CAST(CONVERT(CONVERT(user.username USING latin1) USING utf8mb4) AS BINARY)
+                  = CAST(CONVERT(user.username USING utf8mb4) AS BINARY)
+              AND CAST(? AS BINARY)=CONCAT(?, SHA1(CONCAT(CAST(CONVERT(user.username USING latin1) AS BINARY), CAST(user.password AS BINARY), ?)))
+          )
+      )
     LIMIT 1
 EOF;
-        $userData = Database::fetch($sql, 'users', [$cookieData['id'], $cookieData['key'], $cookieData['key'], $cookieData['key']]);
+        // Cookies created before the charset migration hash the legacy username bytes.
+        $key = $cookieData['key'] ?? '';
+        $salt = substr($key, 0, 3);
+        $userData = Database::fetch($sql, 'users', [$cookieData['id'], $key, $salt, $salt, $key, $salt, $salt]);
         if (!isset($userData) || empty($userData)) {
             message($lang['cookies']['Error2'] );
         }

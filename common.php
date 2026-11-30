@@ -28,6 +28,8 @@
  *
  */
 
+header('Content-Type: text/html; charset=UTF-8');
+
 require realpath(dirname(__FILE__)) . '/vendor/autoload.php';
 
 use Mustache\Engine;

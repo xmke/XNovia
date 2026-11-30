@@ -55,7 +55,7 @@ function mass_message_run($parent){
 					', "messages", [$u['id'], (time()), '<font color="' . ($kolor) . '">Administracja</font>', '<font color="' . ($kolor) . '">' . ($game_config['temat']) . '</font>', '<font color="' . ($kolor) . '"><b>' . ($game_config['tresc']) . '</b></font>']);
 				Database::query('UPDATE {{table}} SET new_message=new_message+1 WHERE id=?', 'users', [$u['id']]);
 			}
-			$parent->smarty->assign("message","<font color=\"lime\">Wys�a�e� wiadomo�� do wszystkich graczy</font>");
+			$parent->smarty->assign("message","<font color=\"lime\">Wysłałeś wiadomość do wszystkich graczy</font>");
 		}
 	}
 	$parent->smarty->display("mass_message.tpl");

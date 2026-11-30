@@ -239,8 +239,12 @@ function parsetemplate($template, $array){
 function getTemplate($templateName) {
     $filename = TEMPLATE_DIR . '/' . TEMPLATE_NAME . "/{$templateName}.tpl";
     $cacheFile = ROOT_PATH . 'cache/' . $templateName . '.tpl.cache';
-    if (!defined('NO_TEMPLATE_CACHE') && is_file($cacheFile) && is_readable($cacheFile)) {
-        return ReadFromFile($cacheFile) ?: '';
+    if (!defined('NO_TEMPLATE_CACHE') && is_readable($filename) && is_readable($cacheFile)
+        && filemtime($cacheFile) >= filemtime($filename)) {
+        $cached = ReadFromFile($cacheFile);
+        if ($cached !== false) {
+            return $cached;
+        }
     }
 
     $fileContent = ReadFromFile($filename);

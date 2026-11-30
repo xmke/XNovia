@@ -131,9 +131,9 @@ EOF;
         $q = Database::fetch('SELECT LAST_INSERT_ID() AS error_id', 'errors');
 
         if (!function_exists('message')) {
-            echo "Erreur, merci de contacter l'admin. Erreur n�: <b>".$q['error_id']."</b>";
+            echo "Erreur, merci de contacter l'admin. Erreur n°: <b>".$q['error_id']."</b>";
         } else {
-            message("Erreur, merci de contacter l'admin. Erreur n�: <b>".$q['error_id']."</b>", "Erreur");
+            message("Erreur, merci de contacter l'admin. Erreur n°: <b>".$q['error_id']."</b>", "Erreur");
         }
     }
 }

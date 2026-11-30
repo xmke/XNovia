@@ -52,7 +52,7 @@ SELECT
     users.username,
     users.banaday,
     (CASE WHEN MD5(?)=users.password THEN 1 ELSE 0 END) AS login_success,
-    CONCAT((@salt:=MID(MD5(RAND()), 0, 4)), SHA1(CONCAT(users.username, users.password, @salt))) AS login_rememberme
+    CONCAT((@salt:=LEFT(MD5(RAND()), 3)), SHA1(CONCAT(CAST(users.username AS BINARY), CAST(users.password AS BINARY), @salt))) AS login_rememberme
     FROM {{table}}users AS users
         WHERE users.username=?
         LIMIT 1

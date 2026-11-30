@@ -6,7 +6,7 @@
 	</tr>
 	<tr>
 	  <td class="ramka"><font color=green><b>Zmiana Tagu</b></font></td>
-	  <td class="ramka"><input type=text name={name}> <input type=submit value="Zmie�"></td>
+	  <td class="ramka"><input type=text name={name}> <input type=submit value="Zmień"></td>
 	</tr>
 	<tr>
 	  <td class="ramka" colspan="9"><a href="alliance.php?mode=admin&edit=ally">{Return_to_overview}</a></td>

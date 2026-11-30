@@ -263,7 +263,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 		$parse = $lang;
 		$parse['allyid'] = intval($_GET['allyid']);
-		$parse['chars_count'] = strlen($text_apply);
+		$parse['chars_count'] = mb_strlen($text_apply, 'UTF-8');
 		$parse['text_apply'] = $text_apply;
 		$parse['Write_to_alliance'] = str_replace('%s', $ally_tag, $lang['Write_to_alliance']);
 
@@ -522,7 +522,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			/*
 		  Aca un mensajito diciendo que a quien se mando.
 		*/
-			$page = MessageForm($lang['Circular_sended'], "Les membres suivants ont re�u un message:" . $list, "alliance.php", $lang['Ok'], true);
+			$page = MessageForm($lang['Circular_sended'], "Les membres suivants ont reçu un message:" . $list, "alliance.php", $lang['Ok'], true);
 			display($page, $lang['Send_circular_mail']);
 		}
 
@@ -717,7 +717,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$ally['ally_request_notallow'] = intval($_POST['request_notallow']);
 
 			if ($ally['ally_request_notallow'] != 0 && $ally['ally_request_notallow'] != 1) {
-            message("Aller � \"Candidature\" et sur une option dans le formulaire!", "Erreur");
+            message("Aller à \"Candidature\" et sur une option dans le formulaire!", "Erreur");
 				exit;
 			}
 

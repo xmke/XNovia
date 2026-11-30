@@ -88,7 +88,7 @@ function XNovaResetUnivers ( $CurrentUser ) {
 					$QryInsertUser .= "`password` = ?;";
 					Database::query($QryInsertUser, 'users', [$TheUser['username'], $TheUser['email'], $TheUser['authlevel'], $TheUser['galaxy'], $TheUser['system'], $TheUser['planet'], $TheUser['register_time'], $TheUser['password']]);
 
-					// On cherche le numero d'enregistrement de l'utilisateur fraichement cr��
+					// On cherche le numero d'enregistrement de l'utilisateur fraichement créé
 					$NewUser        = Database::fetch('SELECT `id` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$TheUser['username']]);
 
 					CreateOnePlanetRecord ($TheUser['galaxy'], $TheUser['system'], $TheUser['planet'], $NewUser['id'], $UserPlanet['name'], true);

@@ -68,7 +68,7 @@ echo $AntiMipRestant;
 if ($MipRestant <= 0) {
     Database::query('UPDATE {{table}} SET `interplanetary_misil`=\'0\' WHERE `id`=?', "planets", [$Attaquant]);
     Database::query('UPDATE {{table}} SET `interceptor_misil`=? WHERE `id`=?', "planets", [$AntiMipRestant, $PlaneteAdverse['id_owner']]);
-    // Message � l'attaquant
+    // Message à l'attaquant
     $Owner    = $user['id'];
     $Sender   = "0";
     $Time     = time();
@@ -78,7 +78,7 @@ if ($MipRestant <= 0) {
     $Message  = "Malheureusement tout vos missiles interplan&eacute;taire ont &eacute;t&eacute; d&eacute;truits par le syst&egrave;me de d&eacute;fense adverse.";
     SendSimpleMessage($Owner, $Sender, $Time, $Type, $From, $Subject, $Message);
 
-    // Message a l'attaqu�
+    // Message a l'attaqué
     $Owner2   = $PlaneteAdverse['id_owner'];
     $Message2 = "Vous avez d&eacute;truit " . $NbreMip . " Missiles Interplan&eacute;taire adverse. <br>Il vous reste " . $AntiMipRestant . " Missiles d'interception";
     SendSimpleMessage($Owner2, $Sender, $Time, $Type, $From, $Subject, $Message2);

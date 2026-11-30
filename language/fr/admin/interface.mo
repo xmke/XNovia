@@ -28,7 +28,7 @@
  *
  */
 
-//Tweaks vue g�n�rale
+//Tweaks vue générale
 $lang['usr_email']               = "Email";
 $lang['xp_raid']               = "éxpérience Raids";
 $lang['xp_min']               = "éxpérience Minage";

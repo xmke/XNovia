@@ -59,7 +59,9 @@ function mymail($to, $title, $body, $from = '')
     $rp = ADMINEMAIL;
 
     $head = '';
-    $head .= "Content-Type: text/plain \r\n";
+    $head .= "MIME-Version: 1.0\r\n";
+    $head .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    $head .= "Content-Transfer-Encoding: 8bit\r\n";
     $head .= "Date: " . date('r') . " \r\n";
     $head .= "Return-Path: $rp \r\n";
     $head .= "From: $from \r\n";
@@ -100,7 +102,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $errors++;
     }
 
-    if (isset($_POST['hplanet']) && preg_match("/[^A-z0-9_\-]/", $_POST['hplanet']) == 1) {
+    if (isset($_POST['hplanet']) && preg_match("/[^\p{L}\p{M}\p{N}_-]/u", $_POST['hplanet']) == 1) {
         $errorlist .= $lang['error_planetnum'];
         $errors++;
     }
@@ -110,12 +112,12 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $errors++;
     }
 
-    if (strlen($_POST['passwrd']) < 4) {
+    if (mb_strlen($_POST['passwrd'], 'UTF-8') < 4) {
         $errorlist .= $lang['error_password'];
         $errors++;
     }
 
-    if (preg_match("/[^A-z0-9_\-]/", $_POST['character']) == 1) {
+    if (preg_match('/\A[\p{L}\p{M}\p{N}_-]{1,64}\z/u', $_POST['character']) !== 1) {
         $errorlist .= $lang['error_charalpha'];
         $errors++;
     }

@@ -108,13 +108,13 @@ function MissionCaseDestruction($FleetRow)
 
          // Ce qu'il reste de l'attaquant
          $CurrentSet   = $combatResult["attacker"];
-         // Ce qu'il reste de l'attaqu�
+         // Ce qu'il reste de l'attaqué
          $TargetSet    = $combatResult["defender"];
          // Le resultat de la bataille
          $FleetResult  = $combatResult["winner"];
-         // Rapport long (rapport de bataille detaill�)
+         // Rapport long (rapport de bataille détaillé)
          $combatRounds   = $combatResult["rounds"];
-         // Rapport court (cdr + unit�es perdues)
+         // Rapport court (cdr + unités perdues)
          $debris         = $combatResult["debris"];
 
          $FleetArray   = "";

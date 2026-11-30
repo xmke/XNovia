@@ -41,7 +41,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 
 	if (in_array((int) $CurrentUser['authlevel'], array(LEVEL_ADMIN))) {
 		if (($_POST['opt_save'] ?? '') === '1') {
-			// Jeu Ouvert ou Ferm� !
+			// Jeu Ouvert ou Fermé !
 			if (isset($_POST['closed']) && $_POST['closed'] == 'on') {
 				$game_config['game_disable']         = "1";
 				$game_config['close_reason']         = addslashes( $_POST['close_reason'] );

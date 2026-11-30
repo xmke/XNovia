@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "42c7b6b03acf563acad2e187ec205bc7",
+    "content-hash": "9d7feaa90a8715e2fa4c8c60ea9fc37e",
     "packages": [
         {
             "name": "mustache/mustache",
@@ -116,6 +116,7 @@
         "ext-bcmath": "*",
         "ext-gd": "*",
         "ext-json": "*",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*"
     },

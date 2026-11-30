@@ -137,7 +137,7 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 				$parse["BuildStartOK"]    = false;
 
 				if ($Element == 31) {
-					// Sp�cial Laboratoire
+					// Spécial Laboratoire
 					if ($CurrentUser["b_tech_planet"] != 0 &&     // Si pas 0 y a une recherche en cours
 						$game_config['BuildLabWhileRun'] != 1) {  // Variable qui contient le parametre
 						// Check whether the configuration allows building during research.

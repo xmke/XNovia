@@ -125,7 +125,7 @@ elseif($_POST){//Borrar
 
 		if(!$note){ message($lang['notpossiblethisway'],$lang['Error']); }
 
-		$cntChars = strlen($note['text']);
+		$cntChars = mb_strlen($note['text'] ?? '', 'UTF-8');
 
 		$SELECTED[$note['priority']] = ' selected="selected"';
 
@@ -162,7 +162,7 @@ elseif($_POST){//Borrar
 			$parse['NOTE_ID'] = $note['id'];
 			$parse['NOTE_TIME'] = date("Y-m-d h:i:s",$note["time"]);
 			$parse['NOTE_TITLE'] = $note['title'];
-			$parse['NOTE_TEXT'] = strlen($note['text']);
+			$parse['NOTE_TEXT'] = mb_strlen($note['text'] ?? '', 'UTF-8');
 
 			$list .= $MustacheEngine->render(gettemplate('notes_body_entry'), $parse);
 

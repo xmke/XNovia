@@ -23,6 +23,7 @@
         "ext-bcmath": "*",
         "ext-gd": "*",
         "ext-json": "*",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
         "mustache/mustache": "^3.0",

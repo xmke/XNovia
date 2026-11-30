@@ -11,8 +11,8 @@
   </tr>
 <tr><th colspan=5>
 <font color=black><b><center>
-Je�li Chcesz Usun�� Konto Kliknij W Ten Przycisk A Pu�niej Naci�nij <font color=red>Usu� Konto!</font><br>
-Po Wykonaniu Tych Czynno�ci Zostaniesz Przeniesiony Do Ustawie�.<br>Musisz Jeszcze Raz Nacisn�� <font color=red>Usu�! By Potwierdzi� Kasowanie!</font>
+Jeśli Chcesz Usunąć Konto Kliknij W Ten Przycisk A Później Naciśnij <font color=red>Usuń Konto!</font><br>
+Po Wykonaniu Tych Czynności Zostaniesz Przeniesiony Do Ustawień.<br>Musisz Jeszcze Raz Nacisnąć <font color=red>Usuń! By Potwierdzić Kasowanie!</font>
 </font></b></center>
 	</th>
 </tr>
@@ -20,7 +20,7 @@ Po Wykonaniu Tych Czynno�ci Zostaniesz Przeniesiony Do Ustawie�.<br>Musisz J
    <th><font color=black><b><center><input name="db_deaktjava"{{user_db_deaktjava}} type="checkbox" /></font></b></center></th>
    </tr>
    <tr>
-      <th colspan="2"><center><input value="Usu� Konto" type="submit"></center></th>
+      <th colspan="2"><center><input value="Usuń Konto" type="submit"></center></th>
 </tr>
      </table>
 

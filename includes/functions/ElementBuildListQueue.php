@@ -33,13 +33,13 @@ function ElementBuildListQueue ( $CurrentUser, $CurrentPlanet ) {
 
 /*
 alter table `ogame`.`game_planets`
-change `name` `name` varchar (255) NULL COLLATE latin1_general_ci,
-change `b_building_id` `b_building_id` text NULL COLLATE latin1_general_ci,
-change `b_tech_id` `b_tech_id` text NULL COLLATE latin1_general_ci,
-change `b_hangar_id` `b_hangar_id` text NULL COLLATE latin1_general_ci,
-change `image` `image` varchar (32) DEFAULT 'normaltempplanet01' NOT NULL COLLATE latin1_general_ci,
-change `b_building_queue` `b_building_queue` text NULL COLLATE latin1_general_ci,
-change `unbau` `unbau` varchar (100) NULL COLLATE latin1_general_ci;
+change `name` `name` varchar (255) NULL COLLATE utf8mb4_unicode_ci,
+change `b_building_id` `b_building_id` text NULL COLLATE utf8mb4_unicode_ci,
+change `b_tech_id` `b_tech_id` text NULL COLLATE utf8mb4_unicode_ci,
+change `b_hangar_id` `b_hangar_id` text NULL COLLATE utf8mb4_unicode_ci,
+change `image` `image` varchar (32) DEFAULT 'normaltempplanet01' NOT NULL COLLATE utf8mb4_unicode_ci,
+change `b_building_queue` `b_building_queue` text NULL COLLATE utf8mb4_unicode_ci,
+change `unbau` `unbau` varchar (100) NULL COLLATE utf8mb4_unicode_ci;
 
 */
 //	global $lang, $pricelist, $MustacheEngine;

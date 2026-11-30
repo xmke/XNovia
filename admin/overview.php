@@ -84,7 +84,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$Bloc['adm_ov_data_pict']    = "m.gif";
 			$PrevIP                      = $TheUser['user_lastip'];
 
-			//Tweaks vue g�n�rale
+			//Tweaks vue générale
 			$Bloc['usr_email']    = $TheUser['email'];
 			$Bloc['usr_xp_raid']    = $TheUser['xpraid'];
 			$Bloc['usr_xp_min']    = $TheUser['xpminier'];

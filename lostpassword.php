@@ -94,6 +94,9 @@ EOF;
         $headers =<<<EOF
 From: {$mailData['sender']}
 X-Sender: Legacies/{$version}
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 EOF;
         mail($mailData['recipient'], $mailData['subject'], $message, $headers);

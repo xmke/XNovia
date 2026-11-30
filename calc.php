@@ -28,6 +28,8 @@
  *
  */
 
+header('Content-Type: text/html; charset=UTF-8');
+
 require_once __DIR__ . '/src/Common/SerializedArray.php';
 
 $v = '0.6c'; /* Version de la Calculadora */

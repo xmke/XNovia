@@ -42,7 +42,7 @@
           $QryWithMoon .= "`id_owner` = ? ;";
           $IsMoon = Database::fetch($QryWithMoon, 'lunas', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
           if($IsMoon){
-          	//Envoi la demande de suppression de la lune associ� a la colonie
+          //Envoi la demande de suppression de la lune associée à la colonie
                 $DeleteMoon = true; // borrar luna
             }
 

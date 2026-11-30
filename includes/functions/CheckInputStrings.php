@@ -30,7 +30,7 @@
 
 function CheckInputStrings ( $String ) {
 
-	return htmlspecialchars($String, ENT_QUOTES, 'UTF-8');
+	return htmlspecialchars($String, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 ?>

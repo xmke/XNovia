@@ -67,7 +67,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 	$QrySelectPlanet .= "`planet` = ?;";
 	$PlanetExist = Database::fetch($QrySelectPlanet, 'planets', [$Galaxy, $System, $Position]);
 
-	// Si $PlanetExist est autre chose que false ... c'est qu'il y a quelque chose l� bas ...
+	// Si $PlanetExist est autre chose que false ... c'est qu'il y a quelque chose là-bas ...
 	// C'est donc aussi que je ne peux pas m'y poser !!
 	if (!$PlanetExist) {
 		$planet                      = PlanetSizeRandomiser ($Position, $HomeWorld);
@@ -162,7 +162,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$QryInsertPlanet .= "`deuterium_max` = ?;";
 		Database::query($QryInsertPlanet, 'planets', [$planet['name'], $planet['id_owner'], $planet['galaxy'], $planet['system'], $planet['planet'], $planet['last_update'], $planet['planet_type'], $planet['image'], $planet['diameter'], $planet['field_max'], $planet['temp_min'], $planet['temp_max'], $planet['metal'], $planet['metal_perhour'], $planet['metal_max'], $planet['crystal'], $planet['crystal_perhour'], $planet['crystal_max'], $planet['deuterium'], $planet['deuterium_perhour'], $planet['deuterium_max']]);
 
-		// On recupere l'id de planete nouvellement cr��
+		// On recupere l'id de planete nouvellement créé
 		$QrySelectPlanet  = "SELECT `id` ";
 		$QrySelectPlanet .= "FROM {{table}} ";
 		$QrySelectPlanet .= "WHERE ";
@@ -182,7 +182,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$GetGalaxyID      = Database::fetch($QrySelectGalaxy, 'galaxy', [$planet['galaxy'], $planet['system'], $planet['planet']]);
 
 		if ($GetGalaxyID) {
-			// Ah ... Ce secteur de ce vaste monde a deja ete occup�
+			// Ah ... Ce secteur de ce vaste monde a deja ete occupé
 			$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
 			$QryUpdateGalaxy .= "`id_planet` = ? ";
 			$QryUpdateGalaxy .= "WHERE ";

@@ -10,7 +10,7 @@ Feel free to contribute and comment :)
 ## Prerequisites
 
  - A server running Linux or Windows
- - PHP 8.5.13 or a later PHP 8.5 patch release (with bcmath, gd and pdo_mysql enabled)
+ - PHP 8.5.13 or a later PHP 8.5 patch release (with bcmath, gd, mbstring and pdo_mysql enabled)
  - MySQL or MariaDB
  - Apache2 or ngix webserver
  ... and that's all !
@@ -23,6 +23,15 @@ To setup a local development environment follow the next steps:
 4. Open a webbrowser and visit `127.0.0.1:8000`
 5. Follow the game installation steps
 6. Login and enjoy
+
+## Upgrade an existing database to Unicode
+
+New installations create XNova tables with `utf8mb4` and `utf8mb4_unicode_ci`.
+For an existing installation, stop web requests and scheduled jobs, then back up the database including its triggers.
+From the project root, run `php install/migrate-utf8.php` to preview the changes for the tables configured in `config.php`.
+Run `php install/migrate-utf8.php --apply` to convert those tables, then run the preview again to verify that nothing remains.
+
+The conversion uses each column's declared source encoding and may widen `TEXT` columns to preserve capacity. Review any text that was already stored with corrupted characters separately.
 
  ## Project status
  **UNSTABLE** - may contain bugs, may be slow... W.I.P !

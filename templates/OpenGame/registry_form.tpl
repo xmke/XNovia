@@ -1,7 +1,7 @@
 <center>
 <br/><br/>
 <h2><font size="+3">{{registry}}</font><br>{{{servername}}}</h2>
-<form action="" method="post">
+<form action="" method="post" accept-charset="UTF-8">
 <table width="438">
 <tbody>
 	  <tr>

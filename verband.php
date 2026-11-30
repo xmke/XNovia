@@ -50,7 +50,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$data = $query->fetch(PDO::FETCH_BOTH);
 
 	if ($data['fleet_start_time'] <= time() || $data['fleet_end_time'] < time() || $data['fleet_mess'] == 1) {
-		message('Votre flotte est d�j� sur le chemin du retour!', 'Erreur');
+		message('Votre flotte est déjà sur le chemin du retour!', 'Erreur');
 	}
 
 	if (!isset($_POST['send'])) {
@@ -156,7 +156,7 @@ require_once dirname(__FILE__) .'/common.php';
         <th>Arriv&eacute;e (cible)</th>
         <th>Objectif</th>
         <th>Arriv&eacute;e (retour)</th>
-        <th>Retour �</th>
+        <th>Retour à</th>
         <th>Ordre</th>
       </tr>';
 	/*
@@ -241,7 +241,7 @@ require_once dirname(__FILE__) .'/common.php';
     <th>
      <table width="100%" border="0" cellpadding="0" cellspacing="1">
       <tr height="20">
-       <td class="c">Invit�s participants</td>
+       <td class="c">Invités participants</td>
        <td class="c">Inviter des participants</td>
       </tr>
       <tr>
@@ -271,7 +271,7 @@ require_once dirname(__FILE__) .'/common.php';
 		<form action="floten1.php" method="post">
 		<table width="519" border="0" cellpadding="0" cellspacing="1">
 		  <tr height="20">
-			<td colspan="4" class="c">Nouveau march�: Choix de la flotte</td>
+			<td colspan="4" class="c">Nouveau marché: Choix de la flotte</td>
 		  </tr>
 		  <tr height="20">
 			<th>Nom du vaisseau</th>

@@ -13,7 +13,8 @@ checkUsername.oldname = "";
 checkUsername.lastcheck = "103";
 function checkUsername() {
 	var username = document.forms[0].elements[0].value;
-	if (username.length > 2 && username.length < 20) {
+	var usernameLength = Array.from(username).length;
+	if (usernameLength > 2 && usernameLength < 20) {
 		if (username != checkUsername.oldname) {
 			checkUsername.oldname = username;
 			remoteCheckUsername();

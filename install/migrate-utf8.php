@@ -1,0 +1,37 @@
+<?php
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../db/mysql.php';
+require __DIR__ . '/schema.php';
+
+if ($argc > 2 || ($argc === 2 && $argv[1] !== '--apply')) {
+    fwrite(STDERR, "Usage: php install/migrate-utf8.php [--apply]\n");
+    exit(1);
+}
+
+try {
+    $config = (require __DIR__ . '/../config.php')['global']['database'];
+    $options = $config['options'];
+    $connection = Database::connect($options['hostname'], $options['username'], $options['password'], $options['database']);
+    $plan = unicodeMigrationPlan($connection, $config['table_prefix']);
+    foreach ($plan as $statement) {
+        echo $statement, ";\n";
+    }
+
+    if ($plan === []) {
+        echo "No XNova tables require conversion.\n";
+    } elseif ($argc === 2) {
+        applyUnicodeMigration($connection, $plan);
+        echo count($plan), " XNova tables converted.\n";
+    } else {
+        echo "Preview only. Back up the database before running with --apply.\n";
+    }
+} catch (PDOException $exception) {
+    fwrite(STDERR, 'Unicode migration failed (MySQL ' . ($exception->errorInfo[1] ?? $exception->getCode()) . ").\n");
+    exit(1);
+}

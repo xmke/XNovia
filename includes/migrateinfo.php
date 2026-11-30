@@ -33,8 +33,8 @@ $QryMigrate = array(
 "ALTER TABLE `{{prefix}}fleets` ADD COLUMN `fleet_target_owner` int(11) NOT NULL default '0';",
 "ALTER TABLE `{{prefix}}fleets` ADD COLUMN `fleet_group` int (11) NOT NULL DEFAULT '0';",
 
-"ALTER TABLE `{{prefix}}messages` MODIFY `message_from` varchar(48) character set latin1 default NULL;",
-"ALTER TABLE `{{prefix}}messages` MODIFY `message_subject` varchar(48) character set latin1 default NULL;",
+"ALTER TABLE `{{prefix}}messages` MODIFY `message_from` varchar(48) default NULL;",
+"ALTER TABLE `{{prefix}}messages` MODIFY `message_subject` varchar(48) default NULL;",
 
 "ALTER TABLE `{{prefix}}users` ADD COLUMN `mnl_buildlist` INT (11) NOT NULL;",
 "ALTER TABLE `{{prefix}}users` ADD COLUMN `expedition_tech` int(11) NOT NULL default '0';",
@@ -60,12 +60,12 @@ $QryMigrate = array(
 "ALTER TABLE `{{prefix}}users` ADD COLUMN `xpraid` int(11) NOT NULL default '0';",
 "ALTER TABLE `{{prefix}}users` ADD COLUMN `xpminier` int(11) NOT NULL default '0';",
 "ALTER TABLE `{{prefix}}users` ADD COLUMN `banaday` int(11) default NULL;",
-"ALTER TABLE `{{prefix}}users` ADD COLUMN `user_agent` text character set latin1 NOT NULL;",
-"ALTER TABLE `{{prefix}}users` MODIFY `lang` varchar(8) character set latin1 NOT NULL default 'fr';",
+"ALTER TABLE `{{prefix}}users` ADD COLUMN `user_agent` text NOT NULL;",
+"ALTER TABLE `{{prefix}}users` MODIFY `lang` varchar(8) NOT NULL default 'fr';",
 
 "CREATE TABLE `{{prefix}}annonce` (
 `id` int(11) NOT NULL auto_increment,
-`user` text collate latin1_general_ci NOT NULL,
+`user` text NOT NULL,
 `galaxie` int(11) NOT NULL,
 `systeme` int(11) NOT NULL,
 `metala` bigint(11) NOT NULL,
@@ -75,10 +75,10 @@ $QryMigrate = array(
 `cristals` bigint(11) NOT NULL,
 `deuts` bigint(11) NOT NULL,
 PRIMARY KEY  (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=latin1 COLLATE=latin1_german1_ci AUTO_INCREMENT=5;",
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=5;",
 
 "ALTER TABLE `{{prefix}}planets` ADD COLUMN `last_jump_time` int(11) NOT NULL default '0';",
-"ALTER TABLE `{{prefix}}planets` MODIFY `b_building_id` text character set latin1 NOT NULL;",
+"ALTER TABLE `{{prefix}}planets` MODIFY `b_building_id` text NOT NULL;",
 
 "CREATE TABLE `{{prefix}}statpoints` (
 `id_owner` int(11) NOT NULL,
@@ -139,8 +139,8 @@ KEY `TOTAL` (`total_points`)
 `id` int(11) NOT NULL auto_increment,
 `player` bigint(11) unsigned NOT NULL default '0',
 `sharer` bigint(11) unsigned NOT NULL default '0',
-`reason` text character set latin1 NOT NULL,
+`reason` text NOT NULL,
 PRIMARY KEY  (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;");
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
 ?>

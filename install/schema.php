@@ -1,5 +1,38 @@
 <?php
 
+function installDefinitions(): array
+{
+    require __DIR__ . '/../includes/databaseinfos.php';
+
+    return [
+        'tables' => [
+            'aks' => $QryTableAks,
+            'annonce' => $QryTableAnnonce,
+            'alliance' => $QryTableAlliance,
+            'banned' => $QryTableBanned,
+            'buddy' => $QryTableBuddy,
+            'config' => $QryTableConfig,
+            'declared' => $QryTabledeclared,
+            'errors' => $QryTableErrors,
+            'fleets' => $QryTableFleets,
+            'galaxy' => $QryTableGalaxy,
+            'iraks' => $QryTableIraks,
+            'lunas' => $QryTableLunas,
+            'messages' => $QryTableMessages,
+            'notes' => $QryTableNotes,
+            'planets' => $QryTablePlanets,
+            'rw' => $QryTableRw,
+            'statpoints' => $QryTableStatPoints,
+            'users' => $QryTableUsers,
+            'users_tech' => $QryTableUsersTech,
+            'multi' => $QryTableMulti,
+        ],
+        'seed' => $QryInsertConfig,
+        'triggers' => $QryTriggersUsers,
+        'foreignKey' => $QryFKUsersTech,
+    ];
+}
+
 function installSchema(PDO $connection, string $prefix, array $tables, string $seedConfig, array $triggers, string $foreignKey): void
 {
     if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
@@ -41,5 +74,46 @@ function installSchema(PDO $connection, string $prefix, array $tables, string $s
     $constraint->execute([$prefix . 'users_tech', $prefix . 'users_tech_ibfk_1']);
     if ($constraint->fetchColumn() === false) {
         $connection->exec(str_replace('{{table}}', $prefix, $foreignKey));
+    }
+}
+
+function unicodeMigrationPlan(PDO $connection, string $prefix): array
+{
+    if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+        throw new InvalidArgumentException('Invalid database table prefix.');
+    }
+
+    $collation = 'utf8mb4_unicode_ci';
+    $lookup = $connection->prepare(
+        "SELECT t.TABLE_COLLATION AS table_collation,
+                EXISTS (SELECT 1 FROM information_schema.COLUMNS AS c
+                        WHERE c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
+                          AND c.COLLATION_NAME IS NOT NULL AND c.COLLATION_NAME <> ?) AS columns_need_conversion
+         FROM information_schema.TABLES AS t
+         WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = ? AND t.TABLE_TYPE = 'BASE TABLE'"
+    );
+
+    $plan = [];
+    foreach (array_keys(installDefinitions()['tables']) as $name) {
+        $table = $prefix . $name;
+        $lookup->execute([$collation, $table]);
+        $row = $lookup->fetch(PDO::FETCH_ASSOC);
+        $lookup->closeCursor();
+        if ($row === false) {
+            continue;
+        }
+        if ((int) $row['columns_need_conversion'] === 1) {
+            $plan[$table] = "ALTER TABLE `{$table}` CONVERT TO CHARACTER SET utf8mb4 COLLATE {$collation}";
+        } elseif ($row['table_collation'] !== $collation) {
+            $plan[$table] = "ALTER TABLE `{$table}` DEFAULT CHARACTER SET utf8mb4 COLLATE {$collation}";
+        }
+    }
+    return $plan;
+}
+
+function applyUnicodeMigration(PDO $connection, array $plan): void
+{
+    foreach ($plan as $statement) {
+        $connection->exec($statement);
     }
 }

@@ -48,7 +48,7 @@ function check_urlaubmodus_time () {
 		if ($user['urlaubs_modus'] == 1 && $urlaub_modus_time_soll > $time_jetzt) {
 			$soll_datum = date("d.m.Y", $urlaub_modus_time_soll);
 			$soll_uhrzeit = date("H:i:s", $urlaub_modus_time_soll);
-			message("Vous �tes en mode vacances!<br>Le mode vacance dure jusque $soll_datum $soll_uhrzeit<br>	Ce n'est qu'apr�s cette p�riode que vous pouvez changer vos options.", "Mode vacance");
+			message("Vous êtes en mode vacances!<br>Le mode vacance dure jusque $soll_datum $soll_uhrzeit<br>	Ce n'est qu'après cette période que vous pouvez changer vos options.", "Mode vacance");
 		}
 	}
 }

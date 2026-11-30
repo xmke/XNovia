@@ -32,21 +32,21 @@ use Xmke\Xnova\Common\Language;
 
 $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableAks        .= "`id` bigint(20) unsigned NOT NULL auto_increment, ";
-	$QryTableAks        .= "`name` varchar(50) collate latin1_general_ci default NULL, ";
-	$QryTableAks        .= "`teilnehmer` text collate latin1_general_ci, ";
-	$QryTableAks        .= "`flotten` text collate latin1_general_ci, ";
+	$QryTableAks        .= "`name` varchar(50) default NULL, ";
+	$QryTableAks        .= "`teilnehmer` mediumtext, ";
+	$QryTableAks        .= "`flotten` mediumtext, ";
 	$QryTableAks        .= "`ankunft` int(32) default NULL, ";
 	$QryTableAks        .= "`galaxy` int(2) default NULL, ";
 	$QryTableAks        .= "`system` int(4) default NULL, ";
 	$QryTableAks        .= "`planet` int(2) default NULL, ";
 	$QryTableAks        .= "`eingeladen` int(11) default NULL, ";
 	$QryTableAks        .= "PRIMARY KEY  (`id`) ";
-	$QryTableAks        .= ") ENGINE=InnoDB;";
+	$QryTableAks        .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table annonce
 	$QryTableAnnonce     = "CREATE TABLE `{{table}}` ( ";
 	$QryTableAnnonce    .= "`id` int(11) NOT NULL auto_increment, ";
-	$QryTableAnnonce    .= "`user` text collate latin1_general_ci NOT NULL, ";
+	$QryTableAnnonce    .= "`user` mediumtext NOT NULL, ";
 	$QryTableAnnonce    .= "`galaxie` int(11) NOT NULL, ";
 	$QryTableAnnonce    .= "`systeme` int(11) NOT NULL, ";
 	$QryTableAnnonce    .= "`metala` bigint(11) NOT NULL, ";
@@ -56,40 +56,40 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableAnnonce    .= "`cristals` bigint(11) NOT NULL, ";
 	$QryTableAnnonce    .= "`deuts` bigint(11) NOT NULL, ";
 	$QryTableAnnonce    .= "PRIMARY KEY  (`id`) ";
-	$QryTableAnnonce    .= ") ENGINE=InnoDB;";
+	$QryTableAnnonce    .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table alliance
 	$QryTableAlliance    = "CREATE TABLE `{{table}}` ( ";
 	$QryTableAlliance   .= "`id` bigint(11) NOT NULL auto_increment, ";
-	$QryTableAlliance   .= "`ally_name` varchar(32) character set latin1 default '', ";
-	$QryTableAlliance   .= "`ally_tag` varchar(8) character set latin1 default '', ";
+	$QryTableAlliance   .= "`ally_name` varchar(32) default '', ";
+	$QryTableAlliance   .= "`ally_tag` varchar(8) default '', ";
 	$QryTableAlliance   .= "`ally_owner` int(11) NOT NULL default '0', ";
 	$QryTableAlliance   .= "`ally_register_time` int(11) NOT NULL default '0', ";
-	$QryTableAlliance   .= "`ally_description` text character set latin1, ";
-	$QryTableAlliance   .= "`ally_web` varchar(255) character set latin1 default '', ";
-	$QryTableAlliance   .= "`ally_text` text character set latin1, ";
-	$QryTableAlliance   .= "`ally_image` varchar(255) character set latin1 default '', ";
-	$QryTableAlliance   .= "`ally_request` text character set latin1, ";
-	$QryTableAlliance   .= "`ally_request_waiting` text character set latin1, ";
+	$QryTableAlliance   .= "`ally_description` mediumtext, ";
+	$QryTableAlliance   .= "`ally_web` varchar(255) default '', ";
+	$QryTableAlliance   .= "`ally_text` mediumtext, ";
+	$QryTableAlliance   .= "`ally_image` varchar(255) default '', ";
+	$QryTableAlliance   .= "`ally_request` mediumtext, ";
+	$QryTableAlliance   .= "`ally_request_waiting` mediumtext, ";
 	$QryTableAlliance   .= "`ally_request_notallow` tinyint(4) NOT NULL default '0', ";
-	$QryTableAlliance   .= "`ally_owner_range` varchar(32) character set latin1 default '', ";
-	$QryTableAlliance   .= "`ally_ranks` text character set latin1, ";
+	$QryTableAlliance   .= "`ally_owner_range` varchar(32) default '', ";
+	$QryTableAlliance   .= "`ally_ranks` mediumtext, ";
 	$QryTableAlliance   .= "`ally_members` int(11) NOT NULL default '0', ";
 	$QryTableAlliance   .= "PRIMARY KEY  (`id`) ";
-	$QryTableAlliance   .= ") ENGINE=InnoDB;";
+	$QryTableAlliance   .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table banned
 	$QryTableBanned      = "CREATE TABLE `{{table}}` ( ";
 	$QryTableBanned     .= "`id` bigint(11) NOT NULL auto_increment, ";
-	$QryTableBanned     .= "`who` varchar(11) character set latin1 NOT NULL default '', ";
-	$QryTableBanned     .= "`theme` text character set latin1 NOT NULL, ";
-	$QryTableBanned     .= "`who2` varchar(11) character set latin1 NOT NULL default '', ";
+	$QryTableBanned     .= "`who` varchar(11) NOT NULL default '', ";
+	$QryTableBanned     .= "`theme` mediumtext NOT NULL, ";
+	$QryTableBanned     .= "`who2` varchar(11) NOT NULL default '', ";
 	$QryTableBanned     .= "`time` int(11) NOT NULL default '0', ";
 	$QryTableBanned     .= "`longer` int(11) NOT NULL default '0', ";
-	$QryTableBanned     .= "`author` varchar(11) character set latin1 NOT NULL default '', ";
-	$QryTableBanned     .= "`email` varchar(20) character set latin1 NOT NULL default '', ";
+	$QryTableBanned     .= "`author` varchar(11) NOT NULL default '', ";
+	$QryTableBanned     .= "`email` varchar(20) NOT NULL default '', ";
 	$QryTableBanned     .= "KEY `ID` (`id`) ";
-	$QryTableBanned     .= ") ENGINE=InnoDB;";
+	$QryTableBanned     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table buddy
 	$QryTableBuddy       = "CREATE TABLE `{{table}}` ( ";
@@ -97,15 +97,15 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableBuddy      .= "`sender` int(11) NOT NULL default '0', ";
 	$QryTableBuddy      .= "`owner` int(11) NOT NULL default '0', ";
 	$QryTableBuddy      .= "`active` tinyint(3) NOT NULL default '0', ";
-	$QryTableBuddy      .= "`text` text character set latin1, ";
+	$QryTableBuddy      .= "`text` mediumtext, ";
 	$QryTableBuddy      .= "PRIMARY KEY  (`id`) ";
-	$QryTableBuddy      .= ") ENGINE=InnoDB;";
+	$QryTableBuddy      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table config
 	$QryTableConfig      = "CREATE TABLE `{{table}}` ( ";
-	$QryTableConfig     .= "`config_name` varchar(64) character set latin1 NOT NULL default '', ";
-	$QryTableConfig     .= "`config_value` text character set latin1 NOT NULL ";
-	$QryTableConfig     .= ") ENGINE=InnoDB;";
+	$QryTableConfig     .= "`config_name` varchar(64) NOT NULL default '', ";
+	$QryTableConfig     .= "`config_value` mediumtext NOT NULL ";
+	$QryTableConfig     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Valeurs de base de la config
 	$QryInsertConfig     = "INSERT INTO `{{table}}` ";
@@ -168,17 +168,17 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTabledeclared        .= "`reason`TEXT NOT NULL, ";
 	$QryTabledeclared        .= "`declarator_name`TEXT NOT NULL ";
 
-	$QryTabledeclared       .= ") ENGINE=InnoDB;";
+	$QryTabledeclared       .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table errors
 	$QryTableErrors      = "CREATE TABLE `{{table}}` ( ";
 	$QryTableErrors     .= "`error_id` bigint(11) NOT NULL auto_increment, ";
-	$QryTableErrors     .= "`error_sender` varchar(32) character set latin1 NOT NULL default '0', ";
+	$QryTableErrors     .= "`error_sender` varchar(32) NOT NULL default '0', ";
 	$QryTableErrors     .= "`error_time` int(11) NOT NULL default '0', ";
-	$QryTableErrors     .= "`error_type` varchar(32) character set latin1 NOT NULL default 'unknown', ";
-	$QryTableErrors     .= "`error_text` text character set latin1, ";
+	$QryTableErrors     .= "`error_type` varchar(32) NOT NULL default 'unknown', ";
+	$QryTableErrors     .= "`error_text` mediumtext, ";
 	$QryTableErrors     .= "PRIMARY KEY  (`error_id`) ";
-	$QryTableErrors     .= ") ENGINE=InnoDB;";
+	$QryTableErrors     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table fleets
 	$QryTableFleets      = "CREATE TABLE `{{table}}` ( ";
@@ -186,7 +186,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableFleets     .= "`fleet_owner` int(11) NOT NULL default '0', ";
 	$QryTableFleets     .= "`fleet_mission` int(11) NOT NULL default '0', ";
 	$QryTableFleets     .= "`fleet_amount` bigint(11) NOT NULL default '0', ";
-	$QryTableFleets     .= "`fleet_array` text character set latin1, ";
+	$QryTableFleets     .= "`fleet_array` mediumtext, ";
 	$QryTableFleets     .= "`fleet_start_time` int(11) NOT NULL default '0', ";
 	$QryTableFleets     .= "`fleet_start_galaxy` int(11) NOT NULL default '0', ";
 	$QryTableFleets     .= "`fleet_start_system` int(11) NOT NULL default '0', ";
@@ -207,7 +207,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableFleets     .= "`fleet_mess` int(11) NOT NULL default '0', ";
 	$QryTableFleets     .= "`start_time` int(11) default NULL, ";
 	$QryTableFleets     .= "PRIMARY KEY  (`fleet_id`) ";
-	$QryTableFleets     .= ") ENGINE=InnoDB;";
+	$QryTableFleets     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table galaxy
 	$QryTableGalaxy      = "CREATE TABLE `{{table}}` ( ";
@@ -222,7 +222,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableGalaxy     .= "KEY `galaxy` (`galaxy`), ";
 	$QryTableGalaxy     .= "KEY `system` (`system`), ";
 	$QryTableGalaxy     .= "KEY `planet` (`planet`) ";
-	$QryTableGalaxy     .= ") ENGINE=InnoDB;";
+	$QryTableGalaxy     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table iraks
 	$QryTableIraks       = "CREATE TABLE `{{table}}` ( ";
@@ -239,14 +239,14 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableIraks      .= "`anzahl` int(32) default NULL, ";
 	$QryTableIraks      .= "`primaer` int(32) default NULL, ";
 	$QryTableIraks      .= "PRIMARY KEY  (`id`) ";
-	$QryTableIraks      .= ") ENGINE=InnoDB;";
+	$QryTableIraks      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table lunas
 	$QryTableLunas       = "CREATE TABLE `{{table}}` ( ";
 	$QryTableLunas      .= "`id` bigint(11) NOT NULL auto_increment, ";
 	$QryTableLunas      .= "`id_luna` int(11) NOT NULL default '0', ";
-	$QryTableLunas      .= "`name` varchar(11) character set latin1 NOT NULL default 'Lune', ";
-	$QryTableLunas      .= "`image` varchar(11) character set latin1 NOT NULL default 'mond', ";
+	$QryTableLunas      .= "`name` varchar(11) NOT NULL default 'Lune', ";
+	$QryTableLunas      .= "`image` varchar(11) NOT NULL default 'mond', ";
 	$QryTableLunas      .= "`destruyed` int(11) NOT NULL default '0', ";
 	$QryTableLunas      .= "`id_owner` int(11) default NULL, ";
 	$QryTableLunas      .= "`galaxy` int(11) default NULL, ";
@@ -256,7 +256,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableLunas      .= "`temp_max` int(11) NOT NULL default '0', ";
 	$QryTableLunas      .= "`diameter` int(11) NOT NULL default '0', ";
 	$QryTableLunas      .= "PRIMARY KEY  (`id`) ";
-	$QryTableLunas      .= ") ENGINE=InnoDB;";
+	$QryTableLunas      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table messages
 	$QryTableMessages    = "CREATE TABLE `{{table}}` ( ";
@@ -265,11 +265,11 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableMessages   .= "`message_sender` int(11) NOT NULL default '0', ";
 	$QryTableMessages   .= "`message_time` int(11) NOT NULL default '0', ";
 	$QryTableMessages   .= "`message_type` int(11) NOT NULL default '0', ";
-	$QryTableMessages   .= "`message_from` varchar(48) character set latin1 default NULL, ";
-	$QryTableMessages   .= "`message_subject` varchar(48) character set latin1 default NULL, ";
-	$QryTableMessages   .= "`message_text` text character set latin1, ";
+	$QryTableMessages   .= "`message_from` varchar(48) default NULL, ";
+	$QryTableMessages   .= "`message_subject` varchar(48) default NULL, ";
+	$QryTableMessages   .= "`message_text` mediumtext, ";
 	$QryTableMessages   .= "PRIMARY KEY  (`message_id`) ";
-	$QryTableMessages   .= ") ENGINE=InnoDB;";
+	$QryTableMessages   .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table notes
 	$QryTableNotes       = "CREATE TABLE `{{table}}` ( ";
@@ -277,15 +277,15 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableNotes      .= "`owner` int(11) default NULL, ";
 	$QryTableNotes      .= "`time` int(11) default NULL, ";
 	$QryTableNotes      .= "`priority` tinyint(1) default NULL, ";
-	$QryTableNotes      .= "`title` varchar(32) character set latin1 default NULL, ";
-	$QryTableNotes      .= "`text` text character set latin1, ";
+	$QryTableNotes      .= "`title` varchar(32) default NULL, ";
+	$QryTableNotes      .= "`text` mediumtext, ";
 	$QryTableNotes      .= "PRIMARY KEY  (`id`) ";
-	$QryTableNotes      .= ") ENGINE=InnoDB;";
+	$QryTableNotes      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table planets
 	$QryTablePlanets     = "CREATE TABLE `{{table}}` ( ";
 	$QryTablePlanets    .= "`id` bigint(11) NOT NULL auto_increment, ";
-	$QryTablePlanets    .= "`name` varchar(255) character set latin1 default NULL, ";
+	$QryTablePlanets    .= "`name` varchar(255) default NULL, ";
 	$QryTablePlanets    .= "`id_owner` int(11) default NULL, ";
 	$QryTablePlanets    .= "`galaxy` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`system` int(11) NOT NULL default '0', ";
@@ -294,12 +294,12 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTablePlanets    .= "`planet_type` int(11) NOT NULL default '1', ";
 	$QryTablePlanets    .= "`destruyed` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`b_building` int(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`b_building_id` text CHARACTER SET latin1 COLLATE latin1_swedish_ci, ";
+	$QryTablePlanets    .= "`b_building_id` mediumtext, ";
 	$QryTablePlanets    .= "`b_tech` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`b_tech_id` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`b_hangar` int(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`b_hangar_id` text character set latin1, ";
-	$QryTablePlanets    .= "`image` varchar(32) character set latin1 NOT NULL default 'normaltempplanet01', ";
+	$QryTablePlanets    .= "`b_hangar_id` mediumtext, ";
+	$QryTablePlanets    .= "`image` varchar(32) NOT NULL default 'normaltempplanet01', ";
 	$QryTablePlanets    .= "`diameter` int(11) NOT NULL default '12800', ";
 	$QryTablePlanets    .= "`points` bigint(20) default '0', ";
 	$QryTablePlanets    .= "`field_current` int(11) NOT NULL default '0', ";
@@ -368,14 +368,14 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTablePlanets    .= "`sprungtor` bigint(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`last_jump_time` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "PRIMARY KEY  (`id`) ";
-	$QryTablePlanets    .= ") ENGINE=InnoDB;";
+	$QryTablePlanets    .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table rw
 	$QryTableRw          = "CREATE TABLE `{{table}}` ( ";
 	$QryTableRw         .= "`id_owner1` int(11) NOT NULL default '0', ";
 	$QryTableRw         .= "`id_owner2` int(11) NOT NULL default '0', ";
-	$QryTableRw         .= "`rid` varchar(72) character set latin1 NOT NULL, ";
-	$QryTableRw         .= "`raport` text character set latin1 NOT NULL, ";
+	$QryTableRw         .= "`rid` varchar(72) NOT NULL, ";
+	$QryTableRw         .= "`raport` mediumtext NOT NULL, ";
 	$QryTableRw         .= "`a_zestrzelona` tinyint(3) unsigned NOT NULL default '0', ";
 	$QryTableRw         .= "`time` int(10) unsigned NOT NULL default '0', ";
 	$QryTableRw         .= "UNIQUE KEY `rid` (`rid`), ";
@@ -383,7 +383,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableRw         .= "KEY `id_owner2` (`id_owner2`,`rid`), ";
 	$QryTableRw         .= "KEY `time` (`time`), ";
 	$QryTableRw         .= "FULLTEXT KEY `raport` (`raport`) ";
-	$QryTableRw         .= ") ENGINE=InnoDB;";
+	$QryTableRw         .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table statpoints
 	$QryTableStatPoints  = "CREATE TABLE `{{table}}` ( ";
@@ -417,24 +417,24 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableStatPoints .= "KEY `DEFS` (`defs_points`), ";
 	$QryTableStatPoints .= "KEY `FLEET` (`fleet_points`), ";
 	$QryTableStatPoints .= "KEY `TOTAL` (`total_points`) ";
-	$QryTableStatPoints .= ") ENGINE=InnoDB;";
+	$QryTableStatPoints .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table users
 	$QryTableUsers       = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsers      .= "`id` bigint(11) unsigned NOT NULL auto_increment PRIMARY KEY, ";
-	$QryTableUsers      .= "`username` varchar(64) character set latin1 NOT NULL default '', ";
-	$QryTableUsers      .= "`password` varchar(64) character set latin1 NOT NULL default '', ";
-	$QryTableUsers      .= "`email` varchar(64) character set latin1 NOT NULL default '', ";
-	$QryTableUsers      .= "`lang` varchar(8) character set latin1 NOT NULL default '" . Language::DEFAULT_LANGUAGE . "', ";
+	$QryTableUsers      .= "`username` varchar(64) NOT NULL default '', ";
+	$QryTableUsers      .= "`password` varchar(64) NOT NULL default '', ";
+	$QryTableUsers      .= "`email` varchar(64) NOT NULL default '', ";
+	$QryTableUsers      .= "`lang` varchar(8) NOT NULL default '" . Language::DEFAULT_LANGUAGE . "', ";
 	$QryTableUsers      .= "`authlevel` tinyint(4) NOT NULL default '0', ";
 	$QryTableUsers      .= "`id_planet` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`galaxy` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`system` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`planet` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`current_planet` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`user_lastip` varchar(16) character set latin1 NOT NULL default '', ";
-	$QryTableUsers      .= "`user_agent` text CHARACTER SET latin1 COLLATE latin1_swedish_ci, ";
-	$QryTableUsers      .= "`current_page` text character set latin1, ";
+	$QryTableUsers      .= "`user_lastip` varchar(16) NOT NULL default '', ";
+	$QryTableUsers      .= "`user_agent` mediumtext, ";
+	$QryTableUsers      .= "`current_page` mediumtext, ";
 	$QryTableUsers      .= "`register_time` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`onlinetime` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`planet_sort` tinyint(1) NOT NULL default '0', ";
@@ -451,12 +451,12 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsers      .= "`urlaubs_until` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`db_deaktjava` tinyint(4) NOT NULL default '0', ";
 	$QryTableUsers      .= "`new_message` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`fleet_shortcut` text character set latin1, ";
+	$QryTableUsers      .= "`fleet_shortcut` mediumtext, ";
 	$QryTableUsers      .= "`b_tech_planet` int(11) NOT NULL default '0', "; 
 	$QryTableUsers      .= "`ally_id` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`ally_name` varchar(32) character set latin1 default '', ";
+	$QryTableUsers      .= "`ally_name` varchar(32) default '', ";
 	$QryTableUsers      .= "`ally_request` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`ally_request_text` text character set latin1, ";
+	$QryTableUsers      .= "`ally_request_text` mediumtext, ";
 	$QryTableUsers      .= "`ally_register_time` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`ally_rank_id` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`current_luna` int(11) NOT NULL default '0', ";
@@ -497,7 +497,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsers      .= "`raids1` int(11) default NULL , ";
 	$QryTableUsers      .= "`raidswin` int(11) default NULL , ";
 	$QryTableUsers      .= "`raidsloose` int(11) default NULL  ";
-	$QryTableUsers      .= ") ENGINE=InnoDB;";
+	$QryTableUsers      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	
 	//$QryTriggersUsers[0] = "SET GLOBAL log_bin_trust_function_creators = 1;";
@@ -539,9 +539,9 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableMulti      .= "`id` int(11) NOT NULL auto_increment, ";
 	$QryTableMulti      .= "`player` bigint(11) unsigned NOT NULL, ";
 	$QryTableMulti      .= "`sharer` bigint(11) unsigned NOT NULL, ";
-	$QryTableMulti      .= "`reason` text character set latin1 NOT NULL, ";
+	$QryTableMulti      .= "`reason` mediumtext NOT NULL, ";
 	$QryTableMulti      .= "PRIMARY KEY  (`id`) ";
-	$QryTableMulti      .= ") ENGINE=InnoDB;";
+	$QryTableMulti      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	//The users_tech table stores technologies separately.
 	$QryTableUsersTech = "CREATE TABLE `{{table}}` (";
@@ -563,7 +563,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsersTech .= "`expedition_tech` int NOT NULL DEFAULT '0', ";
 	$QryTableUsersTech .= "`graviton_tech` int NOT NULL DEFAULT '0', ";
 	$QryTableUsersTech .= "PRIMARY KEY  (`uid`) ";
-	$QryTableUsersTech .= ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci; ";
+	$QryTableUsersTech .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; ";
 
 	$QryFKUsersTech  = "ALTER TABLE `{{table}}users_tech` ";
 	$QryFKUsersTech .= "ADD CONSTRAINT `{{table}}users_tech_ibfk_1` FOREIGN KEY (`uid`) REFERENCES `{{table}}users` (`id`); ";

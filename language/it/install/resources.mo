@@ -31,7 +31,7 @@
 $lang['Production_of_resources_in_the_planet'] = 'produzione di merci sul pianeta "%s"';
 $lang['Production_level'] = 'Livello di produzione';
 $lang['Basic_income'] = 'produzione di base';
-$lang['quantity'] = 'Quantit�';
+$lang['quantity'] = 'Quantità';
 $lang['level'] = 'Livello';
 $lang['Stores_capacity'] = 'Capacit&aacute; dei depositi';
 $lang['Widespread_production'] = 'misura di produzione';

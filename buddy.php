@@ -66,7 +66,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 	if ( !$buddy ) {
 		$text = $_POST['text'] ?? '';
 		$text = is_string($text) ? $text : '';
-		if ( strlen($text) > 5000 ) {
+		if ( mb_strlen($text, 'UTF-8') > 5000 ) {
 			message( "Le texte ne doit pas faire plus de 5000 caract&egrave;res !", "Erreur" );
 		}
 		$text = strip_tags($text);

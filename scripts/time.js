@@ -31,5 +31,5 @@ tempo = setTimeout("HeureCheck()", 1000)
 }
 window.onload = HeureCheck;
 
-//Script r�alis� par Max485 membre de XNova
+//Script réalisé par Max485 membre de XNova
 //Message de Tom : La flemme d'en faire un mieux ^^

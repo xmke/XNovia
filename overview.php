@@ -91,7 +91,7 @@ switch ($mode) {
                     $QryUpdateUser .= "WHERE ";
                     $QryUpdateUser .= "`id` = ? LIMIT 1";
                     Database::query($QryUpdateUser, "users", [$user['id']]);
-                    // Tout s'est bien pass� ! La colo a �t� effac�e !!
+                    // Tout s'est bien passé ! La colo a été effacée !!
                     message($lang['deletemessage_ok'] , $lang['colony_abandon'], 'overview.php',3);
 
                 } elseif ($user['id_planet'] == $user["current_planet"]) {

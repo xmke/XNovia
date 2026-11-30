@@ -28,6 +28,8 @@
  *
  */
 
+header('Content-Type: text/html; charset=UTF-8');
+
 require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
 use Mustache\Engine;
@@ -57,7 +59,6 @@ include(ROOT_PATH . 'includes/vars.php');
 include(ROOT_PATH . 'includes/db.php');
 include(ROOT_PATH . 'includes/strings.php');
 
-include(ROOT_PATH . 'includes/databaseinfos.php');
 include(ROOT_PATH . 'includes/migrateinfo.php');
 
 $mode     = isset($_GET['mode']) ? strval($_GET['mode']) : 'intro';
@@ -104,28 +105,8 @@ switch ($mode) {
 
             require_once __DIR__ . '/schema.php';
             try {
-                installSchema($connection, $prefix, [
-                    'aks' => $QryTableAks,
-                    'annonce' => $QryTableAnnonce,
-                    'alliance' => $QryTableAlliance,
-                    'banned' => $QryTableBanned,
-                    'buddy' => $QryTableBuddy,
-                    'config' => $QryTableConfig,
-                    'declared' => $QryTabledeclared,
-                    'errors' => $QryTableErrors,
-                    'fleets' => $QryTableFleets,
-                    'galaxy' => $QryTableGalaxy,
-                    'iraks' => $QryTableIraks,
-                    'lunas' => $QryTableLunas,
-                    'messages' => $QryTableMessages,
-                    'notes' => $QryTableNotes,
-                    'planets' => $QryTablePlanets,
-                    'rw' => $QryTableRw,
-                    'statpoints' => $QryTableStatPoints,
-                    'users' => $QryTableUsers,
-                    'users_tech' => $QryTableUsersTech,
-                    'multi' => $QryTableMulti,
-                ], $QryInsertConfig, $QryTriggersUsers, $QryFKUsersTech);
+                $definitions = installDefinitions();
+                installSchema($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova installer schema failed (MySQL {$code}).");
@@ -285,10 +266,23 @@ switch ($mode) {
                 if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
                     throw new InvalidArgumentException('Invalid database table prefix.');
                 }
-                Database::connect($host, $user, $pass, $db);
+                $connection = Database::connect($host, $user, $pass, $db);
             } catch (PDOException | InvalidArgumentException $exception) {
                 header("Location: ?mode=goto&page=2&error=1");
                 exit();
+            }
+
+            require_once __DIR__ . '/schema.php';
+            try {
+                foreach ($QryMigrate as $query) {
+                    $connection->exec(str_replace('{{prefix}}', $prefix, $query));
+                }
+                applyUnicodeMigration($connection, unicodeMigrationPlan($connection, $prefix));
+            } catch (PDOException $exception) {
+                $code = (int) ($exception->errorInfo[1] ?? 0);
+                error_log("XNova legacy migration failed (MySQL {$code}).");
+                http_response_code(500);
+                AdminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
             }
 
             $dz = fopen("../config.php", "w");
@@ -306,10 +300,6 @@ switch ($mode) {
             ], true) . ';' . PHP_EOL;
             fwrite($dz, $fileData);
             fclose($dz);
-
-            foreach ($QryMigrate as $query) {
-                Database::query($query, $prefix);
-            }
 
             $subTpl = gettemplate('install/ins_goto_done');
             $bloc   = $lang;
