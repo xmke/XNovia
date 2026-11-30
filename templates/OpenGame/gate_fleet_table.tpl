@@ -1,6 +1,7 @@
 <br>
 {{gate_time_script}}
 <form action="jumpgate.php" method="post">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table border="1">
 <tbody>
 <tr>

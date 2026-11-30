@@ -317,7 +317,7 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 			}
 			$parse['gate_dest_moons'] = BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet );
 			$parse['gate_fleet_rows'] = BuildFleetListRows ( $CurrentPlanet );
-			$page .= $MustacheEngine->render($GateTPL, $parse);
+			$page .= $MustacheEngine->render($GateTPL, $parse + ['csrf_token' => csrfToken()]);
 		}
 	}
 

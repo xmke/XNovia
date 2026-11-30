@@ -32,92 +32,64 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-function DoFleetJump ( $CurrentUser, $CurrentPlanet ) {
-	global $lang, $resource;
+includeLang('infos');
+requireCsrfPost();
 
-	includeLang ('infos');
-
-	if ($_POST) {
-		$RestString   = GetNextJumpWaitTime ( $CurrentPlanet );
-		$NextJumpTime = $RestString['value'];
-		$JumpTime     = time();
-		// Dit monsieur, j'ai le droit de sauter ???
-		if ( $NextJumpTime == 0 ) {
-			// Dit monsieur, ou je veux aller ca existe ???
-			$TargetPlanet = $_POST['jmpto'];
-			$TargetGate   = Database::fetch('SELECT `id`, `sprungtor`, `last_jump_time` FROM {{table}} WHERE `id` = ?;', 'planets', [$TargetPlanet]);
-			// Check for a jump gate at the destination.
-			if ($TargetGate['sprungtor'] > 0) {
-				$RestString   = GetNextJumpWaitTime ( $TargetGate );
-				$NextDestTime = $RestString['value'];
-				// Dit monsieur, chez toi aussi peut y avoir un saut ???
-				if ( $NextDestTime == 0 ) {
-					// Count the ships after all checks pass.
-					$ShipArray   = array();
-					$SubQueryOri = "";
-					$SubQueryDes = "";
-					for ( $Ship = 200; $Ship < 300; $Ship++ ) {
-						$ShipLabel = "c". $Ship;
-						if ( $_POST[ $ShipLabel ] > $CurrentPlanet[ $resource[ $Ship ] ] ) {
-							$ShipArray[ $Ship ] = $CurrentPlanet[ $resource[ $Ship ] ];
-						} else {
-							$ShipArray[ $Ship ] = $_POST[ $ShipLabel ];
-						}
-						if ($ShipArray[ $Ship ] <> 0) {
-							$SubQueryOri .= "`". $resource[ $Ship ] ."` = `". $resource[ $Ship ] ."` - '". $ShipArray[ $Ship ] ."', ";
-							$SubQueryDes .= "`". $resource[ $Ship ] ."` = `". $resource[ $Ship ] ."` + '". $ShipArray[ $Ship ] ."', ";
-						}
-					}
-					// Dit monsieur, y avait quelque chose a envoyer ???
-					if ($SubQueryOri != "") {
-						// Soustraction de la lune de depart !
-						$QryUpdateOri  = "UPDATE {{table}} SET ";
-						$QryUpdateOri .= $SubQueryOri;
-						$QryUpdateOri .= "`last_jump_time` = ? ";
-						$QryUpdateOri .= "WHERE ";
-						$QryUpdateOri .= "`id` = ?;";
-						Database::query($QryUpdateOri, 'planets', [$JumpTime, $CurrentPlanet['id']]);
-
-						// Add the ships to the destination moon.
-						$QryUpdateDes  = "UPDATE {{table}} SET ";
-						$QryUpdateDes .= $SubQueryDes;
-						$QryUpdateDes .= "`last_jump_time` = ? ";
-						$QryUpdateDes .= "WHERE ";
-						$QryUpdateDes .= "`id` = ?;";
-						Database::query($QryUpdateDes, 'planets', [$JumpTime, $TargetGate['id']]);
-
-						// Move the fleet to the destination moon.
-						$QryUpdateUsr  = "UPDATE {{table}} SET ";
-						$QryUpdateUsr .= "`current_planet` = ? ";
-						$QryUpdateUsr .= "WHERE ";
-						$QryUpdateUsr .= "`id` = ?;";
-						Database::query($QryUpdateUsr, 'users', [$TargetGate['id'], $CurrentUser['id']]);
-
-						$CurrentPlanet['last_jump_time'] = $JumpTime;
-						$RestString    = GetNextJumpWaitTime ( $CurrentPlanet );
-						$RetMessage    = $lang['gate_jump_done'] ." - ". $RestString['string'];
-					} else {
-						$RetMessage = $lang['gate_wait_data'];
-					}
-				} else {
-					$RetMessage = $lang['gate_wait_dest'] ." - ". $RestString['string'];
-				}
-			} else {
-				$RetMessage = $lang['gate_no_dest_g'];
-			}
-		} else {
-			$RetMessage = $lang['gate_wait_star'] ." - ". $RestString['string'];
-		}
-	} else {
-		$RetMessage = $lang['gate_wait_data'];
-	}
-
-	return $RetMessage;
+$target = filter_var($_POST['jmpto'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$origin = (int) $planetrow['id'];
+$owner = (int) $user['id'];
+$ships = [];
+foreach ($reslist['fleet'] as $ship) {
+    $value = $_POST['c' . $ship] ?? '';
+    $count = $value === '' ? 0 : filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    if ($count === false) {
+        http_response_code(400);
+        exit;
+    }
+    if ($count > 0) {
+        $ships[$resource[$ship]] = $count;
+    }
+}
+if (!$target || $target === $origin || !$ships) {
+    message($lang['gate_wait_data'], $lang['tech'][43], 'infos.php?gid=43');
 }
 
-	$Message = DoFleetJump($user, $planetrow);
-	message ($Message, $lang['tech'][43], "infos.php?gid=43", 4);
+$result = Database::transaction(static function () use ($target, $origin, $owner, $ships): string {
+    $fields = implode(', ', array_map(static fn($field) => "`{$field}`", array_keys($ships)));
+    $gates = Database::query(
+        "SELECT id, sprungtor, last_jump_time, {$fields} FROM {{table}}
+         WHERE id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destruyed = 0 AND sprungtor > 0
+         ORDER BY id FOR UPDATE",
+        'planets', [$origin, $target, $owner]
+    )->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+    if (!isset($gates[$origin], $gates[$target])) {
+        return 'gate_no_dest_g';
+    }
+    if (GetNextJumpWaitTime($gates[$origin])['value'] > 0) {
+        return 'gate_wait_star';
+    }
+    if (GetNextJumpWaitTime($gates[$target])['value'] > 0) {
+        return 'gate_wait_dest';
+    }
 
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Version from scrap .. y avait pas ... bin maintenant y a !!
+    $source = [];
+    $destination = [];
+    foreach ($ships as $field => $count) {
+        if ($count > $gates[$origin][$field]) {
+            return 'gate_wait_data';
+        }
+        $source[] = "`{$field}` = `{$field}` - ?";
+        $destination[] = "`{$field}` = `{$field}` + ?";
+    }
+    $counts = array_values($ships);
+    $now = time();
+    foreach ([$origin => $source, $target => $destination] as $id => $changes) {
+        Database::query(
+            'UPDATE {{table}} SET ' . implode(', ', $changes) . ', last_jump_time = ? WHERE id = ? AND id_owner = ?',
+            'planets', [...$counts, $now, $id, $owner]
+        );
+    }
+    Database::query('UPDATE {{table}} SET current_planet = ? WHERE id = ?', 'users', [$target, $owner]);
+    return 'gate_jump_done';
+});
+message($lang[$result], $lang['tech'][43], 'infos.php?gid=43');

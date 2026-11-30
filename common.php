@@ -134,13 +134,22 @@ include(ROOT_PATH . 'rak.php');
 if (!empty($user) && !defined('QRYLESS')) {
     SetSelectedPlanet($user);
     
-    $planetrow = Database::fetch(
-        'SELECT p.*, g.metal AS metal_debris, g.crystal AS cristal_debris, g.id_luna, g.luna
+    $planetSql = 'SELECT p.*, g.metal AS metal_debris, g.crystal AS cristal_debris, g.id_luna, g.luna
          FROM {{table}}planets AS p
          LEFT JOIN {{table}}galaxy AS g ON p.id = g.id_planet
-         WHERE p.id = ?',
-        '', [$user['current_planet']]
-    );
+         WHERE p.id = ? AND p.id_owner = ?';
+    $planetrow = Database::fetch($planetSql, '', [$user['current_planet'], $user['id']]);
+    if ($planetrow === null && $user['id_planet'] != $user['current_planet']) {
+        $planetrow = Database::fetch($planetSql, '', [$user['id_planet'], $user['id']]);
+        if ($planetrow !== null) {
+            $user['current_planet'] = $planetrow['id'];
+            Database::query('UPDATE {{table}} SET current_planet = ? WHERE id = ?', 'users', [$planetrow['id'], $user['id']]);
+        }
+    }
+    if ($planetrow === null) {
+        http_response_code(403);
+        exit;
+    }
 
 
     
