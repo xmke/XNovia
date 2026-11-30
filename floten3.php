@@ -148,30 +148,30 @@ require_once dirname(__FILE__) .'/common.php';
 		$missiontype = array(15 => $lang['type_mission'][15]);
 	} else {
 		if (isset($_POST['planettype']) && $_POST['planettype'] == "2") {
-			if (isset($_POST['ship209']) && $_POST['ship209'] >= 1) {
+			if (($fleetarray[209] ?? 0) >= 1) {
 				$missiontype = array(8 => $lang['type_mission'][8]);
 			} else {
 				$missiontype = array();
 			}
 		} elseif ($_POST['planettype'] == "1" || $_POST['planettype'] == "3") {
-			if (isset($_POST['ship208']) && $_POST['ship208'] >= 1 && !$UsedPlanet) {
+			if (($fleetarray[208] ?? 0) >= 1 && !$UsedPlanet) {
 				$missiontype = array(7 => $lang['type_mission'][7]);
-			} elseif (isset($_POST['ship210']) && $_POST['ship210'] >= 1 && !$YourPlanet) {
+			} elseif (($fleetarray[210] ?? 0) >= 1 && !$YourPlanet) {
 				$missiontype = array(6 => $lang['type_mission'][6]);
 			}
 
-			if (isset($_POST['ship202']) && $_POST['ship202'] >= 1 ||
-				isset($_POST['ship203']) && $_POST['ship203'] >= 1 ||
-				isset($_POST['ship204']) && $_POST['ship204'] >= 1 ||
-				isset($_POST['ship205']) && $_POST['ship205'] >= 1 ||
-				isset($_POST['ship206']) && $_POST['ship206'] >= 1 ||
-				isset($_POST['ship207']) && $_POST['ship207'] >= 1 ||
-				isset($_POST['ship210']) && $_POST['ship210'] >= 1 ||
-				isset($_POST['ship211']) && $_POST['ship211'] >= 1 ||
-				isset($_POST['ship213']) && $_POST['ship213'] >= 1 ||
-				isset($_POST['ship214']) && $_POST['ship214'] >= 1 ||
-				isset($_POST['ship215']) && $_POST['ship215'] >= 1 ||
-				isset($_POST['ship216']) && $_POST['ship216'] >= 1) {
+			if (($fleetarray[202] ?? 0) >= 1 ||
+				($fleetarray[203] ?? 0) >= 1 ||
+				($fleetarray[204] ?? 0) >= 1 ||
+				($fleetarray[205] ?? 0) >= 1 ||
+				($fleetarray[206] ?? 0) >= 1 ||
+				($fleetarray[207] ?? 0) >= 1 ||
+				($fleetarray[210] ?? 0) >= 1 ||
+				($fleetarray[211] ?? 0) >= 1 ||
+				($fleetarray[213] ?? 0) >= 1 ||
+				($fleetarray[214] ?? 0) >= 1 ||
+				($fleetarray[215] ?? 0) >= 1 ||
+				($fleetarray[216] ?? 0) >= 1) {
 				if (!$YourPlanet) {
 					$missiontype[1] = $lang['type_mission'][1];
 					$missiontype[5] = $lang['type_mission'][5];
@@ -180,21 +180,20 @@ require_once dirname(__FILE__) .'/common.php';
 			}
 
 
-		} elseif ($_POST['ship209'] >= 1 || $_POST['ship208'] >= 1) {
+		} elseif (($fleetarray[209] ?? 0) >= 1 || ($fleetarray[208] ?? 0) >= 1) {
 			$missiontype[3] = $lang['type_mission'][3];
 		}
 		if ($YourPlanet)
 			$missiontype[4] = $lang['type_mission'][4];
 
 		if ( $_POST['planettype'] == 3 &&
-			($_POST['ship214']         ||
-			 $_POST['ship213'])        &&
+			(($fleetarray[214] ?? 0) >= 1 || ($fleetarray[213] ?? 0) >= 1)        &&
 			 !$YourPlanet              &&
 			 $UsedPlanet) {
 			$missiontype[2] = $lang['type_mission'][2];
 		}
         if ($_POST['planettype'] == 3 &&
-	       ($_POST['ship214'] >= 1 || $_POST['ship216'] >= 1) &&
+	       (($fleetarray[214] ?? 0) >= 1 || ($fleetarray[216] ?? 0) >= 1) &&
            !$YourPlanet && $UsedPlanet) {
            $missiontype[9] = $lang['type_mission'][9];
         }
@@ -206,72 +205,22 @@ require_once dirname(__FILE__) .'/common.php';
 
 	CheckPlanetUsedFields($CurrentPlanet);
 
+	// Newbie protection and vacation mode apply to every occupied target.
 	$HeDBRec = null;
-	if(!$UsedPlanet && $YourPlanet){ //Checks inutiles pour la colonisation
-		if ($targetOwner == '') {
-			$HeDBRec = $user;
-		} elseif ($targetOwner != '') {
-			$HeDBRec = Database::fetch('SELECT id, urlaubs_modus, ally_id FROM {{table}} WHERE `id` = ?;', 'users', [$targetOwner]);
-			$HeDBRec = MergeUserTechnology($HeDBRec);
-		}
-
-
-		$UserPoints    = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
-		$User2Points   = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$HeDBRec['id']]);
-
-		$MyGameLevel  = $UserPoints['total_points'];
-		$HeGameLevel  = $User2Points['total_points'];
-		$VacationMode = $HeDBRec['urlaubs_modus'];
-
-		if ($MyGameLevel > ($HeGameLevel * $protectionmulti) AND
-			$targetOwner != '' AND
-			$_POST['mission']     == 1  AND
-			$protection           == 1  AND
-			$HeGameLevel < ($protectiontime * 1000)) {
+	if ($UsedPlanet) {
+		$HeDBRec = $YourPlanet ? $user : Database::fetch('SELECT id, urlaubs_modus, ally_id FROM {{table}} WHERE `id` = ?;', 'users', [$targetOwner]);
+	}
+	if ($HeDBRec !== null && !$YourPlanet) {
+		$points = Database::query('SELECT id_owner, total_points FROM {{table}} WHERE `stat_type` = 1 AND `stat_code` = 1 AND `id_owner` IN (?, ?);', 'statpoints', [$user['id'], $HeDBRec['id']])->fetchAll(PDO::FETCH_KEY_PAIR);
+		$MyGameLevel = (float) ($points[$user['id']] ?? 0);
+		$HeGameLevel = (float) ($points[$HeDBRec['id']] ?? 0);
+		$protectedLimit = $protectiontime * 1000;
+		if ($protection == 1 && in_array($fleetmission, [1, 5, 6], true) && (
+			($MyGameLevel > $HeGameLevel * $protectionmulti && $HeGameLevel < $protectedLimit) ||
+			($MyGameLevel * $protectionmulti < $HeGameLevel && $MyGameLevel < $protectedLimit))) {
 			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
 		}
-
-		if ($MyGameLevel > ($HeGameLevel * $protectionmulti) AND
-			$targetOwner != '' AND
-			$_POST['mission']     == 5  AND
-			$protection           == 1  AND
-			$HeGameLevel < ($protectiontime * 1000)) {
-			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
-		}
-
-		if ($MyGameLevel > ($HeGameLevel * $protectionmulti) AND
-			$targetOwner != '' AND
-			$_POST['mission']     == 6  AND
-			$protection           == 1  AND
-			$HeGameLevel < ($protectiontime * 1000)) {
-			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
-		}
-
-		if (($MyGameLevel * $protectionmulti) < $HeGameLevel AND
-			$targetOwner != '' AND
-			$_POST['mission']     == 1  AND
-			$protection           == 1  AND
-			$MyGameLevel < ($protectiontime * 1000)) {
-			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
-		}
-
-		if (($MyGameLevel * $protectionmulti) < $HeGameLevel AND
-			$targetOwner != '' AND
-			$_POST['mission']     == 5  AND
-			$protection           == 1  AND
-			$MyGameLevel < ($protectiontime * 1000)) {
-			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
-		}
-
-		if (($MyGameLevel * $protectionmulti) < $HeGameLevel AND
-			$targetOwner != '' AND
-			$_POST['mission']     == 6  AND
-			$protection           == 1  AND
-			$MyGameLevel < ($protectiontime * 1000)) {
-			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
-		}
-
-		if ($VacationMode AND $_POST['mission'] != 8) {
+		if ($HeDBRec['urlaubs_modus'] && $fleetmission != 8) {
 			message("<font color=\"lime\"><b>".$lang['fl_vacation_pla']."</b></font>", $lang['fl_vacation_ttl'], "fleet.php", 2);
 		}
 	}
@@ -293,7 +242,7 @@ require_once dirname(__FILE__) .'/common.php';
 		if (isset($HeDBRec) && $HeDBRec['ally_id'] != $user['ally_id'] AND $_POST['mission'] == 4) {
 			message ("<font color=\"red\"><b>". $lang['fl_dont_stay_here'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
-		if (isset($TargetPlanet) && $TargetPlanet['ally_deposit'] < 1 AND $HeDBRec != $user AND $_POST['mission'] == 5) {
+		if (isset($TargetPlanet) && $TargetPlanet['ally_deposit'] < 1 AND $targetOwner != $user['id'] AND $_POST['mission'] == 5) {
 			message ("<font color=\"red\"><b>". $lang['fl_no_allydeposit'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 1)) {
@@ -361,9 +310,9 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	// La flotte part bien de la planete courrante ??
-	if ($_POST['thisgalaxy'] != $CurrentPlanet['galaxy'] |
-		$_POST['thissystem'] != $CurrentPlanet['system'] |
-		$_POST['thisplanet'] != $CurrentPlanet['planet'] |
+	if ($_POST['thisgalaxy'] != $CurrentPlanet['galaxy'] ||
+		$_POST['thissystem'] != $CurrentPlanet['system'] ||
+		$_POST['thisplanet'] != $CurrentPlanet['planet'] ||
 		$_POST['thisplanettype'] != $CurrentPlanet['planet_type']) {
 		message ("<font color=\"red\"><b>". $lang['fl_cheat_origine'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
@@ -481,9 +430,6 @@ require_once dirname(__FILE__) .'/common.php';
 		$page .= "<th>". pretty_number($Count) ."</th>";
 	}
 	$page .= "</tr></table></div></center>";
-
-	// Provisoire
-	sleep (1);
 
 	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentPlanet['id']]);
 

@@ -194,7 +194,7 @@ class Legacies_Block_Image_Png
         if (!is_null($this->_background)) {
             $gdHandler = imageCreateFromPng($this->_background);
         } else {
-            $gdHandler = imageCreateTrueColor();
+            $gdHandler = imageCreateTrueColor(468, 80);
         }
 
         foreach ($this->_texts as $text) {
@@ -256,14 +256,12 @@ $textColor = array(
 $sql = <<<EOF
 SELECT
   users.username AS username,
-  planets.name AS planet_name,
   stats.build_points AS build_points,
   stats.fleet_points AS fleet_points,
   stats.tech_points AS tech_points,
   stats.total_points AS total_points
 FROM {{table}}users AS users
 LEFT JOIN {{table}}statpoints AS stats ON stats.id_owner=users.id
-LEFT JOIN {{table}}planets AS planets ON planets.id_owner=users.id
 WHERE users.id=?
 EOF;
 
@@ -296,10 +294,10 @@ $image
     ->addText($data['game_name'], 24, FONT_FILE, 5, 37, 0, $textColor)
     ->addText($data['username'], 24, FONT_FILE, 250, 37, 0, $textColor)
 
-    ->addText('Batiments:',
+    ->addText('Buildings:',
         14, FONT_FILE, 5, 50, 0, $textColor)
     ->addText(number_format_custom($data['build_points']), 14, FONT_FILE, 100, 50, 0, $textColor)
-    ->addText('Flottes:', 14, FONT_FILE, 5, 70, 0, $textColor)
+    ->addText('Fleets:', 14, FONT_FILE, 5, 70, 0, $textColor)
     ->addText(number_format_custom($data['fleet_points']), 14, FONT_FILE, 100, 70, 0, $textColor)
 
     ->addText('Technologies:', 14, FONT_FILE, 205, 50, 0, $textColor)

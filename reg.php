@@ -49,7 +49,6 @@ if ($_POST) {
 //si la secu est active
 
 if ( $game_config['secu'] == 1 ){
-echo $_session['secu'];
 if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $lang['error_secu']; $errors++; }
 }
 

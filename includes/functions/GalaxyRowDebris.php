@@ -35,13 +35,7 @@ function GalaxyRowDebris ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 	if ($GalaxyRow) {
 		if ($GalaxyRow["metal"] != 0 || $GalaxyRow["crystal"] != 0) {
 			$RecNeeded = ceil(($GalaxyRow["metal"] + $GalaxyRow["crystal"]) / $pricelist[209]['capacity']);
-			if ($RecNeeded < $CurrentRC) {
-				$RecSended = $RecNeeded;
-			} elseif ($RecNeeded >= $CurrentRC) {
-				$RecSended = $CurrentRC;
-			} else {
-				$RecSended = $RecyclerCount;
-			}
+			$RecSended = min($RecNeeded, (int) $CurrentRC);
 			$Result  = "<th style=\"";
 			if       (($GalaxyRow["metal"] + $GalaxyRow["crystal"]) >= 10000000) {
 				$Result .= "background-color: rgb(100, 0, 0);";

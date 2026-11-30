@@ -39,6 +39,8 @@ $lunarow = Database::fetch('SELECT id FROM {{table}} WHERE `id_owner` = ? AND `g
 $mode = isset($_GET['mode']) ? $_GET['mode'] : '';
 $_POST['deleteid'] = isset($_POST['deleteid']) ? intval($_POST['deleteid']) : 0;
 $pl = isset($_GET['pl']) ? $_GET['pl'] : 0;
+$page = '';
+$action = (string) ($_POST['action'] ?? '');
 
 includeLang('resources');
 includeLang('overview');
@@ -46,7 +48,7 @@ includeLang('overview');
 switch ($mode) {
     case 'renameplanet':
         // -----------------------------------------------------------------------------------------------
-        if ($_POST['action'] == $lang['namer']) {
+        if ($action === $lang['namer']) {
             // Reponse au changement de nom de la planete
             $UserPlanet = CheckInputStrings($_POST['newname']);
             $newname = trim($UserPlanet);
@@ -61,7 +63,7 @@ switch ($mode) {
                     Database::query('UPDATE {{table}} SET `name` = ? WHERE `galaxy` = ? AND `system` = ? AND `lunapos` = ? LIMIT 1;', "lunas", [$newname, $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
                 }
             }
-        } elseif ($_POST['action'] == $lang['colony_abandon']) {
+        } elseif ($action === $lang['colony_abandon']) {
             // Handle colony abandonment.
             // Affichage de la forme d'abandon de colonie
             $parse = $lang;
@@ -74,7 +76,7 @@ switch ($mode) {
             $page .= $MustacheEngine->render(gettemplate('overview_deleteplanet'), $parse);
             // Display the colony abandonment form.
             display($page, $lang['rename_and_abandon_planet']);
-        } elseif ($_POST['kolonieloeschen'] == 1 && $_POST['deleteid'] == $user['current_planet']) {
+        } elseif (($_POST['kolonieloeschen'] ?? 0) == 1 && $_POST['deleteid'] == $user['current_planet']) {
                 // Verify the password before abandoning the colony.
                 if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], $user['password']) && $user['id_planet'] != $user['current_planet']) {
 

@@ -88,7 +88,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 					$LaFlotte[$TypeVaisseau] = $NbreVaisseau;
 
 					//Calculate the maximum resources that can be recovered.
-					$FleetCapacity += $pricelist[$TypeVaisseau]['capacity'];
+					$FleetCapacity += $pricelist[$TypeVaisseau]['capacity'] * $NbreVaisseau;
 					// Calculate the fleet's total point value.
 					$FleetPoints   += ($NbreVaisseau * $PointsFlotte[$TypeVaisseau]);
 				}
@@ -112,7 +112,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 				$LostAmount  = (($Hasard * 33) + 1) / 100;
 
 				// Notify the player of the loss.
-				if ($LostAmount == 100) {
+				if ($LostAmount >= 1) {
 					// Supprimer effectivement la flotte
 					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
 					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);

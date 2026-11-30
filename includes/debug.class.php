@@ -63,7 +63,7 @@ class Nova_Core_Debug
      * @param string $message
      * @param string $resource
      * @param int $level
-     * @return unknown_type
+     * @return bool
      */
     public function log($message, $resource = self::DEFAULT_LOGFILE, $level = self::DEBUG)
     {
@@ -121,7 +121,7 @@ EOF;
      * @todo Clean up source code
      * @param $message
      * @param $title
-     * @return unknown_type
+     * @return void
      */
     function error($message, $title)
     {
@@ -131,9 +131,9 @@ EOF;
         $q = Database::fetch('SELECT LAST_INSERT_ID() AS error_id', 'errors');
 
         if (!function_exists('message')) {
-            echo "Erreur, merci de contacter l'admin. Erreur n°: <b>".$q['error_id']."</b>";
+            echo "An error occurred, please contact the administrator. Error #<b>".(int) $q['error_id']."</b>";
         } else {
-            message("Erreur, merci de contacter l'admin. Erreur n°: <b>".$q['error_id']."</b>", "Erreur");
+            message("An error occurred, please contact the administrator. Error #<b>".(int) $q['error_id']."</b>", "Error");
         }
     }
 }

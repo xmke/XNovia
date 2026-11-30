@@ -117,7 +117,7 @@ function ModuleMarchand(array $CurrentPlanet): string
 }
 
 	$Page = ModuleMarchand ( $planetrow );
-	display ( $Page, $lang['mod_marchand'], true, '', false );
+	display($Page, $lang['mod_marchand']);
 
 // -----------------------------------------------------------------------------------------------------------
 // History version

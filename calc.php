@@ -54,8 +54,8 @@ $def_v = array_fill(0, count($def), array(0, 0, 0, 0));
 LoadCookies();
 
 if (!empty($_POST['reset'])) {
-    foreach($_COOKIE as $elm => $con) {
-        setcoookie($elm, '');
+    foreach (['edf', 'inv', 'han', 'def'] as $elm) {
+        setcoookie($elm, '', time() - 3600);
     }
 
     $_POST = array();
@@ -185,8 +185,8 @@ function LoadCookies() {
     if (!empty($_COOKIE['def'])) $deff = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['def']);
 }
 
-function setcoookie($a, $b, $c = '') {
-    @setcookie($a, $b, $c);
+function setcoookie(string $a, string $b, int $c = 0) {
+    setcookie($a, $b, ['expires' => $c, 'httponly' => true, 'samesite' => 'Lax']);
 
     $_COOKIE[$a] = $b;
 }

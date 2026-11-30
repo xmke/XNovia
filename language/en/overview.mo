@@ -82,6 +82,7 @@ $lang['deleteplanet']            = "Delete Planet!";
 $lang['security_query']          = "Player Security";
 $lang['name']                    = "Name";
 $lang['namer']                   = "Rename";
+$lang['rename_and_abandon_planet'] = 'Rename or abandon planet';
 $lang['password']                = "Password";
 $lang['confirm_planet_delete']   = "Confirm the deletion of the planet";
 $lang['confirmed_with_password'] = ", please confirm by entering your password below!";

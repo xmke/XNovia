@@ -95,4 +95,4 @@ if ($Id == 12) {
 $parse['Liste'] = $Liste;
 $page = $MustacheEngine->render($PageTPL, $parse);
 
-display ($page, $lang['Tech'], false, '', false);
+display ($page, $lang['Tech'], false);

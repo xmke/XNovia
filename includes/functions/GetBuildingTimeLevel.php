@@ -43,24 +43,7 @@ function GetBuildingTimeLevel ($user, $planet, $Element, $level) {
 		// Technology research.
 		$cost_metal   = floor($pricelist[$Element]['metal']   * pow($pricelist[$Element]['factor'], $level));
 		$cost_crystal = floor($pricelist[$Element]['crystal'] * pow($pricelist[$Element]['factor'], $level));
-		$intergal_lab = $user[$resource[123]];
-		if       ( $intergal_lab < "1" ) {
-			$lablevel = $planet[$resource['31']];
-		} elseif ( $intergal_lab >= "1" ) {
-			$empire = Database::query('SELECT * FROM {{table}} WHERE id_owner=?;', 'planets', [$user[id]]);
-			$NbLabs = 0;
-			while ($colonie = $empire->fetch(PDO::FETCH_BOTH)) {
-				$techlevel[$NbLabs] = $colonie[$resource['31']];
-				$NbLabs++;
-			}
-			if ($intergal_lab >= "1") {
-				$lablevel = 0;
-				for ($lab = 1; $lab <= $intergal_lab; $lab++) {
-					asort($techlevel);
-					$lablevel += $techlevel[$lab - 1];
-				}
-			}
-		}
+		$lablevel     = GetResearchLabLevel($user, $planet);
 		$time         = (($cost_metal + $cost_crystal) / $game_config['game_speed']) / (($lablevel + 1) * 2);
 		$time         = floor(($time * 60 * 60) * (1 - (($user['rpg_scientifique']) * 0.1)));
 	} elseif (in_array($Element, $reslist['defense'])) {

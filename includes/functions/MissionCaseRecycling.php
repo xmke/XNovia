@@ -118,7 +118,7 @@ function MissionCaseRecycling ($FleetRow) {
 		if ($FleetRow['fleet_end_time'] <= time()) {
 			// Mettre le message de retour de flotte
 			$Message         = sprintf( $lang['sys_tran_mess_owner'],
-						$TargetName, GetTargetAdressLink($FleetRow, ''),
+						$lang['Debris'] ?? '', GetTargetAdressLink($FleetRow, ''),
 						pretty_number($FleetRow['fleet_resource_metal']), $lang['Metal'],
 						pretty_number($FleetRow['fleet_resource_crystal']), $lang['Crystal'],
 						pretty_number($FleetRow['fleet_resource_deuterium']), $lang['Deuterium'] );

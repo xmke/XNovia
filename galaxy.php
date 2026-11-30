@@ -145,7 +145,7 @@ require_once dirname(__FILE__) .'/common.php';
 
     $page .= "</tbody></table></div>";
 
-    display ($page, $lang['Galaxy'], false, '', false);
+    display ($page, $lang['Galaxy'], false);
 
 // -----------------------------------------------------------------------------------------------------------
 // History version

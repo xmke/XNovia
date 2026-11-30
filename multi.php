@@ -56,7 +56,7 @@ if ($Mode == 'add') {
     }
     $Joueur = $user['username'];
 
-    Database::query('INSERT INTO {{table}} SET player=?, text=?', 'multi', [$Joueur, $Texte]);
+    Database::query('INSERT INTO {{table}} SET player=?, sharer=0, reason=?', 'multi', [$user['id'], $Texte]);
 
 
     message($lang['sys_request_ok'],$lang['sys_ok']);

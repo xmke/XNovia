@@ -99,7 +99,7 @@ function MissionCaseDestruction($FleetRow)
             }
          }
 
-         include_once($ugamela_root_path . 'includes/ResolveFleetCombat.php');
+         require_once(ROOT_PATH . 'includes/ResolveFleetCombat.php');
 
          // Start measuring combat processing time.
          $starttime = microtime(true);

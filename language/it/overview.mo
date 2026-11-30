@@ -82,6 +82,7 @@ $lang['deleteplanet']            = "Pianeta cancellato!";
 $lang['security_query']          = "Richiesta di sicurezza";
 $lang['name']                    = "Nome";
 $lang['namer']                   = "Rinonima";
+$lang['rename_and_abandon_planet'] = 'Rinomina o abbandona il pianeta';
 $lang['password']                = "Password";
 $lang['confirm_planet_delete']   = "Conferma cancellazione pianeta";
 $lang['confirmed_with_password'] = "Conferma con password";

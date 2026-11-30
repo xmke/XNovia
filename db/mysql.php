@@ -96,7 +96,7 @@ final class Database
             }
             $statement->execute();
         } catch (PDOException $exception) {
-            error_log('Database operation failed (SQLSTATE ' . $exception->getCode() . ').');
+            error_log('Database operation failed: ' . $exception->getMessage());
             throw new RuntimeException('Database operation failed.');
         }
         return $statement;

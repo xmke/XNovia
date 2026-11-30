@@ -67,9 +67,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$QryUpdateUser   .= "`uid` = ?;";
 			Database::query($QryUpdateUser, 'users_tech', [$CurrentUser[$resource[$ThePlanet['b_tech_id']]], $CurrentUser['id']]);
 			$ThePlanet["b_tech_id"] = 0;
-			if (isset($WorkingPlanet)) {
-				$WorkingPlanet = $ThePlanet;
-			} else {
+			if ($ThePlanet['id'] == $CurrentPlanet['id']) {
 				$CurrentPlanet = $ThePlanet;
 			}
 			$Result['WorkOn'] = "";

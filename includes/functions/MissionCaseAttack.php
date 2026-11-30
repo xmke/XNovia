@@ -89,7 +89,7 @@ function MissionCaseAttack ($FleetRow)
                 }
             }
 
-            include_once($xnova_root_path . 'includes/ResolveFleetCombat.php');
+            require_once(ROOT_PATH . 'includes/ResolveFleetCombat.php');
             // Start measuring combat processing time.
             $mtime = microtime();
             $mtime = explode(" ", $mtime);

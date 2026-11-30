@@ -135,4 +135,4 @@ require_once dirname(__FILE__) .'/common.php';
 		$page = $MustacheEngine->render( $PageTPL, $parse );
 	}
 
-	display ($page, $lang['sys_phalanx'], false, '', false);
+	display ($page, $lang['sys_phalanx'], false);

@@ -28,6 +28,25 @@
  *
  */
 
+/**
+ * Effective laboratory level: the current lab plus, with the intergalactic
+ * research network, the best labs of as many other colonies as its level.
+ */
+function GetResearchLabLevel(array $user, array $planet): int
+{
+	global $resource;
+
+	$labLevel = (int) ($planet[$resource[31]] ?? 0);
+	$network  = (int) ($user[$resource[123]] ?? 0);
+	if ($network < 1) {
+		return $labLevel;
+	}
+	$column = $resource[31];
+	$labs = Database::query("SELECT `{$column}` FROM {{table}} WHERE id_owner = ? AND id <> ? ORDER BY `{$column}` DESC LIMIT ?;", 'planets', [$user['id'], $planet['id'], $network]);
+
+	return $labLevel + array_sum(array_map('intval', $labs->fetchAll(PDO::FETCH_COLUMN)));
+}
+
 function GetBuildingTime ($user, $planet, $Element, $ResearchMode = false) {
 	global $pricelist, $resource, $reslist, $game_config;
 
@@ -48,25 +67,7 @@ function GetBuildingTime ($user, $planet, $Element, $ResearchMode = false) {
 		// Technology research.
 		$cost_metal   = floor($pricelist[$Element]['metal']   * pow($pricelist[$Element]['factor'], $level));
 		$cost_crystal = floor($pricelist[$Element]['crystal'] * pow($pricelist[$Element]['factor'], $level));
-		$intergal_lab = $user[$resource[123]];
-		if       ( $intergal_lab < "1" ) {
-			$lablevel = $planet[$resource['31']];
-		} elseif ( $intergal_lab >= "1" ) {
-			$empire = Database::query("SELECT `".$resource['31']."` FROM {{table}} WHERE id_owner=?;", 'planets', [$user['id']]);
-			$NbLabs = 0;
-			while ($colonie = $empire->fetch(PDO::FETCH_BOTH)) {
-				$techlevel[$NbLabs] = $colonie[$resource['31']];
-				$NbLabs++;
-			}
-
-			if ($intergal_lab >= "1") {
-				$lablevel = 0;
-				for ($lab = 1; $lab <= $intergal_lab; $lab++) {
-					asort($techlevel);
-					$lablevel += isset($techlevel) && isset($techlevel[$lab - 1]) ? $techlevel[$lab - 1] : 0;
-				}
-			}
-		}
+		$lablevel     = GetResearchLabLevel($user, $planet);
 		$time         = (($cost_metal + $cost_crystal) / $game_config['game_speed']) / (($lablevel + 1) * 2);
 		$time         = floor(($time * 60 * 60) * (1 - (($user['rpg_scientifique']) * 0.1)));
 	} elseif (in_array($Element, $reslist['defense'])) {
