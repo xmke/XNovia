@@ -32,97 +32,64 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-function ModuleMarchand ( &$CurrentPlanet ) {
-	global $lang, $_POST, $MustacheEngine;
+function ModuleMarchand(array $CurrentPlanet): string
+{
+    global $lang, $MustacheEngine, $game_config, $user;
 
-	includeLang('marchand');
-
-	$parse   = $lang;
-
-	if (isset($_POST['ress']) && $_POST['ress'] != '') {
-		$PageTPL   = gettemplate('message_body');
-		$Error     = false;
-		$CheatTry  = false;
-		$Metal     = $_POST['metal'];
-		$Crystal   = $_POST['cristal'];
-		$Deuterium = $_POST['deut'];
-		if ($Metal < 0) {
-			$Metal     *= -1;
-			$CheatTry   = true;
-		}
-		if ($Crystal < 0) {
-			$Crystal   *= -1;
-			$CheatTry   = true;
-		}
-		if ($Deuterium < 0) {
-			$Deuterium *= -1;
-			$CheatTry   = true;
-		}
-		if ($CheatTry  == false) {
-			switch ($_POST['ress']) {
-				case 'metal':
-					$Necessaire   = (( $Crystal * 2) + ( $Deuterium * 4));
-					if ($CurrentPlanet['metal'] > $Necessaire) {
-						$CurrentPlanet['metal'] -= $Necessaire;
-					} else {
-						$Message = $lang['mod_ma_noten'] ." ". $lang['Metal'] ."! ";
-						$Error   = true;
-					}
-					break;
-
-				case 'cristal':
-					$Necessaire   = (( $Metal * 0.5) + ( $Deuterium * 2));
-					if ($CurrentPlanet['crystal'] > $Necessaire) {
-						$CurrentPlanet['crystal'] -= $Necessaire;
-					} else {
-						$Message = $lang['mod_ma_noten'] ." ". $lang['Crystal'] ."! ";
-						$Error   = true;
-					}
-					break;
-
-				case 'deuterium':
-					$Necessaire   = (( $Metal * 0.25) + ( $Crystal * 0.5));
-					if ($CurrentPlanet['deuterium'] > $Necessaire) {
-						$CurrentPlanet['deuterium'] -= $Necessaire;
-					} else {
-						$Message = $lang['mod_ma_noten'] ." ". $lang['Deuterium'] ."! ";
-						$Error   = true;
-					}
-					break;
-			}
-		}
-		if ($Error == false) {
-			if ($CheatTry == true) {
-				$CurrentPlanet['metal']      = 0;
-				$CurrentPlanet['crystal']    = 0;
-				$CurrentPlanet['deuterium']  = 0;
-			} else {
-				$CurrentPlanet['metal']     += $Metal;
-				$CurrentPlanet['crystal']   += $Crystal;
-				$CurrentPlanet['deuterium'] += $Deuterium;
-			}
-
-			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-			$QryUpdatePlanet .= "`metal` = ?, ";
-			$QryUpdatePlanet .= "`crystal` = ?, ";
-			$QryUpdatePlanet .= "`deuterium` = ? ";
-			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = ?;";
-			Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['metal'], $CurrentPlanet['crystal'], $CurrentPlanet['deuterium'], $CurrentPlanet['id']]);
-			$Message = $lang['mod_ma_done'];
-		}
-		if ($Error == true) {
-			$parse['title'] = $lang['mod_ma_error'];
-		} else {
-			$parse['title'] = $lang['mod_ma_donet'];
-		}
-		$parse['mes']   = $Message;
+    includeLang('marchand');
+    if ((int) $game_config['enable_marchand'] !== 1) {
+        http_response_code(403);
+        exit;
+    }
+    $parse = $lang + ['csrf_token' => csrfToken()];
+    if (isset($_POST['ress'])) {
+        requireCsrfPost();
+        $payment = $_POST['ress'];
+        $rates = ['metal' => ['cristal' => 2, 'deut' => 4],
+            'cristal' => ['metal' => 0.5, 'deut' => 2],
+            'deuterium' => ['metal' => 0.25, 'cristal' => 0.5]];
+        if (!is_string($payment) || !isset($rates[$payment])) {
+            http_response_code(400);
+            exit;
+        }
+        $columns = ['metal' => 'metal', 'cristal' => 'crystal', 'deut' => 'deuterium'];
+        $assignments = [];
+        $counts = [];
+        $cost = 0;
+        foreach ($rates[$payment] as $field => $rate) {
+            $value = $_POST[$field] ?? '';
+            $count = $value === '' ? 0 : filter_var($value, FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 0, 'max_range' => intdiv(PHP_INT_MAX, 8)]]);
+            if ($count === false) {
+                http_response_code(400);
+                exit;
+            }
+            $column = $columns[$field];
+            $assignments[] = "`{$column}` = `{$column}` + ?";
+            $counts[] = $count;
+            $cost += $count * $rate;
+        }
+        if ($cost <= 0) {
+            http_response_code(400);
+            exit;
+        }
+        $debit = ['metal' => 'metal', 'cristal' => 'crystal', 'deuterium' => 'deuterium'][$payment];
+        $assignments[] = "`{$debit}` = `{$debit}` - ?";
+        $trade = Database::query(
+            'UPDATE {{table}} SET ' . implode(', ', $assignments)
+            . " WHERE id = ? AND id_owner = ? AND destruyed = 0 AND `{$debit}` >= ?",
+            'planets', [...$counts, $cost, $CurrentPlanet['id'], $user['id'], $cost]
+        );
+        $success = $trade->rowCount() === 1;
+        $parse['title'] = $lang[$success ? 'mod_ma_donet' : 'mod_ma_error'];
+        $parse['mes'] = $success ? $lang['mod_ma_done'] : $lang['mod_ma_noten'];
+        $PageTPL = gettemplate('message_body');
 	} else {
 		if (!isset($_POST['action'])) {
 			$PageTPL = gettemplate('marchand_main');
 		} else {
 			$parse['mod_ma_res']   = "1";
-			switch ($_POST['choix']) {
+			switch ($_POST['choix'] ?? '') {
 				case 'metal':
 					$PageTPL = gettemplate('marchand_metal');
 					$parse['mod_ma_res_a'] = "2";
@@ -138,6 +105,9 @@ function ModuleMarchand ( &$CurrentPlanet ) {
 					$parse['mod_ma_res_a'] = "0.25";
 					$parse['mod_ma_res_b'] = "0.5";
 					break;
+                default:
+                    http_response_code(400);
+                    exit;
 			}
 		}
 	}

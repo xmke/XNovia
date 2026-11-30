@@ -20,6 +20,7 @@ function calcul() {
 <br>
 <center>
 <form id="marchand" action="marchand.php" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <input type="hidden" name="ress" value="cristal">
 <table width="569">
 <tr>
