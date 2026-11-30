@@ -36,7 +36,7 @@ require_once dirname(__FILE__) .'/common.php';
 	includeLang('phalanx');
 
 	$PageTPL     = gettemplate('phalanx_body');
-	$PhalanxMoon = doquery ("SELECT * FROM {{table}} WHERE `id` = '". $user['current_planet'] ."';", 'planets', true);
+	$PhalanxMoon = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 
 	if ( $PhalanxMoon['planet_type'] == 3) {
 		$parse                     = $lang;
@@ -47,7 +47,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$parse['phl_pl_name']      = $user['username'];
 
 		if ( $PhalanxMoon['deuterium'] > 10000 ) {
-			doquery ("UPDATE {{table}} SET `deuterium` = `deuterium` - '10000' WHERE `id` = '". $user['current_planet'] ."';", 'planets');
+			Database::query('UPDATE {{table}} SET `deuterium` = `deuterium` - \'10000\' WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 			$parse['phl_er_deuter'] = "";
 			$DoScan                 = true;
 		} else {
@@ -61,28 +61,28 @@ require_once dirname(__FILE__) .'/common.php';
 			$Planet  = $_GET["planet"];
 			$PlType  = $_GET["planettype"];
 
-			$TargetInfo = doquery("SELECT * FROM {{table}} WHERE `galaxy` = '". $Galaxy ."' AND `system` = '". $System ."' AND `planet` = '". $Planet ."' AND `planet_type` = '". $PlType ."';", 'planets', true);
+			$TargetInfo = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$Galaxy, $System, $Planet, $PlType]);
 			$TargetName = $TargetInfo['name'];
 
 			$QryLookFleets  = "SELECT * ";
 			$QryLookFleets .= "FROM {{table}} ";
 			$QryLookFleets .= "WHERE ( ( ";
-			$QryLookFleets .= "`fleet_start_galaxy` = '". $Galaxy ."' AND ";
-			$QryLookFleets .= "`fleet_start_system` = '". $System ."' AND ";
-			$QryLookFleets .= "`fleet_start_planet` = '". $Planet ."' AND ";
-			$QryLookFleets .= "`fleet_start_type` = '". $PlType ."' ";
+			$QryLookFleets .= "`fleet_start_galaxy` = ? AND ";
+			$QryLookFleets .= "`fleet_start_system` = ? AND ";
+			$QryLookFleets .= "`fleet_start_planet` = ? AND ";
+			$QryLookFleets .= "`fleet_start_type` = ? ";
 			$QryLookFleets .= ") OR ( ";
-			$QryLookFleets .= "`fleet_end_galaxy` = '". $Galaxy ."' AND ";
-			$QryLookFleets .= "`fleet_end_system` = '". $System ."' AND ";
-			$QryLookFleets .= "`fleet_end_planet` = '". $Planet ."' AND ";
-			$QryLookFleets .= "`fleet_end_type` = '". $PlType ."' ";
+			$QryLookFleets .= "`fleet_end_galaxy` = ? AND ";
+			$QryLookFleets .= "`fleet_end_system` = ? AND ";
+			$QryLookFleets .= "`fleet_end_planet` = ? AND ";
+			$QryLookFleets .= "`fleet_end_type` = ? ";
 			$QryLookFleets .= ") ) ";
 			$QryLookFleets .= "ORDER BY `fleet_start_time`;";
 
-			$FleetToTarget  = doquery( $QryLookFleets, 'fleets' );
+			$FleetToTarget  = Database::query($QryLookFleets, 'fleets', [$Galaxy, $System, $Planet, $PlType, $Galaxy, $System, $Planet, $PlType]);
 
-			if (mysqli_num_rows($FleetToTarget) <> 0 ) {
-				while ($FleetRow = mysqli_fetch_array($FleetToTarget)) {
+			if ($FleetToTarget->rowCount() <> 0 ) {
+				while ($FleetRow = $FleetToTarget->fetch(PDO::FETCH_BOTH)) {
 					$Record++;
 
 					// Discrimination de l'heure

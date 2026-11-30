@@ -115,7 +115,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 				if ($LostAmount == 100) {
 					// Supprimer effectivement la flotte
 					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
-					doquery ("DELETE FROM {{table}} WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
+					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
 				} else {
 					foreach ($LaFlotte as $Ship => $Count) {
 						$LostShips[$Ship] = intval($Count * $LostAmount);
@@ -123,17 +123,17 @@ function MissionCaseExpedition ( $FleetRow ) {
 					}
 
 					$QryUpdateFleet  = "UPDATE {{table}} SET ";
-					$QryUpdateFleet .= "`fleet_array` = '". $NewFleetArray ."', ";
+					$QryUpdateFleet .= "`fleet_array` = ?, ";
 					$QryUpdateFleet .= "`fleet_mess` = '1'  ";
 					$QryUpdateFleet .= "WHERE ";
-					$QryUpdateFleet .= "`fleet_id` = '". $FleetRow["fleet_id"] ."';";
-					doquery( $QryUpdateFleet, 'fleets');
+					$QryUpdateFleet .= "`fleet_id` = ?;";
+					Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
 					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_1'] );
 				}
 
 			} elseif ($Hasard == 3) {
 				// The expedition found nothing.
-				doquery("UPDATE {{table}} SET `fleet_mess` = '1' WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
+				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
 				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_1'] );
 			} elseif ($Hasard >= 4 && $Hasard < 7) {
 				// Gains de ressources
@@ -146,13 +146,13 @@ function MissionCaseExpedition ( $FleetRow ) {
 					$FoundDeute  = intval($FoundGoods / 6);
 
 					$QryUpdateFleet  = "UPDATE {{table}} SET ";
-					$QryUpdateFleet .= "`fleet_resource_metal` = `fleet_resource_metal` + '". $FoundMetal ."', ";
-					$QryUpdateFleet .= "`fleet_resource_crystal` = `fleet_resource_crystal` + '". $FoundCrist ."', ";
-					$QryUpdateFleet .= "`fleet_resource_deuterium` = `fleet_resource_deuterium` + '". $FoundDeute ."', ";
+					$QryUpdateFleet .= "`fleet_resource_metal` = `fleet_resource_metal` + ?, ";
+					$QryUpdateFleet .= "`fleet_resource_crystal` = `fleet_resource_crystal` + ?, ";
+					$QryUpdateFleet .= "`fleet_resource_deuterium` = `fleet_resource_deuterium` + ?, ";
 					$QryUpdateFleet .= "`fleet_mess` = '1'  ";
 					$QryUpdateFleet .= "WHERE ";
-					$QryUpdateFleet .= "`fleet_id` = '". $FleetRow["fleet_id"] ."';";
-					doquery( $QryUpdateFleet, 'fleets');
+					$QryUpdateFleet .= "`fleet_id` = ?;";
+					Database::query($QryUpdateFleet, 'fleets', [$FoundMetal, $FoundCrist, $FoundDeute, $FleetRow["fleet_id"]]);
 					$Message = sprintf($lang['sys_expe_found_goods'],
 						pretty_number($FoundMetal), $lang['Metal'],
 						pretty_number($FoundCrist), $lang['Crystal'],
@@ -161,7 +161,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 				}
 			} elseif ($Hasard == 7) {
 				// The expedition found nothing.
-				doquery("UPDATE {{table}} SET `fleet_mess` = '1' WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
+				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
 				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_2'] );
 			} elseif ($Hasard >= 8 && $Hasard < 11) {
 				// Gain de vaisseaux
@@ -188,11 +188,11 @@ function MissionCaseExpedition ( $FleetRow ) {
 				}
 
 				$QryUpdateFleet  = "UPDATE {{table}} SET ";
-				$QryUpdateFleet .= "`fleet_array` = '". $NewFleetArray ."', ";
+				$QryUpdateFleet .= "`fleet_array` = ?, ";
 				$QryUpdateFleet .= "`fleet_mess` = '1'  ";
 				$QryUpdateFleet .= "WHERE ";
-				$QryUpdateFleet .= "`fleet_id` = '". $FleetRow["fleet_id"] ."';";
-				doquery( $QryUpdateFleet, 'fleets');
+				$QryUpdateFleet .= "`fleet_id` = ?;";
+				Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
 				$Message = $lang['sys_expe_found_ships']. $FoundShipMess . "";
 				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
 			}
@@ -215,18 +215,18 @@ function MissionCaseExpedition ( $FleetRow ) {
 			$QryUpdatePlanet .= "`crystal` = `crystal` + ". $FleetRow['fleet_resource_crystal'] .", ";
 			$QryUpdatePlanet .= "`deuterium` = `deuterium` + ". $FleetRow['fleet_resource_deuterium'] ." ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`galaxy` = '". $FleetRow['fleet_start_galaxy'] ."' AND ";
-			$QryUpdatePlanet .= "`system` = '". $FleetRow['fleet_start_system'] ."' AND ";
-			$QryUpdatePlanet .= "`planet` = '". $FleetRow['fleet_start_planet'] ."' AND ";
-			$QryUpdatePlanet .= "`planet_type` = '". $FleetRow['fleet_start_type'] ."' ";
+			$QryUpdatePlanet .= "`galaxy` = ? AND ";
+			$QryUpdatePlanet .= "`system` = ? AND ";
+			$QryUpdatePlanet .= "`planet` = ? AND ";
+			$QryUpdatePlanet .= "`planet_type` = ? ";
 			$QryUpdatePlanet .= "LIMIT 1 ;";
-			doquery( $QryUpdatePlanet, 'planets');
+			Database::query($QryUpdatePlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
 
 			// Notify the player that the fleet returned.
 			SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_time'], 15, $MessSender, $MessTitle, $lang['sys_expe_back_home'] );
 
 			// Suppression de la flotte
-			doquery ("DELETE FROM {{table}} WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
+			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
 		}
 	}
 }

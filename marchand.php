@@ -103,12 +103,12 @@ function ModuleMarchand ( &$CurrentPlanet ) {
 			}
 
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-			$QryUpdatePlanet .= "`metal` = '".     $CurrentPlanet['metal']     ."', ";
-			$QryUpdatePlanet .= "`crystal` = '".   $CurrentPlanet['crystal']   ."', ";
-			$QryUpdatePlanet .= "`deuterium` = '". $CurrentPlanet['deuterium'] ."' ";
+			$QryUpdatePlanet .= "`metal` = ?, ";
+			$QryUpdatePlanet .= "`crystal` = ?, ";
+			$QryUpdatePlanet .= "`deuterium` = ? ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = '".        $CurrentPlanet['id']        ."';";
-			doquery ( $QryUpdatePlanet , 'planets');
+			$QryUpdatePlanet .= "`id` = ?;";
+			Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['metal'], $CurrentPlanet['crystal'], $CurrentPlanet['deuterium'], $CurrentPlanet['id']]);
 			$Message = $lang['mod_ma_done'];
 		}
 		if ($Error == true) {

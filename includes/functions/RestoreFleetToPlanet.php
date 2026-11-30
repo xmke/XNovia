@@ -60,7 +60,7 @@ function RestoreFleetToPlanet ( $FleetRow, $Start = true ) {
 		$QryUpdatePlanet  .= "`planet_type` = '". $FleetRow['fleet_end_type'] ."' ";
 	}
 	$QryUpdatePlanet  .= "LIMIT 1;";
-	doquery( $QryUpdatePlanet, 'planets');
+	Database::query($QryUpdatePlanet, 'planets');
 
 }
 

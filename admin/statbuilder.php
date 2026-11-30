@@ -41,44 +41,12 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 	includeLang('admin/interface');
 
 	$StatDate   = time();
-	/*doquery("TRUNCATE TABLE {{table}}", "statpoints");
-	$users = doquery("SELECT * from game_users WHERE 1", "users");
-	while($u = mysqli_fetch_assoc($users)){
-			$QryInsertStats  = "INSERT INTO {{table}} SET ";
-			$QryInsertStats .= "`id_owner` = '". $u['id'] ."', ";
-			$QryInsertStats .= "`id_ally` = '". $u['ally_id'] ."', ";
-			$QryInsertStats .= "`stat_type` = '1', "; // 1 pour joueur , 2 pour alliance
-			$QryInsertStats .= "`stat_code` = '1', "; // de 1 a 5 mis a jour de maniere automatique
-			$QryInsertStats .= "`tech_points` = '0', ";
-			$QryInsertStats .= "`tech_count` = '0', ";
-			$QryInsertStats .= "`tech_rank` = '0', ";
-			$QryInsertStats .= "`tech_old_rank` = '0', ";
-			$QryInsertStats .= "`build_points` = '0', ";
-			$QryInsertStats .= "`build_count` = '0', ";
-			$QryInsertStats .= "`build_rank` = '0', ";
-			$QryInsertStats .= "`build_old_rank` = '0', ";
-			$QryInsertStats .= "`defs_points` = '0', ";
-			$QryInsertStats .= "`defs_count` = '0', ";
-			$QryInsertStats .= "`defs_rank` = '0', ";
-			$QryInsertStats .= "`defs_old_rank` = '0', ";
-			$QryInsertStats .= "`fleet_points` = '0', ";
-			$QryInsertStats .= "`fleet_count` = '0', ";
-			$QryInsertStats .= "`fleet_rank` = '0', ";
-			$QryInsertStats .= "`fleet_old_rank` = '0', ";
-			$QryInsertStats .= "`total_points` = '0', ";
-			$QryInsertStats .= "`total_count` = '0', ";
-			$QryInsertStats .= "`total_rank` = '0', ";
-			$QryInsertStats .= "`total_old_rank` = '0', ";
-			$QryInsertStats .= "`stat_date` = '". time() ."';";
-			doquery ( $QryInsertStats , 'statpoints');
-	}
 
-die();*/
 	// Rotate the statistics.
-	//doquery ( "UPDATE {{table}} SET `stat_code` = `stat_code` + '1';" , 'statpoints');
+
 
 	//@Todo
-	//$GameUsers  = doquery("SELECT * FROM {{table}} WHERE authlevel<3", 'users');
+
 
 	
 	$GameUsers = <<<SQL_EOF
@@ -113,7 +81,7 @@ die();*/
 		s.stat_type = 1
 SQL_EOF;
 
-	$GameUsers  = doquery($GameUsers, 'users'); //@todo prefix
+	$GameUsers  = Database::query($GameUsers, 'users'); //@todo prefix
 	$MesurablePlanetsUnits = array_merge($reslist['build'], $reslist['defense'], $reslist['fleet']);
 
 	$PlanetQry = "SELECT id, points, ";
@@ -124,7 +92,7 @@ SQL_EOF;
 	$PlanetQry .= " FROM {{table}} WHERE `id_owner` = %s";
 	
 
-	while ($CurUser = mysqli_fetch_assoc($GameUsers)) {
+	while ($CurUser = $GameUsers->fetch(PDO::FETCH_ASSOC)) {
 		
 		
 		
@@ -143,8 +111,8 @@ SQL_EOF;
 		$GCount         = $TTechCount;
 		$GPoints        = $TTechPoints;
 		$UsrPlanets = sprintf($PlanetQry, $CurUser['id']);
-		$UsrPlanets     = doquery($UsrPlanets, 'planets');
-		while ($CurPlanet = mysqli_fetch_assoc($UsrPlanets) ) {
+		$UsrPlanets     = Database::query($UsrPlanets, 'planets');
+		while ($CurPlanet = $UsrPlanets->fetch(PDO::FETCH_ASSOC) ) {
 			$Points           = GetBuildPoints ( $CurPlanet );
 			$TBuildCount     += $Points['BuildCount'];
 			$GCount          += $Points['BuildCount'];
@@ -166,10 +134,10 @@ SQL_EOF;
 			$GPoints         += $PlanetPoints;
 			if($CurPlanet['points'] != $PlanetPoints){
 				$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-				$QryUpdatePlanet .= "`points` = '". $PlanetPoints ."' ";
+				$QryUpdatePlanet .= "`points` = ? ";
 				$QryUpdatePlanet .= "WHERE ";
-				$QryUpdatePlanet .= "`id` = '". $CurPlanet['id'] ."';";
-				doquery ( $QryUpdatePlanet , 'planets');
+				$QryUpdatePlanet .= "`id` = ?;";
+				Database::query($QryUpdatePlanet, 'planets', [$PlanetPoints, $CurPlanet['id']]);
 			}
 		}
 		
@@ -256,72 +224,17 @@ SQL_EOF;
 			$QryInsertStats .= "`stat_date` = '". $StatDate ."' ";
 			$QryInsertStats .= "WHERE `id_owner` = '". $CurUser['id'] ."' AND `stat_type` = '1';";// 1 pour joueur , 2 pour alliance
 			if($hasModifications){
-				doquery ( $QryInsertStats , 'statpoints');
+				Database::query($QryInsertStats, 'statpoints');
 			}
 			
 			
 		
 		// Suppression de l'ancien enregistrement
-		//doquery ("DELETE FROM {{table}} WHERE `stat_type` = '1' AND `id_owner` = '".$CurUser['id']."';",'statpoints');
-	
+
+
 	}
 
-	/*
-	$Rank           = 1;
-	$RankQry        = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' ORDER BY `tech_points` DESC;", 'statpoints');
-	while ($TheRank = mysqli_fetch_assoc($RankQry) ) {
-		$QryUpdateStats  = "UPDATE {{table}} SET ";
-		$QryUpdateStats .= "`tech_rank` = '". $Rank ."' ";
-		$QryUpdateStats .= "WHERE ";
-		$QryUpdateStats .= " `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $TheRank['id_owner'] ."';";
-		doquery ( $QryUpdateStats , 'statpoints');
-		$Rank++;
-	}
 
-	$Rank           = 1;
-	$RankQry        = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' ORDER BY `build_points` DESC;", 'statpoints');
-	while ($TheRank = mysqli_fetch_assoc($RankQry) ) {
-		$QryUpdateStats  = "UPDATE {{table}} SET ";
-		$QryUpdateStats .= "`build_rank` = '". $Rank ."' ";
-		$QryUpdateStats .= "WHERE ";
-		$QryUpdateStats .= " `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $TheRank['id_owner'] ."';";
-		doquery ( $QryUpdateStats , 'statpoints');
-		$Rank++;
-	}
-
-	$Rank           = 1;
-	$RankQry        = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' ORDER BY `defs_points` DESC;", 'statpoints');
-	while ($TheRank = mysqli_fetch_assoc($RankQry) ) {
-		$QryUpdateStats  = "UPDATE {{table}} SET ";
-		$QryUpdateStats .= "`defs_rank` = '". $Rank ."' ";
-		$QryUpdateStats .= "WHERE ";
-		$QryUpdateStats .= " `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $TheRank['id_owner'] ."';";
-		doquery ( $QryUpdateStats , 'statpoints');
-		$Rank++;
-	}
-
-	$Rank           = 1;
-	$RankQry        = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' ORDER BY `fleet_points` DESC;", 'statpoints');
-	while ($TheRank = mysqli_fetch_assoc($RankQry) ) {
-		$QryUpdateStats  = "UPDATE {{table}} SET ";
-		$QryUpdateStats .= "`fleet_rank` = '". $Rank ."' ";
-		$QryUpdateStats .= "WHERE ";
-		$QryUpdateStats .= " `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $TheRank['id_owner'] ."';";
-		doquery ( $QryUpdateStats , 'statpoints');
-		$Rank++;
-	}
-
-	$Rank           = 1;
-	$RankQry        = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' ORDER BY `total_points` DESC;", 'statpoints');
-	while ($TheRank = mysqli_fetch_assoc($RankQry) ) {
-		$QryUpdateStats  = "UPDATE {{table}} SET ";
-		$QryUpdateStats .= "`total_rank` = '". $Rank ."' ";
-		$QryUpdateStats .= "WHERE ";
-		$QryUpdateStats .= " `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $TheRank['id_owner'] ."';";
-		doquery ( $QryUpdateStats , 'statpoints');
-		$Rank++;
-	}
-	*/
 	//@Todo : Can rank be calculated when rendering?
 	// Alliance statistics.
 	
@@ -340,9 +253,9 @@ ON a.id = s.id_owner
 WHERE
 s.stat_type = 2
 SQL_EOF;
-	$GameAllys  = doquery($GameAllys, 'alliance'); //todo db prefix
+	$GameAllys  = Database::query($GameAllys, 'alliance'); //todo db prefix
 
-	while ($CurAlly = mysqli_fetch_assoc($GameAllys)) {
+	while ($CurAlly = $GameAllys->fetch(PDO::FETCH_ASSOC)) {
 		// Retrieve the previous statistics.
 		$OldTotalRank = isset($CurAlly['total_rank']) ? $CurAlly['total_rank'] : 0;
 		$OldTechRank  = isset($CurAlly['tech_rank']) ? $CurAlly['tech_rank'] : 0;
@@ -351,7 +264,7 @@ SQL_EOF;
 		$OldFleetRank = isset($CurAlly['fleet_rank']) ? $CurAlly['fleet_rank'] : 0;
 
 		
-		doquery ("DELETE FROM {{table}} WHERE `stat_type` = '2' AND `id_owner` = '".$CurAlly['id']."';",'statpoints');
+		Database::query('DELETE FROM {{table}} WHERE `stat_type` = \'2\' AND `id_owner` = ?;', 'statpoints', [$CurAlly['id']]);
 		
 
 		// Total resources spent on research.
@@ -369,8 +282,8 @@ SQL_EOF;
 		$QrySumSelect  .= "FROM {{table}} ";
 		$QrySumSelect  .= "WHERE ";
 		$QrySumSelect  .= "`stat_type` = '1' AND ";
-		$QrySumSelect  .= "`id_ally` = '". $CurAlly['id'] ."';";
-		$Points         = doquery( $QrySumSelect, 'statpoints', true);
+		$QrySumSelect  .= "`id_ally` = ?;";
+		$Points         = Database::fetch($QrySumSelect, 'statpoints', [$CurAlly['id']]);
 
 		$TTechCount     = $Points['TechCount'];
 		$TTechPoints    = $Points['TechPoint'];
@@ -384,27 +297,27 @@ SQL_EOF;
 		$GPoints        = $Points['TotalPoint'];
 
 		$QryInsertStats  = "INSERT INTO {{table}} SET ";
-		$QryInsertStats .= "`id_owner` = '". $CurAlly['id'] ."', ";
+		$QryInsertStats .= "`id_owner` = ?, ";
 		$QryInsertStats .= "`id_ally` = '0', ";
 		$QryInsertStats .= "`stat_type` = '2', "; // 1 pour joueur , 2 pour alliance
 		$QryInsertStats .= "`stat_code` = '1', "; // de 1 a 5 mis a jour de maniere automatique
-		$QryInsertStats .= "`tech_points` = '". $TTechPoints ."', ";
-		$QryInsertStats .= "`tech_count` = '". $TTechCount ."', ";
-		$QryInsertStats .= "`tech_old_rank` = '". $OldTechRank ."', ";
-		$QryInsertStats .= "`build_points` = '". $TBuildPoints ."', ";
-		$QryInsertStats .= "`build_count` = '". $TBuildCount ."', ";
-		$QryInsertStats .= "`build_old_rank` = '". $OldBuildRank ."', ";
-		$QryInsertStats .= "`defs_points` = '". $TDefsPoints ."', ";
-		$QryInsertStats .= "`defs_count` = '". $TDefsCount ."', ";
-		$QryInsertStats .= "`defs_old_rank` = '". $OldDefsRank ."', ";
-		$QryInsertStats .= "`fleet_points` = '". $TFleetPoints ."', ";
-		$QryInsertStats .= "`fleet_count` = '". $TFleetCount ."', ";
-		$QryInsertStats .= "`fleet_old_rank` = '". $OldFleetRank ."', ";
-		$QryInsertStats .= "`total_points` = '". $GPoints ."', ";
-		$QryInsertStats .= "`total_count` = '". $GCount ."', ";
-		$QryInsertStats .= "`total_old_rank` = '". $OldTotalRank ."', ";
-		$QryInsertStats .= "`stat_date` = '". $StatDate ."';";
-		doquery ( $QryInsertStats , 'statpoints');
+		$QryInsertStats .= "`tech_points` = ?, ";
+		$QryInsertStats .= "`tech_count` = ?, ";
+		$QryInsertStats .= "`tech_old_rank` = ?, ";
+		$QryInsertStats .= "`build_points` = ?, ";
+		$QryInsertStats .= "`build_count` = ?, ";
+		$QryInsertStats .= "`build_old_rank` = ?, ";
+		$QryInsertStats .= "`defs_points` = ?, ";
+		$QryInsertStats .= "`defs_count` = ?, ";
+		$QryInsertStats .= "`defs_old_rank` = ?, ";
+		$QryInsertStats .= "`fleet_points` = ?, ";
+		$QryInsertStats .= "`fleet_count` = ?, ";
+		$QryInsertStats .= "`fleet_old_rank` = ?, ";
+		$QryInsertStats .= "`total_points` = ?, ";
+		$QryInsertStats .= "`total_count` = ?, ";
+		$QryInsertStats .= "`total_old_rank` = ?, ";
+		$QryInsertStats .= "`stat_date` = ?;";
+		Database::query($QryInsertStats, 'statpoints', [$CurAlly['id'], $TTechPoints, $TTechCount, $OldTechRank, $TBuildPoints, $TBuildCount, $OldBuildRank, $TDefsPoints, $TDefsCount, $OldDefsRank, $TFleetPoints, $TFleetCount, $OldFleetRank, $GPoints, $GCount, $OldTotalRank, $StatDate]);
 	}
 
 	AdminMessage ( $lang['adm_done'], $lang['adm_stat_title'] );

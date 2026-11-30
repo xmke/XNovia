@@ -46,6 +46,9 @@ $lang['ins_mnu_quit']     = "esci";
 $lang['ins_error']        = "Errore";
 $lang['ins_error1']       = "La connessione al database e&grave fallita;";
 $lang['ins_error2']       = "Il file config.php non puO&grave essere sostituito";
+$lang['ins_error_trigger_binlog'] = "MySQL ha rifiutato di creare i trigger perché il log binario è attivo. Chiedi al tuo amministratore MySQL di autorizzarne la creazione e riprova con lo stesso database e prefisso.";
+$lang['ins_error_schema_permissions'] = "Ulteriori privilegi MySQL sono necessari per installare lo schema. Verifica i privilegi TRIGGER e REFERENCES e riprova.";
+$lang['ins_error_schema'] = "Installazione dello schema non riuscita (errore MySQL %d). Controlla il log PHP e riprova con lo stesso database e prefisso.";
 
 $lang['ins_tx_welco']     = "Benvenuti alla installazione di XNova";
 $lang['ins_tx_intr1']     = "Il progetto XNova ti permette di installare un clone quasi perfetto ogame";

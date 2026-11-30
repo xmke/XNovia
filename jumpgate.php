@@ -45,7 +45,7 @@ function DoFleetJump ( $CurrentUser, $CurrentPlanet ) {
 		if ( $NextJumpTime == 0 ) {
 			// Dit monsieur, ou je veux aller ca existe ???
 			$TargetPlanet = $_POST['jmpto'];
-			$TargetGate   = doquery ( "SELECT `id`, `sprungtor`, `last_jump_time` FROM {{table}} WHERE `id` = '". $TargetPlanet ."';", 'planets', true);
+			$TargetGate   = Database::fetch('SELECT `id`, `sprungtor`, `last_jump_time` FROM {{table}} WHERE `id` = ?;', 'planets', [$TargetPlanet]);
 			// Check for a jump gate at the destination.
 			if ($TargetGate['sprungtor'] > 0) {
 				$RestString   = GetNextJumpWaitTime ( $TargetGate );
@@ -73,25 +73,25 @@ function DoFleetJump ( $CurrentUser, $CurrentPlanet ) {
 						// Soustraction de la lune de depart !
 						$QryUpdateOri  = "UPDATE {{table}} SET ";
 						$QryUpdateOri .= $SubQueryOri;
-						$QryUpdateOri .= "`last_jump_time` = '". $JumpTime ."' ";
+						$QryUpdateOri .= "`last_jump_time` = ? ";
 						$QryUpdateOri .= "WHERE ";
-						$QryUpdateOri .= "`id` = '". $CurrentPlanet['id'] ."';";
-						doquery ( $QryUpdateOri, 'planets');
+						$QryUpdateOri .= "`id` = ?;";
+						Database::query($QryUpdateOri, 'planets', [$JumpTime, $CurrentPlanet['id']]);
 
 						// Add the ships to the destination moon.
 						$QryUpdateDes  = "UPDATE {{table}} SET ";
 						$QryUpdateDes .= $SubQueryDes;
-						$QryUpdateDes .= "`last_jump_time` = '". $JumpTime ."' ";
+						$QryUpdateDes .= "`last_jump_time` = ? ";
 						$QryUpdateDes .= "WHERE ";
-						$QryUpdateDes .= "`id` = '". $TargetGate['id'] ."';";
-						doquery ( $QryUpdateDes, 'planets');
+						$QryUpdateDes .= "`id` = ?;";
+						Database::query($QryUpdateDes, 'planets', [$JumpTime, $TargetGate['id']]);
 
 						// Move the fleet to the destination moon.
 						$QryUpdateUsr  = "UPDATE {{table}} SET ";
-						$QryUpdateUsr .= "`current_planet` = '". $TargetGate['id'] ."' ";
+						$QryUpdateUsr .= "`current_planet` = ? ";
 						$QryUpdateUsr .= "WHERE ";
-						$QryUpdateUsr .= "`id` = '". $CurrentUser['id'] ."';";
-						doquery ( $QryUpdateUsr, 'users');
+						$QryUpdateUsr .= "`id` = ?;";
+						Database::query($QryUpdateUsr, 'users', [$TargetGate['id'], $CurrentUser['id']]);
 
 						$CurrentPlanet['last_jump_time'] = $JumpTime;
 						$RestString    = GetNextJumpWaitTime ( $CurrentPlanet );

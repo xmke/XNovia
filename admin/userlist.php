@@ -39,7 +39,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			DeleteSelectedUser ( $_GET['user'] );
 		}
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
-			$TypeSort = $_GET['type'];
+			$requestedSort = $_GET['type'] ?? '';
+			$TypeSort = in_array($requestedSort, ['id', 'username', 'email', 'user_lastip', 'register_time', 'onlinetime', 'banaday', 'bana'], true) ? $requestedSort : 'id';
 		} else {
 			$TypeSort = "id";
 		}
@@ -47,14 +48,14 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$PageTPL = gettemplate('admin/userlist_body');
 		$RowsTPL = gettemplate('admin/userlist_rows');
 
-		$query   = doquery("SELECT `id`, `username`, `email`, `user_lastip`, `register_time`, `onlinetime`, `banaday`, `bana` FROM {{table}} ORDER BY `". $TypeSort ."` ASC", 'users');
+		$query   = Database::query("SELECT `id`, `username`, `email`, `user_lastip`, `register_time`, `onlinetime`, `banaday`, `bana` FROM {{table}} ORDER BY `". $TypeSort ."` ASC", 'users');
 
 		$parse                 = $lang;
 		$parse['adm_ul_table'] = "";
 		$i                     = 0;
 		$Color                 = "lime";
 		$PrevIP = "";
-		while ($u = mysqli_fetch_assoc ($query) ) {
+		while ($u = $query->fetch(PDO::FETCH_ASSOC) ) {
 			if ($PrevIP != "") {
 				if ($PrevIP == $u['user_lastip']) {
 					$Color = "red";

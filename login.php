@@ -39,26 +39,26 @@ includeLang('login');
 
 if (!empty($_POST)) {
     $userData = array(
-        'username' => mysqli_real_escape_string (Database::$dbHandle, $_POST['username']),
-        'password' => mysqli_real_escape_string (Database::$dbHandle, $_POST['password'])
+        'username' => $_POST['username'],
+        'password' => $_POST['password']
     );
     $sql =<<<EOF
 SELECT
     users.id,
     users.username,
     users.banaday,
-    (CASE WHEN MD5("{$userData['password']}")=users.password THEN 1 ELSE 0 END) AS login_success,
+    (CASE WHEN MD5(?)=users.password THEN 1 ELSE 0 END) AS login_success,
     CONCAT((@salt:=MID(MD5(RAND()), 0, 4)), SHA1(CONCAT(users.username, users.password, @salt))) AS login_rememberme
     FROM {{table}}users AS users
-        WHERE users.username="{$userData['username']}"
+        WHERE users.username=?
         LIMIT 1
 EOF;
 
-    $login = doquery($sql, '', true);
+    $login = Database::fetch($sql, '', [$userData['password'], $userData['username']]);
 
-    if($login['banaday'] <= time() & $login['banaday'] !='0' ){
-        doquery("UPDATE {{table}} SET `banaday` = '0', `bana` = '0', `urlaubs_modus` ='0'  WHERE `username` = '".$login['username']."' LIMIT 1;", 'users');
-        doquery("DELETE FROM {{table}} WHERE `who` = '".$login['username']."'",'banned');
+    if ($login && $login['banaday'] <= time() && $login['banaday'] != '0'){
+        Database::query('UPDATE {{table}} SET `banaday` = \'0\', `bana` = \'0\', `urlaubs_modus` =\'0\'  WHERE `username` = ? LIMIT 1;', 'users', [$login['username']]);
+        Database::query('DELETE FROM {{table}} WHERE `who` = ?', 'banned', [$login['username']]);
     }
 
     if ($login) {
@@ -70,9 +70,9 @@ EOF;
             $sql =<<<EOF
 UPDATE {{table}} AS users
   SET users.onlinetime=UNIX_TIMESTAMP()
-  WHERE users.id={$login['id']}
+  WHERE users.id=?
 EOF;
-            doquery($sql, 'users');
+            Database::query($sql, 'users', [$login['id']]);
 
             $_SESSION['user_id'] = $login['id'];
             header("Location: frames.php");
@@ -91,10 +91,10 @@ EOF;
 
 
     $parse                 = $lang;
-    $Count                 = doquery('SELECT COUNT(DISTINCT users.id) AS `players` FROM {{table}} AS users WHERE users.authlevel < 3', 'users', true);
-    $LastPlayer            = doquery('SELECT users.`username` FROM {{table}} AS users ORDER BY `register_time` DESC LIMIT 1', 'users', true);
+    $Count                 = Database::fetch('SELECT COUNT(DISTINCT users.id) AS `players` FROM {{table}} AS users WHERE users.authlevel < 3', 'users');
+    $LastPlayer            = Database::fetch('SELECT users.`username` FROM {{table}} AS users ORDER BY `register_time` DESC LIMIT 1', 'users');
     $parse['last_user']    = $LastPlayer['username'];
-    $PlayersOnline         = doquery("SELECT COUNT(DISTINCT id) AS `onlinenow` FROM {{table}} AS users WHERE `onlinetime` > (UNIX_TIMESTAMP()-900) AND users.authlevel < 3", 'users', true);
+    $PlayersOnline         = Database::fetch("SELECT COUNT(DISTINCT id) AS `onlinenow` FROM {{table}} AS users WHERE `onlinetime` > (UNIX_TIMESTAMP()-900) AND users.authlevel < 3", 'users');
     $parse['online_users'] = $PlayersOnline['onlinenow'];
     $parse['users_amount'] = $Count['players'];
     $parse['servername']   = $game_config['game_name'];

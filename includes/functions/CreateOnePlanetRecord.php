@@ -61,10 +61,10 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 	$QrySelectPlanet  = "SELECT	`id` ";
 	$QrySelectPlanet .= "FROM {{table}} ";
 	$QrySelectPlanet .= "WHERE ";
-	$QrySelectPlanet .= "`galaxy` = '". $Galaxy ."' AND ";
-	$QrySelectPlanet .= "`system` = '". $System ."' AND ";
-	$QrySelectPlanet .= "`planet` = '". $Position ."';";
-	$PlanetExist = doquery( $QrySelectPlanet, 'planets', true);
+	$QrySelectPlanet .= "`galaxy` = ? AND ";
+	$QrySelectPlanet .= "`system` = ? AND ";
+	$QrySelectPlanet .= "`planet` = ?;";
+	$PlanetExist = Database::fetch($QrySelectPlanet, 'planets', [$Galaxy, $System, $Position]);
 
 	// Si $PlanetExist est autre chose que false ... c'est qu'il y a quelque chose l� bas ...
 	// C'est donc aussi que je ne peux pas m'y poser !!
@@ -138,66 +138,66 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$planet['name']        = ($PlanetName == '') ? $lang['sys_colo_defaultname'] : $PlanetName;
 
 		$QryInsertPlanet  = "INSERT INTO {{table}} SET ";
-		$QryInsertPlanet .= "`name` = '".              $planet['name']              ."', ";
-		$QryInsertPlanet .= "`id_owner` = '".          $planet['id_owner']          ."', ";
-		$QryInsertPlanet .= "`galaxy` = '".            $planet['galaxy']            ."', ";
-		$QryInsertPlanet .= "`system` = '".            $planet['system']            ."', ";
-		$QryInsertPlanet .= "`planet` = '".            $planet['planet']            ."', ";
-		$QryInsertPlanet .= "`last_update` = '".       $planet['last_update']       ."', ";
-		$QryInsertPlanet .= "`planet_type` = '".       $planet['planet_type']       ."', ";
+		$QryInsertPlanet .= "`name` = ?, ";
+		$QryInsertPlanet .= "`id_owner` = ?, ";
+		$QryInsertPlanet .= "`galaxy` = ?, ";
+		$QryInsertPlanet .= "`system` = ?, ";
+		$QryInsertPlanet .= "`planet` = ?, ";
+		$QryInsertPlanet .= "`last_update` = ?, ";
+		$QryInsertPlanet .= "`planet_type` = ?, ";
 		$QryInsertPlanet .= "`b_building_id` = '0', ";
-		$QryInsertPlanet .= "`image` = '".             $planet['image']             ."', ";
-		$QryInsertPlanet .= "`diameter` = '".          $planet['diameter']          ."', ";
-		$QryInsertPlanet .= "`field_max` = '".         $planet['field_max']         ."', ";
-		$QryInsertPlanet .= "`temp_min` = '".          $planet['temp_min']          ."', ";
-		$QryInsertPlanet .= "`temp_max` = '".          $planet['temp_max']          ."', ";
-		$QryInsertPlanet .= "`metal` = '".             $planet['metal']             ."', ";
-		$QryInsertPlanet .= "`metal_perhour` = '".     $planet['metal_perhour']     ."', ";
-		$QryInsertPlanet .= "`metal_max` = '".         $planet['metal_max']         ."', ";
-		$QryInsertPlanet .= "`crystal` = '".           $planet['crystal']           ."', ";
-		$QryInsertPlanet .= "`crystal_perhour` = '".   $planet['crystal_perhour']   ."', ";
-		$QryInsertPlanet .= "`crystal_max` = '".       $planet['crystal_max']       ."', ";
-		$QryInsertPlanet .= "`deuterium` = '".         $planet['deuterium']         ."', ";
-		$QryInsertPlanet .= "`deuterium_perhour` = '". $planet['deuterium_perhour'] ."', ";
-		$QryInsertPlanet .= "`deuterium_max` = '".     $planet['deuterium_max']     ."';";
-		doquery( $QryInsertPlanet, 'planets');
+		$QryInsertPlanet .= "`image` = ?, ";
+		$QryInsertPlanet .= "`diameter` = ?, ";
+		$QryInsertPlanet .= "`field_max` = ?, ";
+		$QryInsertPlanet .= "`temp_min` = ?, ";
+		$QryInsertPlanet .= "`temp_max` = ?, ";
+		$QryInsertPlanet .= "`metal` = ?, ";
+		$QryInsertPlanet .= "`metal_perhour` = ?, ";
+		$QryInsertPlanet .= "`metal_max` = ?, ";
+		$QryInsertPlanet .= "`crystal` = ?, ";
+		$QryInsertPlanet .= "`crystal_perhour` = ?, ";
+		$QryInsertPlanet .= "`crystal_max` = ?, ";
+		$QryInsertPlanet .= "`deuterium` = ?, ";
+		$QryInsertPlanet .= "`deuterium_perhour` = ?, ";
+		$QryInsertPlanet .= "`deuterium_max` = ?;";
+		Database::query($QryInsertPlanet, 'planets', [$planet['name'], $planet['id_owner'], $planet['galaxy'], $planet['system'], $planet['planet'], $planet['last_update'], $planet['planet_type'], $planet['image'], $planet['diameter'], $planet['field_max'], $planet['temp_min'], $planet['temp_max'], $planet['metal'], $planet['metal_perhour'], $planet['metal_max'], $planet['crystal'], $planet['crystal_perhour'], $planet['crystal_max'], $planet['deuterium'], $planet['deuterium_perhour'], $planet['deuterium_max']]);
 
 		// On recupere l'id de planete nouvellement cr��
 		$QrySelectPlanet  = "SELECT `id` ";
 		$QrySelectPlanet .= "FROM {{table}} ";
 		$QrySelectPlanet .= "WHERE ";
-		$QrySelectPlanet .= "`galaxy` = '".   $planet['galaxy']   ."' AND ";
-		$QrySelectPlanet .= "`system` = '".   $planet['system']   ."' AND ";
-		$QrySelectPlanet .= "`planet` = '".   $planet['planet']   ."' AND ";
-		$QrySelectPlanet .= "`id_owner` = '". $planet['id_owner'] ."';";
-		$GetPlanetID      = doquery( $QrySelectPlanet , 'planets', true);
+		$QrySelectPlanet .= "`galaxy` = ? AND ";
+		$QrySelectPlanet .= "`system` = ? AND ";
+		$QrySelectPlanet .= "`planet` = ? AND ";
+		$QrySelectPlanet .= "`id_owner` = ?;";
+		$GetPlanetID      = Database::fetch($QrySelectPlanet, 'planets', [$planet['galaxy'], $planet['system'], $planet['planet'], $planet['id_owner']]);
 
 		// Check whether a planet previously occupied this slot.
 		$QrySelectGalaxy  = "SELECT * ";
 		$QrySelectGalaxy .= "FROM {{table}} ";
 		$QrySelectGalaxy .= "WHERE ";
-		$QrySelectGalaxy .= "`galaxy` = '". $planet['galaxy'] ."' AND ";
-		$QrySelectGalaxy .= "`system` = '". $planet['system'] ."' AND ";
-		$QrySelectGalaxy .= "`planet` = '". $planet['planet'] ."';";
-		$GetGalaxyID      = doquery( $QrySelectGalaxy, 'galaxy', true);
+		$QrySelectGalaxy .= "`galaxy` = ? AND ";
+		$QrySelectGalaxy .= "`system` = ? AND ";
+		$QrySelectGalaxy .= "`planet` = ?;";
+		$GetGalaxyID      = Database::fetch($QrySelectGalaxy, 'galaxy', [$planet['galaxy'], $planet['system'], $planet['planet']]);
 
 		if ($GetGalaxyID) {
 			// Ah ... Ce secteur de ce vaste monde a deja ete occup�
 			$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
-			$QryUpdateGalaxy .= "`id_planet` = '". $GetPlanetID['id'] ."' ";
+			$QryUpdateGalaxy .= "`id_planet` = ? ";
 			$QryUpdateGalaxy .= "WHERE ";
-			$QryUpdateGalaxy .= "`galaxy` = '". $planet['galaxy'] ."' AND ";
-			$QryUpdateGalaxy .= "`system` = '". $planet['system'] ."' AND ";
-			$QryUpdateGalaxy .= "`planet` = '". $planet['planet'] ."';";
-			doquery( $QryUpdateGalaxy, 'galaxy');
+			$QryUpdateGalaxy .= "`galaxy` = ? AND ";
+			$QryUpdateGalaxy .= "`system` = ? AND ";
+			$QryUpdateGalaxy .= "`planet` = ?;";
+			Database::query($QryUpdateGalaxy, 'galaxy', [$GetPlanetID['id'], $planet['galaxy'], $planet['system'], $planet['planet']]);
 		} else {
 			// C'est tout vide ... y a que dalle ... j'm'y pose !!
 			$QryInsertGalaxy  = "INSERT INTO {{table}} SET ";
-			$QryInsertGalaxy .= "`galaxy` = '". $planet['galaxy'] ."', ";
-			$QryInsertGalaxy .= "`system` = '". $planet['system'] ."', ";
-			$QryInsertGalaxy .= "`planet` = '". $planet['planet'] ."', ";
-			$QryInsertGalaxy .= "`id_planet` = '". $GetPlanetID['id'] ."';";
-			doquery( $QryInsertGalaxy, 'galaxy');
+			$QryInsertGalaxy .= "`galaxy` = ?, ";
+			$QryInsertGalaxy .= "`system` = ?, ";
+			$QryInsertGalaxy .= "`planet` = ?, ";
+			$QryInsertGalaxy .= "`id_planet` = ?;";
+			Database::query($QryInsertGalaxy, 'galaxy', [$planet['galaxy'], $planet['system'], $planet['planet'], $GetPlanetID['id']]);
 		}
 
 		$RetValue = true;

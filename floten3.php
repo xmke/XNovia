@@ -35,8 +35,8 @@ require_once dirname(__FILE__) .'/common.php';
 	$user = MergeUserTechnology($user);
 	includeLang('fleet');
 
-	$CurrentPlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '". $user['current_planet'] ."'", 'planets', true);
-	$TargetPlanet  = doquery("SELECT * FROM {{table}} WHERE `galaxy` = '". $_POST['galaxy'] ."' AND `system` = '". $_POST['system'] ."' AND `planet` = '". $_POST['planet'] ."' AND `planet_type` = '". $_POST['planettype'] ."';", 'planets', true);
+	$CurrentPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?', 'planets', [$user['current_planet']]);
+	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
 	$protection      = $game_config['noobprotection'];
 	$protectiontime  = $game_config['noobprotectiontime'];
@@ -72,11 +72,11 @@ require_once dirname(__FILE__) .'/common.php';
 	if ($fleetmission == 8) {
 		$YourPlanet = false;
 		$UsedPlanet = false;
-		$select     = doquery("SELECT * FROM {{table}} WHERE galaxy = '". $galaxy ."' AND `system` = '". $system ."' AND planet = '". $planet ."'", "planets", true);
+		$select     = Database::fetch('SELECT * FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ?', "planets", [$galaxy, $system, $planet]);
 	} else {
 		$YourPlanet = false;
 		$UsedPlanet = false;
-		$select     = doquery("SELECT * FROM {{table}} WHERE galaxy = '". $galaxy ."' AND `system` = '". $system ."' AND planet = '". $planet ."' AND planet_type = '". $planettype ."'", "planets", true);
+		$select     = Database::fetch('SELECT * FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ? AND planet_type = ?', "planets", [$galaxy, $system, $planet, $planettype]);
 	}
 
 	if ($CurrentPlanet['galaxy'] == $galaxy &&
@@ -191,13 +191,13 @@ require_once dirname(__FILE__) .'/common.php';
 		if ($TargetPlanet['id_owner'] == '') {
 			$HeDBRec = $user;
 		} elseif ($TargetPlanet['id_owner'] != '') {
-			$HeDBRec = doquery("SELECT * FROM {{table}} WHERE `id` = '". $TargetPlanet['id_owner'] ."';", 'users', true);
+			$HeDBRec = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetPlanet['id_owner']]);
 			$HeDBRec = MergeUserTechnology($HeDBRec);
 		}
 
 
-		$UserPoints    = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $user['id'] ."';", 'statpoints', true);
-		$User2Points   = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $HeDBRec['id'] ."';", 'statpoints', true);
+		$UserPoints    = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
+		$User2Points   = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$HeDBRec['id']]);
 
 		$MyGameLevel  = $UserPoints['total_points'];
 		$HeGameLevel  = $User2Points['total_points'];
@@ -255,7 +255,7 @@ require_once dirname(__FILE__) .'/common.php';
 			message("<font color=\"lime\"><b>".$lang['fl_vacation_pla']."</b></font>", $lang['fl_vacation_ttl'], "fleet.php", 2);
 		}
 	}
-	$FlyingFleets = doquery("SELECT COUNT(fleet_id) as Number FROM {{table}} WHERE `fleet_owner`='{$user['id']}'", 'fleets', true);
+	$FlyingFleets = Database::fetch('SELECT COUNT(fleet_id) as Number FROM {{table}} WHERE `fleet_owner`=?', 'fleets', [$user['id']]);
 	$ActualFleets = $FlyingFleets["Number"];
 	if (($user[$resource[108]] + 1) <= $ActualFleets) {
 		message("Pas de slot disponible", "Erreur", "fleet.php", 1);
@@ -316,7 +316,7 @@ require_once dirname(__FILE__) .'/common.php';
 		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
-	$CurrentPlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '".$user['current_planet']."';", 'planets', true);
+	$CurrentPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 
 	if ($MaxFleetSpeed != $_POST['speedallsmin']) {
 		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
@@ -378,12 +378,14 @@ require_once dirname(__FILE__) .'/common.php';
 	$FleetShipCount      = 0;
 	$fleet_array         = "";
 	$FleetSubQRY         = "";
+	$fleetParameters = [];
 
 	foreach ($fleetarray as $Ship => $Count) {
 		$FleetStorage    += $pricelist[$Ship]["capacity"] * $Count;
 		$FleetShipCount  += $Count;
 		$fleet_array     .= $Ship .",". $Count .";";
-		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . $Count . " , ";
+		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . "?, ";
+		$fleetParameters[] = $Count;
 	}
 
 	$FleetStorage        -= $consumption;
@@ -430,27 +432,27 @@ require_once dirname(__FILE__) .'/common.php';
 
 	// ecriture de l'enregistrement de flotte (a partir de l�, y a quelque chose qui vole et c'est toujours sur la planete d'origine)
 	$QryInsertFleet  = "INSERT INTO {{table}} SET ";
-	$QryInsertFleet .= "`fleet_owner` = '". $user['id'] ."', ";
-	$QryInsertFleet .= "`fleet_mission` = '". $_POST['mission'] ."', ";
-	$QryInsertFleet .= "`fleet_amount` = '". $FleetShipCount ."', ";
-	$QryInsertFleet .= "`fleet_array` = '". $fleet_array ."', ";
-	$QryInsertFleet .= "`fleet_start_time` = '". $fleet['start_time'] ."', ";
-	$QryInsertFleet .= "`fleet_start_galaxy` = '". intval($_POST['thisgalaxy']) ."', ";
-	$QryInsertFleet .= "`fleet_start_system` = '". intval($_POST['thissystem']) ."', ";
-	$QryInsertFleet .= "`fleet_start_planet` = '". intval($_POST['thisplanet']) ."', ";
-	$QryInsertFleet .= "`fleet_start_type` = '". intval($_POST['thisplanettype']) ."', ";
-	$QryInsertFleet .= "`fleet_end_time` = '". $fleet['end_time'] ."', ";
-	$QryInsertFleet .= "`fleet_end_stay` = '". $StayTime ."', ";
-	$QryInsertFleet .= "`fleet_end_galaxy` = '". intval($_POST['galaxy']) ."', ";
-	$QryInsertFleet .= "`fleet_end_system` = '". intval($_POST['system']) ."', ";
-	$QryInsertFleet .= "`fleet_end_planet` = '". intval($_POST['planet']) ."', ";
-	$QryInsertFleet .= "`fleet_end_type` = '". intval($_POST['planettype']) ."', ";
-	$QryInsertFleet .= "`fleet_resource_metal` = '". intval($TransMetal) ."', ";
-	$QryInsertFleet .= "`fleet_resource_crystal` = '". intval($TransCrystal) ."', ";
-	$QryInsertFleet .= "`fleet_resource_deuterium` = '". intval($TransDeuterium) ."', ";
-	$QryInsertFleet .= "`fleet_target_owner` = '". $user['id'] ."', ";
-	$QryInsertFleet .= "`start_time` = '". time() ."';";
-	doquery( $QryInsertFleet, 'fleets');
+	$QryInsertFleet .= "`fleet_owner` = ?, ";
+	$QryInsertFleet .= "`fleet_mission` = ?, ";
+	$QryInsertFleet .= "`fleet_amount` = ?, ";
+	$QryInsertFleet .= "`fleet_array` = ?, ";
+	$QryInsertFleet .= "`fleet_start_time` = ?, ";
+	$QryInsertFleet .= "`fleet_start_galaxy` = ?, ";
+	$QryInsertFleet .= "`fleet_start_system` = ?, ";
+	$QryInsertFleet .= "`fleet_start_planet` = ?, ";
+	$QryInsertFleet .= "`fleet_start_type` = ?, ";
+	$QryInsertFleet .= "`fleet_end_time` = ?, ";
+	$QryInsertFleet .= "`fleet_end_stay` = ?, ";
+	$QryInsertFleet .= "`fleet_end_galaxy` = ?, ";
+	$QryInsertFleet .= "`fleet_end_system` = ?, ";
+	$QryInsertFleet .= "`fleet_end_planet` = ?, ";
+	$QryInsertFleet .= "`fleet_end_type` = ?, ";
+	$QryInsertFleet .= "`fleet_resource_metal` = ?, ";
+	$QryInsertFleet .= "`fleet_resource_crystal` = ?, ";
+	$QryInsertFleet .= "`fleet_resource_deuterium` = ?, ";
+	$QryInsertFleet .= "`fleet_target_owner` = ?, ";
+	$QryInsertFleet .= "`start_time` = ?;";
+	Database::query($QryInsertFleet, 'fleets', [$user['id'], $_POST['mission'], $FleetShipCount, $fleet_array, $fleet['start_time'], intval($_POST['thisgalaxy']), intval($_POST['thissystem']), intval($_POST['thisplanet']), intval($_POST['thisplanettype']), $fleet['end_time'], $StayTime, intval($_POST['galaxy']), intval($_POST['system']), intval($_POST['planet']), intval($_POST['planettype']), intval($TransMetal), intval($TransCrystal), intval($TransDeuterium), $user['id'], time()]);
 
 
 	$CurrentPlanet["metal"]     = $CurrentPlanet["metal"] - $TransMetal;
@@ -460,17 +462,17 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 	$QryUpdatePlanet .= $FleetSubQRY;
-	$QryUpdatePlanet .= "`metal` = '". $CurrentPlanet["metal"] ."', ";
-	$QryUpdatePlanet .= "`crystal` = '". $CurrentPlanet["crystal"] ."', ";
-	$QryUpdatePlanet .= "`deuterium` = '". $CurrentPlanet["deuterium"] ."' ";
+	$QryUpdatePlanet .= "`metal` = ?, ";
+	$QryUpdatePlanet .= "`crystal` = ?, ";
+	$QryUpdatePlanet .= "`deuterium` = ? ";
 	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = '". $CurrentPlanet['id'] ."'";
+	$QryUpdatePlanet .= "`id` = ?";
 
 	// Update the origin planet to remove the departed fleet.
-	doquery("LOCK TABLE {{table}} WRITE", 'planets');
-	doquery ($QryUpdatePlanet, "planets");
-	doquery("UNLOCK TABLES", '');
-//	doquery("FLUSH TABLES", '');
+	Database::query("LOCK TABLE {{table}} WRITE", 'planets');
+	Database::query($QryUpdatePlanet, "planets", [...$fleetParameters, $CurrentPlanet["metal"], $CurrentPlanet["crystal"], $CurrentPlanet["deuterium"], $CurrentPlanet['id']]);
+	Database::query("UNLOCK TABLES", '');
+
 
 	// Show the dispatched fleet in a confirmation table.
 	$page  = "<br><div><center>";
@@ -514,7 +516,7 @@ require_once dirname(__FILE__) .'/common.php';
 	// Provisoire
 	sleep (1);
 
-	$planetrow = doquery ("SELECT * FROM {{table}} WHERE `id` = '". $CurrentPlanet['id'] ."';", 'planets', true);
+	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentPlanet['id']]);
 
 	display($page, $lang['fl_title']);
 

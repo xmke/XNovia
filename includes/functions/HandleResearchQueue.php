@@ -35,7 +35,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		// Research is underway on one of the player's colonies.
 		if ($CurrentUser['b_tech_planet'] != $CurrentPlanet['id']) {
 			// Et ce n'est pas sur celle ci !!
-			$ThePlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '". $CurrentUser['b_tech_planet'] ."';", 'planets', true);
+			$ThePlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']]);
 		} else {
 			$ThePlanet = $CurrentPlanet;
 		}
@@ -50,22 +50,22 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$QryUpdatePlanet .= "`b_tech` = '0', ";
 			$QryUpdatePlanet .= "`b_tech_id` = '0' ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = '". $ThePlanet['id'] ."';";
-			doquery( $QryUpdatePlanet, 'planets');
+			$QryUpdatePlanet .= "`id` = ?;";
+			Database::query($QryUpdatePlanet, 'planets', [$ThePlanet['id']]);
 
 			// Mes a jour de la techno sur l'enregistrement Utilisateur
 			// Update the score as well.
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
 			$QryUpdateUser   .= "`b_tech_planet` = '0' ";
 			$QryUpdateUser   .= "WHERE ";
-			$QryUpdateUser   .= "`id` = '". $CurrentUser['id'] ."';";
-			doquery( $QryUpdateUser, 'users');
+			$QryUpdateUser   .= "`id` = ?;";
+			Database::query($QryUpdateUser, 'users', [$CurrentUser['id']]);
 
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
-			$QryUpdateUser   .= "`".$resource[$ThePlanet['b_tech_id']]."` = '". $CurrentUser[$resource[$ThePlanet['b_tech_id']]] ."' ";
+			$QryUpdateUser   .= "`".$resource[$ThePlanet['b_tech_id']]."` = ? ";
 			$QryUpdateUser   .= "WHERE ";
-			$QryUpdateUser   .= "`uid` = '". $CurrentUser['id'] ."';";
-			doquery( $QryUpdateUser, 'users_tech');
+			$QryUpdateUser   .= "`uid` = ?;";
+			Database::query($QryUpdateUser, 'users_tech', [$CurrentUser[$resource[$ThePlanet['b_tech_id']]], $CurrentUser['id']]);
 			$ThePlanet["b_tech_id"] = 0;
 			if (isset($WorkingPlanet)) {
 				$WorkingPlanet = $ThePlanet;
@@ -79,7 +79,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			// Il n'y a rien a l'ouest ...
 			// Pas de Technologie en cours devait y avoir un bug lors de la derniere connexion
 			// Update the record for the active research.
-			doquery("UPDATE {{table}} SET `b_tech_planet` = '0'  WHERE `id` = '". $CurrentUser['id'] ."';", 'users');
+			Database::query('UPDATE {{table}} SET `b_tech_planet` = \'0\'  WHERE `id` = ?;', 'users', [$CurrentUser['id']]);
 			$Result['WorkOn'] = "";
 			$Result['OnWork'] = false;
 

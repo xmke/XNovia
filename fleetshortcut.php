@@ -48,7 +48,7 @@ if(isset($_GET['mode'])){
 
 		$r = strip_tags($_POST[n]).",".intval($_POST[g]).",".intval($_POST[s]).",".intval($_POST[p]).",".intval($_POST[t])."\r\n";
 		$user['fleet_shortcut'] .= $r;
-		doquery("UPDATE {{table}} SET fleet_shortcut='{$user[fleet_shortcut]}' WHERE id={$user[id]}","users");
+		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user[fleet_shortcut], $user[id]]);
 		message("Le raccourcis a &eacute;t&eacute; enregistr&eacute; !","Enregistrment","fleetshortcut.php");
 	}
 	$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
@@ -77,7 +77,7 @@ elseif(isset($_GET['a'])){
 		if($_POST["delete"]){
 			unset($scarray[$a]);
 			$user['fleet_shortcut'] =  implode("\r\n",$scarray);
-			doquery("UPDATE {{table}} SET fleet_shortcut='{$user[fleet_shortcut]}' WHERE id={$user[id]}","users");
+			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user[fleet_shortcut], $user[id]]);
 			message("Shortcut wurde gel&ouml;scht","Gel&ouml;scht","fleetshortcut.php");
 		}
 		else{
@@ -89,7 +89,7 @@ elseif(isset($_GET['a'])){
 			$r[4] = intval($_POST['t']);
 			$scarray[$a] = implode(",",$r);
 			$user['fleet_shortcut'] =  implode("\r\n",$scarray);
-			doquery("UPDATE {{table}} SET fleet_shortcut='{$user[fleet_shortcut]}' WHERE id={$user[id]}","users");
+			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user[fleet_shortcut], $user[id]]);
 			message("Le raccourcis a &eacute;t&eacute; &eacute;dit&eacute; !.","Editer","fleetshortcut.php");
 		}
 	}

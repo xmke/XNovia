@@ -38,7 +38,7 @@ function ShowGalaxyRows ($Galaxy, $System) {
 		unset($GalaxyRowPlayer);
 		unset($GalaxyRowAlly);
 
-		$GalaxyRow = doquery("SELECT * FROM {{table}} WHERE `galaxy` = '".$Galaxy."' AND `system` = '".$System."' AND `planet` = '".$Planet."';", 'galaxy', true);
+		$GalaxyRow = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$Galaxy, $System, $Planet]);
 
 		$Result .= "\n";
 		$Result .= "<tr>"; // Depart de ligne
@@ -48,7 +48,7 @@ function ShowGalaxyRows ($Galaxy, $System) {
 		if ($GalaxyRow) {
 			// The planet row contains data.
 			if ($GalaxyRow["id_planet"] != 0) {
-				$GalaxyRowPlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '". $GalaxyRow["id_planet"] ."';", 'planets', true);
+				$GalaxyRowPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$GalaxyRow["id_planet"]]);
 
 				if ($GalaxyRowPlanet['destruyed'] != 0 AND
 					$GalaxyRowPlanet['id_owner'] != '' AND
@@ -56,18 +56,18 @@ function ShowGalaxyRows ($Galaxy, $System) {
 					CheckAbandonPlanetState ($GalaxyRowPlanet);
 				} else {
 					$planetcount++;
-					$GalaxyRowPlayer = doquery("SELECT * FROM {{table}} WHERE `id` = '". $GalaxyRowPlanet["id_owner"] ."';", 'users', true);
+					$GalaxyRowPlayer = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$GalaxyRowPlanet["id_owner"]]);
 				}
 
 				if ($GalaxyRow["id_luna"] != 0) {
-					$GalaxyRowMoon   = doquery("SELECT * FROM {{table}} WHERE `id` = '". $GalaxyRow["id_luna"] ."';", 'lunas', true);
+					$GalaxyRowMoon   = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'lunas', [$GalaxyRow["id_luna"]]);
 					if (isset($GalaxyRowMoon) && isset($GalaxyRowMoon['destruyed']) && $GalaxyRowMoon["destruyed"] != 0) {
 						CheckAbandonMoonState ($GalaxyRowMoon);
 					}
 				}
-				$GalaxyRowPlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '". $GalaxyRow["id_planet"] ."';", 'planets', true);
+				$GalaxyRowPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$GalaxyRow["id_planet"]]);
 				if ($GalaxyRowPlanet['id_owner'] <> 0) {
-					$GalaxyRowUser     = doquery("SELECT * FROM {{table}} WHERE `id` = '". $GalaxyRowPlanet['id_owner'] ."';", 'users', true);
+					$GalaxyRowUser     = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$GalaxyRowPlanet['id_owner']]);
 				} else {
 					$GalaxyRowUser     = array();
 				}

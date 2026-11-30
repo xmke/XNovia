@@ -32,11 +32,11 @@ function BuildingSavePlanetRecord ( $CurrentPlanet ) {
 
 	// Save the changes to the database.
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet .= "`b_building_id` = '". $CurrentPlanet['b_building_id'] ."', ";
-	$QryUpdatePlanet .= "`b_building` = '".    $CurrentPlanet['b_building']    ."' ";
+	$QryUpdatePlanet .= "`b_building_id` = ?, ";
+	$QryUpdatePlanet .= "`b_building` = ? ";
 	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = '".            $CurrentPlanet['id']            ."';";
-	doquery( $QryUpdatePlanet, 'planets');
+	$QryUpdatePlanet .= "`id` = ?;";
+	Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['b_building_id'], $CurrentPlanet['b_building'], $CurrentPlanet['id']]);
 
 	return;
 }

@@ -40,11 +40,11 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		$PageTPL        = gettemplate('admin/activeplanet_body');
 		$ActiveTime = time() - (15 * 60);
-		$AllActivPlanet = doquery("SELECT `name`, `galaxy`, `system`, `planet`, `points`, `last_update` FROM {{table}} WHERE `last_update` >= ".$ActiveTime." ORDER BY `last_update` ASC", 'planets');
+		$AllActivPlanet = Database::query('SELECT `name`, `galaxy`, `system`, `planet`, `points`, `last_update` FROM {{table}} WHERE `last_update` >= ? ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
 		$Count          = 0;
 		
 		$parse['online_list'] = "";
-		while ($ActivPlanet = mysqli_fetch_array($AllActivPlanet)) {
+		while ($ActivPlanet = $AllActivPlanet->fetch(PDO::FETCH_BOTH)) {
 			$parse['online_list'] .= "<tr>";
 			$parse['online_list'] .= "<td class=b><center><b>". $ActivPlanet['name'] ."</b></center></td>";
 			$parse['online_list'] .= "<td class=b><center><b>[". $ActivPlanet['galaxy'] .":". $ActivPlanet['system'] .":". $ActivPlanet['planet'] ."]</b></center></td>";

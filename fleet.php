@@ -33,14 +33,14 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 	$user = MergeUserTechnology($user);
-	$maxfleet  = doquery("SELECT COUNT(fleet_owner) AS `actcnt` FROM {{table}} WHERE `fleet_owner` = '".$user['id']."';", 'fleets', true);
+	$maxfleet  = Database::fetch('SELECT COUNT(fleet_owner) AS `actcnt` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
 
 	$MaxFlyingFleets     = $maxfleet['actcnt'];
 
     //Count active expeditions and determine the expedition limit.
     $MaxExpedition      = $user[$resource[124]];
     if ($MaxExpedition >= 1) {
-		$maxexpde  = doquery("SELECT COUNT(fleet_owner) AS `expedi` FROM {{table}} WHERE `fleet_owner` = '".$user['id']."' AND `fleet_mission` = '15';", 'fleets', true);
+		$maxexpde  = Database::fetch('SELECT COUNT(fleet_owner) AS `expedi` FROM {{table}} WHERE `fleet_owner` = ? AND `fleet_mission` = \'15\';', 'fleets', [$user['id']]);
 	    $activeExpeditions  = isset($maxexpde) && isset ($maxexpde['expedi']) ? $maxexpde['expedi'] : 0;
 		$maxConcurrentExpeditions = 1 + floor( $MaxExpedition / 3 );
     }else{
@@ -104,11 +104,11 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</tr>";
 
 	// Handle the current player's fleets.
-	$fq = doquery("SELECT * FROM {{table}} WHERE fleet_owner = ".$user['id'].";", "fleets");
+	$fq = Database::query('SELECT * FROM {{table}} WHERE fleet_owner = ?;', "fleets", [$user['id']]);
 	$i  = 0;
 
 
-	while ($f = mysqli_fetch_array($fq)) {
+	while ($f = $fq->fetch(PDO::FETCH_BOTH)) {
 		$i++;
 		$page .= "<tr height=20>";
 		// (01) Fleet ID

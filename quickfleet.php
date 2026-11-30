@@ -57,11 +57,11 @@ includeLang('fleet');
 	if ($Mode == 8) {
 		$QrySelectGalaxy  = "SELECT * FROM {{table}} ";
 		$QrySelectGalaxy .= "WHERE ";
-		$QrySelectGalaxy .= "`galaxy` = '".$planetrow['galaxy']."' AND ";
-		$QrySelectGalaxy .= "`system` = '".$planetrow['system']."' AND ";
-		$QrySelectGalaxy .= "`planet` = '".$planetrow['planet']."' ";
+		$QrySelectGalaxy .= "`galaxy` = ? AND ";
+		$QrySelectGalaxy .= "`system` = ? AND ";
+		$QrySelectGalaxy .= "`planet` = ? ";
 		$QrySelectGalaxy .= "LIMIT 1;";
-		$TargetGalaxy     = doquery( $QrySelectGalaxy, 'galaxy', true);
+		$TargetGalaxy     = Database::fetch($QrySelectGalaxy, 'galaxy', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
 		$DebrisSize       = $TargetGalaxy['metal'] + $TargetGalaxy['crystal'];
 		$RecyclerNeeded   = floor($DebrisSize / ($pricelist[209]['capacity'])) + 1;
 		$user = MergeUserTechnology($user);
@@ -127,10 +127,13 @@ includeLang('fleet');
 	$page .= "<tr height=\"20\">";
 	$ShipCount = 0;
 	$ShipArray = "";
+	$FleetSubQRY = "";
+	$fleetParameters = [];
 	foreach ($FleetArray as $Ship => $Count) {
 		$page            .= "<th width=\"50%\>". $lang['tech'][$Ship] ."</th>";
 		$page            .= "<th>". pretty_number($Count) ."</th>";
-		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . $Count . " , ";
+		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . "?, ";
+		$fleetParameters[] = $Count;
 		$ShipArray       .= $Ship.",".$Count.";";
 		$ShipCount       += $Count;
 	}
@@ -138,29 +141,29 @@ includeLang('fleet');
 	$page .= "	</table>";
 
 	$QryInsertFleet  = "INSERT INTO {{table}} SET ";
-	$QryInsertFleet .= "`fleet_owner` = '". $user['id'] ."', ";
-	$QryInsertFleet .= "`fleet_mission` = '". $Mode ."', ";
-	$QryInsertFleet .= "`fleet_amount` = '". $ShipCount ."', ";
-	$QryInsertFleet .= "`fleet_array` = '". $ShipArray ."', ";
-	$QryInsertFleet .= "`fleet_start_time` = '". ($duration + time()) ."', ";
-	$QryInsertFleet .= "`fleet_start_galaxy` = '". $planetrow['galaxy'] ."', ";
-	$QryInsertFleet .= "`fleet_start_system` = '". $planetrow['system'] ."', ";
-	$QryInsertFleet .= "`fleet_start_planet` = '". $planetrow['planet'] ."', ";
-	$QryInsertFleet .= "`fleet_start_type` = '". $planetrow['planet_type'] ."', ";
-	$QryInsertFleet .= "`fleet_end_time` = '". (($duration * 2) + time()) ."', ";
-	$QryInsertFleet .= "`fleet_end_galaxy` = '". $Galaxy ."', ";
-	$QryInsertFleet .= "`fleet_end_system` = '". $System ."', ";
-	$QryInsertFleet .= "`fleet_end_planet` = '". $Planet ."', ";
-	$QryInsertFleet .= "`fleet_end_type` = '". $TypePl ."', ";
-	$QryInsertFleet .= "`start_time` = '". time() ."';";
-	doquery( $QryInsertFleet, 'fleets');
+	$QryInsertFleet .= "`fleet_owner` = ?, ";
+	$QryInsertFleet .= "`fleet_mission` = ?, ";
+	$QryInsertFleet .= "`fleet_amount` = ?, ";
+	$QryInsertFleet .= "`fleet_array` = ?, ";
+	$QryInsertFleet .= "`fleet_start_time` = ?, ";
+	$QryInsertFleet .= "`fleet_start_galaxy` = ?, ";
+	$QryInsertFleet .= "`fleet_start_system` = ?, ";
+	$QryInsertFleet .= "`fleet_start_planet` = ?, ";
+	$QryInsertFleet .= "`fleet_start_type` = ?, ";
+	$QryInsertFleet .= "`fleet_end_time` = ?, ";
+	$QryInsertFleet .= "`fleet_end_galaxy` = ?, ";
+	$QryInsertFleet .= "`fleet_end_system` = ?, ";
+	$QryInsertFleet .= "`fleet_end_planet` = ?, ";
+	$QryInsertFleet .= "`fleet_end_type` = ?, ";
+	$QryInsertFleet .= "`start_time` = ?;";
+	Database::query($QryInsertFleet, 'fleets', [$user['id'], $Mode, $ShipCount, $ShipArray, ($duration + time()), $planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $planetrow['planet_type'], (($duration * 2) + time()), $Galaxy, $System, $Planet, $TypePl, time()]);
 
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 	$QryUpdatePlanet .= $FleetSubQRY;
-	$QryUpdatePlanet .= "`planet_type` = '".$planetrow['planet_type']."' ";
+	$QryUpdatePlanet .= "`planet_type` = ? ";
 	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = '". $planetrow['id'] ."'";
-	doquery ($QryUpdatePlanet, "planets");
+	$QryUpdatePlanet .= "`id` = ?";
+	Database::query($QryUpdatePlanet, "planets", [...$fleetParameters, $planetrow['planet_type'], $planetrow['id']]);
 
 
 

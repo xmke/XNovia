@@ -36,11 +36,11 @@
           $QryWithMoon  = "SELECT * FROM {{table}} ";
           $QryWithMoon .= "WHERE ";
           $QryWithMoon .= "`destruyed` = '0' AND ";
-          $QryWithMoon .= "`galaxy` = '". $planetrow['galaxy'] ."' AND ";
-          $QryWithMoon .= "`system` = '". $planetrow['system'] ."' AND ";
-          $QryWithMoon .= "`lunapos` = '". $planetrow['planet'] ."' AND ";
-          $QryWithMoon .= "`id_owner` = '". $user['id'] ."' ;";
-          $IsMoon = doquery( $QryWithMoon , 'lunas',true);
+          $QryWithMoon .= "`galaxy` = ? AND ";
+          $QryWithMoon .= "`system` = ? AND ";
+          $QryWithMoon .= "`lunapos` = ? AND ";
+          $QryWithMoon .= "`id_owner` = ? ;";
+          $IsMoon = Database::fetch($QryWithMoon, 'lunas', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
           if($IsMoon){
           	//Envoi la demande de suppression de la lune associ� a la colonie
                 $DeleteMoon = true; // borrar luna
@@ -48,11 +48,11 @@
 
        //Mark the colony for destruction.
           $QryUpdatePlanet = "UPDATE {{table}} SET ";
-          $QryUpdatePlanet .= "`destruyed` = '" . $destruyed . "', ";
+          $QryUpdatePlanet .= "`destruyed` = ?, ";
           $QryUpdatePlanet .= "`id_owner` = '0' ";
           $QryUpdatePlanet .= "WHERE ";
-          $QryUpdatePlanet .= "`id` = '" . $user['current_planet'] . "' LIMIT 1;";
-          doquery($QryUpdatePlanet , 'planets');
+          $QryUpdatePlanet .= "`id` = ? LIMIT 1;";
+          Database::query($QryUpdatePlanet, 'planets', [$destruyed, $user['current_planet']]);
 
           //When removing a moon.
        }elseif($planetrow["planet_type"]==3){
@@ -62,28 +62,28 @@
        if ($DeleteMoon){
           $QryDeleteMoon = "DELETE FROM {{table}} ";
           $QryDeleteMoon .= "WHERE ";
-          $QryDeleteMoon .= "`galaxy` = '". $planetrow['galaxy'] ."' AND ";
-          $QryDeleteMoon .= "`system` = '". $planetrow['system'] ."' AND ";
-          $QryDeleteMoon .= "`planet` = '". $planetrow['planet'] ."' AND ";
+          $QryDeleteMoon .= "`galaxy` = ? AND ";
+          $QryDeleteMoon .= "`system` = ? AND ";
+          $QryDeleteMoon .= "`planet` = ? AND ";
           $QryDeleteMoon .= "`planet_type` = '3' AND ";
-          $QryDeleteMoon .= "`id_owner` = '". $user['id'] ."' ;";
-          doquery($QryDeleteMoon , 'planets');
+          $QryDeleteMoon .= "`id_owner` = ? ;";
+          Database::query($QryDeleteMoon, 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
 
           $Qrydestructionlune  = "DELETE FROM {{table}} ";
           $Qrydestructionlune .= "WHERE ";
-          $Qrydestructionlune .= "`galaxy` = '". $planetrow['galaxy'] ."' AND ";
-          $Qrydestructionlune .= "`system` = '". $planetrow['system'] ."' AND ";
-          $Qrydestructionlune .= "`lunapos` = '". $planetrow['planet'] ."' AND ";
-          $Qrydestructionlune .= "`id_owner` = '". $user['id'] ."' ;";
-          doquery( $Qrydestructionlune , 'lunas');
+          $Qrydestructionlune .= "`galaxy` = ? AND ";
+          $Qrydestructionlune .= "`system` = ? AND ";
+          $Qrydestructionlune .= "`lunapos` = ? AND ";
+          $Qrydestructionlune .= "`id_owner` = ? ;";
+          Database::query($Qrydestructionlune, 'lunas', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
 
           $Qrydestructionlune2  = "UPDATE {{table}} SET ";
           $Qrydestructionlune2 .= "`id_luna` = '0' ";
           $Qrydestructionlune2 .= "WHERE ";
-          $Qrydestructionlune2 .= "`galaxy` = '". $planetrow['galaxy'] ."' AND ";
-          $Qrydestructionlune2 .= "`system` = '". $planetrow['system'] ."' AND ";
-          $Qrydestructionlune2 .= "`planet` = '". $planetrow['planet'] ."' ;";
-          doquery( $Qrydestructionlune2 , 'galaxy');
+          $Qrydestructionlune2 .= "`galaxy` = ? AND ";
+          $Qrydestructionlune2 .= "`system` = ? AND ";
+          $Qrydestructionlune2 .= "`planet` = ? ;";
+          Database::query($Qrydestructionlune2, 'galaxy', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
 
        }
 
@@ -106,7 +106,7 @@
           $QryFleet .= " AND `fleet_end_type` = '3'";
        }
        $QryFleet .= " AND `fleet_mess` <> 1 ); ";
-       $fleets = doquery($QryFleet, 'fleets',true);
+       $fleets = Database::fetch($QryFleet, 'fleets');
        if($fleets){
           return true;
        }

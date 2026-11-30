@@ -42,23 +42,15 @@ require_once dirname(__FILE__) .'/common.php';
 
 		if ($mode == 'addit') {
 			$declarator             = $user['id'];
-			$declarator_name  		= addslashes($user['username']);
-			$decl1        	   		= isset($_POST['dec1'])   ? mysqli_real_escape_string(Database::$dbHandle, $_POST['dec1'])   : "";
-			$decl2       		    = isset($_POST['dec2'])   ? mysqli_real_escape_string(Database::$dbHandle, $_POST['dec2'])   : "";
-			$decl3        		    = isset($_POST['dec3'])   ? mysqli_real_escape_string(Database::$dbHandle, $_POST['dec3']) 	 : "";
-			$reason1        	  	= isset($_POST['reason']) ? mysqli_real_escape_string(Database::$dbHandle, $_POST['reason']) : "";
+			$declarator_name  		= $user['username'];
+			$decl1        	   		= isset($_POST['dec1'])   ? $_POST['dec1']   : "";
+			$decl2       		    = isset($_POST['dec2'])   ? $_POST['dec2']   : "";
+			$decl3        		    = isset($_POST['dec3'])   ? $_POST['dec3'] 	 : "";
+			$reason1        	  	= isset($_POST['reason']) ? $_POST['reason'] : "";
 
 			if($decl1 != "" && $decl1 != "" && $decl1 != "" && $decl1 != ""){
-				$QryDeclare  = "INSERT INTO {{table}} SET ";
-				$QryDeclare .= "`declarator` = '". $declarator ."', ";
-				$QryDeclare .= "`declarator_name` = '". $declarator_name ."', ";
-				$QryDeclare .= "`declared_1` = '". $decl1 ."', ";
-				$QryDeclare .= "`declared_2` = '". $decl2 ."', ";
-				$QryDeclare .= "`declared_3` = '". $decl3 ."', ";
-				$QryDeclare .= "`reason`     = '". $reason1 ."' ";
-	
-				doquery( $QryDeclare, "declared");
-				doquery("UPDATE {{table}} SET multi_validated ='1' WHERE username='{$user['username']}'","users");
+				Database::query('INSERT INTO {{table}} SET declarator=?, declarator_name=?, declared_1=?, declared_2=?, declared_3=?, reason=?', 'declared', [$declarator, $declarator_name, $decl1, $decl2, $decl3, $reason1]);
+				Database::query('UPDATE {{table}} SET multi_validated =\'1\' WHERE username=?', "users", [$user['username']]);
 	
 				//@todo : translate
 				Message ( "Merci, votre demande a ete prise en compte. Les autres joueurs que vous avez implique doivent egalement et imperativement suivre cette procedure aussi.", "Ajout" );

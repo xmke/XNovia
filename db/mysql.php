@@ -28,47 +28,83 @@
  *
  */
 
-class Database
+final class Database
 {
-    static $dbHandle = NULL;
-    static $config = NULL;
-}
+    private static ?PDO $connection = null;
+    private static ?string $tablePrefix = null;
 
-function doquery($query, $table, $fetch = false)
-{
-    global $SqlQueries;
-    if (!isset(Database::$config)) {
-        $config = require dirname(dirname(__FILE__)) . '/config.php';
-    }
-
-    if(!isset(Database::$dbHandle))
+    public static function connect(string $host, string $user, #[SensitiveParameter] string $password, string $database): PDO
     {
-        Database::$dbHandle = mysqli_connect(
-            $config['global']['database']['options']['hostname'],
-            $config['global']['database']['options']['username'],
-            $config['global']['database']['options']['password'])
-                or trigger_error(mysqli_error() . "$query<br />" . PHP_EOL, E_USER_WARNING);
+        // Preserve the host:port form accepted by the installer.
+        $port = 3306;
+        if (preg_match('/^(.+):(\d+)$/D', $host, $matches) && !str_contains($matches[1], ':')) {
+            $host = $matches[1];
+            $port = (int) $matches[2];
+        }
+        if (strpbrk($host . $database, ";\0") !== false || $port < 1 || $port > 65535) {
+            throw new InvalidArgumentException('Invalid database connection settings.');
+        }
 
-        mysqli_select_db(Database::$dbHandle, $config['global']['database']['options']['database'])
-            or trigger_error(mysqli_error(Database::$dbHandle)."$query<br />" . PHP_EOL, E_USER_WARNING);
+        return new PDO(
+            "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4",
+            $user,
+            $password,
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_STRINGIFY_FETCHES => true,
+            ]
+        );
     }
-    $sql = str_replace("{{table}}", "{$config['global']['database']['table_prefix']}{$table}", $query);
 
-    $SqlQueries++;
-    $dbt=debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS,2);
-    $caller = isset($dbt[1]['file']) ? $dbt[1]['file'] : null;
+    private static function connection(): PDO
+    {
+        if (self::$connection === null) {
+            $config = require __DIR__ . '/../config.php';
+            $database = $config['global']['database'];
+            $options = $database['options'];
+            self::$tablePrefix = $database['table_prefix'];
+            self::$connection = self::connect(
+                $options['hostname'],
+                $options['username'],
+                $options['password'],
+                $options['database']
+            );
+        }
+        return self::$connection;
+    }
 
-    if(!defined('IS_AJAX_SCRIPT')){
-        echo "<!-- Caller : ".$caller ." -->\r\n";
-        echo "<!-- ".$sql." -->\r\n";
+    public static function query(#[SensitiveParameter] string $sql, string $table, #[SensitiveParameter] array $parameters = []): PDOStatement
+    {
+        global $SqlQueries;
+        $SqlQueries++;
+        try {
+            $connection = self::connection();
+            $identifier = self::$tablePrefix . $table;
+            if (!preg_match('/^[A-Za-z0-9_]*$/D', $identifier)) {
+                throw new InvalidArgumentException('Invalid database table name.');
+            }
+            $statement = $connection->prepare(str_replace('{{table}}', $identifier, $sql));
+            foreach ($parameters as $position => $value) {
+                $type = match (true) {
+                    $value === null => PDO::PARAM_NULL,
+                    is_bool($value) => PDO::PARAM_BOOL,
+                    is_int($value) => PDO::PARAM_INT,
+                    default => PDO::PARAM_STR,
+                };
+                $statement->bindValue(is_int($position) ? $position + 1 : $position, $value, $type);
+            }
+            $statement->execute();
+        } catch (PDOException $exception) {
+            error_log('Database operation failed (SQLSTATE ' . $exception->getCode() . ').');
+            throw new RuntimeException('Database operation failed.');
+        }
+        return $statement;
     }
-    
-    if (false === ($sqlQuery = mysqli_query(Database::$dbHandle, $sql))) {
-        trigger_error(mysqli_error(Database::$dbHandle) . PHP_EOL . "<br /><pre></code>$sql<code></pre><br />" . PHP_EOL, E_USER_WARNING);
-    }
-    if($fetch) {
-        return mysqli_fetch_array($sqlQuery);
-    }else{
-        return $sqlQuery;
+
+    public static function fetch(#[SensitiveParameter] string $sql, string $table, #[SensitiveParameter] array $parameters = []): ?array
+    {
+        $statement = self::query($sql, $table, $parameters);
+        return $statement->fetch(PDO::FETCH_BOTH) ?: null;
     }
 }

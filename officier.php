@@ -39,7 +39,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 
 	// Check that the player has a non-negative point balance.
 	if ($CurrentUser['rpg_points'] < 0) {
-		doquery("UPDATE {{table}} SET `rpg_points` = '0' WHERE `id` = '". $CurrentUser['id'] ."';", 'users');
+		Database::query('UPDATE {{table}} SET `rpg_points` = \'0\' WHERE `id` = ?;', 'users', [$CurrentUser['id']]);
 	}
 
 	// Si recrutement d'un officier
@@ -58,18 +58,18 @@ function ShowOfficerPage ( &$CurrentUser ) {
 					}
 
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
-					$QryUpdateUser .= "`spy_tech` = '". $CurrentUser['spy_tech'] ."', ";
-					$QryUpdateUser .= "`computer_tech` = '". $CurrentUser['computer_tech'] ."' ";
+					$QryUpdateUser .= "`spy_tech` = ?, ";
+					$QryUpdateUser .= "`computer_tech` = ? ";
 					$QryUpdateUser .= "WHERE ";
-					$QryUpdateUser .= "`uid` = '". $CurrentUser['id'] ."';";
-					doquery( $QryUpdateUser, 'users_tech' );
+					$QryUpdateUser .= "`uid` = ?;";
+					Database::query($QryUpdateUser, 'users_tech', [$CurrentUser['spy_tech'], $CurrentUser['computer_tech'], $CurrentUser['id']]);
 
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
-					$QryUpdateUser .= "`rpg_points` = '". $CurrentUser['rpg_points'] ."', ";
-					$QryUpdateUser .= "`".$resource[$Selected]."` = '". $CurrentUser[$resource[$Selected]] ."' ";
+					$QryUpdateUser .= "`rpg_points` = ?, ";
+					$QryUpdateUser .= "`".$resource[$Selected]."` = ? ";
 					$QryUpdateUser .= "WHERE ";
-					$QryUpdateUser .= "`id` = '". $CurrentUser['id'] ."';";
-					doquery( $QryUpdateUser, 'users' );
+					$QryUpdateUser .= "`id` = ?;";
+					Database::query($QryUpdateUser, 'users', [$CurrentUser['rpg_points'], $CurrentUser[$resource[$Selected]], $CurrentUser['id']]);
 					$Message = $lang['OffiRecrute'];
 				} elseif ( $Result == -1 ) {
 					$Message = $lang['Maxlvl'];

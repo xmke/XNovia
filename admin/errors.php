@@ -41,15 +41,15 @@ $parse = $lang;
 		// Delete the error records.
 		extract($_GET);
 		if (isset($delete)) {
-			doquery("DELETE FROM {{table}} WHERE `error_id`=$delete", 'errors');
+			Database::query('DELETE FROM {{table}} WHERE `error_id`=?', 'errors', [$delete]);
 		} elseif ($deleteall == 'yes') {
-			doquery("TRUNCATE TABLE {{table}}", 'errors');
+			Database::query("TRUNCATE TABLE {{table}}", 'errors');
 		}
 
 		// Display the error records.
-		$query = doquery("SELECT * FROM {{table}}", 'errors');
+		$query = Database::query("SELECT * FROM {{table}}", 'errors');
 		$i = 0;
-		while ($u = mysqli_fetch_array($query)) {
+		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
 			$i++;
 			$parse['errors_list'] .= "
 			<tr><td width=\"25\" class=n>". $u['error_id'] ."</td>

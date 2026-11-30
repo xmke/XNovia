@@ -60,21 +60,21 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$BannedUntil       = $Now + $BanTime;
 
 			$QryInsertBan      = "INSERT INTO {{table}} SET ";
-			$QryInsertBan     .= "`who` = \"". $name ."\", ";
-			$QryInsertBan     .= "`theme` = '". $reas ."', ";
-			$QryInsertBan     .= "`who2` = '". $name ."', ";
-			$QryInsertBan     .= "`time` = '". $Now ."', ";
-			$QryInsertBan     .= "`longer` = '". $BannedUntil ."', ";
-			$QryInsertBan     .= "`author` = '". $admin ."', ";
-			$QryInsertBan     .= "`email` = '". $mail ."';";
-			doquery( $QryInsertBan, 'banned');
+			$QryInsertBan     .= "`who` = ?, ";
+			$QryInsertBan     .= "`theme` = ?, ";
+			$QryInsertBan     .= "`who2` = ?, ";
+			$QryInsertBan     .= "`time` = ?, ";
+			$QryInsertBan     .= "`longer` = ?, ";
+			$QryInsertBan     .= "`author` = ?, ";
+			$QryInsertBan     .= "`email` = ?;";
+			Database::query($QryInsertBan, 'banned', [$name, $reas, $name, $Now, $BannedUntil, $admin, $mail]);
 
 			$QryUpdateUser     = "UPDATE {{table}} SET ";
 			$QryUpdateUser    .= "`bana` = '1', ";
-			$QryUpdateUser    .= "`banaday` = '". $BannedUntil ."' ";
+			$QryUpdateUser    .= "`banaday` = ? ";
 			$QryUpdateUser    .= "WHERE ";
-			$QryUpdateUser    .= "`username` = \"". $name ."\";";
-			doquery( $QryUpdateUser, 'users');
+			$QryUpdateUser    .= "`username` = ?;";
+			Database::query($QryUpdateUser, 'users', [$BannedUntil, $name]);
 
 			$DoneMessage       = $lang['adm_bn_thpl'] ." ". $name ." ". $lang['adm_bn_isbn'];
 			AdminMessage ($DoneMessage, $lang['adm_bn_ttle']);

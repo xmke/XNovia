@@ -31,38 +31,38 @@
 function DeleteSelectedUser ( $UserID ) {
 
 	//Warning : technologies record will be deleted by MySQL Trigger (BEFORE DROP trigger)
-	$TheUser = doquery ( "SELECT * FROM {{table}} WHERE `id` = '" . $UserID . "';", 'users', true );
+	$TheUser = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$UserID]);
 	if ( $TheUser['ally_id'] != 0 ) {
-		$TheAlly = doquery ( "SELECT * FROM {{table}} WHERE `id` = '" . $TheUser['ally_id'] . "';", 'alliance', true );
+		$TheAlly = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'alliance', [$TheUser['ally_id']]);
 		$TheAlly['ally_members'] -= 1;
 		if ( $TheAlly['ally_members'] > 0 ) {
-			doquery ( "UPDATE {{table}} SET `ally_members` = '" . $TheAlly['ally_members'] . "' WHERE `id` = '" . $TheAlly['id'] . "';", 'alliance' );
+			Database::query('UPDATE {{table}} SET `ally_members` = ? WHERE `id` = ?;', 'alliance', [$TheAlly['ally_members'], $TheAlly['id']]);
 		} else {
-			doquery ( "DELETE FROM {{table}} WHERE `id` = '" . $TheAlly['id'] . "';", 'alliance' );
-			doquery ( "DELETE FROM {{table}} WHERE `stat_type` = '2' AND `id_owner` = '" . $TheAlly['id'] . "';", 'statpoints' );
+			Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'alliance', [$TheAlly['id']]);
+			Database::query('DELETE FROM {{table}} WHERE `stat_type` = \'2\' AND `id_owner` = ?;', 'statpoints', [$TheAlly['id']]);
 		}
 	}
-	doquery ( "DELETE FROM {{table}} WHERE `stat_type` = '1' AND `id_owner` = '" . $UserID . "';", 'statpoints' );
+	Database::query('DELETE FROM {{table}} WHERE `stat_type` = \'1\' AND `id_owner` = ?;', 'statpoints', [$UserID]);
 
-	$ThePlanets = doquery ( "SELECT * FROM {{table}} WHERE `id_owner` = '" . $UserID . "';", 'planets' );
-	while ( $OnePlanet = mysqli_fetch_assoc ( $ThePlanets ) ) {
+	$ThePlanets = Database::query('SELECT * FROM {{table}} WHERE `id_owner` = ?;', 'planets', [$UserID]);
+	while ( $OnePlanet = $ThePlanets->fetch(PDO::FETCH_ASSOC) ) {
 		if ( $OnePlanet['planet_type'] == 1 ) {
-			doquery ( "DELETE FROM {{table}} WHERE `galaxy` = '" . $OnePlanet['galaxy'] . "' AND `system` = '" . $OnePlanet['system'] . "' AND `planet` = '" . $OnePlanet['planet'] . "';", 'galaxy' );
+			Database::query('DELETE FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$OnePlanet['galaxy'], $OnePlanet['system'], $OnePlanet['planet']]);
 		} elseif ( $OnePlanet['planet_type'] == 3 ) {
-			doquery ( "DELETE FROM {{table}} WHERE `galaxy` = '" . $OnePlanet['galaxy'] . "' AND `system` = '" . $OnePlanet['system'] . "' AND `lunapos` = '" . $OnePlanet['planet'] . "';", 'lunas' );
+			Database::query('DELETE FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `lunapos` = ?;', 'lunas', [$OnePlanet['galaxy'], $OnePlanet['system'], $OnePlanet['planet']]);
 		}
-		doquery ( "DELETE FROM {{table}} WHERE `id` = '" . $OnePlanet['id'] . "';", 'planets' );
+		Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'planets', [$OnePlanet['id']]);
 	}
-	doquery ( "DELETE FROM {{table}} WHERE `message_sender` = '" . $UserID . "';", 'messages' );
-	doquery ( "DELETE FROM {{table}} WHERE `message_owner` = '" . $UserID . "';", 'messages' );
-	doquery ( "DELETE FROM {{table}} WHERE `owner` = '" . $UserID . "';", 'notes' );
-	doquery ( "DELETE FROM {{table}} WHERE `fleet_owner` = '" . $UserID . "';", 'fleets' );
-	doquery ( "DELETE FROM {{table}} WHERE `id_owner1` = '" . $UserID . "';", 'rw' );
-	doquery ( "DELETE FROM {{table}} WHERE `id_owner2` = '" . $UserID . "';", 'rw' );
-	doquery ( "DELETE FROM {{table}} WHERE `sender` = '" . $UserID . "';", 'buddy' );
-	doquery ( "DELETE FROM {{table}} WHERE `owner` = '" . $UserID . "';", 'buddy' );
-	doquery ( "DELETE FROM {{table}} WHERE `user` = '" . $UserID . "';", 'annonce' );
-	doquery ( "DELETE FROM {{table}} WHERE `id` = '" . $UserID . "';", 'users' );
+	Database::query('DELETE FROM {{table}} WHERE `message_sender` = ?;', 'messages', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `message_owner` = ?;', 'messages', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `owner` = ?;', 'notes', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `id_owner1` = ?;', 'rw', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `id_owner2` = ?;', 'rw', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `sender` = ?;', 'buddy', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `owner` = ?;', 'buddy', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `user` = ?;', 'annonce', [$UserID]);
+	Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'users', [$UserID]);
 
 }
 

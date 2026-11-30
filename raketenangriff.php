@@ -32,7 +32,7 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$planet    = doquery("SELECT * FROM {{table}} WHERE `id` = '".$user['current_planet']."';", 'planets', true);
+$planet    = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 $user = MergeUserTechnology($user);
 $iraks = $planet['interplanetary_misil'];
 
@@ -45,14 +45,14 @@ $anz = intval($_POST['SendMI']);
 $primaryTargetId = $_POST['Target'];
 
 
-$currentplanet = doquery("SELECT * FROM {{table}} WHERE id={$user['current_planet']}",'planets',true);
+$currentplanet = Database::fetch('SELECT * FROM {{table}} WHERE id=?', 'planets', [$user['current_planet']]);
 
 $tempvar1 = (($s-$currentplanet['system'])*-1);
 $tempvar2 = ($user['impulse_motor_tech'] * 2) - 1;
-$tempvar3 = doquery("SELECT * FROM {{table}} WHERE galaxy = ".$g." AND
-			system = ".$s." AND
-			planet = ".$i." AND
-			planet_type = 1", 'planets');
+$tempvar3 = Database::query('SELECT * FROM {{table}} WHERE galaxy = ? AND
+			system = ? AND
+			planet = ? AND
+			planet_type = 1', 'planets', [$g, $s, $i]);
 
 
 
@@ -67,7 +67,7 @@ elseif ($user['impulse_motor_tech'] == 0) {;
 elseif ($tempvar1 >= $tempvar2 || $g != $currentplanet['galaxy']) {
 	$error = 1;
 }
-elseif (mysqli_num_rows($tempvar3) != 1) {
+elseif ($tempvar3->rowCount() != 1) {
 	$error = 1;
 }
 elseif ($anz > $iraks) {
@@ -93,14 +93,14 @@ else
 
 
 
-$planet = doquery("SELECT * FROM {{table}} WHERE galaxy = ".$g." AND
-			system = ".$s." AND
-			planet = ".$i." AND
-			planet_type = 1", 'planets', true);
+$planet = Database::fetch('SELECT * FROM {{table}} WHERE galaxy = ? AND
+			system = ? AND
+			planet = ? AND
+			planet_type = 1', 'planets', [$g, $s, $i]);
 
 $targetId = $planet['id_owner'];
 
-$select = doquery("SELECT * FROM {{table}} WHERE id = ".$targetId, 'users', true);
+$select = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'users', [$targetId]);
 $select = MergeUserTechnology($select);
 
 
@@ -150,58 +150,23 @@ $flightTime = round(((30 + (60 * $tempvar1)) * 2500) / $game_config['game_speed'
 
 
 
-/*
-include("./includes/ResolveMissileAttack.php");
 
 
-$irak = ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $primaryTarget);
-
- $ids = array(
-		0 => 401,
-		1 => 402,
-		2 => 403,
-		3 => 404,
-		4 => 405,
-		5 => 406,
-		6 => 407,
-		7 => 408,
-		8 => 502,
-		9 => 503
-	);
+Database::query('INSERT INTO {{table}} SET
+		`zeit` = ?,
+		`galaxy` = ?,
+		`system` = ?,
+		`planet` = ?,
+		`galaxy_angreifer` = ?,
+		`system_angreifer` = ?,
+		`planet_angreifer` = ?,
+		`owner` = ?,
+		`zielid` = ?,
+		`anzahl` = ?,
+		`primaer` = ?', 'iraks', [((time() + $flightTime)), $g, $s, $i, $currentplanet['galaxy'], $currentplanet['system'], $currentplanet['planet'], $user['id'], $targetId, $anz, $primaryTarget]);
 
 
-
-
-
-foreach ($irak['remaining'] as $id => $count) {
-	if ($id < 10) {
-
-		$x = $resource[$ids[$id]];
-
-		doquery("UPDATE {{table}} SET ".$x." = '".$count."' WHERE id = ".$targetId, 'planets');
-
-
-	}
-
-
-}
-*/
-
-doquery("INSERT INTO {{table}} SET
-		`zeit` = '".(time() + $flightTime)."',
-		`galaxy` = '".$g."',
-		`system` = '".$s."',
-		`planet` = '".$i."',
-		`galaxy_angreifer` = '".$currentplanet['galaxy']."',
-		`system_angreifer` = '".$currentplanet['system']."',
-		`planet_angreifer` = '".$currentplanet['planet']."',
-		`owner` = '".$user['id']."',
-		`zielid` = '".$targetId."',
-		`anzahl` = '".$anz."',
-		`primaer` = '".$primaryTarget."'", 'iraks');
-
-
-doquery("UPDATE {{table}} SET interplanetary_misil = '".($missileCount - $anz)."' WHERE id = '".$user['current_planet']."'", 'planets');
+Database::query('UPDATE {{table}} SET interplanetary_misil = ? WHERE id = ?', 'planets', [(($missileCount - $anz)), $user['current_planet']]);
 
 
 if ($anz == 1)

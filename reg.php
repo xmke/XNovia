@@ -121,13 +121,13 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $errors++;
     }
     // Le meilleur moyen de voir si un nom d'utilisateur est pris c'est d'essayer de l'appeler !!
-    $ExistUser = doquery("SELECT `username` FROM {{table}} WHERE `username` = '" . mysqli_real_escape_string(Database::$dbHandle, $_POST['character']) . "' LIMIT 1;", 'users', true);
+    $ExistUser = Database::fetch('SELECT `username` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$_POST['character']]);
     if ($ExistUser) {
         $errorlist .= $lang['error_userexist'];
         $errors++;
     }
     // Si l'on verifiait que l'adresse email n'existe pas encore ???
-    $ExistMail = doquery("SELECT `email` FROM {{table}} WHERE `email` = '" . mysqli_real_escape_string(Database::$dbHandle, $_POST['email']) . "' LIMIT 1;", 'users', true);
+    $ExistMail = Database::fetch('SELECT `email` FROM {{table}} WHERE `email` = ? LIMIT 1;', 'users', [$_POST['email']]);
     if ($ExistMail) {
         $errorlist .= $lang['error_emailexist'];
         $errors++;
@@ -139,20 +139,13 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $newpass = $_POST['passwrd'];
         $UserName = CheckInputStrings ($_POST['character']);
         $UserEmail = CheckInputStrings ($_POST['email']);
-        $UserPlanet = CheckInputStrings (addslashes($_POST['planet']));
+        $UserPlanet = CheckInputStrings($_POST['planet']);
 
         $md5newpass = md5($newpass);
         // Creation de l'utilisateur
-        $QryInsertUser = "INSERT INTO {{table}} SET ";
-        $QryInsertUser .= "`username` = '" . mysqli_real_escape_string(Database::$dbHandle, strip_tags($UserName)) . "', ";
-        $QryInsertUser .= "`email` = '" . mysqli_real_escape_string(Database::$dbHandle, $UserEmail) . "', ";
-		$QryInsertUser .= "`user_lastip` = '" . $_SERVER["REMOTE_ADDR"] . "', ";
-        $QryInsertUser .= "`id_planet` = '0', ";
-        $QryInsertUser .= "`register_time` = '" . time() . "', ";
-        $QryInsertUser .= "`password`='" . $md5newpass . "';";
-        doquery($QryInsertUser, 'users');
+        Database::query('INSERT INTO {{table}} SET username=?, email=?, user_lastip=?, id_planet=?, register_time=?, password=?', 'users', [strip_tags($UserName), $UserEmail, $_SERVER['REMOTE_ADDR'], 0, time(), $md5newpass]);
         // On cherche le numero d'enregistrement de l'utilisateur fraichement cree
-        $NewUser = doquery("SELECT `id` FROM {{table}} WHERE `username` = '" . mysqli_real_escape_string(Database::$dbHandle, $_POST['character']) . "' LIMIT 1;", 'users', true);
+        $NewUser = Database::fetch('SELECT `id` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$_POST['character']]);
         
         $iduser = $NewUser['id'];
         // Find a vacant planet slot.
@@ -201,36 +194,36 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
             $QrySelectGalaxy .= "FROM {{table}} ";
             $QrySelectGalaxy .= "WHERE ";
             $QrySelectGalaxy .= "`planet_type` = '1' AND ";
-            $QrySelectGalaxy .= "`galaxy` = '" . $Galaxy . "' AND ";
-            $QrySelectGalaxy .= "`system` = '" . $System . "' AND ";
-            $QrySelectGalaxy .= "`planet` = '" . $Planet . "' ";
+            $QrySelectGalaxy .= "`galaxy` = ? AND ";
+            $QrySelectGalaxy .= "`system` = ? AND ";
+            $QrySelectGalaxy .= "`planet` = ? ";
             $QrySelectGalaxy .= "LIMIT 1;";
 
-            $GalaxyRow = doquery($QrySelectGalaxy, 'planets', true);
+            $GalaxyRow = Database::fetch($QrySelectGalaxy, 'planets', [$Galaxy, $System, $Planet]);
             
             if (!$GalaxyRow) {
                 CreateOnePlanetRecord ($Galaxy, $System, $Planet, $NewUser['id'], $UserPlanet, true);
-                doquery("UPDATE {{table}} SET `config_value` = '" . $LastSettedGalaxyPos . "' WHERE `config_name` = 'LastSettedGalaxyPos';", 'config');
-                doquery("UPDATE {{table}} SET `config_value` = '" . $LastSettedSystemPos . "' WHERE `config_name` = 'LastSettedSystemPos';", 'config');
-                doquery("UPDATE {{table}} SET `config_value` = '" . $LastSettedPlanetPos . "' WHERE `config_name` = 'LastSettedPlanetPos';", 'config');
+                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastSettedGalaxyPos\';', 'config', [$LastSettedGalaxyPos]);
+                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastSettedSystemPos\';', 'config', [$LastSettedSystemPos]);
+                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastSettedPlanetPos\';', 'config', [$LastSettedPlanetPos]);
                 $newpos_checked = true;
             }
         }
         
         // Find the newly created planet, which should have a unique ID.
-        $PlanetID = doquery("SELECT `id` FROM {{table}} WHERE `id_owner` = '" . $NewUser['id'] . "' LIMIT 1;", 'planets', true);
+        $PlanetID = Database::fetch('SELECT `id` FROM {{table}} WHERE `id_owner` = ? LIMIT 1;', 'planets', [$NewUser['id']]);
         // Update the player with their home planet details.
         $QryUpdateUser = "UPDATE {{table}} SET ";
-        $QryUpdateUser .= "`id_planet` = '" . $PlanetID["id"] . "', ";
-        $QryUpdateUser .= "`current_planet` = '" . $PlanetID["id"] . "', ";
-        $QryUpdateUser .= "`galaxy` = '" . $Galaxy . "', ";
-        $QryUpdateUser .= "`system` = '" . $System . "', ";
-        $QryUpdateUser .= "`planet` = '" . $Planet . "' ";
+        $QryUpdateUser .= "`id_planet` = ?, ";
+        $QryUpdateUser .= "`current_planet` = ?, ";
+        $QryUpdateUser .= "`galaxy` = ?, ";
+        $QryUpdateUser .= "`system` = ?, ";
+        $QryUpdateUser .= "`planet` = ? ";
         $QryUpdateUser .= "WHERE ";
-        $QryUpdateUser .= "`id` = '" . $NewUser['id'] . "' ";
+        $QryUpdateUser .= "`id` = ? ";
         $QryUpdateUser .= "LIMIT 1;";
         
-        doquery($QryUpdateUser, 'users');
+        Database::query($QryUpdateUser, 'users', [$PlanetID["id"], $PlanetID["id"], $Galaxy, $System, $Planet, $NewUser['id']]);
         // Envois d'un message in-game sympa ^^
         $from = $lang['sender_message_ig'];
         $sender = 1;
@@ -239,7 +232,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         SendSimpleMessage($iduser, $sender, time(), 1, $from, $Subject, $message);
 
         // Update the registered player count.
-        doquery("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
+        Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
         $Message = $lang['thanksforregistry'];
         if (sendpassemail($_POST['email'], "$newpass")) {

@@ -36,10 +36,10 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
 
 		$parse = $lang;
-		$query = doquery("SELECT `id`,`name`,`galaxy`,`system`,`planet`,`last_update` FROM {{table}} WHERE planet_type='1'", "planets");
+		$query = Database::query("SELECT `id`,`name`,`galaxy`,`system`,`planet`,`last_update` FROM {{table}} WHERE planet_type='1'", "planets");
 		$i = 0;
 		$parse['planetes'] = "";
-		while ($u = mysqli_fetch_array($query)) {
+		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
 			$parse['planetes'] .= "<tr>"
 			. "<td class=b><center><b>" . $u['id'] . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['name'] . "</center></b></td>"

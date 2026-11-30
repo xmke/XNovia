@@ -89,20 +89,20 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 				}
 				if ($UpdateData == true) {
 					$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-					$QryUpdatePlanet .= "`b_tech_id` = '".   $WorkingPlanet['b_tech_id']   ."', ";
-					$QryUpdatePlanet .= "`b_tech` = '".      $WorkingPlanet['b_tech']      ."', ";
-					$QryUpdatePlanet .= "`metal` = '".       $WorkingPlanet['metal']       ."', ";
-					$QryUpdatePlanet .= "`crystal` = '".     $WorkingPlanet['crystal']     ."', ";
-					$QryUpdatePlanet .= "`deuterium` = '".   $WorkingPlanet['deuterium']   ."' ";
+					$QryUpdatePlanet .= "`b_tech_id` = ?, ";
+					$QryUpdatePlanet .= "`b_tech` = ?, ";
+					$QryUpdatePlanet .= "`metal` = ?, ";
+					$QryUpdatePlanet .= "`crystal` = ?, ";
+					$QryUpdatePlanet .= "`deuterium` = ? ";
 					$QryUpdatePlanet .= "WHERE ";
-					$QryUpdatePlanet .= "`id` = '".          $WorkingPlanet['id']          ."';";
-					doquery( $QryUpdatePlanet, 'planets');
+					$QryUpdatePlanet .= "`id` = ?;";
+					Database::query($QryUpdatePlanet, 'planets', [$WorkingPlanet['b_tech_id'], $WorkingPlanet['b_tech'], $WorkingPlanet['metal'], $WorkingPlanet['crystal'], $WorkingPlanet['deuterium'], $WorkingPlanet['id']]);
 
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
-					$QryUpdateUser .= "`b_tech_planet` = '". $CurrentUser['b_tech_planet'] ."' ";
+					$QryUpdateUser .= "`b_tech_planet` = ? ";
 					$QryUpdateUser .= "WHERE ";
-					$QryUpdateUser .= "`id` = '".            $CurrentUser['id']            ."';";
-					doquery( $QryUpdateUser, 'users');
+					$QryUpdateUser .= "`id` = ?;";
+					Database::query($QryUpdateUser, 'users', [$CurrentUser['b_tech_planet'], $CurrentUser['id']]);
 				}
 				if ( is_array ($ThePlanet) ) {
 					$ThePlanet     = $WorkingPlanet;

@@ -30,7 +30,7 @@
 
 function CheckAbandonMoonState ($lunarow) {
 	if (($lunarow['destruyed'] + 172800) <= time() && $lunarow['destruyed'] != 0) {
-		$query = doquery("DELETE FROM {{table}} WHERE id = '" . $lunarow['id'] . "'", "lunas");
+		$query = Database::query('DELETE FROM {{table}} WHERE id = ?', "lunas", [$lunarow['id']]);
 	}
 }
 
@@ -38,8 +38,8 @@ function CheckAbandonMoonState ($lunarow) {
 function CheckAbandonPlanetState (&$planet) {
 	if ($planet['destruyed'] <= time()) {
 		$id = $planet['id'];
-		doquery("DELETE FROM {{table}} WHERE id={$id}", 'planets');
-		doquery("DELETE FROM {{table}} WHERE id_planet={$id}", 'galaxy');
+		Database::query('DELETE FROM {{table}} WHERE id=?', 'planets', [$id]);
+		Database::query('DELETE FROM {{table}} WHERE id_planet=?', 'galaxy', [$id]);
 	}
 }
 

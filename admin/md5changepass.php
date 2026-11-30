@@ -39,13 +39,13 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		if (isset($_POST['md5q']) && $_POST['md5q'] != "") {
 
-			doquery ("UPDATE {{table}} SET `password` = '" . md5 ($_POST['md5q']) . "' WHERE `username` = '".$_POST['user']."';", 'users');
+			Database::query('UPDATE {{table}} SET `password` = ? WHERE `username` = ?;', 'users', [(md5 ($_POST['md5q'])), $_POST['user']]);
 			message("OK !", 'Information');
 			//$QueryUpdatePass = "UPDATE {{table}} SET ";
 			//$QueryUpdatePass .= "`password` = '" . md5 ($_POST['md5q']) . "', ";
 			//$QueryUpdatePass = "WHERE ";
 	        //$QueryUpdatePass .= "`username`=" . $_POST['user'] . "";
-      //  doquery($QueryUpdatePass, 'users');
+
 		} else {
 
 		}

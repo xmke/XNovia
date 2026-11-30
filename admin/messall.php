@@ -53,12 +53,12 @@ if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERA
 				$ranga = 'Moderator';
 			}
 			if ($game_config['tresc'] != '' and $game_config['temat']) {
-				$sq      = doquery("SELECT `id` FROM {{table}}", "users");
+				$sq      = Database::query("SELECT `id` FROM {{table}}", "users");
 				$Time    = time();
 				$From    = "<font color=\"". $kolor ."\">". $ranga ." ".$user['username']."</font>";
 				$Subject = "<font color=\"". $kolor ."\">". $game_config['temat'] ."</font>";
 				$Message = "<font color=\"". $kolor ."\"><b>". $game_config['tresc'] ."</b></font>";
-				while ($u = mysqli_fetch_array($sq)) {
+				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
 					SendSimpleMessage ( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
 				}
 				message("OK !", "Complete", "../overview.php", 3);

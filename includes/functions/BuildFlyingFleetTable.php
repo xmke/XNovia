@@ -31,11 +31,11 @@
 function BuildFlyingFleetTable () {
 	global $lang, $MustacheEngine;
 	$TableTPL     = gettemplate('admin/fleet_rows');
-	$FlyingFleets = doquery ("SELECT * FROM {{table}} ORDER BY `fleet_end_time` ASC;", 'fleets');
+	$FlyingFleets = Database::query("SELECT * FROM {{table}} ORDER BY `fleet_end_time` ASC;", 'fleets');
 	$table = "";
-	while ( $CurrentFleet = mysqli_fetch_assoc( $FlyingFleets ) ) {
-		$FleetOwner       = doquery("SELECT `username` FROM {{table}} WHERE `id` = '". $CurrentFleet['fleet_owner'] ."';", 'users', true);
-		$TargetOwner      = doquery("SELECT `username` FROM {{table}} WHERE `id` = '". $CurrentFleet['fleet_target_owner'] ."';", 'users', true);
+	while ( $CurrentFleet = $FlyingFleets->fetch(PDO::FETCH_ASSOC) ) {
+		$FleetOwner       = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentFleet['fleet_owner']]);
+		$TargetOwner      = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentFleet['fleet_target_owner']]);
 		$Bloc['Id']       = $CurrentFleet['fleet_id'];
 		$Bloc['Mission']  = CreateFleetPopupedMissionLink ( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
 		$Bloc['Mission'] .= "<br>". (($CurrentFleet['fleet_mess'] == 1) ? "R" : "A" );

@@ -23,7 +23,8 @@
         "ext-bcmath": "*",
         "ext-gd": "*",
         "ext-json": "*",
-        "ext-mysqli": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
         "mustache/mustache": "^3.0",
         "pfaciana/tiny-html-minifier": "^3.0"
     },

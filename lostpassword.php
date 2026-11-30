@@ -44,27 +44,27 @@ includeLang('lostpassword');
 $username = NULL;
 if (!empty($_POST)) {
     if(isset($_POST['pseudo']) && !empty($_POST['pseudo'])) {
-        $username = mysqli_real_escape_string (Database::$dbHandle, $_POST['pseudo']);
+        $username = $_POST['pseudo'];
         $sql =<<<EOF
 SELECT users.email, users.username
   FROM {{table}} AS users
-  WHERE users.username="{$username}"
+  WHERE users.username=?
   LIMIT 1
 EOF;
-        if (!($result = doquery($sql, 'users', true))) {
+        if (!($result = Database::fetch($sql, 'users', [$username]))) {
             message("Cet utilisateur n'existe pas", 'Erreur', 'lostpassword.php');
             die();
         }
         list($mailData['recipient'], $username) = $result;
     } else if(isset($_POST['email']) && !empty($_POST['email'])) {
-        $email = mysqli_real_escape_string (Database::$dbHandle, $_POST['email']);
+        $email = $_POST['email'];
         $sql =<<<EOF
 SELECT users.email, users.username
   FROM {{table}} AS users
-  WHERE users.email="{$email}"
+  WHERE users.email=?
   LIMIT 1
 EOF;
-        if (!($result = doquery($sql, 'users', true))) {
+        if (!($result = Database::fetch($sql, 'users', [$email]))) {
             message("Cet email n'est utilisé par aucun joueur", 'Erreur', 'lostpassword.php');
             die();
         }
@@ -100,11 +100,11 @@ EOF;
 
         $sql =<<<EOF
 UPDATE {{table}} AS users
-  SET users.password="{$randomPass}"
-  WHERE users.username="$username"
+  SET users.password=?
+  WHERE users.username=?
 EOF;
 
-        doquery($sql, 'users');
+        Database::query($sql, 'users', [md5($randomPass), $username]);
         message('Mot de passe envoyé ! Veuillez regarder votre boite e-mail ou dans vos spam.', 'Nouveau mot de passe', 'index.php');
         die();
     }

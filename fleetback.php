@@ -39,7 +39,7 @@ require_once dirname(__FILE__) .'/common.php';
 	if ( is_numeric($_POST['fleetid']) ) {
 		$fleetid  = intval($_POST['fleetid']);
 
-		$FleetRow = doquery("SELECT * FROM {{table}} WHERE `fleet_id` = '". $fleetid ."';", 'fleets', true);
+		$FleetRow = Database::fetch('SELECT * FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$fleetid]);
 		$i = 0;
 
 		if ($FleetRow['fleet_owner'] == $user['id']) {
@@ -64,14 +64,14 @@ require_once dirname(__FILE__) .'/common.php';
 				$ReturnFlyingTime  = $CurrentFlyingTime + time();
 
 				$QryUpdateFleet  = "UPDATE {{table}} SET ";
-				$QryUpdateFleet .= "`fleet_start_time` = '". (time() - 1) ."', ";
+				$QryUpdateFleet .= "`fleet_start_time` = ?, ";
 				$QryUpdateFleet .= "`fleet_end_stay` = '0', ";
-				$QryUpdateFleet .= "`fleet_end_time` = '". ($ReturnFlyingTime + 1) ."', ";
-				$QryUpdateFleet .= "`fleet_target_owner` = '". $user['id'] ."', ";
+				$QryUpdateFleet .= "`fleet_end_time` = ?, ";
+				$QryUpdateFleet .= "`fleet_target_owner` = ?, ";
 				$QryUpdateFleet .= "`fleet_mess` = '1' ";
 				$QryUpdateFleet .= "WHERE ";
-				$QryUpdateFleet .= "`fleet_id` = '" . $fleetid . "';";
-				doquery( $QryUpdateFleet, 'fleets');
+				$QryUpdateFleet .= "`fleet_id` = ?;";
+				Database::query($QryUpdateFleet, 'fleets', [(time() - 1), ($ReturnFlyingTime + 1), $user['id'], $fleetid]);
 
 				$BoxTitle   = $lang['fl_sback'];
 				$TxtColor   = "lime";

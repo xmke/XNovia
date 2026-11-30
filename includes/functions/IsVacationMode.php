@@ -32,17 +32,17 @@
        global $game_config;
 
        if($CurrentUser['urlaubs_modus'] == 1){
-         doquery("UPDATE {{table}} SET
-                   metal_perhour = '".$game_config['metal_basic_income']."',
-                   crystal_perhour = '".$game_config['crystal_basic_income']."',
-                   deuterium_perhour = '".$game_config['deuterium_basic_income']."',
-                   metal_mine_porcent = '0',
-                   crystal_mine_porcent = '0',
-                   deuterium_sintetizer_porcent = '0',
-                   solar_plant_porcent = '0',
-                   fusion_plant_porcent = '0',
-                   solar_satelit_porcent = '0'
-                 WHERE `id_owner` = '{$CurrentUser['id']}' AND `planet_type` = '1' ", 'planets');
+         Database::query('UPDATE {{table}} SET
+                   metal_perhour = ?,
+                   crystal_perhour = ?,
+                   deuterium_perhour = ?,
+                   metal_mine_porcent = \'0\',
+                   crystal_mine_porcent = \'0\',
+                   deuterium_sintetizer_porcent = \'0\',
+                   solar_plant_porcent = \'0\',
+                   fusion_plant_porcent = \'0\',
+                   solar_satelit_porcent = \'0\'
+                 WHERE `id_owner` = ? AND `planet_type` = \'1\' ', 'planets', [$game_config['metal_basic_income'], $game_config['crystal_basic_income'], $game_config['deuterium_basic_income'], $CurrentUser['id']]);
           
           return true;
        }

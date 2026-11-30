@@ -56,14 +56,16 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 	$FleetContent   = CreateFleetPopupedFleetLink ( $FleetRow, $lang['ov_fleet'], $FleetPrefix . $FleetStyle[ $MissionType ] );
 	$FleetCapacity  = CreateFleetPopupedMissionLink ( $FleetRow, $lang['type_mission'][ $MissionType ], $FleetPrefix . $FleetStyle[ $MissionType ] );
 
-	$NameQuery  = "SELECT `name` ";
-	$NameQuery .= "FROM {{table}} ";
-	$NameQuery .= "WHERE `galaxy` = '".$FleetRow['fleet_start_galaxy']."' AND `system` = '".$FleetRow['fleet_start_system']."' AND `planet` = '".$FleetRow['fleet_start_planet']."' AND `planet_type` = '".$FleetRow['fleet_start_type']."' ";
-	$NameQuery .= "UNION ";
-	$NameQuery .= "SELECT `name` ";
-	$NameQuery .= "FROM {{table}} ";
-	$NameQuery .= "WHERE `galaxy` = '".$FleetRow['fleet_end_galaxy']."' AND `system` = '".$FleetRow['fleet_end_system']."' AND `planet` = '".$FleetRow['fleet_end_planet']."' AND `planet_type` = '".$FleetRow['fleet_end_type']."';";
-	$NameQuery = doquery($NameQuery, "planets", true);
+	$NameQuery = Database::fetch(
+        'SELECT name FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?
+         UNION
+         SELECT name FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?',
+        'planets',
+        [
+            $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type'],
+            $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type'],
+        ]
+    );
 	
 	$StartType      = $FleetRow['fleet_start_type'];
 	$TargetType     = $FleetRow['fleet_end_type'];

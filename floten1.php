@@ -222,12 +222,12 @@ require_once dirname(__FILE__) .'/common.php';
 
 	// Handle shortcuts to the player's own colonies or planets.
 	$colonies      = SortUserPlanets ( $user );
-	$currentplanet = doquery("SELECT * FROM {{table}} WHERE id = '" . $user['current_planet'] . "'", 'planets', true);
+	$currentplanet = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'planets', [$user['current_planet']]);
 	if ($colonies->num_rows > 1) {
 		$i = 0;
 		$w = 0;
 		$tr = true;
-		while ($row = mysqli_fetch_array($colonies)) {
+		while ($row = $colonies->fetch(PDO::FETCH_BOTH)) {
 			if ($w == 0 && $tr) {
 				$page .= "<tr height=\"20\">";
 				$tr = false;

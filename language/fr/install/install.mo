@@ -46,6 +46,9 @@ $lang['ins_mnu_quit']     = "Quitter";
 $lang['ins_error']        = "Erreur";
 $lang['ins_error1']       = "La connexion à la base de donnée a échoué";
 $lang['ins_error2']       = "Le fichier config.php ne pas être remplacer";
+$lang['ins_error_trigger_binlog'] = "MySQL refuse de créer les déclencheurs car la journalisation binaire est active. Demandez à votre administrateur MySQL d’autoriser leur création, puis relancez cette étape avec la même base et le même préfixe.";
+$lang['ins_error_schema_permissions'] = "Le compte MySQL ne possède pas les droits nécessaires pour installer le schéma. Vérifiez notamment les droits TRIGGER et REFERENCES, puis relancez cette étape.";
+$lang['ins_error_schema'] = "La création du schéma a échoué (code MySQL %d). Consultez le journal PHP, puis relancez cette étape avec la même base et le même préfixe.";
 
 $lang['ins_tx_welco']     = "Bienvenue dans l'installation de XNova";
 $lang['ins_tx_intr1']     = "Le projet XNova vous permettra d'installer un clone d'ogame quasi parfait";

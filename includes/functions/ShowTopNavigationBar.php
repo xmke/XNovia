@@ -45,7 +45,7 @@ function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) {
 		$PlanetList = array();
 		//$parse['planetlist'] = '';
 		$ThisUsersPlanets    = SortUserPlanets ( $CurrentUser );
-		while ($CurPlanet = mysqli_fetch_array($ThisUsersPlanets)) {
+		while ($CurPlanet = $ThisUsersPlanets->fetch(PDO::FETCH_BOTH)) {
 			if ($CurPlanet["destruyed"] == 0) {
 				$PlanetList[] = array("currentSelectedPlanet" => $CurPlanet['id'] == $CurrentUser['current_planet'], "id" => $CurPlanet['id'], "name" => $CurPlanet['name'], "galaxy" => $CurPlanet['galaxy'], "system" => $CurPlanet['system'], "planet" => $CurPlanet['planet']);
 			}

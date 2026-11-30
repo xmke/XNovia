@@ -40,12 +40,12 @@ function SetSelectedPlanet ( &$CurrentUser )
 		is_numeric($SelectPlanet) &&
 		isset($RestorePlanet)     &&
 		$RestorePlanet == 0) {
-		$IsPlanetMine   = doquery("SELECT `id` FROM {{table}} WHERE `id` = '". $SelectPlanet ."' AND `id_owner` = '". $CurrentUser['id'] ."';", 'planets', true);
+		$IsPlanetMine   = Database::fetch('SELECT `id` FROM {{table}} WHERE `id` = ? AND `id_owner` = ?;', 'planets', [$SelectPlanet, $CurrentUser['id']]);
 		if ($IsPlanetMine) {
 			// Ouaip elle est a moi ... Donc ... on met la met comme planete courrante
 			$CurrentUser['current_planet'] = $SelectPlanet;
 			// Persist the selected planet as well.
-			doquery("UPDATE {{table}} SET `current_planet` = '". $SelectPlanet ."' WHERE `id` = '".$CurrentUser['id']."';", 'users');
+			Database::query('UPDATE {{table}} SET `current_planet` = ? WHERE `id` = ?;', 'users', [$SelectPlanet, $CurrentUser['id']]);
 		}
 	}
 }

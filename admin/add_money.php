@@ -48,12 +48,12 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$deut        = $_POST['deut'];
 
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-			$QryUpdatePlanet .= "`metal` = `metal` + '". $metal ."', ";
-			$QryUpdatePlanet .= "`crystal` = `crystal` + '". $cristal ."', ";
-			$QryUpdatePlanet .= "`deuterium` = `deuterium` + '". $deut ."' ";
+			$QryUpdatePlanet .= "`metal` = `metal` + ?, ";
+			$QryUpdatePlanet .= "`crystal` = `crystal` + ?, ";
+			$QryUpdatePlanet .= "`deuterium` = `deuterium` + ? ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = '". $id ."' ";
-			doquery( $QryUpdatePlanet, "planets");
+			$QryUpdatePlanet .= "`id` = ? ";
+			Database::query($QryUpdatePlanet, "planets", [$metal, $cristal, $deut, $id]);
 
 			AdminMessage ( $lang['adm_am_done'], $lang['adm_am_ttle'] );
 		}

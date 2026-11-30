@@ -98,34 +98,33 @@ SELECT
     l.`temp_max` AS moon_temp_max,
     l.`diameter` AS moon_diameter
 FROM
-    game_planets p
+    {{table}}planets p
         INNER JOIN
-    game_users u ON p.id_owner = u.id
+    {{table}}users u ON p.id_owner = u.id
         LEFT JOIN
-    game_alliance a ON u.ally_id = a.id
+    {{table}}alliance a ON u.ally_id = a.id
         LEFT JOIN
-    game_galaxy g ON g.`galaxy` = p.`galaxy`
+    {{table}}galaxy g ON g.`galaxy` = p.`galaxy`
         AND g.`system` = p.`system`
         AND g.`planet` = p.`planet`
         LEFT JOIN
-    game_lunas l ON p.`galaxy` = l.`galaxy`
+    {{table}}lunas l ON p.`galaxy` = l.`galaxy`
         AND p.`system` = l.`system`
         AND p.`planet` = l.`lunapos`
 WHERE
-    p.`galaxy` = '{$Position_Galaxy}' AND p.`system` = '{$Position_System}'
+    p.`galaxy` = ? AND p.`system` = ?
         AND p.`planet_type` = 1;
 
 SQL_EOF;
-$query = str_replace("{{table_prefix}}", "game_", $query); //@todo
 
-$GalaxyViewRows = doquery($query, '');
+$GalaxyViewRows = Database::query($query, '', [$Position_Galaxy, $Position_System]);
 //
 
 
 
 //List of planets in db
 $GalaxyPlanetsRows = array();
-while ($results = mysqli_fetch_assoc($GalaxyViewRows)){
+while ($results = $GalaxyViewRows->fetch(PDO::FETCH_ASSOC)){
     $GalaxyPlanetsRows[$results['planet']] = $results;
 }
 

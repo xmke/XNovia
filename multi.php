@@ -48,14 +48,11 @@ if ($Mode != 'add') {
     display($page, $lang['messages']);
 
 }
-if ($mode == 'add') {
+if ($Mode == 'add') {
     $Texte = $_POST['texte'];
     $Joueur = $user['username'];
 
-    $SQLAjoutDeclaration = "INSERT INTO {{table}} SET ";
-    $SQLAjoutDeclaration .= "`player` = '". $Joueur ."', ";
-	$SQLAjoutDeclaration .= "`text` = '". $Texte ."';";
-    doquery($SQLAjoutDeclaration, 'multi');
+    Database::query('INSERT INTO {{table}} SET player=?, text=?', 'multi', [$Joueur, $Texte]);
 
 
     message($lang['sys_request_ok'],$lang['sys_ok']);

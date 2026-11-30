@@ -34,41 +34,41 @@ require_once dirname(__FILE__) .'/common.php';
 
 	includeLang('buddy');
 
-$a = isset($_GET['a']) ? mysqli_real_escape_string(Database::$dbHandle, $_GET['a']) : "";
-$e = isset($_GET['e']) ? mysqli_real_escape_string(Database::$dbHandle, $_GET['e']) : "";
-$s = isset($_GET['s']) ? mysqli_real_escape_string(Database::$dbHandle, $_GET['s']) : "";
+$a = isset($_GET['a']) ? $_GET['a'] : "";
+$e = isset($_GET['e']) ? $_GET['e'] : "";
+$s = isset($_GET['s']) ? $_GET['s'] : "";
 $u = isset($_GET['u']) ? intval($_GET['u']) : 0;
 
 
 if ( $s == 1 && isset( $_GET['bid'] ) ) {
 	// Remove an entry from the buddy list.
-	$bid = isset($_GET['bid']) ? mysqli_real_escape_string(Database::$dbHandle, $_GET['bid']) : "";
+	$bid = isset($_GET['bid']) ? $_GET['bid'] : "";
 
-	$buddy = doquery( "SELECT * FROM {{table}} WHERE `id` = '".$bid."';", 'buddy', true );
+	$buddy = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
 	if ( $buddy['owner'] == $user['id'] ) {
 		if ( $buddy['active'] == 0 && $a == 1 ) {
-			doquery( "DELETE FROM {{table}} WHERE `id` = '".$bid."';", 'buddy' );
+			Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
 		} elseif ( $buddy['active'] == 1 ) {
-			doquery( "DELETE FROM {{table}} WHERE `id` = '".$bid."';", 'buddy' );
+			Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
 		} elseif ( $buddy['active'] == 0 ) {
-			doquery( "UPDATE {{table}} SET `active` = '1' WHERE `id` = '".$bid."';", 'buddy' );
+			Database::query('UPDATE {{table}} SET `active` = \'1\' WHERE `id` = ?;', 'buddy', [$bid]);
 		}
 	} elseif ( $buddy['sender'] == $user['id'] ) {
-		doquery( "DELETE FROM {{table}} WHERE `id` = '".$bid."';", 'buddy' );
+		Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
 	}
 } elseif ( isset($_POST['s']) && $_POST["s"] == 3 && $_POST["a"] == 1 && $_POST["e"] == 1 && isset( $_POST["u"] ) ) {
 	// Process the buddy request.
 	$uid = $user["id"];
 	$u = isset($_POST['u']) ? intval($_POST['u']) : 0;
 
-	$buddy = doquery( "SELECT * FROM {{table}} WHERE sender={$uid} AND owner={$u} OR sender={$u} AND owner={$uid}", 'buddy', true );
+	$buddy = Database::fetch('SELECT * FROM {{table}} WHERE sender=? AND owner=? OR sender=? AND owner=?', 'buddy', [$uid, $u, $u, $uid]);
 
 	if ( !$buddy ) {
 		if ( strlen( $_POST['text'] ) > 5000 ) {
 			message( "Le texte ne doit pas faire plus de 5000 caract&egrave;res !", "Erreur" );
 		}
-		$text = mysqli_real_escape_string( Database::$dbHandle, strip_tags( $_POST['text'] ) );
-		doquery( "INSERT INTO {{table}} SET sender={$uid}, owner={$u}, active=0, text='{$text}'", 'buddy' );
+		$text = strip_tags( $_POST['text'] ) ;
+		Database::query('INSERT INTO {{table}} SET sender=?, owner=?, active=0, text=?', 'buddy', [$uid, $u, $text]);
 		message( $lang['Request_sent'], $lang['Buddy_request'], 'buddy.php' );
 	} else {
 		message( $lang['A_request_exists_already_for_this_user'], $lang['Buddy_request'] );
@@ -79,7 +79,7 @@ $page = "<br>";
 
 if ( $a == 2 && isset( $u ) ) {
 	// Enter a message for the buddy request.
-	$u = doquery( "SELECT id, username FROM {{table}} WHERE id='$u'", "users", true );
+	$u = Database::fetch('SELECT id, username FROM {{table}} WHERE id=?', "users", [$u]);
 	if ( isset( $u ) && $u["id"] != $user["id"] ) {
 		$page .= "
 		<script src=\"scripts/cntchar.js\" type=\"text/javascript\"></script>
@@ -141,13 +141,13 @@ if ( !isset( $a ) ) {
 }
 
 if ( $a == 1 ) {
-	$query = ( $e == 1 ) ? "WHERE active=0 AND sender=" . $user["id"] : "WHERE active=0 AND owner=" . $user["id"];
+	$query = ( $e == 1 ) ? "WHERE active=0 AND sender=?" : "WHERE active=0 AND owner=?";
 } else {
-	$query = "WHERE active=1 AND sender=" . $user["id"] . " OR active=1 AND owner=" . $user["id"];
+	$query = "WHERE active=1 AND (sender=? OR owner=?)";
 }
-$buddyrow = doquery( "SELECT * FROM {{table}} " . $query, 'buddy' );
+$buddyrow = Database::query('SELECT * FROM {{table}} ' . $query, 'buddy', $a == 1 ? [$user['id']] : [$user['id'], $user['id']]);
 
-while ( $b = mysqli_fetch_array( $buddyrow ) ) {
+while ( $b = $buddyrow->fetch(PDO::FETCH_BOTH) ) {
 	// para solicitudes
 	if ( !isset( $i ) && isset( $a ) ) {
 		$page .= "
@@ -164,11 +164,11 @@ while ( $b = mysqli_fetch_array( $buddyrow ) ) {
 	$i++;
 	$uid = ( $b["owner"] == $user["id"] ) ? $b["sender"] : $b["owner"];
 	// query del user
-	$u = doquery( "SELECT id,username,galaxy,system,planet,onlinetime,ally_id,ally_name FROM {{table}} WHERE id=" . $uid, "users", true );
-	// $g = doquery("SELECT galaxy, system, planet FROM {{table}} WHERE id_planet=".$u["id_planet"],"galaxy",true);
-	// $a = doquery("SELECT * FROM {{table}} WHERE id=".$uid,"aliance",true);
+	$u = Database::fetch('SELECT id,username,galaxy,system,planet,onlinetime,ally_id,ally_name FROM {{table}} WHERE id=?', "users", [$uid]);
+
+
 	if ( $u["ally_id"] != 0 ) { // Alianza
-		// $allyrow = doquery("SELECT id,ally_tag FROM {{table}} WHERE id=".$u["ally_id"],"alliance",true);
+
 		// if($allyrow){
 		$UserAlly .= "<a href=alliance.php?mode=ainfo&a=" . $u["id"] . ">" . $u["ally_name"] . "</a>";
 		// }

@@ -93,61 +93,65 @@ switch ($mode) {
             $db     = $_POST['db'];
             
             try {
-                mysqli_connect($host, $user, $pass, $db);
-            } catch (mysqli_sql_exception $exception) {
+                if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+                    throw new InvalidArgumentException('Invalid database table prefix.');
+                }
+                $connection = Database::connect($host, $user, $pass, $db);
+            } catch (PDOException | InvalidArgumentException $exception) {
                 header("Location: ?mode=ins&page=1&error=1");
                 exit();
             }
 
-            $dz = fopen("../config.php", "w");
+            require_once __DIR__ . '/schema.php';
+            try {
+                installSchema($connection, $prefix, [
+                    'aks' => $QryTableAks,
+                    'annonce' => $QryTableAnnonce,
+                    'alliance' => $QryTableAlliance,
+                    'banned' => $QryTableBanned,
+                    'buddy' => $QryTableBuddy,
+                    'config' => $QryTableConfig,
+                    'declared' => $QryTabledeclared,
+                    'errors' => $QryTableErrors,
+                    'fleets' => $QryTableFleets,
+                    'galaxy' => $QryTableGalaxy,
+                    'iraks' => $QryTableIraks,
+                    'lunas' => $QryTableLunas,
+                    'messages' => $QryTableMessages,
+                    'notes' => $QryTableNotes,
+                    'planets' => $QryTablePlanets,
+                    'rw' => $QryTableRw,
+                    'statpoints' => $QryTableStatPoints,
+                    'users' => $QryTableUsers,
+                    'users_tech' => $QryTableUsersTech,
+                    'multi' => $QryTableMulti,
+                ], $QryInsertConfig, $QryTriggersUsers, $QryFKUsersTech);
+            } catch (PDOException $exception) {
+                $code = (int) ($exception->errorInfo[1] ?? 0);
+                error_log("XNova installer schema failed (MySQL {$code}).");
+                http_response_code(500);
+                $message = match ($code) {
+                    1419 => $lang['ins_error_trigger_binlog'],
+                    1142, 1227 => $lang['ins_error_schema_permissions'],
+                    default => sprintf($lang['ins_error_schema'], $code),
+                };
+                AdminMessage($message, $lang['ins_error']);
+            }
+
+            $dz = fopen(ROOT_PATH . "config.php", "w");
             if (!$dz) {
 	            header("Location: ?mode=ins&page=1&error=2");
 	            exit();
             }
-            $fileData =<<<EOF
-<?php return array(
-    'global' => array(
-        'database' => array(
-            'engine' => 'mysql',
-            'options' => array(
-                'hostname' => '{$host}',
-                'username' => '{$user}',
-                'password' => '{$pass}',
-                'database' => '{$db}'
-                ),
-            'table_prefix' => '{$prefix}',
-            )
-        )
-    );
-EOF;
+            $fileData = '<?php return ' . var_export([
+                'global' => ['database' => [
+                    'engine' => 'mysql',
+                    'options' => ['hostname' => $host, 'username' => $user, 'password' => $pass, 'database' => $db],
+                    'table_prefix' => $prefix,
+                ]],
+            ], true) . ';' . PHP_EOL;
             fwrite($dz, $fileData);
             fclose($dz);
-
-            doquery ( $QryTableAks              , 'aks'        );
-            doquery ( $QryTableAnnonce          , 'annonce'    );
-            doquery ( $QryTableAlliance         , 'alliance'   );
-            doquery ( $QryTableBanned           , 'banned'     );
-            doquery ( $QryTableBuddy            , 'buddy'      );
-            doquery ( $QryTableConfig           , 'config'     );
-            doquery ( $QryInsertConfig          , 'config'     );
-            doquery ( $QryTabledeclared         , 'declared'   );
-            doquery ( $QryTableErrors           , 'errors'     );
-            doquery ( $QryTableFleets           , 'fleets'     );
-            doquery ( $QryTableGalaxy           , 'galaxy'     );
-            doquery ( $QryTableIraks            , 'iraks'      );
-            doquery ( $QryTableLunas            , 'lunas'      );
-            doquery ( $QryTableMessages         , 'messages'   );
-            doquery ( $QryTableNotes            , 'notes'      );
-            doquery ( $QryTablePlanets          , 'planets'    );
-            doquery ( $QryTableRw               , 'rw'         );
-            doquery ( $QryTableStatPoints       , 'statpoints' );
-            doquery ( $QryTableUsers            , 'users'      );
-            doquery ( $QryTableUsersTech        , 'users_tech' );
-            foreach($QryTriggersUsers as $UserTrigger){
-                doquery($UserTrigger, '');
-            }
-            doquery ( $QryFKUsersTech           , ''      );
-            doquery ( $QryTableMulti            , 'multi'      );
 
             $subTpl = gettemplate ('install/ins_form_done');
             $bloc   = $lang;
@@ -192,16 +196,16 @@ EOF;
             $db_prefix = $config['global']['database']['table_prefix'];
 
             try {
-                mysqli_connect($db_host, $db_user, $db_pass, $db_db);
-            } catch (mysqli_sql_exception $exception) {
+                Database::connect($db_host, $db_user, $db_pass, $db_db);
+            } catch (PDOException | InvalidArgumentException $exception) {
                 header("Location: ?mode=ins&page=1&error=1");
                 exit();
             }
 
             $QryInsertAdm  = "INSERT INTO {{table}} SET ";
             $QryInsertAdm .= "`id`                = '1', ";
-            $QryInsertAdm .= "`username`          = '". $adm_user ."', ";
-            $QryInsertAdm .= "`email`             = '". $adm_email ."', ";
+            $QryInsertAdm .= "`username`          = ?, ";
+            $QryInsertAdm .= "`email`             = ?, ";
             $QryInsertAdm .= "`authlevel`         = '3', ";
             $QryInsertAdm .= "`id_planet`         = '1', ";
             $QryInsertAdm .= "`galaxy`            = '1', ";
@@ -210,10 +214,10 @@ EOF;
             $QryInsertAdm .= "`current_planet`    = '1', ";
             $QryInsertAdm .= "`register_time`     = '". time() ."', ";
             $QryInsertAdm .= "`password`          = '". $md5pass ."';";
-            doquery($QryInsertAdm, 'users');
+            Database::query($QryInsertAdm, 'users', [$adm_user, $adm_email]);
 
             $QryAddAdmPlt  = "INSERT INTO {{table}} SET ";
-            $QryAddAdmPlt .= "`name`              = '". $adm_planet ."', ";
+            $QryAddAdmPlt .= "`name`              = ?, ";
             $QryAddAdmPlt .= "`id_owner`          = '1', ";
             $QryAddAdmPlt .= "`galaxy`            = '1', ";
             $QryAddAdmPlt .= "`system`            = '1', ";
@@ -234,19 +238,19 @@ EOF;
             $QryAddAdmPlt .= "`deuterium`         = '500', ";
             $QryAddAdmPlt .= "`deuterium_perhour` = '0', ";
             $QryAddAdmPlt .= "`deuterium_max`     = '1000000';";
-            doquery($QryAddAdmPlt, 'planets');
+            Database::query($QryAddAdmPlt, 'planets', [$adm_planet]);
 
             $QryAddAdmGlx  = "INSERT INTO {{table}} SET ";
             $QryAddAdmGlx .= "`galaxy`            = '1', ";
             $QryAddAdmGlx .= "`system`            = '1', ";
             $QryAddAdmGlx .= "`planet`            = '1', ";
             $QryAddAdmGlx .= "`id_planet`         = '1'; ";
-            doquery($QryAddAdmGlx, 'galaxy');
+            Database::query($QryAddAdmGlx, 'galaxy');
 
-            doquery("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedGalaxyPos';", 'config');
-            doquery("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedSystemPos';", 'config');
-            doquery("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedPlanetPos';", 'config');
-            doquery("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedGalaxyPos';", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedSystemPos';", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedPlanetPos';", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
             $subTpl = gettemplate ('install/ins_acc_done');
             $bloc   = $lang;
@@ -278,8 +282,11 @@ EOF;
             $db     = $_POST['db'];
 
             try {
-                mysqli_connect($host, $user, $pass, $db);
-            } catch (mysqli_sql_exception $exception) {
+                if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+                    throw new InvalidArgumentException('Invalid database table prefix.');
+                }
+                Database::connect($host, $user, $pass, $db);
+            } catch (PDOException | InvalidArgumentException $exception) {
                 header("Location: ?mode=goto&page=2&error=1");
                 exit();
             }
@@ -290,27 +297,18 @@ EOF;
                 exit();
             }
 
-            $fileData =<<<EOF
-<?php return array(
-    'global' => array(
-        'database' => array(
-            'engine' => 'mysql',
-            'options' => array(
-                'hostname' => '{$host}',
-                'username' => '{$user}',
-                'password' => '{$pass}',
-                'database' => '{$db}'
-                ),
-            'table_prefix' => '{$prefix}',
-            )
-        )
-    );
-EOF;
+            $fileData = '<?php return ' . var_export([
+                'global' => ['database' => [
+                    'engine' => 'mysql',
+                    'options' => ['hostname' => $host, 'username' => $user, 'password' => $pass, 'database' => $db],
+                    'table_prefix' => $prefix,
+                ]],
+            ], true) . ';' . PHP_EOL;
             fwrite($dz, $fileData);
             fclose($dz);
 
             foreach ($QryMigrate as $query) {
-                doquery($query, $prefix);
+                Database::query($query, $prefix);
             }
 
             $subTpl = gettemplate('install/ins_goto_done');

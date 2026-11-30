@@ -43,8 +43,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$parse['Name'] = "Nom du joueur";
 		} elseif ($mode == 'change') {
 			$nam = $_POST['nam'];
-			doquery("DELETE FROM {{table}} WHERE who2='{$nam}'", 'banned');
-			doquery("UPDATE {{table}} SET bana=0, banaday=0 WHERE username='{$nam}'", "users");
+			Database::query('DELETE FROM {{table}} WHERE who2=?', 'banned', [$nam]);
+			Database::query('UPDATE {{table}} SET bana=0, banaday=0 WHERE username=?', "users", [$nam]);
 			message("Le joueur {$nam} a bien &eacute;t&eacute; d&eacute;banni!", 'Information');
 		}
 

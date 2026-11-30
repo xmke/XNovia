@@ -32,8 +32,8 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$searchtext = isset($_POST['searchtext']) ? mysqli_real_escape_string(Database::$dbHandle, $_POST['searchtext']) : "";
-$type = isset($_POST['type']) ? mysqli_real_escape_string(Database::$dbHandle, $_POST['type']) : ""; ;
+$searchtext = isset($_POST['searchtext']) ? $_POST['searchtext'] : "";
+$type = isset($_POST['type']) ? $_POST['type'] : ""; ;
 
 includeLang('search');
 $i = 0;
@@ -43,27 +43,27 @@ switch($type){
 	case "playername":
 		$table = gettemplate('search_user_table');
 		$row = gettemplate('search_user_row');
-		$search = doquery("SELECT * FROM {{table}} WHERE username LIKE '%{$searchtext}%' LIMIT 30;","users");
+		$search = Database::query('SELECT * FROM {{table}} WHERE username LIKE ? LIMIT 30;', "users", ['%' . ($searchtext) . '%']);
 	break;
 	case "planetname":
 		$table = gettemplate('search_user_table');
 		$row = gettemplate('search_user_row');
-		$search = doquery("SELECT * FROM {{table}} WHERE name LIKE '%{$searchtext}%' LIMIT 30",'planets');
+		$search = Database::query('SELECT * FROM {{table}} WHERE name LIKE ? LIMIT 30', 'planets', ['%' . ($searchtext) . '%']);
 	break;
 	case "allytag":
 		$table = gettemplate('search_ally_table');
 		$row = gettemplate('search_ally_row');
-		$search = doquery("SELECT * FROM {{table}} WHERE ally_tag LIKE '%{$searchtext}%' LIMIT 30","alliance");
+		$search = Database::query('SELECT * FROM {{table}} WHERE ally_tag LIKE ? LIMIT 30', "alliance", ['%' . ($searchtext) . '%']);
 	break;
 	case "allyname":
 		$table = gettemplate('search_ally_table');
 		$row = gettemplate('search_ally_row');
-		$search = doquery("SELECT * FROM {{table}} WHERE ally_name LIKE '%{$searchtext}%' LIMIT 30","alliance");
+		$search = Database::query('SELECT * FROM {{table}} WHERE ally_name LIKE ? LIMIT 30', "alliance", ['%' . ($searchtext) . '%']);
 	break;
 	default:
 		$table = gettemplate('search_user_table');
 		$row = gettemplate('search_user_row');
-		$search = doquery("SELECT * FROM {{table}} WHERE username LIKE '%{$searchtext}%' LIMIT 30","users");
+		$search = Database::query('SELECT * FROM {{table}} WHERE username LIKE ? LIMIT 30', "users", ['%' . ($searchtext) . '%']);
 }
 /*
   Esta es la tecnica de, "el ahorro de queries".
@@ -73,26 +73,26 @@ switch($type){
 if(isset($searchtext) && isset($type)){
 
 	$result_list = "";
-	while($r = mysqli_fetch_array($search, MYSQLI_BOTH)){
+	while($r = $search->fetch(PDO::FETCH_BOTH)){
 
 		if($type=='playername'||$type=='planetname'){
 			$s=$r;
 			//para obtener el nombre del planeta
 			if ($type == "planetname")
 			{
-			$pquery = doquery("SELECT * FROM {{table}} WHERE id = {$s['id_owner']}","users",true);
-/*			$farray = mysqli_fetch_array($pquery);*/
+			$pquery = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', "users", [$s['id_owner']]);
+/*			$farray = $pquery->fetch(PDO::FETCH_BOTH);*/
 			$s['planet_name'] = $s['name'];
 			$s['username'] = $pquery['username'];
 			$s['ally_name'] = ($pquery['ally_name']!='')?"<a href=\"alliance.php?mode=ainfo&tag={$pquery['ally_name']}\">{$pquery['ally_name']}</a>":'';
 			}else{
-			$pquery = doquery("SELECT name FROM {{table}} WHERE id = {$s['id_planet']}","planets",true);
+			$pquery = Database::fetch('SELECT name FROM {{table}} WHERE id = ?', "planets", [$s['id_planet']]);
 			$s['planet_name'] = $pquery['name'];
 			$s['ally_name'] = (isset($aquery) && isset($aquery['ally_name']) && $aquery['ally_name']!='')?"<a href=\"alliance.php?mode=ainfo&tag={$aquery['ally_name']}\">{$aquery['ally_name']}</a>":'';
 			}
 			//ahora la alianza
 			if($s['ally_id']!=0&&$s['ally_request']==0){
-				$aquery = doquery("SELECT ally_name FROM {{table}} WHERE id = {$s['ally_id']}","alliance",true);
+				$aquery = Database::fetch('SELECT ally_name FROM {{table}} WHERE id = ?', "alliance", [$s['ally_id']]);
 			}else{
 				$aquery = array();
 			}

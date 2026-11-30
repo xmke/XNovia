@@ -35,17 +35,17 @@ function CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $Moon
 
 	$QryGetMoonPlanetData  = "SELECT * FROM {{table}} ";
 	$QryGetMoonPlanetData .= "WHERE ";
-	$QryGetMoonPlanetData .= "`galaxy` = '". $Galaxy ."' AND ";
-	$QryGetMoonPlanetData .= "`system` = '". $System ."' AND ";
-	$QryGetMoonPlanetData .= "`planet` = '". $Planet ."';";
-	$MoonPlanet = doquery ( $QryGetMoonPlanetData, 'planets', true);
+	$QryGetMoonPlanetData .= "`galaxy` = ? AND ";
+	$QryGetMoonPlanetData .= "`system` = ? AND ";
+	$QryGetMoonPlanetData .= "`planet` = ?;";
+	$MoonPlanet = Database::fetch($QryGetMoonPlanetData, 'planets', [$Galaxy, $System, $Planet]);
 
 	$QryGetMoonGalaxyData  = "SELECT * FROM {{table}} ";
 	$QryGetMoonGalaxyData .= "WHERE ";
-	$QryGetMoonGalaxyData .= "`galaxy` = '". $Galaxy ."' AND ";
-	$QryGetMoonGalaxyData .= "`system` = '". $System ."' AND ";
-	$QryGetMoonGalaxyData .= "`planet` = '". $Planet ."';";
-	$MoonGalaxy = doquery ( $QryGetMoonGalaxyData, 'galaxy', true);
+	$QryGetMoonGalaxyData .= "`galaxy` = ? AND ";
+	$QryGetMoonGalaxyData .= "`system` = ? AND ";
+	$QryGetMoonGalaxyData .= "`planet` = ?;";
+	$MoonGalaxy = Database::fetch($QryGetMoonGalaxyData, 'galaxy', [$Galaxy, $System, $Planet]);
 
 	if ($MoonGalaxy['id_luna'] == 0) {
 		if ($MoonPlanet['id'] != 0) {
@@ -59,56 +59,56 @@ function CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $Moon
 			$size                   = rand ($SizeMin, $SizeMax);
 
 			$QryInsertMoonInLunas   = "INSERT INTO {{table}} SET ";
-			$QryInsertMoonInLunas  .= "`name` = '". ( ($MoonName == '') ? $lang['sys_moon'] : $MoonName ) ."', ";
-			$QryInsertMoonInLunas  .= "`galaxy` = '".   $Galaxy  ."', ";
-			$QryInsertMoonInLunas  .= "`system` = '".   $System  ."', ";
-			$QryInsertMoonInLunas  .= "`lunapos` = '".  $Planet  ."', ";
-			$QryInsertMoonInLunas  .= "`id_owner` = '". $Owner   ."', ";
-			$QryInsertMoonInLunas  .= "`temp_max` = '". $maxtemp ."', ";
-			$QryInsertMoonInLunas  .= "`temp_min` = '". $mintemp ."', ";
-			$QryInsertMoonInLunas  .= "`diameter` = '". $size    ."', ";
-			$QryInsertMoonInLunas  .= "`id_luna` = '".  $MoonID  ."';";
-			doquery( $QryInsertMoonInLunas , 'lunas' );
+			$QryInsertMoonInLunas  .= "`name` = ?, ";
+			$QryInsertMoonInLunas  .= "`galaxy` = ?, ";
+			$QryInsertMoonInLunas  .= "`system` = ?, ";
+			$QryInsertMoonInLunas  .= "`lunapos` = ?, ";
+			$QryInsertMoonInLunas  .= "`id_owner` = ?, ";
+			$QryInsertMoonInLunas  .= "`temp_max` = ?, ";
+			$QryInsertMoonInLunas  .= "`temp_min` = ?, ";
+			$QryInsertMoonInLunas  .= "`diameter` = ?, ";
+			$QryInsertMoonInLunas  .= "`id_luna` = ?;";
+			Database::query($QryInsertMoonInLunas, 'lunas', [( ($MoonName == '') ? $lang['sys_moon'] : $MoonName ), $Galaxy, $System, $Planet, $Owner, $maxtemp, $mintemp, $size, $MoonID]);
 
 			$QryGetMoonIdFromLunas  = "SELECT * FROM {{table}} ";
 			$QryGetMoonIdFromLunas .= "WHERE ";
-			$QryGetMoonIdFromLunas .= "`galaxy` = '".  $Galaxy ."' AND ";
-			$QryGetMoonIdFromLunas .= "`system` = '".  $System ."' AND ";
-			$QryGetMoonIdFromLunas .= "`lunapos` = '". $Planet ."';";
-			$lunarow = doquery( $QryGetMoonIdFromLunas , 'lunas', true);
+			$QryGetMoonIdFromLunas .= "`galaxy` = ? AND ";
+			$QryGetMoonIdFromLunas .= "`system` = ? AND ";
+			$QryGetMoonIdFromLunas .= "`lunapos` = ?;";
+			$lunarow = Database::fetch($QryGetMoonIdFromLunas, 'lunas', [$Galaxy, $System, $Planet]);
 
 			$QryUpdateMoonInGalaxy  = "UPDATE {{table}} SET ";
-			$QryUpdateMoonInGalaxy .= "`id_luna` = '". $lunarow['id'] ."', ";
+			$QryUpdateMoonInGalaxy .= "`id_luna` = ?, ";
 			$QryUpdateMoonInGalaxy .= "`luna` = '0' ";
 			$QryUpdateMoonInGalaxy .= "WHERE ";
-			$QryUpdateMoonInGalaxy .= "`galaxy` = '". $Galaxy ."' AND ";
-			$QryUpdateMoonInGalaxy .= "`system` = '". $System ."' AND ";
-			$QryUpdateMoonInGalaxy .= "`planet` = '". $Planet ."';";
-			doquery( $QryUpdateMoonInGalaxy , 'galaxy');
+			$QryUpdateMoonInGalaxy .= "`galaxy` = ? AND ";
+			$QryUpdateMoonInGalaxy .= "`system` = ? AND ";
+			$QryUpdateMoonInGalaxy .= "`planet` = ?;";
+			Database::query($QryUpdateMoonInGalaxy, 'galaxy', [$lunarow['id'], $Galaxy, $System, $Planet]);
 
 			$QryInsertMoonInPlanet  = "INSERT INTO {{table}} SET ";
-			$QryInsertMoonInPlanet .= "`name` = '" .$lang['sys_moon'] ."', ";
-			$QryInsertMoonInPlanet .= "`id_owner` = '". $Owner ."', ";
-			$QryInsertMoonInPlanet .= "`galaxy` = '". $Galaxy ."', ";
-			$QryInsertMoonInPlanet .= "`system` = '". $System ."', ";
-			$QryInsertMoonInPlanet .= "`planet` = '". $Planet ."', ";
-			$QryInsertMoonInPlanet .= "`last_update` = '". time() ."', ";
+			$QryInsertMoonInPlanet .= "`name` = ?, ";
+			$QryInsertMoonInPlanet .= "`id_owner` = ?, ";
+			$QryInsertMoonInPlanet .= "`galaxy` = ?, ";
+			$QryInsertMoonInPlanet .= "`system` = ?, ";
+			$QryInsertMoonInPlanet .= "`planet` = ?, ";
+			$QryInsertMoonInPlanet .= "`last_update` = ?, ";
 			$QryInsertMoonInPlanet .= "`planet_type` = '3', ";
 			$QryInsertMoonInPlanet .= "`image` = 'mond', ";
-			$QryInsertMoonInPlanet .= "`diameter` = '". $size ."', ";
+			$QryInsertMoonInPlanet .= "`diameter` = ?, ";
 			$QryInsertMoonInPlanet .= "`field_max` = '1', ";
-			$QryInsertMoonInPlanet .= "`temp_min` = '". $maxtemp ."', ";
-			$QryInsertMoonInPlanet .= "`temp_max` = '". $mintemp ."', ";
+			$QryInsertMoonInPlanet .= "`temp_min` = ?, ";
+			$QryInsertMoonInPlanet .= "`temp_max` = ?, ";
 			$QryInsertMoonInPlanet .= "`metal` = '0', ";
 			$QryInsertMoonInPlanet .= "`metal_perhour` = '0', ";
-			$QryInsertMoonInPlanet .= "`metal_max` = '".BASE_STORAGE_SIZE."', ";
+			$QryInsertMoonInPlanet .= "`metal_max` = ?, ";
 			$QryInsertMoonInPlanet .= "`crystal` = '0', ";
 			$QryInsertMoonInPlanet .= "`crystal_perhour` = '0', ";
-			$QryInsertMoonInPlanet .= "`crystal_max` = '".BASE_STORAGE_SIZE."', ";
+			$QryInsertMoonInPlanet .= "`crystal_max` = ?, ";
 			$QryInsertMoonInPlanet .= "`deuterium` = '0', ";
 			$QryInsertMoonInPlanet .= "`deuterium_perhour` = '0', ";
-			$QryInsertMoonInPlanet .= "`deuterium_max` = '".BASE_STORAGE_SIZE."';";
-			doquery( $QryInsertMoonInPlanet , 'planets');
+			$QryInsertMoonInPlanet .= "`deuterium_max` = ?;";
+			Database::query($QryInsertMoonInPlanet, 'planets', [$lang['sys_moon'], $Owner, $Galaxy, $System, $Planet, time(), $size, $maxtemp, $mintemp, BASE_STORAGE_SIZE, BASE_STORAGE_SIZE, BASE_STORAGE_SIZE]);
 		}
 	}
 

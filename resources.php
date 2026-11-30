@@ -50,6 +50,7 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 
 	$ValidList['percent'] = array (  0,  10,  20,  30,  40,  50,  60,  70,  80,  90, 100 );
 	$SubQry               = "";
+	$productionParameters = [];
 	if ($_POST) {
 		foreach($_POST as $Field => $Value) {
 			$FieldName = $Field."_porcent";
@@ -61,7 +62,8 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 
 				$Value                        = $Value / 10;
 				$CurrentPlanet[ $FieldName ]  = $Value;
-				$SubQry                      .= ", `".$FieldName."` = '".$Value."'";
+				$SubQry                      .= ", `".$FieldName."` = ?";
+				$productionParameters[] = $Value;
 			}
 		}
 		PlanetResourceUpdate ( $CurrentUser, $CurrentPlanet, time() );
@@ -260,11 +262,11 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$parse['production_level_barcolor'] = '#00ff00';
 
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet .= "`id` = '". $CurrentPlanet['id'] ."' ";
+	$QryUpdatePlanet .= "`id` = ? ";
 	$QryUpdatePlanet .= $SubQry;
-	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = '". $CurrentPlanet['id'] ."';";
-	doquery( $QryUpdatePlanet, 'planets');
+	$QryUpdatePlanet .= " WHERE ";
+	$QryUpdatePlanet .= "`id` = ?;";
+	Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['id'], ...$productionParameters, $CurrentPlanet['id']]);
 
 	$page = $MustacheEngine->render( $RessBodyTPL, $parse );
 

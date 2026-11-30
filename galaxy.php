@@ -33,7 +33,7 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
     includeLang('galaxy');
-    $lunarow       = doquery("SELECT * FROM {{table}} WHERE `id` = '". $user['current_luna'] ."';", 'lunas', true);
+    $lunarow       = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'lunas', [$user['current_luna']]);
 
     $user = MergeUserTechnology($user);
     $fleetmax      = $user['computer_tech'] + 1;
@@ -46,8 +46,8 @@ require_once dirname(__FILE__) .'/common.php';
     $CurrentGalaxy = $planetrow['galaxy'];
     $CanDestroy    = $planetrow[$resource[213]] + $planetrow[$resource[214]];
 
-    $maxfleet       = doquery("SELECT * FROM {{table}} WHERE `fleet_owner` = '". $user['id'] ."';", 'fleets');
-    $maxfleet_count = mysqli_num_rows($maxfleet);
+    $maxfleet       = Database::query('SELECT * FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
+    $maxfleet_count = $maxfleet->rowCount();
 
     CheckPlanetUsedFields($planetrow);
     CheckPlanetUsedFields($lunarow);

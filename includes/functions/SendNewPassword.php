@@ -30,7 +30,7 @@
 
   function sendnewpassword($mail){
 
-  	$ExistMail = doquery("SELECT `email` FROM {{table}} WHERE `email` = '". $mail ."' LIMIT 1;", 'users', true);
+	$ExistMail = Database::fetch('SELECT `email` FROM {{table}} WHERE `email` = ? LIMIT 1;', 'users', [$mail]);
 
     if (empty($ExistMail['email']))	{
 	   message('L\'adresse n\'existe pas !','Erreur');
@@ -69,10 +69,10 @@
     $NewPassSql = md5($NewPass);
 
     $QryPassChange = "UPDATE {{table}} SET ";
-    $QryPassChange .= "`password` ='". $NewPassSql ."' ";
-    $QryPassChange .= "WHERE `email`='". $mail ."' LIMIT 1;";
+    $QryPassChange .= "`password` =? ";
+    $QryPassChange .= "WHERE `email`=? LIMIT 1;";
 
-    doquery( $QryPassChange, 'users');
+    Database::query($QryPassChange, 'users', [$NewPassSql, $mail]);
 
 
     }

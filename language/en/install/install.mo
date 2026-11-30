@@ -46,6 +46,9 @@ $lang['ins_mnu_quit']     = "Quitter";
 $lang['ins_error']        = "Erreur";
 $lang['ins_error1']       = "La connexion &agrave; la base de donn&eacute;e a &eacute;chou&eacute;";
 $lang['ins_error2']       = "Le fichier config.php ne pas &ecirc;tre remplacer";
+$lang['ins_error_trigger_binlog'] = "MySQL refused to create the triggers because binary logging is enabled. Ask your MySQL administrator to allow trigger creation, then retry with the same database and prefix.";
+$lang['ins_error_schema_permissions'] = "The MySQL account lacks schema installation permissions. Check the TRIGGER and REFERENCES privileges, then retry this step.";
+$lang['ins_error_schema'] = "Schema installation failed (MySQL error %d). Check the PHP log, then retry with the same database and prefix.";
 
 $lang['ins_tx_welco']     = "Bienvenue dans l'installation de XNova";
 $lang['ins_tx_intr1']     = "Le projet XNova vous permettra d'installer un clone d'ogame quasi parfait";

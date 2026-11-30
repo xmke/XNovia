@@ -32,7 +32,7 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$annonce = doquery("SELECT * FROM {{table}} ", 'annonce');
+$annonce = Database::query("SELECT * FROM {{table}} ", 'annonce');
 $action  = isset($_GET['action']) ? intval($_GET['action']) : "";
 
 if ($action == 5) {
@@ -60,16 +60,16 @@ if ($action == 5) {
 		HTML;
 	}else{
 	
-		doquery("INSERT INTO {{table}} SET
-	user='{$user['username']}',
-	galaxie='{$planetrow['galaxy']}',
-	systeme='{$planetrow['system']}',
-	metala='{$metalvendre}',
-	cristala='{$cristalvendre}',
-	deuta='{$deutvendre}',
-	metals='{$metalsouhait}',
-	cristals='{$cristalsouhait}',
-	deuts='{$deutsouhait}'" , "annonce");
+		Database::query('INSERT INTO {{table}} SET
+	user=?,
+	galaxie=?,
+	systeme=?,
+	metala=?,
+	cristala=?,
+	deuta=?,
+	metals=?,
+	cristals=?,
+	deuts=?', "annonce", [$user['username'], $planetrow['galaxy'], $planetrow['system'], $metalvendre, $cristalvendre, $deutvendre, $metalsouhait, $cristalsouhait, $deutsouhait]);
 	
 	$page2 = <<<HTML
 	<center>
@@ -83,7 +83,7 @@ if ($action == 5) {
 
 	display($page2);
 }else{
-	$annonce = doquery("SELECT * FROM {{table}} ORDER BY `id` DESC ", "annonce");
+	$annonce = Database::query("SELECT * FROM {{table}} ORDER BY `id` DESC ", "annonce");
 
 	$page2 = "<HTML>
 <center>
@@ -97,7 +97,7 @@ if ($action == 5) {
 
 
 ";
-	while ($b = mysqli_fetch_array($annonce)) {
+	while ($b = $annonce->fetch(PDO::FETCH_BOTH)) {
 		$page2 .= '<tr><th> ';
 		$page2 .= $b["user"] ;
 		$page2 .= '</th><th>';

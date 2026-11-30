@@ -77,8 +77,8 @@ include(ROOT_PATH . 'includes/vars.php');
 include(ROOT_PATH . 'includes/db.php');
 include(ROOT_PATH . 'includes/strings.php');
 
-$query = doquery('SELECT * FROM {{table}}', 'config');
-while($row = mysqli_fetch_assoc($query)) {
+$query = Database::query('SELECT * FROM {{table}}', 'config');
+while($row = $query->fetch(PDO::FETCH_ASSOC)) {
     $game_config[$row['config_name']] = $row['config_value'];
 }
 
@@ -106,7 +106,7 @@ if (empty($user) && !defined('DISABLE_IDENTITY_CHECK')) {
       fleet_start_planet AS planet,
       fleet_start_type AS planet_type
         FROM {{table}}
-        WHERE `fleet_start_time` <= {$now}
+        WHERE `fleet_start_time` <= ?
     UNION
     SELECT
       fleet_end_galaxy AS galaxy,
@@ -114,11 +114,11 @@ if (empty($user) && !defined('DISABLE_IDENTITY_CHECK')) {
       fleet_end_planet AS planet,
       fleet_end_type AS planet_type
         FROM {{table}}
-        WHERE `fleet_end_time` <= {$now}
+        WHERE `fleet_end_time` <= ?
     SQL_EOF;
     
-    $_fleets = doquery($sql, 'fleets');
-    while ($row = mysqli_fetch_array($_fleets)) {
+    $_fleets = Database::query($sql, 'fleets', [$now, $now]);
+    while ($row = $_fleets->fetch(PDO::FETCH_BOTH)) {
         FlyingFleetHandler($row);
     }
     
@@ -132,15 +132,13 @@ include(ROOT_PATH . 'rak.php');
 if (!empty($user) && !defined('QRYLESS')) {
     SetSelectedPlanet($user);
     
-    $planetrowQry  = "SELECT game_planets.*,";
-    $planetrowQry .= "game_galaxy.metal AS metal_debris, ";
-    $planetrowQry .= "game_galaxy.crystal AS cristal_debris, ";
-    $planetrowQry .= "game_galaxy.id_luna, ";
-    $planetrowQry .= "game_galaxy.luna ";
-    $planetrowQry .= "FROM game_planets ";
-    $planetrowQry .= "LEFT JOIN game_galaxy ";
-    $planetrowQry .= "ON game_planets.id = game_galaxy.id_planet WHERE game_planets.id = " . $user['current_planet'];
-    $planetrow = doquery($planetrowQry, 'planets', true); //@todo prefix
+    $planetrow = Database::fetch(
+        'SELECT p.*, g.metal AS metal_debris, g.crystal AS cristal_debris, g.id_luna, g.luna
+         FROM {{table}}planets AS p
+         LEFT JOIN {{table}}galaxy AS g ON p.id = g.id_planet
+         WHERE p.id = ?',
+        '', [$user['current_planet']]
+    );
 
 
     

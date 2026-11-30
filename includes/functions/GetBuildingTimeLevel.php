@@ -47,9 +47,9 @@ function GetBuildingTimeLevel ($user, $planet, $Element, $level) {
 		if       ( $intergal_lab < "1" ) {
 			$lablevel = $planet[$resource['31']];
 		} elseif ( $intergal_lab >= "1" ) {
-			$empire = doquery("SELECT * FROM {{table}} WHERE id_owner='". $user[id] ."';", 'planets');
+			$empire = Database::query('SELECT * FROM {{table}} WHERE id_owner=?;', 'planets', [$user[id]]);
 			$NbLabs = 0;
-			while ($colonie = mysqli_fetch_array($empire)) {
+			while ($colonie = $empire->fetch(PDO::FETCH_BOTH)) {
 				$techlevel[$NbLabs] = $colonie[$resource['31']];
 				$NbLabs++;
 			}

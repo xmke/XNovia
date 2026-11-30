@@ -87,25 +87,28 @@ class Legacies_Empire_Shipyard
         $this->_currentPlanet['b_hangar_id'] = serialize($this->_queue);
 
         $sql = "UPDATE {{table}} AS planet SET ";
+        $parameters = [];
 
         $fieldList = array_merge($reslist[Legacies_Empire::TYPE_SHIP], $reslist[Legacies_Empire::TYPE_DEFENSE]);
         foreach ($fieldList as $field) {
-            $sql .= "{$resource[$field]}='{$this->_currentPlanet[$resource[$field]]}',";
+            $column = $resource[$field];
+            $sql .= "`{$column}`=?,";
+            $parameters[] = $this->_currentPlanet[$column];
         }
 
         foreach ($this->_resourcesTypes as $field) {
-            $sql .= "{$field}='{$this->_currentPlanet[$field]}',";
+            $sql .= "`{$field}`=?,";
+            $parameters[] = $this->_currentPlanet[$field];
         }
 
-        $escapedQueue = mysqli_real_escape_string (Database::$dbHandle, $this->_currentPlanet['b_hangar_id']);
 $sql .=<<<SQL_EOF
-  b_hangar_id = "{$escapedQueue}",
-  b_hangar    = "{$this->_now()}",
-  last_update    = "{$this->_currentPlanet['last_update']}" 
-  WHERE planet.id={$this->_currentPlanet['id']}
+  b_hangar_id = ?,
+  b_hangar    = ?,
+  last_update    = ?
+  WHERE planet.id=?
   /*save*/
 SQL_EOF;
-        doquery($sql, 'planets'); // FIXME
+        Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_now(), $this->_currentPlanet['last_update'], $this->_currentPlanet['id']]); // FIXME
         //die($this->_currentPlanet['energy_max'] + $this->_currentPlanet["energy_used"]);
         return $this->_currentPlanet;
     }

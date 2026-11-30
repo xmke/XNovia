@@ -39,23 +39,23 @@ function MissionCaseAttack ($FleetRow)
             }
             $QryTargetPlanet = "SELECT * FROM {{table}} ";
             $QryTargetPlanet .= "WHERE ";
-            $QryTargetPlanet .= "`galaxy` = '" . $FleetRow['fleet_end_galaxy'] . "' AND ";
-            $QryTargetPlanet .= "`system` = '" . $FleetRow['fleet_end_system'] . "' AND ";
-            $QryTargetPlanet .= "`planet` = '" . $FleetRow['fleet_end_planet'] . "' AND ";
-            $QryTargetPlanet .= "`planet_type` = '" . $FleetRow['fleet_end_type'] . "';";
-            $TargetPlanet = doquery($QryTargetPlanet, 'planets', true);
+            $QryTargetPlanet .= "`galaxy` = ? AND ";
+            $QryTargetPlanet .= "`system` = ? AND ";
+            $QryTargetPlanet .= "`planet` = ? AND ";
+            $QryTargetPlanet .= "`planet_type` = ?;";
+            $TargetPlanet = Database::fetch($QryTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
             $TargetUserID = $TargetPlanet['id_owner'];
 
             $QryCurrentUser = "SELECT * FROM {{table}} ";
             $QryCurrentUser .= "WHERE ";
-            $QryCurrentUser .= "`id` = '" . $FleetRow['fleet_owner'] . "';";
-            $CurrentUser = doquery($QryCurrentUser , 'users', true);
+            $QryCurrentUser .= "`id` = ?;";
+            $CurrentUser = Database::fetch($QryCurrentUser, 'users', [$FleetRow['fleet_owner']]);
             $CurrentUserID = $CurrentUser['id'];
 
             $QryTargetUser = "SELECT * FROM {{table}} ";
             $QryTargetUser .= "WHERE ";
-            $QryTargetUser .= "`id` = '" . $TargetUserID . "';";
-            $TargetUser = doquery($QryTargetUser, 'users', true);
+            $QryTargetUser .= "`id` = ?;";
+            $TargetUser = Database::fetch($QryTargetUser, 'users', [$TargetUserID]);
 
             // Update the planet's resources.
 //      		PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
@@ -64,16 +64,16 @@ function MissionCaseAttack ($FleetRow)
             $QryTargetTech .= "`military_tech`, `defence_tech`, `shield_tech` ";
             $QryTargetTech .= "FROM {{table}} ";
             $QryTargetTech .= "WHERE ";
-            $QryTargetTech .= "`uid` = '" . $TargetUserID . "';";
+            $QryTargetTech .= "`uid` = ?;";
 
-            $TargetTechno = doquery($QryTargetTech, 'users_tech', true);
+            $TargetTechno = Database::fetch($QryTargetTech, 'users_tech', [$TargetUserID]);
 
             $QryCurrentTech = "SELECT ";
             $QryCurrentTech .= "`military_tech`, `defence_tech`, `shield_tech` ";
             $QryCurrentTech .= "FROM {{table}} ";
             $QryCurrentTech .= "WHERE ";
-            $QryCurrentTech .= "`uid` = '" . $CurrentUserID . "';";
-            $CurrentTechno = doquery($QryCurrentTech, 'users_tech', true);
+            $QryCurrentTech .= "`uid` = ?;";
+            $CurrentTechno = Database::fetch($QryCurrentTech, 'users_tech', [$CurrentUserID]);
 
             for ($SetItem = 200; $SetItem < 500; $SetItem++) {
                 if (isset($resource) && isset($resource[$SetItem]) && isset($TargetPlanet[$resource[$SetItem]]) && $TargetPlanet[$resource[$SetItem]] > 0) {
@@ -175,26 +175,26 @@ function MissionCaseAttack ($FleetRow)
             // Update the attacked planet.
             $QryUpdateTarget = "UPDATE {{table}} SET ";
             $QryUpdateTarget .= $TargetPlanetUpd;
-            $QryUpdateTarget .= "`metal` = `metal` - '" . $Mining['metal'] . "', ";
-            $QryUpdateTarget .= "`crystal` = `crystal` - '" . $Mining['crystal'] . "', ";
-            $QryUpdateTarget .= "`deuterium` = `deuterium` - '" . $Mining['deuter'] . "' ";
+            $QryUpdateTarget .= "`metal` = `metal` - ?, ";
+            $QryUpdateTarget .= "`crystal` = `crystal` - ?, ";
+            $QryUpdateTarget .= "`deuterium` = `deuterium` - ? ";
             $QryUpdateTarget .= "WHERE ";
-            $QryUpdateTarget .= "`galaxy` = '" . $FleetRow['fleet_end_galaxy'] . "' AND ";
-            $QryUpdateTarget .= "`system` = '" . $FleetRow['fleet_end_system'] . "' AND ";
-            $QryUpdateTarget .= "`planet` = '" . $FleetRow['fleet_end_planet'] . "' AND ";
-            $QryUpdateTarget .= "`planet_type` = '" . $FleetRow['fleet_end_type'] . "' ";
+            $QryUpdateTarget .= "`galaxy` = ? AND ";
+            $QryUpdateTarget .= "`system` = ? AND ";
+            $QryUpdateTarget .= "`planet` = ? AND ";
+            $QryUpdateTarget .= "`planet_type` = ? ";
             $QryUpdateTarget .= "LIMIT 1;";
-            doquery($QryUpdateTarget , 'planets');
+            Database::query($QryUpdateTarget, 'planets', [$Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
             // Update the debris field at the attacked planet.
             $QryUpdateGalaxy = "UPDATE {{table}} SET ";
-            $QryUpdateGalaxy .= "`metal` = `metal` + '" . $debris['metal'] . "', ";
-            $QryUpdateGalaxy .= "`crystal` = `crystal` + '" . $debris['crystal'] . "' ";
+            $QryUpdateGalaxy .= "`metal` = `metal` + ?, ";
+            $QryUpdateGalaxy .= "`crystal` = `crystal` + ? ";
             $QryUpdateGalaxy .= "WHERE ";
-            $QryUpdateGalaxy .= "`galaxy` = '" . $FleetRow['fleet_end_galaxy'] . "' AND ";
-            $QryUpdateGalaxy .= "`system` = '" . $FleetRow['fleet_end_system'] . "' AND ";
-            $QryUpdateGalaxy .= "`planet` = '" . $FleetRow['fleet_end_planet'] . "' ";
+            $QryUpdateGalaxy .= "`galaxy` = ? AND ";
+            $QryUpdateGalaxy .= "`system` = ? AND ";
+            $QryUpdateGalaxy .= "`planet` = ? ";
             $QryUpdateGalaxy .= "LIMIT 1;";
-            doquery($QryUpdateGalaxy , 'galaxy');
+            Database::query($QryUpdateGalaxy, 'galaxy', [$debris['metal'], $debris['crystal'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
             // Calculate the chance of moon formation.
             $FleetDebris = $debris['metal'] + $debris['crystal'];
             $StrAttackerUnits = sprintf ($lang['sys_attacker_lostunits'], pretty_number ($debris["attacker"]));
@@ -326,7 +326,7 @@ function MissionCaseAttack ($FleetRow)
                     $report .= $DebrisField . "<br />";
                     $report .= $ChanceMoon . "<br />";
                     $report .= $GottenMoon . "<br />";
-                    doquery("DELETE FROM {{table}} WHERE `fleet_id` = '" . $FleetRow["fleet_id"] . "';", 'fleets');
+                    Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                     break;
                 default:
                     break;
@@ -337,12 +337,12 @@ function MissionCaseAttack ($FleetRow)
             $rid = md5($report);
             $QryInsertRapport = "INSERT INTO {{table}} SET ";
             $QryInsertRapport .= "`time` = UNIX_TIMESTAMP(), ";
-            $QryInsertRapport .= "`id_owner1` = '" . $FleetRow['fleet_owner'] . "', ";
-            $QryInsertRapport .= "`id_owner2` = '" . $TargetUserID . "', ";
-            $QryInsertRapport .= "`rid` = '" . $rid . "', ";
-            $QryInsertRapport .= "`a_zestrzelona` = '" . $a_zestrzelona . "', ";
-            $QryInsertRapport .= "`raport` = '" . addslashes ($report) . "';";
-            doquery($QryInsertRapport , 'rw');
+            $QryInsertRapport .= "`id_owner1` = ?, ";
+            $QryInsertRapport .= "`id_owner2` = ?, ";
+            $QryInsertRapport .= "`rid` = ?, ";
+            $QryInsertRapport .= "`a_zestrzelona` = ?, ";
+            $QryInsertRapport .= "`raport` = ?;";
+            Database::query($QryInsertRapport, 'rw', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $a_zestrzelona, addslashes ($report)]);
             // Set the report summary colors for the attacker.
             $report = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
             $report .= "<center>";
@@ -364,43 +364,43 @@ function MissionCaseAttack ($FleetRow)
             $Mining['deuter'] = $Mining['deuter'] + $FleetRow["fleet_resource_deuterium"];
 
             $QryUpdateFleet = "UPDATE {{table}} SET ";
-            $QryUpdateFleet .= "`fleet_amount` = '" . $FleetAmount . "', ";
-            $QryUpdateFleet .= "`fleet_array` = '" . $FleetArray . "', ";
+            $QryUpdateFleet .= "`fleet_amount` = ?, ";
+            $QryUpdateFleet .= "`fleet_array` = ?, ";
             $QryUpdateFleet .= "`fleet_mess` = '1', ";
-            $QryUpdateFleet .= "`fleet_resource_metal` = '" . $Mining['metal'] . "', ";
-            $QryUpdateFleet .= "`fleet_resource_crystal` = '" . $Mining['crystal'] . "', ";
-            $QryUpdateFleet .= "`fleet_resource_deuterium` = '" . $Mining['deuter'] . "' ";
-            $QryUpdateFleet .= "WHERE fleet_id = '" . $FleetRow['fleet_id'] . "' ";
+            $QryUpdateFleet .= "`fleet_resource_metal` = ?, ";
+            $QryUpdateFleet .= "`fleet_resource_crystal` = ?, ";
+            $QryUpdateFleet .= "`fleet_resource_deuterium` = ? ";
+            $QryUpdateFleet .= "WHERE fleet_id = ? ";
             $QryUpdateFleet .= "LIMIT 1 ;";
-            doquery($QryUpdateFleet , 'fleets');
+            Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_id']]);
 
             SendSimpleMessage ($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
             // Ajout du petit point raideur
             $AddPoint = $CurrentUser['xpraid'] + 1;
 
             $QryUpdateOfficier = "UPDATE {{table}} SET ";
-            $QryUpdateOfficier .= "`xpraid` = '" . $AddPoint . "' ";
-            $QryUpdateOfficier .= "WHERE id = '" . $CurrentUserID . "' ";
+            $QryUpdateOfficier .= "`xpraid` = ? ";
+            $QryUpdateOfficier .= "WHERE id = ? ";
             $QryUpdateOfficier .= "LIMIT 1 ;";
-            doquery($QryUpdateOfficier, 'users');
+            Database::query($QryUpdateOfficier, 'users', [$AddPoint, $CurrentUserID]);
             // Ajout d'un point au compteur de raids
             $RaidsTotal = $CurrentUser['raids'] + 1;
             if ($FleetResult == "a") {
                 $RaidsWin = $CurrentUser['raidswin'] + 1;
                 $QryUpdateRaidsCompteur = "UPDATE {{table}} SET ";
-                $QryUpdateRaidsCompteur .= "`raidswin` ='" . $RaidsWin . "', ";
-                $QryUpdateRaidsCompteur .= "`raids` ='" . $RaidsTotal . "' ";
-                $QryUpdateRaidsCompteur .= "WHERE id = '" . $CurrentUserID . "' ";
+                $QryUpdateRaidsCompteur .= "`raidswin` =?, ";
+                $QryUpdateRaidsCompteur .= "`raids` =? ";
+                $QryUpdateRaidsCompteur .= "WHERE id = ? ";
                 $QryUpdateRaidsCompteur .= "LIMIT 1 ;";
-                doquery($QryUpdateRaidsCompteur, 'users');
+                Database::query($QryUpdateRaidsCompteur, 'users', [$RaidsWin, $RaidsTotal, $CurrentUserID]);
             } elseif ($FleetResult == "r" || $FleetResult == "w") {
                 $RaidsLoose = $CurrentUser['raidsloose'] + 1;
                 $QryUpdateRaidsCompteur = "UPDATE {{table}} SET ";
-                $QryUpdateRaidsCompteur .= "`raidswin` ='" . $RaidsLoose . "', ";
-                $QryUpdateRaidsCompteur .= "`raids` ='" . $RaidsTotal . "' ";
-                $QryUpdateRaidsCompteur .= "WHERE id = '" . $CurrentUserID . "' ";
+                $QryUpdateRaidsCompteur .= "`raidswin` =?, ";
+                $QryUpdateRaidsCompteur .= "`raids` =? ";
+                $QryUpdateRaidsCompteur .= "WHERE id = ? ";
                 $QryUpdateRaidsCompteur .= "LIMIT 1 ;";
-                doquery($QryUpdateRaidsCompteur, 'users');
+                Database::query($QryUpdateRaidsCompteur, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
             }
             // Set the report summary colors for the attacker.
             $report2 = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
@@ -433,7 +433,7 @@ function MissionCaseAttack ($FleetRow)
                 }
             }
 
-            doquery ("DELETE FROM {{table}} WHERE `fleet_id` = " . $FleetRow["fleet_id"], 'fleets');
+            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
             if (!($FleetResult == "w")) {
                 $QryUpdatePlanet = "UPDATE {{table}} SET ";
                 $QryUpdatePlanet .= $fquery;
@@ -445,7 +445,7 @@ function MissionCaseAttack ($FleetRow)
                 $QryUpdatePlanet .= "`system` = " . $FleetRow['fleet_start_system'] . " AND ";
                 $QryUpdatePlanet .= "`planet` = " . $FleetRow['fleet_start_planet'] . " AND ";
                 $QryUpdatePlanet .= "`planet_type` = " . $FleetRow['fleet_start_type'] . " LIMIT 1 ;";
-                doquery($QryUpdatePlanet, 'planets');
+                Database::query($QryUpdatePlanet, 'planets');
             }
         }
     }

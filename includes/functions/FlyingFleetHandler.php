@@ -31,24 +31,23 @@
 function FlyingFleetHandler (&$planet) {
 	global $resource;
 
-	doquery("LOCK TABLE {{table}}lunas WRITE, {{table}}rw WRITE, {{table}}errors WRITE, {{table}}messages WRITE, {{table}}fleets WRITE, {{table}}planets WRITE, {{table}}galaxy WRITE ,{{table}}users WRITE", "");
+	Database::query("LOCK TABLE {{table}}lunas WRITE, {{table}}rw WRITE, {{table}}errors WRITE, {{table}}messages WRITE, {{table}}fleets WRITE, {{table}}planets WRITE, {{table}}galaxy WRITE ,{{table}}users WRITE", "");
 
-	$QryFleet   = "SELECT * FROM {{table}} ";
-	$QryFleet  .= "WHERE (";
-	$QryFleet  .= "( ";
-	$QryFleet  .= "`fleet_start_galaxy` = ". $planet['galaxy']      ." AND ";
-	$QryFleet  .= "`fleet_start_system` = ". $planet['sys']      ." AND ";
-	$QryFleet  .= "`fleet_start_planet` = ". $planet['planet']      ." AND ";
-	$QryFleet  .= "`fleet_start_type` = ".   $planet['planet_type'] ." ";
-	$QryFleet  .= ") OR ( ";
-	$QryFleet  .= "`fleet_end_galaxy` = ".   $planet['galaxy']      ." AND ";
-	$QryFleet  .= "`fleet_end_system` = ".   $planet['sys']      ." AND ";
-	$QryFleet  .= "`fleet_end_planet` = ".   $planet['planet']      ." ) AND ";
-	$QryFleet  .= "`fleet_end_type`= ".      $planet['planet_type'] ." ) AND ";
-	$QryFleet  .= "( `fleet_start_time` < '". time() ."' OR `fleet_end_time` < '". time() ."' );";
-	$fleetquery = doquery( $QryFleet, 'fleets' );
+	$now = time();
+    $fleetquery = Database::query(
+        'SELECT * FROM {{table}}
+         WHERE ((fleet_start_galaxy=? AND fleet_start_system=? AND fleet_start_planet=? AND fleet_start_type=?)
+             OR (fleet_end_galaxy=? AND fleet_end_system=? AND fleet_end_planet=? AND fleet_end_type=?))
+           AND (fleet_start_time < ? OR fleet_end_time < ?)',
+        'fleets',
+        [
+            $planet['galaxy'], $planet['sys'], $planet['planet'], $planet['planet_type'],
+            $planet['galaxy'], $planet['sys'], $planet['planet'], $planet['planet_type'],
+            $now, $now,
+        ]
+    );
 
-	while ($CurrentFleet = mysqli_fetch_array($fleetquery)) {
+	while ($CurrentFleet = $fleetquery->fetch(PDO::FETCH_BOTH)) {
 		switch ($CurrentFleet["fleet_mission"]) {
 			case 1:
 				// Attaquer
@@ -57,7 +56,7 @@ function FlyingFleetHandler (&$planet) {
 
 			case 2:
 				// Group attack.
-				doquery ("DELETE FROM {{table}} WHERE `fleet_id` = '". $CurrentFleet['fleet_id'] ."';", 'fleets');
+				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
 				break;
 
 			case 3:
@@ -106,12 +105,12 @@ function FlyingFleetHandler (&$planet) {
 				break;
 
 			default: {
-				doquery("DELETE FROM {{table}} WHERE `fleet_id` = '". $CurrentFleet['fleet_id'] ."';", 'fleets');
+				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
 			}
 		}
 	}
 
-	doquery("UNLOCK TABLES", "");
+	Database::query("UNLOCK TABLES", "");
 }
 
 ?>

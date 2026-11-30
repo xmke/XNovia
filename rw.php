@@ -34,7 +34,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$open = true;
 
-	$raportrow = doquery("SELECT * FROM {{table}} WHERE `rid` = '".(mysqli_real_escape_string(Database::$dbHandle, $_GET["raport"]))."';", 'rw', true);
+	$raportrow = Database::fetch('SELECT * FROM {{table}} WHERE `rid` = ?;', 'rw', [(($_GET["raport"]))]);
 
 	if (($raportrow["id_owner1"] == $user["id"]) or
 		($raportrow["id_owner2"] == $user["id"]) or

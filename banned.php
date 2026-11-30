@@ -37,11 +37,11 @@ includeLang('banned');
 
 $parse = $lang;
 
-$query = doquery("SELECT * FROM {{table}} ORDER BY `id`;",'banned');
+$query = Database::query("SELECT * FROM {{table}} ORDER BY `id`;", 'banned');
 $i=0;
 //@todo template dynamique Mustache
 $parse['banned'] = "";
-while($u = mysqli_fetch_array($query)){
+while($u = $query->fetch(PDO::FETCH_BOTH)){
 	$parse['banned'] .=
         "<tr><td class=b><center><b>".$u[1]."</center></td></b>".
 	"<td class=b><center><b>".$u[2]."</center></b></td>".

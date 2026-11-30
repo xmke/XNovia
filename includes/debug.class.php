@@ -125,31 +125,15 @@ EOF;
      */
     function error($message, $title)
     {
-        global $link, $game_config;
-
-        if($game_config['debug']==1){
-            echo "<h2>$title</h2><br><font color=red>$message</font><br><hr>";
-            echo  "<table>".$this->log."</table>";
-        }
-
         global $user;
-        $config = include ROOT_PATH . 'config.php';
-        if(!$link) die('La base de donnee n est pas disponible pour le moment, desole pour la gene occasionnee...');
-        $query = "INSERT INTO {{table}} SET
-            `error_sender` = '{$user['id']}' ,
-            `error_time` = '".time()."' ,
-            `error_type` = '{$title}' ,
-            `error_text` = '".mysqli_real_escape_string(Database::$dbHandle, $message)."';";
-        $sqlquery = mysqli_query(str_replace("{{table}}", $dbsettings["prefix"].'errors',$query))
-            or die('error fatal');
-        $query = "explain select * from {{table}}";
-        $q = mysqli_fetch_array(mysqli_query(str_replace("{{table}}", $dbsettings["prefix"].
-            'errors', $query))) or die('error fatal: ');
+
+        Database::query('INSERT INTO {{table}} SET error_sender=?, error_time=?, error_type=?, error_text=?', 'errors', [$user['id'] ?? 0, time(), $title, $message]);
+        $q = Database::fetch('SELECT LAST_INSERT_ID() AS error_id', 'errors');
 
         if (!function_exists('message')) {
-            echo "Erreur, merci de contacter l'admin. Erreur n�: <b>".$q['rows']."</b>";
+            echo "Erreur, merci de contacter l'admin. Erreur n�: <b>".$q['error_id']."</b>";
         } else {
-            message("Erreur, merci de contacter l'admin. Erreur n�: <b>".$q['rows']."</b>", "Erreur");
+            message("Erreur, merci de contacter l'admin. Erreur n�: <b>".$q['error_id']."</b>", "Erreur");
         }
     }
 }

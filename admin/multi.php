@@ -36,7 +36,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
 		includeLang('admin/multi');
 
-		$query   = doquery("SELECT * FROM {{table}}", 'multi');
+		$query   = Database::query("SELECT * FROM {{table}}", 'multi');
 
 		$parse                 = $lang;
 		$parse['adm_mt_table'] = "";
@@ -45,7 +45,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$RowsTPL = gettemplate('admin/multi_rows');
 		$PageTPL = gettemplate('admin/multi_body');
 
-		while ($infos = mysqli_fetch_assoc($query)) {
+		while ($infos = $query->fetch(PDO::FETCH_ASSOC)) {
 			$Bloc['player'] = $infos['player'];
 			$Bloc['text']   = $infos['text'];
 

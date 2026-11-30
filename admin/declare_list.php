@@ -47,14 +47,14 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$PageTPL = gettemplate('admin/declarelist_body');
 		$RowsTPL = gettemplate('admin/declarelist_rows');
 
-		$query   = doquery("SELECT * FROM {{table}} ORDER BY `declarator` DESC", 'declared');
+		$query   = Database::query("SELECT * FROM {{table}} ORDER BY `declarator` DESC", 'declared');
 
 		$parse                 = $lang;
 		$parse['adm_ul_table'] = "";
 		$i                     = 0;
 		$Color                 = "lime";
 		$PrevIP = "";
-		while ($u = mysqli_fetch_assoc ($query) ) {
+		while ($u = $query->fetch(PDO::FETCH_ASSOC) ) {
 			if ($PrevIP != "") {
 				if ($PrevIP == $u['declarator']) {
 					$Color = "red";

@@ -39,20 +39,20 @@ function CheckCookies($IsUserChecked)
         if(!defined('QRYLESS')){
             $sql =<<<EOF
             SELECT * FROM {{table}}
-                WHERE id      ={$_SESSION['user_id']}
+                WHERE id      =?
                 LIMIT 1
             EOF;
         }else{
             $sql =<<<EOF
 SELECT authlevel, bana FROM {{table}}
-    WHERE id      ={$_SESSION['user_id']}
+    WHERE id      =?
     LIMIT 1
 EOF;
         }
         
-        $userData = doquery($sql, 'users', true);
+        $userData = Database::fetch($sql, 'users', [$_SESSION['user_id']]);
     } else if (isset($_COOKIE['nova-cookie'])) {
-        $cookieData = unserialize(stripslashes($_COOKIE['nova-cookie']));
+        $cookieData = unserialize(stripslashes($_COOKIE['nova-cookie']), ['allowed_classes' => false]);
         $cookieData = array(
             'id' => (isset($cookieData['id']) ? (int) $cookieData['id'] : 0),
             'key' => (isset($cookieData['key']) ? (string) $cookieData['key'] : null)
@@ -60,15 +60,15 @@ EOF;
 
         $sql =<<<EOF
 SELECT * FROM {{table}} AS user
-    WHERE id={$cookieData['id']}
-      AND (@key:="{$cookieData['key']}")=CONCAT((@salt:=MID(@key, 0, 4)), SHA1(CONCAT(user.username, user.password, @salt)))
+    WHERE id=?
+      AND CAST(? AS BINARY)=CONCAT(LEFT(CAST(? AS BINARY), 3), SHA1(CONCAT(CAST(user.username AS BINARY), CAST(user.password AS BINARY), LEFT(CAST(? AS BINARY), 3))))
     LIMIT 1
 EOF;
-        $userData = doquery($sql, 'users', true);
-        $_SESSION['user_id'] = $userData['id'];
+        $userData = Database::fetch($sql, 'users', [$cookieData['id'], $cookieData['key'], $cookieData['key'], $cookieData['key']]);
         if (!isset($userData) || empty($userData)) {
             message($lang['cookies']['Error2'] );
         }
+        $_SESSION['user_id'] = $userData['id'];
     } else {
         return array(
             'state' => false,
@@ -77,22 +77,22 @@ EOF;
     }
 
     $sessionData = array(
-        'request_uri' => mysqli_real_escape_string (Database::$dbHandle, $_SERVER['REQUEST_URI']),
-        'remote_addr' => mysqli_real_escape_string (Database::$dbHandle, $_SERVER['REMOTE_ADDR']/* . (isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? '|' . $_SERVER['HTTP_X_FORWARDED_FOR'] : '')*/),
-        'user_agent' => mysqli_real_escape_string (Database::$dbHandle, $_SERVER['HTTP_USER_AGENT'])
+        'request_uri' => $_SERVER['REQUEST_URI'],
+        'remote_addr' => $_SERVER['REMOTE_ADDR']/* . (isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? '|' . $_SERVER['HTTP_X_FORWARDED_FOR'] : '')*/,
+        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
         );
         if(!defined('QRYLESS')){ //la page chargée s'en chargera
             $now = time();
     $sql =<<<EOF
 UPDATE {{table}}
-    SET `onlinetime` = "{$now}",
-        `current_page` = "{$sessionData['request_uri']}",
-        `user_lastip` = "{$sessionData['remote_addr']}",
-        `user_agent` = "{$sessionData['user_agent']}"
-    WHERE `id`={$_SESSION['user_id']}
+    SET `onlinetime` = ?,
+        `current_page` = ?,
+        `user_lastip` = ?,
+        `user_agent` = ?
+    WHERE `id`=?
     LIMIT 1;
 EOF;
-    doquery($sql, 'users');
+    Database::query($sql, 'users', [$now, $sessionData['request_uri'], $sessionData['remote_addr'], $sessionData['user_agent'], $_SESSION['user_id']]);
         }
     
     $IsUserChecked = true;

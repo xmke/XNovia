@@ -40,9 +40,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$QrySelectPlanet .= "FROM {{table}} ";
 		$QrySelectPlanet .= "WHERE ";
 		$QrySelectPlanet .= "`b_hangar_id` != '0';";
-		$AffectedPlanets  = doquery ($QrySelectPlanet, 'planets');
+		$AffectedPlanets  = Database::query($QrySelectPlanet, 'planets');
 		$DeletedQueues    = 0;
-		while ( $ActualPlanet = mysqli_fetch_assoc($AffectedPlanets) ) {
+		while ( $ActualPlanet = $AffectedPlanets->fetch(PDO::FETCH_ASSOC) ) {
 			$HangarQueue = explode (";", $ActualPlanet['b_hangar_id']);
 			$bDelQueue   = false;
 			if (count($HangarQueue)) {
@@ -59,8 +59,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 				$QryUpdatePlanet .= "`b_hangar` = '0', ";
 				$QryUpdatePlanet .= "`b_hangar_id` = '0' ";
 				$QryUpdatePlanet .= "WHERE ";
-				$QryUpdatePlanet .= "`id` = '".$ActualPlanet['id']."';";
-				doquery ($QryUpdatePlanet, 'planets');
+				$QryUpdatePlanet .= "`id` = ?;";
+				Database::query($QryUpdatePlanet, 'planets', [$ActualPlanet['id']]);
 				$DeletedQueues += 1;
 			}
 		}

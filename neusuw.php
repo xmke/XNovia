@@ -105,26 +105,26 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 	}else{
 		$db_deaktjava = "0";
 	}
-	doquery("UPDATE {{table}} SET
-	`email` = '$db_email',
-	`spio_anz` = '$spio_anz',
-	`settings_tooltiptime` = '$settings_tooltiptime',
-	`settings_fleetactions` = '$settings_fleetactions',
-	`settings_allylogo` = '$settings_allylogo',
-	`settings_esp` = '$settings_esp',
-	`settings_wri` = '$settings_wri',
-	`settings_bud` = '$settings_bud',
-	`settings_mis` = '$settings_mis',
-	`urlaubs_modus` = '$urlaubs_modus',
-	`db_deaktjava` = '$db_deaktjava' 
-	WHERE `id` = '$iduser' LIMIT 1","users");
+	Database::query('UPDATE {{table}} SET
+	`email` = ?,
+	`spio_anz` = ?,
+	`settings_tooltiptime` = ?,
+	`settings_fleetactions` = ?,
+	`settings_allylogo` = ?,
+	`settings_esp` = ?,
+	`settings_wri` = ?,
+	`settings_bud` = ?,
+	`settings_mis` = ?,
+	`urlaubs_modus` = ?,
+	`db_deaktjava` = ?
+	WHERE `id` = ? LIMIT 1', "users", [$db_email, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
 
 
 	if(isset($_POST["db_password"]) && md5($_POST["db_password"]) == $user["password"]){
 
 		if($_POST["newpass1"] == $_POST["newpass2"]){
 			$newpass = md5($_POST["newpass1"]);
-			doquery("UPDATE {{table}} SET `password` = '{$newpass}' WHERE `id` = '{$user['id']}' LIMIT 1","users");
+			Database::query('UPDATE {{table}} SET `password` = ? WHERE `id` = ? LIMIT 1', "users", [$newpass, $user['id']]);
 			setcookie($game_config['COOKIE_NAME'], "", time()-100000, "/", "", 0);//le da el expire
 			message($lang['succeful_changepass'],$lang['changue_pass']);
 		}
@@ -132,9 +132,9 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 	}
 	if($user['username']!=$_POST["db_character"]){
 
-		$query = doquery("SELECT id FROM {{table}} WHERE username='{$_POST["db_character"]}'",'users',true);
+		$query = Database::fetch('SELECT id FROM {{table}} WHERE username=?', 'users', [$_POST["db_character"]]);
 		if(!$query){
-			doquery("UPDATE {{table}} SET username='{$username}' WHERE id='{$user['id']}' LIMIT 1","users");
+			Database::query('UPDATE {{table}} SET username=? WHERE id=? LIMIT 1', "users", [$username, $user['id']]);
 			setcookie($game_config['COOKIE_NAME'], "", time()-100000, "/", "", 0);//le da el expire
 			message($lang['succeful_changename'],$lang['changue_name']);
 		}

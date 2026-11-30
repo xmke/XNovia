@@ -110,22 +110,22 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$CurrentPlanet['field_max']     = $max;
 
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-			$QryUpdatePlanet .= "`".$resource[$Element]."` = '".$CurrentPlanet[$resource[$Element]]."', ";
+			$QryUpdatePlanet .= "`".$resource[$Element]."` = ?, ";
 			// Reset the completion time.
 			// This starts the next building in the queue.
-			$QryUpdatePlanet .= "`b_building` = '". $CurrentPlanet['b_building'] ."' , ";
-			$QryUpdatePlanet .= "`b_building_id` = '". $CurrentPlanet['b_building_id'] ."' , ";
-			$QryUpdatePlanet .= "`field_current` = '" . $CurrentPlanet['field_current'] . "', ";
-			$QryUpdatePlanet .= "`field_max` = '" . $CurrentPlanet['field_max'] . "' ";
+			$QryUpdatePlanet .= "`b_building` = ? , ";
+			$QryUpdatePlanet .= "`b_building_id` = ? , ";
+			$QryUpdatePlanet .= "`field_current` = ?, ";
+			$QryUpdatePlanet .= "`field_max` = ? ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = '" . $CurrentPlanet['id'] . "';";
-			doquery( $QryUpdatePlanet, 'planets');
+			$QryUpdatePlanet .= "`id` = ?;";
+			Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id']]);
 
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
-			$QryUpdateUser   .= "`xpminier` = '".$CurrentUser['xpminier']."' ";
+			$QryUpdateUser   .= "`xpminier` = ? ";
 			$QryUpdateUser   .= "WHERE ";
-			$QryUpdateUser   .= "`id` = '" . $CurrentUser['id'] . "';";
-			doquery( $QryUpdateUser, 'users');
+			$QryUpdateUser   .= "`id` = ?;";
+			Database::query($QryUpdateUser, 'users', [$CurrentUser['xpminier'], $CurrentUser['id']]);
 
 			$RetValue = true;
 		} else {
@@ -136,11 +136,11 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		$CurrentPlanet['b_building_id'] = 0;
 
 		$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-		$QryUpdatePlanet .= "`b_building` = '". $CurrentPlanet['b_building'] ."' , ";
-		$QryUpdatePlanet .= "`b_building_id` = '". $CurrentPlanet['b_building_id'] ."' ";
+		$QryUpdatePlanet .= "`b_building` = ? , ";
+		$QryUpdatePlanet .= "`b_building_id` = ? ";
 		$QryUpdatePlanet .= "WHERE ";
-		$QryUpdatePlanet .= "`id` = '" . $CurrentPlanet['id'] . "';";
-		doquery( $QryUpdatePlanet, 'planets');
+		$QryUpdatePlanet .= "`id` = ?;";
+		Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['id']]);
 
 		$RetValue = false;
 	}

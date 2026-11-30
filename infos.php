@@ -62,10 +62,10 @@ function BuildFleetListRows ( $CurrentPlanet ) {
 //
 function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 	global $resource;
-	$QrySelectMoons  = "SELECT * FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = '". $CurrentUser['id'] ."';";
-	$MoonList        = doquery ( $QrySelectMoons, 'planets');
+	$QrySelectMoons  = "SELECT * FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = ?;";
+	$MoonList        = Database::query($QrySelectMoons, 'planets', [$CurrentUser['id']]);
 	$Combo           = "";
-	while ( $CurMoon = mysqli_fetch_assoc($MoonList) ) {
+	while ( $CurMoon = $MoonList->fetch(PDO::FETCH_ASSOC) ) {
 		if ( $CurMoon['id'] != $CurrentPlanet['id'] ) {
 			$RestString = GetNextJumpWaitTime ( $CurMoon );
 			if ( $CurMoon[$resource[43]] >= 1) {

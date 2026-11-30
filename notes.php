@@ -33,9 +33,9 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 
-$a = isset($_GET['a']) ? mysqli_real_escape_string(Database::$dbHandle, $_GET['a']) : "";
+$a = isset($_GET['a']) ? $_GET['a'] : "";
 $n = isset($_GET['n']) ? intval($_GET['n']) : 0;
-$s = isset($_POST['s']) ? mysqli_real_escape_string(Database::$dbHandle, $_POST['s']) : "";
+$s = isset($_POST['s']) ? $_POST['s'] : "";
 
 $lang['Please_Wait'] = "Patientez...";
 
@@ -47,12 +47,12 @@ $lang['PHP_SELF'] = 'notes.php';
 if($s == 1 || $s == 2){//Edicion y agregar notas
 
 	$time = time();
-	$priority = ($_POST["u"]) ? mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST["u"])) : $lang['NoTitle'];
-	$title = ($_POST["title"]) ? mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST["title"])) : $lang['NoTitle'];
-	$text = ($_POST["text"]) ? mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST["text"])) : $lang['NoText'];
+	$priority = ($_POST["u"]) ? strip_tags($_POST["u"]) : $lang['NoTitle'];
+	$title = ($_POST["title"]) ? strip_tags($_POST["title"]) : $lang['NoTitle'];
+	$text = ($_POST["text"]) ? strip_tags($_POST["text"]) : $lang['NoText'];
 
 	if($s ==1){
-		doquery("INSERT INTO {{table}} SET owner={$user['id']}, time=$time, priority=$priority, title='$title', text='$text'","notes");
+		Database::query('INSERT INTO {{table}} SET owner=?, time=?, priority=?, title=?, text=?', "notes", [$user['id'], $time, $priority, $title, $text]);
 		message($lang['NoteAdded'], $lang['Please_Wait'],'notes.php',"3");
 	}elseif($s == 2){
 		/*
@@ -60,11 +60,11 @@ if($s == 1 || $s == 2){//Edicion y agregar notas
 		*/
 		$id = isset($_POST['n']) ? intval($_POST['n']) : 0;
 
-		$note_query = doquery("SELECT * FROM {{table}} WHERE id=$id AND owner=".$user["id"],"notes");
+		$note_query = Database::query('SELECT * FROM {{table}} WHERE id=? AND owner=?', "notes", [$id, $user["id"]]);
 
 		if(!$note_query){ message($lang['notpossiblethisway'],$lang['Notes']); }
 
-		doquery("UPDATE {{table}} SET time=$time, priority=$priority, title='$title', text='$text' WHERE id=$id","notes");
+		Database::query('UPDATE {{table}} SET time=?, priority=?, title=?, text=? WHERE id=?', "notes", [$time, $priority, $title, $text, $id]);
 		message($lang['NoteUpdated'], $lang['Please_Wait'], 'notes.php', "3");
 	}
 
@@ -79,11 +79,11 @@ elseif($_POST){//Borrar
 		if(preg_match("/delmes/i",$a) && $b == "y"){
 
 			$id = intval(str_replace("delmes","",$a));
-			$note_query = doquery("SELECT * FROM {{table}} WHERE id=$id AND owner={$user['id']}","notes");
+			$note_query = Database::query('SELECT * FROM {{table}} WHERE id=? AND owner=?', "notes", [$id, $user['id']]);
 			//comprobamos,
 			if($note_query){
 				$deleted++;
-				doquery("DELETE FROM {{table}} WHERE `id`=$id;","notes");// y borramos
+				Database::query('DELETE FROM {{table}} WHERE `id`=?;', "notes", [$id]);// y borramos
 			}
 		}
 	}
@@ -121,7 +121,7 @@ elseif($_POST){//Borrar
 		/*
 		  Formulario donde se puestra la nota y se puede editar.
 		*/
-		$note = doquery("SELECT * FROM {{table}} WHERE owner={$user['id']} AND id=$n",'notes',true);
+		$note = Database::fetch('SELECT * FROM {{table}} WHERE owner=? AND id=?', 'notes', [$user['id'], $n]);
 
 		if(!$note){ message($lang['notpossiblethisway'],$lang['Error']); }
 
@@ -146,12 +146,12 @@ elseif($_POST){//Borrar
 	}
 	else{//default
 
-		$notes_query = doquery("SELECT * FROM {{table}} WHERE owner={$user['id']} ORDER BY time DESC",'notes');
+		$notes_query = Database::query('SELECT * FROM {{table}} WHERE owner=? ORDER BY time DESC', 'notes', [$user['id']]);
 		//Loop para crear la lista de notas que el jugador tiene
 		$count = 0;
 		$parse=$lang;
 		$list = "";
-		while($note = mysqli_fetch_array($notes_query)){
+		while($note = $notes_query->fetch(PDO::FETCH_BOTH)){
 			$count++;
 			//Colorea el titulo dependiendo de la prioridad
 			if($note["priority"] == 0){ $parse['NOTE_COLOR'] = "lime";}//Importante

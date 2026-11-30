@@ -42,27 +42,27 @@ if (file_exists(ROOT_PATH . "includes/ResolveMissileAttack.php")) {
 	die('Fatal error!');
 
 if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
-	$iraks = doquery("SELECT * FROM {{table}} WHERE zeit <= '" . time() . "'", 'iraks');
+	$iraks = Database::query('SELECT * FROM {{table}} WHERE zeit <= ?', 'iraks', [(time())]);
 
-	while ($selected_row = mysqli_fetch_array($iraks)) {
+	while ($selected_row = $iraks->fetch(PDO::FETCH_BOTH)) {
 		if ($selected_row['zeit'] != '' && $selected_row['galaxy'] != '' && $selected_row['system'] != '' && $selected_row['planet'] != '' && is_numeric($selected_row['owner']) && is_numeric($selected_row['zielid']) && is_numeric($selected_row['anzahl']) && !empty($selected_row['anzahl'])) {
-			$planetrow = doquery("SELECT * FROM {{table}} WHERE
-								galaxy = '" . $selected_row['galaxy'] . "' AND
-								system = '" . $selected_row['system'] . "' AND
-								planet = '" . $selected_row['planet'] . "'", 'planets');
+			$planetrow = Database::query('SELECT * FROM {{table}} WHERE
+								galaxy = ? AND
+								system = ? AND
+								planet = ?', 'planets', [$selected_row['galaxy'], $selected_row['system'], $selected_row['planet']]);
 
-			$targetQuery = doquery("SELECT defence_tech FROM {{table}} WHERE
-								`uid` = '" . $selected_row['zielid'] . "'", 'users_tech');
+			$targetQuery = Database::query('SELECT defence_tech FROM {{table}} WHERE
+								`uid` = ?', 'users_tech', [$selected_row['zielid']]);
 
-			$select_owner = doquery("SELECT military_tech FROM {{table}} WHERE
-								`uid` = '" . $selected_row['owner'] . "'", 'users_tech');
+			$select_owner = Database::query('SELECT military_tech FROM {{table}} WHERE
+								`uid` = ?', 'users_tech', [$selected_row['owner']]);
 
-			if (mysqli_num_rows($planetrow) != 1 OR mysqli_num_rows($targetQuery) != 1) {
-				doquery("DELETE FROM {{table}} WHERE id = '" . $selected_row['id'] . "'", 'iraks');
+			if ($planetrow->rowCount() != 1 OR $targetQuery->rowCount() != 1) {
+				Database::query('DELETE FROM {{table}} WHERE id = ?', 'iraks', [$selected_row['id']]);
 			} else {
-				$defender = mysqli_fetch_array($targetQuery);
-				$attacker = mysqli_fetch_array($select_owner);
-				$planet = mysqli_fetch_array($planetrow);
+				$defender = $targetQuery->fetch(PDO::FETCH_BOTH);
+				$attacker = $select_owner->fetch(PDO::FETCH_BOTH);
+				$planet = $planetrow->fetch(PDO::FETCH_BOTH);
 
 				$ids = array(0 => 401,
 					1 => 402,
@@ -113,12 +113,12 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 
 					$x = $resource[$ids[9]];
 
-					doquery("UPDATE {{table}} SET " . $x . " = " . $x . "-" . $selected_row['anzahl'] . " WHERE id = " . $planet['id'], 'planets');
+					Database::query("UPDATE {{table}} SET " . $x . " = " . $x . " - ? WHERE id = ?", 'planets', [$selected_row['anzahl'], $planet['id']]);
 				} else {
 					if ($planet['interceptor_misil'] > 0) {
 						$x = $resource[$ids[9]];
 
-						doquery("UPDATE {{table}} SET " . $x . " = '0' WHERE id = " . $planet['id'], 'planets');
+						Database::query("UPDATE {{table}} SET " . $x . " = 0 WHERE id = ?", 'planets', [$planet['id']]);
 
 						$message = $planet['interceptor_misil'] . " missiles Interplanetaire ont &eacute;t&eacute; intercept&eacute;s par vos missiles.<br>";
 					}
@@ -130,29 +130,29 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 
 							$x = $resource[$ids[$id]];
 
-							doquery("UPDATE {{table}} SET " . $x . " = " . $x . "-" . $count . " WHERE id = " . $planet['id'], 'planets');
+							Database::query("UPDATE {{table}} SET " . $x . " = " . $x . " - ? WHERE id = ?", 'planets', [$count, $planet['id']]);
 						}
 					}
 				}
 
-				$planet_ = doquery("SELECT * FROM {{table}} WHERE
-								galaxy = '" . $selected_row['galaxy_angreifer'] . "' AND
-								system = '" . $selected_row['system_angreifer'] . "' AND
-								planet = '" . $selected_row['planet_angreifer'] . "'", 'planets');
+				$planet_ = Database::query('SELECT * FROM {{table}} WHERE
+								galaxy = ? AND
+								system = ? AND
+								planet = ?', 'planets', [$selected_row['galaxy_angreifer'], $selected_row['system_angreifer'], $selected_row['planet_angreifer']]);
 
-				if (mysqli_num_rows($planet_) == 1) {
-					$array = mysqli_fetch_array($planet_);
+				if ($planet_->rowCount() == 1) {
+					$array = $planet_->fetch(PDO::FETCH_BOTH);
 
 					$name = $array['name'];
 				}
 
-				$planet_2 = doquery("SELECT * FROM {{table}} WHERE
-								galaxy = '" . $selected_row['galaxy'] . "' AND
-								system = '" . $selected_row['system'] . "' AND
-								planet = '" . $selected_row['planet'] . "'", 'planets');
+				$planet_2 = Database::query('SELECT * FROM {{table}} WHERE
+								galaxy = ? AND
+								system = ? AND
+								planet = ?', 'planets', [$selected_row['galaxy'], $selected_row['system'], $selected_row['planet']]);
 
-				if (mysqli_num_rows($planet_2) == 1) {
-					$array = mysqli_fetch_array($planet_2);
+				if ($planet_2->rowCount() == 1) {
+					$array = $planet_2->fetch(PDO::FETCH_BOTH);
 
 					$defenderName = $array['name'];
 				}
@@ -163,20 +163,20 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 				if (empty($message))
 					$message = "L ennemis ne possedait pas de d&eacute;fenses, rien n a &eacute;t&eacute; d&eacute;truit !";
 
-				doquery("INSERT INTO {{table}} SET
-						`message_owner`='" . $selected_row['zielid'] . "',
-						`message_sender`='',
+				Database::query('INSERT INTO {{table}} SET
+						`message_owner`=?,
+						`message_sender`=\'\',
 						`message_time`=UNIX_TIMESTAMP(),
-						`message_type`='0',
-						`message_from`='QG',
-						`message_subject`='Attaque de MIP',
-						`message_text`='" . $messageTemplate . $message . "'" , 'messages');
-				doquery("UPDATE {{table}} SET new_message=new_message+1 WHERE id='" . $selected_row['zielid'] . "'", 'users');
+						`message_type`=\'0\',
+						`message_from`=\'QG\',
+						`message_subject`=\'Attaque de MIP\',
+						`message_text`=?', 'messages', [$selected_row['zielid'], ($messageTemplate) . $message]);
+				Database::query('UPDATE {{table}} SET new_message=new_message+1 WHERE id=?', 'users', [$selected_row['zielid']]);
 
-				doquery("DELETE FROM {{table}} WHERE id = '" . $selected_row['id'] . "'", 'iraks');
+				Database::query('DELETE FROM {{table}} WHERE id = ?', 'iraks', [$selected_row['id']]);
 			}
 		} else {
-			doquery("DELETE FROM {{table}} WHERE id = '" . $selected_row['id'] . "'", 'iraks');
+			Database::query('DELETE FROM {{table}} WHERE id = ?', 'iraks', [$selected_row['id']]);
 		}
 	}
 }

@@ -46,7 +46,7 @@ function CheckPlanetUsedFields ( &$planet ) {
 		// Correct the field count in the database if necessary.
 		if ((!isset($planet['field_current']) || $planet['field_current'] != $cfc) && isset($planet['id'])) {
 			$planet['field_current'] = $cfc;
-			doquery("UPDATE {{table}} SET field_current=$cfc WHERE id={$planet['id']}", 'planets');
+			Database::query('UPDATE {{table}} SET field_current=? WHERE id=?', 'planets', [$cfc, $planet['id']]);
 		}
 	}
 	

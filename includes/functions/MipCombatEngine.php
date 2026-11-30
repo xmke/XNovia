@@ -31,8 +31,8 @@
 function MipAttack ($NbreMip, $IDAversaire) {
     global $user;
     $user = MergeUserTechnology($user);
-    $TechnoArme = doquery("SELECT * FROM {{table}} WHERE `id`='" . $user['id'] . "'", "users");
-    $InfoAdversaire = doquery("SELECT * FROM {{table}} WHERE `id`='" . $IDAversaire . "'", "planets", true);
+    $TechnoArme = Database::query('SELECT * FROM {{table}} WHERE `id`=?', "users", [$user['id']]);
+    $InfoAdversaire = Database::fetch('SELECT * FROM {{table}} WHERE `id`=?', "planets", [$IDAversaire]);
 
     $PuissanceAttaque = ($NbreMip * 12000) * (1.05 * $TechnoArme['military_tech']);
 
@@ -84,16 +84,16 @@ function MipAttack ($NbreMip, $IDAversaire) {
     }
 
     $SqlDefenseur = "UPDATE {{table}} SET ";
-    $SqlDefenseur .= "`small_laser`='".$DefenseAdversaire[402]."', ";
-    $SqlDefenseur .= "`big_laser`='".$DefenseAdversaire[403]."', ";
-    $SqlDefenseur .= "`gauss_canyon`='".$DefenseAdversaire[404]."', ";
-    $SqlDefenseur .= "`ionic_canyon`='".$DefenseAdversaire[405]."', ";
-    $SqlDefenseur .= "`buster_canyon`='".$DefenseAdversaire[406]."', ";
-    $SqlDefenseur .= "`small_protection_shield`='".$DefenseAdversaire[407]."', ";
-    $SqlDefenseur .= "`big_protection_shield`='".$DefenseAdversaire[408]."' ";
-    $SqlDefenseur .= " WHERE `id`='".$IDAversaire."'";
+    $SqlDefenseur .= "`small_laser`=?, ";
+    $SqlDefenseur .= "`big_laser`=?, ";
+    $SqlDefenseur .= "`gauss_canyon`=?, ";
+    $SqlDefenseur .= "`ionic_canyon`=?, ";
+    $SqlDefenseur .= "`buster_canyon`=?, ";
+    $SqlDefenseur .= "`small_protection_shield`=?, ";
+    $SqlDefenseur .= "`big_protection_shield`=? ";
+    $SqlDefenseur .= " WHERE `id`=?";
 
-    doquery($SqlDefenseur, 'planets');
+    Database::query($SqlDefenseur, 'planets', [$DefenseAdversaire[402], $DefenseAdversaire[403], $DefenseAdversaire[404], $DefenseAdversaire[405], $DefenseAdversaire[406], $DefenseAdversaire[407], $DefenseAdversaire[408], $IDAversaire]);
 
 }
 

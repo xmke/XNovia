@@ -124,10 +124,6 @@ function display ($page, $title = '', $topnav = true, $AdminPage = false) {
 		$DisplayPage .= "<center>\n". $page ."\n</center>\n";
 		
 		$DisplayPage .= $MustacheEngine->render(gettemplate('overall_footer'), array());
-		if (isset($link)) {
-			
-			mysqli_close($link);
-		}
 		echo $DisplayPage;
 		if(!defined('IN_INSTALL')){
 			$EndPageGeneration = getmicrotime();

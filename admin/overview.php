@@ -37,7 +37,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		includeLang('admin/interface');
 
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
-			$TypeSort = $_GET['type'];
+			$requestedSort = $_GET['type'] ?? '';
+			$TypeSort = in_array($requestedSort, ['id', 'user_lastip', 'username', 'galaxy', 'system', 'planet', 'user_agent', 'current_page', 'ally_name', 'email', 'xpraid', 'xpminier', 'urlaubs_modus', 'bana', 'onlinetime'], true) ? $requestedSort : 'id';
 		} else {
 			$TypeSort = "id";
 		}
@@ -50,14 +51,14 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['mf']                = "Hauptframe";
 		$parse['adm_ov_data_yourv'] = VERSION;
 
-		$Last15Mins = doquery("SELECT `id`, `user_lastip`, `username`, `galaxy`, `system`, `planet`, `user_agent`, `current_page`, `ally_name`,`email`, `xpraid`, `xpminier`, `urlaubs_modus`, `bana`, `onlinetime` FROM {{table}} WHERE `onlinetime` >= '". (time() - 15 * 60) ."' ORDER BY `". $TypeSort ."` ASC;", 'users');
+		$Last15Mins = Database::query("SELECT `id`, `user_lastip`, `username`, `galaxy`, `system`, `planet`, `user_agent`, `current_page`, `ally_name`,`email`, `xpraid`, `xpminier`, `urlaubs_modus`, `bana`, `onlinetime` FROM {{table}} WHERE `onlinetime` >= ? ORDER BY `". $TypeSort ."` ASC;", 'users', [time() - 15 * 60]);
 		
 
 		$Count      = 0;
 		$Color      = "lime";
 		$PrevIP = "";
 		$parse['adm_ov_data_table'] = "";
-		while ( $TheUser = mysqli_fetch_array($Last15Mins) ) {
+		while ( $TheUser = $Last15Mins->fetch(PDO::FETCH_BOTH) ) {
 			if ($PrevIP != "") {
 				if ($PrevIP == $TheUser['user_lastip']) {
 					$Color = "red";
@@ -66,7 +67,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 				}
 			}
 
-			$UserPoints = doquery("SELECT total_points FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '" . $TheUser['id'] . "';", 'statpoints', true);
+			$UserPoints = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TheUser['id']]);
 			$Bloc['adm_ov_altpm']        = $lang['adm_ov_altpm'];
 			$Bloc['adm_ov_wrtpm']        = $lang['adm_ov_wrtpm'];
 			$Bloc['adm_ov_data_id']      = $TheUser['id'];

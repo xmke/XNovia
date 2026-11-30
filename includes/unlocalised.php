@@ -32,7 +32,7 @@ use Minifier\TinyMinify;
 use Xmke\Xnova\Common\Language;
 
 function MergeUserTechnology($user){
-    $userTechnologies = doquery("SELECT * FROM {{table}} WHERE `uid` = ".$user['id']." LIMIT 1;", "users_tech", true);
+    $userTechnologies = Database::fetch('SELECT * FROM {{table}} WHERE `uid` = ? LIMIT 1;', "users_tech", [$user['id']]);
     if(isset($userTechnologies)){
         $user+= $userTechnologies;
     }
@@ -311,7 +311,7 @@ function BuildPlanetAdressLink ( $CurrentPlanet ) {
 function BuildHostileFleetPlayerLink ( $FleetRow ) {
     global $lang;
 
-    $PlayerName = doquery ("SELECT `username` FROM {{table}} WHERE `id` = '". $FleetRow['fleet_owner']."';", 'users', true);
+    $PlayerName = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$FleetRow['fleet_owner']]);
     $Link  = $PlayerName['username']. " ";
     $Link .= "<a href=\"messages.php?mode=write&id=".$FleetRow['fleet_owner']."\">";
     $Link .= "<img src=\"skins/epicblue/img/m.gif\" alt=\"". $lang['ov_message']."\" title=\"". $lang['ov_message']."\" border=\"0\"></a>";

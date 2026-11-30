@@ -48,8 +48,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 			$QrySelectPlanet  = "SELECT * FROM {{table}} ";
 			$QrySelectPlanet .= "WHERE ";
-			$QrySelectPlanet .= "`id` = '". $PlanetID ."';";
-			$PlanetSelected = doquery ( $QrySelectPlanet, 'planets', true);
+			$QrySelectPlanet .= "`id` = ?;";
+			$PlanetSelected = Database::fetch($QrySelectPlanet, 'planets', [$PlanetID]);
 
 			$Galaxy    = $PlanetSelected['galaxy'];
 			$System    = $PlanetSelected['system'];

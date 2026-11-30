@@ -42,10 +42,10 @@ require_once dirname(__FILE__) .'/common.php';
 	$QrySelectUser  = "SELECT `username`, `email`, `authlevel` ";
 	$QrySelectUser .= "FROM {{table}} ";
 	$QrySelectUser .= "WHERE `authlevel` != '0' ORDER BY `authlevel` DESC;";
-	$GameOps = doquery ( $QrySelectUser, 'users');
+	$GameOps = Database::query($QrySelectUser, 'users');
 
 	$parse['ctc_admin_list'] = "";
-	while( $Ops = mysqli_fetch_assoc($GameOps) ) {
+	while( $Ops = $GameOps->fetch(PDO::FETCH_ASSOC) ) {
 		$bloc['ctc_data_name']    = $Ops['username'];
 		$bloc['ctc_data_auth']    = $lang['user_level'][$Ops['authlevel']];
 		$bloc['ctc_data_mail']    = "<a href=mailto:".$Ops['email'].">".$Ops['email']."</a>";

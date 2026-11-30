@@ -50,9 +50,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
         switch ($_GET['result']){
             case 'usr_search':
-                $pattern = mysqli_real_escape_string (Database::$dbHandle, $_GET['player']);
-                $SelUser = doquery("SELECT * FROM {{table}} WHERE `username` LIKE '%". $pattern ."%' LIMIT 1;", 'users', true);
-                $UsrMain = doquery("SELECT `name` FROM {{table}} WHERE `id` = '". $SelUser['id_planet'] ."';", 'planets', true);
+                $pattern = $_GET['player'];
+                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', ['%' . ($pattern) . '%']);
+                $UsrMain = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$SelUser['id_planet']]);
 
                 $bloc                   = $lang;
                 $bloc['answer1']        = $SelUser['id'];
@@ -67,9 +67,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 break;
 
             case 'usr_data':
-                $pattern = mysqli_real_escape_string (Database::$dbHandle, $_GET['player']);
-                $SelUser = doquery("SELECT * FROM {{table}} WHERE `username` LIKE '%". $pattern ."%' LIMIT 1;", 'users', true);
-                $UsrMain = doquery("SELECT `name` FROM {{table}} WHERE `id` = '". $SelUser['id_planet'] ."';", 'planets', true);
+                $pattern = $_GET['player'];
+                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', ['%' . ($pattern) . '%']);
+                $UsrMain = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$SelUser['id_planet']]);
 
                 $bloc                    = $lang;
                 $bloc['answer1']         = $SelUser['id'];
@@ -84,8 +84,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
                 $parse['adm_sub_form2']  = "<table><tbody>";
                 $parse['adm_sub_form2'] .= "<tr><td colspan=\"4\" class=\"c\">".$lang['adm_colony']."</td></tr>";
-                $UsrColo = doquery("SELECT * FROM {{table}} WHERE `id_owner` = '". $SelUser['id'] ." ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC';", 'planets');
-                while ( $Colo = mysqli_fetch_assoc($UsrColo) ) {
+                $UsrColo = Database::query('SELECT * FROM {{table}} WHERE `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
+                while ( $Colo = $UsrColo->fetch(PDO::FETCH_ASSOC) ) {
                     if ($Colo['id'] != $SelUser['id_planet']) {
                         $parse['adm_sub_form2'] .= "<tr><th>".$Colo['id']."</th>";
                         $parse['adm_sub_form2'] .= "<th>". (($Colo['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'] ) ."</th>";
@@ -114,21 +114,21 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                     break;
                 }
 
-                $player = isset($_GET['player']) ? mysqli_real_escape_string (Database::$dbHandle, $_GET['player']) : '';
-                $level  = isset($_GET['authlvl']) ? mysqli_real_escape_string (Database::$dbHandle, $_GET['authlvl']) : '';
+                $player = isset($_GET['player']) ? $_GET['player'] : '';
+                $level  = isset($_GET['authlvl']) ? $_GET['authlvl'] : '';
 
                 if ($level >= $user['authlevel'] && $user['authlevel'] != LEVEL_ADMIN) {
                     AdminMessage('Not enough privilleges to promote user.', $lang['adm_mod_level']);
                     break;
                 }
 
-                $userData = doquery("SELECT id FROM {{table}} WHERE `username` = '".$player."';", 'users', true);
+                $userData = Database::fetch('SELECT id FROM {{table}} WHERE `username` = ?;', 'users', [$player]);
                 if (empty($user)) {
                     AdminMessage('No such user.', $lang['adm_mod_level']);
                     break;
                 }
 
-                doquery("UPDATE {{table}} SET `authlevel` = '{$level}' WHERE id={$userData['id']}", 'users');
+                Database::query('UPDATE {{table}} SET `authlevel` = ? WHERE id=?', 'users', [$level, $userData['id']]);
                 $message    = $lang['adm_mess_lvl1']. " ". $player ." ".$lang['adm_mess_lvl2'];
                 $message   .= "<font color=\"red\">".$lang['adm_usr_level'][$level]."</font>!";
 
@@ -136,13 +136,13 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 break;
 
             case 'ip_search':
-                $pattern = isset($_GET['ip']) ? mysqli_real_escape_string (Database::$dbHandle, $_GET['ip']) : '';
-                $SelUser    = doquery("SELECT * FROM {{table}} WHERE `user_lastip` = '". $pattern ."' LIMIT 10;", 'users');
+                $pattern = isset($_GET['ip']) ? $_GET['ip'] : '';
+                $SelUser    = Database::query('SELECT * FROM {{table}} WHERE `user_lastip` = ? LIMIT 10;', 'users', [$pattern]);
                 $bloc                   = $lang;
                 $bloc['adm_this_ip']    = $pattern;
                 $bloc['adm_plyer_lst'] = "";
-                while ( $Usr = mysqli_fetch_assoc($SelUser) ) {
-                    $UsrMain = doquery("SELECT `name` FROM {{table}} WHERE `id` = '". $Usr['id_planet'] ."';", 'planets', true);
+                while ( $Usr = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
+                    $UsrMain = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$Usr['id_planet']]);
                     $bloc['adm_plyer_lst'] .= "<tr><th>".$Usr['username']."</th><th>[".$Usr['galaxy'].":".$Usr['system'].":".$Usr['planet']."] ".$UsrMain['name']."</th></tr>";
                 }
                 $SubPanelTPL            = gettemplate('admin/admin_panel_asw2');

@@ -175,56 +175,56 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			}
 
 			// Activation du jeu
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['game_disable']           ."' WHERE `config_name` = 'game_disable';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['close_reason']           ."' WHERE `config_name` = 'close_reason';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_disable\';', 'config', [$game_config['game_disable']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'close_reason\';', 'config', [$game_config['close_reason']]);
 
 		//Stats
 
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['stat_settings']              ."' WHERE `config_name` = 'stat_settings';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'stat_settings\';', 'config', [$game_config['stat_settings']]);
 
 
 				// Configuration du Jeu
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['forum_url']              ."' WHERE `config_name` = 'forum_url';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['game_name']              ."' WHERE `config_name` = 'game_name';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['game_speed']             ."' WHERE `config_name` = 'game_speed';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['fleet_speed']            ."' WHERE `config_name` = 'fleet_speed';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['resource_multiplier']    ."' WHERE `config_name` = 'resource_multiplier';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'forum_url\';', 'config', [$game_config['forum_url']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_name\';', 'config', [$game_config['game_name']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_speed\';', 'config', [$game_config['game_speed']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'fleet_speed\';', 'config', [$game_config['fleet_speed']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'resource_multiplier\';', 'config', [$game_config['resource_multiplier']]);
 
 			// Page Generale
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['OverviewNewsFrame']       ."' WHERE `config_name` = 'OverviewNewsFrame';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['OverviewNewsText']        ."' WHERE `config_name` = 'OverviewNewsText';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['OverviewBanner']          ."' WHERE `config_name` = 'OverviewBanner';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['OverviewClickBanner']     ."' WHERE `config_name` = 'OverviewClickBanner';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['ForumBannerFrame']       ."' WHERE `config_name` = 'ForumBannerFrame';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewNewsFrame\';', 'config', [$game_config['OverviewNewsFrame']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewNewsText\';', 'config', [$game_config['OverviewNewsText']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewBanner\';', 'config', [$game_config['OverviewBanner']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewClickBanner\';', 'config', [$game_config['OverviewClickBanner']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'ForumBannerFrame\';', 'config', [$game_config['ForumBannerFrame']]);
 
 			//Banner.
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['banner_source_post']       ."' WHERE `config_name` = 'banner_source_post';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'banner_source_post\';', 'config', [$game_config['banner_source_post']]);
 
 			// Additional menu link.
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['link_enable']         ."' WHERE `config_name` = 'link_enable';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['link_name']         ."' WHERE `config_name` = 'link_name';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['link_url']         ."' WHERE `config_name` = 'link_url';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_enable\';', 'config', [$game_config['link_enable']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_name\';', 'config', [$game_config['link_name']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_url\';', 'config', [$game_config['link_url']]);
 
 			// Options Planete
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['initial_fields']         ."' WHERE `config_name` = 'initial_fields';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['metal_basic_income']     ."' WHERE `config_name` = 'metal_basic_income';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['crystal_basic_income']   ."' WHERE `config_name` = 'crystal_basic_income';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['deuterium_basic_income'] ."' WHERE `config_name` = 'deuterium_basic_income';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['energy_basic_income']    ."' WHERE `config_name` = 'energy_basic_income';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'initial_fields\';', 'config', [$game_config['initial_fields']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'metal_basic_income\';', 'config', [$game_config['metal_basic_income']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'crystal_basic_income\';', 'config', [$game_config['crystal_basic_income']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'deuterium_basic_income\';', 'config', [$game_config['deuterium_basic_income']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'energy_basic_income\';', 'config', [$game_config['energy_basic_income']]);
 
 			//Bot antimulti
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['bot_name']    ."' WHERE `config_name` = 'bot_name';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['bot_adress']    ."' WHERE `config_name` = 'bot_adress';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['ban_duration']    ."' WHERE `config_name` = 'ban_duration';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_bot']    ."' WHERE `config_name` = 'enable_bot';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_name\';', 'config', [$game_config['bot_name']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_adress\';', 'config', [$game_config['bot_adress']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'ban_duration\';', 'config', [$game_config['ban_duration']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_bot\';', 'config', [$game_config['enable_bot']]);
 
 			//Check enabled pages.
- 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_announces']    ."' WHERE `config_name` = 'enable_announces';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_marchand']    ."' WHERE `config_name` = 'enable_marchand';", 'config');
-			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_notes']    ."' WHERE `config_name` = 'enable_notes';", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_announces\';', 'config', [$game_config['enable_announces']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_marchand\';', 'config', [$game_config['enable_marchand']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_notes\';', 'config', [$game_config['enable_notes']]);
 
 			// Mode Debug
-			doquery("UPDATE {{table}} SET `config_value` = '" .$game_config['debug']                  ."' WHERE `config_name` ='debug'", 'config');
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` =\'debug\'', 'config', [$game_config['debug']]);
 			AdminMessage ('Options changees avec succes !', 'Succes', '?');
 		} else {
 

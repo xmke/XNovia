@@ -31,39 +31,39 @@
 function ResetThisFuckingCheater ( $UserID ) {
 	global $lang;
 	//$lang['user_reset_cheater']
-	$TheUser        = doquery ("SELECT * FROM {{table}} WHERE `id` = '". $UserID ."';", 'users', true);
+	$TheUser        = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$UserID]);
 	if($TheUser['authlevel'] == 0){
-		$UserPlanet     = doquery ("SELECT `name` FROM {{table}} WHERE `id` = '". $TheUser['id_planet']."';", 'planets', true);
+		$UserPlanet     = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$TheUser['id_planet']]);
 		DeleteSelectedUser ( $UserID );
 		if ($UserPlanet['name'] != "") {
 			// Creation de l'utilisateur
 			$QryInsertUser  = "INSERT INTO {{table}} SET ";
-			$QryInsertUser .= "`id` = '".            $TheUser['id']            ."', ";
-			$QryInsertUser .= "`username` = '".      $TheUser['username']      ."', ";
-			$QryInsertUser .= "`email` = '".         $TheUser['email']         ."', ";
+			$QryInsertUser .= "`id` = ?, ";
+			$QryInsertUser .= "`username` = ?, ";
+			$QryInsertUser .= "`email` = ?, ";
 			$QryInsertUser .= "`id_planet` = '0', ";
-			$QryInsertUser .= "`authlevel` = '".     $TheUser['authlevel']     ."', ";
-			$QryInsertUser .= "`galaxy` = '".        $TheUser['galaxy']        ."', ";
-			$QryInsertUser .= "`system` = '".        $TheUser['system']        ."', ";
-			$QryInsertUser .= "`planet` = '".        $TheUser['planet']        ."', ";
-			$QryInsertUser .= "`register_time` = '". $TheUser['register_time'] ."', ";
-			$QryInsertUser .= "`password` = '".      $TheUser['password']      ."';";
-			doquery( $QryInsertUser, 'users');
+			$QryInsertUser .= "`authlevel` = ?, ";
+			$QryInsertUser .= "`galaxy` = ?, ";
+			$QryInsertUser .= "`system` = ?, ";
+			$QryInsertUser .= "`planet` = ?, ";
+			$QryInsertUser .= "`register_time` = ?, ";
+			$QryInsertUser .= "`password` = ?;";
+			Database::query($QryInsertUser, 'users', [$TheUser['id'], $TheUser['username'], $TheUser['email'], $TheUser['authlevel'], $TheUser['galaxy'], $TheUser['system'], $TheUser['planet'], $TheUser['register_time'], $TheUser['password']]);
 	
 			// On cherche le numero d'enregistrement de l'utilisateur fraichement cr??
-			$NewUser        = doquery("SELECT `id` FROM {{table}} WHERE `username` = '". $TheUser['username'] ."' LIMIT 1;", 'users', true);
+			$NewUser        = Database::fetch('SELECT `id` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$TheUser['username']]);
 	
 			CreateOnePlanetRecord ($TheUser['galaxy'], $TheUser['system'], $TheUser['planet'], $NewUser['id'], $UserPlanet['name'], true);
 			// Find the newly created planet, which should have a unique ID.
-			$PlanetID       = doquery("SELECT `id` FROM {{table}} WHERE `id_owner` = '". $NewUser['id'] ."' LIMIT 1;", 'planets', true);
+			$PlanetID       = Database::fetch('SELECT `id` FROM {{table}} WHERE `id_owner` = ? LIMIT 1;', 'planets', [$NewUser['id']]);
 	
 			// Update the player with their home planet details.
 			$QryUpdateUser  = "UPDATE {{table}} SET ";
-			$QryUpdateUser .= "`id_planet` = '".      $PlanetID['id'] ."', ";
-			$QryUpdateUser .= "`current_planet` = '". $PlanetID['id'] ."' ";
+			$QryUpdateUser .= "`id_planet` = ?, ";
+			$QryUpdateUser .= "`current_planet` = ? ";
 			$QryUpdateUser .= "WHERE ";
-			$QryUpdateUser .= "`id` = '".             $NewUser['id']  ."';";
-			doquery( $QryUpdateUser, 'users');
+			$QryUpdateUser .= "`id` = ?;";
+			Database::query($QryUpdateUser, 'users', [$PlanetID['id'], $PlanetID['id'], $NewUser['id']]);
 
 			//Warning Message
 			$sender = 1;
@@ -72,10 +72,10 @@ function ResetThisFuckingCheater ( $UserID ) {
 			SendSimpleMessage($NewUser['id'], $sender, time(), 1, "System", $Subject, $message);
 
 			//Warn Admins
-			$universeOperators = doquery("SELECT `id` FROM {{table}} WHERE authlevel != 0", "users");
+			$universeOperators = Database::query("SELECT `id` FROM {{table}} WHERE authlevel != 0", "users");
 			$Subject = $lang['user_reset_attempt'];
 			$message = $lang['user_reset_attempt_adm'].$NewUser['id'];
-			while($operator = mysqli_fetch_array($universeOperators)){
+			while($operator = $universeOperators->fetch(PDO::FETCH_BOTH)){
 				
 				SendSimpleMessage($operator['id'], $sender, time(), 1, "System", $Subject, $message);
 			}

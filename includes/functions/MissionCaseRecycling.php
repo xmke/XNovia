@@ -35,11 +35,11 @@ function MissionCaseRecycling ($FleetRow) {
 		if ($FleetRow['fleet_start_time'] <= time()) {
 			$QrySelectGalaxy  = "SELECT * FROM {{table}} ";
 			$QrySelectGalaxy .= "WHERE ";
-			$QrySelectGalaxy .= "`galaxy` = '".$FleetRow['fleet_end_galaxy']."' AND ";
-			$QrySelectGalaxy .= "`system` = '".$FleetRow['fleet_end_system']."' AND ";
-			$QrySelectGalaxy .= "`planet` = '".$FleetRow['fleet_end_planet']."' ";
+			$QrySelectGalaxy .= "`galaxy` = ? AND ";
+			$QrySelectGalaxy .= "`system` = ? AND ";
+			$QrySelectGalaxy .= "`planet` = ? ";
 			$QrySelectGalaxy .= "LIMIT 1;";
-			$TargetGalaxy     = doquery( $QrySelectGalaxy, 'galaxy', true);
+			$TargetGalaxy     = Database::fetch($QrySelectGalaxy, 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 
 			$FleetRecord         = explode(";", $FleetRow['fleet_array']);
 			$RecyclerCapacity    = 0;
@@ -91,28 +91,28 @@ function MissionCaseRecycling ($FleetRow) {
 			$NewCargo['Deuterium'] = $FleetRow["fleet_resource_deuterium"];
 
 			$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
-			$QryUpdateGalaxy .= "`metal` = `metal` - '".$RecycledGoods["metal"]."', ";
-			$QryUpdateGalaxy .= "`crystal` = `crystal` - '".$RecycledGoods["crystal"]."' ";
+			$QryUpdateGalaxy .= "`metal` = `metal` - ?, ";
+			$QryUpdateGalaxy .= "`crystal` = `crystal` - ? ";
 			$QryUpdateGalaxy .= "WHERE ";
-			$QryUpdateGalaxy .= "`galaxy` = '".$FleetRow['fleet_end_galaxy']."' AND ";
-			$QryUpdateGalaxy .= "`system` = '".$FleetRow['fleet_end_system']."' AND ";
-			$QryUpdateGalaxy .= "`planet` = '".$FleetRow['fleet_end_planet']."' ";
+			$QryUpdateGalaxy .= "`galaxy` = ? AND ";
+			$QryUpdateGalaxy .= "`system` = ? AND ";
+			$QryUpdateGalaxy .= "`planet` = ? ";
 			$QryUpdateGalaxy .= "LIMIT 1;";
-			doquery( $QryUpdateGalaxy, 'galaxy');
+			Database::query($QryUpdateGalaxy, 'galaxy', [$RecycledGoods["metal"], $RecycledGoods["crystal"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 
 			$Message = sprintf($lang['sys_recy_gotten'], pretty_number($RecycledGoods["metal"]), $lang['Metal'], pretty_number($RecycledGoods["crystal"]), $lang['Crystal']);
 			SendSimpleMessage ( $FleetRow['fleet_owner'], '', $FleetRow['fleet_start_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_recy_report'], $Message);
-			doquery("UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + '1' WHERE `id` = '".$FleetRow['fleet_owner']."'", 'users');
+			Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + \'1\' WHERE `id` = ?', 'users', [$FleetRow['fleet_owner']]);
 
 			$QryUpdateFleet  = "UPDATE {{table}} SET ";
-            $QryUpdateFleet .= "`fleet_resource_metal` = '".$NewCargo['Metal']."', ";
-			$QryUpdateFleet .= "`fleet_resource_crystal` = '".$NewCargo['Crystal']."', ";
-			$QryUpdateFleet .= "`fleet_resource_deuterium` = '".$NewCargo['Deuterium']."', ";
+            $QryUpdateFleet .= "`fleet_resource_metal` = ?, ";
+			$QryUpdateFleet .= "`fleet_resource_crystal` = ?, ";
+			$QryUpdateFleet .= "`fleet_resource_deuterium` = ?, ";
 			$QryUpdateFleet .= "`fleet_mess` = '1' ";
             $QryUpdateFleet .= "WHERE ";
-			$QryUpdateFleet .= "`fleet_id` = '".$FleetRow['fleet_id']."' ";
+			$QryUpdateFleet .= "`fleet_id` = ? ";
             $QryUpdateFleet .= "LIMIT 1;";
-			doquery( $QryUpdateFleet, 'fleets');
+			Database::query($QryUpdateFleet, 'fleets', [$NewCargo['Metal'], $NewCargo['Crystal'], $NewCargo['Deuterium'], $FleetRow['fleet_id']]);
 		}
 	} else {
 		if ($FleetRow['fleet_end_time'] <= time()) {
@@ -125,7 +125,7 @@ function MissionCaseRecycling ($FleetRow) {
 			SendSimpleMessage ( $FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_mess_fleetback'], $Message);
 
 			RestoreFleetToPlanet ( $FleetRow, true );
-			doquery("DELETE FROM {{table}} WHERE `fleet_id` = '". $FleetRow["fleet_id"] ."';", 'fleets');
+			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
 		}
 	}
 }

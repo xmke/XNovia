@@ -78,7 +78,7 @@ $sort     = intval($_GET['sort']);
 $sendmail = intval($_GET['sendmail']);
 $t        = $_GET['t'];
 $a        = intval($_GET['a']);
-$tag      = mysqli_real_escape_string(Database::$dbHandle, $_GET['tag']);
+$tag      = $_GET['tag'];
 
 includeLang('alliance');
 
@@ -93,15 +93,15 @@ includeLang('alliance');
 
 if ($_GET['mode'] == 'ainfo') {
 	$a = intval($_GET['a']);
-	$tag = mysqli_real_escape_string(Database::$dbHandle, $_GET['tag']);
+	$tag = $_GET['tag'];
 	// Guard against invalid input.
 	// query
 	$lang['Alliance_information'] = "Information Alliance";
 
 	if (isset($_GET['tag'])) {
-		$allyrow = doquery("SELECT * FROM {{table}} WHERE ally_tag='{$tag}'", "alliance", true);
+		$allyrow = Database::fetch('SELECT * FROM {{table}} WHERE ally_tag=?', "alliance", [$tag]);
 	} elseif (is_numeric($a) && $a != 0) {
-		$allyrow = doquery("SELECT * FROM {{table}} WHERE id='{$a}'", "alliance", true);
+		$allyrow = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$a]);
 	} else {
       message("Cette alliance n'existe pas !", "Information Alliance (1)");
 	}
@@ -174,30 +174,28 @@ if ($user['ally_id'] == 0) { // Sin alianza
 			if (!$_POST['aname']) {
 				message($lang['have_not_name'], $lang['make_alliance']);
 			}
-			$_POST['aname']=addslashes($_POST['aname']);
-      $_POST['atag']=addslashes($_POST['atag']);
 
-			$tagquery = doquery("SELECT * FROM {{table}} WHERE ally_tag='{$_POST['atag']}'", 'alliance', true);
+			$tagquery = Database::fetch('SELECT * FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
 
 			if ($tagquery) {
 				message(str_replace('%s', $_POST['atag'], $lang['always_exist']), $lang['make_alliance']);
 			}
 
-			doquery("INSERT INTO {{table}} SET
-			`ally_name`='{$_POST['aname']}',
-			`ally_tag`='{$_POST['atag']}' ,
-			`ally_owner`='{$user['id']}',
-			`ally_owner_range`='Leader',
-			`ally_members`='1',
-			`ally_register_time`=" . time() , "alliance");
+			Database::query('INSERT INTO {{table}} SET
+			`ally_name`=?,
+			`ally_tag`=? ,
+			`ally_owner`=?,
+			`ally_owner_range`=\'Leader\',
+			`ally_members`=\'1\',
+			`ally_register_time`=?', "alliance", [$_POST['aname'], $_POST['atag'], $user['id'], time()]);
 
-			$allyquery = doquery("SELECT * FROM {{table}} WHERE ally_tag='{$_POST['atag']}'", 'alliance', true);
+			$allyquery = Database::fetch('SELECT * FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
 
-			doquery("UPDATE {{table}} SET
-			`ally_id`='{$allyquery['id']}',
-			`ally_name`='{$allyquery['ally_name']}',
-			`ally_register_time`='" . time() . "'
-			WHERE `id`='{$user['id']}'", "users");
+			Database::query('UPDATE {{table}} SET
+			`ally_id`=?,
+			`ally_name`=?,
+			`ally_register_time`=?
+			WHERE `id`=?', "users", [$allyquery['id'], $allyquery['ally_name'], (time()), $user['id']]);
 
 			$page = MessageForm(str_replace('%s', $_POST['atag'], $lang['ally_maked']),
 
@@ -217,12 +215,12 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 		if ($_POST) { // esta parte es igual que el buscador de search.php...
 			// searchtext
-			$search = doquery("SELECT * FROM {{table}} WHERE ally_name LIKE '%{$_POST['searchtext']}%' or ally_tag LIKE '%{$_POST['searchtext']}%' LIMIT 30", "alliance");
+			$search = Database::query('SELECT * FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", ['%' . ($_POST['searchtext']) . '%', '%' . ($_POST['searchtext']) . '%']);
 
-			if (mysqli_num_rows($search) != 0) {
+			if ($search->rowCount() != 0) {
 				$template = gettemplate('alliance_searchresult_row');
 
-				while ($s = mysqli_fetch_array($search)) {
+				while ($s = $search->fetch(PDO::FETCH_BOTH)) {
 					$entry = array();
 					$entry['ally_tag'] = "[<a href=\"alliance.php?mode=apply&allyid={$s['id']}\">{$s['ally_tag']}</a>]";
 					$entry['ally_name'] = $s['ally_name'];
@@ -243,7 +241,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 			message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
 		}
 		// Fetch the alliance details.
-		$allyrow = doquery("SELECT ally_tag,ally_request FROM {{table}} WHERE id='" . intval($_GET['allyid']) . "'", "alliance", true);
+		$allyrow = Database::fetch('SELECT ally_tag,ally_request FROM {{table}} WHERE id=?', "alliance", [(intval($_GET['allyid']))]);
 
 		if (!$allyrow) {
 			message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
@@ -252,7 +250,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		extract($allyrow);
 
 		if ($_POST['further'] == $lang['Send']) { // esta parte es igual que el buscador de search.php...
-			doquery("UPDATE {{table}} SET `ally_request`='" . intval($allyid) . "', ally_request_text='" . mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text'])) . "', ally_register_time='" . time() . "' WHERE `id`='" . $user['id'] . "'", "users");
+			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
 			// Show the success message.
 			message($lang['apply_registered'], $lang['your_apply']);
 			// Show the failure message.
@@ -274,11 +272,11 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 	if ($user['ally_request'] != 0) { // Esperando una respuesta
 		// Look up the alliance tag.
-		$allyquery = doquery("SELECT ally_tag FROM {{table}} WHERE id='" . intval($user['ally_request']) . "' ORDER BY `id`", "alliance", true);
+		$allyquery = Database::fetch('SELECT ally_tag FROM {{table}} WHERE id=? ORDER BY `id`', "alliance", [(intval($user['ally_request']))]);
 
 		extract($allyquery);
 		if ($_POST['bcancel']) {
-			doquery("UPDATE {{table}} SET `ally_request`=0 WHERE `id`=" . $user['id'], "users");
+			Database::query('UPDATE {{table}} SET `ally_request`=0 WHERE `id`=?', "users", [$user['id']]);
 
 			$lang['request_text'] = str_replace('%s', $ally_tag, $lang['Canceled_a_request_text']);
 			$lang['button_text'] = $lang['Ok'];
@@ -288,7 +286,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 			$lang['button_text'] = $lang['Delete_apply'];
 			$page = parsetemplate(gettemplate('alliance_apply_waitform'), $lang);
 		}
-		// mysqli_real_escape_string(Database::$dbHandle, strip_tags());
+
 		display($page, "Deine Anfrage");
 	} else { // Vista sin allianza
 		/*
@@ -303,7 +301,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 // Alliance member actions.
 elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
-	$ally = doquery("SELECT * FROM {{table}} WHERE id='{$user['ally_id']}'", "alliance", true);
+	$ally = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$user['ally_id']]);
 
 	$ally_ranks = empty($ally['ally_ranks']) ? [] : unserialize($ally['ally_ranks']);
 	$ally_ranks = is_array($ally_ranks) ? $ally_ranks : [];
@@ -361,7 +359,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		$user_onlinestatus = false;
 
 	if (!$ally) {
-		doquery("UPDATE {{table}} SET `ally_name`='',`ally_id`=0 WHERE `id`='{$user['id']}'", "users");
+		Database::query('UPDATE {{table}} SET `ally_name`=\'\',`ally_id`=0 WHERE `id`=?', "users", [$user['id']]);
 		message($lang['ally_notexist'], $lang['your_alliance'], 'alliance.php');
 	}
 
@@ -371,7 +369,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		}
 		// Leave the alliance.
 		if ($_GET['yes'] == 1) {
-			doquery("UPDATE {{table}} SET `ally_id`=0, `ally_name` = '' WHERE `id`='{$user['id']}'", "users");
+			Database::query('UPDATE {{table}} SET `ally_id`=0, `ally_name` = \'\' WHERE `id`=?', "users", [$user['id']]);
 			$lang['Go_out_welldone'] = str_replace("%s", $ally_name, $lang['Go_out_welldone']);
 			$page = MessageForm($lang['Go_out_welldone'], "<br>", $PHP_SELF, $lang['Ok']);
 			// Remove the player's points from the alliance.
@@ -419,17 +417,17 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			} elseif ($sort2 == 2) {
 				$sort .= " ASC;";
 			}
-			$listuser = doquery("SELECT * FROM {{table}} WHERE ally_id='{$user['ally_id']}'{$sort}", 'users');
+			$listuser = Database::query("SELECT * FROM {{table}} WHERE ally_id=?{$sort}", 'users', [$user['ally_id']]);
 		} else {
-			$listuser = doquery("SELECT * FROM {{table}} WHERE ally_id='{$user['ally_id']}'", 'users');
+			$listuser = Database::query('SELECT * FROM {{table}} WHERE ally_id=?', 'users', [$user['ally_id']]);
 		}
 		// Count the members.
 		$i = 0;
 		// Use the table row template.
 		$template = gettemplate('alliance_memberslist_row');
 		$page_list = '';
-		while ($u = mysqli_fetch_array($listuser)) {
-			$UserPoints = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '" . $u['id'] . "';", 'statpoints', true);
+		while ($u = $listuser->fetch(PDO::FETCH_BOTH)) {
+			$UserPoints = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$u['id']]);
 
 			$i++;
 			$u['i'] = $i;
@@ -469,7 +467,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		}
 
 		if ($i != $ally['ally_members']) {
-			doquery("UPDATE {{table}} SET `ally_members`='{$i}' WHERE `id`='{$ally['id']}'", 'alliance');
+			Database::query('UPDATE {{table}} SET `ally_members`=? WHERE `id`=?', 'alliance', [$i, $ally['id']]);
 		}
 
 		$parse = $lang;
@@ -496,30 +494,30 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 		if ($sendmail == 1) {
 			$_POST['r'] = intval($_POST['r']);
-			$_POST['text'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
+			$_POST['text'] = strip_tags($_POST['text']);
 
 			if ($_POST['r'] == 0) {
-				$sq = doquery("SELECT id,username FROM {{table}} WHERE ally_id='{$user['ally_id']}'", "users");
+				$sq = Database::query('SELECT id,username FROM {{table}} WHERE ally_id=?', "users", [$user['ally_id']]);
 			} else {
-				$sq = doquery("SELECT id,username FROM {{table}} WHERE ally_id='{$user['ally_id']}' AND ally_rank_id='{$_POST['r']}'", "users");
+				$sq = Database::query('SELECT id,username FROM {{table}} WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			}
 			// Loop through the recipients.
 			$list = '';
-			while ($u = mysqli_fetch_array($sq)) {
-				doquery("INSERT INTO {{table}} SET
-				`message_owner`='{$u['id']}',
-				`message_sender`='{$user['id']}' ,
-				`message_time`='" . time() . "',
-				`message_type`='2',
-				`message_from`='{$ally['ally_tag']}',
-				`message_subject`='{$user['username']}',
-				`message_text`='{$_POST['text']}'
-				", "messages");
+			while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
+				Database::query('INSERT INTO {{table}} SET
+				`message_owner`=?,
+				`message_sender`=? ,
+				`message_time`=?,
+				`message_type`=\'2\',
+				`message_from`=?,
+				`message_subject`=?,
+				`message_text`=?
+				', "messages", [$u['id'], $user['id'], (time()), $ally['ally_tag'], $user['username'], $_POST['text']]);
 				$list .= "<br>{$u['username']} ";
 			}
-			// doquery("SELECT id,username FROM {{table}} WHERE ally_id='{$user['ally_id']}' ORDER BY `id`","users");
-			doquery("UPDATE {{table}} SET `new_message`=new_message+1 WHERE ally_id='{$user['ally_id']}' AND ally_rank_id='{$_POST['r']}'", "users");
-			doquery("UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE ally_id='{$user['ally_id']}' AND ally_rank_id='{$_POST['r']}'", "users");
+
+			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
+			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			/*
 		  Aca un mensajito diciendo que a quien se mando.
 		*/
@@ -545,7 +543,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_edit_rights) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		} elseif (!empty($_POST['newrangname'])) {
-			$name = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newrangname']));
+			$name = strip_tags($_POST['newrangname']);
 
 			$allianceRanks[] = array('name' => $name,
 				'mails' => 0,
@@ -561,7 +559,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 			$ranks = serialize($allianceRanks);
 
-			doquery("UPDATE {{table}} SET `ally_ranks`='" . $ranks . "' WHERE `id`=" . $ally['id'], "alliance");
+			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ranks, $ally['id']]);
 
 			$goto = $_SERVER['PHP_SELF'] . "?" . $_SERVER['QUERY_STRING'];
 
@@ -632,7 +630,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 			$ranks = serialize($ally_ranks_new);
 
-			doquery("UPDATE {{table}} SET `ally_ranks`='" . $ranks . "' WHERE `id`=" . $ally['id'], "alliance");
+			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ranks, $ally['id']]);
 
 			$goto = $_SERVER['PHP_SELF'] . "?" . $_SERVER['QUERY_STRING'];
 
@@ -644,7 +642,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			unset($ally_ranks[$d]);
 			$ally['ally_rank'] = serialize($ally_ranks);
 
-			doquery("UPDATE {{table}} SET `ally_ranks`='{$ally['ally_rank']}' WHERE `id`={$ally['id']}", "alliance");
+			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ally['ally_rank'], $ally['id']]);
 		}
 
 		if (empty($ally_ranks)) { // si no hay rangos
@@ -709,11 +707,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$t = 1;
 		}
 		if (!empty($_POST['options'])) {
-			$ally['ally_owner_range'] = mysqli_real_escape_string(Database::$dbHandle, htmlspecialchars(strip_tags($_POST['owner_range'])));
+			$ally['ally_owner_range'] = htmlspecialchars(strip_tags($_POST['owner_range']));
 
-			$ally['ally_web'] = mysqli_real_escape_string(Database::$dbHandle, htmlspecialchars(strip_tags($_POST['web'])));
+			$ally['ally_web'] = htmlspecialchars(strip_tags($_POST['web']));
 
-			$ally['ally_image'] = mysqli_real_escape_string(Database::$dbHandle, htmlspecialchars(strip_tags($_POST['image'])));
+			$ally['ally_image'] = htmlspecialchars(strip_tags($_POST['image']));
 
 			$ally['ally_request_notallow'] = intval($_POST['request_notallow']);
 
@@ -722,30 +720,30 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				exit;
 			}
 
-			doquery("UPDATE {{table}} SET
-			`ally_owner_range`='{$ally['ally_owner_range']}',
-			`ally_image`='{$ally['ally_image']}',
-			`ally_web`='{$ally['ally_web']}',
-			`ally_request_notallow`='{$ally['ally_request_notallow']}'
-			WHERE `id`='{$ally['id']}'", "alliance");
+			Database::query('UPDATE {{table}} SET
+			`ally_owner_range`=?,
+			`ally_image`=?,
+			`ally_web`=?,
+			`ally_request_notallow`=?
+			WHERE `id`=?', "alliance", [$ally['ally_owner_range'], $ally['ally_image'], $ally['ally_web'], $ally['ally_request_notallow'], $ally['id']]);
 		} elseif ($_POST['t']) {
 			if ($t == 3) {
-				$ally['ally_request'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
+				$ally['ally_request'] = strip_tags($_POST['text']);
 
-				doquery("UPDATE {{table}} SET
-				`ally_request`='{$ally['ally_request']}'
-				WHERE `id`='{$ally['id']}'", "alliance");
+				Database::query('UPDATE {{table}} SET
+				`ally_request`=?
+				WHERE `id`=?', "alliance", [$ally['ally_request'], $ally['id']]);
 			} elseif ($t == 2) {
-				$ally['ally_text'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
-				doquery("UPDATE {{table}} SET
-				`ally_text`='{$ally['ally_text']}'
-				WHERE `id`='{$ally['id']}'", "alliance");
+				$ally['ally_text'] = strip_tags($_POST['text']);
+				Database::query('UPDATE {{table}} SET
+				`ally_text`=?
+				WHERE `id`=?', "alliance", [$ally['ally_text'], $ally['id']]);
 			} else {
-				$ally['ally_description'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
+				$ally['ally_description'] = strip_tags($_POST['text']);
 
-				doquery("UPDATE {{table}} SET
-				`ally_description`='" . $ally['ally_description'] . "'
-				WHERE `id`='{$ally['id']}'", "alliance");
+				Database::query('UPDATE {{table}} SET
+				`ally_description`=?
+				WHERE `id`=?', "alliance", [$ally['ally_description'], $ally['id']]);
 			}
 		}
 		/*
@@ -785,11 +783,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 	if ($mode == 'admin' && $edit == 'give') {
 	if ($_POST["id"]) {
-	  doquery("update {{table}} set `ally_owner`='".$_POST["id"]."' where `id`='".$user['ally_id']."'",'alliance');
+	  Database::query('update {{table}} set `ally_owner`=? where `id`=?', 'alliance', [$_POST["id"], $user['ally_id']]);
 	  } else {
-	$selection=doquery("SELECT * FROM {{table}} where ally_id='".$user['ally_id']."'",'users');
+	$selection=Database::query('SELECT * FROM {{table}} where ally_id=?', 'users', [$user['ally_id']]);
   $select='';
-while($data=mysqli_fetch_array($selection)){
+while($data=$selection->fetch(PDO::FETCH_BOTH)){
   $select.='<OPTION VALUE="'.$data['id'].'">'.$data['username'];
 }
   $page .= '<br><form method="post" action="alliance.php?mode=admin&edit=give"><table width="600" border="0" cellpadding="0" cellspacing="1" ALIGN="center">';
@@ -821,16 +819,16 @@ while($data=mysqli_fetch_array($selection)){
 				message($lang['Denied_access'], $lang['Members_list']);
 			}
 
-			$u = doquery("SELECT * FROM {{table}} WHERE id='{$kick}' LIMIT 1", 'users', true);
+			$u = Database::fetch('SELECT * FROM {{table}} WHERE id=? LIMIT 1', 'users', [$kick]);
 			// Remove the member.
 			if ($u['ally_id'] == $ally['id'] && $u['id'] != $ally['ally_owner']) {
-				doquery("UPDATE {{table}} SET `ally_id`='0' ,`ally_name` = '' WHERE `id`='{$u['id']}'", 'users');
+				Database::query('UPDATE {{table}} SET `ally_id`=\'0\' ,`ally_name` = \'\' WHERE `id`=?', 'users', [$u['id']]);
 			}
 		} elseif (isset($_POST['newrang'])) {
-			$q = doquery("SELECT * FROM {{table}} WHERE id='{$u}' LIMIT 1", 'users', true);
+			$q = Database::fetch('SELECT * FROM {{table}} WHERE id=? LIMIT 1', 'users', [$u]);
 
 			if ((isset($ally_ranks[$_POST['newrang']-1]) || $_POST['newrang'] == 0) && $q['id'] != $ally['ally_owner']) {
-				doquery("UPDATE {{table}} SET `ally_rank_id`='" . mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newrang'])) . "' WHERE `id`='" . intval($id) . "'", 'users');
+				Database::query('UPDATE {{table}} SET `ally_rank_id`=? WHERE `id`=?', 'users', [(strip_tags($_POST['newrang'])), (intval($id))]);
 			}
 		}
 		// Load the row templates.
@@ -856,18 +854,18 @@ while($data=mysqli_fetch_array($selection)){
 			} elseif ($sort2 == 2) {
 				$sort .= " ASC;";
 			}
-			$listuser = doquery("SELECT * FROM {{table}} WHERE ally_id='{$user['ally_id']}'{$sort}", 'users');
+			$listuser = Database::query("SELECT * FROM {{table}} WHERE ally_id=?{$sort}", 'users', [$user['ally_id']]);
 		} else {
-			$listuser = doquery("SELECT * FROM {{table}} WHERE ally_id={$user['ally_id']}", 'users');
+			$listuser = Database::query('SELECT * FROM {{table}} WHERE ally_id=?', 'users', [$user['ally_id']]);
 		}
 		// Count the members.
 		$i = 0;
 		// Use the table row template.
 		$page_list = '';
-		$lang['memberzahl'] = mysqli_num_rows($listuser);
+		$lang['memberzahl'] = $listuser->rowCount();
 
-		while ($u = mysqli_fetch_array($listuser)) {
-			$UserPoints = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '" . $u['id'] . "';", 'statpoints', true);
+		while ($u = $listuser->fetch(PDO::FETCH_BOTH)) {
+			$UserPoints = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$u['id']]);
 			$i++;
 			$u['i'] = $i;
 			// Days inactive.
@@ -931,7 +929,7 @@ while($data=mysqli_fetch_array($selection)){
 		}
 
 		if ($i != $ally['ally_members']) {
-			doquery("UPDATE {{table}} SET `ally_members`='{$i}' WHERE `id`='{$ally['id']}'", 'alliance');
+			Database::query('UPDATE {{table}} SET `ally_members`=? WHERE `id`=?', 'alliance', [$i, $ally['id']]);
 		}
 
 		$lang['memberslist'] = $page_list;
@@ -950,25 +948,25 @@ while($data=mysqli_fetch_array($selection)){
 		}
 
 		if ($_POST['action'] == "Accepter") {
-			$_POST['text'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
+			$_POST['text'] = strip_tags($_POST['text']);
 
-			$u = doquery("SELECT * FROM {{table}} WHERE id=$show", 'users', true);
+			$u = Database::fetch('SELECT * FROM {{table}} WHERE id=?', 'users', [$show]);
 			// Add the player's points when they join the alliance.
-			doquery("UPDATE {{table}} SET
+			Database::query('UPDATE {{table}} SET
 			ally_members=ally_members+1
-			WHERE id='{$ally['id']}'", 'alliance');
+			WHERE id=?', 'alliance', [$ally['id']]);
 
-			doquery("UPDATE {{table}} SET
-			ally_name='{$ally['ally_name']}',
-			ally_request_text='',
-			ally_request='0',
-			ally_id='{$ally['id']}',
+			Database::query('UPDATE {{table}} SET
+			ally_name=?,
+			ally_request_text=\'\',
+			ally_request=\'0\',
+			ally_id=?,
 			new_message=new_message+1,
 			mnl_alliance=mnl_alliance+1
-			WHERE id='{$show}'", 'users');
+			WHERE id=?', 'users', [$ally['ally_name'], $ally['id'], $show]);
 			// Send a notification.
 
-			doquery("INSERT INTO {{table}} SET
+			Database::query("INSERT INTO {{table}} SET
 			`message_owner`='{$show}',
 			`message_sender`='{$user['id']}' ,
 			`message_time`='" . time() . "',
@@ -981,11 +979,11 @@ while($data=mysqli_fetch_array($selection)){
 			die();
 
 		} elseif ($_POST['action'] == "Refuser" && $_POST['action'] != '') {
-			$_POST['text'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
+			$_POST['text'] = strip_tags($_POST['text']);
 
-			doquery("UPDATE {{table}} SET ally_request_text='',ally_request='0',ally_id='0',new_message=new_message+1, mnl_alliance=mnl_alliance+1 WHERE id='{$show}'", 'users');
+			Database::query('UPDATE {{table}} SET ally_request_text=\'\',ally_request=\'0\',ally_id=\'0\',new_message=new_message+1, mnl_alliance=mnl_alliance+1 WHERE id=?', 'users', [$show]);
 			// Send a notification.
-			doquery("INSERT INTO {{table}} SET
+			Database::query("INSERT INTO {{table}} SET
 			`message_owner`='{$show}',
 			`message_sender`='{$user['id']}' ,
 			`message_time`='" . time() . "',
@@ -1001,8 +999,8 @@ while($data=mysqli_fetch_array($selection)){
 		$row = gettemplate('alliance_admin_request_row');
 		$i = 0;
 		$parse = $lang;
-		$query = doquery("SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE ally_request='{$ally['id']}'", 'users');
-		while ($r = mysqli_fetch_array($query)) {
+		$query = Database::query('SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
+		while ($r = $query->fetch(PDO::FETCH_BOTH)) {
 			// Collect the selected applicant's details.
 			if (isset($show) && $r['id'] == $show) {
 				$s['username'] = $r['username'];
@@ -1047,9 +1045,9 @@ while($data=mysqli_fetch_array($selection)){
 
 		if ($_POST['newname']) {
 			// A new name was submitted.
-			$ally['ally_name'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newname']));
-			doquery("UPDATE {{table}} SET `ally_name` = '". $ally['ally_name'] ."' WHERE `id` = '". $user['ally_id'] ."';", 'alliance');
-			doquery("UPDATE {{table}} SET `ally_name` = '". $ally['ally_name'] ."' WHERE `ally_id` = '". $ally['id'] ."';", 'users');
+			$ally['ally_name'] = strip_tags($_POST['newname']);
+			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE `id` = ?;', 'alliance', [$ally['ally_name'], $user['ally_id']]);
+			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE `ally_id` = ?;', 'users', [$ally['ally_name'], $ally['id']]);
 		}
 
 		$parse['question']           = str_replace('%s', $ally['ally_name'], $lang['How_you_will_call_the_alliance_in_the_future']);
@@ -1072,8 +1070,8 @@ while($data=mysqli_fetch_array($selection)){
 
 		if ($_POST['newtag']) {
 			// A new tag was submitted.
-			$ally['ally_tag'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newtag']));
-			doquery("UPDATE {{table}} SET `ally_tag` = '". $ally['ally_tag'] ."' WHERE `id` = '". $user['ally_id'] ."';", 'alliance');
+			$ally['ally_tag'] = strip_tags($_POST['newtag']);
+			Database::query('UPDATE {{table}} SET `ally_tag` = ? WHERE `id` = ?;', 'alliance', [$ally['ally_tag'], $user['ally_id']]);
 		}
 
 		$parse['question']           = str_replace('%s', $ally['ally_tag'], $lang['How_you_will_call_the_alliance_in_the_future']);
@@ -1095,8 +1093,8 @@ while($data=mysqli_fetch_array($selection)){
 	  Si bien, se tendria que confirmar, no tengo animos para hacerlo mas detallado...
 	  sorry :(
 	*/
-		doquery("UPDATE {{table}} SET `ally_id`='0', `ally_name` = '' WHERE `id`='{$user['id']}'", 'users');
-		doquery("DELETE FROM {{table}} WHERE id='{$ally['id']}'", "alliance");
+		Database::query('UPDATE {{table}} SET `ally_id`=\'0\', `ally_name` = \'\' WHERE `id`=?', 'users', [$user['id']]);
+		Database::query('DELETE FROM {{table}} WHERE id=?', "alliance", [$ally['id']]);
 		header('Location: alliance.php');
 		exit;
 	}
@@ -1134,8 +1132,8 @@ while($data=mysqli_fetch_array($selection)){
 		}
 		// Membership applications link.
 		$lang['requests'] = '';
-		$request = doquery("SELECT id FROM {{table}} WHERE ally_request='{$ally['id']}'", 'users');
-		$request_count = mysqli_num_rows($request);
+		$request = Database::query('SELECT id FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
+		$request_count = $request->rowCount();
 		if ($request_count != 0) {
 			if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['bewerbungen'] != 0)
 				$lang['requests'] = "<tr><th>{$lang['Requests']}</th><th><a href=\"alliance.php?mode=admin&edit=requests\">{$request_count} {$lang['XRequests']}</a></th></tr>";

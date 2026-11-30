@@ -98,24 +98,18 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$FleetArray = $fleet['fleetarray'];
 
-	$CurrentFlyingFleets = doquery("SELECT COUNT(fleet_id) AS `Nbre` FROM {{table}} WHERE `fleet_owner` = '".$user['id']."';", 'fleets', true);
+	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Nbre` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
 	$CurrentFlyingFleets = $CurrentFlyingFleets["Nbre"];
 
-	$QrySelectEnemy  = "SELECT * FROM {{table}} ";
-	$QrySelectEnemy .= "WHERE ";
-	$QrySelectEnemy .= "`galaxy` = '". $_POST['galaxy'] ."' AND ";
-	$QrySelectEnemy .= "`system` = '". $_POST['system'] ."' AND ";
-	$QrySelectEnemy .= "`planet` = '". $_POST['planet'] ."' AND ";
-	$QrySelectEnemy .= "`planet_type` = '". $_POST['planettype'] ."';";
-	$TargetRow = doquery( $QrySelectEnemy, 'planets', true);
+	$TargetRow = Database::fetch('SELECT * FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
 	if       ($TargetRow['id_owner'] == '') {
 		$TargetUser = $user;
 	} elseif ($TargetRow['id_owner'] != '') {
-		$TargetUser = doquery("SELECT * FROM {{table}} WHERE `id` = '". $TargetRow['id_owner'] ."';", 'users', true);
+		$TargetUser = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetRow['id_owner']]);
 	}
-	$UserPoints    = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $user['id'] ."';", 'statpoints', true);
-	$User2Points   = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $TargetUser['id'] ."';", 'statpoints', true);
+	$UserPoints    = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
+	$User2Points   = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TargetUser['id']]);
 
 	$CurrentPoints = $UserPoints['total_points'];
 	$TargetPoints  = $User2Points['total_points'];
@@ -207,6 +201,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$FleetShipCount      = 0;
 	$FleetDBArray        = "";
 	$FleetSubQRY         = "";
+	$fleetParameters = [];
 	$consumption         = 0;
 	$SpeedFactor         = GetGameSpeedFactor ();
 	foreach ($FleetArray as $Ship => $Count) {
@@ -216,40 +211,41 @@ require_once dirname(__FILE__) .'/common.php';
 		$consumption     += $basicConsumption * $Distance / 35000 * (($spd / 10) + 1) * (($spd / 10) + 1);
 		$FleetShipCount  += $Count;
 		$FleetDBArray    .= $Ship .",". $Count .";";
-		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . $Count . " , ";
+		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . "?, ";
+		$fleetParameters[] = $Count;
 	}
 	$consumption = round($consumption) + 1;
 
 	$QryInsertFleet  = "INSERT INTO {{table}} SET ";
-	$QryInsertFleet .= "`fleet_owner` = '". $user['id'] ."', ";
-	$QryInsertFleet .= "`fleet_mission` = '". intval($_POST['mission']) ."', ";
-	$QryInsertFleet .= "`fleet_amount` = '". $FleetShipCount ."', ";
-	$QryInsertFleet .= "`fleet_array` = '". $FleetDBArray ."', ";
-	$QryInsertFleet .= "`fleet_start_time` = '". $fleet['start_time']. "', ";
-	$QryInsertFleet .= "`fleet_start_galaxy` = '". intval($_POST['thisgalaxy']) ."', ";
-	$QryInsertFleet .= "`fleet_start_system` = '". intval($_POST['thissystem']) ."', ";
-	$QryInsertFleet .= "`fleet_start_planet` = '". intval($_POST['thisplanet']) ."', ";
-	$QryInsertFleet .= "`fleet_start_type` = '". intval($_POST['thisplanettype']) ."', ";
-	$QryInsertFleet .= "`fleet_end_time` = '". $fleet['end_time'] ."', ";
-	$QryInsertFleet .= "`fleet_end_galaxy` = '". intval($_POST['galaxy']) ."', ";
-	$QryInsertFleet .= "`fleet_end_system` = '". intval($_POST['system']) ."', ";
-	$QryInsertFleet .= "`fleet_end_planet` = '". intval($_POST['planet']) ."', ";
-	$QryInsertFleet .= "`fleet_end_type` = '". intval($_POST['planettype']) ."', ";
-	$QryInsertFleet .= "`fleet_target_owner` = '". $TargetRow['id_owner'] ."', ";
-	$QryInsertFleet .= "`start_time` = '" . time() . "';";
-	doquery( $QryInsertFleet, 'fleets');
+	$QryInsertFleet .= "`fleet_owner` = ?, ";
+	$QryInsertFleet .= "`fleet_mission` = ?, ";
+	$QryInsertFleet .= "`fleet_amount` = ?, ";
+	$QryInsertFleet .= "`fleet_array` = ?, ";
+	$QryInsertFleet .= "`fleet_start_time` = ?, ";
+	$QryInsertFleet .= "`fleet_start_galaxy` = ?, ";
+	$QryInsertFleet .= "`fleet_start_system` = ?, ";
+	$QryInsertFleet .= "`fleet_start_planet` = ?, ";
+	$QryInsertFleet .= "`fleet_start_type` = ?, ";
+	$QryInsertFleet .= "`fleet_end_time` = ?, ";
+	$QryInsertFleet .= "`fleet_end_galaxy` = ?, ";
+	$QryInsertFleet .= "`fleet_end_system` = ?, ";
+	$QryInsertFleet .= "`fleet_end_planet` = ?, ";
+	$QryInsertFleet .= "`fleet_end_type` = ?, ";
+	$QryInsertFleet .= "`fleet_target_owner` = ?, ";
+	$QryInsertFleet .= "`start_time` = ?;";
+	Database::query($QryInsertFleet, 'fleets', [$user['id'], intval($_POST['mission']), $FleetShipCount, $FleetDBArray, $fleet['start_time'], intval($_POST['thisgalaxy']), intval($_POST['thissystem']), intval($_POST['thisplanet']), intval($_POST['thisplanettype']), $fleet['end_time'], intval($_POST['galaxy']), intval($_POST['system']), intval($_POST['planet']), intval($_POST['planettype']), $TargetRow['id_owner'], time()]);
 
 	$UserDeuterium   -= $consumption;
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 	$QryUpdatePlanet .= $FleetSubQRY;
-	$QryUpdatePlanet .= "`deuterium` = '".$UserDeuterium."' " ;
+	$QryUpdatePlanet .= "`deuterium` = ? " ;
 	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = '". $planetrow['id'] ."';";
-	doquery( $QryUpdatePlanet, 'planets');
+	$QryUpdatePlanet .= "`id` = ?;";
+	Database::query($QryUpdatePlanet, 'planets', [...$fleetParameters, $UserDeuterium, $planetrow['id']]);
 
 	$CurrentFlyingFleets++;
 
-	$planetrow = doquery("SELECT * FROM {{table}} WHERE `id` = '". $user['current_planet'] ."';", 'planets', true);
+	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 	$ResultMessage  = "600;". $lang['gs_sending'] ." ". $FleetShipCount  ." ". $lang['tech'][$Ship] ." ". $lang['gs_to'] ." ". $_POST['galaxy'] .":". $_POST['system'] .":". $_POST['planet'] ."...|";
 	$ResultMessage .= $CurrentFlyingFleets ." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
 

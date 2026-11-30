@@ -84,7 +84,7 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	if ($who == 2) {
-		$MaxAllys = doquery ("SELECT COUNT(*) AS `count` FROM {{table}} WHERE 1;", 'alliance', true);
+		$MaxAllys = Database::fetch("SELECT COUNT(*) AS `count` FROM {{table}} WHERE 1;", 'alliance');
 		if ($MaxAllys['count'] > 100) {
 			$LastPage = floor($MaxAllys['count'] / 100);
 		}
@@ -98,22 +98,22 @@ require_once dirname(__FILE__) .'/common.php';
 		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_alliancetable_header'), $parse);
 
 		$start = floor($range / 100 % 100) * 100;
-		$query = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '2' AND `stat_code` = '1' ORDER BY `". $Order ."` DESC LIMIT ". $start .",100;", 'statpoints');
+		$query = Database::query("SELECT * FROM {{table}} WHERE `stat_type` = '2' AND `stat_code` = '1' ORDER BY `". $Order ."` DESC LIMIT ?,100;", 'statpoints', [(int) $start]);
 
 		$start++;
 		$parse['stat_date']   = $game_config['stats'];
 		$parse['stat_values'] = "";
-		while ($StatRow = mysqli_fetch_assoc($query)) {
+		while ($StatRow = $query->fetch(PDO::FETCH_ASSOC)) {
 			$parse['ally_rank']       = $start;
 
-			$AllyRow                  = doquery("SELECT * FROM {{table}} WHERE `id` = '". $StatRow['id_owner'] ."';", 'alliance',true);
+			$AllyRow                  = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'alliance', [$StatRow['id_owner']]);
 
 			$rank_old                 = $StatRow[ $OldRank ];
 			if ( $rank_old == 0) {
 				$rank_old             = $start;
-				$QryUpdRank           = doquery("UPDATE {{table}} SET `".$Rank."` = '".$start."', `".$OldRank."` = '".$start."' WHERE `stat_type` = '2' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';" , "statpoints");
+				$QryUpdRank           = Database::query("UPDATE {{table}} SET `".$Rank."` = '".$start."', `".$OldRank."` = '".$start."' WHERE `stat_type` = '2' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';", "statpoints");
 			} else {
-				$QryUpdRank           = doquery("UPDATE {{table}} SET `".$Rank."` = '".$start."' WHERE `stat_type` = '2' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';" , "statpoints");
+				$QryUpdRank           = Database::query("UPDATE {{table}} SET `".$Rank."` = '".$start."' WHERE `stat_type` = '2' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';", "statpoints");
 			}
 			$rank_new                 = $start;
 			$ranking                  = $rank_old - $rank_new;
@@ -159,32 +159,32 @@ require_once dirname(__FILE__) .'/common.php';
 		u.id,
 		u.ally_name
 	FROM
-		{{TablePrefix}}statpoints s
+		{{table}}statpoints s
 	LEFT JOIN
-	{{TablePrefix}}users u
+	{{table}}users u
 	ON s.id_owner = u.id
 	WHERE
 		`stat_type` = '1' AND `stat_code` = '1' 
 	ORDER BY `total_points` DESC
 	LIMIT 0 , 100;
 SQL_EOF;
-		$query = str_replace("{{TablePrefix}}", "game_", $query); //@todo
-		$query = doquery($query, 'statpoints');
+
+		$query = Database::query($query, '');
 
 		$start++;
 		
 		$parse['stat_values'] = "";
 		$StatDate = "";
-		while ($StatRow = mysqli_fetch_assoc($query)) {
+		while ($StatRow = $query->fetch(PDO::FETCH_ASSOC)) {
 			$parse['stat_date']       = date("d M Y - H:i:s", $StatRow['stat_date']);
 			$parse['player_rank']     = $start;
 
 			$rank_old                 = $StatRow[ $OldRank ];
 			if ( $rank_old == 0) {
 				$rank_old             = $start;
-				//$QryUpdRank           = doquery("UPDATE {{table}} SET `".$Rank."` = '".$start."', `".$OldRank."` = '".$start."' WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';" , "statpoints");
+
 			} else {
-				//$QryUpdRank           = doquery("UPDATE {{table}} SET `".$Rank."` = '".$start."' WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';" , "statpoints");
+
 			}
 			$rank_new                 = $start;
 			$ranking                  = $rank_old - $rank_new;

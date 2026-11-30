@@ -35,11 +35,11 @@ require_once dirname(__FILE__) .'/common.php';
 
 if(!is_numeric($_GET["a"]) || !$_GET["a"] ){ message("Ung&uuml;ltige Allianz-ID","Fehler");}
 
-$allyrow = doquery("SELECT ally_name,ally_tag,ally_description,ally_web,ally_image FROM {{table}} WHERE id=".$_GET["a"],"alliance",true);
+$allyrow = Database::fetch('SELECT ally_name,ally_tag,ally_description,ally_web,ally_image FROM {{table}} WHERE id=?', "alliance", [$_GET["a"]]);
 
 if(!$allyrow){ message("Alliance non trouv&eacute;e","Erreur");}
 
-$count = doquery("SELECT COUNT(DISTINCT(id)) FROM {{table}} WHERE ally_id=".$_GET["a"].";","users",true);
+$count = Database::fetch('SELECT COUNT(DISTINCT(id)) FROM {{table}} WHERE ally_id=?;', "users", [$_GET["a"]]);
 $ally_member_scount = $count[0];
 
 $page .="<table width=519><tr><td class=c colspan=2>Informations sur l'alliance</td></tr>";

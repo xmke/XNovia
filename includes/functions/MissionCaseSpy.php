@@ -32,20 +32,20 @@ function MissionCaseSpy ( $FleetRow ) {
 	global $lang, $resource;
 
 	if ($FleetRow['fleet_start_time'] <= time()) {
-		$CurrentUser         = doquery("SELECT * FROM {{table}} WHERE `id` = '".$FleetRow['fleet_owner']."';", 'users', true);
+		$CurrentUser         = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$FleetRow['fleet_owner']]);
 		$CurrentUser 		 = MergeUserTechnology($CurrentUser);
 		$CurrentUserID       = $FleetRow['fleet_owner'];
 		$QryGetTargetPlanet  = "SELECT * FROM {{table}} ";
 		$QryGetTargetPlanet .= "WHERE ";
-		$QryGetTargetPlanet .= "`galaxy` = '". $FleetRow['fleet_end_galaxy'] ."' AND ";
-		$QryGetTargetPlanet .= "`system` = '". $FleetRow['fleet_end_system'] ."' AND ";
-		$QryGetTargetPlanet .= "`planet` = '". $FleetRow['fleet_end_planet'] ."' AND ";
-		$QryGetTargetPlanet .= "`planet_type` = '". $FleetRow['fleet_end_type'] ."';";
-		$TargetPlanet        = doquery( $QryGetTargetPlanet, 'planets', true);
+		$QryGetTargetPlanet .= "`galaxy` = ? AND ";
+		$QryGetTargetPlanet .= "`system` = ? AND ";
+		$QryGetTargetPlanet .= "`planet` = ? AND ";
+		$QryGetTargetPlanet .= "`planet_type` = ?;";
+		$TargetPlanet        = Database::fetch($QryGetTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
 		$TargetUserID        = $TargetPlanet['id_owner'];
-		$CurrentPlanet       = doquery("SELECT * FROM {{table}} WHERE `galaxy` = '".$FleetRow['fleet_start_galaxy']."' AND `system` = '".$FleetRow['fleet_start_system']."' AND `planet` = '".$FleetRow['fleet_start_planet']."';", 'planets', true);
+		$CurrentPlanet       = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']]);
 		$CurrentSpyLvl       = $CurrentUser['spy_tech'];
-		$TargetUser          = doquery("SELECT * FROM {{table}} WHERE `id` = '".$TargetUserID."';", 'users', true);
+		$TargetUser          = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]);
 		$TargetUser			 = MergeUserTechnology($TargetUser);
 		$TargetSpyLvl        = $TargetUser['spy_tech'];
 
@@ -62,10 +62,10 @@ function MissionCaseSpy ( $FleetRow ) {
 					if ($a[0] == "210") {
 						$LS    = $a[1];
 						$QryTargetGalaxy  = "SELECT * FROM {{table}} WHERE ";
-						$QryTargetGalaxy .= "`galaxy` = '". $FleetRow['fleet_end_galaxy'] ."' AND ";
-						$QryTargetGalaxy .= "`system` = '". $FleetRow['fleet_end_system'] ."' AND ";
-						$QryTargetGalaxy .= "`planet` = '". $FleetRow['fleet_end_planet'] ."';";
-						$TargetGalaxy     = doquery( $QryTargetGalaxy, 'galaxy', true);
+						$QryTargetGalaxy .= "`galaxy` = ? AND ";
+						$QryTargetGalaxy .= "`system` = ? AND ";
+						$QryTargetGalaxy .= "`planet` = ?;";
+						$TargetGalaxy     = Database::fetch($QryTargetGalaxy, 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 						$CristalDebris    = $TargetGalaxy['crystal'];
 						$SpyToolDebris    = $LS * 300;
 
@@ -150,20 +150,20 @@ function MissionCaseSpy ( $FleetRow ) {
 					}
 					if ($TargetChances >= $SpyerChances) {
 						$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
-						$QryUpdateGalaxy .= "`crystal` = `crystal` + '". (0 + $SpyToolDebris) ."' ";
-						$QryUpdateGalaxy .= "WHERE `id_planet` = '". $TargetPlanet['id'] ."';";
-						doquery( $QryUpdateGalaxy, 'galaxy');
+						$QryUpdateGalaxy .= "`crystal` = `crystal` + ? ";
+						$QryUpdateGalaxy .= "WHERE `id_planet` = ?;";
+						Database::query($QryUpdateGalaxy, 'galaxy', [(0 + $SpyToolDebris), $TargetPlanet['id']]);
 
-						doquery("DELETE FROM {{table}} WHERE `fleet_id` = '". $FleetRow["fleet_id"] ."';", 'fleets');
+						Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
 					} else {
-						doquery("UPDATE {{table}} SET `fleet_mess` = '1' WHERE `fleet_id` = '". $FleetRow["fleet_id"] ."';", 'fleets');
+						Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
 					}
 				}
 			} else {
 				// Retour de sondes
 				if ($FleetRow['fleet_end_time'] <= time()) {
 					RestoreFleetToPlanet ( $FleetRow, true );
-					doquery("DELETE FROM {{table}} WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
+					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
 				}
 			}
 		}

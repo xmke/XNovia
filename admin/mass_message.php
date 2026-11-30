@@ -42,18 +42,18 @@ function mass_message_run($parent){
 		}
 		$kolor = 'red';
 		if($game_config['tresc'] !='' and $game_config['temat']){
-			$sq = $parent->db->query("SELECT `id` FROM {{table}}","users");
-			while($u = $parent->db->fetch_assoc($sq)){
-				doquery("INSERT INTO {{table}} SET
-					`message_owner`='{$u['id']}',
-					`message_sender`='1' ,
-					`message_time`='".time()."',
-					`message_type`='0',
-					`message_from`='<font color=\"$kolor\">Administracja</font>',
-					`message_subject`='<font color=\"$kolor\">{$game_config['temat']}</font>',
-					`message_text`='<font color=\"$kolor\"><b>{$game_config['tresc']}</b></font>'
-					","messages");
-				$parent->db->query("UPDATE {{table}} SET new_message=new_message+1 WHERE id='{$u['id']}'",'users');
+			$sq = Database::query("SELECT `id` FROM {{table}}", "users");
+			while($u = $sq->fetch(PDO::FETCH_ASSOC)){
+				Database::query('INSERT INTO {{table}} SET
+					`message_owner`=?,
+					`message_sender`=\'1\' ,
+					`message_time`=?,
+					`message_type`=\'0\',
+					`message_from`=?,
+					`message_subject`=?,
+					`message_text`=?
+					', "messages", [$u['id'], (time()), '<font color="' . ($kolor) . '">Administracja</font>', '<font color="' . ($kolor) . '">' . ($game_config['temat']) . '</font>', '<font color="' . ($kolor) . '"><b>' . ($game_config['tresc']) . '</b></font>']);
+				Database::query('UPDATE {{table}} SET new_message=new_message+1 WHERE id=?', 'users', [$u['id']]);
 			}
 			$parent->smarty->assign("message","<font color=\"lime\">Wys�a�e� wiadomo�� do wszystkich graczy</font>");
 		}

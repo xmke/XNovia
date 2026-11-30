@@ -33,19 +33,19 @@ function MissionCaseStayAlly ( $FleetRow ) {
 
 	$QryStartPlanet   = "SELECT * FROM {{table}} ";
 	$QryStartPlanet  .= "WHERE ";
-	$QryStartPlanet  .= "`galaxy` = '". $FleetRow['fleet_start_galaxy'] ."' AND ";
-	$QryStartPlanet  .= "`system` = '". $FleetRow['fleet_start_system'] ."' AND ";
-	$QryStartPlanet  .= "`planet` = '". $FleetRow['fleet_start_planet'] ."';";
-	$StartPlanet      = doquery( $QryStartPlanet, 'planets', true);
+	$QryStartPlanet  .= "`galaxy` = ? AND ";
+	$QryStartPlanet  .= "`system` = ? AND ";
+	$QryStartPlanet  .= "`planet` = ?;";
+	$StartPlanet      = Database::fetch($QryStartPlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']]);
 	$StartName        = $StartPlanet['name'];
 	$StartOwner       = $StartPlanet['id_owner'];
 
 	$QryTargetPlanet  = "SELECT * FROM {{table}} ";
 	$QryTargetPlanet .= "WHERE ";
-	$QryTargetPlanet .= "`galaxy` = '". $FleetRow['fleet_end_galaxy'] ."' AND ";
-	$QryTargetPlanet .= "`system` = '". $FleetRow['fleet_end_system'] ."' AND ";
-	$QryTargetPlanet .= "`planet` = '". $FleetRow['fleet_end_planet'] ."';";
-	$TargetPlanet     = doquery( $QryTargetPlanet, 'planets', true);
+	$QryTargetPlanet .= "`galaxy` = ? AND ";
+	$QryTargetPlanet .= "`system` = ? AND ";
+	$QryTargetPlanet .= "`planet` = ?;";
+	$TargetPlanet     = Database::fetch($QryTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 	$TargetName       = $TargetPlanet['name'];
 	$TargetOwner      = $TargetPlanet['id_owner'];
 
@@ -70,9 +70,9 @@ function MissionCaseStayAlly ( $FleetRow ) {
 		} elseif ( $FleetRow['fleet_end_stay'] <= time() ) {
 			$QryUpdateFleet  = "UPDATE {{table}} SET ";
 			$QryUpdateFleet .= "`fleet_mess` = 2 ";
-			$QryUpdateFleet .= "WHERE `fleet_id` = '". $FleetRow['fleet_id'] ."' ";
+			$QryUpdateFleet .= "WHERE `fleet_id` = ? ";
 			$QryUpdateFleet .= "LIMIT 1 ;";
-			doquery( $QryUpdateFleet, 'fleets');
+			Database::query($QryUpdateFleet, 'fleets', [$FleetRow['fleet_id']]);
 		}
 	} else {
 		if ($FleetRow['fleet_end_time'] < time()) {
@@ -80,7 +80,7 @@ function MissionCaseStayAlly ( $FleetRow ) {
 									$StartName, GetStartAdressLink($FleetRow, ''));
 			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
 			RestoreFleetToPlanet ( $FleetRow, true );
-			doquery("DELETE FROM {{table}} WHERE fleet_id=" . $FleetRow["fleet_id"], 'fleets');
+			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
 		}
 	}
 }

@@ -41,13 +41,13 @@ require_once dirname(__FILE__) .'/common.php';
 		exit();
 	}
 
-	$query = doquery("SELECT * FROM {{table}} WHERE fleet_id = '" . $fleetid . "'", 'fleets');
+	$query = Database::query('SELECT * FROM {{table}} WHERE fleet_id = ?', 'fleets', [$fleetid]);
 
-	if (mysqli_num_rows($query) != 1) {
+	if ($query->rowCount() != 1) {
 		message('Cette flotte n\'existe pas (ou plus)!', 'Erreur');
 	}
 
-	$data = mysqli_fetch_array($query);
+	$data = $query->fetch(PDO::FETCH_BOTH);
 
 	if ($data['fleet_start_time'] <= time() || $data['fleet_end_time'] < time() || $data['fleet_mess'] == 1) {
 		message('Votre flotte est d�j� sur le chemin du retour!', 'Erreur');
@@ -56,58 +56,52 @@ require_once dirname(__FILE__) .'/common.php';
 	if (!isset($_POST['send'])) {
 		SetSelectedPlanet ( $user );
 
-		$planetrow = doquery("SELECT * FROM {{table}} WHERE `id` = '".$user['current_planet']."';", 'planets', true);
-		$galaxyrow = doquery("SELECT * FROM {{table}} WHERE `id_planet` = '".$planetrow['id']."';", 'galaxy', true);
-		$maxfleet = doquery("SELECT COUNT(fleet_owner) as ilosc FROM {{table}} WHERE fleet_owner='{$user['id']}'", 'fleets', true);
+		$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
+		$galaxyrow = Database::fetch('SELECT * FROM {{table}} WHERE `id_planet` = ?;', 'galaxy', [$planetrow['id']]);
+		$maxfleet = Database::fetch('SELECT COUNT(fleet_owner) as ilosc FROM {{table}} WHERE fleet_owner=?', 'fleets', [$user['id']]);
 		$maxfleet_count = $maxfleet["ilosc"];
 
 		CheckPlanetUsedFields($planetrow);
 
-		$fleet = doquery("SELECT * FROM {{table}} WHERE fleet_id = '" . $fleetid . "'", 'fleets', true);
+		$fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ?', 'fleets', [$fleetid]);
 
 		if (empty($fleet['fleet_group'])) {
 			$rand = mt_rand(100000, 999999999);
 
-		doquery(
-		"INSERT INTO {{table}} SET
-		`name` = 'KV" . $rand . "',
-		`teilnehmer` = '" . $user['id'] . "',
-		`flotten` = '" . $fleetid . "',
-		`ankunft` = '" . $fleet['fleet_start_time'] . "',
-		`galaxy` = '" . $fleet['fleet_start_galaxy'] . "',
-		`system` = '" . $fleet['fleet_start_system'] . "',
-		`planet` = '" . $fleet['fleet_start_planet'] . "',
-		`eingeladen` = '" . $user['id'] . "'
-		",
-		'aks');
+		Database::query('INSERT INTO {{table}} SET
+		`name` = ?,
+		`teilnehmer` = ?,
+		`flotten` = ?,
+		`ankunft` = ?,
+		`galaxy` = ?,
+		`system` = ?,
+		`planet` = ?,
+		`eingeladen` = ?
+		', 'aks', ['KV' . $rand, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]);
 
-		$aks = doquery(
-		"SELECT * FROM {{table}} WHERE
-		`name` = 'KV" . $rand . "' AND
-		`teilnehmer` = '" . $user['id'] . "' AND
-		`flotten` = '" . $fleetid . "' AND
-		`ankunft` = '" . $fleet['fleet_start_time'] . "' AND
-		`galaxy` = '" . $fleet['fleet_start_galaxy'] . "' AND
-		`system` = '" . $fleet['fleet_start_system'] . "' AND
-		`planet` = '" . $fleet['fleet_start_planet'] . "' AND
-		`eingeladen` = '" . $user['id'] . "'
-		", 'aks', true);
+		$aks = Database::fetch('SELECT * FROM {{table}} WHERE
+		`name` = ? AND
+		`teilnehmer` = ? AND
+		`flotten` = ? AND
+		`ankunft` = ? AND
+		`galaxy` = ? AND
+		`system` = ? AND
+		`planet` = ? AND
+		`eingeladen` = ?
+		', 'aks', ['KV' . $rand, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]);
 
-		doquery(
-		"UPDATE {{table}} SET
-		fleet_group = '" . $aks['id'] . "'
+		Database::query('UPDATE {{table}} SET
+		fleet_group = ?
 		WHERE
-		fleet_id = '" . $fleetid . "'", 'fleets');
+		fleet_id = ?', 'fleets', [$aks['id'], $fleetid]);
 	} else {
-		$aks = doquery(
-		"SELECT * FROM {{table}} WHERE
-		id = '" . $fleet['fleet_group'] . "'"
-		, 'aks');
+		$aks = Database::query('SELECT * FROM {{table}} WHERE
+		id = ?', 'aks', [$fleet['fleet_group']]);
 
-		if (mysqli_num_rows($aks) != 1) {
+		if ($aks->rowCount() != 1) {
 			message('AKS nicht gefunden!', 'Fehler');
 		}
-		$aks = mysqli_num_rows($aks);
+		$aks = $aks->rowCount();
 	}
 
 	$missiontype = array(1 => 'Attaquer',
@@ -169,10 +163,10 @@ require_once dirname(__FILE__) .'/common.php';
 	  Here must show the fleet movings of owner player.
 	*/
 
-	$fq = doquery("SELECT * FROM {{table}} WHERE fleet_owner={$user['id']}", 'fleets');
+	$fq = Database::query('SELECT * FROM {{table}} WHERE fleet_owner=?', 'fleets', [$user['id']]);
 
 	$i = 0;
-	while ($f = mysqli_fetch_array($fq)) {
+	while ($f = $fq->fetch(PDO::FETCH_BOTH)) {
 		$i++;
 
 		$page .= "<tr height=20><th>$i</th><th>";

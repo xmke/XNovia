@@ -32,13 +32,13 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$lunarow = doquery("SELECT id FROM {{table}} WHERE `id_owner` = '" . $planetrow['id_owner'] . "' AND `galaxy` = '" . $planetrow['galaxy'] . "' AND `system` = '" . $planetrow['system'] . "' AND `lunapos` = '" . $planetrow['planet'] . "';", 'lunas', true);
+$lunarow = Database::fetch('SELECT id FROM {{table}} WHERE `id_owner` = ? AND `galaxy` = ? AND `system` = ? AND `lunapos` = ?;', 'lunas', [$planetrow['id_owner'], $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
 
 //CheckPlanetUsedFields ($lunarow);
 
 $mode = isset($_GET['mode']) ? $_GET['mode'] : '';
 $_POST['deleteid'] = isset($_POST['deleteid']) ? intval($_POST['deleteid']) : 0;
-$pl = mysqli_real_escape_string (Database::$dbHandle, isset($_GET['pl']) ? $_GET['pl'] : 0);
+$pl = isset($_GET['pl']) ? $_GET['pl'] : 0;
 
 includeLang('resources');
 includeLang('overview');
@@ -48,17 +48,17 @@ switch ($mode) {
         // -----------------------------------------------------------------------------------------------
         if ($_POST['action'] == $lang['namer']) {
             // Reponse au changement de nom de la planete
-            $UserPlanet = addslashes(CheckInputStrings ($_POST['newname']));
-            $newname = mysqli_real_escape_string(Database::$dbHandle, trim($UserPlanet));
+            $UserPlanet = CheckInputStrings($_POST['newname']);
+            $newname = trim($UserPlanet);
             if ($newname != "") {
                 // Update the name on the in-memory planet first.
                 $planetrow['name'] = $newname;
                 // Save the change to the database.
-                doquery("UPDATE {{table}} SET `name` = '" . $newname . "' WHERE `id` = '" . $user['current_planet'] . "' LIMIT 1;", "planets");
+                Database::query('UPDATE {{table}} SET `name` = ? WHERE `id` = ? LIMIT 1;', "planets", [$newname, $user['current_planet']]);
                 // Check whether this is a moon.
                 if ($planetrow['planet_type'] == 3) {
                     // Also update the name in the moons table.
-                    doquery("UPDATE {{table}} SET `name` = '" . $newname . "' WHERE `galaxy` = '" . $planetrow['galaxy'] . "' AND `system` = '" . $planetrow['system'] . "' AND `lunapos` = '" . $planetrow['planet'] . "' LIMIT 1;", "lunas");
+                    Database::query('UPDATE {{table}} SET `name` = ? WHERE `galaxy` = ? AND `system` = ? AND `lunapos` = ? LIMIT 1;', "lunas", [$newname, $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
                 }
             }
         } elseif ($_POST['action'] == $lang['colony_abandon']) {
@@ -89,8 +89,8 @@ switch ($mode) {
                     $QryUpdateUser = "UPDATE {{table}} SET ";
                     $QryUpdateUser .= "`current_planet` = `id_planet` ";
                     $QryUpdateUser .= "WHERE ";
-                    $QryUpdateUser .= "`id` = '" . $user['id'] . "' LIMIT 1";
-                    doquery($QryUpdateUser, "users");
+                    $QryUpdateUser .= "`id` = ? LIMIT 1";
+                    Database::query($QryUpdateUser, "users", [$user['id']]);
                     // Tout s'est bien pass� ! La colo a �t� effac�e !!
                     message($lang['deletemessage_ok'] , $lang['colony_abandon'], 'overview.php',3);
 
@@ -143,21 +143,21 @@ switch ($mode) {
             if (($LvlUpMinier + $LvlUpRaid) <= 100) {
                 if ($XpMinier >= $XpMinierUp) {
                     $QryUpdateUser = "UPDATE {{table}} SET ";
-                    $QryUpdateUser .= "`lvl_minier` = '" . $LvlUpMinier . "', ";
+                    $QryUpdateUser .= "`lvl_minier` = ?, ";
                     $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
                     $QryUpdateUser .= "WHERE ";
-                    $QryUpdateUser .= "`id` = '" . $user['id'] . "';";
-                    doquery($QryUpdateUser, 'users');
+                    $QryUpdateUser .= "`id` = ?;";
+                    Database::query($QryUpdateUser, 'users', [$LvlUpMinier, $user['id']]);
                     $HaveNewLevelMineur .= "<tr>";
                     $HaveNewLevelMineur .= "<th colspan=\"4\"><a href=\"officier.php\">" . $lang['Have_new_level_mineur'] . "</a></th>";
                 }
                 if ($XPRaid >= $XpRaidUp) {
                     $QryUpdateUser = "UPDATE {{table}} SET ";
-                    $QryUpdateUser .= "`lvl_raid` = '" . $LvlUpRaid . "', ";
+                    $QryUpdateUser .= "`lvl_raid` = ?, ";
                     $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
                     $QryUpdateUser .= "WHERE ";
-                    $QryUpdateUser .= "`id` = '" . $user['id'] . "';";
-                    doquery($QryUpdateUser, 'users');
+                    $QryUpdateUser .= "`id` = ?;";
+                    Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id']]);
                     $HaveNewLevelRaid  .= "<tr>";
                     $HaveNewLevelRaid  .= "<th colspan=\"4\"><a href=\"officier.php\">" . $lang['Have_new_level_raid'] . "</a></th>";
                 }
@@ -165,10 +165,10 @@ switch ($mode) {
             // -----------------------------------------------------------------------------------------------
             // --- Player fleets ---------------------------------------------------------
             // Toutes de vert vetues
-            $OwnFleets = doquery("SELECT * FROM {{table}} WHERE `fleet_owner` = '" . $user['id'] . "';", 'fleets');
+            $OwnFleets = Database::query('SELECT * FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
             
             $Record = 0;
-            while ($FleetRow = mysqli_fetch_array($OwnFleets)) {
+            while ($FleetRow = $OwnFleets->fetch(PDO::FETCH_BOTH)) {
                 $Record++;
 
                 $StartTime = $FleetRow['fleet_start_time'];
@@ -196,10 +196,10 @@ switch ($mode) {
             // -----------------------------------------------------------------------------------------------
             // --- Other players' fleets ----------------------------------------------
             // Flotte ennemies (ou amie) mais non personnelles
-            $OtherFleets = doquery("SELECT * FROM {{table}} WHERE `fleet_target_owner` = '" . $user['id'] . "';", 'fleets');
+            $OtherFleets = Database::query('SELECT * FROM {{table}} WHERE `fleet_target_owner` = ?;', 'fleets', [$user['id']]);
 
             $Record = 2000;
-            while ($FleetRow = mysqli_fetch_array($OtherFleets)) {
+            while ($FleetRow = $OtherFleets->fetch(PDO::FETCH_BOTH)) {
                 if ($FleetRow['fleet_owner'] != $user['id']) {
                     if ($FleetRow['fleet_mission'] != 8) {
                         $Record++;
@@ -226,7 +226,7 @@ switch ($mode) {
             $Order = ($user['planet_sort_order'] == 1) ? "DESC" : "ASC" ;
             $Sort = $user['planet_sort'];
 
-            $QryPlanets = "SELECT * FROM {{table}} WHERE `id_owner` = '" . $user['id'] . "' ORDER BY ";
+            $QryPlanets = "SELECT * FROM {{table}} WHERE `id_owner` = ? ORDER BY ";
             if ($Sort == 0) {
                 $QryPlanets .= "`id` " . $Order;
             } elseif ($Sort == 1) {
@@ -234,10 +234,10 @@ switch ($mode) {
             } elseif ($Sort == 2) {
                 $QryPlanets .= "`name` " . $Order;
             }
-            $planets_query = doquery ($QryPlanets, 'planets');
+            $planets_query = Database::query($QryPlanets, 'planets', [$user['id']]);
             $Colone = 1;
             $AllPlanets = "<tr>";
-            while ($UserPlanet = mysqli_fetch_array($planets_query)) {
+            while ($UserPlanet = $planets_query->fetch(PDO::FETCH_BOTH)) {
                 //PlanetResourceUpdate ($user, $UserPlanet, time());
                 //TODO: Avoid updating every planet when rendering the list.
                 if ($UserPlanet["id"] != $user["current_planet"] && $UserPlanet['planet_type'] != 3) {
@@ -275,9 +275,9 @@ switch ($mode) {
             }
             // -----------------------------------------------------------------------------------------------
             // --- Missile attacks -------------------------------------------------------------
-            $iraks_query = doquery("SELECT * FROM {{table}} WHERE owner = '" . $user['id'] . "'", 'iraks');
+            $iraks_query = Database::query('SELECT * FROM {{table}} WHERE owner = ?', 'iraks', [$user['id']]);
             $Record = 4000;
-            while ($irak = mysqli_fetch_array ($iraks_query)) {
+            while ($irak = $iraks_query->fetch(PDO::FETCH_BOTH)) {
                 $Record++;
                 $fpage[$irak['zeit']] = '';
 
@@ -286,20 +286,20 @@ switch ($mode) {
 
                     $fpage[$irak['zeit']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, true);
 
-                    $planet_start = doquery("SELECT * FROM {{table}} WHERE
-						galaxy = '" . $irak['galaxy'] . "' AND
-						system = '" . $irak['system'] . "' AND
-						planet = '" . $irak['planet'] . "' AND
-						planet_type = '1'", 'planets');
+                    $planet_start = Database::query('SELECT * FROM {{table}} WHERE
+						galaxy = ? AND
+						system = ? AND
+						planet = ? AND
+						planet_type = \'1\'', 'planets', [$irak['galaxy'], $irak['system'], $irak['planet']]);
 
-                    $user_planet = doquery("SELECT * FROM {{table}} WHERE
-						galaxy = '" . $irak['galaxy_angreifer'] . "' AND
-						system = '" . $irak['system_angreifer'] . "' AND
-						planet = '" . $irak['planet_angreifer'] . "' AND
-						planet_type = '1'", 'planets', true);
+                    $user_planet = Database::fetch('SELECT * FROM {{table}} WHERE
+						galaxy = ? AND
+						system = ? AND
+						planet = ? AND
+						planet_type = \'1\'', 'planets', [$irak['galaxy_angreifer'], $irak['system_angreifer'], $irak['planet_angreifer']]);
 
-                    if (mysqli_num_rows($planet_start) == 1) {
-                        $planet = mysqli_fetch_array($planet_start);
+                    if ($planet_start->rowCount() == 1) {
+                        $planet = $planet_start->fetch(PDO::FETCH_BOTH);
                     }
 
                     $fpage[$irak['zeit']] .= "<tr><th><div id=\"bxxfs$i\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $irak['zeit'] + 1 * 60 * 60) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">Une attaque de missiles (" . $irak['anzahl'] . ") de " . $user_planet['name'] . " ";
@@ -342,7 +342,7 @@ switch ($mode) {
             // --- Moon display ---------------------------------------------------------
             if (isset($lunarow) && isset($lunarow['id']) && $lunarow['id'] <> 0) {
                 if ($planetrow['planet_type'] == 1) {
-                    $lune = doquery ("SELECT `id`, `name`, `image` FROM {{table}} WHERE `galaxy` = '" . $planetrow['galaxy'] . "' AND `system` = '" . $planetrow['system'] . "' AND `planet` = '" . $planetrow['planet'] . "' AND `planet_type` = '3'", 'planets', true);
+                    $lune = Database::fetch('SELECT `id`, `name`, `image` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = \'3\'', 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
                     $parse['moon_img'] = "<a href=\"?cp=" . $lune['id'] . "&re=0\" title=\"" . $lune['name'] . "\"><img src=\"skins/epicblue/planeten/" . $lune['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
                     $parse['moon'] = $lune['name'];
                 } else {
@@ -363,7 +363,7 @@ switch ($mode) {
             $parse['galaxy_galaxy'] = $planetrow['galaxy'];
             $parse['galaxy_planet'] = $planetrow['planet'];
             $parse['galaxy_system'] = $planetrow['system'];
-            $StatRecord = doquery("SELECT `build_points`, `fleet_points`, `tech_points`, `total_points`, `total_rank`, `total_old_rank` FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '" . $user['id'] . "';", 'statpoints', true);
+            $StatRecord = Database::fetch('SELECT `build_points`, `fleet_points`, `tech_points`, `total_points`, `total_rank`, `total_old_rank` FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
             
             $parse['user_points'] = isset($StatRecord) && isset($StatRecord['build_points']) ? pretty_number($StatRecord['build_points']) : 0;
             $parse['user_fleet'] = isset($StatRecord) && isset($StatRecord['fleet_points']) ? pretty_number($StatRecord['fleet_points']) : 0;
@@ -441,10 +441,10 @@ switch ($mode) {
             } else {
                 $parse['building'] = $lang['Free'];
             }
-            $query = doquery("SELECT COUNT(DISTINCT(id)) AS connectedPlayers FROM {{table}} WHERE onlinetime>" . (time()-900), 'users', true);
+            $query = Database::fetch('SELECT COUNT(DISTINCT(id)) AS connectedPlayers FROM {{table}} WHERE onlinetime>?', 'users', [(time()-900)]);
             $parse['NumberMembersOnline'] = isset($query["connectedPlayers"]) ? $query["connectedPlayers"] : 1;
 
-            // $count = doquery(","users",true);
+
             $parse['users_amount'] = $game_config['users_amount'];
             // Add a percentage bar.
             // Calculate the percentage of fields in use.

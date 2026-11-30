@@ -265,7 +265,7 @@ SELECT
 FROM {{table}}users AS users
 LEFT JOIN {{table}}statpoints AS stats ON stats.id_owner=users.id
 LEFT JOIN {{table}}planets AS planets ON planets.id_owner=users.id
-WHERE users.id={$id}
+WHERE users.id=?
 EOF;
 
 
@@ -274,7 +274,7 @@ $data = array_merge(
         'game_name' => 'XNova:Legacies',
         'date' => date('d M Y')
         ),
-    doquery($sql, '', true)
+    Database::fetch($sql, '', [$id]) ?? []
     );
 
 function number_format_custom($number)

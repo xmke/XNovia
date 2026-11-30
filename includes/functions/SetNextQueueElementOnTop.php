@@ -106,14 +106,14 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 		$CurrentPlanet['b_building_id'] = $NewQueue;
 
 		$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-		$QryUpdatePlanet .= "`metal` = '".         $CurrentPlanet['metal']         ."' , ";
-		$QryUpdatePlanet .= "`crystal` = '".       $CurrentPlanet['crystal']       ."' , ";
-		$QryUpdatePlanet .= "`deuterium` = '".     $CurrentPlanet['deuterium']     ."' , ";
-		$QryUpdatePlanet .= "`b_building` = '".    $CurrentPlanet['b_building']    ."' , ";
-		$QryUpdatePlanet .= "`b_building_id` = '". $CurrentPlanet['b_building_id'] ."' ";
+		$QryUpdatePlanet .= "`metal` = ? , ";
+		$QryUpdatePlanet .= "`crystal` = ? , ";
+		$QryUpdatePlanet .= "`deuterium` = ? , ";
+		$QryUpdatePlanet .= "`b_building` = ? , ";
+		$QryUpdatePlanet .= "`b_building_id` = ? ";
 		$QryUpdatePlanet .= "WHERE ";
-		$QryUpdatePlanet .= "`id` = '" .           $CurrentPlanet['id']            . "';";
-		doquery( $QryUpdatePlanet, 'planets');
+		$QryUpdatePlanet .= "`id` = ?;";
+		Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['metal'], $CurrentPlanet['crystal'], $CurrentPlanet['deuterium'], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['id']]);
 
 	}
 
