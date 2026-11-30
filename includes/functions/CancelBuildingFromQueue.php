@@ -34,7 +34,7 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 	if ($CurrentQueue != 0) {
 		// Creation du tableau de la liste de construction
 		$QueueArray          = explode ( ";", $CurrentQueue );
-		// Comptage du nombre d'elements dans la liste
+		// Count the queue entries.
 		$ActualCount         = count ( $QueueArray );
 
 		// Stockage de l'element a 'interrompre'
@@ -47,19 +47,19 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		if ($ActualCount > 1) {
 			array_shift( $QueueArray );
 			$NewCount        = count( $QueueArray );
-			// Mise a jour de l'heure de fin de construction theorique du batiment
+			// Update the building's expected completion time.
 			$BuildEndTime        = time();
 
 			for ($ID = 0; $ID < $NewCount ; $ID++ ) {
 				$ListIDArray          = explode ( ",", $QueueArray[$ID] );
 
-				// Pour diminuer le niveau et le temps de construction
-				// si le bâtiment qui est annulé se trouve plusieurs fois dans la queue
+				// Decrease the level and construction time
+				// When the canceled building appears more than once in the queue,
 				// Exemple de queue de construction :
-				// Mine de métal (Niveau 40) | Silo de missile (Niveau 30) | Silo de missiles (Niveau 31) | Mine de métal (Niveau 41)
+				// Metal mine (Level 40) | Missile silo (Level 30) | Missile silo (Level 31) | Metal mine (Level 41)
 
-				// Si on supprime le premier bâtiment, on aura dans la queue de construction :
-				// Silo de missile (Niveau 30) | Silo de missiles (Niveau 31) | Mine de métal (Niveau 40)
+				// Canceling the first building gives this construction queue:
+				// Missile silo (Level 30) | Missile silo (Level 31) | Metal mine (Level 40)
 				if ( $nb_item == $ListIDArray[0])
 				{
 					$ListIDArray[1]		 -= 1;
@@ -78,8 +78,8 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$BuildEndTime    = '0';
 		}
 
-		// Ici on va rembourser les ressources engagées ...
-		// Deja le mode (car quand on detruit ca ne coute que la moitié du prix de construction classique
+		// Refund the resources already spent.
+		// Check the mode first because demolition costs half the construction price.
 		if ($BuildMode == 'destroy') {
 			$ForDestroy = true;
 		} else {

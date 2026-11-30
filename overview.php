@@ -51,18 +51,18 @@ switch ($mode) {
             $UserPlanet = addslashes(CheckInputStrings ($_POST['newname']));
             $newname = mysqli_real_escape_string(Database::$dbHandle, trim($UserPlanet));
             if ($newname != "") {
-                // Deja on met jour la planete qu'on garde en memoire (pour le nom)
+                // Update the name on the in-memory planet first.
                 $planetrow['name'] = $newname;
-                // Ensuite, on enregistre dans la base de données
+                // Save the change to the database.
                 doquery("UPDATE {{table}} SET `name` = '" . $newname . "' WHERE `id` = '" . $user['current_planet'] . "' LIMIT 1;", "planets");
-                // Est ce qu'il sagit d'une lune ??
+                // Check whether this is a moon.
                 if ($planetrow['planet_type'] == 3) {
-                    // Oui ... alors y a plus qu'a changer son nom dans la table des lunes aussi !!!
+                    // Also update the name in the moons table.
                     doquery("UPDATE {{table}} SET `name` = '" . $newname . "' WHERE `galaxy` = '" . $planetrow['galaxy'] . "' AND `system` = '" . $planetrow['system'] . "' AND `lunapos` = '" . $planetrow['planet'] . "' LIMIT 1;", "lunas");
                 }
             }
         } elseif ($_POST['action'] == $lang['colony_abandon']) {
-            // Cas d'abandon d'une colonie
+            // Handle colony abandonment.
             // Affichage de la forme d'abandon de colonie
             $parse = $lang;
             $parse['planet_id'] = $planetrow['id'];
@@ -72,10 +72,10 @@ switch ($mode) {
             $parse['planet_name'] = $planetrow['name'];
 
             $page .= $MustacheEngine->render(gettemplate('overview_deleteplanet'), $parse);
-            // On affiche la forme pour l'abandon de la colonie
+            // Display the colony abandonment form.
             display($page, $lang['rename_and_abandon_planet']);
         } elseif ($_POST['kolonieloeschen'] == 1 && $_POST['deleteid'] == $user['current_planet']) {
-                // Controle du mot de passe pour abandon de colonie
+                // Verify the password before abandoning the colony.
                 if (md5($_POST['pw']) == $user["password"] && $user['id_planet'] != $user['current_planet']) {
 
                 include_once(ROOT_PATH . 'includes/functions/AbandonColony.php');
@@ -95,8 +95,8 @@ switch ($mode) {
                     message($lang['deletemessage_ok'] , $lang['colony_abandon'], 'overview.php',3);
 
                 } elseif ($user['id_planet'] == $user["current_planet"]) {
-                    // Et puis quoi encore ??? On ne peut pas effacer la planete mere ..
-                    // Uniquement les colonies cr�es apres coup !!!
+                    // The player cannot abandon their home planet.
+                    // Only colonies established later can be abandoned.
                     message($lang['deletemessage_wrong'], $lang['colony_abandon'], 'overview.php?mode=renameplanet');
 
                 } else {
@@ -115,13 +115,13 @@ switch ($mode) {
         $parse['planet_name'] = $planetrow['name'];
 
         $page .= $MustacheEngine->render(gettemplate('overview_renameplanet'), $parse);
-        // On affiche la page permettant d'abandonner OU de renomme une Colonie / Planete
+        // Display the page for abandoning or renaming a colony or planet.
         display($page, $lang['rename_and_abandon_planet']);
         break;
 
     default:
         if ($user['id'] != '') {
-            // --- Gestion des messages ----------------------------------------------------------------------
+            // --- Messages ----------------------------------------------------------------------
             $parse["user_unreadMails"] = $user['new_message'] != 0;
             $m = pretty_number($user['new_message']);
             $parse["user_unreadMails_label"] = $user['new_message'] == 1 ? $lang['Have_new_message'] : str_replace('%m', $m, $lang['Have_new_messages']);
@@ -130,7 +130,7 @@ switch ($mode) {
            
             // -----------------------------------------------------------------------------------------------
             // --- Gestion Officiers -------------------------------------------------------------------------
-            // Passage au niveau suivant, ajout du point de compétence et affichage du passage au nouveau level
+            // Advance the level, award a skill point and show the level-up message.
             $XpMinierUp = $user['lvl_minier'] * 5000;
             $XpRaidUp = $user['lvl_raid'] * 10;
             $XpMinier = $user['xpminier'];
@@ -163,7 +163,7 @@ switch ($mode) {
                 }
             }
             // -----------------------------------------------------------------------------------------------
-            // --- Gestion des flottes personnelles ---------------------------------------------------------
+            // --- Player fleets ---------------------------------------------------------
             // Toutes de vert vetues
             $OwnFleets = doquery("SELECT * FROM {{table}} WHERE `fleet_owner` = '" . $user['id'] . "';", 'fleets');
             
@@ -194,7 +194,7 @@ switch ($mode) {
                 }
             } // End While
             // -----------------------------------------------------------------------------------------------
-            // --- Gestion des flottes autres que personnelles ----------------------------------------------
+            // --- Other players' fleets ----------------------------------------------
             // Flotte ennemies (ou amie) mais non personnelles
             $OtherFleets = doquery("SELECT * FROM {{table}} WHERE `fleet_target_owner` = '" . $user['id'] . "';", 'fleets');
 
@@ -221,7 +221,7 @@ switch ($mode) {
                 }
             }
             // -----------------------------------------------------------------------------------------------
-            // --- Gestion de la liste des planetes ----------------------------------------------------------
+            // --- Planet list ----------------------------------------------------------
             // Planetes ...
             $Order = ($user['planet_sort_order'] == 1) ? "DESC" : "ASC" ;
             $Sort = $user['planet_sort'];
@@ -239,14 +239,14 @@ switch ($mode) {
             $AllPlanets = "<tr>";
             while ($UserPlanet = mysqli_fetch_array($planets_query)) {
                 //PlanetResourceUpdate ($user, $UserPlanet, time());
-                //Pourquoi vouloir mettre à jour toutes les planètes alors qu'on ne veut que les afficher ?!
+                //TODO: Avoid updating every planet when rendering the list.
                 if ($UserPlanet["id"] != $user["current_planet"] && $UserPlanet['planet_type'] != 3) {
                     $AllPlanets .= "<th>" . $UserPlanet['name'] . "<br>";
                     $AllPlanets .= "<a href=\"?cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . $UserPlanet['name'] . "\"><img src=\"skins/epicblue/planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
                     $AllPlanets .= "<center>";
 
                     if ($UserPlanet['b_building'] != 0) {
-                        UpdatePlanetBatimentQueueList ($UserPlanet, $user);
+                        UpdatePlanetBuildingQueue ($UserPlanet, $user);
                         if ($UserPlanet['b_building'] != 0) {
                             $BuildQueue = $UserPlanet['b_building_id'];
                             $QueueArray = explode (";", $BuildQueue);
@@ -274,7 +274,7 @@ switch ($mode) {
                 }
             }
             // -----------------------------------------------------------------------------------------------
-            // --- Gestion des attaques missiles -------------------------------------------------------------
+            // --- Missile attacks -------------------------------------------------------------
             $iraks_query = doquery("SELECT * FROM {{table}} WHERE owner = '" . $user['id'] . "'", 'iraks');
             $Record = 4000;
             while ($irak = mysqli_fetch_array ($iraks_query)) {
@@ -339,7 +339,7 @@ switch ($mode) {
             }else{
                 $parse['bannerframe'] = "";
             }
-            // --- Gestion de l'affichage d'une lune ---------------------------------------------------------
+            // --- Moon display ---------------------------------------------------------
             if (isset($lunarow) && isset($lunarow['id']) && $lunarow['id'] <> 0) {
                 if ($planetrow['planet_type'] == 1) {
                     $lune = doquery ("SELECT `id`, `name`, `image` FROM {{table}} WHERE `galaxy` = '" . $planetrow['galaxy'] . "' AND `system` = '" . $planetrow['system'] . "' AND `planet` = '" . $planetrow['planet'] . "' AND `planet_type` = '3'", 'planets', true);
@@ -370,16 +370,16 @@ switch ($mode) {
             $parse['player_points_tech'] = isset($StatRecord) && isset($StatRecord['tech_points']) ? pretty_number($StatRecord['tech_points']) : 0;
             $parse['total_points'] = isset($StatRecord) && isset($StatRecord['total_points']) ? pretty_number($StatRecord['total_points']) : 0;
 
-            //peut-être @todo
+            //TODO: Review this branch.
             $parse['user_rank'] = isset($StatRecord) && isset($StatRecord['total_rank']) ? $StatRecord['total_rank'] : 1;
             if(isset($StatRecord) && isset($StatRecord['total_old_rank']) && isset($StatRecord['total_rank'])){
-                $ile = $StatRecord['total_old_rank'] - $StatRecord['total_rank'];
-                if ($ile >= 1) {
-                    $parse['ile'] = "<font color=lime>+" . $ile . "</font>";
-                } elseif ($ile < 0) {
-                    $parse['ile'] = "<font color=red>-" . $ile . "</font>";
-                } elseif ($ile == 0) {
-                    $parse['ile'] = "<font color=lightblue>" . $ile . "</font>";
+                $rankChange = $StatRecord['total_old_rank'] - $StatRecord['total_rank'];
+                if ($rankChange >= 1) {
+                    $parse['ile'] = "<font color=lime>+" . $rankChange . "</font>";
+                } elseif ($rankChange < 0) {
+                    $parse['ile'] = "<font color=red>-" . $rankChange . "</font>";
+                } elseif ($rankChange == 0) {
+                    $parse['ile'] = "<font color=lightblue>" . $rankChange . "</font>";
                 }
                 $parse['u_user_rank'] = $StatRecord['total_rank'];
             }else{
@@ -417,7 +417,7 @@ switch ($mode) {
      
 
             if ($planetrow['b_building'] != 0) {
-                UpdatePlanetBatimentQueueList ($planetrow, $user);
+                UpdatePlanetBuildingQueue ($planetrow, $user);
                 if ($planetrow['b_building'] != 0) {
                     $BuildQueue = explode (";", $planetrow['b_building_id']);
                     $CurrBuild = explode (",", $BuildQueue[0]);
@@ -446,8 +446,8 @@ switch ($mode) {
 
             // $count = doquery(","users",true);
             $parse['users_amount'] = $game_config['users_amount'];
-            // Rajout d'une barre pourcentage
-            // Calcul du pourcentage de remplissage
+            // Add a percentage bar.
+            // Calculate the percentage of fields in use.
             $parse['case_pourcentage'] = floor($planetrow["field_current"] / CalculateMaxPlanetFields($planetrow) * 100) . $lang['o/o'];
             // Barre de remplissage
             $parse['case_barre'] = floor($planetrow["field_current"] / CalculateMaxPlanetFields($planetrow) * 100) * 4.0;
@@ -460,7 +460,7 @@ switch ($mode) {
             } else {
                 $parse['case_barre_barcolor'] = '#00C000';
             }
-            // Mode Améliorations
+            // Upgrades view.
             $parse['xpminier'] = $user['xpminier'];
             $parse['xpraid'] = $user['xpraid'];
             $parse['lvl_minier'] = $user['lvl_minier'];

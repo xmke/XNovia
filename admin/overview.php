@@ -46,7 +46,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$RowsTPL  = gettemplate('admin/overview_rows');
 
 		$parse                      = $lang;
-		//@Todo fix ce truc là, je sais même pas d'où ça vient
+		//@Todo Investigate the source of this value.
 		$parse['mf']                = "Hauptframe";
 		$parse['adm_ov_data_yourv'] = VERSION;
 

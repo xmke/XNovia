@@ -32,12 +32,12 @@ if (!defined('INSIDE')) {
 	die("Hacking attempt");
 }
 
-if (file_exists(ROOT_PATH . "includes/raketenangriff.php")) {
-	include(ROOT_PATH . "includes/raketenangriff.php");
-} elseif (file_exists("includes/raketenangriff.php")) {
-	include("./includes/raketenangriff.php");
-} elseif (file_exists("../includes/raketenangriff.php")) {
-	include("../includes/raketenangriff.php");
+if (file_exists(ROOT_PATH . "includes/ResolveMissileAttack.php")) {
+	include(ROOT_PATH . "includes/ResolveMissileAttack.php");
+} elseif (file_exists("includes/ResolveMissileAttack.php")) {
+	include("./includes/ResolveMissileAttack.php");
+} elseif (file_exists("../includes/ResolveMissileAttack.php")) {
+	include("../includes/ResolveMissileAttack.php");
 } else
 	die('Fatal error!');
 
@@ -51,17 +51,17 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 								system = '" . $selected_row['system'] . "' AND
 								planet = '" . $selected_row['planet'] . "'", 'planets');
 
-			$select_ziel = doquery("SELECT defence_tech FROM {{table}} WHERE
+			$targetQuery = doquery("SELECT defence_tech FROM {{table}} WHERE
 								`uid` = '" . $selected_row['zielid'] . "'", 'users_tech');
 
 			$select_owner = doquery("SELECT military_tech FROM {{table}} WHERE
 								`uid` = '" . $selected_row['owner'] . "'", 'users_tech');
 
-			if (mysqli_num_rows($planetrow) != 1 OR mysqli_num_rows($select_ziel) != 1) {
+			if (mysqli_num_rows($planetrow) != 1 OR mysqli_num_rows($targetQuery) != 1) {
 				doquery("DELETE FROM {{table}} WHERE id = '" . $selected_row['id'] . "'", 'iraks');
 			} else {
-				$verteidiger = mysqli_fetch_array($select_ziel);
-				$angreifer = mysqli_fetch_array($select_owner);
+				$defender = mysqli_fetch_array($targetQuery);
+				$attacker = mysqli_fetch_array($select_owner);
 				$planet = mysqli_fetch_array($planetrow);
 
 				$ids = array(0 => 401,
@@ -104,7 +104,7 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 
 					);
 
-				$irak = raketenangriff($verteidiger['defence_tech'], $angreifer['military_tech'], $selected_row['anzahl'], $def, $selected_row['primaer']);
+				$irak = ResolveMissileAttack($defender['defence_tech'], $attacker['military_tech'], $selected_row['anzahl'], $def, $selected_row['primaer']);
 
 				$message = '';
 
@@ -123,14 +123,14 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 						$message = $planet['interceptor_misil'] . " missiles Interplanetaire ont &eacute;t&eacute; intercept&eacute;s par vos missiles.<br>";
 					}
 
-					foreach ($irak['zerstoert'] as $id => $anzahl) {
-						if (!empty($anzahl) && $id < 10) {
+					foreach ($irak['destroyed'] as $id => $count) {
+						if (!empty($count) && $id < 10) {
 							if ($id != 9)
-								$message .= $lang[$id] . " (- " . $anzahl . ")<br>";
+								$message .= $lang[$id] . " (- " . $count . ")<br>";
 
 							$x = $resource[$ids[$id]];
 
-							doquery("UPDATE {{table}} SET " . $x . " = " . $x . "-" . $anzahl . " WHERE id = " . $planet['id'], 'planets');
+							doquery("UPDATE {{table}} SET " . $x . " = " . $x . "-" . $count . " WHERE id = " . $planet['id'], 'planets');
 						}
 					}
 				}
@@ -154,11 +154,11 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 				if (mysqli_num_rows($planet_2) == 1) {
 					$array = mysqli_fetch_array($planet_2);
 
-					$name_deffer = $array['name'];
+					$defenderName = $array['name'];
 				}
 
-				$message_vorlage  = 'Une attaque de missiles (' . $selected_row['anzahl'] . ') de ' . $name . ' <a href="galaxy.php?mode=3&galaxy=' . $selected_row['galaxy_angreifer'] . '&system=' . $selected_row['system_angreifer'] . '&planet=' . $selected_row['planet_angreifer'] . '">[' . $selected_row['galaxy_angreifer'] . ':' . $selected_row['system_angreifer'] . ':' . $selected_row['planet_angreifer'] . ']</a>';
-				$message_vorlage .= 'de la planete ' . $name_deffer . ' <a href="galaxy.php?mode=3&galaxy=' . $selected_row['galaxy'] . '&system=' . $selected_row['system'] . '&planet=' . $selected_row['planet'] . '">[' . $selected_row['galaxy'] . ':' . $selected_row['system'] . ':' . $selected_row['planet'] . ']</a><br><br>';
+				$messageTemplate  = 'Une attaque de missiles (' . $selected_row['anzahl'] . ') de ' . $name . ' <a href="galaxy.php?mode=3&galaxy=' . $selected_row['galaxy_angreifer'] . '&system=' . $selected_row['system_angreifer'] . '&planet=' . $selected_row['planet_angreifer'] . '">[' . $selected_row['galaxy_angreifer'] . ':' . $selected_row['system_angreifer'] . ':' . $selected_row['planet_angreifer'] . ']</a>';
+				$messageTemplate .= 'de la planete ' . $defenderName . ' <a href="galaxy.php?mode=3&galaxy=' . $selected_row['galaxy'] . '&system=' . $selected_row['system'] . '&planet=' . $selected_row['planet'] . '">[' . $selected_row['galaxy'] . ':' . $selected_row['system'] . ':' . $selected_row['planet'] . ']</a><br><br>';
 
 				if (empty($message))
 					$message = "L ennemis ne possedait pas de d&eacute;fenses, rien n a &eacute;t&eacute; d&eacute;truit !";
@@ -170,7 +170,7 @@ if (!defined('QRYLESS') && isset($resource) && !empty($resource[401])) {
 						`message_type`='0',
 						`message_from`='QG',
 						`message_subject`='Attaque de MIP',
-						`message_text`='" . $message_vorlage . $message . "'" , 'messages');
+						`message_text`='" . $messageTemplate . $message . "'" , 'messages');
 				doquery("UPDATE {{table}} SET new_message=new_message+1 WHERE id='" . $selected_row['zielid'] . "'", 'users');
 
 				doquery("DELETE FROM {{table}} WHERE id = '" . $selected_row['id'] . "'", 'iraks');

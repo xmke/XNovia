@@ -46,13 +46,13 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 		$bContinue         = false;
 	}
 
-	// Boucle d'interpretation des eventuelles commandes
+	// Process requested construction actions.
 	if (isset($_GET['cmd'])) {
 		$TheCommand = $_GET['cmd'];
 		$Techno     = $_GET['tech'];
 		if ( is_numeric($Techno) ) {
 			if ( in_array($Techno, $reslist['tech']) ) {
-				// Bon quand on arrive ici ... On sait deja qu'on a une technologie valide
+				// The technology has already been validated.
 				if ( is_array ($ThePlanet) ) {
 					$WorkingPlanet = $ThePlanet;
 				} else {
@@ -73,7 +73,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 						}
 						break;
 					case 'search':
-						if ( IsTechnologieAccessible($CurrentUser, $WorkingPlanet, $Techno) &&
+						if ( IsTechnologyAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
 							 IsElementBuyable($CurrentUser, $WorkingPlanet, $Techno) ) {
 							$costs                        = GetBuildingPrice($CurrentUser, $WorkingPlanet, $Techno);
 							$WorkingPlanet['metal']      -= $costs['metal'];
@@ -125,7 +125,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 	$TechnoList = "";
 	foreach($lang['tech'] as $Tech => $TechName) {
 		if ($Tech > 105 && $Tech <= 199) {
-			if ( IsTechnologieAccessible($CurrentUser, $CurrentPlanet, $Tech)) {
+			if ( IsTechnologyAvailable($CurrentUser, $CurrentPlanet, $Tech)) {
 				$RowParse                = $lang;
 				$RowParse['tech_id']     = $Tech;
 				$building_level          = $CurrentUser[$resource[$Tech]];
@@ -138,13 +138,13 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 				$RowParse['tech_restp']  = $lang['Rest_ress'] ." ". GetRestPrice ($CurrentUser, $CurrentPlanet, $Tech, true);
 				$CanBeDone               = IsElementBuyable($CurrentUser, $CurrentPlanet, $Tech);
 
-				// Arbre de decision de ce que l'on met dans la derniere case de la ligne
+				// Choose the contents of the last cell in the row.
 				if (!$InResearch) {
 					$LevelToDo = 1 + $CurrentUser[$resource[$Tech]];
 					if ($CanBeDone) {
 						if (!CheckLabSettingsInQueue ( $CurrentPlanet )) {
 							// Le laboratoire est cours de construction ou d'evolution
-							// Et dans la config du systeme, on ne permet pas la recherche pendant
+							// The configuration disallows research during
 							// que le labo est en construction ou evolution !
 							if ($LevelToDo == 1) {
 								$TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."</font>";
@@ -169,12 +169,12 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 					}
 
 				} else {
-					// Y a une construction en cours
+					// Construction is in progress.
 					if ($ThePlanet["b_tech_id"] == $Tech) {
 						// C'est le technologie en cours de recherche
 						$bloc       = $lang;
 						if ($ThePlanet['id'] != $CurrentPlanet['id']) {
-							// Ca se passe sur une autre planete
+							// Research is taking place on another planet.
 							$bloc['tech_time']  = $ThePlanet["b_tech"] - time();
 							$bloc['tech_name']  = $lang['on'] ."<br />". $ThePlanet["name"];
 							$bloc['tech_home']  = $ThePlanet["id"];
@@ -207,7 +207,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 }
 
 // History revision
-// 1.0 - Release initiale / modularisation / Reecriture / Commentaire / Mise en forme
+// 1.0 - Initial release with modularization, rewrite, comments and formatting.
 // 1.1 - BUG affichage de la techno en cours
-// 1.2 - Restructuration modification pour permettre d'annuller proprement une techno en cours
+// 1.2 - Allow active research to be canceled cleanly.
 ?>

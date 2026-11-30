@@ -132,7 +132,7 @@ while ($CurMess = mysqli_fetch_array($UsrMess)) {
 
 		case 'delete':
 			// -------------------------------------------------------------------------------------------------------
-			// Suppression des messages selectionnés
+			// Delete selected messages.
 			$DeleteWhat = $_POST['deletemessages'];
 			if       ($DeleteWhat == 'deleteall') {
 				doquery("DELETE FROM {{table}} WHERE `message_owner` = '". $user['id'] ."';", 'messages');
@@ -164,7 +164,7 @@ while ($CurMess = mysqli_fetch_array($UsrMess)) {
 
 		case 'show':
 			// -------------------------------------------------------------------------------------------------------
-			// Affichage de la page des messages
+			// Render the messages page.
 			$page  = "<script language=\"JavaScript\">\n";
 			$page .= "function f(target_url, win_name) {\n";
 			$page .= "var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');\n";
@@ -327,5 +327,5 @@ while ($CurMess = mysqli_fetch_array($UsrMess)) {
 // -----------------------------------------------------------------------------------------------------------
 // History version
 // 1.0 - Version originelle (Tom1991)
-// 1.1 - Mise a plat, linearisation, suppression des doublons / triplons / 'n'gnions dans le code (Chlorel)
-// 1.2 - Regroupage des 2 fichiers vers 1 seul plus simple a mettre en oeuvre et a gerer !
+// 1.1 - Chlorel simplified the flow and removed duplicate code.
+// 1.2 - Combine two files to simplify maintenance.

@@ -89,12 +89,12 @@ includeLang('alliance');
   La segunda, es sin alianza. Eso implica las solicitudes.
   La ultima, seria cuando ya se esta dentro de una.
 */
-// Parte inicial.
+// Initial request handling.
 
 if ($_GET['mode'] == 'ainfo') {
 	$a = intval($_GET['a']);
 	$tag = mysqli_real_escape_string(Database::$dbHandle, $_GET['tag']);
-	// Evitamos errores casuales xD
+	// Guard against invalid input.
 	// query
 	$lang['Alliance_information'] = "Information Alliance";
 
@@ -105,7 +105,7 @@ if ($_GET['mode'] == 'ainfo') {
 	} else {
       message("Cette alliance n'existe pas !", "Information Alliance (1)");
 	}
-	// Si no existe
+	// Handle a missing alliance.
 	if (!$allyrow) {
       message("Cette alliance n'existe pas !", "Information Alliance (1)");
 	}
@@ -130,7 +130,7 @@ if ($_GET['mode'] == 'ainfo') {
 	$lang['ally_member_scount'] = $ally_members;
 	$lang['ally_name'] = $ally_name;
 	$lang['ally_tag'] = $ally_tag;
-	// codigo raro
+	// Legacy code.
 	$patterns[] = "#\[fc\]([a-z0-9\#]+)\[/fc\](.*?)\[/f\]#Ssi";
 	$replacements[] = '<font color="\1">\2</font>';
 	$patterns[] = '#\[img\](.*?)\[/img\]#Smi';
@@ -157,7 +157,7 @@ if ($_GET['mode'] == 'ainfo') {
 	$page .= parsetemplate(gettemplate('alliance_ainfo'), $lang);
 	display($page, str_replace('%s', $ally_name, $lang['Info_of_Alliance']));
 }
-// --[Comprobaciones de alianza]-------------------------
+// --[Alliance checks]-------------------------
 if ($user['ally_id'] == 0) { // Sin alianza
 	if ($mode == 'make' && $user['ally_request'] == 0) { // Make alliance
 		/*
@@ -242,7 +242,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		if (!is_numeric($_GET['allyid']) || !$_GET['allyid'] || $user['ally_request'] != 0 || $user['ally_id'] != 0) {
 			message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
 		}
-		// pedimos la info de la alianza
+		// Fetch the alliance details.
 		$allyrow = doquery("SELECT ally_tag,ally_request FROM {{table}} WHERE id='" . intval($_GET['allyid']) . "'", "alliance", true);
 
 		if (!$allyrow) {
@@ -253,9 +253,9 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 		if ($_POST['further'] == $lang['Send']) { // esta parte es igual que el buscador de search.php...
 			doquery("UPDATE {{table}} SET `ally_request`='" . intval($allyid) . "', ally_request_text='" . mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text'])) . "', ally_register_time='" . time() . "' WHERE `id`='" . $user['id'] . "'", "users");
-			// mensaje de cuando se envia correctamente el mensaje
+			// Show the success message.
 			message($lang['apply_registered'], $lang['your_apply']);
-			// mensaje de cuando falla el envio
+			// Show the failure message.
 			// message($lang['apply_cantbeadded'], $lang['your_apply']);
 		} else {
 			$text_apply = ($ally_request) ? $ally_request : $lang['There_is_no_a_text_apply'];
@@ -273,7 +273,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 	}
 
 	if ($user['ally_request'] != 0) { // Esperando una respuesta
-		// preguntamos por el ally_tag
+		// Look up the alliance tag.
 		$allyquery = doquery("SELECT ally_tag FROM {{table}} WHERE id='" . intval($user['ally_request']) . "' ORDER BY `id`", "alliance", true);
 
 		extract($allyquery);
@@ -300,7 +300,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------
-// Parte de adentro de la alianza
+// Alliance member actions.
 elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 	$ally = doquery("SELECT * FROM {{table}} WHERE id='{$user['ally_id']}'", "alliance", true);
@@ -308,54 +308,54 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	$ally_ranks = empty($ally['ally_ranks']) ? [] : unserialize($ally['ally_ranks']);
 	$ally_ranks = is_array($ally_ranks) ? $ally_ranks : [];
 
-	$allianz_raenge = $ally_ranks;
+	$allianceRanks = $ally_ranks;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id']) {
+	if ($allianceRanks[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id']) {
 		$user_can_watch_memberlist_status = true;
 	} else
 		$user_can_watch_memberlist_status = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['memberlist'] == 1 || $ally['ally_owner'] == $user['id']) {
+	if ($allianceRanks[$user['ally_rank_id']-1]['memberlist'] == 1 || $ally['ally_owner'] == $user['id']) {
 		$user_can_watch_memberlist = true;
 	} else
 		$user_can_watch_memberlist = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['mails'] == 1 || $ally['ally_owner'] == $user['id']) {
+	if ($allianceRanks[$user['ally_rank_id']-1]['mails'] == 1 || $ally['ally_owner'] == $user['id']) {
 		$user_can_send_mails = true;
 	} else
 		$user_can_send_mails = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['kick'] == 1 || $ally['ally_owner'] == $user['id']) {
+	if ($allianceRanks[$user['ally_rank_id']-1]['kick'] == 1 || $ally['ally_owner'] == $user['id']) {
 		$user_can_kick = true;
 	} else
 		$user_can_kick = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['rechtehand'] == 1 || $ally['ally_owner'] == $user['id'])
+	if ($allianceRanks[$user['ally_rank_id']-1]['rechtehand'] == 1 || $ally['ally_owner'] == $user['id'])
 		$user_can_edit_rights = true;
 	else
 		$user_can_edit_rights = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['delete'] == 1 || $ally['ally_owner'] == $user['id'])
+	if ($allianceRanks[$user['ally_rank_id']-1]['delete'] == 1 || $ally['ally_owner'] == $user['id'])
 		$user_can_exit_alliance = true;
 	else
 		$user_can_exit_alliance = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['bewerbungen'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_bewerbungen_einsehen = true;
+	if ($allianceRanks[$user['ally_rank_id']-1]['bewerbungen'] == 1 || $ally['ally_owner'] == $user['id'])
+		$user_can_view_applications = true;
 	else
-		$user_bewerbungen_einsehen = false;
+		$user_can_view_applications = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['bewerbungenbearbeiten'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_bewerbungen_bearbeiten = true;
+	if ($allianceRanks[$user['ally_rank_id']-1]['bewerbungenbearbeiten'] == 1 || $ally['ally_owner'] == $user['id'])
+		$user_can_manage_applications = true;
 	else
-		$user_bewerbungen_bearbeiten = false;
+		$user_can_manage_applications = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['administrieren'] == 1 || $ally['ally_owner'] == $user['id'])
+	if ($allianceRanks[$user['ally_rank_id']-1]['administrieren'] == 1 || $ally['ally_owner'] == $user['id'])
 		$user_admin = true;
 	else
 		$user_admin = false;
 
-	if ($allianz_raenge[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id'])
+	if ($allianceRanks[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id'])
 		$user_onlinestatus = true;
 	else
 		$user_onlinestatus = false;
@@ -369,14 +369,14 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		if ($ally['ally_owner'] == $user['id']) {
 			message($lang['Owner_cant_go_out'], $lang['Alliance']);
 		}
-		// se sale de la alianza
+		// Leave the alliance.
 		if ($_GET['yes'] == 1) {
 			doquery("UPDATE {{table}} SET `ally_id`=0, `ally_name` = '' WHERE `id`='{$user['id']}'", "users");
 			$lang['Go_out_welldone'] = str_replace("%s", $ally_name, $lang['Go_out_welldone']);
 			$page = MessageForm($lang['Go_out_welldone'], "<br>", $PHP_SELF, $lang['Ok']);
-			// Se quitan los puntos del user en la alianza
+			// Remove the player's points from the alliance.
 		} else {
-			// se pregunta si se quiere salir
+			// Ask the player to confirm leaving.
 			$lang['Want_go_out'] = str_replace("%s", $ally_name, $lang['Want_go_out']);
 			$page = MessageForm($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", "Oui");
 		}
@@ -390,14 +390,14 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	  seguido del query del planeta principal de cada uno para sacarle la posicion, pero
 	  voy a ver si tambien agrego las cordenadas en el id user...
 	*/
-		// obtenemos el array de los rangos
-		$allianz_raenge = $ally_ranks;
+		// Load the alliance ranks.
+		$allianceRanks = $ally_ranks;
 		// $user_can_watch_memberlist
-		// comprobamos el permiso
+		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_watch_memberlist) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
-		// El orden de aparicion
+		// Display order.
 		if ($sort2) {
 			$sort1 = intval($_GET['sort1']);
 			$sort2 = intval($_GET['sort2']);
@@ -423,9 +423,9 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		} else {
 			$listuser = doquery("SELECT * FROM {{table}} WHERE ally_id='{$user['ally_id']}'", 'users');
 		}
-		// contamos la cantidad de usuarios.
+		// Count the members.
 		$i = 0;
-		// Como es costumbre. un row template
+		// Use the table row template.
 		$template = gettemplate('alliance_memberslist_row');
 		$page_list = '';
 		while ($u = mysqli_fetch_array($listuser)) {
@@ -441,11 +441,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			} elseif ($user_can_watch_memberlist_status) {
 				$u["onlinetime"] = "red>{$lang['Off']}<";
 			} else $u["onlinetime"] = "orange>-<";
-			// Nombre de rango
+			// Rank name.
 			if ($ally['ally_owner'] == $u['id']) {
 				$u["ally_range"] = ($ally['ally_owner_range'] == '')?"Leader":$ally['ally_owner_range'];
-			} elseif (isset($allianz_raenge[$u['ally_rank_id']]['name'])) {
-				$u["ally_range"] = $allianz_raenge[$u['ally_rank_id']]['name'];
+			} elseif (isset($allianceRanks[$u['ally_rank_id']]['name'])) {
+				$u["ally_range"] = $allianceRanks[$u['ally_rank_id']]['name'];
 			} else {
 				$u["ally_range"] = $lang['Novate'];
 			}
@@ -459,7 +459,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 			$page_list .= parsetemplate($template, $u);
 		}
-		// para cambiar el link de ordenar.
+		// Update the sort link.
 		if ($sort2 == 1) {
 			$s = 2;
 		} elseif ($sort2 == 2) {
@@ -487,9 +487,9 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	  Mandar un correo circular.
 	  creo que aqui tendria que ver yo como crear el sistema de mensajes...
 	*/
-		// un loop para mostrar losrangos
-		$allianz_raenge = $ally_ranks;
-		// comprobamos el permiso
+		// Loop through the ranks.
+		$allianceRanks = $ally_ranks;
+		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_send_mails) {
 			message($lang['Denied_access'], $lang['Send_circular_mail']);
 		}
@@ -503,7 +503,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			} else {
 				$sq = doquery("SELECT id,username FROM {{table}} WHERE ally_id='{$user['ally_id']}' AND ally_rank_id='{$_POST['r']}'", "users");
 			}
-			// looooooop
+			// Loop through the recipients.
 			$list = '';
 			while ($u = mysqli_fetch_array($sq)) {
 				doquery("INSERT INTO {{table}} SET
@@ -528,8 +528,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		}
 
 		$lang['r_list'] = "<option value=\"0\">{$lang['All_players']}</option>";
-		if ($allianz_raenge) {
-			foreach($allianz_raenge as $id => $array) {
+		if ($allianceRanks) {
+			foreach($allianceRanks as $id => $array) {
 				$lang['r_list'] .= "<option value=\"" . ($id + 1) . "\">" . $array['name'] . "</option>";
 			}
 		}
@@ -539,15 +539,15 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		display($page, $lang['Send_circular_mail']);
 	}
 
-	if ($mode == 'admin' && $edit == 'rights') { // Administrar leyes
-		$allianz_raenge = $ally_ranks;
+	if ($mode == 'admin' && $edit == 'rights') { // Manage alliance rank permissions.
+		$allianceRanks = $ally_ranks;
 
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_edit_rights) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		} elseif (!empty($_POST['newrangname'])) {
 			$name = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newrangname']));
 
-			$allianz_raenge[] = array('name' => $name,
+			$allianceRanks[] = array('name' => $name,
 				'mails' => 0,
 				'delete' => 0,
 				'kick' => 0,
@@ -559,7 +559,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				'rechtehand' => 0
 				);
 
-			$ranks = serialize($allianz_raenge);
+			$ranks = serialize($allianceRanks);
 
 			doquery("UPDATE {{table}} SET `ally_ranks`='" . $ranks . "' WHERE `id`=" . $ally['id'], "alliance");
 
@@ -571,7 +571,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$ally_ranks_new = array();
 
 			foreach ($_POST['id'] as $id) {
-				$name = $allianz_raenge[$id]['name'];
+				$name = $allianceRanks[$id]['name'];
 
 				$ally_ranks_new[$id]['name'] = $name;
 
@@ -639,7 +639,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			header("Location: " . $goto);
 			exit();
 		}
-		// borrar una entrada
+		// Delete an entry.
 		elseif (isset($d) && isset($ally_ranks[$d])) {
 			unset($ally_ranks[$d]);
 			$ally['ally_rank'] = serialize($ally_ranks);
@@ -650,10 +650,10 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		if (empty($ally_ranks)) { // si no hay rangos
 			$list = "<th>{$lang['There_is_not_range']}</th>";
 		} else { // Si hay rangos
-			// cargamos la template de tabla
+			// Load the table template.
 			$list = parsetemplate(gettemplate('alliance_admin_laws_head'), $lang);
 			$template = gettemplate('alliance_admin_laws_row');
-			// Creamos la lista de rangos
+			// Build the rank list.
 			$i = 0;
 
 			foreach($ally_ranks as $a => $b) {
@@ -704,7 +704,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		display($page, $lang['Law_settings']);
 	}
 
-	if ($mode == 'admin' && $edit == 'ally') { // Administrar la alianza *pendiente urgente*
+	if ($mode == 'admin' && $edit == 'ally') { // Manage alliance settings. TODO: Review this branch.
 		if ($t != 1 && $t != 2 && $t != 3) {
 			$t = 1;
 		}
@@ -803,12 +803,12 @@ while($data=mysqli_fetch_array($selection)){
 
 
 
-	if ($mode == 'admin' && $edit == 'members') { // Administrar a los miembros
+	if ($mode == 'admin' && $edit == 'members') { // Manage alliance members.
 		/*
 	  En la administrar a los miembros se pueden establecer los rangos
 	  para dar los diferentes derechos "Leyes"
 	*/
-		// comprobamos el permiso
+		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_kick) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
@@ -822,7 +822,7 @@ while($data=mysqli_fetch_array($selection)){
 			}
 
 			$u = doquery("SELECT * FROM {{table}} WHERE id='{$kick}' LIMIT 1", 'users', true);
-			// kickeamos!
+			// Remove the member.
 			if ($u['ally_id'] == $ally['id'] && $u['id'] != $ally['ally_owner']) {
 				doquery("UPDATE {{table}} SET `ally_id`='0' ,`ally_name` = '' WHERE `id`='{$u['id']}'", 'users');
 			}
@@ -833,12 +833,12 @@ while($data=mysqli_fetch_array($selection)){
 				doquery("UPDATE {{table}} SET `ally_rank_id`='" . mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newrang'])) . "' WHERE `id`='" . intval($id) . "'", 'users');
 			}
 		}
-		// obtenemos las template row
+		// Load the row templates.
 		$template = gettemplate('alliance_admin_members_row');
 		$f_template = gettemplate('alliance_admin_members_function');
-		// El orden de aparicion
+		// Display order.
 		if ($sort2) {
-			// agregar el =0 para las coordenadas...
+			// Append =0 for the coordinates.
 			if ($sort1 == 1) {
 				$sort = " ORDER BY `username`";
 			} elseif ($sort1 == 2) {
@@ -860,9 +860,9 @@ while($data=mysqli_fetch_array($selection)){
 		} else {
 			$listuser = doquery("SELECT * FROM {{table}} WHERE ally_id={$user['ally_id']}", 'users');
 		}
-		// contamos la cantidad de usuarios.
+		// Count the members.
 		$i = 0;
-		// Como es costumbre. un row template
+		// Use the table row template.
 		$page_list = '';
 		$lang['memberzahl'] = mysqli_num_rows($listuser);
 
@@ -870,11 +870,11 @@ while($data=mysqli_fetch_array($selection)){
 			$UserPoints = doquery("SELECT * FROM {{table}} WHERE `stat_type` = '1' AND `stat_code` = '1' AND `id_owner` = '" . $u['id'] . "';", 'statpoints', true);
 			$i++;
 			$u['i'] = $i;
-			// Dias de inactivos
+			// Days inactive.
 			$u['points'] = "" . pretty_number($UserPoints['total_points']) . "";
 			$days = floor(round(time() - $u["onlinetime"]) / 3600 % 24);
 			$u["onlinetime"] = str_replace("%s", $days, "%s d");
-			// Nombre de rango
+			// Rank name.
 			if ($ally['ally_owner'] == $u['id']) {
 				$ally_range = ($ally['ally_owner_range'] == '')?$lang['Founder']:$ally['ally_owner_range'];
 			} elseif ($u['ally_rank_id'] == 0 || !isset($ally_ranks[$u['ally_rank_id']-1]['name'])) {
@@ -897,7 +897,7 @@ while($data=mysqli_fetch_array($selection)){
 			} else {
 				$u["functions"] = '';
 			}
-			// por el formulario...
+			// Form controls.
 			if ($rank != $u['id']) {
 				$u['ally_range'] = $ally_range;
 			} else {
@@ -921,7 +921,7 @@ while($data=mysqli_fetch_array($selection)){
 				$page_list .= parsetemplate(gettemplate('alliance_admin_members_row_edit'), $r);
 			}
 		}
-		// para cambiar el link de ordenar.
+		// Update the sort link.
 		if ($sort2 == 1) {
 			$s = 2;
 		} elseif ($sort2 == 2) {
@@ -939,13 +939,13 @@ while($data=mysqli_fetch_array($selection)){
 		$page .= parsetemplate(gettemplate('alliance_admin_members_table'), $lang);
 
 		display($page, $lang['Members_administrate']);
-		// a=9 es para cambiar la etiqueta de la etiqueta.
-		// a=10 es para cambiarle el nombre de la alianza
+		// Action 9 changes the alliance tag.
+		// Action 10 changes the alliance name.
 	}
 
 
-	if ($mode == 'admin' && $edit == 'requests') { // Administrar solicitudes
-		if ($ally['ally_owner'] != $user['id'] && !$user_bewerbungen_bearbeiten) {
+	if ($mode == 'admin' && $edit == 'requests') { // Manage membership applications.
+		if ($ally['ally_owner'] != $user['id'] && !$user_can_manage_applications) {
 			message($lang['Denied_access'], $lang['Check_the_requests']);
 		}
 
@@ -953,7 +953,7 @@ while($data=mysqli_fetch_array($selection)){
 			$_POST['text'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
 
 			$u = doquery("SELECT * FROM {{table}} WHERE id=$show", 'users', true);
-			// agrega los puntos al unirse el user a la alianza
+			// Add the player's points when they join the alliance.
 			doquery("UPDATE {{table}} SET
 			ally_members=ally_members+1
 			WHERE id='{$ally['id']}'", 'alliance');
@@ -966,7 +966,7 @@ while($data=mysqli_fetch_array($selection)){
 			new_message=new_message+1,
 			mnl_alliance=mnl_alliance+1
 			WHERE id='{$show}'", 'users');
-			// Se envia un mensaje avizando...
+			// Send a notification.
 
 			doquery("INSERT INTO {{table}} SET
 			`message_owner`='{$show}',
@@ -984,7 +984,7 @@ while($data=mysqli_fetch_array($selection)){
 			$_POST['text'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
 
 			doquery("UPDATE {{table}} SET ally_request_text='',ally_request='0',ally_id='0',new_message=new_message+1, mnl_alliance=mnl_alliance+1 WHERE id='{$show}'", 'users');
-			// Se envia un mensaje avizando...
+			// Send a notification.
 			doquery("INSERT INTO {{table}} SET
 			`message_owner`='{$show}',
 			`message_sender`='{$user['id']}' ,
@@ -1003,13 +1003,13 @@ while($data=mysqli_fetch_array($selection)){
 		$parse = $lang;
 		$query = doquery("SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE ally_request='{$ally['id']}'", 'users');
 		while ($r = mysqli_fetch_array($query)) {
-			// recolectamos los datos del que se eligio.
+			// Collect the selected applicant's details.
 			if (isset($show) && $r['id'] == $show) {
 				$s['username'] = $r['username'];
 				$s['ally_request_text'] = nl2br($r['ally_request_text']);
 				$s['id'] = $r['id'];
 			}
-			// la fecha de cuando se envio la solicitud
+			// Application submission date.
 			$r['time'] = date("Y-m-d h:i:s", $r['ally_register_time']);
 			$parse['list'] .= parsetemplate($row, $r);
 			$i++;
@@ -1017,11 +1017,11 @@ while($data=mysqli_fetch_array($selection)){
 		if ($parse['list'] == '') {
 			$parse['list'] = '<tr><th colspan=2>Il ne reste plus aucune candidature</th></tr>';
 		}
-		// Con $show
+		// When displaying the selected application.
 		if (isset($show) && $show != 0 && $parse['list'] != '') {
-			// Los datos de la solicitud
+			// Application details.
 			$s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
-			// el formulario
+			// Application form.
 			$parse['request'] = parsetemplate(gettemplate('alliance_admin_request_form'), $s);
 			$parse['request'] = parsetemplate($parse['request'], $lang);
 		} else {
@@ -1038,15 +1038,15 @@ while($data=mysqli_fetch_array($selection)){
 	}
 
 	if ($mode == 'admin' && $edit == 'name') {
-		 // Changer le nom de l'alliance
+		 // Change the alliance name.
 
-		// comprobamos el permiso
+		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_admin) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
 
 		if ($_POST['newname']) {
-			// Y a le nouveau Nom
+			// A new name was submitted.
 			$ally['ally_name'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newname']));
 			doquery("UPDATE {{table}} SET `ally_name` = '". $ally['ally_name'] ."' WHERE `id` = '". $user['ally_id'] ."';", 'alliance');
 			doquery("UPDATE {{table}} SET `ally_name` = '". $ally['ally_name'] ."' WHERE `ally_id` = '". $ally['id'] ."';", 'users');
@@ -1063,15 +1063,15 @@ while($data=mysqli_fetch_array($selection)){
 	}
 
 	if ($mode == 'admin' && $edit == 'tag') {
-		// Changer le TAG l'alliance
+		// Change the alliance tag.
 
-		// Bon si on verifiait les autorisation ?
+		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_admin) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
 
 		if ($_POST['newtag']) {
-			// Y a le nouveau TAG
+			// A new tag was submitted.
 			$ally['ally_tag'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['newtag']));
 			doquery("UPDATE {{table}} SET `ally_tag` = '". $ally['ally_tag'] ."' WHERE `id` = '". $user['ally_id'] ."';", 'alliance');
 		}
@@ -1085,9 +1085,9 @@ while($data=mysqli_fetch_array($selection)){
 		display($page, $lang['Alliance_admin']);
 	}
 
-	if ($mode == 'admin' && $edit == 'exit') { // disolver una alianza
-		// obtenemos el array de los rangos
-		// comprobamos el permiso
+	if ($mode == 'admin' && $edit == 'exit') { // Disband the alliance.
+		// Load the alliance ranks.
+		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_exit_alliance) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
@@ -1101,12 +1101,12 @@ while($data=mysqli_fetch_array($selection)){
 		exit;
 	}
 	{
-	 // Default *falta revisar...*
-		// Imagen de la alianza
+	 // Default view. TODO: Review this branch.
+		// Alliance image.
 		if ($ally['ally_ranks'] != '') {
 			$ally['ally_ranks'] = "<tr><td colspan=2><img src=\"{$ally['ally_image']}\"></td></tr>";
 		}
-		// temporalmente...
+		// Temporary rank display.
 		if ($ally['ally_owner'] == $user['id']) {
 			$range = ($ally['ally_owner_range'] != '')?$lang['Founder']:$ally['ally_owner_range'];
 		} elseif ($user['ally_rank_id'] != 0 && isset($ally_ranks[$user['ally_rank_id']-1]['name'])) {
@@ -1114,25 +1114,25 @@ while($data=mysqli_fetch_array($selection)){
 		} else {
 			$range = $lang['member'];
 		}
-		// Link de la lista de miembros
+		// Member list link.
 		if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['memberlist'] != 0) {
 			$lang['members_list'] = " (<a href=\"?mode=memberslist\">{$lang['Members_list']}</a>)";
 		} else {
 			$lang['members_list'] = '';
 		}
-		// El link de adminstrar la allianza
+		// Alliance administration link.
 		if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['administrieren'] != 0) {
 			$lang['alliance_admin'] = " (<a href=\"?mode=admin&edit=ally\">{$lang['Alliance_admin']}</a>)";
 		} else {
 			$lang['alliance_admin'] = '';
 		}
-		// El link de enviar correo circular
+		// Circular message link.
 		if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['mails'] != 0) {
 			$lang['send_circular_mail'] = "<tr><th>{$lang['Circular_message']}</th><th><a href=\"?mode=circular\">{$lang['Send_circular_mail']}</a></th></tr>";
 		} else {
 			$lang['send_circular_mail'] = '';
 		}
-		// El link para ver las solicitudes
+		// Membership applications link.
 		$lang['requests'] = '';
 		$request = doquery("SELECT id FROM {{table}} WHERE ally_request='{$ally['id']}'", 'users');
 		$request_count = mysqli_num_rows($request);
@@ -1145,12 +1145,12 @@ while($data=mysqli_fetch_array($selection)){
 		} else {
 			$lang['ally_owner'] .= '';
 		}
-		// La imagen de logotipo
+		// Alliance logo.
 		$lang['ally_image'] = ($ally['ally_image'] != '')?
 		"<tr><th colspan=2><img src=\"{$ally['ally_image']}\"></td></tr>":'';
 		// $ally_image =
 		$lang['range'] = $range;
-		// codigo raro
+		// Legacy code.
 		$patterns[] = "#\[fc\]([a-z0-9\#]+)\[/fc\](.*?)\[/f\]#Ssi";
 		$replacements[] = '<font color="\1">\2</font>';
 		$patterns[] = '#\[img\](.*?)\[/img\]#Smi';

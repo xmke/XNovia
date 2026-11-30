@@ -37,19 +37,19 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$MaxFlyingFleets     = $maxfleet['actcnt'];
 
-    //Compteur de flotte en expéditions et nombre d'expédition maximum
+    //Count active expeditions and determine the expedition limit.
     $MaxExpedition      = $user[$resource[124]];
     if ($MaxExpedition >= 1) {
 		$maxexpde  = doquery("SELECT COUNT(fleet_owner) AS `expedi` FROM {{table}} WHERE `fleet_owner` = '".$user['id']."' AND `fleet_mission` = '15';", 'fleets', true);
-	    $ExpeditionEnCours  = isset($maxexpde) && isset ($maxexpde['expedi']) ? $maxexpde['expedi'] : 0;
-		$EnvoiMaxExpedition = 1 + floor( $MaxExpedition / 3 );
+	    $activeExpeditions  = isset($maxexpde) && isset ($maxexpde['expedi']) ? $maxexpde['expedi'] : 0;
+		$maxConcurrentExpeditions = 1 + floor( $MaxExpedition / 3 );
     }else{
 		$MaxExpedition = 0;
-		$ExpeditionEnCours = 0;
-		$EnvoiMaxExpedition = 0;
+		$activeExpeditions = 0;
+		$maxConcurrentExpeditions = 0;
 	}
 
-	$MaxFlottes         = 1 + $user[$resource[108]];
+	$maxFleetSlots         = 1 + $user[$resource[108]];
 
 	CheckPlanetUsedFields($planetrow);
 
@@ -68,7 +68,7 @@ require_once dirname(__FILE__) .'/common.php';
 		15 => $lang['type_mission'][15]
 	);
 
-	// Histoire de recuperer les infos passées par galaxy
+	// Read the parameters supplied by the galaxy view.
 	$galaxy         = isset($_GET['galaxy']) ? intval($_GET['galaxy']) : $planetrow['galaxy'];
 	$system         = isset($_GET['system']) ? intval($_GET['system']) : $planetrow['system'];
 	$planet         = isset($_GET['planet']) ? intval($_GET['planet']) : $planetrow['planet'];
@@ -84,9 +84,9 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<table border=\"0\" width=\"100%\">";
 	$page .= "<tbody><tr>";
 	$page .= "<td style=\"background-color: transparent;\">";
-	$page .= $lang['fl_title']." ".$MaxFlyingFleets." ".$lang['fl_sur']." ".$MaxFlottes;
+	$page .= $lang['fl_title']." ".$MaxFlyingFleets." ".$lang['fl_sur']." ".$maxFleetSlots;
 	$page .= "</td><td style=\"background-color: transparent;\" align=\"right\">";
-	$page .= $ExpeditionEnCours."/".$EnvoiMaxExpedition." ".$lang['fl_expttl'];
+	$page .= $activeExpeditions."/".$maxConcurrentExpeditions." ".$lang['fl_expttl'];
 	$page .= "</td>";
 	$page .= "</tr></tbody></table>";
 	$page .= "</td>";
@@ -103,7 +103,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<th>".$lang['fl_order']."</th>";
 	$page .= "</tr>";
 
-	// Gestion des flottes du joueur actif
+	// Handle the current player's fleets.
 	$fq = doquery("SELECT * FROM {{table}} WHERE fleet_owner = ".$user['id'].";", "fleets");
 	$i  = 0;
 
@@ -167,11 +167,11 @@ require_once dirname(__FILE__) .'/common.php';
 			$page .= "&nbsp;-&nbsp;";
 		}
 		$page .= "</th>";
-		// Fin de ligne
+		// End of the row.
 		$page .= "</tr>";
 	}
 
-	// Y a pas de flottes en vol ... on met des '-'
+	// Show dashes when no fleets are in flight.
 	if ($i == 0) {
 		$page .= "<tr>";
 		$page .= "<th>-</th>";
@@ -187,7 +187,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$page .= "</tr>";
 	}
 
-	if ($MaxFlottes == $MaxFlyingFleets) {
+	if ($maxFleetSlots == $MaxFlyingFleets) {
 		$page .= "<tr height=\"20\"><th colspan=\"9\"><font color=\"red\">".$lang['fl_noslotfree']."</font></th></tr>";
 	}
 
@@ -195,7 +195,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$page .= "<center>";
 
-	// Selection d'une nouvelle mission
+	// Select a new mission.
 	$page .= "<form action=\"floten1.php\" method=\"post\">";
 	$page .= "<table width=\"519\" border=\"0\" cellpadding=\"0\" cellspacing=\"1\">";
 	$page .= "<tr height=\"20\">";
@@ -241,7 +241,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$btncontinue = "<tr height=\"20\"><th colspan=\"4\"><input type=\"submit\" value=\" ".$lang['fl_continue']." \" /></th>";
 	$page .= "<tr height=\"20\">";
 	if (!$have_ships) {
-		// Il n'y a pas de vaisseaux sur cette planete
+		// This planet has no ships.
 		$page .= "<th colspan=\"4\">". $lang['fl_noships'] ."</th>";
 		$page .= "</tr>";
 		$page .= $btncontinue;
@@ -250,7 +250,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$page .= "<th colspan=\"2\"><a href=\"javascript:maxShips();shortInfo();\" >". $lang['fl_selectall'] ."</a></th>";
 		$page .= "</tr>";
 
-		if ($MaxFlottes > $MaxFlyingFleets) {
+		if ($maxFleetSlots > $MaxFlyingFleets) {
 			$page .= $btncontinue;
 		}
 	}
@@ -262,8 +262,8 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<input type=\"hidden\" name=\"planet\" value=\"". $planet ."\" />";
 	$page .= "<input type=\"hidden\" name=\"planet_type\" value=\"". $planettype ."\" />";
 	$page .= "<input type=\"hidden\" name=\"mission\" value=\"". $target_mission ."\" />";
-	$page .= "<input type=\"hidden\" name=\"maxepedition\" value=\"". $EnvoiMaxExpedition ."\" />";
-	$page .= "<input type=\"hidden\" name=\"curepedition\" value=\"". $ExpeditionEnCours ."\" />";
+	$page .= "<input type=\"hidden\" name=\"maxepedition\" value=\"". $maxConcurrentExpeditions ."\" />";
+	$page .= "<input type=\"hidden\" name=\"curepedition\" value=\"". $activeExpeditions ."\" />";
 	$page .= "<input type=\"hidden\" name=\"target_mission\" value=\"". $target_mission ."\" />";
 	$page .= "</form>";
 	$page .= "</center>";

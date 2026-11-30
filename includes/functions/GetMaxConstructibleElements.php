@@ -30,7 +30,7 @@
 
 function GetMaxConstructibleElements ($Element, $Ressources) {
 	global $pricelist;
-	// On test les 4 Type de ressource pour voir si au moins on sait en construire 1
+	// Check whether the available resources are enough to build one unit.
 	if ($pricelist[$Element]['metal'] != 0) {
 		$ResType_1_Needed = $pricelist[$Element]['metal'];
 		$Buildable        = floor($Ressources["metal"] / $ResType_1_Needed);

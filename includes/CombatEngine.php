@@ -66,12 +66,12 @@ $DfTechn = array ( 109 => 7, 110 => 7, 111 => 5 );
 $DfCount = 1;
 
 
-// Données en entrée :
-// $AttackFleet -> array de tableaux des flottes attaquantes
-// $AttackTech  -> array de tableaux des technologies des attaquants ainsi que leur id
+// Input parameters:
+// $AttackFleet -> array containing the attacking fleets
+// $AttackTech  -> array containing attacker technologies and IDs
 // $AttackCount -> Nbre d'attaquants  ( de 1 a 5 )
-// $TargetFleet -> array de tableaux des flottes defenseurs
-// $TargetTech  -> array de tableaux des technologies des defenseurs ainsi que leur id
+// $TargetFleet -> array containing the defending fleets
+// $TargetTech  -> array containing defender technologies and IDs
 // $TargetCount -> Nbre de defenseurs ( de 1 a 5 )
 //
 function FleetCombat ( $AttackFleet, $AttackTech, $AttackCount, $TargetFleet, $TargetTech, $TargetCount ) {
@@ -80,7 +80,7 @@ function FleetCombat ( $AttackFleet, $AttackTech, $AttackCount, $TargetFleet, $T
 
 function GetWeaponsPerType ( $TypeArray, $Tech ) {
 	global $capacity;
-	// Calcul de la force d'Attaque
+	// Calculate attack power.
 	if (!is_null($TypeArray)) {
 		foreach($TypeArray as $Type => $Count) {
 			$Attack[$Type]      = round ($capacity[$Type]['attack'] + (($capacity[$Type]['attack'] * $Tech['109']) / 10));
@@ -92,7 +92,7 @@ function GetWeaponsPerType ( $TypeArray, $Tech ) {
 
 function GetShiedsPerType ( $TypeArray, $Tech ) {
 	global $capacity;
-	// Calcul des points de Bouclier
+	// Calculate shield points.
 	if (!is_null($TypeArray)) {
 		foreach($TypeArray as $Type => $Count) {
 			$Shield[$Type]      = round ($capacity[$Type]['shield'] + (($capacity[$Type]['shield'] * $Tech['110']) / 10));
@@ -104,7 +104,7 @@ function GetShiedsPerType ( $TypeArray, $Tech ) {
 
 function GetHullPerType ( $TypeArray, $Tech ) {
 	global $pricelist;
-	// Calcul des points de Coque
+	// Calculate hull points.
 	if (!is_null($TypeArray)) {
 		$Units['metal']     = 0;
 		$Units['crystal']   = 0;

@@ -76,6 +76,6 @@ require_once dirname(__FILE__) .'/common.php';
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
-// - 1.0 mise en conformité code avec skin XNova
-// - 1.1 ajout lien pour les details des technos
+// - 1.0 Adapt the code to the XNova skin.
+// - 1.1 Link to technology details.
 // - 1.2 suppression du lien details ou il n'est pas necessaire

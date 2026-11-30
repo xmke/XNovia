@@ -72,11 +72,11 @@ function bbcode($string) {
 
 function image($string)
         {
-		//On va pas se casser le fion a lire les accents quand meme !!!!!!!
+		//Match accented text without case sensitivity.
         $string = str_replace("&#39;", "'", $string);
 
 
-		//Emoticones.... COPIEZ COLLEZ CES LIGNES POUR RAJOUTER LES VOTRES !
+		//Copy these entries to add emoticons.
         $string = str_replace("Smile", "[img]../emoticones/Smile.png[/img]", $string);
 		$string = str_replace("cool", "[img]../emoticones/cool.png[/img]", $string);
         $string = str_replace("grrr", "[img]../emoticones/grrr.png[/img]", $string);

@@ -61,5 +61,5 @@ if ($mode == 'add') {
     message($lang['sys_request_ok'],$lang['sys_ok']);
 
 }
-// D�claration des multi compte
-// Par Tom pour XNova
+// Multiple-account declaration.
+// Written by Tom for XNova.

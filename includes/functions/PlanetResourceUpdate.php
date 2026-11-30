@@ -33,17 +33,17 @@ require_once ROOT_PATH . 'includes/classes/Legacies/Empire/Shipyard.php';
 function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Simul = false ) {
     global $ProdGrid, $resource, $reslist, $game_config;
 
-    // Mise a jour de l'espace de stockage
+    // Update storage capacity.
     $CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
     $CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
     $CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
 
-    // Calcul de l'espace de stockage (avec les debordements possibles)
+    // Calculate storage limits, including allowed overflow.
     $MaxMetalStorage                = $CurrentPlanet['metal_max']     * MAX_OVERFLOW;
     $MaxCristalStorage              = $CurrentPlanet['crystal_max']   * MAX_OVERFLOW;
     $MaxDeuteriumStorage            = $CurrentPlanet['deuterium_max'] * MAX_OVERFLOW;
 
-    // Calcul de production lin�aire des divers types
+    // Calculate linear production by resource type.
     //$Caps is set to null to prevent NOTICE errors
     $Caps             = array('metal_perhour' => 0, 'crystal_perhour' => 0, 'deuterium_perhour' => 0, 'energy_used' => 0, 'energy_max' => 0);
     $BuildTemp        = $CurrentPlanet[ 'temp_max' ];
@@ -63,7 +63,7 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
         }
     }
 
-    // Il n'y a pas de production de base sur une lune (ni de production tout court d'ailleurs
+    // Moons do not produce resources.
     if ($CurrentPlanet['planet_type'] == 3) {
         $game_config['metal_basic_income']     = 0;
         $game_config['crystal_basic_income']   = 0;
@@ -81,7 +81,7 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
         $CurrentPlanet['energy_max']           = $Caps['energy_max'];
     }
 
-    // Depuis quand n'avons nous pas les infos ressources a jours ?
+    // Calculate elapsed time since the last resource update.
     $ProductionTime               = ($UpdateTime - $CurrentPlanet['last_update']);
     $CurrentPlanet['last_update'] = $UpdateTime;
 
@@ -93,13 +93,13 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
         $CurrentPlanet['deuterium_perhour'] = $game_config['deuterium_basic_income'];
         $production_level            = 100;
     } elseif ($CurrentPlanet["energy_max"] >= $CurrentPlanet["energy_used"]) {
-        // Cas normal (Y a assez d'energie toutes les mines tournent a plein rendement)
+        // When energy is sufficient, mines operate at full capacity.
         $production_level            = 100;
     } else {
         // Cas ou il manque de l'energie ... On calcule un pourcentage de production
         $production_level            = floor(($CurrentPlanet['energy_max'] / $CurrentPlanet['energy_used']) * 100);
     }
-    // Mise a l'echele des valeurs
+    // Scale production values.
     if       ($production_level > 100) {
         $production_level = 100;
     } elseif ($production_level < 0) {

@@ -28,18 +28,18 @@
  *
  */
 
-function BatimentBuildingPage (&$CurrentPlanet, $CurrentUser) {
+function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 	global $lang, $resource, $reslist, $game_config, $_GET, $MustacheEngine;
 
 	CheckPlanetUsedFields ( $CurrentPlanet );
 
-	// Tables des batiments possibles par type de planete
+	// Available buildings by planet type.
 	$Allowed['1'] = array(  1,  2,  3,  4, 12, 14, 15, 21, 22, 23, 24, 31, 33, 34, 44);
 	$Allowed['3'] = array( 12, 14, 21, 22, 23, 24, 34, 41, 42, 43);
 
-	// Boucle d'interpretation des eventuelles commandes
+	// Process requested construction actions.
 	if (isset($_GET['cmd'])) {
-		// On passe une commande
+		// Handle a construction request.
 		$bThisIsCheated = false;
 		$bDoItNow       = false;
 		$TheCommand     = $_GET['cmd'];
@@ -78,7 +78,7 @@ function BatimentBuildingPage (&$CurrentPlanet, $CurrentUser) {
 					RemoveBuildingFromQueue ( $CurrentPlanet, $CurrentUser, $ListID );
 					break;
 				case 'insert':
-					// Insere un element dans la queue
+					// Add an item to the queue.
 					AddBuildingToQueue ( $CurrentPlanet, $CurrentUser, $Element, true );
 					break;
 				case 'destroy':
@@ -97,9 +97,9 @@ function BatimentBuildingPage (&$CurrentPlanet, $CurrentUser) {
 
 	$Queue = ShowBuildingQueue ( $CurrentPlanet, $CurrentUser );
 
-	// On enregistre ce que l'on a modifi� dans planet !
+	// Save changes to the planet.
 	BuildingSavePlanetRecord ( $CurrentPlanet );
-	// On enregistre ce que l'on a eventuellement modifi� dans users
+	// Save any changes to the player.
 	BuildingSaveUserRecord ( $CurrentUser );
 
 	if ($Queue['lenght'] < MAX_BUILDING_QUEUE_SIZE) {
@@ -119,7 +119,7 @@ function BatimentBuildingPage (&$CurrentPlanet, $CurrentUser) {
 				$RoomIsOk = false;
 			}
 
-			if (IsTechnologieAccessible($CurrentUser, $CurrentPlanet, $Element)) {
+			if (IsTechnologyAvailable($CurrentUser, $CurrentPlanet, $Element)) {
 				$HaveRessources        = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, false);
 				$parse                 = array();
 				$parse['i']            = $Element;
@@ -140,7 +140,7 @@ function BatimentBuildingPage (&$CurrentPlanet, $CurrentUser) {
 					// Sp�cial Laboratoire
 					if ($CurrentUser["b_tech_planet"] != 0 &&     // Si pas 0 y a une recherche en cours
 						$game_config['BuildLabWhileRun'] != 1) {  // Variable qui contient le parametre
-						// On verifie si on a le droit d'evoluer pendant les recherches (Setting dans config)
+						// Check whether the configuration allows building during research.
 						$parse["BuildClickLabel"] = $lang['in_working'];
 						$parse["BuildStartOK"]    = false;
 					}

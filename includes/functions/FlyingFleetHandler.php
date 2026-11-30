@@ -56,7 +56,7 @@ function FlyingFleetHandler (&$planet) {
 				break;
 
 			case 2:
-				// Attaque groupée
+				// Group attack.
 				doquery ("DELETE FROM {{table}} WHERE `fleet_id` = '". $CurrentFleet['fleet_id'] ."';", 'fleets');
 				break;
 
@@ -71,7 +71,7 @@ function FlyingFleetHandler (&$planet) {
 				break;
 
 			case 5:
-				// Stationner chez un Allié
+				// Hold at an ally's planet.
 			MissionCaseStayAlly ( $CurrentFleet );
 				break;
 
@@ -91,7 +91,7 @@ function FlyingFleetHandler (&$planet) {
 				break;
 
 			case 9:
-				// Detruire ??? dans le code ogame c'est 9 !!
+				// Destruction mission (type 9).
 				MissionCaseDestruction ( $CurrentFleet );
 				break;
 

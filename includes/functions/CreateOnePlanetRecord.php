@@ -57,7 +57,7 @@ function PlanetSizeRandomiser ($Position, $HomeWorld = false) {
 function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $PlanetName = '', $HomeWorld = false) {
 	global $lang, $game_config;
 
-	// Avant tout, on verifie s'il existe deja une planete a cet endroit
+	// First, check whether a planet already exists at these coordinates.
 	$QrySelectPlanet  = "SELECT	`id` ";
 	$QrySelectPlanet .= "FROM {{table}} ";
 	$QrySelectPlanet .= "WHERE ";
@@ -172,7 +172,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$QrySelectPlanet .= "`id_owner` = '". $planet['id_owner'] ."';";
 		$GetPlanetID      = doquery( $QrySelectPlanet , 'planets', true);
 
-		// Testons s'il y a deja eu une planete ici
+		// Check whether a planet previously occupied this slot.
 		$QrySelectGalaxy  = "SELECT * ";
 		$QrySelectGalaxy .= "FROM {{table}} ";
 		$QrySelectGalaxy .= "WHERE ";

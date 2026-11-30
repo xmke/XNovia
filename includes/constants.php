@@ -41,28 +41,28 @@ define('LEVEL_OPERATOR', 2);
 define('LEVEL_MODERATOR', 1);
 define('LEVEL_PLAYER', 0);
 
-// Nombre de colones pour les rapports d'espionnage
+// Number of columns in espionage reports.
 define('SPY_REPORT_ROW'           , 2);
 
-// Cases données par niveau de Base Lunaire
+// Fields granted per lunar base level.
 define('FIELDS_BY_MOONBASIS_LEVEL', 4);
 
 // Nombre maximum de colonie par joueur
 define('MAX_PLAYER_PLANETS'       , 9000);
-// Nombre maximum d'element dans la liste de construction de batiments
+// Maximum number of entries in the building queue.
 
 define('MAX_BUILDING_QUEUE_SIZE'  , 5);
-// Nombre maximum d'element dans une ligne de liste de construction flotte et defenses
+// Maximum units in one shipyard queue entry.
 define('MAX_FLEET_OR_DEFS_PER_ROW', 100000000);
-// Taux de depassement possible dans l'espace de stockage des hangars ...
-// 1.0 pour 100% - 1.1 pour 110% etc ...
+// Multiplier for exceeding the storage limit.
+// 1.0 means 100%, 1.1 means 110%, and so on.
 define('MAX_OVERFLOW'             , 1.1);
-// Affiche les administrateur dans la page des records ...
-// 0 -> les affiche
-// 1 -> les affiche pas
+// Control whether administrators appear on the records page.
+// 0 includes administrators.
+// 1 excludes administrators.
 define('SHOW_ADMIN_IN_RECORDS'    , 0);
 
-// Valeurs de bases pour les colonies ou planetes fraichement crées
+// Defaults for newly created colonies and planets.
 define('BASE_STORAGE_SIZE'        , 10000000);
 define('BUILD_METAL'              , 500);
 define('BUILD_CRISTAL'            , 500);

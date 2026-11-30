@@ -34,35 +34,35 @@ function getshipids ($array, $pricelist, $techs) {
 	$return = array();
 
 	foreach ($array as $id => $arrayx) {
-		foreach ($arrayx as $schiffid => $arrays) {
-			$anzahl = $arrays['anzahl'];
+		foreach ($arrayx as $shipId => $arrays) {
+			$count = $arrays['anzahl'];
 
-			for ($k = 0; $k < $anzahl; $k++) {
-				$return['a'][$id . "|" . $schiffid . "|" . $k] = $id . "|" . $schiffid . "|" . $k;
-				$return['c'][$id][$schiffid][$k] = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) / 10 * (1 + ($techs[$id]['panzerung'] / 10)));
-				$return['d'][$id][$schiffid][$k] = ($pricelist[$schiffid]['shield'] + $pricelist[$schiffid]['shield'] * $techs[$id]['schilde'] / 10);
+			for ($k = 0; $k < $count; $k++) {
+				$return['a'][$id . "|" . $shipId . "|" . $k] = $id . "|" . $shipId . "|" . $k;
+				$return['c'][$id][$shipId][$k] = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) / 10 * (1 + ($techs[$id]['panzerung'] / 10)));
+				$return['d'][$id][$shipId][$k] = ($pricelist[$shipId]['shield'] + $pricelist[$shipId]['shield'] * $techs[$id]['schilde'] / 10);
 			}
 
-			$return['b'][$id][$schiffid] = $schiffid;
+			$return['b'][$id][$shipId] = $shipId;
 		}
 	}
 
 	return $return;
 }
 
-function DoppelteWerteEntfernen($AlterArray) {
-	$AlterArray = array_unique($AlterArray);
+function RemoveDuplicateValues($originalArray) {
+	$originalArray = array_unique($originalArray);
 	$i = 0;
 
-	foreach($AlterArray as $Wert) {
-		$NeuerArray[$i] = $Wert;
+	foreach($originalArray as $value) {
+		$uniqueArray[$i] = $value;
 		$i++;
 	}
 
-	return $NeuerArray;
+	return $uniqueArray;
 }
 
-function get_komplett_name ($id) {
+function GetFullUnitName ($id) {
 	switch ($id) {
 		case '401':
 			$name = "Lanceur de Missille";
@@ -170,7 +170,7 @@ function getnamebyid ($id) {
 	return $name;
 }
 
-function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidiger_schiffe, $angreifer_techniken, $verteidiger_techniken, $ressis, $pricelist) {
+function SimulateLegacyCombat($attackerData, $defenderData, $attackerShips, $defenderShips, $attackerTechnologies, $defenderTechnologies, $resources, $pricelist) {
 	$mtime = microtime();
 	$mtime = explode(" ", $mtime);
 	$mtime = $mtime[1] + $mtime[0];
@@ -256,7 +256,7 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 			212 => 5
 			)
 		);
-	// RapidFire ende
+	// End of rapid fire setup.
 
 	function pretty_number($n, $floor = true) {
 		if ($floor) {
@@ -265,131 +265,131 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 		return number_format($n, 0, ",", ".");
 	}
 
-	$runde = array();
-	$angreifer_schilde = array();
-	$verteidiger_schilde = array();
+	$round = array();
+	$attackerShields = array();
+	$defenderShields = array();
 
-	$angreifer_huelle = array();
-	$verteidiger_huelle = array();
+	$attackerHull = array();
+	$defenderHull = array();
 
-	$angreifer_schiffe_start = $angreifer_schiffe;
+	$initialAttackerShips = $attackerShips;
 
-	$verteidiger_schiffe_start = $verteidiger_schiffe;
+	$initialDefenderShips = $defenderShips;
 
-	foreach ($angreifer_schiffe as $id => $arrayx) {
-		foreach ($arrayx as $schiffid => $array) {
-			$anzahl = $array['anzahl'];
+	foreach ($attackerShips as $id => $arrayx) {
+		foreach ($arrayx as $shipId => $array) {
+			$count = $array['anzahl'];
 
-			for ($i = 0; $i < $anzahl; $i++) {
-				$angreifer_huelle[$id][$schiffid][$i] = ((($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) / 10) * (1 + ($angreifer_techniken[$id]['panzerung'] / 10)));
+			for ($i = 0; $i < $count; $i++) {
+				$attackerHull[$id][$shipId][$i] = ((($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) / 10) * (1 + ($attackerTechnologies[$id]['panzerung'] / 10)));
 			}
 		}
 	}
 
-	foreach ($verteidiger_schiffe as $schiffid => $arrayx) {
-		foreach ($arrayx as $schiffid => $array) {
-			$anzahl = $array['anzahl'];
+	foreach ($defenderShips as $shipId => $arrayx) {
+		foreach ($arrayx as $shipId => $array) {
+			$count = $array['anzahl'];
 
-			for ($i = 0; $i < $anzahl; $i++) {
-				$verteidiger_huelle[$id][$schiffid][$i] = ((($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) / 10) * (1 + ($verteidiger_techniken[$id]['panzerung'] / 10)));
+			for ($i = 0; $i < $count; $i++) {
+				$defenderHull[$id][$shipId][$i] = ((($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) / 10) * (1 + ($defenderTechnologies[$id]['panzerung'] / 10)));
 			}
 		}
 	}
 
-	$initialisierung = array();
+	$initialization = array();
 
-	foreach ($angreifer_schiffe as $id => $arrayx) {
-		foreach ($arrayx as $schiffid => $array) {
-			$initialisierung['angreifer']['waffen'][$id][$schiffid] = ($pricelist[$schiffid]['attack'] + $pricelist[$schiffid]['attack'] * ($angreifer_techniken[$id]['waffen'] / 10));
-			$initialisierung['angreifer']['huelle'][$id][$schiffid] = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) / 10 * (1 + ($angreifer_techniken[$id]['panzerung'] / 10)));
-			$initialisierung['angreifer']['schilde'][$id][$schiffid] = ($pricelist[$schiffid]['shield'] + $pricelist[$schiffid]['shield'] * $angreifer_techniken[$id]['schilde'] / 10);
+	foreach ($attackerShips as $id => $arrayx) {
+		foreach ($arrayx as $shipId => $array) {
+			$initialization['angreifer']['waffen'][$id][$shipId] = ($pricelist[$shipId]['attack'] + $pricelist[$shipId]['attack'] * ($attackerTechnologies[$id]['waffen'] / 10));
+			$initialization['angreifer']['huelle'][$id][$shipId] = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) / 10 * (1 + ($attackerTechnologies[$id]['panzerung'] / 10)));
+			$initialization['angreifer']['schilde'][$id][$shipId] = ($pricelist[$shipId]['shield'] + $pricelist[$shipId]['shield'] * $attackerTechnologies[$id]['schilde'] / 10);
 		}
 	}
 
-	foreach ($verteidiger_schiffe as $id => $arrayx) {
-		foreach ($arrayx as $schiffid => $array) {
-			$initialisierung['verteidiger']['waffen'][$id][$schiffid] = ($pricelist[$schiffid]['attack'] + $pricelist[$schiffid]['attack'] * ($verteidiger_techniken[$id]['waffen'] / 10));
-			$initialisierung['verteidiger']['huelle'][$id][$schiffid] = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) / 10 * (1 + ($verteidiger_techniken[$id]['panzerung'] / 10)));
-			$initialisierung['verteidiger']['schilde'][$id][$schiffid] = ($pricelist[$schiffid]['shield'] + $pricelist[$schiffid]['shield'] * $verteidiger_techniken[$id]['schilde'] / 10);
+	foreach ($defenderShips as $id => $arrayx) {
+		foreach ($arrayx as $shipId => $array) {
+			$initialization['verteidiger']['waffen'][$id][$shipId] = ($pricelist[$shipId]['attack'] + $pricelist[$shipId]['attack'] * ($defenderTechnologies[$id]['waffen'] / 10));
+			$initialization['verteidiger']['huelle'][$id][$shipId] = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) / 10 * (1 + ($defenderTechnologies[$id]['panzerung'] / 10)));
+			$initialization['verteidiger']['schilde'][$id][$shipId] = ($pricelist[$shipId]['shield'] + $pricelist[$shipId]['shield'] * $defenderTechnologies[$id]['schilde'] / 10);
 		}
 	}
 
-	$parse = getshipids($angreifer_schiffe, $pricelist, $angreifer_techniken);
-	$angreifer_huelle = $parse['c'];
+	$parse = getshipids($attackerShips, $pricelist, $attackerTechnologies);
+	$attackerHull = $parse['c'];
 
-	$parse = getshipids($verteidiger_schiffe, $pricelist, $verteidiger_techniken);
-	$verteidiger_huelle = $parse['c'];
+	$parse = getshipids($defenderShips, $pricelist, $defenderTechnologies);
+	$defenderHull = $parse['c'];
 
-	$endrunde = 0;
+	$lastRound = 0;
 
 	for ($i = 1; $i < 8; $i++) {
-		// $i = runde
-		$zufall_angreifer = array();
-		$zufall_verteidiger = array();
+		// $i is the round index.
+		$randomAttackers = array();
+		$randomDefenders = array();
 
-		$parse = getshipids($angreifer_schiffe, $pricelist, $angreifer_techniken);
-		$zufall_angreifer['a'] = $parse['a'];
-		$angreifer_schilde = $parse['d'];
+		$parse = getshipids($attackerShips, $pricelist, $attackerTechnologies);
+		$randomAttackers['a'] = $parse['a'];
+		$attackerShields = $parse['d'];
 
-		$parse = getshipids($verteidiger_schiffe, $pricelist, $verteidiger_techniken);
-		$zufall_verteidiger['a'] = $parse['a'];
-		$verteidiger_schilde = $parse['d'];
+		$parse = getshipids($defenderShips, $pricelist, $defenderTechnologies);
+		$randomDefenders['a'] = $parse['a'];
+		$defenderShields = $parse['d'];
 
-		$runde[$i]['angreifer']['schiffe'] = $angreifer_schiffe;
-		$runde[$i]['angreifer']['schilde_weg'] = 0;
-		$runde[$i]['angreifer']['schuesse'] = 0;
-		$runde[$i]['angreifer']['schusskraft'] = 0;
+		$round[$i]['angreifer']['schiffe'] = $attackerShips;
+		$round[$i]['angreifer']['schilde_weg'] = 0;
+		$round[$i]['angreifer']['schuesse'] = 0;
+		$round[$i]['angreifer']['schusskraft'] = 0;
 
-		$runde[$i]['verteidiger']['schiffe'] = $verteidiger_schiffe;
-		$runde[$i]['verteidiger']['schilde_weg'] = 0;
-		$runde[$i]['verteidiger']['schuesse'] = 0;
-		$runde[$i]['verteidiger']['schusskraft'] = 0;
-		$endrunde++;
+		$round[$i]['verteidiger']['schiffe'] = $defenderShips;
+		$round[$i]['verteidiger']['schilde_weg'] = 0;
+		$round[$i]['verteidiger']['schuesse'] = 0;
+		$round[$i]['verteidiger']['schusskraft'] = 0;
+		$lastRound++;
 
-		if (count($zufall_verteidiger['a']) == 0 || count($zufall_angreifer['a']) == 0) {
-			$endrunde = $i;
+		if (count($randomDefenders['a']) == 0 || count($randomAttackers['a']) == 0) {
+			$lastRound = $i;
 			$killed = 1;
 
-			if (count($zufall_verteidiger['a']) == 0 && count($zufall_angreifer['a']) == 0) {
-				$ausgang = 1; // = Unentscheiden
-			} elseif (count($zufall_verteidiger['a']) == 0) {
-				$ausgang = 2; // = Angreifer
+			if (count($randomDefenders['a']) == 0 && count($randomAttackers['a']) == 0) {
+				$outcome = 1; // = Unentscheiden
+			} elseif (count($randomDefenders['a']) == 0) {
+				$outcome = 2; // = Angreifer
 
-			} elseif (count($zufall_angreifer['a']) == 0) {
-				$ausgang = 3; // = Verteidiger
+			} elseif (count($randomAttackers['a']) == 0) {
+				$outcome = 3; // = Verteidiger
 
 			}
 			break;
 		}
 
-		$delete_angreifer = array();
-		$delete_verteidiger = array();
+		$destroyedAttackerUnits = array();
+		$destroyedDefenderUnits = array();
 
-		foreach ($runde[$i]['angreifer']['schiffe'] as $id => $arrayx) {
-			foreach ($arrayx as $schiffid => $array) {
-				$anzahl = $array['anzahl'];
+		foreach ($round[$i]['angreifer']['schiffe'] as $id => $arrayx) {
+			foreach ($arrayx as $shipId => $array) {
+				$count = $array['anzahl'];
 
-				for ($j = 0; $j < $anzahl; $j++) {
-					$rapidfire_anzahl = 0;
+				for ($j = 0; $j < $count; $j++) {
+					$rapidfireCount = 0;
 
 					$fire = true;
 
 					while ($fire == true) {
 						$fire = false;
 
-						$schuss_auf_huelle = 0;
+						$hullDamage = 0;
 						$rapidfire_vs = 0;
 						$ship_rapidfire = false;
 
 						$temp = array();
 						$ids = array();
 
-						if (count($zufall_verteidiger['a']) == 0) {
+						if (count($randomDefenders['a']) == 0) {
 							$killed1 = 1;
 						}
 
 						if ($killed1 != 1) {
-							foreach ($zufall_verteidiger['a'] as $xid => $array) {
+							foreach ($randomDefenders['a'] as $xid => $array) {
 								$explode = explode("|", $xid);
 								$xid = $explode[0];
 								$shipid = $explode[1];
@@ -403,74 +403,74 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 
 							foreach ($ids as $idx) {
 								if (count($temp[$idx]) <= 0) {
-									unset($zufall_verteidiger['a'][$idx]);
+									unset($randomDefenders['a'][$idx]);
 								}
 							}
 
 							srand((float) microtime() * 10000000);
 
-							$rand = @array_rand($zufall_verteidiger['a']);
+							$rand = @array_rand($randomDefenders['a']);
 							$explode = explode("|", $rand);
-							$schuss_nach_id2 = $explode[0];
-							$schuss_nach_id = $explode[1];
-							$selected_ships = $zufall_verteidiger['a'][$rand];
+							$targetShotsById = $explode[0];
+							$shotsById = $explode[1];
+							$selected_ships = $randomDefenders['a'][$rand];
 
-							$zufall = $explode[2];
+							$randomIndex = $explode[2];
 							$selected_ship = $explode[2];
 						}
 
-						$feuerkraft = ($pricelist[$schiffid]['attack'] + $pricelist[$schiffid]['attack'] * ($angreifer_techniken[$id]['waffen'] / 10));
+						$firepower = ($pricelist[$shipId]['attack'] + $pricelist[$shipId]['attack'] * ($attackerTechnologies[$id]['waffen'] / 10));
 
-						$runde[$i]['angreifer']['schuesse']++;
+						$round[$i]['angreifer']['schuesse']++;
 
-						$runde[$i]['angreifer']['schusskraft'] += $feuerkraft;
+						$round[$i]['angreifer']['schusskraft'] += $firepower;
 
 						if ($killed1 != 1) {
-							$schiffschilde = $verteidiger_schilde[$schuss_nach_id2][$schuss_nach_id][$selected_ship];
+							$shipShields = $defenderShields[$targetShotsById][$shotsById][$selected_ship];
 
-							if ($feuerkraft <= ($initialisierung['verteidiger']['schilde'][$schuss_nach_id2][$schuss_nach_id] / 100)) {
-								$runde[$i]['verteidiger']['schilde_weg'] += $feuerkraft;
-								$schuss_auf_huelle = 0;
+							if ($firepower <= ($initialization['verteidiger']['schilde'][$targetShotsById][$shotsById] / 100)) {
+								$round[$i]['verteidiger']['schilde_weg'] += $firepower;
+								$hullDamage = 0;
 							} else {
-								if ($feuerkraft > $schiffschilde) {
-									$runde[$i]['verteidiger']['schilde_weg'] += $schiffschilde;
-									$verteidiger_schilde[$schuss_nach_id2][$schuss_nach_id][$selected_ship] = 0;
+								if ($firepower > $shipShields) {
+									$round[$i]['verteidiger']['schilde_weg'] += $shipShields;
+									$defenderShields[$targetShotsById][$shotsById][$selected_ship] = 0;
 
-									$schuss_auf_huelle = ($feuerkraft - $schiffschilde);
+									$hullDamage = ($firepower - $shipShields);
 								} else {
-									$schuss_auf_huelle = 0;
-									$verteidiger_schilde[$schuss_nach_id2][$schuss_nach_id][$selected_ship] -= $feuerkraft;
-									$runde[$i]['verteidiger']['schilde_weg'] += $feuerkraft;
+									$hullDamage = 0;
+									$defenderShields[$targetShotsById][$shotsById][$selected_ship] -= $firepower;
+									$round[$i]['verteidiger']['schilde_weg'] += $firepower;
 								}
 
-								if ($schuss_auf_huelle > 0) {
-									$verteidiger_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] -= $feuerkraft;
+								if ($hullDamage > 0) {
+									$defenderHull[$targetShotsById][$shotsById][$selected_ship] -= $firepower;
 
-									if ($verteidiger_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] <= 0) {
-										$delete_verteidiger[] = $rand . "*XXXX*" . $schuss_nach_id . "*XXXX*" . $schuss_nach_id2;
-										$rapidfire_vs = $schuss_nach_id;
+									if ($defenderHull[$targetShotsById][$shotsById][$selected_ship] <= 0) {
+										$destroyedDefenderUnits[] = $rand . "*XXXX*" . $shotsById . "*XXXX*" . $targetShotsById;
+										$rapidfire_vs = $shotsById;
 										$ship_rapidfire = true;
 									} else {
-										if ($verteidiger_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] < 0)
-											$verteidiger_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] = 0;
+										if ($defenderHull[$targetShotsById][$shotsById][$selected_ship] < 0)
+											$defenderHull[$targetShotsById][$shotsById][$selected_ship] = 0;
 
-										unset($huelle_start);
-										unset($prozent);
-										unset($einprozent);
+										unset($initialHull);
+										unset($percent);
+										unset($onePercent);
 
-										$huelle_start = $initialisierung['verteidiger']['huelle'][$schuss_nach_id2][$schuss_nach_id];
+										$initialHull = $initialization['verteidiger']['huelle'][$targetShotsById][$shotsById];
 
-										$einprozent = ($huelle_start / 100);
+										$onePercent = ($initialHull / 100);
 
-										$prozent = (100 - round($verteidiger_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] / $einprozent));
+										$percent = (100 - round($defenderHull[$targetShotsById][$shotsById][$selected_ship] / $onePercent));
 
-										$zufall = mt_rand(1, 100);
+										$randomIndex = mt_rand(1, 100);
 
-										if ($prozent >= 30) {
-											if ($prozent <= $zufall) {
-												$delete_verteidiger[] = $rand . "*XXXX*" . $schuss_nach_id . "*XXXX*" . $schuss_nach_id2;
+										if ($percent >= 30) {
+											if ($percent <= $randomIndex) {
+												$destroyedDefenderUnits[] = $rand . "*XXXX*" . $shotsById . "*XXXX*" . $targetShotsById;
 
-												$rapidfire_vs = $schuss_nach_id;
+												$rapidfire_vs = $shotsById;
 
 												$ship_rapidfire = true;
 											}
@@ -479,12 +479,12 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 								}
 
 								if ($ship_rapidfire) {
-									if ($rapidfire[$schiffid][$rapidfire_vs] > 0 && $rapidfire_anzahl <= 1250) {
-										$rapidfire_ = 100 * ($rapidfire[$schiffid][$rapidfire_vs] - 1) / $rapidfire[$schiffid][$rapidfire_vs];
+									if ($rapidfire[$shipId][$rapidfire_vs] > 0 && $rapidfireCount <= 1250) {
+										$rapidfire_ = 100 * ($rapidfire[$shipId][$rapidfire_vs] - 1) / $rapidfire[$shipId][$rapidfire_vs];
 
-										$zufall = mt_rand(1, 100);
+										$randomIndex = mt_rand(1, 100);
 
-										if ($zufall <= $rapidfire_) {
+										if ($randomIndex <= $rapidfire_) {
 											$fire = true;
 										}
 									} else
@@ -498,31 +498,31 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 			}
 		}
 		// ##############
-		foreach ($runde[$i]['verteidiger']['schiffe'] as $id => $arrayx) {
-			foreach ($arrayx as $schiffid => $array) {
-				$anzahl = $array['anzahl'];
+		foreach ($round[$i]['verteidiger']['schiffe'] as $id => $arrayx) {
+			foreach ($arrayx as $shipId => $array) {
+				$count = $array['anzahl'];
 
-				for ($j = 0; $j < $anzahl; $j++) {
-					$rapidfire_anzahl = 0;
+				for ($j = 0; $j < $count; $j++) {
+					$rapidfireCount = 0;
 
 					$fire = true;
 
 					while ($fire == true) {
 						$fire = false;
 
-						$schuss_auf_huelle = 0;
+						$hullDamage = 0;
 						$rapidfire_vs = 0;
 						$ship_rapidfire = false;
 
 						$temp = array();
 						$ids = array();
 
-						if (count($zufall_angreifer['a']) == 0) {
+						if (count($randomAttackers['a']) == 0) {
 							$killed1 = 1;
 						}
 
 						if ($killed1 != 1) {
-							foreach ($zufall_angreifer['a'] as $xid => $array) {
+							foreach ($randomAttackers['a'] as $xid => $array) {
 								$explode = explode("|", $xid);
 								$xid = $explode[0];
 								$shipid = $explode[1];
@@ -536,74 +536,74 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 
 							foreach ($ids as $idx) {
 								if (count($temp[$idx]) <= 0) {
-									unset($zufall_angreifer['a'][$idx]);
+									unset($randomAttackers['a'][$idx]);
 								}
 							}
 
 							srand((float) microtime() * 10000000);
 
-							$rand = @array_rand($zufall_angreifer['a']);
+							$rand = @array_rand($randomAttackers['a']);
 							$explode = explode("|", $rand);
-							$schuss_nach_id2 = $explode[0];
-							$schuss_nach_id = $explode[1];
-							$selected_ships = $zufall_angreifer['a'][$rand];
+							$targetShotsById = $explode[0];
+							$shotsById = $explode[1];
+							$selected_ships = $randomAttackers['a'][$rand];
 
-							$zufall = $explode[2];
+							$randomIndex = $explode[2];
 							$selected_ship = $explode[2];
 						}
 
-						$feuerkraft = ($pricelist[$schiffid]['attack'] + $pricelist[$schiffid]['attack'] * ($verteidiger_techniken[$id]['waffen'] / 10));
+						$firepower = ($pricelist[$shipId]['attack'] + $pricelist[$shipId]['attack'] * ($defenderTechnologies[$id]['waffen'] / 10));
 
-						$runde[$i]['verteidiger']['schuesse']++;
+						$round[$i]['verteidiger']['schuesse']++;
 
-						$runde[$i]['verteidiger']['schusskraft'] += $feuerkraft;
+						$round[$i]['verteidiger']['schusskraft'] += $firepower;
 
 						if ($killed1 != 1) {
-							$schiffschilde = $angreifer_schilde[$schuss_nach_id2][$schuss_nach_id][$selected_ship];
+							$shipShields = $attackerShields[$targetShotsById][$shotsById][$selected_ship];
 
-							if ($feuerkraft <= ($initialisierung['angreifer']['schilde'][$schuss_nach_id2][$schuss_nach_id] / 100)) {
-								$runde[$i]['angreifer']['schilde_weg'] += $feuerkraft;
-								$schuss_auf_huelle = 0;
+							if ($firepower <= ($initialization['angreifer']['schilde'][$targetShotsById][$shotsById] / 100)) {
+								$round[$i]['angreifer']['schilde_weg'] += $firepower;
+								$hullDamage = 0;
 							} else {
-								if ($feuerkraft > $schiffschilde) {
-									$runde[$i]['angreifer']['schilde_weg'] += $schiffschilde;
-									$angreifer_schilde[$schuss_nach_id2][$schuss_nach_id][$selected_ship] = 0;
+								if ($firepower > $shipShields) {
+									$round[$i]['angreifer']['schilde_weg'] += $shipShields;
+									$attackerShields[$targetShotsById][$shotsById][$selected_ship] = 0;
 
-									$schuss_auf_huelle = ($feuerkraft - $schiffschilde);
+									$hullDamage = ($firepower - $shipShields);
 								} else {
-									$schuss_auf_huelle = 0;
-									$angreifer_schilde[$schuss_nach_id2][$schuss_nach_id][$selected_ship] -= $feuerkraft;
-									$runde[$i]['angreifer']['schilde_weg'] += $feuerkraft;
+									$hullDamage = 0;
+									$attackerShields[$targetShotsById][$shotsById][$selected_ship] -= $firepower;
+									$round[$i]['angreifer']['schilde_weg'] += $firepower;
 								}
 
-								if ($schuss_auf_huelle > 0) {
-									$angreifer_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] -= $feuerkraft;
+								if ($hullDamage > 0) {
+									$attackerHull[$targetShotsById][$shotsById][$selected_ship] -= $firepower;
 
-									if ($angreifer_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] <= 0) {
-										$delete_angreifer[] = $rand . "*XXXX*" . $schuss_nach_id . "*XXXX*" . $schuss_nach_id2;
-										$rapidfire_vs = $schuss_nach_id;
+									if ($attackerHull[$targetShotsById][$shotsById][$selected_ship] <= 0) {
+										$destroyedAttackerUnits[] = $rand . "*XXXX*" . $shotsById . "*XXXX*" . $targetShotsById;
+										$rapidfire_vs = $shotsById;
 										$ship_rapidfire = true;
 									} else {
-										if ($angreifer_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] < 0)
-											$angreifer_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] = 0;
+										if ($attackerHull[$targetShotsById][$shotsById][$selected_ship] < 0)
+											$attackerHull[$targetShotsById][$shotsById][$selected_ship] = 0;
 
-										unset($huelle_start);
-										unset($prozent);
-										unset($einprozent);
+										unset($initialHull);
+										unset($percent);
+										unset($onePercent);
 
-										$huelle_start = $initialisierung['angreifer']['huelle'][$schuss_nach_id2][$schuss_nach_id];
+										$initialHull = $initialization['angreifer']['huelle'][$targetShotsById][$shotsById];
 
-										$einprozent = ($huelle_start / 100);
+										$onePercent = ($initialHull / 100);
 
-										$prozent = (100 - round($angreifer_huelle[$schuss_nach_id2][$schuss_nach_id][$selected_ship] / $einprozent));
+										$percent = (100 - round($attackerHull[$targetShotsById][$shotsById][$selected_ship] / $onePercent));
 
-										$zufall = mt_rand(1, 100);
+										$randomIndex = mt_rand(1, 100);
 
-										if ($prozent >= 30) {
-											if ($prozent <= $zufall) {
-												$delete_angreifer[] = $rand . "*XXXX*" . $schuss_nach_id . "*XXXX*" . $schuss_nach_id2;
+										if ($percent >= 30) {
+											if ($percent <= $randomIndex) {
+												$destroyedAttackerUnits[] = $rand . "*XXXX*" . $shotsById . "*XXXX*" . $targetShotsById;
 
-												$rapidfire_vs = $schuss_nach_id;
+												$rapidfire_vs = $shotsById;
 
 												$ship_rapidfire = true;
 											}
@@ -612,12 +612,12 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 								}
 
 								if ($ship_rapidfire) {
-									if ($rapidfire[$schiffid][$rapidfire_vs] > 0 && $rapidfire_anzahl <= 1250) {
-										$rapidfire_ = 100 * ($rapidfire[$schiffid][$rapidfire_vs] - 1) / $rapidfire[$schiffid][$rapidfire_vs];
+									if ($rapidfire[$shipId][$rapidfire_vs] > 0 && $rapidfireCount <= 1250) {
+										$rapidfire_ = 100 * ($rapidfire[$shipId][$rapidfire_vs] - 1) / $rapidfire[$shipId][$rapidfire_vs];
 
-										$zufall = mt_rand(1, 100);
+										$randomIndex = mt_rand(1, 100);
 
-										if ($zufall <= $rapidfire_) {
+										if ($randomIndex <= $rapidfire_) {
 											$fire = true;
 										}
 									} else
@@ -631,23 +631,23 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 			}
 		}
 		// #############
-		$delete_verteidiger = DoppelteWerteEntfernen($delete_verteidiger);
-		$delete_angreifer = DoppelteWerteEntfernen($delete_angreifer);
+		$destroyedDefenderUnits = RemoveDuplicateValues($destroyedDefenderUnits);
+		$destroyedAttackerUnits = RemoveDuplicateValues($destroyedAttackerUnits);
 
-		if (count($delete_verteidiger) > 0) {
-			foreach ($delete_verteidiger as $nummer => $inhalt) {
-				$split = explode("*XXXX*", $inhalt);
+		if (count($destroyedDefenderUnits) > 0) {
+			foreach ($destroyedDefenderUnits as $number => $contents) {
+				$split = explode("*XXXX*", $contents);
 
-				unset($zufall_verteidiger['a'][$split[0]]);
-				$verteidiger_schiffe[$split[2]][$split[1]]['anzahl']--;
+				unset($randomDefenders['a'][$split[0]]);
+				$defenderShips[$split[2]][$split[1]]['anzahl']--;
 			}
 		}
 
-		if (count($delete_angreifer) > 0) {
-			foreach ($delete_angreifer as $nummer => $inhalt) {
-				$split = explode("*XXXX*", $inhalt);
-				unset($zufall_angreifer['a'][$split[0]]);
-				$angreifer_schiffe[$split[2]][$split[1]]['anzahl']--;
+		if (count($destroyedAttackerUnits) > 0) {
+			foreach ($destroyedAttackerUnits as $number => $contents) {
+				$split = explode("*XXXX*", $contents);
+				unset($randomAttackers['a'][$split[0]]);
+				$attackerShips[$split[2]][$split[1]]['anzahl']--;
 			}
 		}
 
@@ -656,7 +656,7 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 	}
 
 
-	$ausgabe = '<html>
+	$output = '<html>
 <HEAD>
 <LINK rel="stylesheet" type="text/css" href="skins/epicblue/formate.css">
   <meta http-equiv="content-type" content="text/html; charset=ISO-8859-1" />
@@ -671,247 +671,247 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 	<br>
 ';
 
-	$runde_id = 0;
+	$roundIndex = 0;
 
-	$return_angreifer = array();
-	$return_verteidiger = array();
+	$attackerRounds = array();
+	$defenderRounds = array();
 
-	foreach ($runde as $rundeid) {
-		$runde_id++;
+	foreach ($round as $roundId) {
+		$roundIndex++;
 
-		$angreifer = $rundeid['angreifer'];
-		$verteidiger = $rundeid['verteidiger'];
+		$attacker = $roundId['angreifer'];
+		$defender = $roundId['verteidiger'];
 
-		$angreifer_komplettvernichtet = true;
-		$angreifer_nicht_vernichtet = array();
+		$attackerFullyDestroyed = true;
+		$attackerSurvived = array();
 
-		$verteidiger_komplettvernichtet = true;
-		$verteidiger_nicht_vernichtet = array();
+		$defenderFullyDestroyed = true;
+		$defenderSurvived = array();
 
-		foreach ($angreifer as $types => $array) {
+		foreach ($attacker as $types => $array) {
 			if ($types == "schiffe") {
 				for ($i = 1; $i <= count($array); $i++) {
-					$return_angreifer[$runde_id][$i]['typ'] = "<th>Typ</th>";
-					$return_angreifer[$runde_id][$i]['anz'] = "<th>Anz.</th>";
-					$return_angreifer[$runde_id][$i]['waffen'] = "<th>Bewaff.</th>";
-					$return_angreifer[$runde_id][$i]['schilde'] = "<th>Schilde</th>";
-					$return_angreifer[$runde_id][$i]['huelle'] = "<th>H&uuml;lle</th>";
+					$attackerRounds[$roundIndex][$i]['typ'] = "<th>Typ</th>";
+					$attackerRounds[$roundIndex][$i]['anz'] = "<th>Anz.</th>";
+					$attackerRounds[$roundIndex][$i]['waffen'] = "<th>Bewaff.</th>";
+					$attackerRounds[$roundIndex][$i]['schilde'] = "<th>Schilde</th>";
+					$attackerRounds[$roundIndex][$i]['huelle'] = "<th>H&uuml;lle</th>";
 				}
 
-				foreach ($array as $id => $schiffe) {
-					foreach ($schiffe as $schiffid => $xarray) {
-						$anzahl = $xarray['anzahl'];
+				foreach ($array as $id => $ships) {
+					foreach ($ships as $shipId => $xarray) {
+						$count = $xarray['anzahl'];
 
-						if (!empty($anzahl)) {
-							$angreifer_komplettvernichtet = false;
-							$angreifer_nicht_vernichtet[$runde_id][$id] = true;
+						if (!empty($count)) {
+							$attackerFullyDestroyed = false;
+							$attackerSurvived[$roundIndex][$id] = true;
 
-							$return_angreifer[$runde_id][$id]['typ'] .= "<th>" . getnamebyid($schiffid) . "</th>";
-							$return_angreifer[$runde_id][$id]['anz'] .= "<th>" . pretty_number($anzahl) . "</th>";
-							$return_angreifer[$runde_id][$id]['waffen'] .= "<th>" . pretty_number($initialisierung['angreifer']['waffen'][$id][$schiffid]) . "</th>";
-							$return_angreifer[$runde_id][$id]['schilde'] .= "<th>" . pretty_number($initialisierung['angreifer']['schilde'][$id][$schiffid]) . "</th>";
-							$return_angreifer[$runde_id][$id]['huelle'] .= "<th>" . pretty_number($initialisierung['angreifer']['huelle'][$id][$schiffid]) . "</th>";
+							$attackerRounds[$roundIndex][$id]['typ'] .= "<th>" . getnamebyid($shipId) . "</th>";
+							$attackerRounds[$roundIndex][$id]['anz'] .= "<th>" . pretty_number($count) . "</th>";
+							$attackerRounds[$roundIndex][$id]['waffen'] .= "<th>" . pretty_number($initialization['angreifer']['waffen'][$id][$shipId]) . "</th>";
+							$attackerRounds[$roundIndex][$id]['schilde'] .= "<th>" . pretty_number($initialization['angreifer']['schilde'][$id][$shipId]) . "</th>";
+							$attackerRounds[$roundIndex][$id]['huelle'] .= "<th>" . pretty_number($initialization['angreifer']['huelle'][$id][$shipId]) . "</th>";
 						}
 					}
 				}
 			}
 		}
 
-		foreach ($verteidiger as $types => $array) {
+		foreach ($defender as $types => $array) {
 			if ($types == "schiffe") {
 				for ($i = 1; $i <= count($array); $i++) {
-					$return_verteidiger[$runde_id][$i]['typ'] = "<th>Typ</th>";
-					$return_verteidiger[$runde_id][$i]['anz'] = "<th>Anz.</th>";
-					$return_verteidiger[$runde_id][$i]['waffen'] = "<th>Bewaff.</th>";
-					$return_verteidiger[$runde_id][$i]['schilde'] = "<th>Schilde</th>";
-					$return_verteidiger[$runde_id][$i]['huelle'] = "<th>H&uuml;lle</th>";
+					$defenderRounds[$roundIndex][$i]['typ'] = "<th>Typ</th>";
+					$defenderRounds[$roundIndex][$i]['anz'] = "<th>Anz.</th>";
+					$defenderRounds[$roundIndex][$i]['waffen'] = "<th>Bewaff.</th>";
+					$defenderRounds[$roundIndex][$i]['schilde'] = "<th>Schilde</th>";
+					$defenderRounds[$roundIndex][$i]['huelle'] = "<th>H&uuml;lle</th>";
 				}
 
-				foreach ($array as $id => $schiffe) {
-					foreach ($schiffe as $schiffid => $xarray) {
-						$anzahl = $xarray['anzahl'];
+				foreach ($array as $id => $ships) {
+					foreach ($ships as $shipId => $xarray) {
+						$count = $xarray['anzahl'];
 
-						if (!empty($anzahl)) {
-							$verteidiger_komplettvernichtet = false;
-							$verteidiger_nicht_vernichtet[$runde_id][$id] = true;
+						if (!empty($count)) {
+							$defenderFullyDestroyed = false;
+							$defenderSurvived[$roundIndex][$id] = true;
 
-							$return_verteidiger[$runde_id][$id]['typ'] .= "<th>" . getnamebyid($schiffid) . "</th>";
-							$return_verteidiger[$runde_id][$id]['anz'] .= "<th>" . pretty_number($anzahl) . "</th>";
-							$return_verteidiger[$runde_id][$id]['waffen'] .= "<th>" . pretty_number($initialisierung['verteidiger']['waffen'][$id][$schiffid]) . "</th>";
-							$return_verteidiger[$runde_id][$id]['schilde'] .= "<th>" . pretty_number($initialisierung['verteidiger']['schilde'][$id][$schiffid]) . "</th>";
-							$return_verteidiger[$runde_id][$id]['huelle'] .= "<th>" . pretty_number($initialisierung['verteidiger']['huelle'][$id][$schiffid]) . "</th>";
+							$defenderRounds[$roundIndex][$id]['typ'] .= "<th>" . getnamebyid($shipId) . "</th>";
+							$defenderRounds[$roundIndex][$id]['anz'] .= "<th>" . pretty_number($count) . "</th>";
+							$defenderRounds[$roundIndex][$id]['waffen'] .= "<th>" . pretty_number($initialization['verteidiger']['waffen'][$id][$shipId]) . "</th>";
+							$defenderRounds[$roundIndex][$id]['schilde'] .= "<th>" . pretty_number($initialization['verteidiger']['schilde'][$id][$shipId]) . "</th>";
+							$defenderRounds[$roundIndex][$id]['huelle'] .= "<th>" . pretty_number($initialization['verteidiger']['huelle'][$id][$shipId]) . "</th>";
 						}
 					}
 				}
 			}
 		}
 
-		$ausgabe .= "
+		$output .= "
 	<table border=1 width=100%>
 		<tr>";
 
-		for ($i = 1; $i <= count($return_angreifer[$runde_id]); $i++) {
-			$ausgabe .= "
+		for ($i = 1; $i <= count($attackerRounds[$roundIndex]); $i++) {
+			$output .= "
 			<th>
 				<br>
 				<center>
-					Angreifer " . $angreifer_daten[$i]['name'] . " (" . $angreifer_daten[$i]['koords'] . ")";
-			if ($runde_id == 1) {
-				$ausgabe .= "
+					Angreifer " . $attackerData[$i]['name'] . " (" . $attackerData[$i]['koords'] . ")";
+			if ($roundIndex == 1) {
+				$output .= "
 					<br>
-					Waffen: " . ($angreifer_techniken[$i]['waffen'] * 10) . "% Schilde: " . ($angreifer_techniken[$i]['schilde'] * 10) . "% H&uuml;lle: " . ($angreifer_techniken[$i]['panzerung'] * 10) . "%";
+					Waffen: " . ($attackerTechnologies[$i]['waffen'] * 10) . "% Schilde: " . ($attackerTechnologies[$i]['schilde'] * 10) . "% H&uuml;lle: " . ($attackerTechnologies[$i]['panzerung'] * 10) . "%";
 			}
 
-			if ($angreifer_nicht_vernichtet[$runde_id][$i]) {
-				$ausgabe .= "<table border=1>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_angreifer[$runde_id][$i]['typ'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_angreifer[$runde_id][$i]['anz'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_angreifer[$runde_id][$i]['waffen'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_angreifer[$runde_id][$i]['schilde'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_angreifer[$runde_id][$i]['huelle'];
-				$ausgabe .= "</tr>";
+			if ($attackerSurvived[$roundIndex][$i]) {
+				$output .= "<table border=1>";
+				$output .= "<tr>";
+				$output .= $attackerRounds[$roundIndex][$i]['typ'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $attackerRounds[$roundIndex][$i]['anz'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $attackerRounds[$roundIndex][$i]['waffen'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $attackerRounds[$roundIndex][$i]['schilde'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $attackerRounds[$roundIndex][$i]['huelle'];
+				$output .= "</tr>";
 
-				$ausgabe .= "</table>";
+				$output .= "</table>";
 			} else {
-				$ausgabe .= "<br>
+				$output .= "<br>
 			Vernichtet";
 			}
 
-			$ausgabe .= "
+			$output .= "
 				</center>
 			</th>";
 		}
 
-		$ausgabe .= "
+		$output .= "
 		</tr></table>";
 
-		$ausgabe .= "
+		$output .= "
 	<table border=1 width=100%>
 		<tr>";
 
-		for ($i = 1; $i <= count($return_verteidiger[$runde_id]); $i++) {
-			$ausgabe .= "
+		for ($i = 1; $i <= count($defenderRounds[$roundIndex]); $i++) {
+			$output .= "
 			<th>
 				<br>
 				<center>
-					Verteidiger " . $verteidiger_daten[$i]['name'] . " (" . $verteidiger_daten[$i]['koords'] . ")";
-			if ($runde_id == 1) {
-				$ausgabe .= "
+					Verteidiger " . $defenderData[$i]['name'] . " (" . $defenderData[$i]['koords'] . ")";
+			if ($roundIndex == 1) {
+				$output .= "
 					<br>
-					Waffen: " . ($verteidiger_techniken[$i]['waffen'] * 10) . "% Schilde: " . ($verteidiger_techniken[$i]['schilde'] * 10) . "% H&uuml;lle: " . ($verteidiger_techniken[$i]['panzerung'] * 10) . "%";
+					Waffen: " . ($defenderTechnologies[$i]['waffen'] * 10) . "% Schilde: " . ($defenderTechnologies[$i]['schilde'] * 10) . "% H&uuml;lle: " . ($defenderTechnologies[$i]['panzerung'] * 10) . "%";
 			}
 
-			if ($verteidiger_nicht_vernichtet[$runde_id][$i]) {
-				$ausgabe .= "<table border=1>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_verteidiger[$runde_id][$i]['typ'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_verteidiger[$runde_id][$i]['anz'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_verteidiger[$runde_id][$i]['waffen'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_verteidiger[$runde_id][$i]['schilde'];
-				$ausgabe .= "</tr>";
-				$ausgabe .= "<tr>";
-				$ausgabe .= $return_verteidiger[$runde_id][$i]['huelle'];
-				$ausgabe .= "</tr>";
+			if ($defenderSurvived[$roundIndex][$i]) {
+				$output .= "<table border=1>";
+				$output .= "<tr>";
+				$output .= $defenderRounds[$roundIndex][$i]['typ'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $defenderRounds[$roundIndex][$i]['anz'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $defenderRounds[$roundIndex][$i]['waffen'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $defenderRounds[$roundIndex][$i]['schilde'];
+				$output .= "</tr>";
+				$output .= "<tr>";
+				$output .= $defenderRounds[$roundIndex][$i]['huelle'];
+				$output .= "</tr>";
 
-				$ausgabe .= "</table>";
+				$output .= "</table>";
 			} else {
-				$ausgabe .= "<br>Vernichtet";
+				$output .= "<br>Vernichtet";
 			}
 
-			$ausgabe .= "
+			$output .= "
 				</center>
 			</th>";
 		}
 
-		$ausgabe .= "
+		$output .= "
 		</tr>
 	</table>";
 
-		if (!$verteidiger_komplettvernichtet && !$angreifer_komplettvernichtet) {
-			$ausgabe .= "
+		if (!$defenderFullyDestroyed && !$attackerFullyDestroyed) {
+			$output .= "
 	<br>
 	<center>
-		Die angreifende Flotte schie&szlig;t insgesamt <b>" . pretty_number($runde[$runde_id]['angreifer']['schuesse']) . "</b> mal mit Gesamtst&auml;rke <b>" . pretty_number($runde[$runde_id]['angreifer']['schusskraft']) . "</b> auf den Verteidiger.
-		Die Schilde des Verteidigers absorbieren <b>" . pretty_number($runde[$runde_id]['verteidiger']['schilde_weg']) . "</b> Schadenspunkte
+		Die angreifende Flotte schie&szlig;t insgesamt <b>" . pretty_number($round[$roundIndex]['angreifer']['schuesse']) . "</b> mal mit Gesamtst&auml;rke <b>" . pretty_number($round[$roundIndex]['angreifer']['schusskraft']) . "</b> auf den Verteidiger.
+		Die Schilde des Verteidigers absorbieren <b>" . pretty_number($round[$roundIndex]['verteidiger']['schilde_weg']) . "</b> Schadenspunkte
 		<br>
-		Die verteidigende Flotte schie&szlig;t insgesamt <b>" . pretty_number($runde[$runde_id]['verteidiger']['schuesse']) . "</b> mal mit Gesamtst&auml;rke <b>" . pretty_number($runde[$runde_id]['verteidiger']['schusskraft']) . "</b> auf den Angreifer.
-		Die Schilde des Angreifers absorbieren <b>" . pretty_number($runde[$runde_id]['angreifer']['schilde_weg']) . "</b> Schadenspunkte
+		Die verteidigende Flotte schie&szlig;t insgesamt <b>" . pretty_number($round[$roundIndex]['verteidiger']['schuesse']) . "</b> mal mit Gesamtst&auml;rke <b>" . pretty_number($round[$roundIndex]['verteidiger']['schusskraft']) . "</b> auf den Angreifer.
+		Die Schilde des Angreifers absorbieren <b>" . pretty_number($round[$roundIndex]['angreifer']['schilde_weg']) . "</b> Schadenspunkte
 	</center>";
 		} else {
-			if ($verteidiger_komplettvernichtet) {
-				$ausgang = "angreifer";
-			} elseif ($angreifer_komplettvernichtet) {
-				$ausgang = "verteidiger";
+			if ($defenderFullyDestroyed) {
+				$outcome = "angreifer";
+			} elseif ($attackerFullyDestroyed) {
+				$outcome = "verteidiger";
 			} else {
-				$ausgang = "unentschieden";
+				$outcome = "unentschieden";
 			}
 		}
 	}
 
-	if ($ausgang == "angreifer") {
-		$ausgabe .= "
+	if ($outcome == "angreifer") {
+		$output .= "
 	<p>Der Angreifer die Schlacht gewonnen!
 	<br>
 			";
 
-		$angreifer_kapazitaet = array();
-		$angreifer_gesamt_kapazitaet = 0;
+		$attackerCapacity = array();
+		$totalAttackerCapacity = 0;
 
-		foreach ($angreifer_schiffe as $id => $arrayx) {
-			foreach ($arrayx as $schiffid => $array) {
-				$anzahl = $array['anzahl'];
+		foreach ($attackerShips as $id => $arrayx) {
+			foreach ($arrayx as $shipId => $array) {
+				$count = $array['anzahl'];
 
-				$angreifer_kapazitaet[$id] += ($pricelist[$schiffid]['capacity'] * $anzahl);
-				$angreifer_gesamt_kapazitaet += ($pricelist[$schiffid]['capacity'] * $anzahl);
+				$attackerCapacity[$id] += ($pricelist[$shipId]['capacity'] * $count);
+				$totalAttackerCapacity += ($pricelist[$shipId]['capacity'] * $count);
 			}
 		}
 
-		$max_metall = floor($ressis['metall'] / 2);
-		$max_kristall = floor($ressis['kristall'] / 2);
-		$max_deut = floor($ressis['deuterium'] / 2);
+		$maxMetal = floor($resources['metall'] / 2);
+		$maxCrystal = floor($resources['kristall'] / 2);
+		$max_deut = floor($resources['deuterium'] / 2);
 
-		$einprozent = ($angreifer_gesamt_kapazitaet / 100);
+		$onePercent = ($totalAttackerCapacity / 100);
 
-		$angreifer_beute_metall = 0;
-		$angreifer_beute_kristall = 0;
-		$angreifer_beute_deuterium = 0;
+		$lootedMetal = 0;
+		$lootedCrystal = 0;
+		$lootedDeuterium = 0;
 
-		$angreifer_beute = array();
+		$attackerLoot = array();
 
-		$anzahl = count($angreifer_kapazitaet);
+		$count = count($attackerCapacity);
 
-		foreach ($angreifer_kapazitaet as $id => $kapazitaet) {
-			$prozent = (($kapazitaet / 100) / ($angreifer_gesamt_kapazitaet / 100) * 100);
+		foreach ($attackerCapacity as $id => $capacity) {
+			$percent = (($capacity / 100) / ($totalAttackerCapacity / 100) * 100);
 
-			$max_metall_user = (($max_metall / 100) * $prozent);
-			$max_kristall_user = (($max_kristall / 100) * $prozent);
-			$max_deut_user = (($max_deut / 100) * $prozent);
+			$maxUserMetal = (($maxMetal / 100) * $percent);
+			$maxUserCrystal = (($maxCrystal / 100) * $percent);
+			$max_deut_user = (($max_deut / 100) * $percent);
 
-			if (!empty($max_metall_user) && $max_metall_user < 1) {
-				$max_metall_user = 1;
+			if (!empty($maxUserMetal) && $maxUserMetal < 1) {
+				$maxUserMetal = 1;
 			} else {
-				$max_metall_user = floor($max_metall_user);
+				$maxUserMetal = floor($maxUserMetal);
 			}
 
-			if (!empty($max_kristall_user) && $max_kristall_user < 1) {
-				$max_kristall_user = 1;
+			if (!empty($maxUserCrystal) && $maxUserCrystal < 1) {
+				$maxUserCrystal = 1;
 			} else {
-				$max_kristall_user = floor($max_kristall_user);
+				$maxUserCrystal = floor($maxUserCrystal);
 			}
 
 			if (!empty($max_deut_user) && $max_deut_user < 1) {
@@ -920,153 +920,153 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 				$max_deut_user = floor($max_deut_user);
 			}
 
-			if (($max_metall_user + $max_kristall_user + $max_deut_user) >= $kapazitaet) {
-				$angreifer_beute[$id]['metall'] += $max_metall_user;
-				$angreifer_beute[$id]['kristall'] += $max_kristall_user;
-				$angreifer_beute[$id]['deut'] += $max_deut_user;
+			if (($maxUserMetal + $maxUserCrystal + $max_deut_user) >= $capacity) {
+				$attackerLoot[$id]['metall'] += $maxUserMetal;
+				$attackerLoot[$id]['kristall'] += $maxUserCrystal;
+				$attackerLoot[$id]['deut'] += $max_deut_user;
 
-				$angreifer_beute_metall += $max_metall_user;
-				$angreifer_beute_kristall += $max_kristall_user;
-				$angreifer_beute_deuterium += $max_deut_user;
+				$lootedMetal += $maxUserMetal;
+				$lootedCrystal += $maxUserCrystal;
+				$lootedDeuterium += $max_deut_user;
 			} else {
-				$drittel = ($kapazitaet / 3);
+				$oneThird = ($capacity / 3);
 
-				if ($drittel <= $max_metall_user) {
-					$angreifer_beute[$id]['metall'] += $drittel;
-					$angreifer_beute_metall += $drittel;
+				if ($oneThird <= $maxUserMetal) {
+					$attackerLoot[$id]['metall'] += $oneThird;
+					$lootedMetal += $oneThird;
 				} else {
-					$angreifer_beute[$id]['metall'] += $max_metall_user;
-					$angreifer_beute_metall += $max_metall_user;
+					$attackerLoot[$id]['metall'] += $maxUserMetal;
+					$lootedMetal += $maxUserMetal;
 				}
 
-				if ($drittel <= $max_kristall_user) {
-					$angreifer_beute[$id]['kristall'] += $drittel;
-					$angreifer_beute_kristall += $drittel;
+				if ($oneThird <= $maxUserCrystal) {
+					$attackerLoot[$id]['kristall'] += $oneThird;
+					$lootedCrystal += $oneThird;
 				} else {
-					$angreifer_beute[$id]['kristall'] += $max_kristall_user;
-					$angreifer_beute_kristall += $max_kristall_user;
+					$attackerLoot[$id]['kristall'] += $maxUserCrystal;
+					$lootedCrystal += $maxUserCrystal;
 				}
 
-				if ($drittel <= $max_deut_user) {
-					$angreifer_beute[$id]['deut'] += $drittel;
-					$angreifer_beute_deuterium += $drittel;
+				if ($oneThird <= $max_deut_user) {
+					$attackerLoot[$id]['deut'] += $oneThird;
+					$lootedDeuterium += $oneThird;
 				} else {
-					$angreifer_beute[$id]['deut'] += $max_deut_user;
-					$angreifer_beute_deuterium += $max_deut_user;
+					$attackerLoot[$id]['deut'] += $max_deut_user;
+					$lootedDeuterium += $max_deut_user;
 				}
 			}
 		}
 
-		$ausgabe .= "
-	Er erbeutet<br><b>" . pretty_number($angreifer_beute_metall) . "</b> Metall, <b>" . pretty_number($angreifer_beute_kristall) . "</b> Kristall und <b>" . pretty_number($angreifer_beute_deuterium) . "</b> Deuterium
+		$output .= "
+	Er erbeutet<br><b>" . pretty_number($lootedMetal) . "</b> Metall, <b>" . pretty_number($lootedCrystal) . "</b> Kristall und <b>" . pretty_number($lootedDeuterium) . "</b> Deuterium
 	<br>";
-	} elseif ($angreifer_komplettvernichtet) {
-		$ausgang = "verteidiger";
+	} elseif ($attackerFullyDestroyed) {
+		$outcome = "verteidiger";
 	} else {
-		$ausgang = "unentschieden";
+		$outcome = "unentschieden";
 	}
 
-	$units_angreifer_start = 0;
-	$units_angreifer_end = 0;
+	$initialAttackerUnits = 0;
+	$finalAttackerUnits = 0;
 
-	$units_verteidiger_start = 0;
-	$units_verteidiger_end = 0;
+	$initialDefenderUnits = 0;
+	$finalDefenderUnits = 0;
 
-	$verlusteangreifer_schiffe = array();
-	$verlusteverteidiger_schiffe = array();
+	$attackerShipLosses = array();
+	$defenderShipLosses = array();
 
-	$verluste_verteidigung = array();
+	$defenseLosses = array();
 
-	foreach ($angreifer_schiffe_start as $id => $array) {
-		foreach ($array as $schiffid => $arrayx) {
-			$anzahl = $arrayx['anzahl'];
+	foreach ($initialAttackerShips as $id => $array) {
+		foreach ($array as $shipId => $arrayx) {
+			$count = $arrayx['anzahl'];
 
-			$units = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) * $anzahl);
-			$units_angreifer_start += $units;
+			$units = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) * $count);
+			$initialAttackerUnits += $units;
 
-			$verlusteangreifer_schiffe[$schiffid] += $anzahl;
+			$attackerShipLosses[$shipId] += $count;
 		}
 	}
 
 	$fleet_array = array();
-	$angr_schiffe = 0;
-	if (count($angreifer_schiffe) > 0) {
-		foreach ($angreifer_schiffe as $id => $array) {
-			foreach ($array as $schiffid => $arrayx) {
-				$anzahl = $arrayx['anzahl'];
+	$attackingShips = 0;
+	if (count($attackerShips) > 0) {
+		foreach ($attackerShips as $id => $array) {
+			foreach ($array as $shipId => $arrayx) {
+				$count = $arrayx['anzahl'];
 
-				$units = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) * $anzahl);
-				$units_angreifer_end += $units;
+				$units = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) * $count);
+				$finalAttackerUnits += $units;
 
-				$verlusteangreifer_schiffe[$schiffid] -= $anzahl;
+				$attackerShipLosses[$shipId] -= $count;
 
-				$fleet_array[$id] .= $schiffid . "," . $anzahl . ";";
-				$angr_schiffe ++;
+				$fleet_array[$id] .= $shipId . "," . $count . ";";
+				$attackingShips ++;
 			}
 		}
 	}
 
-	if (count($verteidiger_schiffe_start) > 0) {
-		foreach ($verteidiger_schiffe_start as $id => $array) {
-			foreach ($array as $schiffid => $arrayx) {
-				$anzahl = $arrayx['anzahl'];
+	if (count($initialDefenderShips) > 0) {
+		foreach ($initialDefenderShips as $id => $array) {
+			foreach ($array as $shipId => $arrayx) {
+				$count = $arrayx['anzahl'];
 
-				$units = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) * $anzahl);
-				$units_verteidiger_start += $units;
+				$units = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) * $count);
+				$initialDefenderUnits += $units;
 
-				$verlusteverteidiger_schiffe[$schiffid] += $anzahl;
+				$defenderShipLosses[$shipId] += $count;
 			}
 		}
 	}
 
-	if (count($verteidiger_schiffe) > 0) {
-		foreach ($verteidiger_schiffe as $id => $array) {
-			foreach ($array as $schiffid => $arrayx) {
-				$anzahl = $arrayx['anzahl'];
+	if (count($defenderShips) > 0) {
+		foreach ($defenderShips as $id => $array) {
+			foreach ($array as $shipId => $arrayx) {
+				$count = $arrayx['anzahl'];
 
-				$units = (($pricelist[$schiffid]['metal'] + $pricelist[$schiffid]['crystal']) * $anzahl);
-				$units_verteidiger_end += $units;
+				$units = (($pricelist[$shipId]['metal'] + $pricelist[$shipId]['crystal']) * $count);
+				$finalDefenderUnits += $units;
 
-				$verlusteverteidiger_schiffe[$schiffid] -= $anzahl;
+				$defenderShipLosses[$shipId] -= $count;
 			}
 		}
 	}
 
-	$metall = 0;
-	$kristall = 0;
+	$metal = 0;
+	$crystal = 0;
 
-	if (count($verlusteverteidiger_schiffe) > 0) {
-		foreach ($verlusteverteidiger_schiffe as $schiffid => $anzahl) {
-			if ($anzahl > 0 && $schiffid < 400) {
-				$metall += (($pricelist[$schiffid]['metal'] * 0.3) * $anzahl);
-				$kristall += (($pricelist[$schiffid]['crystal'] * 0.3) * $anzahl);
-			} elseif ($schiffid > 400 && $schiffid < 500) {
-				$verluste_verteidigung[$schiffid] += $anzahl;
+	if (count($defenderShipLosses) > 0) {
+		foreach ($defenderShipLosses as $shipId => $count) {
+			if ($count > 0 && $shipId < 400) {
+				$metal += (($pricelist[$shipId]['metal'] * 0.3) * $count);
+				$crystal += (($pricelist[$shipId]['crystal'] * 0.3) * $count);
+			} elseif ($shipId > 400 && $shipId < 500) {
+				$defenseLosses[$shipId] += $count;
 			}
 		}
 	}
 
-	if (count($verlusteangreifer_schiffe) > 0) {
-		foreach ($verlusteangreifer_schiffe as $schiffid => $anzahl) {
-			if ($anzahl > 0 && $schiffid > 400 && $schiffid < 500) {
-				$metall += (($pricelist[$schiffid]['metal'] * 0.3) * $anzahl);
-				$kristall += (($pricelist[$schiffid]['crystal'] * 0.3) * $anzahl);
+	if (count($attackerShipLosses) > 0) {
+		foreach ($attackerShipLosses as $shipId => $count) {
+			if ($count > 0 && $shipId > 400 && $shipId < 500) {
+				$metal += (($pricelist[$shipId]['metal'] * 0.3) * $count);
+				$crystal += (($pricelist[$shipId]['crystal'] * 0.3) * $count);
 			}
 		}
 	}
 
 	$repair = array();
 
-	if (count($verlusteverteidiger_schiffe) > 0) {
-		foreach ($verlusteverteidiger_schiffe as $schiffid => $anzahl) {
-			if ($schiffid > 400 && $schiffid < 500) {
-				for ($k = 0; $k < $anzahl; $k++) {
-					$zufall = mt_rand(0, 100);
+	if (count($defenderShipLosses) > 0) {
+		foreach ($defenderShipLosses as $shipId => $count) {
+			if ($shipId > 400 && $shipId < 500) {
+				for ($k = 0; $k < $count; $k++) {
+					$randomIndex = mt_rand(0, 100);
 
-					if ($zufall <= 70) {
-						$repair[$schiffid]++;
+					if ($randomIndex <= 70) {
+						$repair[$shipId]++;
 					} else {
-						$return_delete[$schiffid]++;
+						$return_delete[$shipId]++;
 					}
 				}
 			}
@@ -1076,23 +1076,23 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 	$repairtext = "";
 
 	$x = 0;
-	$irgendwas = false;
+	$hasRepairs = false;
 
-	foreach ($repair as $schiffid => $anzahl) {
+	foreach ($repair as $shipId => $count) {
 		$x++;
-		$repairtext .= "<b>" . $anzahl . "</b> " . get_komplett_name($schiffid);
+		$repairtext .= "<b>" . $count . "</b> " . GetFullUnitName($shipId);
 
 		if ($x < count($repair)) {
 			$repairtext .= ", ";
-			$irgendwas = true;
-		} elseif ($x == count($repair)-1 && $irgendwas)
+			$hasRepairs = true;
+		} elseif ($x == count($repair)-1 && $hasRepairs)
 			$rapirtext .= " und ";
 
-		$verteidiger_schiffe[$schiffid] += $anzahl;
+		$defenderShips[$shipId] += $count;
 	}
 
-	$verluste_verteidiger = ($units_verteidiger_start - $units_verteidiger_end);
-	$verluste_angreifer = ($units_angreifer_start - $units_angreifer_end);
+	$defenderLosses = ($initialDefenderUnits - $finalDefenderUnits);
+	$attackerLosses = ($initialAttackerUnits - $finalAttackerUnits);
 
 	$mtime = microtime();
 	$mtime = explode(" ", $mtime);
@@ -1101,14 +1101,14 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 
 	$totaltime = round($endtime - $starttime, 5);
 
-	$ausgabe_verteidiger .= $ausgabe . "
+	$defenderOutput .= $output . "
 	<p>
 	<br>
-	Der Angreifer hat insgesamt " . pretty_number($verluste_angreifer) . " Units verloren.
+	Der Angreifer hat insgesamt " . pretty_number($attackerLosses) . " Units verloren.
 	<br>
-	Der Verteidiger hat insgesamt " . pretty_number($verluste_verteidiger) . " Units verloren.
+	Der Verteidiger hat insgesamt " . pretty_number($defenderLosses) . " Units verloren.
 	<br>
-	Auf diesen Raumkoordinaten liegen nun <b>" . pretty_number($metall) . "</b> Metall und <b>" . pretty_number($kristall) . "</b> Kristall.
+	Auf diesen Raumkoordinaten liegen nun <b>" . pretty_number($metal) . "</b> Metall und <b>" . pretty_number($crystal) . "</b> Kristall.
 	<br>" . $repairtext . " liessen sich reparieren.
 	<br><br>
 	Der Server brauchte <b>" . $totaltime . "</b> Sekunden um den Kampf auszutragen!
@@ -1119,14 +1119,14 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 </BODY>
 </html>";
 
-	$ausgabe_angreifer .= $ausgabe . "
+	$attackerOutput .= $output . "
 	<p>
 	<br>
-	Der Angreifer hat insgesamt " . pretty_number($verluste_angreifer) . " Units verloren.
+	Der Angreifer hat insgesamt " . pretty_number($attackerLosses) . " Units verloren.
 	<br>
-	Der Verteidiger hat insgesamt " . pretty_number($verluste_verteidiger) . " Units verloren.
+	Der Verteidiger hat insgesamt " . pretty_number($defenderLosses) . " Units verloren.
 	<br>
-	Auf diesen Raumkoordinaten liegen nun <b>" . pretty_number($metall) . "</b> Metall und <b>" . pretty_number($kristall) . "</b> Kristall.
+	Auf diesen Raumkoordinaten liegen nun <b>" . pretty_number($metal) . "</b> Metall und <b>" . pretty_number($crystal) . "</b> Kristall.
 	<br><br>
 	Der Server brauchte <b>" . $totaltime . "</b> Sekunden um den Kampf auszutragen!
     </td>
@@ -1137,34 +1137,34 @@ function aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidi
 </html>";
 
 	$hashes = array();
-	$hashes['md5_angreifer'] = md5($ausgabe_angreifer);
-	$hashes['sha1_angreifer'] = sha1($ausgabe_angreifer);
+	$hashes['md5_angreifer'] = md5($attackerOutput);
+	$hashes['sha1_angreifer'] = sha1($attackerOutput);
 	$hashes['double_angreifer'] = $hashes['sha1_angreifer'] . $hashes['md5_angreifer'];
 
-	$hashes['md5_verteidiger'] = md5($ausgabe_verteidiger);
-	$hashes['sha1_verteidiger'] = sha1($ausgabe_verteidiger);
+	$hashes['md5_verteidiger'] = md5($defenderOutput);
+	$hashes['sha1_verteidiger'] = sha1($defenderOutput);
 	$hashes['double_verteidiger'] = $hashes['sha1_verteidiger'] . $hashes['md5_verteidiger'];
 
 	$return = array();
-	$return['ausgabe_angreifer'] = $ausgabe_angreifer;
-	$return['ausgabe_verteidger'] = $ausgabe_verteidiger;
-	$return['angreifer_schiffe'] = $angreifer_schiffe;
-	$return['verteidiger_schiffe'] = $verteidiger_schiffe;
+	$return['ausgabe_angreifer'] = $attackerOutput;
+	$return['ausgabe_verteidger'] = $defenderOutput;
+	$return['angreifer_schiffe'] = $attackerShips;
+	$return['verteidiger_schiffe'] = $defenderShips;
 	$return['hashes'] = $hashes;
 	$return['delete'] = $return_delete;
-	$return['tf'] = array("m" => $metall, "k" => $kristall);
-	$return['units'] = array("a" => $verluste_angreifer, "v" => $verluste_verteidiger);
-	$return['ausgang'] = $ausgang;
-	$return['beute'] = $angreifer_beute;
-	$return['endrunde'] = $endrunde;
-	$return['fleet_amount'] = $angr_schiffe;
+	$return['tf'] = array("m" => $metal, "k" => $crystal);
+	$return['units'] = array("a" => $attackerLosses, "v" => $defenderLosses);
+	$return['ausgang'] = $outcome;
+	$return['beute'] = $attackerLoot;
+	$return['endrunde'] = $lastRound;
+	$return['fleet_amount'] = $attackingShips;
 	$return['fleet_array'] = $fleet_array;
 
 	return $return;
 }
 
-// aks(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-$angreifer_schiffe =
+// SimulateLegacyCombat(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+$attackerShips =
 array("1" =>
 	array(214 => array("id" => 214,
 			"anzahl" => 1000,
@@ -1177,7 +1177,7 @@ array("1" =>
 		)
 	);
 
-$verteidiger_schiffe =
+$defenderShips =
 array("1" =>
 	array(213 => array("id" => 213,
 			"anzahl" => 1
@@ -1196,7 +1196,7 @@ array("1" =>
 		),
 	);
 
-$angreifer_techniken =
+$attackerTechnologies =
 array("1" =>
 	array("waffen" => 1,
 		"schilde" => 2,
@@ -1209,7 +1209,7 @@ array("1" =>
 		)
 	);
 
-$angreifer_daten = array(1 => array("koords" => "1:1:1",
+$attackerData = array(1 => array("koords" => "1:1:1",
 		"name" => "Test1",
 		"id" => 1
 		),
@@ -1219,7 +1219,7 @@ $angreifer_daten = array(1 => array("koords" => "1:1:1",
 		)
 	);
 
-$verteidiger_daten = array(1 => array("koords" => "1:1:3",
+$defenderData = array(1 => array("koords" => "1:1:3",
 		"name" => "Test3",
 		"id" => 1
 		),
@@ -1229,7 +1229,7 @@ $verteidiger_daten = array(1 => array("koords" => "1:1:3",
 		)
 	);
 
-$verteidiger_techniken =
+$defenderTechnologies =
 array("1" =>
 	array("waffen" => 1,
 		"schilde" => 2,
@@ -1242,7 +1242,7 @@ array("1" =>
 		)
 	);
 
-$ressis = array("metall" => 10010,
+$resources = array("metall" => 10010,
 	"kristall" => 111,
 	"deuterium" => 124);
 
@@ -1313,7 +1313,7 @@ $pricelist = array(
 
 	);
 
-$x = aks($angreifer_daten, $verteidiger_daten, $angreifer_schiffe, $verteidiger_schiffe, $angreifer_techniken, $verteidiger_techniken, $ressis, $pricelist);
+$x = SimulateLegacyCombat($attackerData, $defenderData, $attackerShips, $defenderShips, $attackerTechnologies, $defenderTechnologies, $resources, $pricelist);
 
 print_r($x);
 

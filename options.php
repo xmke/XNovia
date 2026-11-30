@@ -47,7 +47,7 @@ require_once dirname(__FILE__) .'/common.php';
              `urlaubs_until` = '0'
              WHERE `id` = '".$user['id']."' LIMIT 1", "users");
 
-//Remise des mines au retour du mod vacance
+//Restore mine production after vacation mode.
 
           $query = doquery("SELECT * FROM {{table}} WHERE id_owner = '{$user['id']}'", 'planets');
           while($id = mysqli_fetch_array($query)){
@@ -135,13 +135,13 @@ require_once dirname(__FILE__) .'/common.php';
 
        // Modo vacaciones
        if (isset($_POST["urlaubs_modus"]) && $_POST["urlaubs_modus"] == 'on') {
-       //Selectionne si le joueur a des flottes en vol
+       //Check whether the player has fleets in flight.
        	$fleet  = doquery("SELECT COUNT(fleet_owner) AS `actcnt` FROM {{table}} WHERE `fleet_owner` = '".$user['id']."';", 'fleets', true);
-       //Selectionne si le joueur a des batiments en construction
+       //Check whether the player has ongoing construction.
         $build  = doquery("SELECT COUNT(id_owner) AS `building` FROM {{table}} WHERE `id_owner` = '".$user['id']."' and `b_building`!=0;", 'planets', true);
-       //Selectionne si le joueur a des techno en cours
+       //Check whether the player has ongoing research.
         $tech  = doquery("SELECT COUNT(id) AS `tech` FROM {{table}} WHERE `id` = '".$user['id']."' and `b_tech_planet`!=0;", 'users', true);
-       //Selectionne si le joueur est en train de se faire attaquer
+       //Check whether the player is under attack.
         $attack  = doquery("SELECT COUNT(fleet_taget_owner) AS `attack` FROM {{table}} WHERE `fleet_taget_owner` = '".$user['id']."';", 'fleets', true);
        	if($fleet['actcnt']=='0' && $build['building']=='0' && $tech['tech']=='0' && $attack['attack']=='0') {
           $urlaubs_modus = "1";
@@ -181,7 +181,7 @@ require_once dirname(__FILE__) .'/common.php';
           $db_deaktjava = "0";
        }
 
-       /* Tri des planètes (topnav, empire....) */
+       /* Sort planets in the navigation and empire views. */
        $SetSort = isset($_POST['settings_sort']) ? mysqli_real_escape_string(Database::$dbHandle, $_POST['settings_sort']) : "";
        $SortMode = 0; //default : sort by ID
        switch($SetSort){
@@ -264,7 +264,7 @@ require_once dirname(__FILE__) .'/common.php';
        $parse['user_settings_bud'] = ($user['settings_bud'] == 1) ? " checked='checked'/":'';
 
 
-       //Pour le tri des planètes (@Todo, réécrire)
+       //TODO: Rewrite planet sorting.
        $parse['planetsort_id'] = $user['planet_sort'] == 0 ? "selected" : "";
        $parse['planetsort_name'] = $user['planet_sort'] == 1 ? "selected" : "";
        $parse['planetsort_coords'] = $user['planet_sort'] == 2 ? "selected" : "";

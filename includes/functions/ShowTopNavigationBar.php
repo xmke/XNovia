@@ -34,14 +34,14 @@ function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) {
 //	debug_print_backtrace();
 
 	if ($CurrentUser) {
-		// Actualisation des ressources de la planete
+		// Update the planet's resources.
 		PlanetResourceUpdate($CurrentUser, $CurrentPlanet, time());
 		$NavigationTPL       = gettemplate('topnav');
 
 		$parse               = $lang;
 		$parse['image']      = $CurrentPlanet['image'];
 
-		// Genearation de la combo des planetes du joueur
+		// Build the player's planet selector.
 		$PlanetList = array();
 		//$parse['planetlist'] = '';
 		$ThisUsersPlanets    = SortUserPlanets ( $CurrentUser );
@@ -87,7 +87,7 @@ function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) {
 			$parse['message'] = "0";
 		}
 
-		// Le tout passe dans la template
+		// Pass the data to the template.
 		$TopBar = $MustacheEngine->render( $NavigationTPL, $parse);
 	} else {
 		$TopBar = "";

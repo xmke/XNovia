@@ -46,13 +46,13 @@ function DoFleetJump ( $CurrentUser, $CurrentPlanet ) {
 			// Dit monsieur, ou je veux aller ca existe ???
 			$TargetPlanet = $_POST['jmpto'];
 			$TargetGate   = doquery ( "SELECT `id`, `sprungtor`, `last_jump_time` FROM {{table}} WHERE `id` = '". $TargetPlanet ."';", 'planets', true);
-			// Dit monsieur, ou je veux aller y a une porte de saut ???
+			// Check for a jump gate at the destination.
 			if ($TargetGate['sprungtor'] > 0) {
 				$RestString   = GetNextJumpWaitTime ( $TargetGate );
 				$NextDestTime = $RestString['value'];
 				// Dit monsieur, chez toi aussi peut y avoir un saut ???
 				if ( $NextDestTime == 0 ) {
-					// Bon j'ai eu toutes les autorisations, donc je compte les radis !!!
+					// Count the ships after all checks pass.
 					$ShipArray   = array();
 					$SubQueryOri = "";
 					$SubQueryDes = "";
@@ -78,7 +78,7 @@ function DoFleetJump ( $CurrentUser, $CurrentPlanet ) {
 						$QryUpdateOri .= "`id` = '". $CurrentPlanet['id'] ."';";
 						doquery ( $QryUpdateOri, 'planets');
 
-						// Addition à la lune d'arrivée !
+						// Add the ships to the destination moon.
 						$QryUpdateDes  = "UPDATE {{table}} SET ";
 						$QryUpdateDes .= $SubQueryDes;
 						$QryUpdateDes .= "`last_jump_time` = '". $JumpTime ."' ";
@@ -86,7 +86,7 @@ function DoFleetJump ( $CurrentUser, $CurrentPlanet ) {
 						$QryUpdateDes .= "`id` = '". $TargetGate['id'] ."';";
 						doquery ( $QryUpdateDes, 'planets');
 
-						// Deplacement vers la lune d'arrivée
+						// Move the fleet to the destination moon.
 						$QryUpdateUsr  = "UPDATE {{table}} SET ";
 						$QryUpdateUsr .= "`current_planet` = '". $TargetGate['id'] ."' ";
 						$QryUpdateUsr .= "WHERE ";

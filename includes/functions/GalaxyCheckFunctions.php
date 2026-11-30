@@ -34,7 +34,7 @@ function CheckAbandonMoonState ($lunarow) {
 	}
 }
 
-// Suppression complete d'une planete
+// Remove a planet and its associated records.
 function CheckAbandonPlanetState (&$planet) {
 	if ($planet['destruyed'] <= time()) {
 		$id = $planet['id'];

@@ -97,7 +97,7 @@ require_once dirname(__FILE__) .'/common.php';
 						$FleetType = false;
 					}
 
-					// Masquage des ressources transport�es
+					// Hide cargo details.
 					$FleetRow['fleet_resource_metal']     = 0;
 					$FleetRow['fleet_resource_crystal']   = 0;
 					$FleetRow['fleet_resource_deuterium'] = 0;
@@ -114,7 +114,7 @@ require_once dirname(__FILE__) .'/common.php';
 						}
 
 						if ($FleetType == true) {
-							// On n'affiche les flottes en retour que pour les flottes du possesseur de la planete
+							// Show returning fleets only to the planet owner.
 							$Label = "fe";
 							if ($EndTime > time()) {
 								$fpage[$EndTime]  = BuildFleetEventTable ( $FleetRow, 2, $FleetType, $Label, $Record );

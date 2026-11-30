@@ -41,7 +41,7 @@ $u = isset($_GET['u']) ? intval($_GET['u']) : 0;
 
 
 if ( $s == 1 && isset( $_GET['bid'] ) ) {
-	// Effacer une entree de la liste d'amis
+	// Remove an entry from the buddy list.
 	$bid = isset($_GET['bid']) ? mysqli_real_escape_string(Database::$dbHandle, $_GET['bid']) : "";
 
 	$buddy = doquery( "SELECT * FROM {{table}} WHERE `id` = '".$bid."';", 'buddy', true );
@@ -57,7 +57,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 		doquery( "DELETE FROM {{table}} WHERE `id` = '".$bid."';", 'buddy' );
 	}
 } elseif ( isset($_POST['s']) && $_POST["s"] == 3 && $_POST["a"] == 1 && $_POST["e"] == 1 && isset( $_POST["u"] ) ) {
-	// Traitement de l'enregistrement de la demande d'entree dans la liste d'amis
+	// Process the buddy request.
 	$uid = $user["id"];
 	$u = isset($_POST['u']) ? intval($_POST['u']) : 0;
 
@@ -78,7 +78,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 $page = "<br>";
 
 if ( $a == 2 && isset( $u ) ) {
-	// Saisie texte de demande d'entree dans la liste d'amis
+	// Enter a message for the buddy request.
 	$u = doquery( "SELECT id, username FROM {{table}} WHERE id='$u'", "users", true );
 	if ( isset( $u ) && $u["id"] != $user["id"] ) {
 		$page .= "

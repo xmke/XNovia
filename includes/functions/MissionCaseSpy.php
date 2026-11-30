@@ -49,7 +49,7 @@ function MissionCaseSpy ( $FleetRow ) {
 		$TargetUser			 = MergeUserTechnology($TargetUser);
 		$TargetSpyLvl        = $TargetUser['spy_tech'];
 
-	    // Actualisation des ressources de la planete.
+	    // Update the planet's resources.
       	PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
 
 		$fleet               = explode(";", $FleetRow['fleet_array']);

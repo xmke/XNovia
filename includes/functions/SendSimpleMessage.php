@@ -55,9 +55,9 @@ function SendSimpleMessage ( $Owner, $Sender, $Time, $Type, $From, $Subject, $Me
 }
 
 // Revision history :
-// 1.0 - Initial release (mise en fonction generique)
-// 1.1 - Ajout gestion des messages par type pour le module de messages
-// 1.2 - Correction bug (addslashes pour les zone texte pouvant contenir une apostrophe)
-// 1.3 - Correction bug (integration de la variable $Time pour afficher l'heure exacte de l'evenement pour les flottes)
+// 1.0 - Initial release as a reusable function.
+// 1.1 - Handle messages by type.
+// 1.2 - Fix apostrophe handling in text fields.
+// 1.3 - Use $Time to display the exact timestamp of fleet events.
 
 ?>

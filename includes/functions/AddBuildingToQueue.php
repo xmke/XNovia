@@ -53,7 +53,7 @@ function AddBuildingToQueue ( &$CurrentPlanet, $CurrentUser, $Element, $AddMode 
 	
 
 	if ( $QueueID != false ) {
-		// Faut verifier si l'Element que l'on veut integrer est deja dans le tableau !
+		// Check whether the item is already in the queue.
 		if ($QueueID > 1) {
 			$InArray = 0;
 			for ( $QueueElement = 0; $QueueElement < $ActualCount; $QueueElement++ ) {

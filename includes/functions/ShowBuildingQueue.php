@@ -34,7 +34,7 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 	$CurrentQueue  = $CurrentPlanet['b_building_id'];
 	$QueueID       = 0;
 	if ($CurrentQueue != 0) {
-		// Queue de fabrication documentée ... Y a au moins 1 element a construire !
+		// The construction queue contains at least one item.
 		$QueueArray    = explode ( ";", $CurrentQueue );
 		// Compte le nombre d'elements
 		$ActualCount   = count ( $QueueArray );
@@ -48,11 +48,11 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 	if ($ActualCount != 0) {
 		$PlanetID     = $CurrentPlanet['id'];
 		for ($QueueID = 0; $QueueID < $ActualCount; $QueueID++) {
-			// Chaque element de la liste de fabrication est un tableau de 5 données
+			// Each construction queue entry has five fields.
 			// [0] -> Le batiment
 			// [1] -> Le niveau du batiment
-			// [2] -> La durée de construction
-			// [3] -> L'heure théorique de fin de construction
+			// [2] -> Construction duration.
+			// [3] -> Expected completion time.
 			// [4] -> type d'action
 			$BuildArray   = explode (",", $QueueArray[$QueueID]);
 			$BuildEndTime = floor($BuildArray[3]);

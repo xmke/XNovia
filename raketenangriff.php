@@ -42,7 +42,7 @@ $g = intval($_GET['galaxy']);
 $s = intval($_GET['system']);
 $i = intval($_GET['planet']);
 $anz = intval($_POST['SendMI']);
-$pziel = $_POST['Target'];
+$primaryTargetId = $_POST['Target'];
 
 
 $currentplanet = doquery("SELECT * FROM {{table}} WHERE id={$user['current_planet']}",'planets',true);
@@ -73,7 +73,7 @@ elseif (mysqli_num_rows($tempvar3) != 1) {
 elseif ($anz > $iraks) {
 	$error = 1;
 }
-elseif ((!is_numeric($pziel) && $pziel != "all") OR ($pziel < 0 && $pziel > 7 && $pziel != "all")) {
+elseif ((!is_numeric($primaryTargetId) && $primaryTargetId != "all") OR ($primaryTargetId < 0 && $primaryTargetId > 7 && $primaryTargetId != "all")) {
 	$error = 1;
 }
 
@@ -84,12 +84,12 @@ if ($error == 1) {
 	exit();
 }
 
-$iraks_anzahl = $iraks;
+$missileCount = $iraks;
 
-if ($pziel == "all")
-	$pziel = 0;
+if ($primaryTargetId == "all")
+	$primaryTargetId = 0;
 else
-	$pziel = intval($pziel);
+	$primaryTargetId = intval($primaryTargetId);
 
 
 
@@ -98,16 +98,16 @@ $planet = doquery("SELECT * FROM {{table}} WHERE galaxy = ".$g." AND
 			planet = ".$i." AND
 			planet_type = 1", 'planets', true);
 
-$ziel_id = $planet['id_owner'];
+$targetId = $planet['id_owner'];
 
-$select = doquery("SELECT * FROM {{table}} WHERE id = ".$ziel_id, 'users', true);
+$select = doquery("SELECT * FROM {{table}} WHERE id = ".$targetId, 'users', true);
 $select = MergeUserTechnology($select);
 
 
 
- $verteidiger_panzerung = $select['defence_tech'];
- $angreifer_waffen = $user['military_tech'];
- $primaerziel = $pziel;
+ $defenderArmor = $select['defence_tech'];
+ $attackerWeapons = $user['military_tech'];
+ $primaryTarget = $primaryTargetId;
  $iraks = $anz;
  $def =
 		array(
@@ -146,15 +146,15 @@ $select = MergeUserTechnology($select);
 
 
 
-$flugzeit = round(((30 + (60 * $tempvar1)) * 2500) / $game_config['game_speed']);
+$flightTime = round(((30 + (60 * $tempvar1)) * 2500) / $game_config['game_speed']);
 
 
 
 /*
-include("./includes/raketenangriff.php");
+include("./includes/ResolveMissileAttack.php");
 
 
-$irak = raketenangriff($verteidiger_panzerung, $angreifer_waffen, $iraks, $def, $primaerziel);
+$irak = ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $primaryTarget);
 
  $ids = array(
 		0 => 401,
@@ -173,12 +173,12 @@ $irak = raketenangriff($verteidiger_panzerung, $angreifer_waffen, $iraks, $def, 
 
 
 
-foreach ($irak['verbleibt'] as $id => $anzahl) {
+foreach ($irak['remaining'] as $id => $count) {
 	if ($id < 10) {
 
 		$x = $resource[$ids[$id]];
 
-		doquery("UPDATE {{table}} SET ".$x." = '".$anzahl."' WHERE id = ".$ziel_id, 'planets');
+		doquery("UPDATE {{table}} SET ".$x." = '".$count."' WHERE id = ".$targetId, 'planets');
 
 
 	}
@@ -188,7 +188,7 @@ foreach ($irak['verbleibt'] as $id => $anzahl) {
 */
 
 doquery("INSERT INTO {{table}} SET
-		`zeit` = '".(time() + $flugzeit)."',
+		`zeit` = '".(time() + $flightTime)."',
 		`galaxy` = '".$g."',
 		`system` = '".$s."',
 		`planet` = '".$i."',
@@ -196,12 +196,12 @@ doquery("INSERT INTO {{table}} SET
 		`system_angreifer` = '".$currentplanet['system']."',
 		`planet_angreifer` = '".$currentplanet['planet']."',
 		`owner` = '".$user['id']."',
-		`zielid` = '".$ziel_id."',
+		`zielid` = '".$targetId."',
 		`anzahl` = '".$anz."',
-		`primaer` = '".$primaerziel."'", 'iraks');
+		`primaer` = '".$primaryTarget."'", 'iraks');
 
 
-doquery("UPDATE {{table}} SET interplanetary_misil = '".($iraks_anzahl - $anz)."' WHERE id = '".$user['current_planet']."'", 'planets');
+doquery("UPDATE {{table}} SET interplanetary_misil = '".($missileCount - $anz)."' WHERE id = '".$user['current_planet']."'", 'planets');
 
 
 if ($anz == 1)

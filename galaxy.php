@@ -156,4 +156,4 @@ require_once dirname(__FILE__) .'/common.php';
 // 1.0 - Created by Perberos
 // 1.1 - Modified by -MoF- (UGamela germany)
 // 1.2 - 1er Nettoyage Chlorel ...
-// 1.3 - 2eme Nettoyage Chlorel ... Mise en fonction et debuging complet
+// 1.3 - Chlorel's second cleanup and debugging pass.

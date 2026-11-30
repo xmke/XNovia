@@ -28,21 +28,21 @@
  *
  */
 
-function IsOfficierAccessible ($CurrentUser, $Officier) {
+function IsOfficerAvailable ($CurrentUser, $Officer) {
 	global $requirements, $resource, $pricelist;
 
-	if (isset($requirements[$Officier])) {
+	if (isset($requirements[$Officer])) {
 		$enabled = true;
-		foreach($requirements[$Officier] as $ReqOfficier => $OfficierLevel) {
-			if ($CurrentUser[$resource[$ReqOfficier]] &&
-				$CurrentUser[$resource[$ReqOfficier]] >= $OfficierLevel) {
+		foreach($requirements[$Officer] as $RequiredOfficer => $RequiredOfficerLevel) {
+			if ($CurrentUser[$resource[$RequiredOfficer]] &&
+				$CurrentUser[$resource[$RequiredOfficer]] >= $RequiredOfficerLevel) {
 				$enabled = 1;
 			} else {
 				return 0;
 			}
 		}
 	}
-	if ($CurrentUser[$resource[$Officier]] < $pricelist[$Officier]['max']  ) {
+	if ($CurrentUser[$resource[$Officer]] < $pricelist[$Officer]['max']  ) {
 		return 1;
 	} else {
 		return -1;

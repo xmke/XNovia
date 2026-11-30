@@ -104,7 +104,7 @@ EOF;
     $page = $MustacheEngine->render(gettemplate('login_body'), $parse); // "Hello, World!"
    
 
-    // Test pour prendre le nombre total de joueur et le nombre de joueurs connect�s
+    // Return the total and online player counts when requested.
     if (isset($_GET['ucount']) && $_GET['ucount'] == 1) {
         $page = $PlayersOnline['onlinenow']."/".$Count['players'];
         die ( $page );

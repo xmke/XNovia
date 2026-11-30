@@ -96,7 +96,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 				$game_config['game_speed'] = $_POST['game_speed'];
 			}
 
-			// Vitesse des Flottes
+			// Fleet speed.
 			if (isset($_POST['fleet_speed']) && is_numeric($_POST['fleet_speed'])) {
 				$game_config['fleet_speed'] = $_POST['fleet_speed'];
 			}
@@ -106,7 +106,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 				$game_config['resource_multiplier'] = $_POST['resource_multiplier'];
 			}
 
-			// Taille de la planete mère
+			// Home planet size.
 			if (isset($_POST['initial_fields']) && is_numeric($_POST['initial_fields'])) {
 				$game_config['initial_fields'] = $_POST['initial_fields'];
 			}
@@ -131,7 +131,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 				$game_config['energy_basic_income'] = $_POST['energy_basic_income'];
 			}
 
-			// Lien supplémentaire dans le menu
+			// Additional menu link.
 			if (isset($_POST['enable_link_']) && is_numeric($_POST['enable_link_'])) {
 				$game_config['link_enable'] = $_POST['enable_link_'];
 			}
@@ -140,13 +140,13 @@ $game_config['link_name'] = addslashes( $_POST['name_link_']);
 
 			// URL de ce lien...
 $game_config['link_url'] = $_POST['url_link_'];
-			// Image de la bannière
+			// Banner image.
 $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			// 1 point = ??? Ressources ?
 	if (isset($_POST['stat_settings']) && is_numeric($_POST['stat_settings'])) {
 				$game_config['stat_settings'] = $_POST['stat_settings'];
 			}
-						// Activation -ou non- des annonces
+						// Enable or disable announcements.
 	if (isset($_POST['enable_announces_']) && is_numeric($_POST['enable_announces_'])) {
 				$game_config['enable_announces'] = $_POST['enable_announces_'];
 			}
@@ -154,7 +154,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 	if (isset($_POST['enable_marchand_']) && is_numeric($_POST['enable_marchand_'])) {
 				$game_config['enable_marchand'] = $_POST['enable_marchand_'];
 			}
-						// Activation -ou non- des notes
+						// Enable or disable notes.
 	if (isset($_POST['enable_notes_']) && is_numeric($_POST['enable_notes_'])) {
 				$game_config['enable_notes'] = $_POST['enable_notes_'];
 			}
@@ -164,7 +164,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 										// email du bot antimulti
 									$game_config['bot_adress'] = addslashes( $_POST['adress_bot']);
 
-					// Activation -ou non- des notes
+					// Enable or disable notes.
 	if (isset($_POST['duration_ban']) && is_numeric($_POST['duration_ban'])) {
 				$game_config['ban_duration'] = $_POST['duration_ban'];
 			}
@@ -197,10 +197,10 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['OverviewClickBanner']     ."' WHERE `config_name` = 'OverviewClickBanner';", 'config');
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['ForumBannerFrame']       ."' WHERE `config_name` = 'ForumBannerFrame';", 'config');
 
-			//Bannière
+			//Banner.
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['banner_source_post']       ."' WHERE `config_name` = 'banner_source_post';", 'config');
 
-			// Lien supplémentaire dans le menu
+			// Additional menu link.
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['link_enable']         ."' WHERE `config_name` = 'link_enable';", 'config');
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['link_name']         ."' WHERE `config_name` = 'link_name';", 'config');
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['link_url']         ."' WHERE `config_name` = 'link_url';", 'config');
@@ -218,7 +218,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['ban_duration']    ."' WHERE `config_name` = 'ban_duration';", 'config');
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_bot']    ."' WHERE `config_name` = 'enable_bot';", 'config');
 
-			//Controle des pages
+			//Check enabled pages.
  			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_announces']    ."' WHERE `config_name` = 'enable_announces';", 'config');
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_marchand']    ."' WHERE `config_name` = 'enable_marchand';", 'config');
 			doquery("UPDATE {{table}} SET `config_value` = '". $game_config['enable_notes']    ."' WHERE `config_name` = 'enable_notes';", 'config');

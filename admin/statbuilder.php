@@ -35,7 +35,7 @@ define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 include(ROOT_PATH . 'admin/statfunctions.php');
-//Record à battre : Page générée en 7813.151 secondes avec 293525 requêtes.
+//Previous benchmark: 7813.151 seconds and 293525 queries.
 
 if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
 	includeLang('admin/interface');
@@ -74,7 +74,7 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 	}
 
 die();*/
-	// Rotation des statistiques
+	// Rotate the statistics.
 	//doquery ( "UPDATE {{table}} SET `stat_code` = `stat_code` + '1';" , 'statpoints');
 
 	//@Todo
@@ -128,12 +128,12 @@ SQL_EOF;
 		
 		
 		
-		// Total des unitées consommée pour la recherche
+		// Total resources spent on research.
 		$Points         = GetTechnoPoints ( $CurUser ); //todo optimiser la requête du while
 		$TTechCount     = $Points['TechCount'];
 		$TTechPoints    = ($Points['TechPoint'] / $game_config['stat_settings']);
 
-		// Totalisation des points accumulés par planete
+		// Sum the points earned by each planet.
 		$TBuildCount    = 0;
 		$TBuildPoints   = 0;
 		$TDefsCount     = 0;
@@ -322,8 +322,8 @@ SQL_EOF;
 		$Rank++;
 	}
 	*/
-	//@Todo : le rang peut se déterminer à l'affichage ?
-	// Statistiques des alliances ...
+	//@Todo : Can rank be calculated when rendering?
+	// Alliance statistics.
 	
 	$GameAllys = <<<SQL_EOF
 	SELECT 
@@ -343,7 +343,7 @@ SQL_EOF;
 	$GameAllys  = doquery($GameAllys, 'alliance'); //todo db prefix
 
 	while ($CurAlly = mysqli_fetch_assoc($GameAllys)) {
-		// Recuperation des anciennes statistiques
+		// Retrieve the previous statistics.
 		$OldTotalRank = isset($CurAlly['total_rank']) ? $CurAlly['total_rank'] : 0;
 		$OldTechRank  = isset($CurAlly['tech_rank']) ? $CurAlly['tech_rank'] : 0;
 		$OldBuildRank = isset($CurAlly['build_rank']) ? $CurAlly['build_rank'] : 0;
@@ -354,7 +354,7 @@ SQL_EOF;
 		doquery ("DELETE FROM {{table}} WHERE `stat_type` = '2' AND `id_owner` = '".$CurAlly['id']."';",'statpoints');
 		
 
-		// Total des unitées consommée pour la recherche
+		// Total resources spent on research.
 		$QrySumSelect   = "SELECT ";
 		$QrySumSelect  .= "SUM(`tech_points`)  as `TechPoint`, ";
 		$QrySumSelect  .= "SUM(`tech_count`)   as `TechCount`, ";

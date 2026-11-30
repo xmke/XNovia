@@ -45,7 +45,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
     $parse['adm_sub_form2'] = "";
     $parse['adm_sub_form3'] = "";
 
-    // Afficher les templates
+    // Render the templates.
     if (isset($_GET['result'])) {
 
         switch ($_GET['result']){
@@ -153,7 +153,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         }
     }
 
-    // Traiter les reponses aux formulaires
+    // Process form submissions.
     if (isset($_GET['action'])) {
         $bloc = $lang;
 

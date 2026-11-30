@@ -33,7 +33,7 @@ function CheckPlanetUsedFields ( &$planet ) {
 
 	if(isset($planet)){
 
-		// Tous les batiments	
+		// All buildings.
 		$CountedParcels = array(1,2,3,4,12,14,15,21,22,23,24,31,33,34,44,41,42,43);
 			
 		$cfc = 0;
@@ -43,7 +43,7 @@ function CheckPlanetUsedFields ( &$planet ) {
 			}
 		}
 
-		// Mise a jour du nombre de case dans la BDD si incorrect
+		// Correct the field count in the database if necessary.
 		if ((!isset($planet['field_current']) || $planet['field_current'] != $cfc) && isset($planet['id'])) {
 			$planet['field_current'] = $cfc;
 			doquery("UPDATE {{table}} SET field_current=$cfc WHERE id={$planet['id']}", 'planets');

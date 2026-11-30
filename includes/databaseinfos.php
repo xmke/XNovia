@@ -543,7 +543,7 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableMulti      .= "PRIMARY KEY  (`id`) ";
 	$QryTableMulti      .= ") ENGINE=InnoDB;";
 
-	//Table users_tech (technologies séparées)
+	//The users_tech table stores technologies separately.
 	$QryTableUsersTech = "CREATE TABLE `{{table}}` (";
 	$QryTableUsersTech .= "`uid` bigint UNSIGNED NOT NULL, ";
 	$QryTableUsersTech .= "`spy_tech` int NOT NULL DEFAULT '0', ";

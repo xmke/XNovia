@@ -47,17 +47,17 @@ require_once dirname(__FILE__) .'/common.php';
 				if ($FleetRow['fleet_end_stay'] != 0) {
 					// Faut calculer le temps reel de retour
 					if ($FleetRow['fleet_start_time'] < time()) {
-						// On a pas encore entamé le stationnement
-						// Il faut calculer la parcelle de temps ecoulée depuis le lancement de la flotte
+						// The fleet has yet to start holding at its destination.
+						// Calculate elapsed time since the fleet launched.
 						$CurrentFlyingTime = time() - $FleetRow['start_time'];
 					} else {
 						// On est deja en stationnement
-						// Il faut donc directement calculer la durée d'un vol aller ou retour
+						// Calculate the duration of the outbound or return leg.
 						$CurrentFlyingTime = $FleetRow['fleet_start_time'] - $FleetRow['start_time'];
 					}
 				} else {
 					// C'est quoi le stationnement ??
-					// On calcule sagement la parcelle de temps ecoulée depuis le depart
+					// Calculate elapsed time since departure.
 					$CurrentFlyingTime = time() - $FleetRow['start_time'];
 				}
 				// Allez houste au bout du compte y a la maison !! (E.T. phone home.............)

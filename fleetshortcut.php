@@ -66,7 +66,7 @@ if(isset($_GET['mode'])){
 	$page .= "</select>
 	</th></tr><tr>
 	<th><input type=\"reset\" value=\"Zur&uuml;cksetzen\"> <input type=\"submit\" value=\"Enregistrer\">";
-	//Muestra un (L) si el destino pertenece a luna, lo mismo para escombros
+	//Mark moon and debris field destinations.
 	$page .= "</th></tr>";
 	$page .= '<tr><td colspan=2 class=c><a href=fleetshortcut.php>Effacer</a></td></tr></tr></table></form>';
 }
@@ -145,7 +145,7 @@ else{
 			if($i==0){$page .= "<tr height=\"20\">";}
 			$page .= "<th><a href=\"?a=".$e++."\">";
 			$page .= "{$c[0]} {$c[1]}:{$c[2]}:{$c[3]}";
-			//Muestra un (L) si el destino pertenece a luna, lo mismo para escombros
+			//Mark moon and debris field destinations.
 			if($c[4]==2){$page .= " (E)";}elseif($c[4]==3){$page .= " (L)";}
 			$page .= "</a></th>";
 			if($i==1){$page .= "</tr>";}

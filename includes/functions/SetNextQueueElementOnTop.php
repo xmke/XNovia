@@ -101,7 +101,7 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 			$NewQueue      = '0';
 		}
 
-		// Ecriture de la mise a jour dans la BDD
+		// Save the update to the database.
 		$CurrentPlanet['b_building']    = $BuildEndTime;
 		$CurrentPlanet['b_building_id'] = $NewQueue;
 

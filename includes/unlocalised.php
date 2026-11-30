@@ -57,7 +57,7 @@ function GetTargetDistance($OrigGalaxy, $DestGalaxy, $OrigSystem, $DestSystem, $
     return $distance;
 }
 
-// Calcul de la durée de vol d'une flotte par rapport a sa vitesse max
+// Calculate travel time from the fleet's maximum speed.
 function GetMissionDuration ($GameSpeed, $MaxFleetSpeed, $Distance, $SpeedFactor) {
     $Duration = 0;
     $Duration = round(((35000 / $GameSpeed * sqrt($Distance * 10 / $MaxFleetSpeed) + 10) / $SpeedFactor));
@@ -65,7 +65,7 @@ function GetMissionDuration ($GameSpeed, $MaxFleetSpeed, $Distance, $SpeedFactor
     return $Duration;
 }
 
-// Retourne la valeur ajustée de vitesse des flottes
+// Return the adjusted fleet speed factor.
 function GetGameSpeedFactor () {
     global $game_config;
 
@@ -73,8 +73,8 @@ function GetGameSpeedFactor () {
 }
 
 /**
- *  Calcul de la vitesse de la flotte par rapport aux technos du joueur
- *  Avec prise en compte
+ *  Calculate the fleet speed using the player's technologies.
+ *  Includes drive upgrades.
  */
 function GetFleetMaxSpeed ($FleetArray, $Fleet, $Player) {
     global $reslist, $pricelist;
@@ -117,7 +117,7 @@ function GetFleetMaxSpeed ($FleetArray, $Fleet, $Player) {
 }
 
 // ----------------------------------------------------------------------------------------------------------------
-// Calcul de la consommation de base d'un vaisseau au regard des technologies
+// Calculate base fuel consumption using the player's technologies.
 function GetShipConsumption ( $Ship, $Player ) {
     global $pricelist;
     if ($Player['impulse_motor_tech'] >= 5) {
@@ -130,7 +130,7 @@ function GetShipConsumption ( $Ship, $Player ) {
 }
 
 // ----------------------------------------------------------------------------------------------------------------
-// Calcul de la consommation de la flotte pour cette mission
+// Calculate fuel consumption for this mission.
 function GetFleetConsumption ($FleetArray, $SpeedFactor, $MissionDuration, $MissionDistance, $FleetMaxSpeed, $Player) {
 
     $consumption = 0;
@@ -152,10 +152,10 @@ function GetFleetConsumption ($FleetArray, $SpeedFactor, $MissionDuration, $Miss
 
 // ----------------------------------------------------------------------------------------------------------------
 //
-// Mise en forme de chaines pour affichage
+// Format values for display.
 //
 
-// Mise en forme de la durée sous forme xj xxh xxm xxs
+// Format a duration in days, hours, minutes and seconds.
 function pretty_time ($seconds) {
     $day = floor($seconds / (24 * 3600));
     $hs = floor($seconds / 3600 % 24);
@@ -175,7 +175,7 @@ function pretty_time ($seconds) {
     return $time;
 }
 
-// Mise en forme de la durée sous forme xxxmin
+// Format a duration in minutes.
 function pretty_time_hour ($seconds) {
     $min = floor($seconds / 60 % 60);
 
@@ -185,7 +185,7 @@ function pretty_time_hour ($seconds) {
     return $time;
 }
 
-// Mise en forme du temps de construction (avec la phrase de description)
+// Format the construction time and its description.
 function ShowBuildTime ($time) {
     global $lang;
 
@@ -259,7 +259,7 @@ function getTemplate($templateName) {
 }
 
 /**
- * Gestion de la localisation des chaînes
+ * String localization.
  *
  * @param string $filename
  * @param string $extension
@@ -286,28 +286,28 @@ function includeLang($filename, $extension = '.mo')
 
 // ----------------------------------------------------------------------------------------------------------------
 //
-// Affiche une adresse de depart sous forme de lien
+// Display the origin coordinates as a link.
 function GetStartAdressLink ( $FleetRow, $FleetType ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$FleetRow['fleet_start_galaxy']."&system=".$FleetRow['fleet_start_system']."\" ". $FleetType ." >";
     $Link .= "[".$FleetRow['fleet_start_galaxy'].":".$FleetRow['fleet_start_system'].":".$FleetRow['fleet_start_planet']."]</a>";
     return $Link;
 }
 
-// Affiche une adresse de cible sous forme de lien
+// Display the target coordinates as a link.
 function GetTargetAdressLink ( $FleetRow, $FleetType ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$FleetRow['fleet_end_galaxy']."&system=".$FleetRow['fleet_end_system']."\" ". $FleetType ." >";
     $Link .= "[".$FleetRow['fleet_end_galaxy'].":".$FleetRow['fleet_end_system'].":".$FleetRow['fleet_end_planet']."]</a>";
     return $Link;
 }
 
-// Affiche une adresse de planete sous forme de lien
+// Display the planet coordinates as a link.
 function BuildPlanetAdressLink ( $CurrentPlanet ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$CurrentPlanet['galaxy']."&system=".$CurrentPlanet['system']."\">";
     $Link .= "[".$CurrentPlanet['galaxy'].":".$CurrentPlanet['system'].":".$CurrentPlanet['planet']."]</a>";
     return $Link;
 }
 
-// Création d'un lien pour le joueur hostile
+// Create a link to the hostile player.
 function BuildHostileFleetPlayerLink ( $FleetRow ) {
     global $lang;
 
@@ -344,7 +344,7 @@ function GetNextJumpWaitTime ( $CurMoon ) {
 }
 
 /**
- * Céation du lien avec popup pour la flotte
+ * Create the fleet details popup link.
  *
  * @deprecated
  */
@@ -369,7 +369,7 @@ function CreateFleetPopupedFleetLink ( $FleetRow, $Texte, $FleetType ) {
 
 // ----------------------------------------------------------------------------------------------------------------
 //
-// Céation du lien avec popup pour le type de mission avec ou non les ressources si disponibles
+// Create the mission popup link and include resources when available.
 function CreateFleetPopupedMissionLink ( $FleetRow, $Texte, $FleetType ) {
     global $lang;
 

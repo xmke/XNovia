@@ -28,11 +28,11 @@
  *
  */
 
-function HandleTechnologieBuild ( &$CurrentPlanet, &$CurrentUser ) {
+function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 	global $resource;
 
 	if ($CurrentUser['b_tech_planet'] != 0) {
-		// Y a une technologie en cours sur une de mes colonies
+		// Research is underway on one of the player's colonies.
 		if ($CurrentUser['b_tech_planet'] != $CurrentPlanet['id']) {
 			// Et ce n'est pas sur celle ci !!
 			$ThePlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '". $CurrentUser['b_tech_planet'] ."';", 'planets', true);
@@ -42,10 +42,10 @@ function HandleTechnologieBuild ( &$CurrentPlanet, &$CurrentUser ) {
 
 		if ($ThePlanet['b_tech']    <= time() &&
 			$ThePlanet['b_tech_id'] != 0) {
-			// La recherche en cours est terminée ...
+			// The current research is complete.
 			$CurrentUser = MergeUserTechnology($CurrentUser);
 			$CurrentUser[$resource[$ThePlanet['b_tech_id']]]++;
-			// Mise a jour de la planete sur laquelle la technologie a été recherchée
+			// Update the planet where the technology was researched.
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 			$QryUpdatePlanet .= "`b_tech` = '0', ";
 			$QryUpdatePlanet .= "`b_tech_id` = '0' ";
@@ -54,7 +54,7 @@ function HandleTechnologieBuild ( &$CurrentPlanet, &$CurrentUser ) {
 			doquery( $QryUpdatePlanet, 'planets');
 
 			// Mes a jour de la techno sur l'enregistrement Utilisateur
-			// Et tant qu'a faire des stats points
+			// Update the score as well.
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
 			$QryUpdateUser   .= "`b_tech_planet` = '0' ";
 			$QryUpdateUser   .= "WHERE ";
@@ -78,13 +78,13 @@ function HandleTechnologieBuild ( &$CurrentPlanet, &$CurrentUser ) {
 		} elseif ($ThePlanet["b_tech_id"] == 0) {
 			// Il n'y a rien a l'ouest ...
 			// Pas de Technologie en cours devait y avoir un bug lors de la derniere connexion
-			// On met l'enregistrement informant d'une techno en cours de recherche a jours
+			// Update the record for the active research.
 			doquery("UPDATE {{table}} SET `b_tech_planet` = '0'  WHERE `id` = '". $CurrentUser['id'] ."';", 'users');
 			$Result['WorkOn'] = "";
 			$Result['OnWork'] = false;
 
 		} else {
-			// Bin on bosse toujours ici ... Alors ne nous derangez pas !!!
+			// Research is still underway on this planet.
 			$Result['WorkOn'] = $ThePlanet;
 			$Result['OnWork'] = true;
 		}
@@ -97,6 +97,6 @@ function HandleTechnologieBuild ( &$CurrentPlanet, &$CurrentUser ) {
 }
 
 // History revision
-// 1.0 - mise en forme modularisation version initiale
+// 1.0 - Initial module and formatting.
 // 1.1 - Correction retour de fonction (retourne un tableau a la place d'un flag)
 ?>

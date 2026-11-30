@@ -132,6 +132,6 @@ function MissionCaseRecycling ($FleetRow) {
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
-// 1.0 Mise en module initiale
+// 1.0 Initial module.
 
 ?>

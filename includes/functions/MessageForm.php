@@ -50,5 +50,5 @@ function MessageForm ($Title, $Message, $Goto = '', $Button = ' ok ', $TwoLines 
 	return $Form;
 }
 // Release History
-// - 1.0 Mise en fonction, Documentation
+// - 1.0 Extract and document the function.
 ?>

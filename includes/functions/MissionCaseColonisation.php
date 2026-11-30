@@ -33,11 +33,11 @@ function MissionCaseColonisation ( $FleetRow ) {
 
 	$iPlanetCount = doquery ("SELECT count(*) AS PlanetCount FROM {{table}} WHERE `id_owner` = '". $FleetRow['fleet_owner'] ."' AND `planet_type` = '1'", 'planets', true);
 	if ($FleetRow['fleet_mess'] == 0) {
-		// Déjà, sommes nous a l'aller ??
+		// Check whether the fleet is on its outbound leg.
 		$iGalaxyPlace = doquery ("SELECT count(*) FROM {{table}} WHERE `galaxy` = '". $FleetRow['fleet_end_galaxy']."' AND `system` = '". $FleetRow['fleet_end_system']."' AND `planet` = '". $FleetRow['fleet_end_planet']."';", 'galaxy', true);
 		$TargetAdress = sprintf ($lang['sys_adress_planet'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
 		if ($iGalaxyPlace[0] == 0) {
-			// Y a personne qui s'y est mis avant que je ne debarque !
+			// The planet slot is still available.
 			//@todo $user ici ?!
 			if ($iPlanetCount[0] >= MAX_PLAYER_PLANETS) {
 				$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_maxcolo'] . MAX_PLAYER_PLANETS . $lang['sys_colo_planet'];
@@ -82,10 +82,10 @@ function MissionCaseColonisation ( $FleetRow ) {
 				}
 			}
 		} else {
-			// Pas de bol coiffé sur le poteau !
+			// Another player claimed the slot first.
 			$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_notfree'];
 			SendSimpleMessage ( $FleetRow['fleet_owner'], 1, $FleetRow['fleet_end_time'], 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'], $TheMessage);
-			// Mettre a jour la flotte pour qu'effectivement elle revienne !
+			// Update the fleet so it returns home.
 			doquery("UPDATE {{table}} SET `fleet_mess` = '1' WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
 
 		}

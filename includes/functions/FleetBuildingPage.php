@@ -62,24 +62,24 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
     }
 
     // -------------------------------------------------------------------------------------------------------
-    // Construction de la page du Chantier (car si j'arrive ici ... c'est que j'ai tout ce qu'il faut pour ...
+    // Build the shipyard page.
     $tableIndex = 0;
     $types = include ROOT_PATH . 'includes/data/types.php';
     $PageTable = "";
     foreach ($types[Legacies_Empire::TYPE_SHIP] as $shipId) {
         if ($shipyard->checkAvailability($shipId)) {
-            // Disponible à la construction
+            // Available to build.
             // On regarde si on peut en acheter au moins 1
             $CanBuildOne         = IsElementBuyable($currentUser, $currentPlanet, $shipId, false);
-            // On regarde combien de temps il faut pour construire l'element
+            // Calculate the build time.
             $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-            // Disponibilité actuelle
+            // Current availability.
             $shipIdCount        = $currentPlanet[$resource[$shipId]];
             $shipIdNbre         = ($shipIdCount == 0) ? "" : " (".$lang['dispo'].": " . pretty_number($shipIdCount) . ")";
             $shipIdName = $lang["tech"][$shipId];
 
-            // Construction des 3 cases de la ligne d'un element dans la page d'achat !
-            // Début de ligne
+            // Build the three cells in this item row.
+            // Start the row.
             $PageTable .= "\n<tr>";
 
             // Imagette + Link vers la page d'info
@@ -92,7 +92,7 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
             $PageTable .= "<td class=l>";
             $PageTable .= "<a href=infos.php?gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br />";
             $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br />";
-            // On affiche le 'prix' avec eventuellement ce qui manque en ressource
+            // Show the price and any missing resources.
             $PageTable .= GetElementPrice($currentUser, $currentPlanet, $shipId, false);
             // On affiche le temps de construction (c'est toujours tellement plus joli)
             $PageTable .= ShowBuildTime($BuildOneElementTime);
@@ -117,7 +117,7 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
                 $PageTable .= '<br /><a onclick="document.getElementById(\'fmenge:'.$shipId.'\').value=\''.strval($maxElements).'\';" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
             }
 
-            // Fin de ligne (les 3 cases sont construites !!
+            // Finish the three-cell row.
             $PageTable .= "</tr>";
         }
     }
@@ -137,9 +137,9 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
     }
 
     $parse = $lang;
-    // La page se trouve dans $PageTable;
+    // The page markup is in $PageTable.
     $parse['buildlist']    = $PageTable;
-    // Et la liste de constructions en cours dans $BuildQueue;
+    // The active construction queue is in $BuildQueue.
     $parse['buildinglist'] = $BuildQueue;
     $page = $MustacheEngine->render(gettemplate('buildings_fleet'), $parse);
 

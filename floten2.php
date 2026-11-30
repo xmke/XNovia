@@ -39,7 +39,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$planet     = intval($_POST['planet']);
 	$planettype = intval($_POST['planettype']);
 
-	// Test d'existance et de proprieté de la planete
+	// Check whether the planet exists and belongs to the player.
 	$YourPlanet = false;
 	$UsedPlanet = false;
 	$select       = doquery("SELECT * FROM {{table}}", "planets");
@@ -59,7 +59,7 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 	}
 
-	// Determinons les type de missions possibles par rapport a la planete cible
+	// Determine the missions available for the target planet.
 	if ($_POST['planettype'] == "2") {
 		if ($_POST['ship209'] >= 1) {
 			$missiontype = array(8 => $lang['type_mission'][8]);

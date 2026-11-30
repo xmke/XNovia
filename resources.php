@@ -41,7 +41,7 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$RessBodyTPL = gettemplate('resources');
 	$RessRowTPL  = gettemplate('resources_row');
 
-	// Si c'est une lune ... pas de ressources produites
+	// Moons do not produce resources.
 	if ($CurrentPlanet['planet_type'] == 3) {
 		$game_config['metal_basic_income']     = 0;
 		$game_config['crystal_basic_income']   = 0;
@@ -84,7 +84,7 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	}
 
 	// -------------------------------------------------------------------------------------------------------
-	// Mise a jour de l'espace de stockage
+	// Update storage capacity.
 	$CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
 	$CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
 	$CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
@@ -276,4 +276,4 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
-// 1.0 - Passage en fonction pour utilisation XNova
+// 1.0 - Extract a function for XNova.

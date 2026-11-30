@@ -58,7 +58,7 @@ function BuildFleetListRows ( $CurrentPlanet ) {
 }
 
 // ----------------------------------------------------------------------------------------------------------
-// Creation de la combo de selection de Lune d'arrivé
+// Build the destination moon selector.
 //
 function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 	global $resource;
@@ -78,7 +78,7 @@ function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 
 // ----------------------------------------------------------------------------------------------------------
 // Creation du tableau de production de ressources
-// Tient compte du parametrage de la planete (si la production n'est pas affectée a 100% par exemple
+// Use the planet's production settings, including reduced production rates.
 // Tient compte aussi du multiplicateur de ressources
 //
 function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template) {
@@ -155,7 +155,7 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 }
 
 // ----------------------------------------------------------------------------------------------------------
-// Creation de l'information des RapidFire contre ...
+// List the targets this unit can rapid-fire against.
 //
 function ShowRapidFireTo ($BuildID) {
 	global $lang, $CombatCaps;
@@ -169,7 +169,7 @@ function ShowRapidFireTo ($BuildID) {
 }
 
 // ----------------------------------------------------------------------------------------------------------
-// Creation de l'information des RapidFire de ...
+// List the units that can rapid-fire against this unit.
 //
 function ShowRapidFireFrom ($BuildID) {
 	global $lang, $CombatCaps;
@@ -184,8 +184,8 @@ function ShowRapidFireFrom ($BuildID) {
 }
 
 // ----------------------------------------------------------------------------------------------------------
-// Construit la page par rapport a l'information demandée ...
-// Permet de faire la differance entre les divers types et les pages speciales
+// Build the page for the requested information.
+// Distinguish unit types and special pages.
 //
 function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	global $lang, $resource, $pricelist, $CombatCaps, $MustacheEngine;
@@ -197,14 +197,14 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	$TableHeadTPL         = '';
 
 	$parse                = $lang;
-	// Données de base
+	// Base data.
 	$parse['name']        = $lang['info'][$BuildID]['name'];
 	$parse['image']       = $BuildID;
 	$parse['description'] = $lang['info'][$BuildID]['description'];
 
 
 	if       ($BuildID >=   1 && $BuildID <=   3) {
-		// Cas des mines
+		// Mines.
 		$PageTPL              = gettemplate('info_buildings_table');
 		$DestroyTPL           = gettemplate('info_buildings_destroy');
 		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_p_hour}}}</td><td class=\"c\">{{{nfo_difference}}}</td><td class=\"c\">{{{nfo_used_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
@@ -229,11 +229,11 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 		// Batiments Terraformer
 		$PageTPL              = gettemplate('info_buildings_general');
 	} elseif ($BuildID ==  34) {
-		// Dépot d'alliance
+		// Alliance depot.
 		$PageTPL              = gettemplate('info_buildings_general');
 		$DestroyTPL           = gettemplate('info_buildings_destroy');
 	} elseif ($BuildID ==  44) {
-		// Silo de missiles
+		// Missile silo
 		$PageTPL              = gettemplate('info_buildings_general');
 		$DestroyTPL           = gettemplate('info_buildings_destroy');
 	} elseif ($BuildID ==  41) {
@@ -354,5 +354,5 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
-// 1.0 - Réécriture (réinventation de l'eau tiède)
-// 1.1 - Ajout JumpGate pour la porte de saut comme la présente OGame ... Enfin un peu mieux quand meme !
+// 1.0 - Rewrite.
+// 1.1 - Add the jump gate interface.

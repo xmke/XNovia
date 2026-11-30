@@ -47,9 +47,9 @@ require_once dirname(__FILE__) .'/common.php';
 		message('Cette flotte n\'existe pas (ou plus)!', 'Erreur');
 	}
 
-	$daten = mysqli_fetch_array($query);
+	$data = mysqli_fetch_array($query);
 
-	if ($daten['fleet_start_time'] <= time() || $daten['fleet_end_time'] < time() || $daten['fleet_mess'] == 1) {
+	if ($data['fleet_start_time'] <= time() || $data['fleet_end_time'] < time() || $data['fleet_mess'] == 1) {
 		message('Votre flotte est d�j� sur le chemin du retour!', 'Erreur');
 	}
 
@@ -145,13 +145,13 @@ require_once dirname(__FILE__) .'/common.php';
 	if (!$planettype) {
 		$planettype = $planetrow['planet_type'];
 	}
-	$ile = '' . ++$user[$resource[108]] . '';
+	$activeFleetCount = '' . ++$user[$resource[108]] . '';
 	$page = '<script language="JavaScript" src="scripts/flotten.js"></script>
 <script language="JavaScript" src="scripts/ocnt.js"></script>
   <center>
     <table width="519" border="0" cellpadding="0" cellspacing="1">
       <tr height="20">
-        <td colspan="9" class="c">Flotte (max. ' . $ile . ')</td>
+        <td colspan="9" class="c">Flotte (max. ' . $activeFleetCount . ')</td>
       </tr>
       <tr height="20">
         <th>ID</th>
@@ -182,7 +182,7 @@ require_once dirname(__FILE__) .'/common.php';
 			$page .= " <a title=\"R&uuml;ckweg\">(F)</a>";
 		$page .= "</th><th><a title=\"";
 		/*
-		  Se debe hacer una lista de las tropas
+		  List the ships in the fleet.
 		*/
 		$fleet = explode(";", $f['fleet_array']);
 		$e = 0;
@@ -220,11 +220,11 @@ require_once dirname(__FILE__) .'/common.php';
 	if ($i == 0) {
 		$page .= "<th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th>";
 	}
-	if ($ile == $maxfleet_count) {
-		$maxflot = '<tr height="20"><th colspan="9"><font color="red">Nombre de slot de flotte maximum atteint!</font></th></tr>';
+	if ($activeFleetCount == $maxfleet_count) {
+		$fleetLimitMessage = '<tr height="20"><th colspan="9"><font color="red">Nombre de slot de flotte maximum atteint!</font></th></tr>';
 	}
 	$page .= '
-		' . $maxflot . '</table>
+		' . $fleetLimitMessage . '</table>
 	  </center>
     <table width="519" border="0" cellpadding="0" cellspacing="1">
    <tr height="20">
@@ -355,12 +355,12 @@ require_once dirname(__FILE__) .'/common.php';
 			<th colspan="2"><a href="javascript:maxShips();shortInfo();" >Tout les vaisseaux</a></th>
 		  </tr>';
 
-		$przydalej = '<tr height="20"><th colspan="4"><input type="submit" value="OK" /></th></tr>';
-		if ($ile == $maxfleet_count) {
-			$przydalej = '';
+		$continueButton = '<tr height="20"><th colspan="4"><input type="submit" value="OK" /></th></tr>';
+		if ($activeFleetCount == $maxfleet_count) {
+			$continueButton = '';
 		}
 		$page .= '
-		' . $przydalej . '
+		' . $continueButton . '
 		<tr><th colspan="4">
 		<br><center></center><br>
 		</th></tr>

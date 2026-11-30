@@ -131,10 +131,10 @@ function GetInFile($f) {
 
     $ar = array();
 
-    foreach ($f as $linea) {
+    foreach ($f as $line) {
         $tmp = array();
 
-        $exp = explode(':', $linea);
+        $exp = explode(':', $line);
         $tmp[] = $exp[0];
 
         $x = explode(' ', trim($exp[1]));
@@ -148,7 +148,7 @@ function GetInFile($f) {
     return $ar;
 }
 
-function SumaTodo() {
+function CalculateTotal() {
     global $edf_v, $inv_v, $han_v, $def_v;
     $t = 0;
 
@@ -191,13 +191,13 @@ function setcoookie($a, $b, $c = '') {
             <form method="POST" action="http://<?php echo $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']?>">
 <?php
 
-$tot = SumaTodo();
+$tot = CalculateTotal();
 $to = array_fill(0, 4, 0);
 
 for ($a = 0; $a < 4; $a++) {
     switch ($a) {
         case 0:
-            $titulo = 'Geb&auml;de';
+            $title = 'Geb&auml;de';
             $loc = true;
 
             $c = 'edf'; $d = 'edff';
@@ -206,7 +206,7 @@ for ($a = 0; $a < 4; $a++) {
 
             break;
         case 1:
-            $titulo = 'Forschung';
+            $title = 'Forschung';
             $loc = true;
 
             $c = 'inv'; $d = 'invv';
@@ -215,7 +215,7 @@ for ($a = 0; $a < 4; $a++) {
 
             break;
         case 2:
-            $titulo = 'Flotte';
+            $title = 'Flotte';
             $loc = false;
 
             $c = 'han'; $d = 'hann';
@@ -224,7 +224,7 @@ for ($a = 0; $a < 4; $a++) {
 
             break;
         case 3:
-            $titulo = 'Flotte';
+            $title = 'Flotte';
             $loc = false;
 
             $c = 'def'; $d = 'deff';
@@ -237,7 +237,7 @@ for ($a = 0; $a < 4; $a++) {
 ?>
                 <table border="0" cellpadding="2" cellspacing="1" width="90%">
                     <tr>
-                        <td class="c" style="width: 30%"><b><?=$titulo?></b></td>
+                        <td class="c" style="width: 30%"><b><?=$title?></b></td>
                         <td class="c" style="width: 10%"><b><?=$loc == true ? 'Stufe' : 'Anzahl'?></b></td>
                         <td class="c" style="width: 15%"><b><span style="color: green">Metall</span></b></td>
                         <td class="c" style="width: 15%"><b><span style="color: blue">Kristall</span></b></td>

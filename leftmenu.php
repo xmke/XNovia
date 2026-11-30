@@ -50,7 +50,7 @@ function ShowLeftMenu ( $Level , $Template = 'left_menu') {
 	$parse['mf']              = "Hauptframe";
 	$parse['userIsAdmin'] = $Level > 0;
 	
-	//Lien suppl�mentaire d�termin� dans le panel admin
+	//Additional link configured in the administration panel.
 	$parse['link_enable'] = $game_config['link_enable'] == 1;
 	if($parse['link_enable']){
 		$parse["link_url"] = $game_config['link_url'];
@@ -60,11 +60,11 @@ function ShowLeftMenu ( $Level , $Template = 'left_menu') {
 		$parse["link_name"] = "";
 	}
 
-	//Maintenant on v�rifie si les annonces sont activ�es ou non
+	//Check whether announcements are enabled.
 	$parse["enable_announces"] = $game_config['enable_announces'] == 1;
 	//Maintenant le marchand
 	$parse["enable_marchand"] = $game_config['enable_marchand'] == 1;
-	//Maintenant les notes
+	//Check whether notes are enabled.
 	$parse["enable_notes"] = $game_config['enable_notes'] == 1;
 	
 	$parse['servername']   = $game_config['game_name'];
@@ -77,5 +77,5 @@ function ShowLeftMenu ( $Level , $Template = 'left_menu') {
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
-// 1.0 - Passage en fonction pour XNova version future
-// 1.1 - Modification pour gestion Admin / Game OP / Modo
+// 1.0 - Extract a function for a future XNova version.
+// 1.1 - Support administrator, game operator and moderator roles.

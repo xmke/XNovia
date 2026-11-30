@@ -31,7 +31,7 @@
 function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 	global $lang, $resource;
 
-	// Table des batiments donnant droit de l'experience minier
+	// Buildings that award mining experience.
 	$XPBuildings  = array(  1,  2,  3, 22, 23, 24);
 
 	$RetValue     = false;
@@ -55,17 +55,17 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		}
 
 		if ($BuildEndTime <= time()) {
-			// Mise a jours des points
+			// Update points.
 			$Needed                        = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 			$Units                         = $Needed['metal'] + $Needed['crystal'] + $Needed['deuterium'];
 			if ($ForDestroy == false) {
-				// Mise a jours de l'XP Minier
+				// Update mining experience.
 				if (in_array($Element, $XPBuildings)) {
 					$AjoutXP                        = $Units / 1000;
 					$CurrentUser['xpminier']       += $AjoutXP;
 				}
 			} else {
-				// Mise a jours de l'XP Minier
+				// Update mining experience.
 				if (in_array($Element, $XPBuildings)) {
 					$AjoutXP                        = ($Units * 3) / 1000;
 					$CurrentUser['xpminier']       -= $AjoutXP;
@@ -74,7 +74,7 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 
 			$current = intval($CurrentPlanet['field_current']);
 			$max     = intval($CurrentPlanet['field_max']);
-			// Pour une lune
+			// Handle a moon.
 			if ($CurrentPlanet['planet_type'] == 3) {
 				if ($Element == 41) {
 					// Base Lunaire
@@ -111,8 +111,8 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 			$QryUpdatePlanet .= "`".$resource[$Element]."` = '".$CurrentPlanet[$resource[$Element]]."', ";
-			// Mise a 0 de l'heure de fin de construction ...
-			// Ca va activer la mise en place du batiment suivant de la queue
+			// Reset the completion time.
+			// This starts the next building in the queue.
 			$QryUpdatePlanet .= "`b_building` = '". $CurrentPlanet['b_building'] ."' , ";
 			$QryUpdatePlanet .= "`b_building_id` = '". $CurrentPlanet['b_building_id'] ."' , ";
 			$QryUpdatePlanet .= "`field_current` = '" . $CurrentPlanet['field_current'] . "', ";

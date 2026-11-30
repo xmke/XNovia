@@ -155,7 +155,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $NewUser = doquery("SELECT `id` FROM {{table}} WHERE `username` = '" . mysqli_real_escape_string(Database::$dbHandle, $_POST['character']) . "' LIMIT 1;", 'users', true);
         
         $iduser = $NewUser['id'];
-        // Recherche d'une place libre !
+        // Find a vacant planet slot.
         $LastSettedGalaxyPos = $game_config['LastSettedGalaxyPos'];
         $LastSettedSystemPos = $game_config['LastSettedSystemPos'];
         $LastSettedPlanetPos = $game_config['LastSettedPlanetPos'];
@@ -217,9 +217,9 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
             }
         }
         
-        // Recherche de la reference de la nouvelle planete (qui est unique normalement !
+        // Find the newly created planet, which should have a unique ID.
         $PlanetID = doquery("SELECT `id` FROM {{table}} WHERE `id_owner` = '" . $NewUser['id'] . "' LIMIT 1;", 'planets', true);
-        // Mise a jour de l'enregistrement utilisateur avec les infos de sa planete mere
+        // Update the player with their home planet details.
         $QryUpdateUser = "UPDATE {{table}} SET ";
         $QryUpdateUser .= "`id_planet` = '" . $PlanetID["id"] . "', ";
         $QryUpdateUser .= "`current_planet` = '" . $PlanetID["id"] . "', ";
@@ -238,7 +238,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $message = $lang['text_message_ig'];
         SendSimpleMessage($iduser, $sender, time(), 1, $from, $Subject, $message);
 
-        // Mise a jour du nombre de joueurs inscripts
+        // Update the registered player count.
         doquery("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
         $Message = $lang['thanksforregistry'];

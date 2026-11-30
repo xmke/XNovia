@@ -54,23 +54,23 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
     }
 
     // -------------------------------------------------------------------------------------------------------
-    // Construction de la page du Chantier (car si j'arrive ici ... c'est que j'ai tout ce qu'il faut pour ...
+    // Build the shipyard page.
     $TabIndex  = 0;
     $PageTable = "";
     $types = include ROOT_PATH . 'includes/data/types.php';
     foreach ($types[Legacies_Empire::TYPE_DEFENSE] as $shipId) {
         if ($shipyard->checkAvailability($shipId)) {
-            // Disponible à la construction
+            // Available to build.
 
-            // On regarde combien de temps il faut pour construire l'element
+            // Calculate the build time.
             $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-            // Disponibilité actuelle
+            // Current availability.
             $shipIdCount        = $currentPlanet[$resource[$shipId]];
             $shipIdNbre         = ($shipIdCount == 0) ? "" : " (".$lang['dispo'].": " . pretty_number($shipIdCount) . ")";
             $shipIdName = $lang["tech"][$shipId];
 
-            // Construction des 3 cases de la ligne d'un element dans la page d'achat !
-            // Début de ligne
+            // Build the three cells in this item row.
+            // Start the row.
             $PageTable .= "\n<tr>";
 
             // Imagette + Link vers la page d'info
@@ -83,7 +83,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             $PageTable .= "<td class=l>";
             $PageTable .= "<a href=infos.php?gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br>";
             $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br>";
-            // On affiche le 'prix' avec eventuellement ce qui manque en ressource
+            // Show the price and any missing resources.
             $PageTable .= GetElementPrice($currentUser, $currentPlanet, $shipId, false);
             // On affiche le temps de construction (c'est toujours tellement plus joli)
             $PageTable .= ShowBuildTime($BuildOneElementTime);
@@ -109,7 +109,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             }
             $PageTable .= '</td>';
 
-            // Fin de ligne (les 3 cases sont construites !!
+            // Finish the three-cell row.
             $PageTable .= "</tr>";
         }
     }
@@ -128,9 +128,9 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
         $BuildQueue = $MustacheEngine->render(gettemplate('buildings_script'), $parse);
     }
     $parse = $lang;
-    // La page se trouve dans $PageTable;
+    // The page markup is in $PageTable.
     $parse['buildlist']    = $PageTable;
-    // Et la liste de constructions en cours dans $BuildQueue;
+    // The active construction queue is in $BuildQueue.
     $parse['buildinglist'] = $BuildQueue;
     // fragmento de template
     $page = $MustacheEngine->render(gettemplate('buildings_defense'), $parse);
@@ -140,7 +140,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
 }
 // Version History
 // - 1.0 Modularisation
-// - 1.1 Correction mise en place d'une limite max d'elements constructibles par ligne
+// - 1.1 Enforce the maximum number of units per queue entry.
 // - 1.2 Correction limitation bouclier meme si en queue de fabrication
 //
 ?>

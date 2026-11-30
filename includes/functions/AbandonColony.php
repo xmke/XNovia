@@ -32,7 +32,7 @@
        $destruyed = time() + 3600; //Temps avant la suppression dans la galaxie
        $DeleteMoon = false;
        if ($planetrow["planet_type"]==1){
-       //Selectionne si il y a une lune sur la colonie a supprim�e
+       //Check whether the colony being abandoned has a moon.
           $QryWithMoon  = "SELECT * FROM {{table}} ";
           $QryWithMoon .= "WHERE ";
           $QryWithMoon .= "`destruyed` = '0' AND ";
@@ -46,7 +46,7 @@
                 $DeleteMoon = true; // borrar luna
             }
 
-       //Mise en mode destruction d ela colonie
+       //Mark the colony for destruction.
           $QryUpdatePlanet = "UPDATE {{table}} SET ";
           $QryUpdatePlanet .= "`destruyed` = '" . $destruyed . "', ";
           $QryUpdatePlanet .= "`id_owner` = '0' ";
@@ -54,7 +54,7 @@
           $QryUpdatePlanet .= "`id` = '" . $user['current_planet'] . "' LIMIT 1;";
           doquery($QryUpdatePlanet , 'planets');
 
-          //Si on veut supprimer une lune
+          //When removing a moon.
        }elseif($planetrow["planet_type"]==3){
           $DeleteMoon = true; //borrar luna
        }

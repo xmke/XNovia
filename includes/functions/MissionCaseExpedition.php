@@ -87,31 +87,31 @@ function MissionCaseExpedition ( $FleetRow ) {
 
 					$LaFlotte[$TypeVaisseau] = $NbreVaisseau;
 
-					//On calcul les ressources maximum qui peuvent être récupéré
+					//Calculate the maximum resources that can be recovered.
 					$FleetCapacity += $pricelist[$TypeVaisseau]['capacity'];
-					// Maintenant on calcul en points toute la flotte
+					// Calculate the fleet's total point value.
 					$FleetPoints   += ($NbreVaisseau * $PointsFlotte[$TypeVaisseau]);
 				}
 			}
 
-			// Espace deja occupé dans les soutes si ce devait etre le cas
+			// Account for any cargo already on board.
 			$FleetUsedCapacity  = $FleetRow['fleet_resource_metal'] + $FleetRow['fleet_resource_crystal'] + $FleetRow['fleet_resource_deuterium'];
 			$FleetCapacity     -= $FleetUsedCapacity;
 
-			//On récupère le nombre total de vaisseaux
+			//Get the total number of ships.
 			$FleetCount = $FleetRow['fleet_amount'];
 
-			// Bon on les mange comment ces explorateurs ???
+			// Roll for the expedition outcome.
 			$Hasard = rand(0, 10);
 
 			$MessSender = $lang['sys_mess_qg']. "(".$Hasard.")";
 
 			if ($Hasard < 3) {
-				// Pas de bol, on les mange tout crus
+				// The expedition fleet is lost.
 				$Hasard     += 1;
 				$LostAmount  = (($Hasard * 33) + 1) / 100;
 
-				// Message pour annoncer la bonne mauvaise nouvelle
+				// Notify the player of the loss.
 				if ($LostAmount == 100) {
 					// Supprimer effectivement la flotte
 					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
@@ -132,7 +132,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 				}
 
 			} elseif ($Hasard == 3) {
-				// Ah un tour pour rien
+				// The expedition found nothing.
 				doquery("UPDATE {{table}} SET `fleet_mess` = '1' WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
 				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_1'] );
 			} elseif ($Hasard >= 4 && $Hasard < 7) {
@@ -160,7 +160,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
 				}
 			} elseif ($Hasard == 7) {
-				// Ah un tour pour rien
+				// The expedition found nothing.
 				doquery("UPDATE {{table}} SET `fleet_mess` = '1' WHERE `fleet_id` = ". $FleetRow["fleet_id"], 'fleets');
 				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_2'] );
 			} elseif ($Hasard >= 8 && $Hasard < 11) {
@@ -201,7 +201,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 	} else {
 		// La Flotte est de retour a quai
 		if ($FleetRow['fleet_end_time'] < time()) {
-			// Reintegration de ce qui se ballade avec la flotte
+			// Return the cargo carried by the fleet.
 			$farray = explode(";", $FleetRow['fleet_array']);
 			foreach ($farray as $Item => $Group) {
 				if ($Group != '') {
@@ -222,7 +222,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 			$QryUpdatePlanet .= "LIMIT 1 ;";
 			doquery( $QryUpdatePlanet, 'planets');
 
-			// Message pour annoncer le retour de flotte
+			// Notify the player that the fleet returned.
 			SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_time'], 15, $MessSender, $MessTitle, $lang['sys_expe_back_home'] );
 
 			// Suppression de la flotte

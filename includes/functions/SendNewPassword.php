@@ -37,7 +37,7 @@
 	}
 
 	else{
-	//Caractere qui seront contenus dans le nouveau mot de passe
+	//Characters allowed in the new password.
     $Caracters="aazertyuiopqsdfghjklmwxcvbnAZERTYUIOPQSDFGHJKLMWXCVBN1234567890";
 
     $Count=strlen($Caracters);
@@ -64,7 +64,7 @@
 
     mail($mail,$Title,$Body);
 
-    //Email envoy�, maintenant place au changement dans la BDD
+    //Update the password in the database after sending the email.
 
     $NewPassSql = md5($NewPass);
 

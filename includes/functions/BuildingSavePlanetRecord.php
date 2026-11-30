@@ -30,7 +30,7 @@
 
 function BuildingSavePlanetRecord ( $CurrentPlanet ) {
 
-	// Enregistrement des divers changements dans les tables
+	// Save the changes to the database.
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 	$QryUpdatePlanet .= "`b_building_id` = '". $CurrentPlanet['b_building_id'] ."', ";
 	$QryUpdatePlanet .= "`b_building` = '".    $CurrentPlanet['b_building']    ."' ";

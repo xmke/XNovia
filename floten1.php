@@ -63,7 +63,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$t = $planetrow['planet_type'];
 	}
 
-	// Verifions si nous avons bien tout ce que nous voullons envoyer
+	// Check that all requested units are available.
 	$FleetHiddenBlock  = "";
 	//die(var_dump($_POST));
 	$fleet = array('fleetlist' => '', 'amount' => 0);
@@ -74,11 +74,11 @@ require_once dirname(__FILE__) .'/common.php';
 				$speedalls[$i]             = GetFleetMaxSpeed ( array(), $i, $user );
 			} else {
 				$fleet['fleetarray'][$i]   = $_POST["ship$i"];
-				// Tableau des vaisseaux avec leur nombre
+				// Ship counts by type.
 				$fleet['fleetlist']       .= $i . "," . $_POST["ship$i"] . ";";
 				// Nombre total de vaisseaux
 				$fleet['amount']          += $_POST["ship$i"];
-				// Tableau des vitesses
+				// Ship speeds.
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"consumption". $i ."\" value=\"". GetShipConsumption ( $i, $user ) ."\" />";
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"speed". $i ."\"       value=\"". GetFleetMaxSpeed ( array(), $i, $user ) ."\" />";
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"capacity". $i ."\"    value=\"". $pricelist[$i]['capacity'] ."\" />";
@@ -170,7 +170,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<th><div id=\"storage\">-</div></th>";
 	$page .= "</tr>";
 
-	// Gestion des raccourcis sur la galaxie
+	// Handle galaxy shortcuts.
 	$page .= "<tr height=\"20\">";
 	$page .= "<td colspan=\"2\" class=\"c\">". $lang['fl_shortcut'] ." <a href=\"fleetshortcut.php\">". $lang['fl_shortlnk'] ."</a></td>";
 	$page .= "</tr>";
@@ -188,7 +188,7 @@ require_once dirname(__FILE__) .'/common.php';
 				// Signalisation du type de raccourci ...
 				// (P)lanete
 				// (D)ebris
-				// (L)une
+				// Moon (L).
 				if ($c[4] == 1) {
 					$page .= $lang['fl_shrtcup1'];
 				} elseif ($c[4] == 2) {
@@ -220,14 +220,14 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<td colspan=\"2\" class=\"c\">". $lang['fl_myplanets'] ."</td>";
 	$page .= "</tr>";
 
-	// Gestion des raccourcis vers ses propres colonies ou planetes
-	$kolonien      = SortUserPlanets ( $user );
+	// Handle shortcuts to the player's own colonies or planets.
+	$colonies      = SortUserPlanets ( $user );
 	$currentplanet = doquery("SELECT * FROM {{table}} WHERE id = '" . $user['current_planet'] . "'", 'planets', true);
-	if ($kolonien->num_rows > 1) {
+	if ($colonies->num_rows > 1) {
 		$i = 0;
 		$w = 0;
 		$tr = true;
-		while ($row = mysqli_fetch_array($kolonien)) {
+		while ($row = mysqli_fetch_array($colonies)) {
 			if ($w == 0 && $tr) {
 				$page .= "<tr height=\"20\">";
 				$tr = false;

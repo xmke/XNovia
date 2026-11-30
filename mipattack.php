@@ -31,7 +31,7 @@
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-// Recup des variables
+// Read the input values.
 $Attaquant = $_GET['current'];
 $NbreMip   = $_POST['SendMI'];
 

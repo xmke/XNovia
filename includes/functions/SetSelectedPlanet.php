@@ -44,7 +44,7 @@ function SetSelectedPlanet ( &$CurrentUser )
 		if ($IsPlanetMine) {
 			// Ouaip elle est a moi ... Donc ... on met la met comme planete courrante
 			$CurrentUser['current_planet'] = $SelectPlanet;
-			// Puis tant qu'a faire ... On l'enregistre aussi sait on jamais
+			// Persist the selected planet as well.
 			doquery("UPDATE {{table}} SET `current_planet` = '". $SelectPlanet ."' WHERE `id` = '".$CurrentUser['id']."';", 'users');
 		}
 	}

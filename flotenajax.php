@@ -127,20 +127,20 @@ require_once dirname(__FILE__) .'/common.php';
 		die ( $ResultMessage );
 	}
 
-	// Y a une flotte dans la variable ??
+	// Check whether the request includes a fleet.
 	if (!is_array($FleetArray)) {
 		$ResultMessage = "618;".$lang['gs_c618']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
 		die ( $ResultMessage );
 	}
 
-	// Faut pas deconner non plus ... c'est Espionnage OU Recyclage .... Pour le café vous repasserez !!
+	// Allow only espionage and recycling missions.
 	if (! (($_POST["mission"] == 6) OR
 		   ($_POST["mission"] == 8)) ) {
 		$ResultMessage = "618;".$lang['gs_c618']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
 		die ( $ResultMessage );
 	}
 
-	// On teste une derniere fois s'il nous reste des billes ...
+	// Check that the required units are still available.
 	foreach ($FleetArray as $Ships => $Count) {
 		if ($Count > $planetrow[$resource[$Ships]]) {
 			$ResultMessage = "611;".$lang['gs_c611']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;

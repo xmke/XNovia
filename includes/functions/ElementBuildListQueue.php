@@ -29,7 +29,7 @@
  */
 
 function ElementBuildListQueue ( $CurrentUser, $CurrentPlanet ) {
-// Jamais appelé pour le moment donc totalement modifiable !
+// This function currently has no callers.
 
 /*
 alter table `ogame`.`game_planets`

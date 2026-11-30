@@ -57,7 +57,7 @@ function MissionCaseAttack ($FleetRow)
             $QryTargetUser .= "`id` = '" . $TargetUserID . "';";
             $TargetUser = doquery($QryTargetUser, 'users', true);
 
-            // Actualisation des ressources de la planete.
+            // Update the planet's resources.
 //      		PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
 
             $QryTargetTech = "SELECT ";
@@ -89,30 +89,30 @@ function MissionCaseAttack ($FleetRow)
                 }
             }
 
-            include_once($xnova_root_path . 'includes/ataki.php');
-            // Calcul de la duree de traitement (initialisation)
+            include_once($xnova_root_path . 'includes/ResolveFleetCombat.php');
+            // Start measuring combat processing time.
             $mtime = microtime();
             $mtime = explode(" ", $mtime);
             $mtime = $mtime[1] + $mtime[0];
             $starttime = $mtime;
 
-            $walka = walka($CurrentSet, $TargetSet, $CurrentTechno, $TargetTechno, $CurrentUser, $TargetUser);
-            // Calcul de la duree de traitement (calcul)
+            $combatResult = ResolveFleetCombat($CurrentSet, $TargetSet, $CurrentTechno, $TargetTechno, $CurrentUser, $TargetUser);
+            // Calculate elapsed combat processing time.
             $mtime = microtime();
             $mtime = explode(" ", $mtime);
             $mtime = $mtime[1] + $mtime[0];
             $endtime = $mtime;
             $totaltime = ($endtime - $starttime);
             // Ce qu'il reste de l'attaquant
-            $CurrentSet = $walka["atakujacy"];
-            // Ce qu'il reste de l'attaqué
-            $TargetSet = $walka["wrog"];
+            $CurrentSet = $combatResult["attacker"];
+            // Surviving defender units.
+            $TargetSet = $combatResult["defender"];
             // Le resultat de la bataille
-            $FleetResult = $walka["wygrana"];
-            // Rapport long (rapport de bataille detaillé)
-            $dane_do_rw = $walka["dane_do_rw"];
-            // Rapport court (cdr + unitées perdues)
-            $zlom = $walka["zlom"];
+            $FleetResult = $combatResult["winner"];
+            // Detailed combat report.
+            $combatRounds = $combatResult["rounds"];
+            // Summary report with debris and units lost.
+            $debris = $combatResult["debris"];
 
             $GottenMoon = "";
 
@@ -124,7 +124,7 @@ function MissionCaseAttack ($FleetRow)
                 $FleetArray .= $Ship . "," . $Count['count'] . ";";
                 $FleetAmount += $Count['count'];
             }
-            // Au cas ou le p'tit rigolo qu'a envoyé la flotte y avait mis des ressources ...
+            // Account for resources already carried by the attacking fleet.
             $FleetStorage -= $FleetRow["fleet_resource_metal"];
             $FleetStorage -= $FleetRow["fleet_resource_crystal"];
             $FleetStorage -= $FleetRow["fleet_resource_deuterium"];
@@ -135,7 +135,7 @@ function MissionCaseAttack ($FleetRow)
                     $TargetPlanetUpd .= "`" . $resource[$Ship] . "` = '" . $Count['count'] . "', ";
                 }
             }
-            // Determination des ressources pillées
+            // Calculate the looted resources.
             $Mining['metal'] = 0;
             $Mining['crystal'] = 0;
             $Mining['deuter'] = 0;
@@ -172,7 +172,7 @@ function MissionCaseAttack ($FleetRow)
             $Mining['metal'] = round($Mining['metal']);
             $Mining['crystal'] = round($Mining['crystal']);
             $Mining['deuter'] = round($Mining['deuter']);
-            // Mise a jour de l'enregistrement de la planete attaquée
+            // Update the attacked planet.
             $QryUpdateTarget = "UPDATE {{table}} SET ";
             $QryUpdateTarget .= $TargetPlanetUpd;
             $QryUpdateTarget .= "`metal` = `metal` - '" . $Mining['metal'] . "', ";
@@ -185,21 +185,21 @@ function MissionCaseAttack ($FleetRow)
             $QryUpdateTarget .= "`planet_type` = '" . $FleetRow['fleet_end_type'] . "' ";
             $QryUpdateTarget .= "LIMIT 1;";
             doquery($QryUpdateTarget , 'planets');
-            // Mise a jour du champ de ruine devant la planete attaquée
+            // Update the debris field at the attacked planet.
             $QryUpdateGalaxy = "UPDATE {{table}} SET ";
-            $QryUpdateGalaxy .= "`metal` = `metal` + '" . $zlom['metal'] . "', ";
-            $QryUpdateGalaxy .= "`crystal` = `crystal` + '" . $zlom['crystal'] . "' ";
+            $QryUpdateGalaxy .= "`metal` = `metal` + '" . $debris['metal'] . "', ";
+            $QryUpdateGalaxy .= "`crystal` = `crystal` + '" . $debris['crystal'] . "' ";
             $QryUpdateGalaxy .= "WHERE ";
             $QryUpdateGalaxy .= "`galaxy` = '" . $FleetRow['fleet_end_galaxy'] . "' AND ";
             $QryUpdateGalaxy .= "`system` = '" . $FleetRow['fleet_end_system'] . "' AND ";
             $QryUpdateGalaxy .= "`planet` = '" . $FleetRow['fleet_end_planet'] . "' ";
             $QryUpdateGalaxy .= "LIMIT 1;";
             doquery($QryUpdateGalaxy , 'galaxy');
-            // Là on va discuter le bout de gras pour voir s'il y a moyen d'avoir une Lune !
-            $FleetDebris = $zlom['metal'] + $zlom['crystal'];
-            $StrAttackerUnits = sprintf ($lang['sys_attacker_lostunits'], pretty_number ($zlom["atakujacy"]));
-            $StrDefenderUnits = sprintf ($lang['sys_defender_lostunits'], pretty_number ($zlom["wrog"]));
-            $StrRuins = sprintf ($lang['sys_gcdrunits'], pretty_number ($zlom["metal"]), $lang['Metal'], pretty_number ($zlom['crystal']), $lang['Crystal']);
+            // Calculate the chance of moon formation.
+            $FleetDebris = $debris['metal'] + $debris['crystal'];
+            $StrAttackerUnits = sprintf ($lang['sys_attacker_lostunits'], pretty_number ($debris["attacker"]));
+            $StrDefenderUnits = sprintf ($lang['sys_defender_lostunits'], pretty_number ($debris["defender"]));
+            $StrRuins = sprintf ($lang['sys_gcdrunits'], pretty_number ($debris["metal"]), $lang['Metal'], pretty_number ($debris['crystal']), $lang['Crystal']);
             $DebrisField = $StrAttackerUnits . "<br />" . $StrDefenderUnits . "<br />" . $StrRuins;
             $MoonChance = $FleetDebris / 100000;
             if ($FleetDebris > 2000000) {
@@ -222,7 +222,7 @@ function MissionCaseAttack ($FleetRow)
 
             $AttackDate = date("r", $FleetRow["fleet_start_time"]);
             $title = sprintf ($lang['sys_attack_title'], $AttackDate);
-            $raport = "<center><table><tr><td>" . $title . "<br />";
+            $report = "<center><table><tr><td>" . $title . "<br />";
             $zniszczony = false;
             $a_zestrzelona = 0;
             $AttackTechon['A'] = $CurrentTechno["military_tech"] * 10;
@@ -237,127 +237,127 @@ function MissionCaseAttack ($FleetRow)
             $DefenderData = sprintf ($lang['sys_attack_defender_pos'], $TargetUser["username"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
             $DefenderTech = sprintf ($lang['sys_attack_techologies'], $DefendTechon['A'], $DefendTechon['B'], $DefendTechon['C']);
 
-            foreach ($dane_do_rw as $a => $b) {
-                $raport .= "<table border=1 width=100%><tr><th><br /><center>" . $AttackerData . "<br />" . $AttackerTech . "<table border=1>";
-                if ($b["atakujacy"]['count'] > 0) {
-                    $raport1 = "<tr><th>" . $lang['sys_ship_type'] . "</th>";
-                    $raport2 = "<tr><th>" . $lang['sys_ship_count'] . "</th>";
-                    $raport3 = "<tr><th>" . $lang['sys_ship_weapon'] . "</th>";
-                    $raport4 = "<tr><th>" . $lang['sys_ship_shield'] . "</th>";
-                    $raport5 = "<tr><th>" . $lang['sys_ship_armour'] . "</th>";
-                    foreach ($b["atakujacy"] as $Ship => $Data) {
+            foreach ($combatRounds as $a => $b) {
+                $report .= "<table border=1 width=100%><tr><th><br /><center>" . $AttackerData . "<br />" . $AttackerTech . "<table border=1>";
+                if ($b["attacker"]['count'] > 0) {
+                    $report1 = "<tr><th>" . $lang['sys_ship_type'] . "</th>";
+                    $report2 = "<tr><th>" . $lang['sys_ship_count'] . "</th>";
+                    $report3 = "<tr><th>" . $lang['sys_ship_weapon'] . "</th>";
+                    $report4 = "<tr><th>" . $lang['sys_ship_shield'] . "</th>";
+                    $report5 = "<tr><th>" . $lang['sys_ship_armour'] . "</th>";
+                    foreach ($b["attacker"] as $Ship => $Data) {
                         if (is_numeric($Ship)) {
                             if ($Data['count'] > 0) {
-                                $raport1 .= "<th>" . $lang["tech_rc"][$Ship] . "</th>";
-                                $raport2 .= "<th>" . pretty_number ($Data['count']) . "</th>";
-                                $raport3 .= "<th>" . pretty_number (round($Data["atak"] / $Data['count'])) . "</th>";
-                                $raport4 .= "<th>" . pretty_number (round($Data["tarcza"] / $Data['count'])) . "</th>";
-                                $raport5 .= "<th>" . pretty_number (round($Data["obrona"] / $Data['count'])) . "</th>";
+                                $report1 .= "<th>" . $lang["tech_rc"][$Ship] . "</th>";
+                                $report2 .= "<th>" . pretty_number ($Data['count']) . "</th>";
+                                $report3 .= "<th>" . pretty_number (round($Data["attack"] / $Data['count'])) . "</th>";
+                                $report4 .= "<th>" . pretty_number (round($Data["shield"] / $Data['count'])) . "</th>";
+                                $report5 .= "<th>" . pretty_number (round($Data["armor"] / $Data['count'])) . "</th>";
                             }
                         }
                     }
-                    $raport1 .= "</tr>";
-                    $raport2 .= "</tr>";
-                    $raport3 .= "</tr>";
-                    $raport4 .= "</tr>";
-                    $raport5 .= "</tr>";
-                    $raport .= $raport1 . $raport2 . $raport3 . $raport4 . $raport5;
+                    $report1 .= "</tr>";
+                    $report2 .= "</tr>";
+                    $report3 .= "</tr>";
+                    $report4 .= "</tr>";
+                    $report5 .= "</tr>";
+                    $report .= $report1 . $report2 . $report3 . $report4 . $report5;
                 } else {
                     if ($a == 2) {
                         $a_zestrzelona = 1;
                     }
                     $zniszczony = true;
-                    $raport .= "<br />" . $lang['sys_destroyed'];
+                    $report .= "<br />" . $lang['sys_destroyed'];
                 }
 
-                $raport .= "</table></center></th></tr></table>";
-                $raport .= "<table border=1 width=100%><tr><th><br /><center>" . $DefenderData . "<br />" . $DefenderTech . "<table border=1>";
-                if ($b["wrog"]['count'] > 0) {
-                    $raport1 = "<tr><th>" . $lang['sys_ship_type'] . "</th>";
-                    $raport2 = "<tr><th>" . $lang['sys_ship_count'] . "</th>";
-                    $raport3 = "<tr><th>" . $lang['sys_ship_weapon'] . "</th>";
-                    $raport4 = "<tr><th>" . $lang['sys_ship_shield'] . "</th>";
-                    $raport5 = "<tr><th>" . $lang['sys_ship_armour'] . "</th>";
-                    foreach ($b["wrog"] as $Ship => $Data) {
+                $report .= "</table></center></th></tr></table>";
+                $report .= "<table border=1 width=100%><tr><th><br /><center>" . $DefenderData . "<br />" . $DefenderTech . "<table border=1>";
+                if ($b["defender"]['count'] > 0) {
+                    $report1 = "<tr><th>" . $lang['sys_ship_type'] . "</th>";
+                    $report2 = "<tr><th>" . $lang['sys_ship_count'] . "</th>";
+                    $report3 = "<tr><th>" . $lang['sys_ship_weapon'] . "</th>";
+                    $report4 = "<tr><th>" . $lang['sys_ship_shield'] . "</th>";
+                    $report5 = "<tr><th>" . $lang['sys_ship_armour'] . "</th>";
+                    foreach ($b["defender"] as $Ship => $Data) {
                         if (is_numeric($Ship)) {
                             if ($Data['count'] > 0) {
-                                $raport1 .= "<th>" . $lang["tech_rc"][$Ship] . "</th>";
-                                $raport2 .= "<th>" . pretty_number ($Data['count']) . "</th>";
-                                $raport3 .= "<th>" . pretty_number (round($Data["atak"] / $Data['count'])) . "</th>";
-                                $raport4 .= "<th>" . pretty_number (round($Data["tarcza"] / $Data['count'])) . "</th>";
-                                $raport5 .= "<th>" . pretty_number (round($Data["obrona"] / $Data['count'])) . "</th>";
+                                $report1 .= "<th>" . $lang["tech_rc"][$Ship] . "</th>";
+                                $report2 .= "<th>" . pretty_number ($Data['count']) . "</th>";
+                                $report3 .= "<th>" . pretty_number (round($Data["attack"] / $Data['count'])) . "</th>";
+                                $report4 .= "<th>" . pretty_number (round($Data["shield"] / $Data['count'])) . "</th>";
+                                $report5 .= "<th>" . pretty_number (round($Data["armor"] / $Data['count'])) . "</th>";
                             }
                         }
                     }
-                    $raport1 .= "</tr>";
-                    $raport2 .= "</tr>";
-                    $raport3 .= "</tr>";
-                    $raport4 .= "</tr>";
-                    $raport5 .= "</tr>";
-                    $raport .= $raport1 . $raport2 . $raport3 . $raport4 . $raport5;
+                    $report1 .= "</tr>";
+                    $report2 .= "</tr>";
+                    $report3 .= "</tr>";
+                    $report4 .= "</tr>";
+                    $report5 .= "</tr>";
+                    $report .= $report1 . $report2 . $report3 . $report4 . $report5;
                 } else {
                     $zniszczony = true;
-                    $raport .= "<br />" . $lang['sys_destroyed'];
+                    $report .= "<br />" . $lang['sys_destroyed'];
                 }
-                $raport .= "</table></center></th></tr></table>";
+                $report .= "</table></center></th></tr></table>";
 
                 if (($zniszczony == false) and !($a == 8)) {
-                    $AttackWaveStat = sprintf ($lang['sys_attack_attack_wave'], pretty_number (floor($b["atakujacy"]["atak"])), pretty_number (floor($b["wrog"]["tarcza"])));
-                    $DefendWavaStat = sprintf ($lang['sys_attack_defend_wave'], pretty_number (floor($b["wrog"]["atak"])), pretty_number (floor($b["atakujacy"]["tarcza"])));
-                    $raport .= "<br /><center>" . $AttackWaveStat . "<br />" . $DefendWavaStat . "</center>";
+                    $AttackWaveStat = sprintf ($lang['sys_attack_attack_wave'], pretty_number (floor($b["attacker"]["attack"])), pretty_number (floor($b["defender"]["shield"])));
+                    $DefendWavaStat = sprintf ($lang['sys_attack_defend_wave'], pretty_number (floor($b["defender"]["attack"])), pretty_number (floor($b["attacker"]["shield"])));
+                    $report .= "<br /><center>" . $AttackWaveStat . "<br />" . $DefendWavaStat . "</center>";
                 }
             }
             switch ($FleetResult) {
                 case "a":
                     $Pillage = sprintf ($lang['sys_stealed_ressources'], pretty_number ($Mining['metal']), $lang['metal'], pretty_number ($Mining['crystal']), $lang['crystal'], pretty_number ($Mining['deuter']), $lang['Deuterium']);
-                    $raport .= $lang['sys_attacker_won'] . "<br />" . $Pillage . "<br />";
-                    $raport .= $DebrisField . "<br />";
-                    $raport .= $ChanceMoon . "<br />";
-                    $raport .= $GottenMoon . "<br />";
+                    $report .= $lang['sys_attacker_won'] . "<br />" . $Pillage . "<br />";
+                    $report .= $DebrisField . "<br />";
+                    $report .= $ChanceMoon . "<br />";
+                    $report .= $GottenMoon . "<br />";
                     break;
                 case "r":
-                    $raport .= $lang['sys_both_won'] . "<br />";
-                    $raport .= $DebrisField . "<br />";
-                    $raport .= $ChanceMoon . "<br />";
-                    $raport .= $GottenMoon . "<br />";
+                    $report .= $lang['sys_both_won'] . "<br />";
+                    $report .= $DebrisField . "<br />";
+                    $report .= $ChanceMoon . "<br />";
+                    $report .= $GottenMoon . "<br />";
                     break;
                 case "w":
-                    $raport .= $lang['sys_defender_won'] . "<br />";
-                    $raport .= $DebrisField . "<br />";
-                    $raport .= $ChanceMoon . "<br />";
-                    $raport .= $GottenMoon . "<br />";
+                    $report .= $lang['sys_defender_won'] . "<br />";
+                    $report .= $DebrisField . "<br />";
+                    $report .= $ChanceMoon . "<br />";
+                    $report .= $GottenMoon . "<br />";
                     doquery("DELETE FROM {{table}} WHERE `fleet_id` = '" . $FleetRow["fleet_id"] . "';", 'fleets');
                     break;
                 default:
                     break;
             }
             $SimMessage = sprintf ($lang['sys_rapport_build_time'], $totaltime);
-            $raport .= $SimMessage . "</table>";
+            $report .= $SimMessage . "</table>";
 
-            $rid = md5($raport);
+            $rid = md5($report);
             $QryInsertRapport = "INSERT INTO {{table}} SET ";
             $QryInsertRapport .= "`time` = UNIX_TIMESTAMP(), ";
             $QryInsertRapport .= "`id_owner1` = '" . $FleetRow['fleet_owner'] . "', ";
             $QryInsertRapport .= "`id_owner2` = '" . $TargetUserID . "', ";
             $QryInsertRapport .= "`rid` = '" . $rid . "', ";
             $QryInsertRapport .= "`a_zestrzelona` = '" . $a_zestrzelona . "', ";
-            $QryInsertRapport .= "`raport` = '" . addslashes ($raport) . "';";
+            $QryInsertRapport .= "`raport` = '" . addslashes ($report) . "';";
             doquery($QryInsertRapport , 'rw');
-            // Colorisation du résumé de rapport pour l'attaquant
-            $raport = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
-            $raport .= "<center>";
+            // Set the report summary colors for the attacker.
+            $report = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
+            $report .= "<center>";
             if ($FleetResult == "a") {
-                $raport .= "<font color=\"green\">";
+                $report .= "<font color=\"green\">";
             } elseif ($FleetResult == "r") {
-                $raport .= "<font color=\"orange\">";
+                $report .= "<font color=\"orange\">";
             } elseif ($FleetResult == "w") {
-                $raport .= "<font color=\"red\">";
+                $report .= "<font color=\"red\">";
             }
-            $raport .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
-            $raport .= "<font color=\"red\">" . $lang['sys_perte_attaquant'] . ": " . pretty_number ($zlom["atakujacy"]) . "</font>";
-            $raport .= "<font color=\"green\">   " . $lang['sys_perte_defenseur'] . ":" . pretty_number ($zlom["wrog"]) . "</font><br />" ;
-            $raport .= $lang['sys_gain'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($Mining['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($Mining['crystal']) . "</font>   " . $lang['Deuterium'] . ":<font color=\"#f77542\">" . pretty_number ($Mining['deuter']) . "</font><br />";
-            $raport .= $lang['sys_debris'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($zlom['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($zlom['crystal']) . "</font><br /></center>";
+            $report .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
+            $report .= "<font color=\"red\">" . $lang['sys_perte_attaquant'] . ": " . pretty_number ($debris["attacker"]) . "</font>";
+            $report .= "<font color=\"green\">   " . $lang['sys_perte_defenseur'] . ":" . pretty_number ($debris["defender"]) . "</font><br />" ;
+            $report .= $lang['sys_gain'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($Mining['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($Mining['crystal']) . "</font>   " . $lang['Deuterium'] . ":<font color=\"#f77542\">" . pretty_number ($Mining['deuter']) . "</font><br />";
+            $report .= $lang['sys_debris'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($debris['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($debris['crystal']) . "</font><br /></center>";
 
             $Mining['metal'] = $Mining['metal'] + $FleetRow["fleet_resource_metal"];
             $Mining['crystal'] = $Mining['crystal'] + $FleetRow["fleet_resource_crystal"];
@@ -374,7 +374,7 @@ function MissionCaseAttack ($FleetRow)
             $QryUpdateFleet .= "LIMIT 1 ;";
             doquery($QryUpdateFleet , 'fleets');
 
-            SendSimpleMessage ($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $raport);
+            SendSimpleMessage ($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
             // Ajout du petit point raideur
             $AddPoint = $CurrentUser['xpraid'] + 1;
 
@@ -402,19 +402,19 @@ function MissionCaseAttack ($FleetRow)
                 $QryUpdateRaidsCompteur .= "LIMIT 1 ;";
                 doquery($QryUpdateRaidsCompteur, 'users');
             }
-            // Colorisation du résumé de rapport pour l'attaquant
-            $raport2 = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
-            $raport2 .= "<center>";
+            // Set the report summary colors for the attacker.
+            $report2 = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
+            $report2 .= "<center>";
             if ($FleetResult == "a") {
-                $raport2 .= "<font color=\"green\">";
+                $report2 .= "<font color=\"green\">";
             } elseif ($FleetResult == "r") {
-                $raport2 .= "<font color=\"orange\">";
+                $report2 .= "<font color=\"orange\">";
             } elseif ($FleetResult == "w") {
-                $raport2 .= "<font color=\"red\">";
+                $report2 .= "<font color=\"red\">";
             }
-            $raport2 .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
+            $report2 .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
 
-            SendSimpleMessage ($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $raport2);
+            SendSimpleMessage ($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
         }
         // Retour de flotte (s'il en reste)
         $fquery = "";

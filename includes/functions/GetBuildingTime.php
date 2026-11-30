@@ -39,13 +39,13 @@ function GetBuildingTime ($user, $planet, $Element, $ResearchMode = false) {
             $level = $user[$resource[$Element]];
         }
 		if(in_array($Element, $reslist['build'])) {
-		// Pour un batiment ...
+		// Building construction.
 		$cost_metal   = floor($pricelist[$Element]['metal']   * pow($pricelist[$Element]['factor'], $level));
 		$cost_crystal = floor($pricelist[$Element]['crystal'] * pow($pricelist[$Element]['factor'], $level));
 		$time         = ((($cost_crystal) + ($cost_metal)) / $game_config['game_speed']) * (1 / ($planet[$resource['14']] + 1)) * pow(0.5, $planet[$resource['15']]);
 		$time         = floor(($time * 60 * 60) * (1 - (($user['rpg_constructeur']) * 0.1)));
 	} elseif (in_array($Element, $reslist['tech'])) {
-		// Pour une recherche
+		// Technology research.
 		$cost_metal   = floor($pricelist[$Element]['metal']   * pow($pricelist[$Element]['factor'], $level));
 		$cost_crystal = floor($pricelist[$Element]['crystal'] * pow($pricelist[$Element]['factor'], $level));
 		$intergal_lab = $user[$resource[123]];
@@ -70,7 +70,7 @@ function GetBuildingTime ($user, $planet, $Element, $ResearchMode = false) {
 		$time         = (($cost_metal + $cost_crystal) / $game_config['game_speed']) / (($lablevel + 1) * 2);
 		$time         = floor(($time * 60 * 60) * (1 - (($user['rpg_scientifique']) * 0.1)));
 	} elseif (in_array($Element, $reslist['defense'])) {
-		// Pour les defenses ou la flotte 'tarif fixe' durée adaptée a u niveau nanite et usine robot
+		// For defenses and ships, adjust the base duration using the nanite and robotics factory levels.
 		$time         = (($pricelist[$Element]['metal'] + $pricelist[$Element]['crystal']) / $game_config['game_speed']) * (1 / ($planet[$resource['21']] + 1)) * pow(1 / 2, $planet[$resource['15']]);
 		$time         = floor(($time * 60 * 60) * (1 - (($user['rpg_defenseur'])   * 0.375)));
 	} elseif (in_array($Element, $reslist['fleet'])) {

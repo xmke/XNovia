@@ -34,9 +34,9 @@ require_once dirname(__FILE__) .'/common.php';
 
 	includeLang('buildings');
 
-	// Mise a jour de la liste de construction si necessaire
-	UpdatePlanetBatimentQueueList ( $planetrow, $user );
-	$IsWorking = HandleTechnologieBuild ( $planetrow, $user );
+	// Update the construction queue when needed.
+	UpdatePlanetBuildingQueue ( $planetrow, $user );
+	$IsWorking = HandleResearchQueue ( $planetrow, $user );
 	$PageMode = isset($_GET["mode"]) ? $_GET["mode"] : "";
 	switch ($PageMode) {
 		case 'fleet':
@@ -56,12 +56,12 @@ require_once dirname(__FILE__) .'/common.php';
 
 		default:
 			// --------------------------------------------------------------------------------------------------
-			BatimentBuildingPage ( $planetrow, $user );
+			BuildingConstructionPage ( $planetrow, $user );
 			break;
 	}
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
 // 1.0 - Nettoyage modularisation
-// 1.1 - Mise au point, mise en fonction pour lin�arisation du fonctionnement
+// 1.1 - Refactor the control flow.
 // 1.2 - Liste de construction batiments

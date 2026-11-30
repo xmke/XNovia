@@ -28,25 +28,28 @@
  *
  */
 
-function IsTechnologieAccessible($user, $planet, $element)
-{
-	global $requirements, $resource;
-
-	if (isset($requirements[$element])) {
-		$enabled = true;
-		foreach($requirements[$element] as $ReqElement => $EleLevel) {
-			if (isset($user[$resource[$ReqElement]]) && $user[$resource[$ReqElement]] >= $EleLevel) {
-				// break;
-			} elseif (isset($planet[$resource[$ReqElement]]) && $planet[$resource[$ReqElement]] >= $EleLevel) {
-				$enabled = true;
+function UpdatePlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
+	$RetValue = false;
+	if ( $CurrentPlanet['b_building_id'] != 0 ) {
+		while ( $CurrentPlanet['b_building_id'] != 0 ) {
+			if ( $CurrentPlanet['b_building'] <= time() ) {
+				$IsDone = CheckPlanetBuildingQueue( $CurrentPlanet, $CurrentUser );
+				if ( $IsDone == true ) {
+					SetNextQueueElementOnTop ( $CurrentPlanet, $CurrentUser );
+				}
+				//PlanetResourceUpdate ( $CurrentUser, $CurrentPlanet, $CurrentPlanet['b_building'], false );
 			} else {
-				return false;
+				$RetValue = true;
+				break;
 			}
 		}
-		return $enabled;
-	} else {
-		return true;
 	}
+	return $RetValue;
 }
+
+// Revision History
+// - 1.0 Initial module.
+// - 1.1 Update the planet's resources to include production
+//       during construction and before a mine or building is upgraded.
 
 ?>

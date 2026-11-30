@@ -34,7 +34,7 @@ if (!defined('ROOT_PATH')) {
 
 require_once ROOT_PATH . 'includes/classes/Legacies/Empire.php';
 
-// Liste de champs pour l'indication des messages en attante
+// Fields that track pending messages.
 $messfields = array (
     0   => "mnl_spy",
     1   => "mnl_joueur",

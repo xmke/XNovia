@@ -54,10 +54,10 @@ function ResetThisFuckingCheater ( $UserID ) {
 			$NewUser        = doquery("SELECT `id` FROM {{table}} WHERE `username` = '". $TheUser['username'] ."' LIMIT 1;", 'users', true);
 	
 			CreateOnePlanetRecord ($TheUser['galaxy'], $TheUser['system'], $TheUser['planet'], $NewUser['id'], $UserPlanet['name'], true);
-			// Recherche de la reference de la nouvelle planete (qui est unique normalement !
+			// Find the newly created planet, which should have a unique ID.
 			$PlanetID       = doquery("SELECT `id` FROM {{table}} WHERE `id_owner` = '". $NewUser['id'] ."' LIMIT 1;", 'planets', true);
 	
-			// Mise a jour de l'enregistrement utilisateur avec les infos de sa planete mere
+			// Update the player with their home planet details.
 			$QryUpdateUser  = "UPDATE {{table}} SET ";
 			$QryUpdateUser .= "`id_planet` = '".      $PlanetID['id'] ."', ";
 			$QryUpdateUser .= "`current_planet` = '". $PlanetID['id'] ."' ";

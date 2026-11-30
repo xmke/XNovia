@@ -40,19 +40,19 @@ function XNovaResetUnivers ( $CurrentUser ) {
 
 	if (in_array($CurrentUser['authlevel'], array(LEVEL_ADMIN))) {
 
-		// Copier la table users et planets vers des tables de replis !
+		// Back up the users and planets tables.
 		doquery( "RENAME TABLE {{table}} TO {{table}}_s", 'planets');
 		doquery( "RENAME TABLE {{table}} TO {{table}}_s", 'users');
 		doquery( "RENAME TABLE {{table}} TO {{table}}_s", 'galaxy');
 		doquery( "RENAME TABLE {{table}} TO {{table}}_s", 'banned');
 
-		// Recreer la structure des tables renommées
+		// Recreate the structure of the renamed tables.
 		doquery( "CREATE  TABLE IF NOT EXISTS {{table}} ( LIKE {{table}}_s );", 'planets');
 		doquery( "CREATE  TABLE IF NOT EXISTS {{table}} ( LIKE {{table}}_s );", 'users');
 		doquery( "CREATE  TABLE IF NOT EXISTS {{table}} ( LIKE {{table}}_s );", 'galaxy');
 		doquery( "CREATE  TABLE IF NOT EXISTS {{table}} ( LIKE {{table}}_s );", 'banned');
 
-		// Vider toutes les tables !
+		// Empty all tables.
 		doquery( "TRUNCATE TABLE {{table}}", 'aks');
 		doquery( "TRUNCATE TABLE {{table}}", 'alliance');
 		doquery( "TRUNCATE TABLE {{table}}", 'annonce');
@@ -92,10 +92,10 @@ function XNovaResetUnivers ( $CurrentUser ) {
 					$NewUser        = doquery("SELECT `id` FROM {{table}} WHERE `username` = '". $TheUser['username'] ."' LIMIT 1;", 'users', true);
 
 					CreateOnePlanetRecord ($TheUser['galaxy'], $TheUser['system'], $TheUser['planet'], $NewUser['id'], $UserPlanet['name'], true);
-					// Recherche de la reference de la nouvelle planete (qui est unique normalement !
+					// Find the newly created planet, which should have a unique ID.
 					$PlanetID       = doquery("SELECT `id` FROM {{table}} WHERE `id_owner` = '". $NewUser['id'] ."' LIMIT 1;", 'planets', true);
 
-					// Mise a jour de l'enregistrement utilisateur avec les infos de sa planete mere
+					// Update the player with their home planet details.
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
 					$QryUpdateUser .= "`id_planet` = '".      $PlanetID['id'] ."', ";
 					$QryUpdateUser .= "`current_planet` = '". $PlanetID['id'] ."' ";
@@ -106,10 +106,10 @@ function XNovaResetUnivers ( $CurrentUser ) {
 				}
 			}
 		} // while
-		// Mise a jour du nombre de joueurs inscripts
+		// Update the registered player count.
 		doquery("UPDATE {{table}} SET `config_value` = '". $TransUser ."' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
-		// Menage on vire les tables transitoires
+		// Remove the temporary tables.
 		doquery("DROP TABLE {{table}}", 'planets_s');
 		doquery("DROP TABLE {{table}}", 'users_s');
 

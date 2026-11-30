@@ -129,5 +129,5 @@ if ($action == 5) {
 	display($page2, "Annonces", false);
 }
 
-// Créer par Tom1991 Copyright 2008
-// Merci au site Spacon pour m'avoir donner l'inspiration
+// Created by Tom1991. Copyright 2008.
+// Thanks to the Spacon site for the inspiration.

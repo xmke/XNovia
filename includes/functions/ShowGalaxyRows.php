@@ -46,7 +46,7 @@ function ShowGalaxyRows ($Galaxy, $System) {
 		$GalaxyRowPlanet = array();
 		$GalaxyRowMoon = array();
 		if ($GalaxyRow) {
-			// Il existe des choses sur cette ligne de planete
+			// The planet row contains data.
 			if ($GalaxyRow["id_planet"] != 0) {
 				$GalaxyRowPlanet = doquery("SELECT * FROM {{table}} WHERE `id` = '". $GalaxyRow["id_planet"] ."';", 'planets', true);
 

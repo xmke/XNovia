@@ -32,12 +32,12 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-function ShowOfficierPage ( &$CurrentUser ) {
+function ShowOfficerPage ( &$CurrentUser ) {
 	global $lang, $resource, $reslist, $_GET, $MustacheEngine;
 
 	includeLang('officier');
 
-	// Vérification que le joueur n'a pas un nombre de points négatif
+	// Check that the player has a non-negative point balance.
 	if ($CurrentUser['rpg_points'] < 0) {
 		doquery("UPDATE {{table}} SET `rpg_points` = '0' WHERE `id` = '". $CurrentUser['id'] ."';", 'users');
 	}
@@ -47,7 +47,7 @@ function ShowOfficierPage ( &$CurrentUser ) {
 		if ($CurrentUser['rpg_points'] > 0) {
 			$Selected    = $_GET['offi'];
 			if ( in_array($Selected, $reslist['officier']) ) {
-				$Result = IsOfficierAccessible ( $CurrentUser, $Selected );
+				$Result = IsOfficerAvailable ( $CurrentUser, $Selected );
 				if ( $Result == 1 ) {
 					$CurrentUser[$resource[$Selected]] += 1;
 					$CurrentUser['rpg_points']         -= 1;
@@ -92,15 +92,15 @@ function ShowOfficierPage ( &$CurrentUser ) {
 		$parse['off_points']   = $lang['off_points'];
 		$parse['alv_points']   = $CurrentUser['rpg_points'];
 		$parse['disp_off_tbl'] = "";
-		for ( $Officier = 601; $Officier <= 615; $Officier++ ) {
-			$Result = IsOfficierAccessible ( $CurrentUser, $Officier );
+		for ( $Officer = 601; $Officer <= 615; $Officer++ ) {
+			$Result = IsOfficerAvailable ( $CurrentUser, $Officer );
 			if ( $Result != 0 ) {
-				$bloc['off_id']       = $Officier;
+				$bloc['off_id']       = $Officer;
 				$bloc['off_tx_lvl']   = $lang['off_tx_lvl'];
-				$bloc['off_lvl']      = $CurrentUser[$resource[$Officier]];
-				$bloc['off_desc']     = $lang['Desc'][$Officier];
+				$bloc['off_lvl']      = $CurrentUser[$resource[$Officer]];
+				$bloc['off_desc']     = $lang['Desc'][$Officer];
 				if ($Result == 1) {
-					$bloc['off_link'] = "<a href=\"officier.php?mode=2&offi=".$Officier."\"><font color=\"#00ff00\">". $lang['link'][$Officier]."</font>";
+					$bloc['off_link'] = "<a href=\"officier.php?mode=2&offi=".$Officer."\"><font color=\"#00ff00\">". $lang['link'][$Officer]."</font>";
 				} else {
 					$bloc['off_link'] = $lang['Maxlvl'];
 				}
@@ -114,10 +114,10 @@ function ShowOfficierPage ( &$CurrentUser ) {
 }
 
 	$user = MergeUserTechnology($user);
-	$page = ShowOfficierPage ( $user );
+	$page = ShowOfficerPage ( $user );
 	display($page, $lang['Officier']);
 
 // -----------------------------------------------------------------------------------------------------------
 // History version
 // 1.0 - Version originelle (Tom1991)
-// 1.1 - Réécriture Chlorel pour integration complete dans XNova
+// 1.1 - Chlorel rewrote this for full XNova integration.

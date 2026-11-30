@@ -28,28 +28,25 @@
  *
  */
 
-function UpdatePlanetBatimentQueueList ( &$CurrentPlanet, &$CurrentUser ) {
-	$RetValue = false;
-	if ( $CurrentPlanet['b_building_id'] != 0 ) {
-		while ( $CurrentPlanet['b_building_id'] != 0 ) {
-			if ( $CurrentPlanet['b_building'] <= time() ) {
-				$IsDone = CheckPlanetBuildingQueue( $CurrentPlanet, $CurrentUser );
-				if ( $IsDone == true ) {
-					SetNextQueueElementOnTop ( $CurrentPlanet, $CurrentUser );
-				}
-				//PlanetResourceUpdate ( $CurrentUser, $CurrentPlanet, $CurrentPlanet['b_building'], false );
+function IsTechnologyAvailable($user, $planet, $element)
+{
+	global $requirements, $resource;
+
+	if (isset($requirements[$element])) {
+		$enabled = true;
+		foreach($requirements[$element] as $ReqElement => $EleLevel) {
+			if (isset($user[$resource[$ReqElement]]) && $user[$resource[$ReqElement]] >= $EleLevel) {
+				// break;
+			} elseif (isset($planet[$resource[$ReqElement]]) && $planet[$resource[$ReqElement]] >= $EleLevel) {
+				$enabled = true;
 			} else {
-				$RetValue = true;
-				break;
+				return false;
 			}
 		}
+		return $enabled;
+	} else {
+		return true;
 	}
-	return $RetValue;
 }
-
-// Revision History
-// - 1.0 Mise en module initiale
-// - 1.1 Mise a jour des ressources sur la planete verifi�e (pour prendre en compte les ressources produites
-//       pendant la construction et avant l'evolution evantuel d'une mine ou d'en batiment
 
 ?>

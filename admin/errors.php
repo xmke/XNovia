@@ -38,7 +38,7 @@ $parse = $lang;
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
 
-		// Supprimer les erreurs
+		// Delete the error records.
 		extract($_GET);
 		if (isset($delete)) {
 			doquery("DELETE FROM {{table}} WHERE `error_id`=$delete", 'errors');
@@ -46,7 +46,7 @@ $parse = $lang;
 			doquery("TRUNCATE TABLE {{table}}", 'errors');
 		}
 
-		// Afficher les erreurs
+		// Display the error records.
 		$query = doquery("SELECT * FROM {{table}}", 'errors');
 		$i = 0;
 		while ($u = mysqli_fetch_array($query)) {

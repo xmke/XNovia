@@ -51,7 +51,7 @@ require_once dirname(__FILE__) .'/common.php';
 		message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
-	// On verifie s'il y a assez de vaisseaux sur la planete !
+	// Verify that the planet has enough ships.
 	foreach ($fleetarray as $Ship => $Count) {
 		if ($Count > $CurrentPlanet[$resource[$Ship]]) {
 			message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
@@ -86,7 +86,7 @@ require_once dirname(__FILE__) .'/common.php';
 		message ("<font color=\"red\"><b>". $lang['fl_ownpl_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
-	// Test d'existance de l'enregistrement dans la gaalxie !
+	// Check whether the galaxy record exists.
 	if ($_POST['mission'] != 15) {
 		if (!isset($select) && $fleetmission != 7) {
 			message ("<font color=\"red\"><b>". $lang['fl_unknow_target'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
@@ -94,12 +94,12 @@ require_once dirname(__FILE__) .'/common.php';
 			message ("<font color=\"red\"><b>". $lang['fl_used_target'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 	} else {
-	    $EnvoiMaxExpedition = $_POST['maxepedition'];
+	    $maxConcurrentExpeditions = $_POST['maxepedition'];
 	    $Expedition         = $_POST['curepedition'];
 
-	    if       ($EnvoiMaxExpedition == 0 ) {
+	    if       ($maxConcurrentExpeditions == 0 ) {
 			message ("<font color=\"red\"><b>". $lang['fl_expe_notech'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
-		} elseif ($Expedition >= $EnvoiMaxExpedition ) {
+		} elseif ($Expedition >= $maxConcurrentExpeditions ) {
 			message ("<font color=\"red\"><b>". $lang['fl_expe_max'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 	}
@@ -122,9 +122,9 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 
-	// Determinons les type de missions possibles par rapport a la planete cible
+	// Determine the missions available for the target planet.
 	if ($fleetmission == 15) {
-		// Gestion des Exp�ditions
+		// Handle expeditions.
 		$missiontype = array(15 => $lang['type_mission'][15]);
 	} else {
 		if (isset($_POST['planettype']) && $_POST['planettype'] == "2") {
@@ -326,7 +326,7 @@ require_once dirname(__FILE__) .'/common.php';
 		message ("<font color=\"red\"><b>". $lang['fl_no_planet_type'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
-	// Test de coherance de la destination (voir si elle se trouve dans les limites de l'univers connu
+	// Check that the destination is within the bounds of the universe.
 	$error     = 0;
 	$errorlist = "";
 	if (!$_POST['galaxy'] || !is_numeric($_POST['galaxy']) || $_POST['galaxy'] > MAX_GALAXY_IN_WORLD || $_POST['galaxy'] < 1) {
@@ -466,13 +466,13 @@ require_once dirname(__FILE__) .'/common.php';
 	$QryUpdatePlanet .= "WHERE ";
 	$QryUpdatePlanet .= "`id` = '". $CurrentPlanet['id'] ."'";
 
-	// Mise a jours de l'enregistrement de la planete de depart (a partir de là, y a quelque chose qui vole et ce n'est plus sur la planete de depart)
+	// Update the origin planet to remove the departed fleet.
 	doquery("LOCK TABLE {{table}} WRITE", 'planets');
 	doquery ($QryUpdatePlanet, "planets");
 	doquery("UNLOCK TABLES", '');
 //	doquery("FLUSH TABLES", '');
 
-	// Un peu de blabla pour l'utilisateur, affichage d'un joli tableau de la flotte expedi�e
+	// Show the dispatched fleet in a confirmation table.
 	$page  = "<br><div><center>";
 	$page .= "<table border=\"0\" cellpadding=\"0\" cellspacing=\"1\" width=\"519\">";
 	$page .= "<tr height=\"20\">";
