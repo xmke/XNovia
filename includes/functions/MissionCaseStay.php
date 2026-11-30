@@ -33,7 +33,7 @@ function MissionCaseStay ( $FleetRow ) {
 
 	if ($FleetRow['fleet_mess'] == 0) {
 		if ($FleetRow['fleet_start_time'] <= time()) {
-			$QryGetTargetPlanet   = "SELECT * FROM {{table}} ";
+			$QryGetTargetPlanet   = "SELECT id_owner FROM {{table}} ";
 			$QryGetTargetPlanet  .= "WHERE ";
 			$QryGetTargetPlanet  .= "`galaxy` = ? AND ";
 			$QryGetTargetPlanet  .= "`system` = ? AND ";

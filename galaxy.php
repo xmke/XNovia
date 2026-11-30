@@ -33,7 +33,6 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
     includeLang('galaxy');
-    $lunarow       = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'lunas', [$user['current_luna']]);
 
     $user = MergeUserTechnology($user);
     $fleetmax      = $user['computer_tech'] + 1;
@@ -46,11 +45,8 @@ require_once dirname(__FILE__) .'/common.php';
     $CurrentGalaxy = $planetrow['galaxy'];
     $CanDestroy    = $planetrow[$resource[213]] + $planetrow[$resource[214]];
 
-    $maxfleet       = Database::query('SELECT * FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
-    $maxfleet_count = $maxfleet->rowCount();
+    $maxfleet_count = (int) Database::fetch('SELECT COUNT(*) AS total FROM {{table}} WHERE fleet_owner = ?', 'fleets', [$user['id']])['total'];
 
-    CheckPlanetUsedFields($planetrow);
-    CheckPlanetUsedFields($lunarow);
 
     if (!isset($mode)) {
         if (isset($_GET['mode'])) {

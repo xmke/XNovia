@@ -39,7 +39,7 @@ require_once dirname(__FILE__) .'/common.php';
 	if ( is_numeric($_POST['fleetid'] ?? null) ) {
 		$fleetid  = intval($_POST['fleetid']);
 
-		$FleetRow = Database::fetch('SELECT * FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$fleetid]);
+		$FleetRow = Database::fetch('SELECT fleet_owner, fleet_mess, fleet_end_stay, fleet_start_time, start_time FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$fleetid]);
 		$i = 0;
 
 		if ($FleetRow !== null && $FleetRow['fleet_owner'] == $user['id']) {

@@ -28,22 +28,19 @@
  *
  */
 
-function GalaxyRowUser ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
-	global $lang, $user;
+function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2Points) {
+	global $lang, $user, $game_config;
 
 	// Joueur
 	$Result  = "<th width=150>";
 	if(isset($GalaxyRowPlanet)){
 		if ($GalaxyRowUser && isset($GalaxyRowPlanet["destruyed"]) && $GalaxyRowPlanet["destruyed"] == 0) {
-			$NoobProt      = Database::fetch("SELECT * FROM {{table}} WHERE `config_name` = 'noobprotection';", 'config');
-			$NoobTime      = Database::fetch("SELECT * FROM {{table}} WHERE `config_name` = 'noobprotectiontime';", 'config');
-			$NoobMulti     = Database::fetch("SELECT * FROM {{table}} WHERE `config_name` = 'noobprotectionmulti';", 'config');
-			$UserPoints    = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
-			$User2Points   = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$GalaxyRowUser['id']]);
-			$CurrentPoints = isset($UserPoints) && isset($UserPoints['total_points']) ? $UserPoints['total_points'] : 0;
-			$RowUserPoints = isset($User2Points) && isset($User2Points['total_points']) ? $User2Points['total_points'] : 0;
-			$CurrentLevel  = $CurrentPoints * $NoobMulti['config_value'];
-			$RowUserLevel  = $RowUserPoints * $NoobMulti['config_value'];
+            $NoobProt = $game_config['noobprotection'] ?? 0;
+            $NoobTime = $game_config['noobprotectiontime'] ?? 0;
+            $NoobMulti = $game_config['noobprotectionmulti'] ?? 0;
+            $RowUserPoints = $User2Points['total_points'] ?? 0;
+            $CurrentLevel = $CurrentPoints * $NoobMulti;
+            $RowUserLevel = $RowUserPoints * $NoobMulti;
 			if       ($GalaxyRowUser['bana'] == 1 AND
 					  $GalaxyRowUser['urlaubs_modus'] == 1) {
 				$Systemtatus2 = $lang['vacation_shortcut']." <a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
@@ -62,13 +59,13 @@ function GalaxyRowUser ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 				$Systemtatus2 = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span><span class=\"longinactive\"> ".$lang['inactif_28_shortcut']."</span>";
 				$Systemtatus  = "<span class=\"longinactive\">";
 			} elseif ($RowUserLevel < $CurrentPoints AND
-					  $NoobProt['config_value'] == 1 AND
-					  $NoobTime['config_value'] * 1000 > $RowUserPoints) {
+					  $NoobProt == 1 AND
+					  $NoobTime * 1000 > $RowUserPoints) {
 				$Systemtatus2 = "<span class=\"noob\">".$lang['weak_player_shortcut']."</span>";
 				$Systemtatus  = "<span class=\"noob\">";
 			} elseif ($RowUserPoints > $CurrentLevel AND
-					  $NoobProt['config_value'] == 1 AND
-					  $NoobTime['config_value'] * 1000 > $CurrentPoints) {
+					  $NoobProt == 1 AND
+					  $NoobTime * 1000 > $CurrentPoints) {
 				$Systemtatus2 = $lang['strong_player_shortcut'];
 				$Systemtatus  = "<span class=\"strong\">";
 			} else {

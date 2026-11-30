@@ -173,7 +173,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$GetPlanetID      = Database::fetch($QrySelectPlanet, 'planets', [$planet['galaxy'], $planet['system'], $planet['planet'], $planet['id_owner']]);
 
 		// Check whether a planet previously occupied this slot.
-		$QrySelectGalaxy  = "SELECT * ";
+		$QrySelectGalaxy  = "SELECT 1 ";
 		$QrySelectGalaxy .= "FROM {{table}} ";
 		$QrySelectGalaxy .= "WHERE ";
 		$QrySelectGalaxy .= "`galaxy` = ? AND ";

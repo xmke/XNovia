@@ -60,7 +60,7 @@ includeLang('fleet');
 		);
 
 	if ($Mode == 8) {
-		$QrySelectGalaxy  = "SELECT * FROM {{table}} ";
+		$QrySelectGalaxy  = "SELECT metal, crystal FROM {{table}} ";
 		$QrySelectGalaxy .= "WHERE ";
 		$QrySelectGalaxy .= "`galaxy` = ? AND ";
 		$QrySelectGalaxy .= "`system` = ? AND ";

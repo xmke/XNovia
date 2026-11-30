@@ -32,7 +32,6 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$annonce = Database::query("SELECT * FROM {{table}} ", 'annonce');
 $action  = isset($_GET['action']) ? intval($_GET['action']) : "";
 
 if ($action == 5) {
@@ -83,7 +82,7 @@ if ($action == 5) {
 
 	display($page2);
 }else{
-	$annonce = Database::query("SELECT * FROM {{table}} ORDER BY `id` DESC ", "annonce");
+	$annonce = Database::query("SELECT `user`, galaxie, systeme, metala, cristala, deuta, metals, cristals, deuts FROM {{table}} ORDER BY `id` DESC ", "annonce");
 
 	$page2 = "<HTML>
 <center>
@@ -97,7 +96,7 @@ if ($action == 5) {
 
 
 ";
-	while ($b = $annonce->fetch(PDO::FETCH_BOTH)) {
+	while ($b = $annonce->fetch(PDO::FETCH_ASSOC)) {
 		$page2 .= '<tr><th> ';
 		$page2 .= $b["user"] ;
 		$page2 .= '</th><th>';

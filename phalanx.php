@@ -36,7 +36,7 @@ require_once dirname(__FILE__) .'/common.php';
 	includeLang('phalanx');
 
 	$PageTPL     = gettemplate('phalanx_body');
-	$PhalanxMoon = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
+	$PhalanxMoon = $planetrow;
 
 	$page = '';
 	if (($PhalanxMoon['planet_type'] ?? 0) == 3) {
@@ -58,7 +58,7 @@ require_once dirname(__FILE__) .'/common.php';
         }
         [$Galaxy, $System, $Planet, $PlType] = $coordinates;
         $TargetInfo = Database::fetch(
-            'SELECT * FROM {{table}} WHERE galaxy = ? AND system = ? AND planet = ? AND planet_type = ?',
+            'SELECT id_owner FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?',
             'planets', $coordinates
         );
         if ($TargetInfo === null) {
@@ -73,22 +73,12 @@ require_once dirname(__FILE__) .'/common.php';
             Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ?', 'planets', [$user['current_planet']]);
             $parse['phl_er_deuter'] = '';
 
-			$QryLookFleets  = "SELECT * ";
-			$QryLookFleets .= "FROM {{table}} ";
-			$QryLookFleets .= "WHERE ( ( ";
-			$QryLookFleets .= "`fleet_start_galaxy` = ? AND ";
-			$QryLookFleets .= "`fleet_start_system` = ? AND ";
-			$QryLookFleets .= "`fleet_start_planet` = ? AND ";
-			$QryLookFleets .= "`fleet_start_type` = ? ";
-			$QryLookFleets .= ") OR ( ";
-			$QryLookFleets .= "`fleet_end_galaxy` = ? AND ";
-			$QryLookFleets .= "`fleet_end_system` = ? AND ";
-			$QryLookFleets .= "`fleet_end_planet` = ? AND ";
-			$QryLookFleets .= "`fleet_end_type` = ? ";
-			$QryLookFleets .= ") ) ";
-			$QryLookFleets .= "ORDER BY `fleet_start_time`;";
-
-			$FleetToTarget  = Database::query($QryLookFleets, 'fleets', [$Galaxy, $System, $Planet, $PlType, $Galaxy, $System, $Planet, $PlType]);
+            $FleetToTarget = QueryFleetEvents(
+                '(f.fleet_start_galaxy = ? AND f.fleet_start_system = ? AND f.fleet_start_planet = ? AND f.fleet_start_type = ?)
+                 OR (f.fleet_end_galaxy = ? AND f.fleet_end_system = ? AND f.fleet_end_planet = ? AND f.fleet_end_type = ?)
+                 ORDER BY f.fleet_start_time',
+                [...$coordinates, ...$coordinates]
+            );
 
 			if ($FleetToTarget->rowCount() <> 0 ) {
 				while ($FleetRow = $FleetToTarget->fetch(PDO::FETCH_BOTH)) {

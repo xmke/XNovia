@@ -31,48 +31,89 @@
 function ShowGalaxyRows ($Galaxy, $System) {
 	global $lang, $planetcount, $CurrentRC, $user;
 
-	$Result = "";
-	for ($Planet = 1; $Planet < 16; $Planet++) {
-		unset($GalaxyRowPlanet);
-		unset($GalaxyRowMoon);
-		unset($GalaxyRowPlayer);
-		unset($GalaxyRowAlly);
+    $rows = Database::query(
+        'SELECT g.planet AS slot, g.id_planet, g.id_luna, g.metal, g.crystal,
+                p.id AS planet_id, p.id_owner, p.name AS planet_name, p.image, p.galaxy, p.last_update, p.destruyed AS planet_destroyed,
+                l.id AS moon_id, l.name AS moon_name, l.diameter, l.temp_min, l.destruyed AS moon_destroyed,
+                u.id AS user_id, u.username, u.ally_id, u.bana, u.urlaubs_modus, u.onlinetime, u.authlevel,
+                a.ally_name, a.ally_tag, a.ally_web,
+                (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.ally_id = a.id) AS alliance_members
+         FROM {{table}}galaxy AS g
+         LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet
+         LEFT JOIN {{table}}lunas AS l ON l.id = g.id_luna
+         LEFT JOIN {{table}}users AS u ON u.id = p.id_owner
+         LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id
+         WHERE g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
+        '', [$Galaxy, $System]
+    );
 
-		$GalaxyRow = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$Galaxy, $System, $Planet]);
+    $slots = [];
+    $playerIds = [];
+    while ($row = $rows->fetch(PDO::FETCH_ASSOC)) {
+        if (isset($slots[$row['slot']])) {
+            continue;
+        }
+        $slots[$row['slot']] = $row;
+        if ($row['user_id'] !== null && !$row['planet_destroyed']) {
+            $playerIds[$row['user_id']] = $row['user_id'];
+        }
+    }
 
-		$Result .= "\n";
-		$Result .= "<tr>"; // Depart de ligne
-		$GalaxyRowPlayer = array();
-		$GalaxyRowPlanet = array();
-		$GalaxyRowMoon = array();
-		if ($GalaxyRow) {
-			// The planet row contains data.
-			if ($GalaxyRow["id_planet"] != 0) {
-				$GalaxyRowPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$GalaxyRow["id_planet"]]);
+    $statistics = [];
+    if ($playerIds !== []) {
+        $playerIds[$user['id']] = $user['id'];
+        $placeholders = implode(', ', array_fill(0, count($playerIds), '?'));
+        $stats = Database::query(
+            "SELECT id_owner, total_points, total_rank FROM {{table}}
+             WHERE stat_type = 1 AND stat_code = 1 AND id_owner IN ({$placeholders})",
+            'statpoints', array_values($playerIds)
+        );
+        while ($row = $stats->fetch(PDO::FETCH_ASSOC)) {
+            $statistics[$row['id_owner']] ??= $row;
+        }
+    }
+    $currentPoints = $statistics[$user['id']]['total_points'] ?? 0;
 
-				if ($GalaxyRowPlanet['destruyed'] != 0 AND
-					$GalaxyRowPlanet['id_owner'] != '' AND
-					$GalaxyRow["id_planet"] != '') {
-					CheckAbandonPlanetState ($GalaxyRowPlanet);
-				} else {
-					$planetcount++;
-					$GalaxyRowPlayer = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$GalaxyRowPlanet["id_owner"]]);
-				}
+    $Result = '';
+    for ($Planet = 1; $Planet <= 15; $Planet++) {
+        $row = $slots[$Planet] ?? null;
+        $GalaxyRow = $row === null ? [] : array_intersect_key($row, array_flip(['id_planet', 'id_luna', 'metal', 'crystal']));
+        $GalaxyRowPlanet = $row === null || $row['planet_id'] === null ? [] : [
+            'id' => $row['planet_id'], 'id_owner' => $row['id_owner'], 'name' => $row['planet_name'],
+            'image' => $row['image'], 'galaxy' => $row['galaxy'], 'last_update' => $row['last_update'], 'destruyed' => $row['planet_destroyed'],
+        ];
+        $GalaxyRowMoon = $row === null || $row['moon_id'] === null ? [] : [
+            'id' => $row['moon_id'], 'name' => $row['moon_name'], 'diameter' => $row['diameter'],
+            'temp_min' => $row['temp_min'], 'destruyed' => $row['moon_destroyed'],
+        ];
+        $GalaxyRowPlayer = [];
+        $alliance = [];
+        if ($GalaxyRowPlanet !== []) {
+            if ($GalaxyRowPlanet['destruyed'] != 0 && $GalaxyRowPlanet['id_owner'] != '') {
+                CheckAbandonPlanetState($GalaxyRowPlanet);
+            } else {
+                $planetcount++;
+                if ($row['user_id'] !== null) {
+                    $GalaxyRowPlayer = [
+                        'id' => $row['user_id'], 'username' => $row['username'], 'ally_id' => $row['ally_id'],
+                        'bana' => $row['bana'], 'urlaubs_modus' => $row['urlaubs_modus'],
+                        'onlinetime' => $row['onlinetime'], 'authlevel' => $row['authlevel'],
+                    ];
+                    if ($row['ally_name'] !== null) {
+                        $alliance = [
+                            'id' => $row['ally_id'], 'ally_name' => $row['ally_name'],
+                            'ally_tag' => $row['ally_tag'], 'ally_web' => $row['ally_web'],
+                            'members' => $row['alliance_members'],
+                        ];
+                    }
+                }
+            }
+            if (!empty($GalaxyRowMoon['destruyed'])) {
+                CheckAbandonMoonState($GalaxyRowMoon);
+            }
+        }
 
-				if ($GalaxyRow["id_luna"] != 0) {
-					$GalaxyRowMoon   = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'lunas', [$GalaxyRow["id_luna"]]);
-					if (isset($GalaxyRowMoon) && isset($GalaxyRowMoon['destruyed']) && $GalaxyRowMoon["destruyed"] != 0) {
-						CheckAbandonMoonState ($GalaxyRowMoon);
-					}
-				}
-				$GalaxyRowPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$GalaxyRow["id_planet"]]);
-				if ($GalaxyRowPlanet['id_owner'] <> 0) {
-					$GalaxyRowUser     = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$GalaxyRowPlanet['id_owner']]);
-				} else {
-					$GalaxyRowUser     = array();
-				}
-			}
-		}
+        $Result .= "\n<tr>";
 		$Result .= "\n";
 		$Result .= GalaxyRowPos        ( $Planet, $GalaxyRow );
 		$Result .= "\n";
@@ -84,9 +125,9 @@ function ShowGalaxyRows ($Galaxy, $System) {
 		$Result .= "\n";
 		$Result .= GalaxyRowDebris     ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 2 );
 		$Result .= "\n";
-		$Result .= GalaxyRowUser       ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 0 );
+		$Result .= GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowPlayer, $currentPoints, $statistics[$GalaxyRowPlayer['id'] ?? 0] ?? []);
 		$Result .= "\n";
-		$Result .= GalaxyRowAlly       ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 0 );
+		$Result .= GalaxyRowAlly($alliance);
 		$Result .= "\n";
 		$Result .= GalaxyRowActions    ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 0 );
 		$Result .= "\n";

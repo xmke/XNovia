@@ -79,7 +79,7 @@ include(ROOT_PATH . 'includes/vars.php');
 include(ROOT_PATH . 'includes/db.php');
 include(ROOT_PATH . 'includes/strings.php');
 
-$query = Database::query('SELECT * FROM {{table}}', 'config');
+$query = Database::query('SELECT config_name, config_value FROM {{table}}', 'config');
 while($row = $query->fetch(PDO::FETCH_ASSOC)) {
     $game_config[$row['config_name']] = $row['config_value'];
 }

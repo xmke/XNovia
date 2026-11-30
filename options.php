@@ -49,8 +49,6 @@ require_once dirname(__FILE__) .'/common.php';
 
 //Restore mine production after vacation mode.
 
-          $query = Database::query('SELECT * FROM {{table}} WHERE id_owner = ?', 'planets', [$user['id']]);
-          while($id = $query->fetch(PDO::FETCH_BOTH)){
              Database::query('UPDATE {{table}} SET
                    energy_used = \'10\',
                    energy_max = \'10\',
@@ -60,7 +58,7 @@ require_once dirname(__FILE__) .'/common.php';
                    solar_plant_porcent = \'10\',
                    fusion_plant_porcent = \'10\',
                    solar_satelit_porcent = \'10\'
-                 WHERE id = ? AND `planet_type` = 1 ', 'planets', [$id['id']]);}
+                 WHERE id_owner = ? AND `planet_type` = 1 ', 'planets', [$user['id']]);
 
           message($lang['succeful_save'], $lang['Options'],"options.php",1);
        }else{
@@ -135,15 +133,13 @@ require_once dirname(__FILE__) .'/common.php';
 
        // Modo vacaciones
        if (isset($_POST["urlaubs_modus"]) && $_POST["urlaubs_modus"] == 'on') {
-       //Check whether the player has fleets in flight.
-	$fleet  = Database::fetch('SELECT COUNT(fleet_owner) AS `actcnt` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
-       //Check whether the player has ongoing construction.
-        $build  = Database::fetch('SELECT COUNT(id_owner) AS `building` FROM {{table}} WHERE `id_owner` = ? and `b_building`!=0;', 'planets', [$user['id']]);
-       //Check whether the player has ongoing research.
-        $tech  = Database::fetch('SELECT COUNT(id) AS `tech` FROM {{table}} WHERE `id` = ? and `b_tech_planet`!=0;', 'users', [$user['id']]);
-       //Check whether the player is under attack.
-        $attack  = Database::fetch('SELECT COUNT(fleet_taget_owner) AS `attack` FROM {{table}} WHERE `fleet_taget_owner` = ?;', 'fleets', [$user['id']]);
-       	if($fleet['actcnt']=='0' && $build['building']=='0' && $tech['tech']=='0' && $attack['attack']=='0') {
+        $blocked = Database::fetch(
+            'SELECT EXISTS(SELECT 1 FROM {{table}}fleets WHERE fleet_owner = ? OR fleet_taget_owner = ?)
+                 OR EXISTS(SELECT 1 FROM {{table}}planets WHERE id_owner = ? AND b_building <> 0)
+                 OR EXISTS(SELECT 1 FROM {{table}}users WHERE id = ? AND b_tech_planet <> 0) AS active',
+            '', array_fill(0, 4, $user['id'])
+        );
+        if (!$blocked['active']) {
           $urlaubs_modus = "1";
           $time = time() + 172800;
           Database::query('UPDATE {{table}} SET
@@ -154,8 +150,6 @@ require_once dirname(__FILE__) .'/common.php';
              message ( 'Verifiez vos flottes, technologies et batiments','<center><font color=\"red\">Vous avez des actions en cours</font></center>'  );
              }
 
-          $query = Database::query('SELECT * FROM {{table}} WHERE id_owner = ?', 'planets', [$user['id']]);
-          while($id = $query->fetch(PDO::FETCH_BOTH)){
              Database::query('UPDATE {{table}} SET
                    metal_perhour = ?,
                    crystal_perhour = ?,
@@ -168,8 +162,7 @@ require_once dirname(__FILE__) .'/common.php';
                    solar_plant_porcent = \'0\',
                    fusion_plant_porcent = \'0\',
                    solar_satelit_porcent = \'0\'
-                 WHERE id = ? AND `planet_type` = 1 ', 'planets', [$game_config['metal_basic_income'], $game_config['metal_basic_income'], $game_config['metal_basic_income'], $id['id']]);
-          }
+                 WHERE id_owner = ? AND `planet_type` = 1 ', 'planets', [$game_config['metal_basic_income'], $game_config['metal_basic_income'], $game_config['metal_basic_income'], $user['id']]);
        } else {
           $urlaubs_modus = "0";
        }

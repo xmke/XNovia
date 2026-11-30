@@ -31,7 +31,7 @@
 function MissionCaseTransport ( $FleetRow ) {
 	global $lang;
 
-	$QryStartPlanet   = "SELECT * FROM {{table}} ";
+	$QryStartPlanet   = "SELECT name, id_owner FROM {{table}} ";
 	$QryStartPlanet  .= "WHERE ";
 	$QryStartPlanet  .= "`galaxy` = ? AND ";
 	$QryStartPlanet  .= "`system` = ? AND ";
@@ -41,7 +41,7 @@ function MissionCaseTransport ( $FleetRow ) {
 	$StartName        = $StartPlanet['name'];
 	$StartOwner       = $StartPlanet['id_owner'];
 
-	$QryTargetPlanet  = "SELECT * FROM {{table}} ";
+	$QryTargetPlanet  = "SELECT name, id_owner FROM {{table}} ";
 	$QryTargetPlanet .= "WHERE ";
 	$QryTargetPlanet .= "`galaxy` = ? AND ";
 	$QryTargetPlanet .= "`system` = ? AND ";

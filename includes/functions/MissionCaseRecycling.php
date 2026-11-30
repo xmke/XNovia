@@ -33,7 +33,7 @@ function MissionCaseRecycling ($FleetRow) {
 
 	if ($FleetRow["fleet_mess"] == "0") {
 		if ($FleetRow['fleet_start_time'] <= time()) {
-			$QrySelectGalaxy  = "SELECT * FROM {{table}} ";
+			$QrySelectGalaxy  = "SELECT metal, crystal FROM {{table}} ";
 			$QrySelectGalaxy .= "WHERE ";
 			$QrySelectGalaxy .= "`galaxy` = ? AND ";
 			$QrySelectGalaxy .= "`system` = ? AND ";

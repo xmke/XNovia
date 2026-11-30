@@ -47,7 +47,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$PageTPL = gettemplate('admin/declarelist_body');
 		$RowsTPL = gettemplate('admin/declarelist_rows');
 
-		$query   = Database::query("SELECT * FROM {{table}} ORDER BY `declarator` DESC", 'declared');
+		$query   = Database::query("SELECT declarator_name, declarator, declared_1, declared_2, declared_3, reason FROM {{table}} ORDER BY `declarator` DESC", 'declared');
 
 		$parse                 = $lang;
 		$parse['adm_ul_table'] = "";

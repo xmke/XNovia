@@ -165,10 +165,30 @@ switch ($mode) {
             // -----------------------------------------------------------------------------------------------
             // --- Player fleets ---------------------------------------------------------
             // Toutes de vert vetues
-            $OwnFleets = Database::query('SELECT * FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
+            $now = time();
+            $fleetEvents = QueryFleetEvents(
+                '(f.fleet_owner = ? AND (f.fleet_start_time > ? OR f.fleet_end_stay > ? OR f.fleet_end_time > ?))
+                 OR (f.fleet_target_owner = ? AND f.fleet_owner <> ? AND f.fleet_mission <> 8
+                     AND (f.fleet_start_time > ? OR (f.fleet_mission = 5 AND f.fleet_end_stay > ?)))
+                 ORDER BY (f.fleet_owner = ?) DESC, f.fleet_id',
+                [$user['id'], $now, $now, $now, $user['id'], $user['id'], $now, $now, $user['id']]
+            );
             
             $Record = 0;
-            while ($FleetRow = $OwnFleets->fetch(PDO::FETCH_BOTH)) {
+            $hostileRecord = 2000;
+            while ($FleetRow = $fleetEvents->fetch(PDO::FETCH_ASSOC)) {
+                if ($FleetRow['fleet_owner'] != $user['id']) {
+                    $hostileRecord++;
+                    $StartTime = $FleetRow['fleet_start_time'];
+                    $StayTime = $FleetRow['fleet_end_stay'];
+                    if ($StartTime > $now) {
+                        $fpage[$StartTime] = BuildFleetEventTable($FleetRow, 0, false, 'ofs', $hostileRecord);
+                    }
+                    if ($FleetRow['fleet_mission'] == 5 && $StayTime > $now) {
+                        $fpage[$StayTime] = BuildFleetEventTable($FleetRow, 1, false, 'oft', $hostileRecord);
+                    }
+                    continue;
+                }
                 $Record++;
 
                 $StartTime = $FleetRow['fleet_start_time'];
@@ -194,39 +214,12 @@ switch ($mode) {
                 }
             } // End While
             // -----------------------------------------------------------------------------------------------
-            // --- Other players' fleets ----------------------------------------------
-            // Flotte ennemies (ou amie) mais non personnelles
-            $OtherFleets = Database::query('SELECT * FROM {{table}} WHERE `fleet_target_owner` = ?;', 'fleets', [$user['id']]);
-
-            $Record = 2000;
-            while ($FleetRow = $OtherFleets->fetch(PDO::FETCH_BOTH)) {
-                if ($FleetRow['fleet_owner'] != $user['id']) {
-                    if ($FleetRow['fleet_mission'] != 8) {
-                        $Record++;
-                        $StartTime = $FleetRow['fleet_start_time'];
-                        $StayTime = $FleetRow['fleet_end_stay'];
-
-                        if ($StartTime > time()) {
-                            $Label = "ofs";
-                            $fpage[$StartTime] = BuildFleetEventTable ($FleetRow, 0, false, $Label, $Record);
-                        }
-                        if ($FleetRow['fleet_mission'] == 5) {
-                            // Flotte en stationnement
-                            $Label = "oft";
-                            if ($StayTime > time()) {
-                                $fpage[$StayTime] = BuildFleetEventTable ($FleetRow, 1, false, $Label, $Record);
-                            }
-                        }
-                    }
-                }
-            }
-            // -----------------------------------------------------------------------------------------------
             // --- Planet list ----------------------------------------------------------
             // Planetes ...
             $Order = ($user['planet_sort_order'] == 1) ? "DESC" : "ASC" ;
             $Sort = $user['planet_sort'];
 
-            $QryPlanets = "SELECT * FROM {{table}} WHERE `id_owner` = ? ORDER BY ";
+            $QryPlanets = "SELECT * FROM {{table}} WHERE `id_owner` = ? AND `id` <> ? AND `planet_type` <> 3 ORDER BY ";
             if ($Sort == 0) {
                 $QryPlanets .= "`id` " . $Order;
             } elseif ($Sort == 1) {
@@ -234,7 +227,7 @@ switch ($mode) {
             } elseif ($Sort == 2) {
                 $QryPlanets .= "`name` " . $Order;
             }
-            $planets_query = Database::query($QryPlanets, 'planets', [$user['id']]);
+            $planets_query = Database::query($QryPlanets, 'planets', [$user['id'], $user['current_planet']]);
             $Colone = 1;
             $AllPlanets = "<tr>";
             while ($UserPlanet = $planets_query->fetch(PDO::FETCH_BOTH)) {
@@ -275,7 +268,16 @@ switch ($mode) {
             }
             // -----------------------------------------------------------------------------------------------
             // --- Missile attacks -------------------------------------------------------------
-            $iraks_query = Database::query('SELECT * FROM {{table}} WHERE owner = ?', 'iraks', [$user['id']]);
+            $iraks_query = Database::query(
+                'SELECT i.zeit, i.anzahl, i.galaxy, i.system, i.planet, i.galaxy_angreifer, i.system_angreifer, i.planet_angreifer,
+                        (SELECT p.name FROM {{table}}planets AS p
+                         WHERE p.galaxy = i.galaxy AND p.system = i.system AND p.planet = i.planet AND p.planet_type = 1 LIMIT 1) AS target_name,
+                        (SELECT p.name FROM {{table}}planets AS p
+                         WHERE p.galaxy = i.galaxy_angreifer AND p.system = i.system_angreifer
+                           AND p.planet = i.planet_angreifer AND p.planet_type = 1 LIMIT 1) AS origin_name
+                 FROM {{table}}iraks AS i WHERE i.owner = ? AND i.zeit > ?',
+                '', [$user['id'], time()]
+            );
             $Record = 4000;
             while ($irak = $iraks_query->fetch(PDO::FETCH_BOTH)) {
                 $Record++;
@@ -286,25 +288,9 @@ switch ($mode) {
 
                     $fpage[$irak['zeit']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, true);
 
-                    $planet_start = Database::query('SELECT * FROM {{table}} WHERE
-						galaxy = ? AND
-						system = ? AND
-						planet = ? AND
-						planet_type = \'1\'', 'planets', [$irak['galaxy'], $irak['system'], $irak['planet']]);
-
-                    $user_planet = Database::fetch('SELECT * FROM {{table}} WHERE
-						galaxy = ? AND
-						system = ? AND
-						planet = ? AND
-						planet_type = \'1\'', 'planets', [$irak['galaxy_angreifer'], $irak['system_angreifer'], $irak['planet_angreifer']]);
-
-                    if ($planet_start->rowCount() == 1) {
-                        $planet = $planet_start->fetch(PDO::FETCH_BOTH);
-                    }
-
-                    $fpage[$irak['zeit']] .= "<tr><th><div id=\"bxxfs$i\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $irak['zeit'] + 1 * 60 * 60) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">Une attaque de missiles (" . $irak['anzahl'] . ") de " . $user_planet['name'] . " ";
+                    $fpage[$irak['zeit']] .= "<tr><th><div id=\"bxxfm{$Record}\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $irak['zeit'] + 1 * 60 * 60) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">Une attaque de missiles (" . $irak['anzahl'] . ") de " . ($irak['origin_name'] ?? '') . " ";
                     $fpage[$irak['zeit']] .= '<a href="galaxy.php?mode=3&galaxy=' . $irak["galaxy_angreifer"] . '&system=' . $irak["system_angreifer"] . '&planet=' . $irak["planet_angreifer"] . '">[' . $irak["galaxy_angreifer"] . ':' . $irak["system_angreifer"] . ':' . $irak["planet_angreifer"] . ']</a>';
-                    $fpage[$irak['zeit']] .= ' arrive sur la plan&egrave;te' . $planet["name"] . ' ';
+                    $fpage[$irak['zeit']] .= ' arrive sur la plan&egrave;te' . ($irak['target_name'] ?? '') . ' ';
                     $fpage[$irak['zeit']] .= '<a href="galaxy.php?mode=3&galaxy=' . $irak["galaxy"] . '&system=' . $irak["system"] . '&planet=' . $irak["planet"] . '">[' . $irak["galaxy"] . ':' . $irak["system"] . ':' . $irak["planet"] . ']</a>';
                     $fpage[$irak['zeit']] .= '</font>';
                     $fpage[$irak['zeit']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, false);

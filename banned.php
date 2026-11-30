@@ -37,17 +37,17 @@ includeLang('banned');
 
 $parse = $lang;
 
-$query = Database::query("SELECT * FROM {{table}} ORDER BY `id`;", 'banned');
+$query = Database::query("SELECT who, theme, `time`, longer, author FROM {{table}} ORDER BY `id`;", 'banned');
 $i=0;
 //@todo template dynamique Mustache
 $parse['banned'] = "";
-while($u = $query->fetch(PDO::FETCH_BOTH)){
+while($u = $query->fetch(PDO::FETCH_ASSOC)){
 	$parse['banned'] .=
-        "<tr><td class=b><center><b>".$u[1]."</center></td></b>".
-	"<td class=b><center><b>".$u[2]."</center></b></td>".
-	"<td class=b><center><b>".date("d/m/Y G:i:s",$u[4])."</center></b></td>".
-	"<td class=b><center><b>".date("d/m/Y G:i:s",$u[5])."</center></b></td>".
-	"<td class=b><center><b>".$u[6]."</center></b></td></tr>";
+        "<tr><td class=b><center><b>".$u['who']."</center></td></b>".
+	"<td class=b><center><b>".$u['theme']."</center></b></td>".
+	"<td class=b><center><b>".date("d/m/Y G:i:s",$u['time'])."</center></b></td>".
+	"<td class=b><center><b>".date("d/m/Y G:i:s",$u['longer'])."</center></b></td>".
+	"<td class=b><center><b>".$u['author']."</center></b></td></tr>";
 	$i++;
 }
 

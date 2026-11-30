@@ -31,9 +31,9 @@
 function DeleteSelectedUser ( $UserID ) {
 
 	//Warning : technologies record will be deleted by MySQL Trigger (BEFORE DROP trigger)
-	$TheUser = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$UserID]);
+	$TheUser = Database::fetch('SELECT ally_id FROM {{table}} WHERE `id` = ?;', 'users', [$UserID]);
 	if ( $TheUser['ally_id'] != 0 ) {
-		$TheAlly = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'alliance', [$TheUser['ally_id']]);
+		$TheAlly = Database::fetch('SELECT id, ally_members FROM {{table}} WHERE `id` = ?;', 'alliance', [$TheUser['ally_id']]);
 		$TheAlly['ally_members'] -= 1;
 		if ( $TheAlly['ally_members'] > 0 ) {
 			Database::query('UPDATE {{table}} SET `ally_members` = ? WHERE `id` = ?;', 'alliance', [$TheAlly['ally_members'], $TheAlly['id']]);
@@ -44,7 +44,7 @@ function DeleteSelectedUser ( $UserID ) {
 	}
 	Database::query('DELETE FROM {{table}} WHERE `stat_type` = \'1\' AND `id_owner` = ?;', 'statpoints', [$UserID]);
 
-	$ThePlanets = Database::query('SELECT * FROM {{table}} WHERE `id_owner` = ?;', 'planets', [$UserID]);
+	$ThePlanets = Database::query('SELECT id, `galaxy`, `system`, planet, planet_type FROM {{table}} WHERE `id_owner` = ?;', 'planets', [$UserID]);
 	while ( $OnePlanet = $ThePlanets->fetch(PDO::FETCH_ASSOC) ) {
 		if ( $OnePlanet['planet_type'] == 1 ) {
 			Database::query('DELETE FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$OnePlanet['galaxy'], $OnePlanet['system'], $OnePlanet['planet']]);

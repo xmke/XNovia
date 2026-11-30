@@ -49,48 +49,36 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 
 
 	
-	$GameUsers = <<<SQL_EOF
-	SELECT 
-		u.*,
-		s.total_rank,
-		s.tech_rank,
-		s.build_rank,
-		s.defs_rank, 
-		s.fleet_rank, 
-		s.tech_points, 
-		s.tech_count, 
-		s.tech_old_rank, 
-		s.build_points, 
-		s.build_count, 
-		s.build_old_rank, 
-		s.defs_points, 
-		s.defs_count, 
-		s.defs_old_rank, 
-		s.fleet_points, 
-		s.fleet_count, 
-		s.fleet_old_rank, 
-		s.total_points, 
-		s.total_count, 
-		s.total_old_rank 
-	FROM
-		game_users u
-	LEFT JOIN
-		game_statpoints s
-	ON u.id = s.id_owner
-	WHERE
-		s.stat_type = 1
-SQL_EOF;
+    $technologyColumns = [];
+    foreach ($reslist['tech'] as $id) {
+        if (isset($resource[$id])) {
+            $technologyColumns[] = 't.`' . $resource[$id] . '`';
+        }
+    }
+    $technologies = implode(', ', $technologyColumns);
+    $GameUsers = Database::query(
+        "SELECT u.id, u.ally_id, {$technologies},
+                s.tech_points, s.tech_count, s.tech_old_rank,
+                s.build_points, s.build_count, s.build_old_rank,
+                s.defs_points, s.defs_count, s.defs_old_rank,
+                s.fleet_points, s.fleet_count, s.fleet_old_rank,
+                s.total_points, s.total_count, s.total_old_rank
+         FROM {{table}}users AS u
+         JOIN {{table}}statpoints AS s ON s.stat_type = 1 AND s.id_owner = u.id
+         LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id
+         ORDER BY u.id",
+        ''
+    );
 
-	$GameUsers  = Database::query($GameUsers, 'users'); //@todo prefix
-	$MesurablePlanetsUnits = array_merge($reslist['build'], $reslist['defense'], $reslist['fleet']);
-
-	$PlanetQry = "SELECT id, points, ";
-	foreach($MesurablePlanetsUnits as $n => $unit) {
-		$PlanetQry .= $resource[ $unit ] .", ";
-	}
-	$PlanetQry = substr($PlanetQry, 0, -2);
-	$PlanetQry .= " FROM {{table}} WHERE `id_owner` = %s";
-	
+    $planetColumns = ['id', 'id_owner', 'points'];
+    foreach (array_merge($reslist['build'], $reslist['defense'], $reslist['fleet']) as $id) {
+        if (isset($resource[$id])) {
+            $planetColumns[] = $resource[$id];
+        }
+    }
+    $fields = '`' . implode('`, `', array_unique($planetColumns)) . '`';
+    $planets = Database::query("SELECT {$fields} FROM {{table}} ORDER BY id_owner", 'planets');
+    $nextPlanet = $planets->fetch(PDO::FETCH_ASSOC);
 
 	while ($CurUser = $GameUsers->fetch(PDO::FETCH_ASSOC)) {
 		
@@ -110,9 +98,12 @@ SQL_EOF;
 		$TFleetPoints   = 0;
 		$GCount         = $TTechCount;
 		$GPoints        = $TTechPoints;
-		$UsrPlanets = sprintf($PlanetQry, $CurUser['id']);
-		$UsrPlanets     = Database::query($UsrPlanets, 'planets');
-		while ($CurPlanet = $UsrPlanets->fetch(PDO::FETCH_ASSOC) ) {
+        while ($nextPlanet !== false && $nextPlanet['id_owner'] < $CurUser['id']) {
+            $nextPlanet = $planets->fetch(PDO::FETCH_ASSOC);
+        }
+        while ($nextPlanet !== false && $nextPlanet['id_owner'] == $CurUser['id']) {
+            $CurPlanet = $nextPlanet;
+            $nextPlanet = $planets->fetch(PDO::FETCH_ASSOC);
 			$Points           = GetBuildPoints ( $CurPlanet );
 			$TBuildCount     += $Points['BuildCount'];
 			$GCount          += $Points['BuildCount'];
@@ -238,22 +229,23 @@ SQL_EOF;
 	//@Todo : Can rank be calculated when rendering?
 	// Alliance statistics.
 	
-	$GameAllys = <<<SQL_EOF
-	SELECT 
-    a.*,
-    s.total_rank,
-    s.build_rank,
-    s.defs_rank,
-    s.fleet_rank
-FROM
-    game_alliance a
-LEFT JOIN
-	game_statpoints s
-ON a.id = s.id_owner
-WHERE
-s.stat_type = 2
-SQL_EOF;
-	$GameAllys  = Database::query($GameAllys, 'alliance'); //todo db prefix
+    $GameAllys = Database::query(
+        'SELECT a.id, ranks.total_rank, ranks.tech_rank, ranks.build_rank, ranks.defs_rank, ranks.fleet_rank,
+                totals.tech_points, totals.tech_count, totals.build_points, totals.build_count,
+                totals.defs_points, totals.defs_count, totals.fleet_points, totals.fleet_count,
+                totals.total_points, totals.total_count
+         FROM {{table}}alliance AS a
+         JOIN {{table}}statpoints AS ranks ON ranks.id_owner = a.id AND ranks.stat_type = 2
+         LEFT JOIN (
+             SELECT id_ally, SUM(tech_points) AS tech_points, SUM(tech_count) AS tech_count,
+                    SUM(build_points) AS build_points, SUM(build_count) AS build_count,
+                    SUM(defs_points) AS defs_points, SUM(defs_count) AS defs_count,
+                    SUM(fleet_points) AS fleet_points, SUM(fleet_count) AS fleet_count,
+                    SUM(total_points) AS total_points, SUM(total_count) AS total_count
+             FROM {{table}}statpoints WHERE stat_type = 1 GROUP BY id_ally
+         ) AS totals ON totals.id_ally = a.id',
+        ''
+    );
 
 	while ($CurAlly = $GameAllys->fetch(PDO::FETCH_ASSOC)) {
 		// Retrieve the previous statistics.
@@ -267,34 +259,16 @@ SQL_EOF;
 		Database::query('DELETE FROM {{table}} WHERE `stat_type` = \'2\' AND `id_owner` = ?;', 'statpoints', [$CurAlly['id']]);
 		
 
-		// Total resources spent on research.
-		$QrySumSelect   = "SELECT ";
-		$QrySumSelect  .= "SUM(`tech_points`)  as `TechPoint`, ";
-		$QrySumSelect  .= "SUM(`tech_count`)   as `TechCount`, ";
-		$QrySumSelect  .= "SUM(`build_points`) as `BuildPoint`, ";
-		$QrySumSelect  .= "SUM(`build_count`)  as `BuildCount`, ";
-		$QrySumSelect  .= "SUM(`defs_points`)  as `DefsPoint`, ";
-		$QrySumSelect  .= "SUM(`defs_count`)   as `DefsCount`, ";
-		$QrySumSelect  .= "SUM(`fleet_points`) as `FleetPoint`, ";
-		$QrySumSelect  .= "SUM(`fleet_count`)  as `FleetCount`, ";
-		$QrySumSelect  .= "SUM(`total_points`) as `TotalPoint`, ";
-		$QrySumSelect  .= "SUM(`total_count`)  as `TotalCount` ";
-		$QrySumSelect  .= "FROM {{table}} ";
-		$QrySumSelect  .= "WHERE ";
-		$QrySumSelect  .= "`stat_type` = '1' AND ";
-		$QrySumSelect  .= "`id_ally` = ?;";
-		$Points         = Database::fetch($QrySumSelect, 'statpoints', [$CurAlly['id']]);
-
-		$TTechCount     = $Points['TechCount'];
-		$TTechPoints    = $Points['TechPoint'];
-		$TBuildCount    = $Points['BuildCount'];
-		$TBuildPoints   = $Points['BuildPoint'];
-		$TDefsCount     = $Points['DefsCount'];
-		$TDefsPoints    = $Points['DefsPoint'];
-		$TFleetCount    = $Points['FleetCount'];
-		$TFleetPoints   = $Points['FleetPoint'];
-		$GCount         = $Points['TotalCount'];
-		$GPoints        = $Points['TotalPoint'];
+        $TTechCount = $CurAlly['tech_count'] ?? 0;
+        $TTechPoints = $CurAlly['tech_points'] ?? 0;
+        $TBuildCount = $CurAlly['build_count'] ?? 0;
+        $TBuildPoints = $CurAlly['build_points'] ?? 0;
+        $TDefsCount = $CurAlly['defs_count'] ?? 0;
+        $TDefsPoints = $CurAlly['defs_points'] ?? 0;
+        $TFleetCount = $CurAlly['fleet_count'] ?? 0;
+        $TFleetPoints = $CurAlly['fleet_points'] ?? 0;
+        $GCount = $CurAlly['total_count'] ?? 0;
+        $GPoints = $CurAlly['total_points'] ?? 0;
 
 		$QryInsertStats  = "INSERT INTO {{table}} SET ";
 		$QryInsertStats .= "`id_owner` = ?, ";

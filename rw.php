@@ -34,7 +34,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$open = true;
 
-	$raportrow = Database::fetch('SELECT * FROM {{table}} WHERE `rid` = ?;', 'rw', [$_GET["raport"] ?? ""]);
+	$raportrow = Database::fetch('SELECT id_owner1, id_owner2, a_zestrzelona, raport FROM {{table}} WHERE `rid` = ?;', 'rw', [$_GET["raport"] ?? ""]);
 	if ($raportrow === null) {
 		http_response_code(404);
 		exit;

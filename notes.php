@@ -60,33 +60,33 @@ if($s == 1 || $s == 2){//Edicion y agregar notas
 		*/
 		$id = isset($_POST['n']) ? intval($_POST['n']) : 0;
 
-		$note_query = Database::query('SELECT * FROM {{table}} WHERE id=? AND owner=?', "notes", [$id, $user["id"]]);
-
-		if(!$note_query){ message($lang['notpossiblethisway'],$lang['Notes']); }
-
-		Database::query('UPDATE {{table}} SET time=?, priority=?, title=?, text=? WHERE id=?', "notes", [$time, $priority, $title, $text, $id]);
+        $updated = Database::query(
+            'UPDATE {{table}} SET time=?, priority=?, title=?, text=? WHERE id=? AND owner=?',
+            'notes', [$time, $priority, $title, $text, $id, $user['id']]
+        );
+        if ($updated->rowCount() === 0) {
+            message($lang['notpossiblethisway'], $lang['Notes']);
+        }
 		message($lang['NoteUpdated'], $lang['Please_Wait'], 'notes.php', "3");
 	}
 
 }
 elseif($_POST){//Borrar
 
-	foreach($_POST as $a => $b){
-		/*
-		  Los checkbox marcados tienen la palabra delmes seguido del id.
-		  Y cada array contiene el valor "y" para compro
-		*/
-		if(preg_match("/delmes/i",$a) && $b == "y"){
-
-			$id = intval(str_replace("delmes","",$a));
-			$note_query = Database::query('SELECT * FROM {{table}} WHERE id=? AND owner=?', "notes", [$id, $user['id']]);
-			//comprobamos,
-			if($note_query){
-				$deleted++;
-				Database::query('DELETE FROM {{table}} WHERE `id`=?;', "notes", [$id]);// y borramos
-			}
-		}
-	}
+    $ids = [];
+    foreach ($_POST as $field => $answer) {
+        if ($answer === 'y' && preg_match('/^delmes([0-9]+)$/D', $field, $match)) {
+            $ids[] = (int) $match[1];
+        }
+    }
+    $deleted = 0;
+    if ($ids !== []) {
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $deleted = Database::query(
+            "DELETE FROM {{table}} WHERE owner = ? AND id IN ({$placeholders})",
+            'notes', [$user['id'], ...$ids]
+        )->rowCount();
+    }
 	if ($deleted) {
 		$mes = ($deleted == 1) ? $lang['NoteDeleted'] : $lang['NoteDeleteds'];
 		message($mes,$lang['Please_Wait'],'notes.php',"3");
@@ -121,7 +121,7 @@ elseif($_POST){//Borrar
 		/*
 		  Formulario donde se puestra la nota y se puede editar.
 		*/
-		$note = Database::fetch('SELECT * FROM {{table}} WHERE owner=? AND id=?', 'notes', [$user['id'], $n]);
+		$note = Database::fetch('SELECT id, title, text, priority FROM {{table}} WHERE owner=? AND id=?', 'notes', [$user['id'], $n]);
 
 		if(!$note){ message($lang['notpossiblethisway'],$lang['Error']); }
 
@@ -146,7 +146,7 @@ elseif($_POST){//Borrar
 	}
 	else{//default
 
-		$notes_query = Database::query('SELECT * FROM {{table}} WHERE owner=? ORDER BY time DESC', 'notes', [$user['id']]);
+		$notes_query = Database::query("SELECT id, time, priority, title, CHAR_LENGTH(COALESCE(text, '')) AS text_length FROM {{table}} WHERE owner=? ORDER BY time DESC", 'notes', [$user['id']]);
 		//Loop para crear la lista de notas que el jugador tiene
 		$count = 0;
 		$parse=$lang;
@@ -162,7 +162,7 @@ elseif($_POST){//Borrar
 			$parse['NOTE_ID'] = $note['id'];
 			$parse['NOTE_TIME'] = date("Y-m-d h:i:s",$note["time"]);
 			$parse['NOTE_TITLE'] = $note['title'];
-			$parse['NOTE_TEXT'] = mb_strlen($note['text'] ?? '', 'UTF-8');
+			$parse['NOTE_TEXT'] = $note['text_length'];
 
 			$list .= $MustacheEngine->render(gettemplate('notes_body_entry'), $parse);
 

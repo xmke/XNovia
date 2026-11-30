@@ -311,8 +311,7 @@ function BuildPlanetAdressLink ( $CurrentPlanet ) {
 function BuildHostileFleetPlayerLink ( $FleetRow ) {
     global $lang;
 
-    $PlayerName = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$FleetRow['fleet_owner']]);
-    $Link  = $PlayerName['username']. " ";
+    $Link = htmlspecialchars($FleetRow['owner_name'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ';
     $Link .= "<a href=\"messages.php?mode=write&id=".$FleetRow['fleet_owner']."\">";
     $Link .= "<img src=\"skins/epicblue/img/m.gif\" alt=\"". $lang['ov_message']."\" title=\"". $lang['ov_message']."\" border=\"0\"></a>";
     return $Link;
@@ -351,7 +350,7 @@ function GetNextJumpWaitTime ( $CurMoon ) {
 function CreateFleetPopupedFleetLink ( $FleetRow, $Texte, $FleetType ) {
     global $lang;
 
-    $FleetRec     = explode(";", $FleetRow['fleet_array']);
+    $FleetRec     = explode(";", $FleetRow['fleet_array'] ?? '');
     $FleetPopup   = "<a href='#' onmouseover=\"return overlib('";
     $FleetPopup  .= "<table width=200>";
     foreach($FleetRec as $Item => $Group) {

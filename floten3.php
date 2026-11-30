@@ -47,8 +47,8 @@ require_once dirname(__FILE__) .'/common.php';
     }
 
 
-	$CurrentPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?', 'planets', [$user['current_planet']]);
-	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
+	$CurrentPlanet = $planetrow;
+	$TargetPlanet  = Database::fetch('SELECT id_owner, ally_deposit FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
     if ($CurrentPlanet === null) {
         header('Location: fleet.php');
@@ -95,11 +95,11 @@ require_once dirname(__FILE__) .'/common.php';
 	if ($fleetmission == 8) {
 		$YourPlanet = false;
 		$UsedPlanet = false;
-		$select     = Database::fetch('SELECT * FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ?', "planets", [$galaxy, $system, $planet]);
+		$select     = Database::fetch('SELECT id_owner FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ?', "planets", [$galaxy, $system, $planet]);
 	} else {
 		$YourPlanet = false;
 		$UsedPlanet = false;
-		$select     = Database::fetch('SELECT * FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ? AND planet_type = ?', "planets", [$galaxy, $system, $planet, $planettype]);
+		$select = $TargetPlanet;
 	}
 
 	if ($CurrentPlanet['galaxy'] == $galaxy &&
@@ -214,13 +214,13 @@ require_once dirname(__FILE__) .'/common.php';
 		if ($targetOwner == '') {
 			$HeDBRec = $user;
 		} elseif ($targetOwner != '') {
-			$HeDBRec = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$targetOwner]);
+			$HeDBRec = Database::fetch('SELECT id, urlaubs_modus, ally_id FROM {{table}} WHERE `id` = ?;', 'users', [$targetOwner]);
 			$HeDBRec = MergeUserTechnology($HeDBRec);
 		}
 
 
-		$UserPoints    = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
-		$User2Points   = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$HeDBRec['id']]);
+		$UserPoints    = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
+		$User2Points   = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$HeDBRec['id']]);
 
 		$MyGameLevel  = $UserPoints['total_points'];
 		$HeGameLevel  = $User2Points['total_points'];
@@ -338,8 +338,6 @@ require_once dirname(__FILE__) .'/common.php';
 	if (!in_array($GenFleetSpeed, $speed_possible)) {
 		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
-
-	$CurrentPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 
 	if ($MaxFleetSpeed != $_POST['speedallsmin']) {
 		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);

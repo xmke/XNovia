@@ -35,10 +35,9 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 	$Result  = "<th width=30>";
 	if(isset($GalaxyRowPlanet) && isset($GalaxyRowPlanet['id_owner'])){
 
-		$GalaxyRowUser = Database::fetch('SELECT * FROM {{table}} WHERE id=?;', 'users', [$GalaxyRowPlanet['id_owner']]);
 		if ($GalaxyRow && $GalaxyRowPlanet["destruyed"] == 0 && $GalaxyRow["id_planet"] != 0) {
 			if ($HavePhalanx <> 0) {
-				if ($GalaxyRowUser['id'] != $user['id']) {
+				if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 					if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
 						$Range = GetPhalanxRange ( $HavePhalanx );
 						if ($SystemLimitMin < 1) {
@@ -64,24 +63,24 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 				$PhalanxTypeLink = "";
 			}
 
-			if ($GalaxyRowUser['id'] != $user['id']) {
+			if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 				$MissionType6Link = "<a href=# onclick=&#039javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spio_anz"].");&#039 >". $lang['type_mission'][6] ."</a><br /><br />";
-			} elseif ($GalaxyRowUser['id'] == $user['id']) {
+			} elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
 				$MissionType6Link = "";
 			}
-			if ($GalaxyRowUser['id'] != $user['id']) {
+			if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 				$MissionType1Link = "<a href=fleet.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
-			} elseif ($GalaxyRowUser['id'] == $user['id']) {
+			} elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
 				$MissionType1Link = "";
 			}
-			if ($GalaxyRowUser['id'] != $user['id']) {
+			if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 				$MissionType5Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
-			} elseif ($GalaxyRowUser['id'] == $user['id']) {
+			} elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
 				$MissionType5Link = "";
 			}
-			if ($GalaxyRowUser['id'] == $user['id']) {
+			if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
 				$MissionType4Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
-			} elseif ($GalaxyRowUser['id'] != $user['id']) {
+			} elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 				$MissionType4Link = "";
 			}
 			$MissionType3Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a>";

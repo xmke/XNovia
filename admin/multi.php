@@ -36,7 +36,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
 		includeLang('admin/multi');
 
-		$query   = Database::query("SELECT * FROM {{table}}", 'multi');
+		$query   = Database::query("SELECT player, text FROM {{table}}", 'multi');
 
 		$parse                 = $lang;
 		$parse['adm_mt_table'] = "";

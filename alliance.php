@@ -101,9 +101,9 @@ if ($mode === 'ainfo') {
 	$lang['Alliance_information'] = "Information Alliance";
 
 	if (isset($_GET['tag'])) {
-		$allyrow = Database::fetch('SELECT * FROM {{table}} WHERE ally_tag=?', "alliance", [$tag]);
+		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE ally_tag=?', "alliance", [$tag]);
 	} elseif (is_numeric($a) && $a != 0) {
-		$allyrow = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$a]);
+		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE id=?', "alliance", [$a]);
 	} else {
       message("Cette alliance n'existe pas !", "Information Alliance (1)");
 	}
@@ -177,7 +177,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 				message($lang['have_not_name'], $lang['make_alliance']);
 			}
 
-			$tagquery = Database::fetch('SELECT * FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
+			$tagquery = Database::fetch('SELECT 1 FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
 
 			if ($tagquery) {
 				message(str_replace('%s', $_POST['atag'], $lang['always_exist']), $lang['make_alliance']);
@@ -191,7 +191,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 			`ally_members`=\'1\',
 			`ally_register_time`=?', "alliance", [$_POST['aname'], $_POST['atag'], $user['id'], time()]);
 
-			$allyquery = Database::fetch('SELECT * FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
+			$allyquery = Database::fetch('SELECT id, ally_name FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
 
 			Database::query('UPDATE {{table}} SET
 			`ally_id`=?,
@@ -217,7 +217,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 		if ($_POST) { // esta parte es igual que el buscador de search.php...
 			// searchtext
-			$search = Database::query('SELECT * FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", ['%' . (($_POST['searchtext'] ?? '')) . '%', '%' . (($_POST['searchtext'] ?? '')) . '%']);
+			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", ['%' . (($_POST['searchtext'] ?? '')) . '%', '%' . (($_POST['searchtext'] ?? '')) . '%']);
 
 			if ($search->rowCount() != 0) {
 				$template = gettemplate('alliance_searchresult_row');
@@ -397,6 +397,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
 		// Display order.
+		$sortSql = '';
 		if ($sort2) {
 			$sort1 = intval($_GET['sort1'] ?? 0);
 			$sort2 = intval($_GET['sort2'] ?? 0);
@@ -418,17 +419,22 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			} elseif ($sort2 == 2) {
 				$sort .= " ASC;";
 			}
-			$listuser = Database::query("SELECT * FROM {{table}} WHERE ally_id=?{$sort}", 'users', [$user['ally_id']]);
-		} else {
-			$listuser = Database::query('SELECT * FROM {{table}} WHERE ally_id=?', 'users', [$user['ally_id']]);
-		}
+			$sortSql = $sort;
+        }
+        $listuser = Database::query(
+            "SELECT u.id, u.username, u.galaxy, u.system, u.planet, u.ally_rank_id, u.ally_register_time, u.onlinetime,
+                    (SELECT s.total_points FROM {{table}}statpoints AS s
+                     WHERE s.stat_type = 1 AND s.stat_code = 1 AND s.id_owner = u.id LIMIT 1) AS total_points
+             FROM {{table}}users AS u WHERE u.ally_id = ?{$sortSql}",
+            '', [$user['ally_id']]
+        );
 		// Count the members.
 		$i = 0;
 		// Use the table row template.
 		$template = gettemplate('alliance_memberslist_row');
 		$page_list = '';
 		while ($u = $listuser->fetch(PDO::FETCH_BOTH)) {
-			$UserPoints = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$u['id']]);
+
 
 			$i++;
 			$u['i'] = $i;
@@ -449,7 +455,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				$u["ally_range"] = $lang['Novate'];
 			}
 
-			$u['points'] = "" . pretty_number($UserPoints['total_points']) . "";
+			$u['points'] = "" . pretty_number($u['total_points'] ?? 0) . "";
 
 			if ($u['ally_register_time'] > 0)
 				$u['ally_register_time'] = date("Y-m-d h:i:s", $u['ally_register_time']);
@@ -786,7 +792,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	if ($_POST["id"]) {
 	  Database::query('update {{table}} set `ally_owner`=? where `id`=?', 'alliance', [$_POST["id"], $user['ally_id']]);
 	  } else {
-	$selection=Database::query('SELECT * FROM {{table}} where ally_id=?', 'users', [$user['ally_id']]);
+	$selection=Database::query('SELECT id, username FROM {{table}} WHERE ally_id=?', 'users', [$user['ally_id']]);
   $select='';
 while($data=$selection->fetch(PDO::FETCH_BOTH)){
   $select.='<OPTION VALUE="'.$data['id'].'">'.$data['username'];
@@ -820,13 +826,13 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 				message($lang['Denied_access'], $lang['Members_list']);
 			}
 
-			$u = Database::fetch('SELECT * FROM {{table}} WHERE id=? LIMIT 1', 'users', [$kick]);
+			$u = Database::fetch('SELECT id, ally_id FROM {{table}} WHERE id=? LIMIT 1', 'users', [$kick]);
 			// Remove the member.
 			if ($u['ally_id'] == $ally['id'] && $u['id'] != $ally['ally_owner']) {
 				Database::query('UPDATE {{table}} SET `ally_id`=\'0\' ,`ally_name` = \'\' WHERE `id`=?', 'users', [$u['id']]);
 			}
 		} elseif (isset($_POST['newrang'])) {
-			$q = Database::fetch('SELECT * FROM {{table}} WHERE id=? LIMIT 1', 'users', [$u]);
+			$q = Database::fetch('SELECT id FROM {{table}} WHERE id=? LIMIT 1', 'users', [$u]);
 
 			if ((isset($ally_ranks[$_POST['newrang']-1]) || $_POST['newrang'] == 0) && $q['id'] != $ally['ally_owner']) {
 				Database::query('UPDATE {{table}} SET `ally_rank_id`=? WHERE `id`=?', 'users', [(strip_tags($_POST['newrang'])), (intval($id))]);
@@ -836,6 +842,7 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 		$template = gettemplate('alliance_admin_members_row');
 		$f_template = gettemplate('alliance_admin_members_function');
 		// Display order.
+		$sortSql = '';
 		if ($sort2) {
 			// Append =0 for the coordinates.
 			if ($sort1 == 1) {
@@ -855,10 +862,15 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 			} elseif ($sort2 == 2) {
 				$sort .= " ASC;";
 			}
-			$listuser = Database::query("SELECT * FROM {{table}} WHERE ally_id=?{$sort}", 'users', [$user['ally_id']]);
-		} else {
-			$listuser = Database::query('SELECT * FROM {{table}} WHERE ally_id=?', 'users', [$user['ally_id']]);
-		}
+			$sortSql = $sort;
+        }
+        $listuser = Database::query(
+            "SELECT u.id, u.username, u.galaxy, u.system, u.planet, u.ally_rank_id, u.ally_register_time, u.onlinetime,
+                    (SELECT s.total_points FROM {{table}}statpoints AS s
+                     WHERE s.stat_type = 1 AND s.stat_code = 1 AND s.id_owner = u.id LIMIT 1) AS total_points
+             FROM {{table}}users AS u WHERE u.ally_id = ?{$sortSql}",
+            '', [$user['ally_id']]
+        );
 		// Count the members.
 		$i = 0;
 		// Use the table row template.
@@ -866,11 +878,11 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 		$lang['memberzahl'] = $listuser->rowCount();
 
 		while ($u = $listuser->fetch(PDO::FETCH_BOTH)) {
-			$UserPoints = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$u['id']]);
+
 			$i++;
 			$u['i'] = $i;
 			// Days inactive.
-			$u['points'] = "" . pretty_number($UserPoints['total_points']) . "";
+			$u['points'] = "" . pretty_number($u['total_points'] ?? 0) . "";
 			$days = intdiv(time() - (int) $u['onlinetime'], 3600) % 24;
 			$u["onlinetime"] = str_replace("%s", $days, "%s d");
 			// Rank name.
@@ -951,7 +963,6 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 		if ($_POST['action'] == "Accepter") {
 			$_POST['text'] = strip_tags($_POST['text']);
 
-			$u = Database::fetch('SELECT * FROM {{table}} WHERE id=?', 'users', [$show]);
 			// Add the player's points when they join the alliance.
 			Database::query('UPDATE {{table}} SET
 			ally_members=ally_members+1

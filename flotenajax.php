@@ -117,15 +117,15 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 
-	$TargetRow = Database::fetch('SELECT * FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
+	$TargetRow = Database::fetch('SELECT id_owner FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
     $targetOwner = $TargetRow['id_owner'] ?? '';
     $TargetUser = $targetOwner === ''
         ? $user
-        : (Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'users', [$targetOwner]) ?? $user);
+        : (Database::fetch('SELECT id, urlaubs_modus FROM {{table}} WHERE id = ?', 'users', [$targetOwner]) ?? $user);
 
-	$UserPoints    = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
-	$User2Points   = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TargetUser['id']]);
+	$UserPoints    = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
+	$User2Points   = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TargetUser['id']]);
 
 	$CurrentPoints = $UserPoints['total_points'] ?? 0;
 	$TargetPoints  = $User2Points['total_points'] ?? 0;
@@ -256,7 +256,6 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$CurrentFlyingFleets++;
 
-	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 	$ResultMessage  = "600;". $lang['gs_sending'] ." ". $FleetShipCount  ." ". $lang['tech'][$Ship] ." ". $lang['gs_to'] ." ". $_POST['galaxy'] .":". $_POST['system'] .":". $_POST['planet'] ."...|";
 	$ResultMessage .= $CurrentFlyingFleets ." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
 

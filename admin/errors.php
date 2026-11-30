@@ -48,7 +48,7 @@ $parse['errors_list'] = '';
 		}
 
 		// Display the error records.
-		$query = Database::query("SELECT * FROM {{table}}", 'errors');
+		$query = Database::query("SELECT error_id, error_type, error_time, error_text FROM {{table}}", 'errors');
 		$i = 0;
 		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
 			$i++;

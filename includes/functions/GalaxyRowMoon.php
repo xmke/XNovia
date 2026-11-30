@@ -52,7 +52,7 @@ function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 		}
 		if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id']) {
 			$MissionType4Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
-		} elseif ($GalaxyRowUser['id'] != $user['id']) {
+		} else {
 			$MissionType4Link = "";
 		}
 	

@@ -224,8 +224,8 @@ require_once dirname(__FILE__) .'/common.php';
 
 	// Handle shortcuts to the player's own colonies or planets.
 	$colonies      = SortUserPlanets ( $user );
-	$currentplanet = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'planets', [$user['current_planet']]);
-	if ($colonies->num_rows > 1) {
+	$currentplanet = $planetrow;
+	if ($colonies->rowCount() > 1) {
 		$i = 0;
 		$w = 0;
 		$tr = true;

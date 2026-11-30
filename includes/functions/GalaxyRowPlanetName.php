@@ -31,7 +31,9 @@
 function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy;
 
-	// Planete (Nom)
+	$ownerId = $GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner'] ?? 0;
+
+	// Planet name.
 	$Result  = "<th style=\"white-space: nowrap;\" width=130>";
 
 	if (isset($GalaxyRowUser['ally_id']) && $GalaxyRowUser['ally_id'] == $user['ally_id'] AND
@@ -48,10 +50,10 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 	}
 
 	if (isset($GalaxyRowPlanet['last_update']) && $GalaxyRowPlanet['last_update'] > (time()-59 * 60) AND
-		$GalaxyRowUser['id'] != $user['id']) {
+		$ownerId != $user['id']) {
 		$Inactivity = pretty_time_hour(time() - $GalaxyRowPlanet['last_update']);
 	}
-	if ($GalaxyRow && $GalaxyRowPlanet["destruyed"] == 0) {
+	if ($GalaxyRowPlanet && $GalaxyRowPlanet["destruyed"] == 0) {
 		if ($HavePhalanx <> 0) {
 			if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
 				$Range = GetPhalanxRange ( $HavePhalanx );
@@ -71,9 +73,9 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 		$Result .= $TextColor . $PhalanxTypeLink . $EndColor;
 
 		if ($GalaxyRowPlanet['last_update']  > (time()-59 * 60) AND
-			$GalaxyRowUser['id']            != $user['id']) {
+			$ownerId != $user['id']) {
 			if ($GalaxyRowPlanet['last_update']  > (time()-10 * 60) AND
-				$GalaxyRowUser['id']            != $user['id']) {
+				$ownerId != $user['id']) {
 				$Result .= "(*)";
 			} else {
 				$Result .= " (".$Inactivity.")";

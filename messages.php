@@ -48,8 +48,6 @@ if ($DeleteWhat != '') {
 	$MessPageMode = "delete";
 }
 
-$UsrMess       = Database::query('SELECT `message_type` FROM {{table}} WHERE `message_owner` = ? ORDER BY `message_time` DESC', 'messages', [(strval($user['id']))]);
-
 $MessageType   = array (100, 0, 1, 2, 3, 4, 5, 15, 99, 97 );
 $TitleColor    = array (0 => '#FFFF00', 1 => '#FF6699', 2 => '#FF3300', 3 => '#FF9900', 4 => '#773399', 5 => '#009933', 15 => '#030070', 99 => '#007070', 100 => '#ABABAB', 97 => '#666666');
 $BackGndColor  = array (0 => '#663366', 1 => '#336666', 2 => '#000099', 3 => '#666666', 4 => '#999999', 5 => '#999999', 15 => '#999999', 99 => '#999999', 100 => '#999999', 97 => '#999999');
@@ -60,10 +58,16 @@ foreach($MessageType as $MessType){
 }
 
 
-while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
-	$MessType              = $CurMess['message_type'];
-	$TotalMess[$MessType] += 1;
-	$TotalMess[100]       += 1;
+if ($MessPageMode !== 'write') {
+    $counts = Database::query(
+        'SELECT message_type, COUNT(*) AS total FROM {{table}} WHERE message_owner = ? GROUP BY message_type',
+        'messages', [$user['id']]
+    );
+    while ($row = $counts->fetch(PDO::FETCH_ASSOC)) {
+        $type = $row['message_type'];
+        $TotalMess[$type] = ($TotalMess[$type] ?? 0) + (int) $row['total'];
+        $TotalMess[100] += (int) $row['total'];
+    }
 }
 
 	switch ($MessPageMode) {
@@ -74,21 +78,24 @@ while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
 				message ($lang['mess_no_ownerid'], $lang['mess_error']);
 			}
 
-			$OwnerRecord = Database::fetch('SELECT `username`, `id_planet` FROM {{table}} WHERE `id` = ?;', 'users', [(intval($OwnerID))]);
-
-			if (!$OwnerRecord) {
-				message ($lang['mess_no_owner']  , $lang['mess_error']);
-			}
-
-			$OwnerHome   = Database::fetch('SELECT * FROM {{table}} WHERE `id_planet` = ?;', 'galaxy', [$OwnerRecord["id_planet"]]);
-			if (!$OwnerHome) {
-				message ($lang['mess_no_ownerpl'], $lang['mess_error']);
-			}
+            $OwnerRecord = Database::fetch(
+                'SELECT u.username, g.id_planet, g.galaxy, g.system, g.planet
+                 FROM {{table}}users AS u
+                 LEFT JOIN {{table}}galaxy AS g ON g.id_planet = u.id_planet
+                 WHERE u.id = ? LIMIT 1',
+                '', [(int) $OwnerID]
+            );
+            if ($OwnerRecord === null) {
+                message($lang['mess_no_owner'], $lang['mess_error']);
+            }
+            if ($OwnerRecord['id_planet'] === null) {
+                message($lang['mess_no_ownerpl'], $lang['mess_error']);
+            }
 
 			$parse["error_label"] = "";
 			$messageSent = false;
+			$error = 0;
 			if ($_POST) {
-				$error = 0;
 				if (!$_POST["subject"]) {
 					$error++;
 					$parse["error_label"] = $lang['mess_no_subject'];
@@ -123,7 +130,7 @@ while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
 			$parse['characters']    = $lang['mess_characters'];
 			$parse['Envoyer']       = $lang['mess_envoyer'];
 			$parse['id']            = $OwnerID;
-			$parse['to']            = $OwnerRecord['username'] ." [".$OwnerHome['galaxy'].":".$OwnerHome['system'].":".$OwnerHome['planet']."]";
+			$parse['to']            = $OwnerRecord['username'] ." [".$OwnerRecord['galaxy'].":".$OwnerRecord['system'].":".$OwnerRecord['planet']."]";
 			$parse['subject']       = (!isset($Subject)) ? $lang['mess_no_subject'] : $Subject ;
 			
 			$page                 = $MustacheEngine->render(gettemplate('messages_pm_form'), $parse);
@@ -133,34 +140,29 @@ while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
 		case 'delete':
 			// -------------------------------------------------------------------------------------------------------
 			// Delete selected messages.
-			$DeleteWhat = $_POST['deletemessages'];
-			if       ($DeleteWhat == 'deleteall') {
-				Database::query('DELETE FROM {{table}} WHERE `message_owner` = ?;', 'messages', [$user['id']]);
-			} elseif ($DeleteWhat == 'deletemarked') {
-				foreach($_POST as $Message => $Answer) {
-					if (preg_match("/delmes/i", $Message) && $Answer == 'on') {
-						$MessId   = str_replace("delmes", "", $Message);
-						$MessHere = Database::query('SELECT * FROM {{table}} WHERE `message_id` = ? AND `message_owner` = ?;', 'messages', [$MessId, $user['id']]);
-						if ($MessHere) {
-							Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$MessId]);
-						}
-					}
-				}
-			} elseif ($DeleteWhat == 'deleteunmarked') {
-				foreach($_POST as $Message => $Answer) {
-					$CurMess    = preg_match("/showmes/i", $Message);
-					$MessId     = str_replace("showmes", "", $Message);
-					$Selected   = "delmes".$MessId;
-					$IsSelected = $_POST[ $Selected ];
-					if (preg_match("/showmes/i", $Message) && !isset($IsSelected)) {
-						$MessHere = Database::query('SELECT * FROM {{table}} WHERE `message_id` = ? AND `message_owner` = ?;', 'messages', [$MessId, $user['id']]);
-						if ($MessHere) {
-							Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$MessId]);
-						}
-					}
-				}
-			}
-			$MessCategory = $_POST['category'];
+            $DeleteWhat = $_POST['deletemessages'] ?? $DeleteWhat;
+            if ($DeleteWhat === 'deleteall') {
+                Database::query('DELETE FROM {{table}} WHERE message_owner = ?', 'messages', [$user['id']]);
+            } elseif ($DeleteWhat === 'deletemarked' || $DeleteWhat === 'deleteunmarked') {
+                $ids = [];
+                foreach ($_POST as $field => $answer) {
+                    if ($DeleteWhat === 'deletemarked' && $answer === 'on'
+                        && preg_match('/^delmes([0-9]+)$/D', $field, $match)) {
+                        $ids[] = (int) $match[1];
+                    } elseif ($DeleteWhat === 'deleteunmarked' && preg_match('/^showmes([0-9]+)$/D', $field, $match)
+                        && !isset($_POST['delmes' . $match[1]])) {
+                        $ids[] = (int) $match[1];
+                    }
+                }
+                if ($ids !== []) {
+                    $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+                    Database::query(
+                        "DELETE FROM {{table}} WHERE message_owner = ? AND message_id IN ({$placeholders})",
+                        'messages', [$user['id'], ...$ids]
+                    );
+                }
+            }
+            $MessCategory = $_POST['category'] ?? '';
 
 		case 'show':
 			// -------------------------------------------------------------------------------------------------------
@@ -203,7 +205,7 @@ while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
 			$page .= "</tr>";
 
 			if ($MessCategory == 100) {
-				$UsrMess       = Database::query('SELECT * FROM {{table}} WHERE `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
+				$UsrMess       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
 				$SubUpdateQry  = "";
 				for ($MessType = 0; $MessType < 101; $MessType++) {
 					if ( in_array($MessType, $MessageType) ) {
@@ -236,7 +238,7 @@ while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
 					$page .= "</tr>";
 				}
 			} else {
-				$UsrMess       = Database::query('SELECT * FROM {{table}} WHERE `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
+				$UsrMess       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
 				if ($WaitingMess[$MessCategory] <> '') {
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
 					$QryUpdateUser .= "`".$messfields[$MessCategory]."` = '0', ";

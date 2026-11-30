@@ -51,26 +51,13 @@ require_once dirname(__FILE__) .'/common.php';
 	$planet     = intval($_POST['planet']);
 	$planettype = intval($_POST['planettype']);
 
-	// Check whether the planet exists and belongs to the player.
-	$YourPlanet = false;
-	$UsedPlanet = false;
-	$missiontype = [];
-	$select       = Database::query("SELECT * FROM {{table}}", "planets");
-
-	while ($row = $select->fetch(PDO::FETCH_BOTH)) {
-		if ($galaxy     == $row['galaxy'] &&
-			$system     == $row['system'] &&
-			$planet     == $row['planet'] &&
-			$planettype == $row['planet_type']) {
-			if ($row['id_owner'] == $user['id']) {
-				$YourPlanet = true;
-				$UsedPlanet = true;
-			} else {
-				$UsedPlanet = true;
-			}
-			break;
-		}
-	}
+    $destination = Database::fetch(
+        'SELECT id_owner FROM {{table}} WHERE galaxy = ? AND system = ? AND planet = ? AND planet_type = ? LIMIT 1',
+        'planets', [$galaxy, $system, $planet, $planettype]
+    );
+    $UsedPlanet = $destination !== null;
+    $YourPlanet = $UsedPlanet && $destination['id_owner'] == $user['id'];
+    $missiontype = [];
 
 	// Determine the missions available for the target planet.
 	if ($_POST['planettype'] == "2") {

@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/query-indexes.php';
+
 function installDefinitions(): array
 {
     require __DIR__ . '/../includes/databaseinfos.php';
@@ -44,6 +46,7 @@ function installSchema(PDO $connection, string $prefix, array $tables, string $s
         $definition = preg_replace('/^CREATE TABLE /', 'CREATE TABLE IF NOT EXISTS ', $definition);
         $connection->exec(str_replace('{{table}}', $prefix . $table, $definition));
     }
+    installQueryIndexes($connection, $prefix);
 
     if ($connection->query("SELECT 1 FROM `{$prefix}config` LIMIT 1")->fetchColumn() === false) {
         $connection->exec(str_replace('{{table}}', $prefix . 'config', $seedConfig));

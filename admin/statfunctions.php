@@ -34,8 +34,10 @@ function GetTechnoPoints ( $CurrentUser ) {
 	$TechCounts = 0;
 	$TechPoints = 0;
 	foreach ( $reslist['tech'] as $n => $Techno ) {
-		if ( $CurrentUser[ $resource[ $Techno ] ] > 0 ) {
-			for ( $Level = 1; $Level < $CurrentUser[ $resource[ $Techno ] ]; $Level++ ) {
+		$field = $resource[$Techno] ?? '';
+		$quantity = $CurrentUser[$field] ?? 0;
+		if ( $quantity > 0 ) {
+			for ( $Level = 1; $Level < $quantity; $Level++ ) {
 				$Units       = $pricelist[ $Techno ]['metal'] + $pricelist[ $Techno ]['crystal'] + $pricelist[ $Techno ]['deuterium'];
 				$LevelMul    = pow( $pricelist[ $Techno ]['factor'], $Level );
 				$TechPoints += ($Units * $LevelMul);
@@ -55,8 +57,10 @@ function GetBuildPoints ( $CurrentPlanet ) {
 	$BuildCounts = 0;
 	$BuildPoints = 0;
 	foreach($reslist['build'] as $n => $Building) {
-		if ( $CurrentPlanet[ $resource[ $Building ] ] > 0 ) {
-			for ( $Level = 1; $Level < $CurrentPlanet[ $resource[ $Building ] ]; $Level++ ) {
+		$field = $resource[$Building] ?? '';
+		$quantity = $CurrentPlanet[$field] ?? 0;
+		if ( $quantity > 0 ) {
+			for ( $Level = 1; $Level < $quantity; $Level++ ) {
 				$Units        = $pricelist[ $Building ]['metal'] + $pricelist[ $Building ]['crystal'] + $pricelist[ $Building ]['deuterium'];
 				$LevelMul     = pow( $pricelist[ $Building ]['factor'], $Level );
 				$BuildPoints += ($Units * $LevelMul);
@@ -76,10 +80,12 @@ function GetDefensePoints ( $CurrentPlanet ) {
 	$DefenseCounts = 0;
 	$DefensePoints = 0;
 	foreach($reslist['defense'] as $n => $Defense) {
-		if ($CurrentPlanet[ $resource[ $Defense ] ] > 0) {
+		$field = $resource[$Defense] ?? '';
+		$quantity = $CurrentPlanet[$field] ?? 0;
+		if ($quantity > 0) {
 			$Units          = $pricelist[ $Defense ]['metal'] + $pricelist[ $Defense ]['crystal'] + $pricelist[ $Defense ]['deuterium'];
-			$DefensePoints += ($Units * $CurrentPlanet[ $resource[ $Defense ] ]);
-			$DefenseCounts += $CurrentPlanet[ $resource[ $Defense ] ];
+			$DefensePoints += ($Units * $quantity);
+			$DefenseCounts += $quantity;
 		}
 	}
 	$RetValue['DefenseCount'] = $DefenseCounts;
@@ -94,10 +100,12 @@ function GetFleetPoints ( $CurrentPlanet ) {
 	$FleetCounts = 0;
 	$FleetPoints = 0;
 	foreach($reslist['fleet'] as $n => $Fleet) {
-		if ($CurrentPlanet[ $resource[ $Fleet ] ] > 0) {
+		$field = $resource[$Fleet] ?? '';
+		$quantity = $CurrentPlanet[$field] ?? 0;
+		if ($quantity > 0) {
 			$Units          = $pricelist[ $Fleet ]['metal'] + $pricelist[ $Fleet ]['crystal'] + $pricelist[ $Fleet ]['deuterium'];
-			$FleetPoints   += ($Units * $CurrentPlanet[ $resource[ $Fleet ] ]);
-			$FleetCounts   += $CurrentPlanet[ $resource[ $Fleet ] ];
+			$FleetPoints   += ($Units * $quantity);
+			$FleetCounts   += $quantity;
 		}
 	}
 	$RetValue['FleetCount'] = $FleetCounts;

@@ -44,8 +44,8 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 	// Remove an entry from the buddy list.
 	$bid = isset($_GET['bid']) ? $_GET['bid'] : "";
 
-	$buddy = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
-	if ( $buddy['owner'] == $user['id'] ) {
+	$buddy = Database::fetch('SELECT owner, sender, active FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
+	if ( ($buddy['owner'] ?? null) == $user['id'] ) {
 		if ( $buddy['active'] == 0 && $a == 1 ) {
 			Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
 		} elseif ( $buddy['active'] == 1 ) {
@@ -53,7 +53,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 		} elseif ( $buddy['active'] == 0 ) {
 			Database::query('UPDATE {{table}} SET `active` = \'1\' WHERE `id` = ?;', 'buddy', [$bid]);
 		}
-	} elseif ( $buddy['sender'] == $user['id'] ) {
+	} elseif ( ($buddy['sender'] ?? null) == $user['id'] ) {
 		Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
 	}
 } elseif ( isset($_POST['s']) && $_POST["s"] == 3 && $_POST["a"] == 1 && $_POST["e"] == 1 && isset( $_POST["u"] ) ) {
@@ -61,7 +61,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 	$uid = $user["id"];
 	$u = isset($_POST['u']) ? intval($_POST['u']) : 0;
 
-	$buddy = Database::fetch('SELECT * FROM {{table}} WHERE sender=? AND owner=? OR sender=? AND owner=?', 'buddy', [$uid, $u, $u, $uid]);
+	$buddy = Database::fetch('SELECT 1 FROM {{table}} WHERE sender=? AND owner=? OR sender=? AND owner=?', 'buddy', [$uid, $u, $u, $uid]);
 
 	if ( !$buddy ) {
 		$text = $_POST['text'] ?? '';
@@ -147,11 +147,20 @@ if ( $a == 1 ) {
 } else {
 	$query = "WHERE active=1 AND (sender=? OR owner=?)";
 }
-$buddyrow = Database::query('SELECT * FROM {{table}} ' . $query, 'buddy', $a == 1 ? [$user['id']] : [$user['id'], $user['id']]);
+$params = $a == 1 ? [$user['id']] : [$user['id'], $user['id']];
+$presence = $a == 1 ? 'b.text' : 'u.onlinetime';
+$buddyrow = Database::query(
+    "SELECT b.id AS buddy_id, {$presence}, u.id, u.username, u.galaxy, u.system, u.planet, u.ally_id, u.ally_name
+     FROM {{table}}buddy AS b
+     JOIN {{table}}users AS u ON u.id = CASE WHEN b.owner = ? THEN b.sender ELSE b.owner END
+     {$query}",
+    '', [$user['id'], ...$params]
+);
 
-while ( $b = $buddyrow->fetch(PDO::FETCH_BOTH) ) {
+$i = 0;
+while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 	// para solicitudes
-	if ( !isset( $i ) && isset( $a ) ) {
+	if ( $i === 0 && $a == 1 ) {
 		$page .= "
 		<tr>
 			<td class=c></td>
@@ -164,20 +173,16 @@ while ( $b = $buddyrow->fetch(PDO::FETCH_BOTH) ) {
 	}
 
 	$i++;
-	$uid = ( $b["owner"] == $user["id"] ) ? $b["sender"] : $b["owner"];
-	// query del user
-	$u = Database::fetch('SELECT id,username,galaxy,system,planet,onlinetime,ally_id,ally_name FROM {{table}} WHERE id=?', "users", [$uid]);
-
-
+	$UserAlly = "";
 	if ( $u["ally_id"] != 0 ) { // Alianza
 
 		// if($allyrow){
-		$UserAlly .= "<a href=alliance.php?mode=ainfo&a=" . $u["id"] . ">" . $u["ally_name"] . "</a>";
+		$UserAlly = "<a href=alliance.php?mode=ainfo&a=" . $u["ally_id"] . ">" . $u["ally_name"] . "</a>";
 		// }
 	}
 
-	if ( isset( $a ) ) {
-		$LastOnline = $b["text"];
+	if ( $a == 1 ) {
+		$LastOnline = $u["text"];
 	} else {
 		$LastOnline = "<font color=";
 		if ( $u["onlinetime"] + 60 * 10 >= time() ) {
@@ -190,13 +195,13 @@ while ( $b = $buddyrow->fetch(PDO::FETCH_BOTH) ) {
 		$LastOnline .= "</font>";
 	}
 
-	if ( isset( $a ) && isset( $e ) ) {
-		$UserCommand = "<a href=?s=1&bid=" . $b["id"] . ">{$lang['Delete_request']}</a>";
-	} elseif ( isset( $a ) ) {
-		$UserCommand = "<a href=?s=1&bid=" . $b["id"] . ">{$lang['Ok']}</a><br/>";
-		$UserCommand .= "<a href=?a=1&s=1&bid=" . $b["id"] . ">{$lang['Reject']}</a></a>";
+	if ( $a == 1 && $e == 1 ) {
+		$UserCommand = "<a href=?s=1&bid=" . $u["buddy_id"] . ">{$lang['Delete_request']}</a>";
+	} elseif ( $a == 1 ) {
+		$UserCommand = "<a href=?s=1&bid=" . $u["buddy_id"] . ">{$lang['Ok']}</a><br/>";
+		$UserCommand .= "<a href=?a=1&s=1&bid=" . $u["buddy_id"] . ">{$lang['Reject']}</a></a>";
 	} else {
-		$UserCommand = "<a href=?s=1&bid=" . $b["id"] . ">{$lang['Delete']}</a>";
+		$UserCommand = "<a href=?s=1&bid=" . $u["buddy_id"] . ">{$lang['Delete']}</a>";
 	}
 
 	$page .= "
@@ -210,7 +215,7 @@ while ( $b = $buddyrow->fetch(PDO::FETCH_BOTH) ) {
 	</tr>";
 }
 
-if ( !isset( $i ) ) {
+if ( $i === 0 ) {
 	$page .= "
 	<tr>
 		<th colspan=6>{$lang['There_is_no_request']}</th>

@@ -32,94 +32,65 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$searchtext = isset($_POST['searchtext']) ? $_POST['searchtext'] : "";
-$type = isset($_POST['type']) ? $_POST['type'] : ""; ;
-
+$searchtext = is_string($_POST['searchtext'] ?? null) ? $_POST['searchtext'] : '';
+$type = $_POST['type'] ?? '';
 includeLang('search');
-$i = 0;
-$search_results = "";
-//creamos la query
-switch($type){
-	case "playername":
-		$table = gettemplate('search_user_table');
-		$row = gettemplate('search_user_row');
-		$search = Database::query('SELECT * FROM {{table}} WHERE username LIKE ? LIMIT 30;', "users", ['%' . ($searchtext) . '%']);
-	break;
-	case "planetname":
-		$table = gettemplate('search_user_table');
-		$row = gettemplate('search_user_row');
-		$search = Database::query('SELECT * FROM {{table}} WHERE name LIKE ? LIMIT 30', 'planets', ['%' . ($searchtext) . '%']);
-	break;
-	case "allytag":
-		$table = gettemplate('search_ally_table');
-		$row = gettemplate('search_ally_row');
-		$search = Database::query('SELECT * FROM {{table}} WHERE ally_tag LIKE ? LIMIT 30', "alliance", ['%' . ($searchtext) . '%']);
-	break;
-	case "allyname":
-		$table = gettemplate('search_ally_table');
-		$row = gettemplate('search_ally_row');
-		$search = Database::query('SELECT * FROM {{table}} WHERE ally_name LIKE ? LIMIT 30', "alliance", ['%' . ($searchtext) . '%']);
-	break;
-	default:
-		$table = gettemplate('search_user_table');
-		$row = gettemplate('search_user_row');
-		$search = Database::query('SELECT * FROM {{table}} WHERE username LIKE ? LIMIT 30', "users", ['%' . ($searchtext) . '%']);
-}
-/*
-  Esta es la tecnica de, "el ahorro de queries".
-  Inventada por Perberos :3
-  ...pero ahora no... porque tengo sueño ;P
-*/
-if(isset($searchtext) && isset($type)){
 
-	$result_list = "";
-	while($r = $search->fetch(PDO::FETCH_BOTH)){
-
-		if($type=='playername'||$type=='planetname'){
-			$s=$r;
-			//para obtener el nombre del planeta
-			if ($type == "planetname")
-			{
-			$pquery = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', "users", [$s['id_owner']]);
-/*			$farray = $pquery->fetch(PDO::FETCH_BOTH);*/
-			$s['planet_name'] = $s['name'];
-			$s['username'] = $pquery['username'];
-			$s['ally_name'] = ($pquery['ally_name']!='')?"<a href=\"alliance.php?mode=ainfo&tag={$pquery['ally_name']}\">{$pquery['ally_name']}</a>":'';
-			}else{
-			$pquery = Database::fetch('SELECT name FROM {{table}} WHERE id = ?', "planets", [$s['id_planet']]);
-			$s['planet_name'] = $pquery['name'];
-			$s['ally_name'] = (isset($aquery) && isset($aquery['ally_name']) && $aquery['ally_name']!='')?"<a href=\"alliance.php?mode=ainfo&tag={$aquery['ally_name']}\">{$aquery['ally_name']}</a>":'';
-			}
-			//ahora la alianza
-			if($s['ally_id']!=0&&$s['ally_request']==0){
-				$aquery = Database::fetch('SELECT ally_name FROM {{table}} WHERE id = ?', "alliance", [$s['ally_id']]);
-			}else{
-				$aquery = array();
-			}
-
-
-
-			$s['position'] = isset($s) && isset($s['rank']) ? "<a href=\"stat.php?start=".$s['rank']."\">".$s['rank']."</a>" : "-";
-			$s['coordinated'] = "{$s['galaxy']}:{$s['system']}:{$s['planet']}";
-			$s['buddy_request'] = $lang['buddy_request'];
-			$s['write_a_messege'] = $lang['write_a_messege'];
-			$result_list .= $MustacheEngine->render($row, $s);
-		}elseif($type=='allytag'||$type=='allyname'){
-			$s=$r;
-
-			$s['ally_points'] = pretty_number($s['ally_points']);
-
-			$s['ally_tag'] = "<a href=\"alliance.php?mode=ainfo&tag={$s['ally_tag']}\">{$s['ally_tag']}</a>";
-			$result_list .= $MustacheEngine->render($row, $s);
-		}
-	}
-	if($result_list!=''){
-		$lang['result_list'] = $result_list;
-		$search_results = $MustacheEngine->render($table, $lang);
-	}
+$search_results = '';
+$pattern = '%' . $searchtext . '%';
+$results = null;
+if ($type === 'playername') {
+    $results = Database::query(
+        'SELECT u.id, u.username, u.galaxy, u.system, u.planet, p.name AS planet_name, a.ally_name, a.ally_tag
+         FROM {{table}}users AS u
+         LEFT JOIN {{table}}planets AS p ON p.id = u.id_planet
+         LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND u.ally_request = 0
+         WHERE u.username LIKE ? LIMIT 30',
+        '', [$pattern]
+    );
+} elseif ($type === 'planetname') {
+    $results = Database::query(
+        'SELECT u.id, u.username, p.galaxy, p.system, p.planet, p.name AS planet_name, a.ally_name, a.ally_tag
+         FROM {{table}}planets AS p
+         JOIN {{table}}users AS u ON u.id = p.id_owner
+         LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND u.ally_request = 0
+         WHERE p.name LIKE ? LIMIT 30',
+        '', [$pattern]
+    );
+} elseif ($type === 'allytag' || $type === 'allyname') {
+    $column = $type === 'allytag' ? 'ally_tag' : 'ally_name';
+    $results = Database::query(
+        "SELECT a.ally_tag, a.ally_name, a.ally_members,
+                COALESCE((SELECT s.total_points FROM {{table}}statpoints AS s
+                          WHERE s.id_owner = a.id AND s.stat_type = 2 AND s.stat_code = 1 LIMIT 1), 0) AS ally_points
+         FROM {{table}}alliance AS a WHERE a.{$column} LIKE ? LIMIT 30",
+        '',  [$pattern]
+    );
 }
 
-//el resto...
+if ($results !== null) {
+    $allianceSearch = $type === 'allytag' || $type === 'allyname';
+    $table = gettemplate($allianceSearch ? 'search_ally_table' : 'search_user_table');
+    $row = gettemplate($allianceSearch ? 'search_ally_row' : 'search_user_row');
+    $resultList = '';
+    while ($result = $results->fetch(PDO::FETCH_ASSOC)) {
+        if ($allianceSearch) {
+            $result['ally_points'] = pretty_number($result['ally_points']);
+        } else {
+            $result['position'] = '-';
+            $result['coordinated'] = "{$result['galaxy']}:{$result['system']}:{$result['planet']}";
+            $result['buddy_request'] = $lang['buddy_request'];
+            $result['write_a_messege'] = $lang['write_a_messege'];
+        }
+        $result['ally_url_tag'] = rawurlencode($result['ally_tag'] ?? '');
+        $resultList .= $MustacheEngine->render($row, $result);
+    }
+    if ($resultList !== '') {
+        $lang['result_list'] = $resultList;
+        $search_results = $MustacheEngine->render($table, $lang);
+    }
+}
+
 $lang['type_playername'] = (isset($_POST['type']) && $_POST["type"] == "playername") ? " SELECTED" : "";
 $lang['type_planetname'] = (isset($_POST['type']) && $_POST["type"] == "planetname") ? " SELECTED" : "";
 $lang['type_allytag'] = (isset($_POST['type']) && $_POST["type"] == "allytag") ? " SELECTED" : "";

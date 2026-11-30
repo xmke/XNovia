@@ -28,6 +28,27 @@
  *
  */
 
+function QueryFleetEvents(string $condition, array $parameters): PDOStatement
+{
+    return Database::query(
+        "SELECT f.fleet_owner, f.fleet_mission, f.fleet_array,
+                f.fleet_start_galaxy, f.fleet_start_system, f.fleet_start_planet, f.fleet_start_type,
+                f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet, f.fleet_end_type,
+                f.fleet_start_time, f.fleet_end_stay, f.fleet_end_time,
+                f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium,
+                (SELECT p.name FROM {{table}}planets AS p
+                 WHERE p.galaxy = f.fleet_start_galaxy AND p.system = f.fleet_start_system
+                   AND p.planet = f.fleet_start_planet AND p.planet_type = f.fleet_start_type LIMIT 1) AS origin_name,
+                (SELECT p.name FROM {{table}}planets AS p
+                 WHERE p.galaxy = f.fleet_end_galaxy AND p.system = f.fleet_end_system
+                   AND p.planet = f.fleet_end_planet AND p.planet_type = f.fleet_end_type LIMIT 1) AS target_name,
+                u.username AS owner_name
+         FROM {{table}}fleets AS f LEFT JOIN {{table}}users AS u ON u.id = f.fleet_owner
+         WHERE {$condition}",
+        '', $parameters
+    );
+}
+
 function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 	global $lang, $MustacheEngine;
 
@@ -56,17 +77,11 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 	$FleetContent   = CreateFleetPopupedFleetLink ( $FleetRow, $lang['ov_fleet'], $FleetPrefix . $FleetStyle[ $MissionType ] );
 	$FleetCapacity  = CreateFleetPopupedMissionLink ( $FleetRow, $lang['type_mission'][ $MissionType ], $FleetPrefix . $FleetStyle[ $MissionType ] );
 
-	$NameQuery = Database::fetch(
-        'SELECT name FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?
-         UNION
-         SELECT name FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?',
-        'planets',
-        [
-            $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type'],
-            $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type'],
-        ]
-    );
-	
+    $StartID = '';
+    $TargetID = '';
+    $originName = isset($FleetRow['origin_name']) ? htmlspecialchars($FleetRow['origin_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ' : '';
+    $targetName = isset($FleetRow['target_name']) ? htmlspecialchars($FleetRow['target_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' ' : '';
+
 	$StartType      = $FleetRow['fleet_start_type'];
 	$TargetType     = $FleetRow['fleet_end_type'];
 
@@ -76,7 +91,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 		} elseif ($StartType == 3) {
 			$StartID  = $lang['ov_moon_to'];
 		}
-		$StartID .= isset($NameQuery) && isset($NameQuery[0]) ? $NameQuery[0] ." " : "";
+		$StartID .= $originName;
 		$StartID .= GetStartAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 
 		if ( $MissionType != 15 ) {
@@ -90,7 +105,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 		} else {
 			$TargetID  = $lang['ov_explo_to_target'];
 		}
-		$TargetID .= isset($NameQuery) && isset($NameQuery[1]) ? $NameQuery[1] ." " : "";
+		$TargetID .= $targetName;
 		$TargetID .= GetTargetAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 	} else {
 		if       ($StartType == 1) {
@@ -98,7 +113,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 		} elseif ($StartType == 3) {
 			$StartID  = $lang['ov_back_moon'];
 		}
-		$StartID .= isset($NameQuery) && isset($NameQuery[0]) ? $NameQuery[0] ." " : "";
+		$StartID .= $originName;
 		$StartID .= GetStartAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 
 		if ( $MissionType != 15 ) {
@@ -112,7 +127,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 		} else {
 			$TargetID  = $lang['ov_explo_from'];
 		}
-		$TargetID .= isset($NameQuery) && isset($NameQuery[1]) ? $NameQuery[1] ." " : "";
+		$TargetID .= $targetName;
 		$TargetID .= GetTargetAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 	}
 

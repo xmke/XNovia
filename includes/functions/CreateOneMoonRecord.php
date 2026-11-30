@@ -33,14 +33,14 @@ function CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $Moon
 
 	$PlanetName            = "";
 
-	$QryGetMoonPlanetData  = "SELECT * FROM {{table}} ";
+	$QryGetMoonPlanetData  = "SELECT id, name, temp_max, temp_min FROM {{table}} ";
 	$QryGetMoonPlanetData .= "WHERE ";
 	$QryGetMoonPlanetData .= "`galaxy` = ? AND ";
 	$QryGetMoonPlanetData .= "`system` = ? AND ";
 	$QryGetMoonPlanetData .= "`planet` = ?;";
 	$MoonPlanet = Database::fetch($QryGetMoonPlanetData, 'planets', [$Galaxy, $System, $Planet]);
 
-	$QryGetMoonGalaxyData  = "SELECT * FROM {{table}} ";
+	$QryGetMoonGalaxyData  = "SELECT id_luna FROM {{table}} ";
 	$QryGetMoonGalaxyData .= "WHERE ";
 	$QryGetMoonGalaxyData .= "`galaxy` = ? AND ";
 	$QryGetMoonGalaxyData .= "`system` = ? AND ";
@@ -70,7 +70,7 @@ function CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $Moon
 			$QryInsertMoonInLunas  .= "`id_luna` = ?;";
 			Database::query($QryInsertMoonInLunas, 'lunas', [( ($MoonName == '') ? $lang['sys_moon'] : $MoonName ), $Galaxy, $System, $Planet, $Owner, $maxtemp, $mintemp, $size, $MoonID]);
 
-			$QryGetMoonIdFromLunas  = "SELECT * FROM {{table}} ";
+			$QryGetMoonIdFromLunas  = "SELECT id FROM {{table}} ";
 			$QryGetMoonIdFromLunas .= "WHERE ";
 			$QryGetMoonIdFromLunas .= "`galaxy` = ? AND ";
 			$QryGetMoonIdFromLunas .= "`system` = ? AND ";

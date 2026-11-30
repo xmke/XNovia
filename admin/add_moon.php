@@ -46,7 +46,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$PlanetID  = $_POST['user'];
 			$MoonName  = $_POST['name'];
 
-			$QrySelectPlanet  = "SELECT * FROM {{table}} ";
+			$QrySelectPlanet  = "SELECT galaxy, system, planet, id_owner FROM {{table}} ";
 			$QrySelectPlanet .= "WHERE ";
 			$QrySelectPlanet .= "`id` = ?;";
 			$PlanetSelected = Database::fetch($QrySelectPlanet, 'planets', [$PlanetID]);

@@ -62,7 +62,7 @@ function BuildFleetListRows ( $CurrentPlanet ) {
 //
 function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 	global $resource;
-	$QrySelectMoons  = "SELECT * FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = ?;";
+	$QrySelectMoons  = "SELECT id, `galaxy`, `system`, planet, name, sprungtor, last_jump_time FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = ?;";
 	$MoonList        = Database::query($QrySelectMoons, 'planets', [$CurrentUser['id']]);
 	$Combo           = "";
 	while ( $CurMoon = $MoonList->fetch(PDO::FETCH_ASSOC) ) {

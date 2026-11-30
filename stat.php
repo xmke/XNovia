@@ -40,7 +40,9 @@ require_once dirname(__FILE__) .'/common.php';
 		$who   = 1;
 	}
 	$type   = (isset($_POST['type']))   ? $_POST['type']   : (isset($_GET['type']) ? $_GET['type'] : 1);
-	$range   = (isset($_POST['range']))   ? $_POST['range']   : (isset($_GET['range']) ? $_GET['range'] : 1);
+	$range = max(1, (int) ($_POST['range'] ?? $_GET['range'] ?? 1));
+	$type = is_scalar($type) && in_array((string) $type, ['1', '2', '3', '4', '5'], true) ? (int) $type : 1;
+	$offset = intdiv($range - 1, 100) * 100;
 
 	$parse['who']    = "<option value=\"1\"". (($who == "1") ? " SELECTED" : "") .">". $lang['stat_player'] ."</option>";
 	$parse['who']   .= "<option value=\"2\"". (($who == "2") ? " SELECTED" : "") .">". $lang['stat_allys']  ."</option>";
@@ -98,24 +100,27 @@ require_once dirname(__FILE__) .'/common.php';
 
 		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_alliancetable_header'), $parse);
 
-		$start = (intdiv((int) $range, 100) % 100) * 100;
-		$query = Database::query("SELECT * FROM {{table}} WHERE `stat_type` = '2' AND `stat_code` = '1' ORDER BY `". $Order ."` DESC LIMIT ?,100;", 'statpoints', [(int) $start]);
-
+        $query = Database::query(
+            "SELECT s.id_owner, s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank,
+                    a.ally_tag, a.ally_name, a.ally_members
+             FROM {{table}}statpoints AS s
+             LEFT JOIN {{table}}alliance AS a ON a.id = s.id_owner
+             WHERE s.stat_type = 2 AND s.stat_code = 1
+             ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
+            '', [$offset]
+        );
+        $start = $offset;
+        $updatedRanks = [];
 		$start++;
 		$parse['stat_date']   = $game_config['stats'] ?? '';
 		$parse['stat_values'] = "";
 		while ($StatRow = $query->fetch(PDO::FETCH_ASSOC)) {
 			$parse['ally_rank']       = $start;
 
-			$AllyRow                  = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'alliance', [$StatRow['id_owner']]);
-
-			$rank_old                 = $StatRow[ $OldRank ];
-			if ( $rank_old == 0) {
-				$rank_old             = $start;
-				$QryUpdRank           = Database::query("UPDATE {{table}} SET `".$Rank."` = '".$start."', `".$OldRank."` = '".$start."' WHERE `stat_type` = '2' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';", "statpoints");
-			} else {
-				$QryUpdRank           = Database::query("UPDATE {{table}} SET `".$Rank."` = '".$start."' WHERE `stat_type` = '2' AND `stat_code` = '1' AND `id_owner` = '". $StatRow['id_owner'] ."';", "statpoints");
-			}
+            $rank_old = $StatRow['old_rank'] ?: $start;
+            if ($StatRow['current_rank'] != $start || $StatRow['old_rank'] == 0) {
+                $updatedRanks[$StatRow['id_owner']] = $start;
+            }
 			$rank_new                 = $start;
 			$ranking                  = $rank_old - $rank_new;
 			if ($ranking == "0") {
@@ -127,16 +132,34 @@ require_once dirname(__FILE__) .'/common.php';
 			if ($ranking > "0") {
 				$parse['ally_rankplus']   = "<font color=\"green\">+".$ranking."</font>";
 			}
-			$parse['ally_tag']        = $AllyRow['ally_tag'];
-			$parse['ally_name']       = $AllyRow['ally_name'];
+			$parse['ally_tag']        = ($StatRow['ally_tag'] ?? '');
+			$parse['ally_name']       = ($StatRow['ally_name'] ?? '');
 			$parse['ally_mes']        = '';
-			$parse['ally_members']    = $AllyRow['ally_members'];
-			$parse['ally_points']     = pretty_number( $StatRow[ $Order ] );
-			$parse['ally_members_points'] =  pretty_number( floor($StatRow[ $Order ] / $AllyRow['ally_members']) );
+			$parse['ally_members']    = ($StatRow['ally_members'] ?? 0);
+			$parse['ally_points']     = pretty_number( $StatRow['points'] );
+			$parse['ally_members_points'] =  pretty_number(floor($StatRow['points'] / max(1, (int) $StatRow['ally_members'])));
 
 			$parse['stat_values']    .= $MustacheEngine->render(gettemplate('stat_alliancetable'), $parse);
 			$start++;
 		}
+        if ($updatedRanks !== []) {
+            $cases = implode(' ', array_fill(0, count($updatedRanks), 'WHEN ? THEN ?'));
+            $ids = array_keys($updatedRanks);
+            $pairs = [];
+            foreach ($updatedRanks as $id => $rank) {
+                $pairs[] = $id;
+                $pairs[] = $rank;
+            }
+            $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+            Database::query(
+                "UPDATE {{table}} SET
+                    `{$Rank}` = CASE id_owner {$cases} ELSE `{$Rank}` END,
+                    `{$OldRank}` = CASE WHEN `{$OldRank}` = 0
+                        THEN CASE id_owner {$cases} ELSE `{$OldRank}` END ELSE `{$OldRank}` END
+                 WHERE stat_type = 2 AND stat_code = 1 AND id_owner IN ({$placeholders})",
+                'statpoints', [...$pairs, ...$pairs, ...$ids]
+            );
+        }
 	} else {
 		$start = 1;
 		if ($game_config['users_amount'] > 100) {
@@ -146,32 +169,21 @@ require_once dirname(__FILE__) .'/common.php';
 		for ($Page = 0; $Page <= $LastPage; $Page++) {
 			$PageValue      = ($Page * 100) + 1;
 			$PageRange      = $PageValue + 99;
-			$parse['range'] .= "<option value=\"". $PageValue ."\"". (($start == $PageValue) ? " SELECTED" : "") .">". $PageValue ."-". $PageRange ."</option>";
+			$parse['range'] .= "<option value=\"". $PageValue ."\"". (($range == $PageValue) ? " SELECTED" : "") .">". $PageValue ."-". $PageRange ."</option>";
 		}
 
 		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_playertable_header'), $parse);
 
-		$start = (intdiv((int) $range, 100) % 100) * 100;
-
-		$query = <<<SQL_EOF
-		SELECT 
-		s.*,
-		u.username,
-		u.id,
-		u.ally_name
-	FROM
-		{{table}}statpoints s
-	LEFT JOIN
-	{{table}}users u
-	ON s.id_owner = u.id
-	WHERE
-		`stat_type` = '1' AND `stat_code` = '1' 
-	ORDER BY `total_points` DESC
-	LIMIT 0 , 100;
-SQL_EOF;
-
-		$query = Database::query($query, '');
-
+        $query = Database::query(
+            "SELECT s.`{$Order}` AS points, s.`{$OldRank}` AS old_rank, s.stat_date,
+                    u.username, u.id, u.ally_name
+             FROM {{table}}statpoints AS s
+             LEFT JOIN {{table}}users AS u ON s.id_owner = u.id
+             WHERE s.stat_type = 1 AND s.stat_code = 1
+             ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
+            '', [$offset]
+        );
+        $start = $offset;
 		$start++;
 		
 		$parse['stat_values'] = "";
@@ -180,7 +192,7 @@ SQL_EOF;
 			$parse['stat_date']       = date("d M Y - H:i:s", $StatRow['stat_date']);
 			$parse['player_rank']     = $start;
 
-			$rank_old                 = $StatRow[ $OldRank ];
+			$rank_old                 = $StatRow['old_rank'];
 			if ( $rank_old == 0) {
 				$rank_old             = $start;
 
@@ -209,7 +221,7 @@ SQL_EOF;
 			} else {
 				$parse['player_alliance'] = $StatRow['ally_name'];
 			}
-			$parse['player_points']   = pretty_number( $StatRow[ $Order ] );
+			$parse['player_points']   = pretty_number( $StatRow['points'] );
 			$parse['stat_values']    .= $MustacheEngine->render(gettemplate('stat_playertable'), $parse);
 			$StatDate = date("d/m/y H:i:s", $StatRow['stat_date']);
 			$start++;
