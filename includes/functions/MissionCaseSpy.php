@@ -31,143 +31,94 @@
 function MissionCaseSpy ( $FleetRow ) {
 	global $lang, $resource;
 
-	if ($FleetRow['fleet_start_time'] <= time()) {
-		$CurrentUser         = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$FleetRow['fleet_owner']]);
-		$CurrentUser 		 = MergeUserTechnology($CurrentUser);
-		$CurrentUserID       = $FleetRow['fleet_owner'];
-		$QryGetTargetPlanet  = "SELECT * FROM {{table}} ";
-		$QryGetTargetPlanet .= "WHERE ";
-		$QryGetTargetPlanet .= "`galaxy` = ? AND ";
-		$QryGetTargetPlanet .= "`system` = ? AND ";
-		$QryGetTargetPlanet .= "`planet` = ? AND ";
-		$QryGetTargetPlanet .= "`planet_type` = ?;";
-		$TargetPlanet        = Database::fetch($QryGetTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
-		$TargetUserID        = $TargetPlanet['id_owner'];
-		$CurrentPlanet       = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']]);
-		$CurrentSpyLvl       = $CurrentUser['spy_tech'];
-		$TargetUser          = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]);
-		$TargetUser			 = MergeUserTechnology($TargetUser);
-		$TargetSpyLvl        = $TargetUser['spy_tech'];
-
-	    // Update the planet's resources.
-      	PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
-
-		$fleet               = explode(";", $FleetRow['fleet_array']);
-		$fquery              = "";
-		foreach ($fleet as $a => $b) {
-			if ($b != '') {
-				$a = explode(",", $b);
-				$fquery .= "{$resource[$a[0]]}={$resource[$a[0]]} + {$a[1]}, \n";
-				if ($FleetRow["fleet_mess"] != "1") {
-					if ($a[0] == "210") {
-						$LS    = $a[1];
-						$QryTargetGalaxy  = "SELECT * FROM {{table}} WHERE ";
-						$QryTargetGalaxy .= "`galaxy` = ? AND ";
-						$QryTargetGalaxy .= "`system` = ? AND ";
-						$QryTargetGalaxy .= "`planet` = ?;";
-						$TargetGalaxy     = Database::fetch($QryTargetGalaxy, 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
-						$CristalDebris    = $TargetGalaxy['crystal'];
-						$SpyToolDebris    = $LS * 300;
-
-						$MaterialsInfo    = SpyTarget ( $TargetPlanet, 0, $lang['sys_spy_maretials'] );
-						$Materials        = $MaterialsInfo['String'];
-
-						$PlanetFleetInfo  = SpyTarget ( $TargetPlanet, 1, $lang['sys_spy_fleet'] );
-						$PlanetFleet      = $Materials;
-						$PlanetFleet     .= $PlanetFleetInfo['String'];
-
-						$PlanetDefenInfo  = SpyTarget ( $TargetPlanet, 2, $lang['sys_spy_defenses'] );
-						$PlanetDefense    = $PlanetFleet;
-						$PlanetDefense   .= $PlanetDefenInfo['String'];
-
-						$PlanetBuildInfo  = SpyTarget ( $TargetPlanet, 3, $lang['tech'][0] );
-						$PlanetBuildings  = $PlanetDefense;
-						$PlanetBuildings .= $PlanetBuildInfo['String'];
-
-						$TargetTechnInfo  = SpyTarget ( $TargetUser, 4, $lang['tech'][100] );
-						$TargetTechnos    = $PlanetBuildings;
-						$TargetTechnos   .= $TargetTechnInfo['String'];
-
-						$TargetForce      = ($PlanetFleetInfo['Count'] * $LS) / 4;
-
-						if ($TargetForce > 100) {
-							$TargetForce = 100;
-						}
-						$TargetChances = rand(0, (int) $TargetForce);
-						$SpyerChances  = rand(0, 100);
-						if ($TargetChances >= $SpyerChances) {
-							$DestProba = sprintf( $lang['sys_mess_spy_lostproba'], $TargetChances);
-						} elseif ($TargetChances < $SpyerChances) {
-							$DestProba = "<font color=\"red\">".$lang['sys_mess_spy_destroyed']."</font>";
-						}
-						$AttackLink = "<center>";
-						$AttackLink .= "<a href=\"fleet.php?galaxy=". $FleetRow['fleet_end_galaxy'] ."&system=". $FleetRow['fleet_end_system'] ."";
-						$AttackLink .= "&planet=".$FleetRow['fleet_end_planet']."";
-						$AttackLink .= "&target_mission=1";
-						$AttackLink .= " \">". $lang['type_mission'][1] ."";
-						$AttackLink .= "</a></center>";
-
-
-						$MessageEnd = "<center>".$DestProba."</center>";
-
-						$pT = ($TargetSpyLvl - $CurrentSpyLvl);
-						$pW = ($CurrentSpyLvl - $TargetSpyLvl);
-						if ($TargetSpyLvl > $CurrentSpyLvl) {
-							$ST = ($LS - pow($pT, 2));
-						}
-						if ($CurrentSpyLvl > $TargetSpyLvl) {
-							$ST = ($LS + pow($pW, 2));
-						}
-						if ($TargetSpyLvl == $CurrentSpyLvl) {
-							$ST = $CurrentSpyLvl;
-						}
-						if ($ST <= "1") {
-							$SpyMessage = $Materials."<br />".$AttackLink.$MessageEnd;
-						}
-						if ($ST == "2") {
-							$SpyMessage = $PlanetFleet."<br />".$AttackLink.$MessageEnd;
-						}
-						if ($ST == "4" or $ST == "3") {
-							$SpyMessage = $PlanetDefense."<br />".$AttackLink.$MessageEnd;
-						}
-						if ($ST == "5" or $ST == "6") {
-							$SpyMessage = $PlanetBuildings."<br />".$AttackLink.$MessageEnd;
-						}
-						if ($ST >= "7") {
-							$SpyMessage = $TargetTechnos."<br />".$AttackLink.$MessageEnd;
-						}
-
-						SendSimpleMessage ( $CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $SpyMessage);
-
-						$TargetMessage  = $lang['sys_mess_spy_ennemyfleet'] ." ". $CurrentPlanet['name'];
-						$TargetMessage .= "<a href=\"galaxy.php?mode=3&galaxy=". $CurrentPlanet["galaxy"] ."&system=". $CurrentPlanet["system"] ."\">";
-						$TargetMessage .= "[". $CurrentPlanet["galaxy"] .":". $CurrentPlanet["system"] .":". $CurrentPlanet["planet"] ."]</a> ";
-						$TargetMessage .= $lang['sys_mess_spy_seen_at'] ." ". $TargetPlanet['name'];
-						$TargetMessage .= " [". $TargetPlanet["galaxy"] .":". $TargetPlanet["system"] .":". $TargetPlanet["planet"] ."].";
-
-						SendSimpleMessage ( $TargetUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_spy_control'], $lang['sys_mess_spy_activity'], $TargetMessage);
-
-					}
-					if ($TargetChances >= $SpyerChances) {
-						$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
-						$QryUpdateGalaxy .= "`crystal` = `crystal` + ? ";
-						$QryUpdateGalaxy .= "WHERE `id_planet` = ?;";
-						Database::query($QryUpdateGalaxy, 'galaxy', [(0 + $SpyToolDebris), $TargetPlanet['id']]);
-
-						Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
-					} else {
-						Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
-					}
-				}
-			} else {
-				// Retour de sondes
-				if ($FleetRow['fleet_end_time'] <= time()) {
-					RestoreFleetToPlanet ( $FleetRow, true );
-					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
-				}
-			}
+	if ($FleetRow['fleet_mess'] == 1) {
+		// Probes on their way back home.
+		if ($FleetRow['fleet_end_time'] <= time()) {
+			RestoreFleetToPlanet($FleetRow, true);
+			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
 		}
+		return;
+	}
+	if ($FleetRow['fleet_start_time'] > time()) {
+		return;
+	}
+
+	$Ships = ParseFleetArray($FleetRow['fleet_array']);
+	$LS    = $Ships[210] ?? 0;
+	if ($LS < 1) {
+		// Nothing able to spy: just send the fleet back.
+		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+		return;
+	}
+
+	$CurrentUserID = $FleetRow['fleet_owner'];
+	$CurrentUser   = MergeUserTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentUserID]));
+	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+	$CurrentPlanet = Database::fetch('SELECT `name`, `galaxy`, `system`, `planet` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
+	if ($TargetPlanet === null || $CurrentUser === null || empty($TargetPlanet['id_owner'])) {
+		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+		return;
+	}
+	$TargetUserID = $TargetPlanet['id_owner'];
+	$TargetUser   = MergeUserTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]));
+
+	// Bring the target's resources up to date before reporting them.
+	PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
+
+	$MaterialsInfo   = SpyTarget($TargetPlanet, 0, $lang['sys_spy_maretials']);
+	$PlanetFleetInfo = SpyTarget($TargetPlanet, 1, $lang['sys_spy_fleet']);
+	$PlanetDefenInfo = SpyTarget($TargetPlanet, 2, $lang['sys_spy_defenses']);
+	$PlanetBuildInfo = SpyTarget($TargetPlanet, 3, $lang['tech'][0]);
+	$TargetTechnInfo = SpyTarget($TargetUser, 4, $lang['tech'][100]);
+
+	$Materials       = $MaterialsInfo['String'];
+	$PlanetFleet     = $Materials . $PlanetFleetInfo['String'];
+	$PlanetDefense   = $PlanetFleet . $PlanetDefenInfo['String'];
+	$PlanetBuildings = $PlanetDefense . $PlanetBuildInfo['String'];
+	$TargetTechnos   = $PlanetBuildings . $TargetTechnInfo['String'];
+
+	// Chance for the defending fleet to shoot the probes down.
+	$TargetForce   = min(100, ($PlanetFleetInfo['Count'] * $LS) / 4);
+	$TargetChances = rand(0, (int) $TargetForce);
+	$SpyerChances  = rand(0, 100);
+	$ProbesLost    = $TargetChances >= $SpyerChances;
+	$DestProba     = $ProbesLost
+		? "<font color=\"red\">" . $lang['sys_mess_spy_destroyed'] . "</font>"
+		: sprintf($lang['sys_mess_spy_lostproba'], $TargetChances);
+
+	$AttackLink  = "<center><a href=\"fleet.php?galaxy=" . (int) $FleetRow['fleet_end_galaxy'] . "&system=" . (int) $FleetRow['fleet_end_system'];
+	$AttackLink .= "&planet=" . (int) $FleetRow['fleet_end_planet'] . "&planettype=" . (int) $FleetRow['fleet_end_type'] . "&target_mission=1\">" . $lang['type_mission'][1] . "</a></center>";
+	$MessageEnd  = "<center>" . $DestProba . "</center>";
+
+	// Report depth depends on the probe count and the espionage technology gap.
+	$CurrentSpyLvl = (int) $CurrentUser['spy_tech'];
+	$TargetSpyLvl  = (int) $TargetUser['spy_tech'];
+	if ($TargetSpyLvl > $CurrentSpyLvl) {
+		$ST = $LS - pow($TargetSpyLvl - $CurrentSpyLvl, 2);
+	} elseif ($CurrentSpyLvl > $TargetSpyLvl) {
+		$ST = $LS + pow($CurrentSpyLvl - $TargetSpyLvl, 2);
+	} else {
+		$ST = $CurrentSpyLvl;
+	}
+	$Report = match (true) {
+		$ST <= 1 => $Materials,
+		$ST <= 2 => $PlanetFleet,
+		$ST <= 4 => $PlanetDefense,
+		$ST <= 6 => $PlanetBuildings,
+		default  => $TargetTechnos,
+	};
+	SendSimpleMessage($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . "<br />" . $AttackLink . $MessageEnd);
+
+	$TargetMessage  = $lang['sys_mess_spy_ennemyfleet'] . " " . htmlspecialchars($CurrentPlanet['name'] ?? '');
+	$TargetMessage .= " " . BuildPlanetAdressLink($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";
+	$TargetMessage .= $lang['sys_mess_spy_seen_at'] . " " . htmlspecialchars($TargetPlanet['name']) . " " . BuildPlanetAdressLink($TargetPlanet) . ".";
+	SendSimpleMessage($TargetUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_spy_control'], $lang['sys_mess_spy_activity'], $TargetMessage);
+
+	if ($ProbesLost) {
+		// Destroyed probes leave a crystal debris field.
+		Database::query('UPDATE {{table}} SET `crystal` = `crystal` + ? WHERE `id_planet` = ?;', 'galaxy', [$LS * 300, $TargetPlanet['id']]);
+		Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+	} else {
+		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
 	}
 }
-
-?>

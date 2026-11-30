@@ -52,17 +52,19 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$SubQry               = "";
 	$productionParameters = [];
 	if ($_POST) {
-		foreach($_POST as $Field => $Value) {
-			$FieldName = $Field."_porcent";
-			if ( isset( $CurrentPlanet[ $FieldName ] ) ) {
-				if ( ! in_array( $Value, $ValidList['percent']) ) {
+		$ProductionFields = ['metal_mine', 'crystal_mine', 'deuterium_sintetizer', 'solar_plant', 'fusion_plant', 'solar_satelit'];
+		foreach ($ProductionFields as $Field) {
+			$FieldName = $Field . '_porcent';
+			$Value = $_POST[$Field] ?? null;
+			if ($Value !== null && isset($CurrentPlanet[$FieldName])) {
+				if (!is_numeric($Value) || !in_array((int) $Value, $ValidList['percent'], true)) {
 					header("Location: overview.php");
 					exit;
 				}
 
 				$Value                        = $Value / 10;
 				$CurrentPlanet[ $FieldName ]  = $Value;
-				$SubQry                      .= ", `".$FieldName."` = ?";
+				$SubQry .= ", " . Database::identifier($FieldName) . " = ?";
 				$productionParameters[] = $Value;
 			}
 		}

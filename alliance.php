@@ -221,7 +221,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 		if ($_POST) { // esta parte es igual que el buscador de search.php...
 			// searchtext
-			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", ['%' . (($_POST['searchtext'] ?? '')) . '%', '%' . (($_POST['searchtext'] ?? '')) . '%']);
+			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", [Database::containsPattern((string) ($_POST['searchtext'] ?? '')), Database::containsPattern((string) ($_POST['searchtext'] ?? ''))]);
 
 			if ($search->rowCount() != 0) {
 				$template = gettemplate('alliance_searchresult_row');

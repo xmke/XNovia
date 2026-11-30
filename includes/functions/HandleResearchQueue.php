@@ -62,7 +62,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			Database::query($QryUpdateUser, 'users', [$CurrentUser['id']]);
 
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
-			$QryUpdateUser   .= "`".$resource[$ThePlanet['b_tech_id']]."` = ? ";
+			$QryUpdateUser .= Database::identifier($resource[$ThePlanet['b_tech_id']]) . ' = ? ';
 			$QryUpdateUser   .= "WHERE ";
 			$QryUpdateUser   .= "`uid` = ?;";
 			Database::query($QryUpdateUser, 'users_tech', [$CurrentUser[$resource[$ThePlanet['b_tech_id']]], $CurrentUser['id']]);

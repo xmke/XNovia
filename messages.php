@@ -48,6 +48,9 @@ if ($DeleteWhat != '') {
 }
 
 $MessageType   = array (100, 0, 1, 2, 3, 4, 5, 15, 99, 97 );
+if ($MessCategory !== '' && !in_array((int) $MessCategory, $MessageType, true)) {
+    $MessCategory = 100;
+}
 $TitleColor    = array (0 => '#FFFF00', 1 => '#FF6699', 2 => '#FF3300', 3 => '#FF9900', 4 => '#773399', 5 => '#009933', 15 => '#030070', 99 => '#007070', 100 => '#ABABAB', 97 => '#666666');
 $BackGndColor  = array (0 => '#663366', 1 => '#336666', 2 => '#000099', 3 => '#666666', 4 => '#999999', 5 => '#999999', 15 => '#999999', 99 => '#999999', 100 => '#999999', 97 => '#999999');
 
@@ -205,7 +208,7 @@ if ($MessPageMode !== 'write') {
 				$SubUpdateQry  = "";
 				for ($MessType = 0; $MessType < 101; $MessType++) {
 					if ( in_array($MessType, $MessageType) ) {
-						$SubUpdateQry .= "`". $messfields[$MessType] ."` = '0', ";
+						$SubUpdateQry .= Database::identifier($messfields[$MessType]) . " = 0, ";
 					}
 				}
 				$QryUpdateUser  = "UPDATE {{table}} SET ";
@@ -237,8 +240,8 @@ if ($MessPageMode !== 'write') {
 				$UsrMess       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
 				if ($WaitingMess[$MessCategory] <> '') {
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
-					$QryUpdateUser .= "`".$messfields[$MessCategory]."` = '0', ";
-					$QryUpdateUser .= "`".$messfields[100]."` = `".$messfields[100]."` - ? ";
+					$QryUpdateUser .= Database::identifier($messfields[$MessCategory]) . " = 0, ";
+					$QryUpdateUser .= Database::identifier($messfields[100]) . ' = GREATEST(0, ' . Database::identifier($messfields[100]) . ' - ?) ';
 					$QryUpdateUser .= "WHERE ";
 					$QryUpdateUser .= "`id` = ?;";
 					Database::query($QryUpdateUser, 'users', [$WaitingMess[$MessCategory], $user['id']]);

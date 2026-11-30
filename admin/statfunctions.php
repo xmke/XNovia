@@ -113,3 +113,26 @@ function GetFleetPoints ( $CurrentPlanet ) {
 
 	return $RetValue;
 }
+
+/**
+ * Store the rank of every player (type 1) or alliance (type 2) in each category.
+ */
+function UpdateStatRanks(int $statType): void
+{
+	Database::query(
+		'UPDATE {{table}}statpoints AS s
+		 JOIN (
+			SELECT id_owner,
+				RANK() OVER (ORDER BY tech_points DESC) AS tech_rank,
+				RANK() OVER (ORDER BY build_points DESC) AS build_rank,
+				RANK() OVER (ORDER BY defs_points DESC) AS defs_rank,
+				RANK() OVER (ORDER BY fleet_points DESC) AS fleet_rank,
+				RANK() OVER (ORDER BY total_points DESC) AS total_rank
+			FROM {{table}}statpoints WHERE stat_type = ? AND stat_code = 1
+		 ) AS r ON r.id_owner = s.id_owner
+		 SET s.tech_rank = r.tech_rank, s.build_rank = r.build_rank, s.defs_rank = r.defs_rank,
+		     s.fleet_rank = r.fleet_rank, s.total_rank = r.total_rank
+		 WHERE s.stat_type = ? AND s.stat_code = 1',
+		'', [$statType, $statType]
+	);
+}

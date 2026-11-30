@@ -35,6 +35,21 @@ require_once dirname(__FILE__) .'/common.php';
 	includeLang('stat');
 
 	$parse = $lang;
+
+/**
+ * Rank movement since the previous statistics update.
+ */
+function FormatRankChange(int $oldRank, int $currentRank): string
+{
+	$change = ($oldRank > 0 && $currentRank > 0) ? $oldRank - $currentRank : 0;
+	if ($change > 0) {
+		return "<font color=\"green\">+" . $change . "</font>";
+	}
+	if ($change < 0) {
+		return "<font color=\"red\">" . $change . "</font>";
+	}
+	return "<font color=\"#87CEEB\">*</font>";
+}
 	$who   = (isset($_POST['who']))   ? $_POST['who']   : (isset($_GET['who']) ? $_GET['who'] : '');
 	if (!isset($who)) {
 		$who   = 1;
@@ -109,57 +124,22 @@ require_once dirname(__FILE__) .'/common.php';
              ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
             '', [$offset]
         );
-        $start = $offset;
-        $updatedRanks = [];
-		$start++;
-		$parse['stat_date']   = $game_config['stats'] ?? '';
+		$start = $offset + 1;
+		$parse['stat_date'] = $game_config['stats'] ?? '';
 		$parse['stat_values'] = "";
 		while ($StatRow = $query->fetch(PDO::FETCH_ASSOC)) {
-			$parse['ally_rank']       = $start;
+			$parse['ally_rank']           = $start;
+			$parse['ally_rankplus']       = FormatRankChange((int) $StatRow['old_rank'], (int) $StatRow['current_rank']);
+			$parse['ally_tag']            = ($StatRow['ally_tag'] ?? '');
+			$parse['ally_name']           = ($StatRow['ally_name'] ?? '');
+			$parse['ally_mes']            = '';
+			$parse['ally_members']        = ($StatRow['ally_members'] ?? 0);
+			$parse['ally_points']         = pretty_number( $StatRow['points'] );
+			$parse['ally_members_points'] = pretty_number(floor($StatRow['points'] / max(1, (int) $StatRow['ally_members'])));
 
-            $rank_old = $StatRow['old_rank'] ?: $start;
-            if ($StatRow['current_rank'] != $start || $StatRow['old_rank'] == 0) {
-                $updatedRanks[$StatRow['id_owner']] = $start;
-            }
-			$rank_new                 = $start;
-			$ranking                  = $rank_old - $rank_new;
-			if ($ranking == "0") {
-				$parse['ally_rankplus']   = "<font color=\"#87CEEB\">*</font>";
-			}
-			if ($ranking < "0") {
-				$parse['ally_rankplus']   = "<font color=\"red\">".$ranking."</font>";
-			}
-			if ($ranking > "0") {
-				$parse['ally_rankplus']   = "<font color=\"green\">+".$ranking."</font>";
-			}
-			$parse['ally_tag']        = ($StatRow['ally_tag'] ?? '');
-			$parse['ally_name']       = ($StatRow['ally_name'] ?? '');
-			$parse['ally_mes']        = '';
-			$parse['ally_members']    = ($StatRow['ally_members'] ?? 0);
-			$parse['ally_points']     = pretty_number( $StatRow['points'] );
-			$parse['ally_members_points'] =  pretty_number(floor($StatRow['points'] / max(1, (int) $StatRow['ally_members'])));
-
-			$parse['stat_values']    .= $MustacheEngine->render(gettemplate('stat_alliancetable'), $parse);
+			$parse['stat_values'] .= $MustacheEngine->render(gettemplate('stat_alliancetable'), $parse);
 			$start++;
 		}
-        if ($updatedRanks !== []) {
-            $cases = implode(' ', array_fill(0, count($updatedRanks), 'WHEN ? THEN ?'));
-            $ids = array_keys($updatedRanks);
-            $pairs = [];
-            foreach ($updatedRanks as $id => $rank) {
-                $pairs[] = $id;
-                $pairs[] = $rank;
-            }
-            $placeholders = implode(', ', array_fill(0, count($ids), '?'));
-            Database::query(
-                "UPDATE {{table}} SET
-                    `{$Rank}` = CASE id_owner {$cases} ELSE `{$Rank}` END,
-                    `{$OldRank}` = CASE WHEN `{$OldRank}` = 0
-                        THEN CASE id_owner {$cases} ELSE `{$OldRank}` END ELSE `{$OldRank}` END
-                 WHERE stat_type = 2 AND stat_code = 1 AND id_owner IN ({$placeholders})",
-                'statpoints', [...$pairs, ...$pairs, ...$ids]
-            );
-        }
 	} else {
 		$start = 1;
 		if ($game_config['users_amount'] > 100) {
@@ -175,7 +155,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_playertable_header'), $parse);
 
         $query = Database::query(
-            "SELECT s.`{$Order}` AS points, s.`{$OldRank}` AS old_rank, s.stat_date,
+            "SELECT s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank, s.stat_date,
                     u.username, u.id, u.ally_name
              FROM {{table}}statpoints AS s
              LEFT JOIN {{table}}users AS u ON s.id_owner = u.id
@@ -192,30 +172,13 @@ require_once dirname(__FILE__) .'/common.php';
 			$parse['stat_date']       = date("d M Y - H:i:s", $StatRow['stat_date']);
 			$parse['player_rank']     = $start;
 
-			$rank_old                 = $StatRow['old_rank'];
-			if ( $rank_old == 0) {
-				$rank_old             = $start;
-
-			} else {
-
-			}
-			$rank_new                 = $start;
-			$ranking                  = $rank_old - $rank_new;
-			if ($ranking == "0") {
-				$parse['player_rankplus'] = "<font color=\"#87CEEB\">*</font>";
-			}
-			if ($ranking < "0") {
-				$parse['player_rankplus'] = "<font color=\"red\">".$ranking."</font>";
-			}
-			if ($ranking > "0") {
-				$parse['player_rankplus'] = "<font color=\"green\">+".$ranking."</font>";
-			}
+			$parse['player_rankplus'] = FormatRankChange((int) $StatRow['old_rank'], (int) $StatRow['current_rank']);
 			if ($StatRow['id'] == $user['id']) {
-				$parse['player_name']     = "<font color=\"lime\">".$StatRow['username']."</font>";
+				$parse['player_name']     = "<font color=\"lime\">".htmlspecialchars($StatRow['username'] ?? '')."</font>";
 			} else {
-				$parse['player_name']     = $StatRow['username'];
+				$parse['player_name']     = htmlspecialchars($StatRow['username'] ?? '');
 			}
-			$parse['player_mes']      = "<a href=\"messages.php?mode=write&id=" . $StatRow['id'] . "\"><img src=\"skins/epicblue/img/m.gif\" border=\"0\" alt=\"". $lang['Ecrire'] ."\" /></a>";
+			$parse['player_mes']      = "<a href=\"messages.php?mode=write&id=" . (int) $StatRow['id'] . "\"><img src=\"skins/epicblue/img/m.gif\" border=\"0\" alt=\"". $lang['Ecrire'] ."\" /></a>";
 			if ($StatRow['ally_name'] == $user['ally_name']) {
 				$parse['player_alliance'] = "<font color=\"#33CCFF\">".htmlspecialchars($StatRow['ally_name'] ?? '')."</font>";
 			} else {

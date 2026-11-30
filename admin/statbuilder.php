@@ -134,97 +134,21 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 		
 		
 			
-			$OldTotalRank = 0;
-			$OldTechRank  = 0;
-			$OldBuildRank = 0;
-			$OldDefsRank  = 0;
-			$OldFleetRank = 0;
-			
-			$hasModifications = false;
-
-			//update
-			$QryInsertStats  = "UPDATE {{table}} SET ";
-			$QryInsertStats .= "`id_owner` = '". $CurUser['id'] ."', ";
-			$QryInsertStats .= "`stat_code` = '1', "; // de 1 a 5 mis a jour de maniere automatique
-			$QryInsertStats .= "`id_ally` = '". $CurUser['ally_id'] ."', ";
-			if($CurUser['tech_points'] != $TTechPoints){
-				$hasModifications = true;
-				$QryInsertStats .= "`tech_points` = '". $TTechPoints ."', "; //+
-			}
-			if($CurUser['tech_count'] != $TTechCount){
-				$hasModifications = true;
-				$QryInsertStats .= "`tech_count` = '". $TTechCount ."', "; //+
-			}
-			$QryInsertStats .= "`tech_rank` = '0', "; //s
-			if($CurUser['tech_old_rank'] != $OldTechRank){
-				$hasModifications = true;
-				$QryInsertStats .= "`tech_old_rank` = '". $OldTechRank ."', "; //+
-			}
-			if($CurUser['build_points'] != $TBuildPoints){
-				$hasModifications = true;
-				$QryInsertStats .= "`build_points` = '". $TBuildPoints ."', "; //+
-			}
-			if($CurUser['build_count'] != $TBuildCount){
-				$hasModifications = true;
-				$QryInsertStats .= "`build_count` = '". $TBuildCount ."', "; //+
-			}
-			$QryInsertStats .= "`build_rank` = '0', "; //s
-			if($CurUser['build_old_rank'] != $OldBuildRank){
-				$hasModifications = true;
-				$QryInsertStats .= "`build_old_rank` = '". $OldBuildRank ."', "; //+
-			}
-			if($CurUser['defs_points'] != $TDefsPoints){
-				$hasModifications = true;
-				$QryInsertStats .= "`defs_points` = '". $TDefsPoints ."', "; //+
-			}
-			if($CurUser['defs_count'] != $TDefsCount){
-				$hasModifications = true;
-				$QryInsertStats .= "`defs_count` = '". $TDefsCount ."', "; //+
-			}
-			$QryInsertStats .= "`defs_rank` = '0', "; //s
-			if($CurUser['defs_old_rank'] != $OldDefsRank){
-				$hasModifications = true;
-				$QryInsertStats .= "`defs_old_rank` = '". $OldDefsRank ."', "; //+
-			}
-			if($CurUser['fleet_points'] != $TFleetPoints){
-				$hasModifications = true;
-				$QryInsertStats .= "`fleet_points` = '". $TFleetPoints ."', "; //+
-			}
-			if($CurUser['fleet_count'] != $TFleetCount){
-				$hasModifications = true;
-				$QryInsertStats .= "`fleet_count` = '". $TFleetCount ."', "; //+
-			}
-			$QryInsertStats .= "`fleet_rank` = '0', "; //s
-			if($CurUser['fleet_old_rank'] != $OldFleetRank){
-				$hasModifications = true;
-				$QryInsertStats .= "`fleet_old_rank` = '". $OldFleetRank ."', "; //+
-			}
-			if($CurUser['total_points'] != $GPoints){
-				$hasModifications = true;
-				$QryInsertStats .= "`total_points` = '". $GPoints ."', "; //+
-			}
-			if($CurUser['total_count'] != $GCount){
-				$hasModifications = true;
-				$QryInsertStats .= "`total_count` = '". $GCount ."', "; //+
-			}
-			$QryInsertStats .= "`total_rank` = '0', "; //s
-			if($CurUser['total_old_rank'] != $OldTotalRank){
-				$hasModifications = true;
-				$QryInsertStats .= "`total_old_rank` = '". $OldTotalRank ."', "; //+
-			}
-			$QryInsertStats .= "`stat_date` = '". $StatDate ."' ";
-			$QryInsertStats .= "WHERE `id_owner` = '". $CurUser['id'] ."' AND `stat_type` = '1';";// 1 pour joueur , 2 pour alliance
-			if($hasModifications){
-				Database::query($QryInsertStats, 'statpoints');
-			}
-			
-			
-		
-		// Suppression de l'ancien enregistrement
-
-
+		// The current ranks become the previous ranks; new ranks are computed below.
+		Database::query(
+			'UPDATE {{table}} SET `id_ally` = ?, `stat_code` = 1,
+				`tech_old_rank` = `tech_rank`, `build_old_rank` = `build_rank`, `defs_old_rank` = `defs_rank`,
+				`fleet_old_rank` = `fleet_rank`, `total_old_rank` = `total_rank`,
+				`tech_points` = ?, `tech_count` = ?, `build_points` = ?, `build_count` = ?,
+				`defs_points` = ?, `defs_count` = ?, `fleet_points` = ?, `fleet_count` = ?,
+				`total_points` = ?, `total_count` = ?, `stat_date` = ?
+			 WHERE `id_owner` = ? AND `stat_type` = 1;',
+			'statpoints',
+			[(int) $CurUser['ally_id'], $TTechPoints, $TTechCount, $TBuildPoints, $TBuildCount, $TDefsPoints, $TDefsCount,
+			 $TFleetPoints, $TFleetCount, $GPoints, $GCount, $StatDate, $CurUser['id']]
+		);
 	}
-
+	UpdateStatRanks(1);
 
 	//@Todo : Can rank be calculated when rendering?
 	// Alliance statistics.
@@ -235,7 +159,7 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
                 totals.defs_points, totals.defs_count, totals.fleet_points, totals.fleet_count,
                 totals.total_points, totals.total_count
          FROM {{table}}alliance AS a
-         JOIN {{table}}statpoints AS ranks ON ranks.id_owner = a.id AND ranks.stat_type = 2
+         LEFT JOIN {{table}}statpoints AS ranks ON ranks.id_owner = a.id AND ranks.stat_type = 2
          LEFT JOIN (
              SELECT id_ally, SUM(tech_points) AS tech_points, SUM(tech_count) AS tech_count,
                     SUM(build_points) AS build_points, SUM(build_count) AS build_count,
@@ -293,6 +217,9 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 		$QryInsertStats .= "`stat_date` = ?;";
 		Database::query($QryInsertStats, 'statpoints', [$CurAlly['id'], $TTechPoints, $TTechCount, $OldTechRank, $TBuildPoints, $TBuildCount, $OldBuildRank, $TDefsPoints, $TDefsCount, $OldDefsRank, $TFleetPoints, $TFleetCount, $OldFleetRank, $GPoints, $GCount, $OldTotalRank, $StatDate]);
 	}
+
+	UpdateStatRanks(2);
+	Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'stats\';', 'config', [date('d M Y - H:i:s', $StatDate)]);
 
 	AdminMessage ( $lang['adm_done'], $lang['adm_stat_title'] );
 

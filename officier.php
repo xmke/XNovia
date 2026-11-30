@@ -66,7 +66,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
 					$QryUpdateUser .= "`rpg_points` = ?, ";
-					$QryUpdateUser .= "`".$resource[$Selected]."` = ? ";
+					$QryUpdateUser .= Database::identifier($resource[$Selected]) . ' = ? ';
 					$QryUpdateUser .= "WHERE ";
 					$QryUpdateUser .= "`id` = ?;";
 					Database::query($QryUpdateUser, 'users', [$CurrentUser['rpg_points'], $CurrentUser[$resource[$Selected]], $CurrentUser['id']]);

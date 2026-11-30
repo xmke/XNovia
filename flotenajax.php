@@ -121,7 +121,7 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 
-	$TargetRow = Database::fetch('SELECT id_owner FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
+	$TargetRow = Database::fetch('SELECT id_owner FROM {{table}} WHERE galaxy=? AND `system`=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
     $targetOwner = $TargetRow['id_owner'] ?? '';
     $TargetUser = $targetOwner === ''

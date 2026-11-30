@@ -37,7 +37,7 @@ $type = $_POST['type'] ?? '';
 includeLang('search');
 
 $search_results = '';
-$pattern = '%' . $searchtext . '%';
+$pattern = Database::containsPattern((string) $searchtext);
 $results = null;
 if ($type === 'playername') {
     $results = Database::query(

@@ -38,8 +38,8 @@ function SendSimpleMessage ( $Owner, $Sender, $Time, $Type, $From, $Subject, $Me
 	Database::query('INSERT INTO {{table}} SET message_owner=?, message_sender=?, message_time=?, message_type=?, message_from=?, message_subject=?, message_text=?', 'messages', [$Owner, $Sender, $Time, $Type, $From, $Subject, $Message]);
 
 	$QryUpdateUser  = "UPDATE {{table}} SET ";
-	$QryUpdateUser .= "`".$messfields[$Type]."` = `".$messfields[$Type]."` + 1, ";
-	$QryUpdateUser .= "`".$messfields[100]."` = `".$messfields[100]."` + 1 ";
+	$QryUpdateUser .= Database::identifier($messfields[$Type]) . ' = ' . Database::identifier($messfields[$Type]) . ' + 1, ';
+	$QryUpdateUser .= Database::identifier($messfields[100]) . ' = ' . Database::identifier($messfields[100]) . ' + 1 ';
 	$QryUpdateUser .= "WHERE ";
 	$QryUpdateUser .= "`id` = ?;";
 	Database::query($QryUpdateUser, 'users', [$Owner]);

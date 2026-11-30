@@ -56,7 +56,7 @@ function RestoreFleetToPlanet ( $FleetRow, $Start = true ) {
 
     Database::query(
         'UPDATE {{table}} SET ' . implode(', ', $assignments)
-        . ' WHERE galaxy = ? AND system = ? AND planet = ? AND planet_type = ? LIMIT 1',
+        . ' WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1',
         'planets', $parameters
     );
 }

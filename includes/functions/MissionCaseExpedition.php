@@ -78,6 +78,9 @@ function MissionCaseExpedition ( $FleetRow ) {
 			$FleetStayDuration = ($FleetRow['fleet_end_stay'] - $FleetRow['fleet_start_time']) / 3600;
 
 			// Initialisation du contenu de la Flotte
+			$LaFlotte = [];
+			$FleetCapacity = 0;
+			$FleetPoints = 0;
 			$farray = explode(";", $FleetRow['fleet_array']);
 			foreach ($farray as $Item => $Group) {
 				if ($Group != '') {
@@ -166,8 +169,9 @@ function MissionCaseExpedition ( $FleetRow ) {
 			} elseif ($Hasard >= 8 && $Hasard < 11) {
 				// Gain de vaisseaux
 				$FoundChance = $FleetPoints / $FleetCount;
-				for ($Ship = 202; $Ship < 216; $Ship++) {
-					if ($LaFlotte[$Ship] != 0) {
+				$FoundShip = [];
+				foreach (array_keys($LaFlotte) as $Ship) {
+					if ($LaFlotte[$Ship] != 0 && isset($RatioGain[$Ship])) {
 						$FoundShip[$Ship] = round($LaFlotte[$Ship] * $RatioGain[$Ship]);
 						if ($FoundShip[$Ship] > 0) {
 							$LaFlotte[$Ship] += $FoundShip[$Ship];
@@ -201,26 +205,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 	} else {
 		// La Flotte est de retour a quai
 		if ($FleetRow['fleet_end_time'] < time()) {
-			// Return the cargo carried by the fleet.
-			$farray = explode(";", $FleetRow['fleet_array']);
-			foreach ($farray as $Item => $Group) {
-				if ($Group != '') {
-					$Class = explode (",", $Group);
-					$FleetAutoQuery .= "`". $resource[$Class[0]]. "` = `". $resource[$Class[0]] ."` + ". $Class[1] .", ";
-				}
-			}
-			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-			$QryUpdatePlanet .= $FleetAutoQuery;
-			$QryUpdatePlanet .= "`metal` = `metal` + ". $FleetRow['fleet_resource_metal'] .", ";
-			$QryUpdatePlanet .= "`crystal` = `crystal` + ". $FleetRow['fleet_resource_crystal'] .", ";
-			$QryUpdatePlanet .= "`deuterium` = `deuterium` + ". $FleetRow['fleet_resource_deuterium'] ." ";
-			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`galaxy` = ? AND ";
-			$QryUpdatePlanet .= "`system` = ? AND ";
-			$QryUpdatePlanet .= "`planet` = ? AND ";
-			$QryUpdatePlanet .= "`planet_type` = ? ";
-			$QryUpdatePlanet .= "LIMIT 1 ;";
-			Database::query($QryUpdatePlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
+			RestoreFleetToPlanet($FleetRow, true);
 
 			// Notify the player that the fleet returned.
 			SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_time'], 15, $MessSender, $MessTitle, $lang['sys_expe_back_home'] );

@@ -29,28 +29,14 @@
  */
 
 function StoreGoodsToPlanet ( $FleetRow, $Start = false ) {
-	global $resource;
-
-
-	$QryUpdatePlanet   = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet  .= "`metal` = `metal` + '". $FleetRow['fleet_resource_metal'] ."', ";
-	$QryUpdatePlanet  .= "`crystal` = `crystal` + '". $FleetRow['fleet_resource_crystal'] ."', ";
-	$QryUpdatePlanet  .= "`deuterium` = `deuterium` + '". $FleetRow['fleet_resource_deuterium'] ."' ";
-	$QryUpdatePlanet  .= "WHERE ";
-	if ($Start == true) {
-		$QryUpdatePlanet  .= "`galaxy` = '". $FleetRow['fleet_start_galaxy'] ."' AND ";
-		$QryUpdatePlanet  .= "`system` = '". $FleetRow['fleet_start_system'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet` = '". $FleetRow['fleet_start_planet'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet_type` = '". $FleetRow['fleet_start_type'] ."' ";
-	} else {
-		$QryUpdatePlanet  .= "`galaxy` = '". $FleetRow['fleet_end_galaxy'] ."' AND ";
-		$QryUpdatePlanet  .= "`system` = '". $FleetRow['fleet_end_system'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet` = '". $FleetRow['fleet_end_planet'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet_type` = '". $FleetRow['fleet_end_type'] ."' ";
-	}
-	$QryUpdatePlanet  .= "LIMIT 1;";
-	Database::query($QryUpdatePlanet, 'planets');
-
+	$location = $Start ? 'fleet_start_' : 'fleet_end_';
+	Database::query(
+		'UPDATE {{table}} SET `metal` = `metal` + ?, `crystal` = `crystal` + ?, `deuterium` = `deuterium` + ?
+		 WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1;',
+		'planets',
+		[
+			$FleetRow['fleet_resource_metal'], $FleetRow['fleet_resource_crystal'], $FleetRow['fleet_resource_deuterium'],
+			$FleetRow[$location . 'galaxy'], $FleetRow[$location . 'system'], $FleetRow[$location . 'planet'], $FleetRow[$location . 'type'],
+		]
+	);
 }
-
-?>

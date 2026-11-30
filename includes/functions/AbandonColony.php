@@ -89,28 +89,20 @@
 
     }
 
+    /**
+     * Whether a fleet is still flying from or to this planet (or moon).
+     */
     function CheckFleets($planetrow){
-
-       $QryFleet = "SELECT * FROM {{table}} WHERE ";
-       $QryFleet .= "(`fleet_start_galaxy` = '".$planetrow["galaxy"]."' AND ";
-       $QryFleet .= "`fleet_start_system` = '".$planetrow["system"]."' AND ";
-       $QryFleet .= "`fleet_start_planet` = '".$planetrow["planet"]."'";
-       if ($planetrow["planet_type"]==3){
-          $QryFleet .= " AND `fleet_start_type` = '3'";
-       }
-       $QryFleet .= ") OR ";
-       $QryFleet .= "(`fleet_end_galaxy` = '".$planetrow["galaxy"]."' AND ";
-       $QryFleet .= "`fleet_end_system` = '".$planetrow["system"]."' AND ";
-       $QryFleet .= "`fleet_end_planet` = '".$planetrow["planet"]."'";
-       if ($planetrow["planet_type"]==3){
-          $QryFleet .= " AND `fleet_end_type` = '3'";
-       }
-       $QryFleet .= " AND `fleet_mess` <> 1 ); ";
-       $fleets = Database::fetch($QryFleet, 'fleets');
-       if($fleets){
-          return true;
-       }
-       return false;
+       $coordinates = [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']];
+       $moonOnly = $planetrow['planet_type'] == 3;
+       $startType = $moonOnly ? ' AND `fleet_start_type` = 3' : '';
+       $endType = $moonOnly ? ' AND `fleet_end_type` = 3' : '';
+       $fleet = Database::fetch(
+          "SELECT 1 FROM {{table}}
+           WHERE (`fleet_start_galaxy` = ? AND `fleet_start_system` = ? AND `fleet_start_planet` = ?{$startType})
+              OR (`fleet_end_galaxy` = ? AND `fleet_end_system` = ? AND `fleet_end_planet` = ?{$endType} AND `fleet_mess` <> 1)
+           LIMIT 1",
+          'fleets', [...$coordinates, ...$coordinates]
+       );
+       return $fleet !== null;
     }
-
-    ?>

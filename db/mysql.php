@@ -123,4 +123,40 @@ final class Database
         $statement = self::query($sql, $table, $parameters);
         return $statement->fetch(PDO::FETCH_BOTH) ?: null;
     }
+
+    /**
+     * Quote a column name that cannot be bound as a parameter (e.g. an element
+     * column taken from $resource). Anything but a plain identifier is rejected.
+     */
+    public static function identifier(string $name): string
+    {
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/D', $name)) {
+            throw new InvalidArgumentException('Invalid SQL identifier.');
+        }
+        return '`' . $name . '`';
+    }
+
+    /**
+     * Comma separated "?" placeholders for an IN (...) list of $count values.
+     */
+    public static function placeholders(int $count): string
+    {
+        if ($count < 1) {
+            throw new InvalidArgumentException('An IN list needs at least one value.');
+        }
+        return implode(', ', array_fill(0, $count, '?'));
+    }
+
+    /**
+     * "%term%" pattern for LIKE with the LIKE wildcards of the term escaped.
+     */
+    public static function containsPattern(string $term): string
+    {
+        return '%' . addcslashes($term, '\\%_') . '%';
+    }
+
+    public static function lastInsertId(): int
+    {
+        return (int) self::connection()->lastInsertId();
+    }
 }

@@ -110,7 +110,7 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$CurrentPlanet['field_max']     = $max;
 
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-			$QryUpdatePlanet .= "`".$resource[$Element]."` = ?, ";
+			$QryUpdatePlanet .= Database::identifier($resource[$Element]) . ' = ?, ';
 			// Reset the completion time.
 			// This starts the next building in the queue.
 			$QryUpdatePlanet .= "`b_building` = ? , ";

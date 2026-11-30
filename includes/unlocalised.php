@@ -41,6 +41,42 @@ function MergeUserTechnology($user){
 
 
 
+/**
+ * Decode a stored "id,count;id,count;" fleet string into [shipId => count].
+ * Unknown ships and non-positive counts are dropped.
+ *
+ * @return array<int, int>
+ */
+function ParseFleetArray(?string $fleetArray): array
+{
+    global $reslist;
+
+    $ships = [];
+    foreach (explode(';', (string) $fleetArray) as $group) {
+        [$ship, $amount] = array_pad(explode(',', $group, 2), 2, null);
+        $shipId = filter_var($ship, FILTER_VALIDATE_INT);
+        $count = filter_var($amount, FILTER_VALIDATE_INT);
+        if ($shipId !== false && $count !== false && $count > 0 && in_array($shipId, $reslist['fleet'], true)) {
+            $ships[$shipId] = ($ships[$shipId] ?? 0) + $count;
+        }
+    }
+    return $ships;
+}
+
+/**
+ * Encode [shipId => count] back to the stored fleet string format.
+ */
+function BuildFleetArray(array $ships): string
+{
+    $fleet = '';
+    foreach ($ships as $shipId => $count) {
+        if ($count > 0) {
+            $fleet .= (int) $shipId . ',' . (int) $count . ';';
+        }
+    }
+    return $fleet;
+}
+
 function GetTargetDistance($OrigGalaxy, $DestGalaxy, $OrigSystem, $DestSystem, $OrigPlanet, $DestPlanet) {
     $distance = 0;
 

@@ -2,6 +2,7 @@
 <h2>{{adm_rz_ttle}}</h2>
 <form action="XNovaResetUnivers.php" method="post">
 <input type="hidden" name="mode" value="reset">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="500">
 <tbody>
 <tr>

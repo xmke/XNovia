@@ -128,10 +128,10 @@ function MissionCaseDestruction($FleetRow)
          }
 
          $TargetPlanetUpd = "";
-         if (!is_null($TargetSet)) {
-            foreach($TargetSet as $Ship => $Count) {
-               $TargetPlanetUpd .= "`". $resource[$Ship] ."` = '". $Count['count'] ."', ";
-            }
+         $TargetPlanetParams = [];
+         foreach ($TargetSet ?? [] as $Ship => $Count) {
+         	$TargetPlanetUpd .= Database::identifier($resource[$Ship]) . " = ?, ";
+         	$TargetPlanetParams[] = $Count['count'];
          }
 
         if ($FleetResult == "a") {
@@ -270,7 +270,7 @@ function MissionCaseDestruction($FleetRow)
 
          $QryUpdateTarget .= "LIMIT 1;";
 
-         Database::query($QryUpdateTarget, 'planets', [$Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+         Database::query($QryUpdateTarget, 'planets', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
 
 
 
@@ -601,38 +601,15 @@ function MissionCaseDestruction($FleetRow)
          SendSimpleMessage ( $TargetUserID, '', $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_destruc_report'], $report2 );
       }
 
-      // Retour de flotte (s'il en reste)
-      $fquery = "";
-      if ($FleetRow['fleet_end_time'] <= time()) {
-         if (!is_null($CurrentSet)) {
-            foreach($CurrentSet as $Ship => $Count) {
-               $fquery .= "`". $resource[$Ship] ."` = `". $resource[$Ship] ."` + '". $Count['count'] ."', ";
-            }
-         } else {
-            $fleet = explode(";", $FleetRow['fleet_array']);
-            foreach($fleet as $a => $b) {
-               if ($b != '') {
-                  $a = explode(",", $b);
-                  $fquery .= "{$resource[$a[0]]}={$resource[$a[0]]} + {$a[1]}, \n";
-               }
-            }
-         }
-         Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
-
-         if (!($FleetResult == "w")) {
-            $QryUpdatePlanet  = "UPDATE {{table}} SET ";
-            $QryUpdatePlanet .= $fquery;
-            $QryUpdatePlanet .= "`metal` = `metal` + ". $FleetRow['fleet_resource_metal'] .", ";
-            $QryUpdatePlanet .= "`crystal` = `crystal` + ". $FleetRow['fleet_resource_crystal'] .", ";
-            $QryUpdatePlanet .= "`deuterium` = `deuterium` + ". $FleetRow['fleet_resource_deuterium'] ." ";
-            $QryUpdatePlanet .= "WHERE ";
-            $QryUpdatePlanet .= "`galaxy` = ".$FleetRow['fleet_start_galaxy']." AND ";
-            $QryUpdatePlanet .= "`system` = ".$FleetRow['fleet_start_system']." AND ";
-            $QryUpdatePlanet .= "`planet` = ".$FleetRow['fleet_start_planet']." AND ";
-            $QryUpdatePlanet .= "`planet_type` = ".$FleetRow['fleet_start_type']." LIMIT 1 ;";
-
-            Database::query($QryUpdatePlanet, 'planets');
-         }
-      }
+			// Fleet return (whatever survived)
+			if ($FleetRow['fleet_end_time'] <= time()) {
+				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+				if (!($FleetResult == "w")) {
+					if (!is_null($CurrentSet)) {
+						$FleetRow['fleet_array'] = BuildFleetArray(array_map(static fn ($unit) => $unit['count'], $CurrentSet));
+					}
+					RestoreFleetToPlanet($FleetRow, true);
+				}
+			}
    }
 }

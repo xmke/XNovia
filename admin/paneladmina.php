@@ -73,7 +73,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         switch ($_GET['result']){
             case 'usr_search':
                 $pattern = (string) ($_GET['player'] ?? '');
-                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', ['%' . ($pattern) . '%']);
+                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', [Database::containsPattern($pattern)]);
                 if ($SelUser === null) {
                     AdminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
                 }
@@ -93,7 +93,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
             case 'usr_data':
                 $pattern = (string) ($_GET['player'] ?? '');
-                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', ['%' . ($pattern) . '%']);
+                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', [Database::containsPattern($pattern)]);
                 if ($SelUser === null) {
                     AdminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
                 }
