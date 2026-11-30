@@ -65,12 +65,18 @@ require_once dirname(__FILE__) .'/common.php';
             http_response_code(404);
             exit;
         }
+        $PhalanxRange = GetPhalanxRange((int) $PhalanxMoon[$resource[42]]);
+        if ($PhalanxRange < 1 || $Galaxy != $PhalanxMoon['galaxy'] || abs($System - $PhalanxMoon['system']) > $PhalanxRange
+            || $TargetInfo['id_owner'] == $user['id']) {
+            http_response_code(403);
+            exit;
+        }
 
         $Fleets = '';
         $Record = 0;
         $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
-        if ($PhalanxMoon['deuterium'] > 10000) {
-            Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ?', 'planets', [$user['current_planet']]);
+        $debited = Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ? AND deuterium >= 10000', 'planets', [$PhalanxMoon['id']])->rowCount() === 1;
+           if ($debited) {
             $parse['phl_er_deuter'] = '';
 
             $FleetToTarget = QueryFleetEvents(

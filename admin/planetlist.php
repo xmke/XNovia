@@ -42,7 +42,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
 			$parse['planetes'] .= "<tr>"
 			. "<td class=b><center><b>" . $u['id'] . "</center></b></td>"
-			. "<td class=b><center><b>" . $u['name'] . "</center></b></td>"
+			. "<td class=b><center><b>" . e($u['name']) . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['galaxy'] . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['system'] . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['planet'] . "</center></b></td>"

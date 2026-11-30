@@ -69,7 +69,7 @@ function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 		if ( $CurMoon['id'] != $CurrentPlanet['id'] ) {
 			$RestString = GetNextJumpWaitTime ( $CurMoon );
 			if ( $CurMoon[$resource[43]] >= 1) {
-				$Combo .= "<option value=\"". $CurMoon['id'] ."\">[". $CurMoon['galaxy'] .":". $CurMoon['system'] .":". $CurMoon['planet'] ."] ". $CurMoon['name'] . $RestString['string'] ."</option>\n";
+				$Combo .= "<option value=\"". $CurMoon['id'] ."\">[". $CurMoon['galaxy'] .":". $CurMoon['system'] .":". $CurMoon['planet'] ."] ". e($CurMoon['name']) . $RestString['string'] ."</option>\n";
 			}
 		}
 	}

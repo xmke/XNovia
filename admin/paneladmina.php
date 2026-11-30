@@ -85,7 +85,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 $bloc['answer3']        = $SelUser['user_lastip'];
                 $bloc['answer4']        = $SelUser['email'];
                 $bloc['answer5']        = $lang['adm_usr_level'][ $SelUser['authlevel'] ];
-                $bloc['answer6']        = "[".$SelUser['id_planet']."] ".$UsrMain['name'];
+                $bloc['answer6']        = "[".$SelUser['id_planet']."] ".e($UsrMain['name']);
                 $bloc['answer7']        = "[".$SelUser['galaxy'].":".$SelUser['system'].":".$SelUser['planet']."] ";
                 $SubPanelTPL            = gettemplate('admin/admin_panel_asw1');
                 $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
@@ -105,7 +105,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 $bloc['answer3']         = $SelUser['user_lastip'];
                 $bloc['answer4']         = $SelUser['email'];
                 $bloc['answer5']         = $lang['adm_usr_level'][ $SelUser['authlevel'] ];
-                $bloc['answer6']         = "[".$SelUser['id_planet']."] ".$UsrMain['name'];
+                $bloc['answer6']         = "[".$SelUser['id_planet']."] ".e($UsrMain['name']);
                 $bloc['answer7']         = "[".$SelUser['galaxy'].":".$SelUser['system'].":".$SelUser['planet']."] ";
                 $SubPanelTPL             = gettemplate('admin/admin_panel_asw1');
                 $parse['adm_sub_form1']  = $MustacheEngine->render( $SubPanelTPL, $bloc );
@@ -118,7 +118,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                         $parse['adm_sub_form2'] .= "<tr><th>".$Colo['id']."</th>";
                         $parse['adm_sub_form2'] .= "<th>". (($Colo['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'] ) ."</th>";
                         $parse['adm_sub_form2'] .= "<th>[".$Colo['galaxy'].":".$Colo['system'].":".$Colo['planet']."]</th>";
-                        $parse['adm_sub_form2'] .= "<th>".$Colo['name']."</th></tr>";
+                        $parse['adm_sub_form2'] .= "<th>".e($Colo['name'])."</th></tr>";
                     }
                 }
                 $parse['adm_sub_form2'] .= "</tbody></table>";
@@ -147,7 +147,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 $bloc['adm_plyer_lst'] = "";
                 while ( $Usr = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
                     $UsrMain = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$Usr['id_planet']]);
-                    $bloc['adm_plyer_lst'] .= "<tr><th>".$Usr['username']."</th><th>[".$Usr['galaxy'].":".$Usr['system'].":".$Usr['planet']."] ".$UsrMain['name']."</th></tr>";
+                    $bloc['adm_plyer_lst'] .= "<tr><th>".e($Usr['username'])."</th><th>[".$Usr['galaxy'].":".$Usr['system'].":".$Usr['planet']."] ".e($UsrMain['name'])."</th></tr>";
                 }
                 $SubPanelTPL            = gettemplate('admin/admin_panel_asw2');
                 $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );

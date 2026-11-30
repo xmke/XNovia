@@ -43,11 +43,11 @@ $i=0;
 $parse['banned'] = "";
 while($u = $query->fetch(PDO::FETCH_ASSOC)){
 	$parse['banned'] .=
-        "<tr><td class=b><center><b>".$u['who']."</center></td></b>".
-	"<td class=b><center><b>".$u['theme']."</center></b></td>".
+        "<tr><td class=b><center><b>".e($u['who'])."</center></td></b>".
+	"<td class=b><center><b>".e($u['theme'])."</center></b></td>".
 	"<td class=b><center><b>".date("d/m/Y G:i:s",$u['time'])."</center></b></td>".
 	"<td class=b><center><b>".date("d/m/Y G:i:s",$u['longer'])."</center></b></td>".
-	"<td class=b><center><b>".$u['author']."</center></b></td></tr>";
+	"<td class=b><center><b>".e($u['author'])."</center></b></td></tr>";
 	$i++;
 }
 

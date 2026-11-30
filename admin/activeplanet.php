@@ -46,7 +46,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['online_list'] = "";
 		while ($ActivPlanet = $AllActivPlanet->fetch(PDO::FETCH_BOTH)) {
 			$parse['online_list'] .= "<tr>";
-			$parse['online_list'] .= "<td class=b><center><b>". $ActivPlanet['name'] ."</b></center></td>";
+			$parse['online_list'] .= "<td class=b><center><b>". e($ActivPlanet['name']) ."</b></center></td>";
 			$parse['online_list'] .= "<td class=b><center><b>[". $ActivPlanet['galaxy'] .":". $ActivPlanet['system'] .":". $ActivPlanet['planet'] ."]</b></center></td>";
 			$parse['online_list'] .= "<td class=m><center><b>". pretty_number($ActivPlanet['points'] / 1000) ."</b></center></td>";
 			$parse['online_list'] .= "<td class=b><center><b>". pretty_time(time() - $ActivPlanet['last_update']) . "</b></center></td>";

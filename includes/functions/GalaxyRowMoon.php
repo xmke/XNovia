@@ -82,7 +82,7 @@ function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 		$Result .= "<table width=240>";
 		$Result .= "<tr>";
 		$Result .= "<td class=c colspan=2>";
-		$Result .= $lang['Moon'].": ".$GalaxyRowPlanet["name"]." [".$Galaxy.":".$System.":".$Planet."]";
+		$Result .= $lang['Moon'].": ".e($GalaxyRowPlanet["name"])." [".$Galaxy.":".$System.":".$Planet."]";
 		$Result .= "</td>";
 		$Result .= "</tr><tr>";
 		$Result .= "<th width=80>";

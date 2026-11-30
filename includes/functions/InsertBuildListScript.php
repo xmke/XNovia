@@ -73,9 +73,9 @@ function InsertBuildListScript ( $CallProgram, $languageStrings) {
 	$BuildListScript .= "				m = \"0\" + m;\n";
 	$BuildListScript .= "			}\n";
 	$BuildListScript .= "			if (1) {\n";
-	$BuildListScript .= "				blc.innerHTML = h + \":\" + m + \":\" + s + \"<br><a href=buildings.php?listid=\" + pk + \"&cmd=\" + pm + \"&planet=\" + pl + \">". $languageStrings['DelFirstQueue'] ."</a>\";\n";
+	$BuildListScript .= "				blc.innerHTML = h + \":\" + m + \":\" + s + \"<br><f\" + \"orm action=buildings.php method=post style=display:inline><input type=hidden name=csrf_token value=". csrfToken() ."><input type=hidden name=listid value=\" + pk + \"><button type=submit name=cmd value=\" + pm + \">". htmlspecialchars($languageStrings['DelFirstQueue']) ."</button></f\" + \"orm>\";\n";
 	$BuildListScript .= "			} else {\n";
-	$BuildListScript .= "				blc.innerHTML = h + \":\" + m + \":\" + s + \"<br><a href=buildings.php?listid=\" + pk + \"&cmd=\" + pm + \"&planet=\" + pl + \">". $languageStrings['DelFirstQueue'] ."</a>\";\n";
+	$BuildListScript .= "				blc.innerHTML = h + \":\" + m + \":\" + s + \"<br><f\" + \"orm action=buildings.php method=post style=display:inline><input type=hidden name=csrf_token value=". csrfToken() ."><input type=hidden name=listid value=\" + pk + \"><button type=submit name=cmd value=\" + pm + \">". htmlspecialchars($languageStrings['DelFirstQueue']) ."</button></f\" + \"orm>\";\n";
 	$BuildListScript .= "			}\n";
 	$BuildListScript .= "		}\n";
 	$BuildListScript .= "		pp = pp - 1;\n";

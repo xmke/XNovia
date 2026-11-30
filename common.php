@@ -30,6 +30,9 @@
 
 require_once __DIR__ . '/includes/error-reporting.php';
 header('Content-Type: text/html; charset=UTF-8');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: same-origin');
 
 require realpath(dirname(__FILE__)) . '/vendor/autoload.php';
 
@@ -52,7 +55,8 @@ session_start([
 
 define('ROOT_PATH', realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR);
 
-$MustacheEngine = new Engine();
+// Escaping keeps existing entities: some legacy columns (planet names) are stored pre-escaped.
+$MustacheEngine = new Engine(['escape' => static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)]);
 
 define('VERSION', '2021a');
 
@@ -78,6 +82,12 @@ include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg')
 include(ROOT_PATH . 'includes/vars.php');
 include(ROOT_PATH . 'includes/db.php');
 include(ROOT_PATH . 'includes/strings.php');
+
+// Every state-changing form must carry the session CSRF token (added to all
+// rendered forms by display()); a few scripts check it themselves.
+if (isPostRequest() && !defined('CSRF_CHECKED_BY_PAGE')) {
+    requireCsrfPost();
+}
 
 $query = Database::query('SELECT config_name, config_value FROM {{table}}', 'config');
 while($row = $query->fetch(PDO::FETCH_ASSOC)) {

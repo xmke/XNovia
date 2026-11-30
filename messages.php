@@ -42,7 +42,7 @@ includeLang('messages');
 $OwnerID       = isset($_GET['id'])            ? $_GET['id']              : '';
 $MessCategory  = isset($_GET['messcat'])       ? $_GET['messcat']         : '';
 $MessPageMode  = isset($_GET['mode'])          ?  (string)$_GET['mode']   : '';
-$DeleteWhat  = isset($_GET['deletemessages'])  ?  $_GET['deletemessages'] : '';
+$DeleteWhat  = '';
 if ($DeleteWhat != '') {
 	$MessPageMode = "delete";
 }

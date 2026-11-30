@@ -236,8 +236,8 @@ switch ($mode) {
                 //PlanetResourceUpdate ($user, $UserPlanet, time());
                 //TODO: Avoid updating every planet when rendering the list.
                 if ($UserPlanet["id"] != $user["current_planet"] && $UserPlanet['planet_type'] != 3) {
-                    $AllPlanets .= "<th>" . $UserPlanet['name'] . "<br>";
-                    $AllPlanets .= "<a href=\"?cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . $UserPlanet['name'] . "\"><img src=\"skins/epicblue/planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
+                    $AllPlanets .= "<th>" . e($UserPlanet['name']) . "<br>";
+                    $AllPlanets .= "<a href=\"?cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . e($UserPlanet['name']) . "\"><img src=\"skins/epicblue/planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
                     $AllPlanets .= "<center>";
 
                     if ($UserPlanet['b_building'] != 0) {
@@ -331,7 +331,7 @@ switch ($mode) {
             if (isset($lunarow) && isset($lunarow['id']) && $lunarow['id'] <> 0) {
                 if ($planetrow['planet_type'] == 1) {
                     $lune = Database::fetch('SELECT `id`, `name`, `image` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = \'3\'', 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
-                    $parse['moon_img'] = "<a href=\"?cp=" . $lune['id'] . "&re=0\" title=\"" . $lune['name'] . "\"><img src=\"skins/epicblue/planeten/" . $lune['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
+                    $parse['moon_img'] = "<a href=\"?cp=" . $lune['id'] . "&re=0\" title=\"" . e($lune['name']) . "\"><img src=\"skins/epicblue/planeten/" . $lune['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
                     $parse['moon'] = $lune['name'];
                 } else {
                     $parse['moon_img'] = "";

@@ -33,19 +33,71 @@ function csrfToken(): string
     return $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
 }
 
+function isPostRequest(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+}
+
+function isValidCsrfToken(mixed $token): bool
+{
+    return is_string($token) && hash_equals(csrfToken(), $token);
+}
+
 function requireCsrfPost(): void
 {
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    if (!isPostRequest()) {
         http_response_code(405);
         header('Allow: POST');
         exit;
     }
 
-    $token = $_POST['csrf_token'] ?? null;
-    if (!is_string($token) || !hash_equals(csrfToken(), $token)) {
+    if (!isValidCsrfToken($_POST['csrf_token'] ?? null)) {
         http_response_code(403);
         exit;
     }
+}
+
+/**
+ * Guard for state-changing links: the token may come from a form (POST) or
+ * from a link built with csrfQuery() (GET).
+ */
+function requireCsrfToken(): void
+{
+    if (!isValidCsrfToken($_POST['csrf_token'] ?? $_GET['csrf_token'] ?? null)) {
+        http_response_code(403);
+        exit;
+    }
+}
+
+/**
+ * Query string fragment carrying the CSRF token, for state-changing links.
+ */
+function csrfQuery(): string
+{
+    return 'csrf_token=' . rawurlencode(csrfToken());
+}
+
+/**
+ * Add the CSRF token to every POST form of a rendered page that lacks it, so
+ * that the global POST check in common.php is satisfied by all game forms.
+ */
+function injectCsrfTokens(string $html): string
+{
+    $field = '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrfToken()) . '">';
+    return preg_replace_callback(
+        '~<form\b[^>]*\bmethod\s*=\s*["\']?post\b[^>]*>~i',
+        static fn (array $match): string => $match[0] . $field,
+        preg_replace('~<input\b[^>]*\bname\s*=\s*["\']?csrf_token\b[^>]*>~i', '', $html)
+    );
+}
+
+/**
+ * Escape a value for an HTML text node or a quoted attribute.
+ */
+function e(mixed $value): string
+{
+    // Existing entities are kept: some legacy columns are stored pre-escaped.
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 }
 
 function escapeAllianceUrl(string $storedUrl): string
@@ -175,7 +227,7 @@ function display ($page, $title = '', $topnav = true, $AdminPage = false) {
 		$DisplayPage .= "<center>\n". $page ."\n</center>\n";
 		
 		$DisplayPage .= $MustacheEngine->render(gettemplate('overall_footer'), array());
-		echo $DisplayPage;
+		echo injectCsrfTokens($DisplayPage);
 		if(!defined('IN_INSTALL')){
 			$EndPageGeneration = getmicrotime();
 
@@ -184,7 +236,7 @@ function display ($page, $title = '', $topnav = true, $AdminPage = false) {
 
 
 	}else{
-		echo $page;
+		echo injectCsrfTokens($page);
 	}
 	
 

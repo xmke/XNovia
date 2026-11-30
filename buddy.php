@@ -41,6 +41,7 @@ $u = isset($_GET['u']) ? intval($_GET['u']) : 0;
 
 
 if ( $s == 1 && isset( $_GET['bid'] ) ) {
+	requireCsrfToken();
 	// Remove an entry from the buddy list.
 	$bid = isset($_GET['bid']) ? $_GET['bid'] : "";
 
@@ -97,7 +98,7 @@ if ( $a == 2 && isset( $u ) ) {
 				<td class=c colspan=2>{$lang['Buddy_request']}</td>
 			</tr><tr>
 				<th>{$lang['Player']}</th>
-				<th>" . $u["username"] . "</th>
+				<th>" . e($u["username"]) . "</th>
 			</tr><tr>
 				<th>{$lang['Request_text']} (<span id=\"cntChars\">0</span> / 5000 {$lang['characters']})</th>
 				<th><textarea name=text cols=60 rows=10 onKeyUp=\"javascript:cntchar(5000)\"></textarea></th>
@@ -196,18 +197,18 @@ while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 	}
 
 	if ( $a == 1 && $e == 1 ) {
-		$UserCommand = "<a href=?s=1&bid=" . $u["buddy_id"] . ">{$lang['Delete_request']}</a>";
+		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Delete_request']}</a>";
 	} elseif ( $a == 1 ) {
-		$UserCommand = "<a href=?s=1&bid=" . $u["buddy_id"] . ">{$lang['Ok']}</a><br/>";
-		$UserCommand .= "<a href=?a=1&s=1&bid=" . $u["buddy_id"] . ">{$lang['Reject']}</a></a>";
+		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Ok']}</a><br/>";
+		$UserCommand .= "<a href=\"?a=1&amp;s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Reject']}</a></a>";
 	} else {
-		$UserCommand = "<a href=?s=1&bid=" . $u["buddy_id"] . ">{$lang['Delete']}</a>";
+		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Delete']}</a>";
 	}
 
 	$page .= "
 	<tr>
 		<th width=20>" . $i . "</th>
-		<th><a href=messages.php?mode=write&id=" . $u["id"] . ">" . $u["username"] . "</a></th>
+		<th><a href=messages.php?mode=write&id=" . $u["id"] . ">" . e($u["username"]) . "</a></th>
 		<th>{$UserAlly}</th>
 		<th><a href=\"galaxy.php?mode=3&galaxy=" . $u["galaxy"] . "&system=" . $u["system"] . "\">" . $u["galaxy"] . ":" . $u["system"] . ":" . $u["planet"] . "</a></th>
 		<th>{$LastOnline}</th>

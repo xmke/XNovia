@@ -48,7 +48,7 @@ require_once dirname(__FILE__) .'/common.php';
 	while( $Ops = $GameOps->fetch(PDO::FETCH_ASSOC) ) {
 		$bloc['ctc_data_name']    = $Ops['username'];
 		$bloc['ctc_data_auth']    = $lang['user_level'][$Ops['authlevel']];
-		$bloc['ctc_data_mail']    = "<a href=mailto:".$Ops['email'].">".$Ops['email']."</a>";
+		$bloc['ctc_data_mail']    = "<a href=mailto:".e($Ops['email']).">".e($Ops['email'])."</a>";
 		$parse['ctc_admin_list'] .= $MustacheEngine->render($RowsTPL, $bloc);
 	}
 

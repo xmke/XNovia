@@ -55,7 +55,7 @@ if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERA
 			if ($game_config['tresc'] != '' and $game_config['temat']) {
 				$sq      = Database::query("SELECT `id` FROM {{table}}", "users");
 				$Time    = time();
-				$From    = "<font color=\"". $kolor ."\">". $ranga ." ".$user['username']."</font>";
+				$From    = "<font color=\"". $kolor ."\">". $ranga ." ".e($user['username'])."</font>";
 				$Subject = "<font color=\"". $kolor ."\">". $game_config['temat'] ."</font>";
 				$Message = "<font color=\"". $kolor ."\"><b>". $game_config['tresc'] ."</b></font>";
 				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {

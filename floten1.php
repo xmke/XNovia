@@ -84,7 +84,7 @@ require_once dirname(__FILE__) .'/common.php';
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"consumption". $i ."\" value=\"". GetShipConsumption ( $i, $user ) ."\" />";
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"speed". $i ."\"       value=\"". GetFleetMaxSpeed ( array(), $i, $user ) ."\" />";
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"capacity". $i ."\"    value=\"". $pricelist[$i]['capacity'] ."\" />";
-				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"ship". $i ."\"        value=\"". $_POST["ship$i"] ."\" />";
+				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"ship". $i ."\"        value=\"". e($_POST["ship$i"]) ."\" />";
 				$speedalls[$i]             = GetFleetMaxSpeed ( array(), $i, $user );
 			}
 		}
@@ -250,7 +250,7 @@ require_once dirname(__FILE__) .'/common.php';
 				$currentplanet['planet_type'] == $row['planet_type'] ) {
 //				$page .= '<th><a href="javascript:setTarget('.$row['galaxy'].','.$row['system'].','.$row['planet'].','.$row['planet_type'].'); shortInfo();">'.$row['name'].' '.$row['galaxy'].':'.$row['system'].':'.$row['planet'].'</a></th>';
 			} else {
-				$page .= "<th><a href=\"javascript:setTarget(". $row['galaxy'] .",". $row['system'] .",". $row['planet'] .",". $row['planet_type'] ."); shortInfo();\">". $row['name'] ." ". $row['galaxy'] .":". $row['system'] .":". $row['planet'] ."</a></th>";
+				$page .= "<th><a href=\"javascript:setTarget(". $row['galaxy'] .",". $row['system'] .",". $row['planet'] .",". $row['planet_type'] ."); shortInfo();\">". e($row['name']) ." ". $row['galaxy'] .":". $row['system'] .":". $row['planet'] ."</a></th>";
 				$w++;
 				$i++;
 			}
@@ -277,8 +277,8 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</tr>";
 	$page .= "</table>";
 	$page .= "</div></center>";
-	$page .= "<input type=\"hidden\" name=\"maxepedition\" value=\"". $_POST['maxepedition'] ."\" />";
-	$page .= "<input type=\"hidden\" name=\"curepedition\" value=\"". $_POST['curepedition'] ."\" />";
+	$page .= "<input type=\"hidden\" name=\"maxepedition\" value=\"". e($_POST['maxepedition']) ."\" />";
+	$page .= "<input type=\"hidden\" name=\"curepedition\" value=\"". e($_POST['curepedition']) ."\" />";
 	$page .= "<input type=\"hidden\" name=\"target_mission\" value=\"". $target_mission ."\" />";
 	$page .= "</form>";
 	$page .= "<script>javascript:shortInfo(); </script>";

@@ -33,7 +33,7 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 function ShowOfficerPage ( &$CurrentUser ) {
-	global $lang, $resource, $reslist, $_GET, $MustacheEngine;
+	global $lang, $resource, $reslist, $MustacheEngine;
 
 	includeLang('officier');
 
@@ -44,8 +44,9 @@ function ShowOfficerPage ( &$CurrentUser ) {
 
 	// Si recrutement d'un officier
 	if (isset($_GET["mode"]) && $_GET["mode"] == 2) {
+		requireCsrfToken();
 		if ($CurrentUser['rpg_points'] > 0) {
-			$Selected    = $_GET['offi'];
+			$Selected    = (int) ($_GET['offi'] ?? 0);
 			if ( in_array($Selected, $reslist['officier']) ) {
 				$Result = IsOfficerAvailable ( $CurrentUser, $Selected );
 				if ( $Result == 1 ) {
@@ -100,7 +101,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 				$bloc['off_lvl']      = $CurrentUser[$resource[$Officer]];
 				$bloc['off_desc']     = $lang['Desc'][$Officer];
 				if ($Result == 1) {
-					$bloc['off_link'] = "<a href=\"officier.php?mode=2&offi=".$Officer."\"><font color=\"#00ff00\">". $lang['link'][$Officer]."</font>";
+					$bloc['off_link'] = "<a href=\"officier.php?mode=2&amp;offi=".(int) $Officer."&amp;".csrfQuery()."\"><font color=\"#00ff00\">". $lang['link'][$Officer]."</font>";
 				} else {
 					$bloc['off_link'] = $lang['Maxlvl'];
 				}
