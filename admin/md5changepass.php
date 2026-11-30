@@ -38,6 +38,9 @@ if ((int) $user['authlevel'] !== LEVEL_ADMIN) {
 }
 
 includeLang('admin/changepass');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    requireCsrfPost();
+}
 if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_POST['user'] ?? null)) {
     $result = Database::query(
         'UPDATE {{table}} SET password = ? WHERE username = ? AND authlevel < ?',
@@ -50,5 +53,5 @@ if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_PO
     message('OK !', 'Information');
 }
 
-$page = $MustacheEngine->render(gettemplate('admin/changepass'), $lang);
+$page = $MustacheEngine->render(gettemplate('admin/changepass'), $lang + ['csrf_token' => csrfToken()]);
 display($page, $lang['md5_title'], false, true);

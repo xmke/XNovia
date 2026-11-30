@@ -2,7 +2,12 @@
 <h2>{{adm_er_ttle}}</h2>
 <table width="520">
 <tr>
-<td class="c" colspan="4">{{adm_er_list}} [<a href="?deleteall=yes">{{adm_er_clear}}</a>]</td>
+<td class="c" colspan="4">{{adm_er_list}}
+    <form method="post" action="errors.php">
+        <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+        <button type="submit" name="deleteall" value="yes">{{adm_er_clear}}</button>
+    </form>
+</td>
 </tr>
 <tr>
 <th width="25">{{adm_er_idmsg}}</th>

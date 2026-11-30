@@ -51,7 +51,7 @@ $rank = intval($_GET['rank'] ?? 0);
 if (empty($rank))
 	unset($rank);
 
-$kick = intval($_GET['kick'] ?? 0);
+$kick = intval($_POST['kick'] ?? 0);
 if (empty($kick))
 	unset($kick);
 
@@ -79,6 +79,17 @@ $sendmail = intval($_GET['sendmail'] ?? 0);
 $t        = $_GET['t'] ?? '';
 $a        = intval($_GET['a'] ?? 0);
 $tag      = $_GET['tag'] ?? '';
+
+if ($mode === 'admin' && in_array($edit, ['ally', 'give', 'members', 'requests'], true)) {
+    if (isset($_GET['kick'])) {
+        http_response_code(405);
+        header('Allow: POST');
+        exit;
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        requireCsrfPost();
+    }
+}
 
 $page = '';
 
@@ -112,6 +123,7 @@ if ($mode === 'ainfo') {
       message("Cette alliance n'existe pas !", "Information Alliance (1)");
 	}
     extract($allyrow, EXTR_SKIP);
+    $id = $allyrow['id'];
     $ally_image = escapeAllianceUrl($ally_image ?? '');
     $ally_web = escapeAllianceUrl($ally_web ?? '');
     $ally_description = renderAllianceText($ally_description ?? '');
@@ -776,7 +788,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		$lang['ally_image'] = escapeAllianceUrl($ally['ally_image'] ?? '');
 		$lang['ally_request_notallow_0'] = (($ally['ally_request_notallow'] == 1) ? ' SELECTED' : '');
 		$lang['ally_request_notallow_1'] = (($ally['ally_request_notallow'] == 0) ? ' SELECTED' : '');
-		$lang['ally_owner_range'] = htmlspecialchars($ally['ally_owner_range'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		$lang['csrf_token'] = csrfToken();
+        $lang['ally_owner_range'] = htmlspecialchars($ally['ally_owner_range'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 		$lang['Transfer_alliance'] = MessageForm("Abandonner / Transf&eacute;rer L'alliance", "", "?mode=admin&edit=give", $lang['Continue']);
 		$lang['Disolve_alliance'] = MessageForm("Dissoudre L'alliance", "", "?mode=admin&edit=exit", $lang['Continue']);
 
@@ -809,6 +822,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
             $select .= '<option value="' . (int) $member['id'] . '">' . htmlspecialchars($member['username']) . '</option>';
         }
         $page .= '<form method="post" action="alliance.php?mode=admin&amp;edit=give">'
+            . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
             . '<select name="id">' . $select . '</select><button type="submit">Donner</button></form>';
         display($page, $lang['Alliance_admin']);
     }
@@ -909,6 +923,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				$f['Set_range'] = $lang['Set_range'];
 				$f['You_are_sure_want_kick_to'] = str_replace("%s", $u['username'], $lang['You_are_sure_want_kick_to']);
 				$f['id'] = $u['id'];
+                $f['csrf_token'] = csrfToken();
 				$u["functions"] = parsetemplate($f_template, $f);
 			} else {
 				$u["functions"] = '';
@@ -934,7 +949,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				}
 				$r['id'] = $u['id'];
 				$r['Save'] = $lang['Save'];
-				$page_list .= parsetemplate(gettemplate('alliance_admin_members_row_edit'), $r);
+				$page_list .= parsetemplate(gettemplate('alliance_admin_members_row_edit'), $r + ['csrf_token' => csrfToken()]);
 			}
 		}
 		// Update the sort link.
@@ -1014,7 +1029,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			// Application details.
 			$s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
 			// Application form.
-			$parse['request'] = parsetemplate(gettemplate('alliance_admin_request_form'), $s);
+			$parse['request'] = parsetemplate(gettemplate('alliance_admin_request_form'), $s + ['csrf_token' => csrfToken()]);
 			$parse['request'] = parsetemplate($parse['request'], $lang);
 		} else {
 			$parse['request'] = '';

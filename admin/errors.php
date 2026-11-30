@@ -39,13 +39,23 @@ $parse['errors_list'] = '';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
 
-		// Delete the error records.
-		$delete = $_GET['delete'] ?? null;
-		if (isset($delete)) {
-			Database::query('DELETE FROM {{table}} WHERE `error_id`=?', 'errors', [$delete]);
-		} elseif (($_GET['deleteall'] ?? '') === 'yes') {
-			Database::query("TRUNCATE TABLE {{table}}", 'errors');
-		}
+        $parse['csrf_token'] = csrfToken();
+        if (isset($_GET['delete']) || isset($_GET['deleteall'])) {
+            http_response_code(405);
+            header('Allow: POST');
+            exit;
+        }
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+            requireCsrfPost();
+            $delete = filter_var($_POST['delete'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($delete !== false) {
+                Database::query('DELETE FROM {{table}} WHERE error_id = ?', 'errors', [$delete]);
+            } elseif (($_POST['deleteall'] ?? '') === 'yes') {
+                Database::query('TRUNCATE TABLE {{table}}', 'errors');
+            }
+            header('Location: errors.php', true, 303);
+            exit;
+        }
 
 		// Display the error records.
 		$query = Database::query("SELECT error_id, error_type, error_time, error_text FROM {{table}}", 'errors');
@@ -54,10 +64,13 @@ $parse['errors_list'] = '';
 			$i++;
 			$parse['errors_list'] .= "
 			<tr><td width=\"25\" class=n>". $u['error_id'] ."</td>
-			<td width=\"170\" class=n>". $u['error_type'] ."</td>
+			<td width=\"170\" class=n>". htmlspecialchars($u['error_type'] ?? '') ."</td>
 			<td width=\"230\" class=n>". date('d/m/Y h:i:s', $u['error_time']) ."</td>
-			<td width=\"95\" class=n><a href=\"?delete=". $u['error_id'] ."\"><img src=\"../images/r1.png\"></a></td></tr>
-			<tr><td colspan=\"4\" class=b>".  nl2br($u['error_text'])."</td></tr>";
+			<td width=\"95\" class=n><form method=\"post\" action=\"errors.php\">
+			<input type=\"hidden\" name=\"csrf_token\" value=\"". $parse['csrf_token'] ."\">
+			<button type=\"submit\" name=\"delete\" value=\"". (int) $u['error_id'] ."\">". htmlspecialchars($lang['adm_er_delete']) ."</button>
+			</form></td></tr>
+			<tr><td colspan=\"4\" class=b>".  nl2br(htmlspecialchars($u['error_text'] ?? ''))."</td></tr>";
 		}
 		$parse['errors_list'] .= "<tr>
 			<th class=b colspan=5>". $i ." ". $lang['adm_er_nbs'] ."</th>

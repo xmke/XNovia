@@ -21,6 +21,7 @@
 </table>
 <br>
 <form action="" method="POST">
+    <input type="hidden" name="csrf_token" value="{csrf_token}">
 <input type="hidden" name="t" value="{t}">
 <table width=519>
 	<tr>
@@ -50,6 +51,7 @@
 <br>
 
 <form action="" method="POST">
+    <input type="hidden" name="csrf_token" value="{csrf_token}">
 <table width=519>
 	<tr>
 	  <td class=c colspan=2>{Options}</td>

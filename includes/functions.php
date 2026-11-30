@@ -32,6 +32,26 @@ error_reporting(E_ALL);
  *
  */
 
+function csrfToken(): string
+{
+    return $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
+}
+
+function requireCsrfPost(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        exit;
+    }
+
+    $token = $_POST['csrf_token'] ?? null;
+    if (!is_string($token) || !hash_equals(csrfToken(), $token)) {
+        http_response_code(403);
+        exit;
+    }
+}
+
 function escapeAllianceUrl(string $storedUrl): string
 {
     $url = trim(html_entity_decode($storedUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
