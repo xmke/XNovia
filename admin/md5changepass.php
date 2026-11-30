@@ -44,7 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_POST['user'] ?? null)) {
     $result = Database::query(
         'UPDATE {{table}} SET password = ? WHERE username = ? AND authlevel < ?',
-        'users', [\Xmke\Xnova\Common\Authentication::hash($_POST['\Xmke\Xnova\Common\Authentication::hashq']), $_POST['user'], LEVEL_ADMIN]
+        'users', [\Xmke\Xnova\Common\Authentication::hash($_POST['md5q']), $_POST['user'], LEVEL_ADMIN]
     );
     if ($result->rowCount() === 0) {
         http_response_code(403);
