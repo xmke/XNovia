@@ -35,9 +35,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
     if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
 		includeLang('admin/interface');
-		if (isset($_GET['cmd']) && $_GET['cmd'] == 'dele' && isset($_GET['user'])) {
-			DeleteSelectedUser ( $_GET['user'] );
-		}
+        handleAdminUserDeletion($user);
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort' && isset($_GET['type'])) {
 			$TypeSort = $_GET['type'];
 		} else {
