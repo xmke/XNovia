@@ -268,8 +268,6 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<input type=\"hidden\" name=\"planet\" value=\"". $planet ."\" />";
 	$page .= "<input type=\"hidden\" name=\"planet_type\" value=\"". $planettype ."\" />";
 	$page .= "<input type=\"hidden\" name=\"mission\" value=\"". $target_mission ."\" />";
-	$page .= "<input type=\"hidden\" name=\"maxepedition\" value=\"". $maxConcurrentExpeditions ."\" />";
-	$page .= "<input type=\"hidden\" name=\"curepedition\" value=\"". $activeExpeditions ."\" />";
 	$page .= "<input type=\"hidden\" name=\"target_mission\" value=\"". $target_mission ."\" />";
 	$page .= "</form>";
 	$page .= "</center>";

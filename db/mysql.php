@@ -102,6 +102,22 @@ final class Database
         return $statement;
     }
 
+    public static function transaction(callable $operation): mixed
+    {
+        $connection = self::connection();
+        $connection->beginTransaction();
+        try {
+            $result = $operation();
+            $connection->commit();
+            return $result;
+        } catch (Throwable $error) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     public static function fetch(#[SensitiveParameter] string $sql, string $table, #[SensitiveParameter] array $parameters = []): ?array
     {
         $statement = self::query($sql, $table, $parameters);

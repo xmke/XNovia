@@ -39,6 +39,7 @@ var ajax = new sack();
         ajax.setVar("thisplanet", 1);
         ajax.setVar("thisplanettype", 1);
         ajax.setVar("mission", order);
+        ajax.setVar("csrf_token", document.querySelector('meta[name="fleet-csrf"]').content);
         ajax.setVar("galaxy", galaxy);
         ajax.setVar("system", system);
         ajax.setVar("planet", planet);

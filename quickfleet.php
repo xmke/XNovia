@@ -33,13 +33,15 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 includeLang('fleet');
+requireCsrfPost();
 
-    $Mode = (int) ($_GET['mode'] ?? 0);
-    $Galaxy = (int) ($_GET['g'] ?? 0);
-    $System = (int) ($_GET['s'] ?? 0);
-    $Planet = (int) ($_GET['p'] ?? 0);
-    $TypePl = (int) ($_GET['t'] ?? 0);
-    if ($Mode !== 8 || min($Galaxy, $System, $Planet, $TypePl) < 1) {
+    $Mode = (int) ($_POST['mode'] ?? 0);
+    $Galaxy = (int) ($_POST['g'] ?? 0);
+    $System = (int) ($_POST['s'] ?? 0);
+    $Planet = (int) ($_POST['p'] ?? 0);
+    $TypePl = (int) ($_POST['t'] ?? 0);
+    if ($Mode !== 8 || $TypePl !== 2 || min($Galaxy, $System, $Planet) < 1
+        || $Galaxy > MAX_GALAXY_IN_WORLD || $System > MAX_SYSTEM_IN_GALAXY || $Planet > MAX_PLANET_IN_SYSTEM) {
         header('Location: fleet.php');
         exit;
     }
@@ -66,7 +68,7 @@ includeLang('fleet');
 		$QrySelectGalaxy .= "`system` = ? AND ";
 		$QrySelectGalaxy .= "`planet` = ? ";
 		$QrySelectGalaxy .= "LIMIT 1;";
-		$TargetGalaxy     = Database::fetch($QrySelectGalaxy, 'galaxy', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+		$TargetGalaxy     = Database::fetch($QrySelectGalaxy, 'galaxy', [$Galaxy, $System, $Planet]);
 		$DebrisSize       = ($TargetGalaxy['metal'] ?? 0) + ($TargetGalaxy['crystal'] ?? 0);
 		$RecyclerNeeded   = floor($DebrisSize / ($pricelist[209]['capacity'])) + 1;
 		$user = MergeUserTechnology($user);
@@ -78,13 +80,23 @@ includeLang('fleet');
 		} else {
 			$FleetCount = $RecyclerCount;
 		}
-		$FleetArray[209] = $FleetCount;
+		$FleetArray[209] = (int) $FleetCount;
 	}
 
 	$distance      = GetTargetDistance  ( $planetrow['galaxy'], $Galaxy, $planetrow['system'], $System, $planetrow['planet'], $Planet );
-	$SpeedFactor   = $game_config['fleet_speed'] / 2500;
+	$SpeedFactor   = GetGameSpeedFactor();
 	$GenFleetSpeed = 10; // a 100%
 	$duration      = GetMissionDuration ( $GenFleetSpeed, $RecyclerSpeed, $distance, $SpeedFactor );
+
+    $fuel = GetFleetConsumption($FleetArray, $SpeedFactor, $duration, $distance, $RecyclerSpeed, $user);
+    $now = time();
+    $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
+        (int) $user['id'], $planetrow, $FleetArray, [$Galaxy, $System, $Planet, $TypePl], $Mode,
+        [(int) ($now + $duration), (int) ($now + 2 * $duration), 0, $now], [0, 0, 0], (int) $fuel
+    );
+    if (!$launched) {
+        message($lang['fl_fleet_err'], $lang['fl_error'], 'fleet.php', 2);
+    }
 
 	$page .= "<br /><br />";
 	$page .= "<center>";
@@ -104,11 +116,11 @@ includeLang('fleet');
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
 	$page .= "<th>". $lang['fl_fleetspeed'] ."</th>";
-	$page .= "<th>28750</th>";
+	$page .= "<th>" . pretty_number($RecyclerSpeed) . "</th>";
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
 	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
-	$page .= "<th>10</th>";
+	$page .= "<th>" . pretty_number($fuel) . "</th>";
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
 	$page .= "<th>". $lang['fl_from'] ."</th>";
@@ -130,47 +142,10 @@ includeLang('fleet');
 	$page .= "<td class=\"c\" colspan=\"2\">". $lang['fl_title'] ."</td>";
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
-	$ShipCount = 0;
-	$ShipArray = "";
-	$FleetSubQRY = "";
-	$fleetParameters = [];
-	foreach ($FleetArray as $Ship => $Count) {
-		$page            .= "<th width=\"50%\>". $lang['tech'][$Ship] ."</th>";
-		$page            .= "<th>". pretty_number($Count) ."</th>";
-		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . "?, ";
-		$fleetParameters[] = $Count;
-		$ShipArray       .= $Ship.",".$Count.";";
-		$ShipCount       += $Count;
-	}
-	$page .= "		</tr>";
-	$page .= "	</table>";
-
-	$QryInsertFleet  = "INSERT INTO {{table}} SET ";
-	$QryInsertFleet .= "`fleet_owner` = ?, ";
-	$QryInsertFleet .= "`fleet_mission` = ?, ";
-	$QryInsertFleet .= "`fleet_amount` = ?, ";
-	$QryInsertFleet .= "`fleet_array` = ?, ";
-	$QryInsertFleet .= "`fleet_start_time` = ?, ";
-	$QryInsertFleet .= "`fleet_start_galaxy` = ?, ";
-	$QryInsertFleet .= "`fleet_start_system` = ?, ";
-	$QryInsertFleet .= "`fleet_start_planet` = ?, ";
-	$QryInsertFleet .= "`fleet_start_type` = ?, ";
-	$QryInsertFleet .= "`fleet_end_time` = ?, ";
-	$QryInsertFleet .= "`fleet_end_galaxy` = ?, ";
-	$QryInsertFleet .= "`fleet_end_system` = ?, ";
-	$QryInsertFleet .= "`fleet_end_planet` = ?, ";
-	$QryInsertFleet .= "`fleet_end_type` = ?, ";
-	$QryInsertFleet .= "`start_time` = ?;";
-	Database::query($QryInsertFleet, 'fleets', [$user['id'], $Mode, $ShipCount, $ShipArray, ($duration + time()), $planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $planetrow['planet_type'], (($duration * 2) + time()), $Galaxy, $System, $Planet, $TypePl, time()]);
-
-	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet .= $FleetSubQRY;
-	$QryUpdatePlanet .= "`planet_type` = ? ";
-	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = ?";
-	Database::query($QryUpdatePlanet, "planets", [...$fleetParameters, $planetrow['planet_type'], $planetrow['id']]);
-
-
+    foreach ($FleetArray as $Ship => $Count) {
+        $page .= '<th>' . $lang['tech'][$Ship] . '</th><th>' . pretty_number($Count) . '</th>';
+    }
+    $page .= '</tr></table>';
 
 	display ( $page, "QuickFleet" );
 

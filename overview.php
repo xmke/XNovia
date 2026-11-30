@@ -399,6 +399,7 @@ switch ($mode) {
             $parse['metal_debris'] = pretty_number($planetrow['metal_debris']);
             $parse['crystal_debris'] = pretty_number($planetrow['cristal_debris']);
             $parse['has_debrisField'] = ($planetrow['metal_debris'] != 0 || $planetrow['cristal_debris'] != 0) && $planetrow[$resource[209]] != 0;
+            $parse['recycle_csrf'] = csrfToken();
             $parse['recycle_string'] = $lang['type_mission'][8];
      
 

@@ -35,6 +35,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 	includeLang('galaxy');
 	includeLang('fleet');
+    requireCsrfPost();
 
     foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'mission'] as $field) {
         if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
@@ -58,8 +59,11 @@ require_once dirname(__FILE__) .'/common.php';
 	$fleet['amount'] = 0;
 	foreach ($reslist['fleet'] as $Node => $ShipID) {
 		$TName = "ship".$ShipID;
-		if ($ShipID > 200 && $ShipID < 300 && isset($resource[$ShipID], $_POST[$TName]) && is_numeric($_POST[$TName]) && $_POST[$TName] > 0) {
+		if ($ShipID > 200 && $ShipID < 300 && isset($resource[$ShipID]) && filter_var($_POST[$TName] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false) {
 			if ($_POST[$TName] > $planetrow[$resource[$ShipID]]) {
+                if ($planetrow[$resource[$ShipID]] < 1) {
+                    continue;
+                }
 				$fleet['fleetarray'][$ShipID]   = $planetrow[$resource[$ShipID]];
 				$fleet['fleetlist']            .= $ShipID .",". $planetrow[$resource[$ShipID]] .";";
 				$fleet['amount']               += $planetrow[$resource[$ShipID]];
@@ -209,50 +213,18 @@ require_once dirname(__FILE__) .'/common.php';
 	$fleet['start_time'] = $Duration + time();
 	$fleet['end_time']   = ($Duration * 2) + time();
 
-	$FleetShipCount      = 0;
-	$FleetDBArray        = "";
-	$FleetSubQRY         = "";
-	$fleetParameters = [];
-	$consumption         = 0;
-	$SpeedFactor         = GetGameSpeedFactor ();
-	foreach ($FleetArray as $Ship => $Count) {
-		$ShipSpeed        = $pricelist[$Ship]["speed"];
-		$spd              = 35000 / ($Duration * $SpeedFactor - 10) * sqrt($Distance * 10 / $ShipSpeed);
-		$basicConsumption = $pricelist[$Ship]["consumption"] * $Count ;
-		$consumption     += $basicConsumption * $Distance / 35000 * (($spd / 10) + 1) * (($spd / 10) + 1);
-		$FleetShipCount  += $Count;
-		$FleetDBArray    .= $Ship .",". $Count .";";
-		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . "?, ";
-		$fleetParameters[] = $Count;
-	}
-	$consumption = round($consumption) + 1;
-
-	$QryInsertFleet  = "INSERT INTO {{table}} SET ";
-	$QryInsertFleet .= "`fleet_owner` = ?, ";
-	$QryInsertFleet .= "`fleet_mission` = ?, ";
-	$QryInsertFleet .= "`fleet_amount` = ?, ";
-	$QryInsertFleet .= "`fleet_array` = ?, ";
-	$QryInsertFleet .= "`fleet_start_time` = ?, ";
-	$QryInsertFleet .= "`fleet_start_galaxy` = ?, ";
-	$QryInsertFleet .= "`fleet_start_system` = ?, ";
-	$QryInsertFleet .= "`fleet_start_planet` = ?, ";
-	$QryInsertFleet .= "`fleet_start_type` = ?, ";
-	$QryInsertFleet .= "`fleet_end_time` = ?, ";
-	$QryInsertFleet .= "`fleet_end_galaxy` = ?, ";
-	$QryInsertFleet .= "`fleet_end_system` = ?, ";
-	$QryInsertFleet .= "`fleet_end_planet` = ?, ";
-	$QryInsertFleet .= "`fleet_end_type` = ?, ";
-	$QryInsertFleet .= "`fleet_target_owner` = ?, ";
-	$QryInsertFleet .= "`start_time` = ?;";
-	Database::query($QryInsertFleet, 'fleets', [$user['id'], intval($_POST['mission']), $FleetShipCount, $FleetDBArray, $fleet['start_time'], intval($_POST['thisgalaxy']), intval($_POST['thissystem']), intval($_POST['thisplanet']), intval($_POST['thisplanettype']), $fleet['end_time'], intval($_POST['galaxy']), intval($_POST['system']), intval($_POST['planet']), intval($_POST['planettype']), ((int) $targetOwner), time()]);
-
-	$UserDeuterium   -= $consumption;
-	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet .= $FleetSubQRY;
-	$QryUpdatePlanet .= "`deuterium` = ? " ;
-	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = ?;";
-	Database::query($QryUpdatePlanet, 'planets', [...$fleetParameters, $UserDeuterium, $planetrow['id']]);
+    $FleetShipCount = array_sum($FleetArray);
+    $Ship = array_key_last($FleetArray);
+    $consumption = GetFleetConsumption($FleetArray, GetGameSpeedFactor(), $Duration, $Distance, $SpeedAllMin, $user);
+    $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
+        (int) $user['id'], $planetrow, $FleetArray,
+        [(int) $_POST['galaxy'], (int) $_POST['system'], (int) $_POST['planet'], (int) $_POST['planettype']],
+        (int) $_POST['mission'], [(int) $fleet['start_time'], (int) $fleet['end_time'], 0, time()],
+        [0, 0, 0], (int) $consumption, (int) $targetOwner
+    );
+    if (!$launched) {
+        die("618;" . $lang['gs_c618'] . "|" . $CurrentFlyingFleets . " " . $UserSpyProbes . " " . $UserRecycles . " " . $UserMissiles);
+    }
 
 	$CurrentFlyingFleets++;
 

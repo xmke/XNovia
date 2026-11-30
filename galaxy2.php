@@ -177,7 +177,7 @@ if($NumberOfPlanets == 1){
 }
 
 $parse['lbl_ColonizedPlanets'] = sprintf($PopulatedPlanetsLabel, $NumberOfPlanets);
-$page  = gettemplate('ng_galaxy_scripts');
+$page  = str_replace('{fleet_csrf}', csrfToken(), gettemplate('ng_galaxy_scripts'));
 $page .= gettemplate('ng_galaxy_body');
 $page  = $MustacheEngine->render($page, $parse);
 display ($page, 'GalaxyNG', false, '', false);

@@ -1,0 +1,81 @@
+<?php
+
+namespace Xmke\Xnova\Common;
+
+use Database;
+
+final class FleetDeparture
+{
+    public static function launch(
+        int $owner, array $origin, array $ships, array $destination, int $mission,
+        array $times, array $cargo, int $fuel, int $targetOwner = 0
+    ): bool {
+        global $resource, $reslist;
+        [$metal, $crystal, $deuterium] = $cargo;
+        $debits = ['metal' => $metal, 'crystal' => $crystal, 'deuterium' => $deuterium + $fuel];
+        if ($ships === [] || $fuel < 0 || min($cargo) < 0 || !is_int($debits['deuterium'])) {
+            return false;
+        }
+        $manifest = '';
+        $amount = 0;
+        foreach ($ships as $ship => $count) {
+            $count = filter_var($count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($count === false || !in_array($ship, $reslist['fleet'], true)
+                || !isset($resource[$ship]) || $count > PHP_INT_MAX - $amount) {
+                return false;
+            }
+            $debits[$resource[$ship]] = $count;
+            $manifest .= $ship . ',' . $count . ';';
+            $amount += $count;
+        }
+
+        $assignments = [];
+        $minimums = [];
+        foreach ($debits as $field => $count) {
+            $assignments[] = "`{$field}` = `{$field}` - ?";
+            $minimums[] = "`{$field}` >= ?";
+        }
+        $values = array_values($debits);
+        $debitSql = 'UPDATE {{table}} SET ' . implode(', ', $assignments)
+            . ' WHERE id = ? AND id_owner = ? AND destruyed = 0 AND ' . implode(' AND ', $minimums);
+
+        return Database::transaction(static function () use (
+            $owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values
+        ): bool {
+            $player = Database::fetch(
+                'SELECT u.urlaubs_modus, t.computer_tech, t.expedition_tech
+                 FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id
+                 WHERE u.id = ? FOR UPDATE',
+                '', [$owner]
+            );
+            if ($player === null || (int) $player['urlaubs_modus'] !== 0) {
+                return false;
+            }
+            $usage = Database::fetch(
+                'SELECT COUNT(*) AS slots, COALESCE(SUM(fleet_mission = 15), 0) AS expeditions
+                 FROM {{table}} WHERE fleet_owner = ?',
+                'fleets', [$owner]
+            );
+            $expeditionLevel = (int) $player['expedition_tech'];
+            if ($usage['slots'] >= 1 + (int) $player['computer_tech']
+                || ($mission === 15 && ($expeditionLevel < 1 || $usage['expeditions'] >= 1 + intdiv($expeditionLevel, 3)))) {
+                return false;
+            }
+            if (Database::query($debitSql, 'planets', [...$values, $origin['id'], $owner, ...$values])->rowCount() !== 1) {
+                return false;
+            }
+            Database::query(
+                'INSERT INTO {{table}} (fleet_owner, fleet_mission, fleet_amount, fleet_array,
+                 fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_start_type,
+                 fleet_end_galaxy, fleet_end_system, fleet_end_planet, fleet_end_type,
+                 fleet_start_time, fleet_end_time, fleet_end_stay, start_time,
+                 fleet_resource_metal, fleet_resource_crystal, fleet_resource_deuterium, fleet_target_owner)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'fleets', [$owner, $mission, $amount, $manifest,
+                    $origin['galaxy'], $origin['system'], $origin['planet'], $origin['planet_type'],
+                    ...$destination, ...$times, ...$cargo, $targetOwner]
+            );
+            return true;
+        });
+    }
+}

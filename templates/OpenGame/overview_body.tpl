@@ -45,7 +45,15 @@
 	<th colspan="3">{{Metal}} : {{metal_debris}} / {{Crystal}} : {{crystal_debris}}
 	
 	{{#has_debrisField}}
-	&nbsp;-&nbsp;<a href="quickfleet.php?mode=8&g={{galaxy_galaxy}}&s={{galaxy_system}}&p={{galaxy_planet}}&t=2">{{{recycle_string}}}</a>
+	&nbsp;-&nbsp;<form action="quickfleet.php" method="post" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{recycle_csrf}}">
+        <input type="hidden" name="mode" value="8">
+        <input type="hidden" name="g" value="{{galaxy_galaxy}}">
+        <input type="hidden" name="s" value="{{galaxy_system}}">
+        <input type="hidden" name="p" value="{{galaxy_planet}}">
+        <input type="hidden" name="t" value="2">
+        <button type="submit">{{{recycle_string}}}</button>
+    </form>
 
 	{{/has_debrisField}}
 	</th></tr>

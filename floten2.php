@@ -33,13 +33,13 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 	includeLang('fleet');
 
-    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'speed', 'speedfactor'] as $field) {
+    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'speed'] as $field) {
         if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
             header('Location: fleet.php');
             exit;
         }
     }
-    if ($_POST['speed'] <= 0 || $_POST['speedfactor'] <= 0) {
+    if ($_POST['speed'] <= 0) {
         header('Location: fleet.php');
         exit;
     }
@@ -124,7 +124,7 @@ require_once dirname(__FILE__) .'/common.php';
         }
     }
     $mission       = $_POST['target_mission'] ?? 0;
-	$SpeedFactor   = $_POST['speedfactor'];
+	$SpeedFactor   = GetGameSpeedFactor();
 	$AllFleetSpeed = GetFleetMaxSpeed ($fleetarray, 0, $user);
 	$GenFleetSpeed = $_POST['speed'];
 	if (empty($AllFleetSpeed)) {
@@ -180,12 +180,12 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</script>\n";
 	$page .= "<br><center>";
 	$page .= "<form action=\"floten3.php\" method=\"post\">\n";
+    $page .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
 	$page .= "<input type=\"hidden\" name=\"thisresource1\"  value=\"". floor($planetrow["metal"]) ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisresource2\"  value=\"". floor($planetrow["crystal"]) ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisresource3\"  value=\"". floor($planetrow["deuterium"]) ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"consumption\"    value=\"". $consumption ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"dist\"           value=\"". $distance ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"speedfactor\"    value=\"". $_POST['speedfactor'] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisgalaxy\"     value=\"". $_POST["thisgalaxy"] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thissystem\"     value=\"". $_POST["thissystem"] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisplanet\"     value=\"". $_POST["thisplanet"] ."\" />\n";
@@ -194,12 +194,8 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<input type=\"hidden\" name=\"planet\"         value=\"". $_POST["planet"] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisplanettype\" value=\"". $_POST["thisplanettype"] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"planettype\"     value=\"". $_POST["planettype"] ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"speedallsmin\"   value=\"". $_POST["speedallsmin"] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"speed\"          value=\"". $_POST['speed'] ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"speedfactor\"    value=\"". $_POST["speedfactor"] ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"usedfleet\"      value=\"". $_POST["usedfleet"] ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"maxepedition\"   value=\"". $_POST['maxepedition'] ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"curepedition\"   value=\"". $_POST['curepedition'] ."\" />\n";
 	foreach ($fleetarray as $Ship => $Count) {
 		$page .= "<input type=\"hidden\" name=\"ship". $Ship ."\"        value=\"". $Count ."\" />\n";
 		$page .= "<input type=\"hidden\" name=\"capacity". $Ship ."\"    value=\"". $pricelist[$Ship]['capacity'] ."\" />\n";

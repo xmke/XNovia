@@ -34,14 +34,15 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$user = MergeUserTechnology($user);
 	includeLang('fleet');
+    requireCsrfPost();
 
-    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'speed', 'speedfactor', 'mission'] as $field) {
+    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'speed', 'mission'] as $field) {
         if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
             header('Location: fleet.php');
             exit;
         }
     }
-    if ($_POST['speed'] <= 0 || $_POST['speedfactor'] <= 0) {
+    if ($_POST['speed'] <= 0) {
         header('Location: fleet.php');
         exit;
     }
@@ -76,7 +77,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 	// Verify that the planet has enough ships.
 	foreach ($fleetarray as $Ship => $Count) {
-		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || !is_numeric($Count) || $Count <= 0 || $Count > $CurrentPlanet[$resource[$Ship]]) {
+		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || filter_var($Count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false || $Count > $CurrentPlanet[$resource[$Ship]]) {
 			message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 	}
@@ -86,7 +87,11 @@ require_once dirname(__FILE__) .'/common.php';
 	$system             = intval($_POST['system']);
 	$planet             = intval($_POST['planet']);
     $planettype         = intval($_POST['planettype']);
-    $fleetmission       = $_POST['mission'];
+    $fleetmission       = filter_var($_POST['mission'], FILTER_VALIDATE_INT);
+    if (!in_array($fleetmission, [1, 2, 3, 4, 5, 6, 7, 8, 9, 15], true)) {
+        http_response_code(400);
+        exit;
+    }
 
 	if ($planettype != 1 && $planettype != 2 && $planettype != 3) {
 		message ("<font color=\"red\"><b>". $lang['fl_fleet_err_pl'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
@@ -116,15 +121,7 @@ require_once dirname(__FILE__) .'/common.php';
 		} elseif ($fleetmission == 9 && !isset($select)) {
 			message ("<font color=\"red\"><b>". $lang['fl_used_target'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
-	} else {
-	    $maxConcurrentExpeditions = $_POST['maxepedition'];
-	    $Expedition         = $_POST['curepedition'];
 
-	    if       ($maxConcurrentExpeditions == 0 ) {
-			message ("<font color=\"red\"><b>". $lang['fl_expe_notech'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
-		} elseif ($Expedition >= $maxConcurrentExpeditions ) {
-			message ("<font color=\"red\"><b>". $lang['fl_expe_max'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
-		}
 	}
 
 
@@ -278,11 +275,6 @@ require_once dirname(__FILE__) .'/common.php';
 			message("<font color=\"lime\"><b>".$lang['fl_vacation_pla']."</b></font>", $lang['fl_vacation_ttl'], "fleet.php", 2);
 		}
 	}
-	$FlyingFleets = Database::fetch('SELECT COUNT(fleet_id) as Number FROM {{table}} WHERE `fleet_owner`=?', 'fleets', [$user['id']]);
-	$ActualFleets = $FlyingFleets["Number"];
-	if (($user[$resource[108]] + 1) <= $ActualFleets) {
-		message("Pas de slot disponible", "Erreur", "fleet.php", 1);
-	}
 	$cumulatedResources = 0;
 	$cumulatedResources += isset($_POST['resource1']) && is_numeric($_POST['resource1']) ? $_POST['resource1'] : 0;
 	$cumulatedResources += isset($_POST['resource2']) && is_numeric($_POST['resource2']) ? $_POST['resource2'] : 0;
@@ -331,15 +323,11 @@ require_once dirname(__FILE__) .'/common.php';
 	$speed_possible = array(10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
 
 	$AllFleetSpeed  = GetFleetMaxSpeed ($fleetarray, 0, $user);
-	$GenFleetSpeed  = $_POST['speed'];
-	$SpeedFactor    = $_POST['speedfactor'];
+	$GenFleetSpeed  = filter_var($_POST['speed'], FILTER_VALIDATE_INT);
+	$SpeedFactor    = GetGameSpeedFactor();
 	$MaxFleetSpeed  = min($AllFleetSpeed);
 
-	if (!in_array($GenFleetSpeed, $speed_possible)) {
-		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
-	}
-
-	if ($MaxFleetSpeed != $_POST['speedallsmin']) {
+	if (!in_array($GenFleetSpeed, $speed_possible, true)) {
 		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
@@ -363,6 +351,11 @@ require_once dirname(__FILE__) .'/common.php';
 		$errorlist .= $lang['fl_limit_planet'];
 	}
 
+	if ($fleetmission === 15 && $planet !== MAX_PLANET_IN_SYSTEM + 1) {
+        http_response_code(400);
+        exit;
+    }
+
 	if ($error > 0) {
 		message ("<font color=\"red\"><ul>" . $errorlist . "</ul></font>", $lang['fl_error'], "fleet.php", 2);
 	}
@@ -384,51 +377,40 @@ require_once dirname(__FILE__) .'/common.php';
 	$consumption   = GetFleetConsumption ( $fleetarray, $SpeedFactor, $duration, $distance, $MaxFleetSpeed, $user );
 
 	$fleet['start_time'] = $duration + time();
-	if ($_POST['mission'] == 15) {
-		$StayDuration    = ((int) ($_POST['expeditiontime'] ?? 0)) * 3600;
-		$StayTime        = $fleet['start_time'] + ((int) ($_POST['expeditiontime'] ?? 0)) * 3600;
-	} elseif ($_POST['mission'] == 5) {
-		$StayDuration    = ((int) ($_POST['holdingtime'] ?? 0)) * 3600;
-		$StayTime        = $fleet['start_time'] + ((int) ($_POST['holdingtime'] ?? 0)) * 3600;
-	} else {
-		$StayDuration    = 0;
-		$StayTime        = 0;
-	}
-	$fleet['end_time']   = $StayDuration + (2 * $duration) + time();
+    $hours = 0;
+    if ($fleetmission === 15 || $fleetmission === 5) {
+        $field = $fleetmission === 15 ? 'expeditiontime' : 'holdingtime';
+        $hours = filter_var($_POST[$field] ?? 0, FILTER_VALIDATE_INT);
+        $allowed = $fleetmission === 15 ? [1, 2] : [0, 1, 2, 4, 8, 16, 32];
+        if (!in_array($hours, $allowed, true)) {
+            http_response_code(400);
+            exit;
+        }
+    }
+    $stayDuration = $hours * 3600;
+    $StayTime = $stayDuration > 0 ? $fleet['start_time'] + $stayDuration : 0;
+    $fleet['end_time'] = $stayDuration + (2 * $duration) + time();
+
 	$FleetStorage        = 0;
-	$FleetShipCount      = 0;
-	$fleet_array         = "";
-	$FleetSubQRY         = "";
-	$fleetParameters = [];
 
 	foreach ($fleetarray as $Ship => $Count) {
 		$FleetStorage    += $pricelist[$Ship]["capacity"] * $Count;
-		$FleetShipCount  += $Count;
-		$fleet_array     .= $Ship .",". $Count .";";
-		$FleetSubQRY     .= "`".$resource[$Ship] . "` = `" . $resource[$Ship] . "` - " . "?, ";
-		$fleetParameters[] = $Count;
 	}
 
 	$FleetStorage        -= $consumption;
 	$StorageNeeded        = 0;
-	if (($_POST['resource1'] ?? 0) < 1) {
-		$TransMetal      = 0;
-	} else {
-		$TransMetal      = $_POST['resource1'];
-		$StorageNeeded  += $TransMetal;
-	}
-	if (($_POST['resource2'] ?? 0) < 1) {
-		$TransCrystal    = 0;
-	} else {
-		$TransCrystal    = $_POST['resource2'];
-		$StorageNeeded  += $TransCrystal;
-	}
-	if (($_POST['resource3'] ?? 0) < 1) {
-		$TransDeuterium  = 0;
-	} else {
-		$TransDeuterium  = $_POST['resource3'];
-		$StorageNeeded  += $TransDeuterium;
-	}
+    $cargo = [];
+    foreach (['resource1', 'resource2', 'resource3'] as $field) {
+        $value = $_POST[$field] ?? '';
+        $count = $value === '' ? 0 : filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($count === false) {
+            http_response_code(400);
+            exit;
+        }
+        $cargo[] = $count;
+    }
+    [$TransMetal, $TransCrystal, $TransDeuterium] = $cargo;
+    $StorageNeeded = array_sum($cargo);
 
 	$StockMetal      = $CurrentPlanet['metal'];
 	$StockCrystal    = $CurrentPlanet['crystal'];
@@ -452,48 +434,14 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	// ecriture de l'enregistrement de flotte (a partir de là, y a quelque chose qui vole et c'est toujours sur la planete d'origine)
-	$QryInsertFleet  = "INSERT INTO {{table}} SET ";
-	$QryInsertFleet .= "`fleet_owner` = ?, ";
-	$QryInsertFleet .= "`fleet_mission` = ?, ";
-	$QryInsertFleet .= "`fleet_amount` = ?, ";
-	$QryInsertFleet .= "`fleet_array` = ?, ";
-	$QryInsertFleet .= "`fleet_start_time` = ?, ";
-	$QryInsertFleet .= "`fleet_start_galaxy` = ?, ";
-	$QryInsertFleet .= "`fleet_start_system` = ?, ";
-	$QryInsertFleet .= "`fleet_start_planet` = ?, ";
-	$QryInsertFleet .= "`fleet_start_type` = ?, ";
-	$QryInsertFleet .= "`fleet_end_time` = ?, ";
-	$QryInsertFleet .= "`fleet_end_stay` = ?, ";
-	$QryInsertFleet .= "`fleet_end_galaxy` = ?, ";
-	$QryInsertFleet .= "`fleet_end_system` = ?, ";
-	$QryInsertFleet .= "`fleet_end_planet` = ?, ";
-	$QryInsertFleet .= "`fleet_end_type` = ?, ";
-	$QryInsertFleet .= "`fleet_resource_metal` = ?, ";
-	$QryInsertFleet .= "`fleet_resource_crystal` = ?, ";
-	$QryInsertFleet .= "`fleet_resource_deuterium` = ?, ";
-	$QryInsertFleet .= "`fleet_target_owner` = ?, ";
-	$QryInsertFleet .= "`start_time` = ?;";
-	Database::query($QryInsertFleet, 'fleets', [$user['id'], $_POST['mission'], $FleetShipCount, $fleet_array, $fleet['start_time'], intval($_POST['thisgalaxy']), intval($_POST['thissystem']), intval($_POST['thisplanet']), intval($_POST['thisplanettype']), $fleet['end_time'], $StayTime, intval($_POST['galaxy']), intval($_POST['system']), intval($_POST['planet']), intval($_POST['planettype']), intval($TransMetal), intval($TransCrystal), intval($TransDeuterium), $user['id'], time()]);
-
-
-	$CurrentPlanet["metal"]     = $CurrentPlanet["metal"] - $TransMetal;
-	$CurrentPlanet["crystal"]   = $CurrentPlanet["crystal"] - $TransCrystal;
-	$CurrentPlanet["deuterium"] = $CurrentPlanet["deuterium"] - $TransDeuterium;
-	$CurrentPlanet["deuterium"] = $CurrentPlanet["deuterium"] - $consumption;
-
-	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet .= $FleetSubQRY;
-	$QryUpdatePlanet .= "`metal` = ?, ";
-	$QryUpdatePlanet .= "`crystal` = ?, ";
-	$QryUpdatePlanet .= "`deuterium` = ? ";
-	$QryUpdatePlanet .= "WHERE ";
-	$QryUpdatePlanet .= "`id` = ?";
-
-	// Update the origin planet to remove the departed fleet.
-	Database::query("LOCK TABLE {{table}} WRITE", 'planets');
-	Database::query($QryUpdatePlanet, "planets", [...$fleetParameters, $CurrentPlanet["metal"], $CurrentPlanet["crystal"], $CurrentPlanet["deuterium"], $CurrentPlanet['id']]);
-	Database::query("UNLOCK TABLES", '');
-
+    $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
+        (int) $user['id'], $CurrentPlanet, $fleetarray, [$galaxy, $system, $planet, $planettype], $fleetmission,
+        [(int) $fleet['start_time'], (int) $fleet['end_time'], (int) $StayTime, time()],
+        $cargo, (int) $consumption, (int) $targetOwner
+    );
+    if (!$launched) {
+        message($lang['fl_fleet_err'], $lang['fl_error'], 'fleet.php', 2);
+    }
 
 	// Show the dispatched fleet in a confirmation table.
 	$page  = "<br><div><center>";
@@ -508,7 +456,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<th>". pretty_number($distance) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_speed'] ."</th>";
-	$page .= "<th>". pretty_number($_POST['speedallsmin']) ."</th>";
+	$page .= "<th>". pretty_number($MaxFleetSpeed) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
 	$page .= "<th>". pretty_number($consumption) ."</th>";
