@@ -30,7 +30,7 @@
 
 require realpath(dirname(__FILE__)) . '/vendor/autoload.php';
 
-use Mustache_Engine;
+use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
 
 function getmicrotime(){
@@ -46,15 +46,15 @@ if (in_array(strtolower(getenv('DEBUG')), array('1', 'on', 'true'))) {
 }
 
 !defined('DEBUG') || @ini_set('display_errors', false);
-!defined('DEBUG') || @error_reporting(E_ALL | E_STRICT);
+!defined('DEBUG') || @error_reporting(E_ALL);
 
 define('ROOT_PATH', realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR);
 
-$MustacheEngine = new Mustache_Engine();
+$MustacheEngine = new Engine();
 
 define('VERSION', '2021a');
 
-if (0 === filesize(ROOT_PATH . 'config.php')) {
+if (!is_file(ROOT_PATH . 'config.php') || filesize(ROOT_PATH . 'config.php') === 0) {
     header('Location: install/');
     die();
 }

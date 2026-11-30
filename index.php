@@ -28,7 +28,8 @@
  *
  */
 
-if (filesize('config.php') == 0) {
+$configFile = __DIR__ . '/config.php';
+if (!is_file($configFile) || filesize($configFile) === 0) {
 	header('location: install/');
 	exit();
 }

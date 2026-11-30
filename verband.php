@@ -169,7 +169,7 @@ require_once dirname(__FILE__) .'/common.php';
 	  Here must show the fleet movings of owner player.
 	*/
 
-	$fq = doquery("SELECT * FROM {{table}} WHERE fleet_owner={$user[id]}", 'fleets');
+	$fq = doquery("SELECT * FROM {{table}} WHERE fleet_owner={$user['id']}", 'fleets');
 
 	$i = 0;
 	while ($f = mysqli_fetch_array($fq)) {
@@ -177,7 +177,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 		$page .= "<tr height=20><th>$i</th><th>";
 
-		$page .= "<a title=\"\">{$missiontype[$f[fleet_mission]]}</a>";
+		$page .= "<a title=\"\">{$missiontype[$f['fleet_mission']]}</a>";
 		if (($f['fleet_start_time'] + 1) == $f['fleet_end_time'])
 			$page .= " <a title=\"R&uuml;ckweg\">(F)</a>";
 		$page .= "</th><th><a title=\"";
@@ -190,17 +190,17 @@ require_once dirname(__FILE__) .'/common.php';
 			if ($b != '') {
 				$e++;
 				$a = explode(",", $b);
-				$page .= "{$lang['tech']{$a[0]}}: {$a[1]}\n";
+				$page .= "{$lang['tech'][$a[0]]}: {$a[1]}\n";
 				if ($e > 1) {
 					$page .= "\t";
 				}
 			}
 		}
-		$page .= "\">" . pretty_number($f[fleet_amount]) . "</a></th>";
+		$page .= "\">" . pretty_number($f['fleet_amount']) . "</a></th>";
 		// $page .= "<th>".gmdate("d. M Y H:i:s",$f['fleet_start_time'])."</th>";
-		$page .= "<th>[{$f[fleet_start_galaxy]}:{$f[fleet_start_system]}:{$f[fleet_start_planet]}]</th>";
+		$page .= "<th>[{$f['fleet_start_galaxy']}:{$f['fleet_start_system']}:{$f['fleet_start_planet']}]</th>";
 		$page .= "<th>" . gmdate("d. M Y H:i:s", $f['fleet_start_time']) . "</th>";
-		$page .= "<th>[{$f[fleet_end_galaxy]}:{$f[fleet_end_system]}:{$f[fleet_end_planet]}]</th>";
+		$page .= "<th>[{$f['fleet_end_galaxy']}:{$f['fleet_end_system']}:{$f['fleet_end_planet']}]</th>";
 		$page .= "<th>" . gmdate("d. M Y H:i:s", $f['fleet_end_time']) . "</th>";
 		$page .= " </form>";
 

@@ -30,7 +30,7 @@
 
 require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
-use Mustache_Engine;
+use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
 
 define('INSIDE' , true);
@@ -44,7 +44,7 @@ define('DEFAULT_SKINPATH', '../skins/epicblue/');
 define('TEMPLATE_DIR', realpath(ROOT_PATH . '/templates/'));
 define('TEMPLATE_NAME', 'OpenGame');
 
-$MustacheEngine = new Mustache_Engine();
+$MustacheEngine = new Engine();
 
 include(ROOT_PATH . 'includes/debug.class.php');
 
@@ -92,15 +92,9 @@ switch ($mode) {
             $prefix = $_POST['prefix'];
             $db     = $_POST['db'];
             
-            $connection = mysqli_connect($host, $user, $pass);
-            
-            if (!$connection) {
-                header("Location: ?mode=ins&page=1&error=1");
-                exit();
-            }
-
-            $dbselect = mysqli_select_db($connection, $db);
-            if (!$dbselect) {
+            try {
+                mysqli_connect($host, $user, $pass, $db);
+            } catch (mysqli_sql_exception $exception) {
                 header("Location: ?mode=ins&page=1&error=1");
                 exit();
             }
@@ -197,19 +191,12 @@ EOF;
             $db_db     = $config['global']['database']['options']['database'];
             $db_prefix = $config['global']['database']['table_prefix'];
 
-            $connection = @mysqli_connect($db_host, $db_user, $db_pass);
-                if (!$connection) {
+            try {
+                mysqli_connect($db_host, $db_user, $db_pass, $db_db);
+            } catch (mysqli_sql_exception $exception) {
                 header("Location: ?mode=ins&page=1&error=1");
                 exit();
-                }
-
-                
-
-                $dbselect = mysqli_select_db($connection, $db_db);
-                if (!$dbselect) {
-                header("Location: ?mode=ins&page=1&error=1");
-                exit();
-                }
+            }
 
             $QryInsertAdm  = "INSERT INTO {{table}} SET ";
             $QryInsertAdm .= "`id`                = '1', ";
@@ -290,13 +277,9 @@ EOF;
             $prefix = $_POST['prefix'];
             $db     = $_POST['db'];
 
-            $dblink = mysqli_connect($host, $user, $pass);
-            if (!$dblink) {
-                header("Location: ?mode=goto&page=2&error=1");
-                exit();
-            }
-
-            if (!mysqli_select_db($dblink, $db)) {
+            try {
+                mysqli_connect($host, $user, $pass, $db);
+            } catch (mysqli_sql_exception $exception) {
                 header("Location: ?mode=goto&page=2&error=1");
                 exit();
             }

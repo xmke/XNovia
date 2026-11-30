@@ -124,7 +124,7 @@ require_once dirname(__FILE__) .'/common.php';
 				} // End While
 			}
 
-			if (count($fpage) > 0) {
+			if (!empty($fpage)) {
 				ksort($fpage);
 				foreach ($fpage as $FleetTime => $FleetContent) {
 					$Fleets .= $FleetContent ."\n";

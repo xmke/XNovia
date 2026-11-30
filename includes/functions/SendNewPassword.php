@@ -46,7 +46,7 @@
     $Taille=6;
 
 
-    srand((double)microtime()*1000000);
+    srand((float)microtime()*1000000);
 
      for($i=0;$i<$Taille;$i++){
 

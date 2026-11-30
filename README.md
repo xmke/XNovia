@@ -10,7 +10,7 @@ Feel free to contribute and comment :)
 ## Prerequisites
 
  - A server running Linux or Windows
- - PHP >= 7.1
+ - PHP 8.5.13 or a later PHP 8.5 patch release (with bcmath, gd and mysqli enabled)
  - MySQL or MariaDB
  - Apache2 or ngix webserver
  ... and that's all !

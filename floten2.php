@@ -125,7 +125,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$consumption   = GetFleetConsumption ( $fleetarray, $SpeedFactor, $duration, $distance, $MaxFleetSpeed, $user );
 
 	$MissionSelector  = "";
-	if (count($missiontype) > 0) {
+	if (!empty($missiontype)) {
 		if ($planet == 16) {
 			$MissionSelector .= "<tr height=\"20\">";
 			$MissionSelector .= "<th>";

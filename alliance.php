@@ -305,9 +305,10 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 	$ally = doquery("SELECT * FROM {{table}} WHERE id='{$user['ally_id']}'", "alliance", true);
 
-	$ally_ranks = unserialize($ally['ally_ranks']);
+	$ally_ranks = empty($ally['ally_ranks']) ? [] : unserialize($ally['ally_ranks']);
+	$ally_ranks = is_array($ally_ranks) ? $ally_ranks : [];
 
-	$allianz_raenge = unserialize($ally['ally_ranks']);
+	$allianz_raenge = $ally_ranks;
 
 	if ($allianz_raenge[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id']) {
 		$user_can_watch_memberlist_status = true;
@@ -390,8 +391,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	  voy a ver si tambien agrego las cordenadas en el id user...
 	*/
 		// obtenemos el array de los rangos
-		// $ally_ranks = unserialize($ally['ally_ranks']);
-		$allianz_raenge = unserialize($ally['ally_ranks']);
+		$allianz_raenge = $ally_ranks;
 		// $user_can_watch_memberlist
 		// comprobamos el permiso
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_watch_memberlist) {
@@ -488,7 +488,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	  creo que aqui tendria que ver yo como crear el sistema de mensajes...
 	*/
 		// un loop para mostrar losrangos
-		$allianz_raenge = unserialize($ally['ally_ranks']);
+		$allianz_raenge = $ally_ranks;
 		// comprobamos el permiso
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_send_mails) {
 			message($lang['Denied_access'], $lang['Send_circular_mail']);
@@ -540,7 +540,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	}
 
 	if ($mode == 'admin' && $edit == 'rights') { // Administrar leyes
-		$allianz_raenge = unserialize($ally['ally_ranks']);
+		$allianz_raenge = $ally_ranks;
 
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_edit_rights) {
 			message($lang['Denied_access'], $lang['Members_list']);
@@ -647,7 +647,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			doquery("UPDATE {{table}} SET `ally_ranks`='{$ally['ally_rank']}' WHERE `id`={$ally['id']}", "alliance");
 		}
 
-		if (count($ally_ranks) == 0 || $ally_ranks == '') { // si no hay rangos
+		if (empty($ally_ranks)) { // si no hay rangos
 			$list = "<th>{$lang['There_is_not_range']}</th>";
 		} else { // Si hay rangos
 			// cargamos la template de tabla
@@ -708,17 +708,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		if ($t != 1 && $t != 2 && $t != 3) {
 			$t = 1;
 		}
-		// post!
-		if ($_POST) {
-			if (!get_magic_quotes_gpc()) {
-				$_POST['owner_range'] = stripslashes($_POST['owner_range']);
-				$_POST['web'] = stripslashes($_POST['web']);
-				$_POST['image'] = stripslashes($_POST['image']);
-				$_POST['text'] = stripslashes($_POST['text']);
-			}
-		}
-
-		if ($_POST['options']) {
+		if (!empty($_POST['options'])) {
 			$ally['ally_owner_range'] = mysqli_real_escape_string(Database::$dbHandle, htmlspecialchars(strip_tags($_POST['owner_range'])));
 
 			$ally['ally_web'] = mysqli_real_escape_string(Database::$dbHandle, htmlspecialchars(strip_tags($_POST['web'])));
@@ -751,7 +741,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				`ally_text`='{$ally['ally_text']}'
 				WHERE `id`='{$ally['id']}'", "alliance");
 			} else {
-				$ally['ally_description'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags(stripslashes($_POST['text'])));
+				$ally['ally_description'] = mysqli_real_escape_string(Database::$dbHandle, strip_tags($_POST['text']));
 
 				doquery("UPDATE {{table}} SET
 				`ally_description`='" . $ally['ally_description'] . "'
@@ -1050,7 +1040,6 @@ while($data=mysqli_fetch_array($selection)){
 	if ($mode == 'admin' && $edit == 'name') {
 		 // Changer le nom de l'alliance
 
-		$ally_ranks = unserialize($ally['ally_ranks']);
 		// comprobamos el permiso
 		if ($ally['ally_owner'] != $user['id'] && !$user_admin) {
 			message($lang['Denied_access'], $lang['Members_list']);
@@ -1075,7 +1064,6 @@ while($data=mysqli_fetch_array($selection)){
 
 	if ($mode == 'admin' && $edit == 'tag') {
 		// Changer le TAG l'alliance
-		$ally_ranks = unserialize($ally['ally_ranks']);
 
 		// Bon si on verifiait les autorisation ?
 		if ($ally['ally_owner'] != $user['id'] && !$user_admin) {
@@ -1099,7 +1087,6 @@ while($data=mysqli_fetch_array($selection)){
 
 	if ($mode == 'admin' && $edit == 'exit') { // disolver una alianza
 		// obtenemos el array de los rangos
-		$ally_ranks = unserialize($ally['ally_ranks']);
 		// comprobamos el permiso
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_exit_alliance) {
 			message($lang['Denied_access'], $lang['Members_list']);
@@ -1115,9 +1102,6 @@ while($data=mysqli_fetch_array($selection)){
 	}
 	{
 	 // Default *falta revisar...*
-		if ($ally['ally_owner'] != $user['id']) {
-			$ally_ranks = unserialize($ally['ally_ranks']);
-		}
 		// Imagen de la alianza
 		if ($ally['ally_ranks'] != '') {
 			$ally['ally_ranks'] = "<tr><td colspan=2><img src=\"{$ally['ally_image']}\"></td></tr>";

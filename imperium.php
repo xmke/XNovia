@@ -55,7 +55,7 @@ while ($p = mysqli_fetch_array($planetsrow)) {
 	$planet[] = $p;
 }
 
-$parse['mount'] = count($planet) + 1;
+$parse['mount'] = count($planet ?? []) + 1;
 // primera tabla, con las imagenes y coordenadas
 $row  = gettemplate('imperium_row');
 $row2 = gettemplate('imperium_row2');

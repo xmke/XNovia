@@ -19,12 +19,12 @@
         }
     ],
     "require": {
-        "php": ">= 7.1",
+        "php": "~8.5.13",
         "ext-bcmath": "*",
         "ext-gd": "*",
         "ext-json": "*",
         "ext-mysqli": "*",
-        "mustache/mustache": "^2.13",
+        "mustache/mustache": "^3.0",
         "pfaciana/tiny-html-minifier": "^3.0"
     },
     "scripts": {

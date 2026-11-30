@@ -68,9 +68,7 @@ class Nova_Core_Debug
     public function log($message, $resource = self::DEFAULT_LOGFILE, $level = self::DEBUG)
     {
         if(!($fp = fopen($resource, 'a'))) {
-            trigger_error('Unable to open logs.', E_USER_ERROR);
-            trigger_error($message, E_USER_ERROR);
-            return false;
+            throw new RuntimeException('Unable to open logs. ' . $message);
         }
         fprintf($fp, '[%s] | %s - %s', $this->_logLevelNames[$level], date('r'), $message);
         fclose($fp);
