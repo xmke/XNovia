@@ -10,3 +10,5 @@ cache/*
 
 # Composer dependencies
 /vendor
+.xfer/vendor.tgz
+.xfer/repo.tgz
