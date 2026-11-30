@@ -23,6 +23,7 @@
     </table></th>
     </tr>
 <form action="{{dis_ins_btn}}" method="post">
+<input type="hidden" name="installer_csrf" value="{{installer_csrf}}">
 {{{ins_page}}}
 </form>
 </table>

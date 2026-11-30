@@ -30,6 +30,30 @@
 
 header('Content-Type: text/html; charset=UTF-8');
 
+$configPath = dirname(__DIR__) . '/config.php';
+$mode = is_string($_GET['mode'] ?? null) ? $_GET['mode'] : 'intro';
+$page = (int) ($_GET['page'] ?? 1);
+if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+    http_response_code(404);
+    exit;
+}
+
+session_start(['use_strict_mode' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
+$configured = is_file($configPath) && filesize($configPath) > 0;
+$creatingAdmin = $mode === 'ins' && in_array($page, [3, 4], true);
+if ($configured ? (!$creatingAdmin || empty($_SESSION['installer_pending_admin'])) : $creatingAdmin) {
+    http_response_code(404);
+    exit;
+}
+$_SESSION['installer_csrf'] ??= bin2hex(random_bytes(32));
+$writes = ($mode === 'ins' && in_array($page, [2, 4], true)) || ($mode === 'goto' && $page === 3);
+if ($writes && (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+    || !is_string($_POST['installer_csrf'] ?? null)
+    || !hash_equals($_SESSION['installer_csrf'], $_POST['installer_csrf']))) {
+    http_response_code(403);
+    exit;
+}
+
 require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
 use Mustache\Engine;
@@ -61,8 +85,6 @@ include(ROOT_PATH . 'includes/strings.php');
 
 include(ROOT_PATH . 'includes/migrateinfo.php');
 
-$mode     = isset($_GET['mode']) ? strval($_GET['mode']) : 'intro';
-$page     = isset($_GET['page']) ? intval($_GET['page']) : 1;
 $nextPage = $page + 1;
 
 $mainTpl = gettemplate('install/ins_body');
@@ -119,8 +141,8 @@ switch ($mode) {
                 AdminMessage($message, $lang['ins_error']);
             }
 
-            $dz = fopen(ROOT_PATH . "config.php", "w");
-            if (!$dz) {
+            $dz = fopen($configPath, 'c');
+            if (!$dz || !flock($dz, LOCK_EX) || fstat($dz)['size'] !== 0) {
 	            header("Location: ?mode=ins&page=1&error=2");
 	            exit();
             }
@@ -133,6 +155,8 @@ switch ($mode) {
             ], true) . ';' . PHP_EOL;
             fwrite($dz, $fileData);
             fclose($dz);
+            session_regenerate_id(true);
+            $_SESSION['installer_pending_admin'] = true;
 
             $subTpl = gettemplate ('install/ins_form_done');
             $bloc   = $lang;
@@ -196,6 +220,7 @@ switch ($mode) {
             $QryInsertAdm .= "`register_time`     = '". time() ."', ";
             $QryInsertAdm .= "`password`          = '". $md5pass ."';";
             Database::query($QryInsertAdm, 'users', [$adm_user, $adm_email]);
+            unset($_SESSION['installer_pending_admin'], $_SESSION['installer_csrf']);
 
             $QryAddAdmPlt  = "INSERT INTO {{table}} SET ";
             $QryAddAdmPlt .= "`name`              = ?, ";
@@ -285,8 +310,8 @@ switch ($mode) {
                 AdminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
             }
 
-            $dz = fopen("../config.php", "w");
-            if (!$dz) {
+            $dz = fopen($configPath, 'c');
+            if (!$dz || !flock($dz, LOCK_EX) || fstat($dz)['size'] !== 0) {
                 header("Location: ?mode=ins&page=1&error=2");
                 exit();
             }
@@ -321,6 +346,7 @@ $parse                 = $lang;
 $parse['ins_state']    = $page;
 $parse['ins_page']     = $frame;
 $parse['dis_ins_btn']  = "?mode=$mode&page=$nextPage";
+$parse['installer_csrf'] = $_SESSION['installer_csrf'] ?? '';
 $data                 = $MustacheEngine->render($mainTpl, $parse);
 
 display($data, "Installeur", false, false);
