@@ -972,20 +972,15 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 			ally_name=?,
 			ally_request_text=\'\',
 			ally_request=\'0\',
-			ally_id=?,
-			new_message=new_message+1,
-			mnl_alliance=mnl_alliance+1
+			ally_id=?
 			WHERE id=?', 'users', [$ally['ally_name'], $ally['id'], $show]);
 			// Send a notification.
 
-			Database::query("INSERT INTO {{table}} SET
-			`message_owner`='{$show}',
-			`message_sender`='{$user['id']}' ,
-			`message_time`='" . time() . "',
-			`message_type`='2',
-			`message_from`='{$ally['ally_tag']}',
-			`message_subject`='[" . $ally['ally_name'] . "] vous a acceptee!',
-			`message_text`='Hi!<br>L\'Alliance <b>" . $ally['ally_name'] . "</b> a acceptee votre candidature!<br>Charte:<br>" . $_POST['text'] . "'", "messages");
+			SendSimpleMessage(
+                $show, $user['id'], time(), 2, $ally['ally_tag'],
+                '[' . $ally['ally_name'] . '] vous a acceptee!',
+                "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> a acceptee votre candidature!<br>Charte:<br>' . $_POST['text']
+            );
 
 			header('Location:alliance.php?mode=admin&edit=requests');
 			die();
@@ -993,16 +988,13 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 		} elseif ($_POST['action'] == "Refuser" && $_POST['action'] != '') {
 			$_POST['text'] = strip_tags($_POST['text']);
 
-			Database::query('UPDATE {{table}} SET ally_request_text=\'\',ally_request=\'0\',ally_id=\'0\',new_message=new_message+1, mnl_alliance=mnl_alliance+1 WHERE id=?', 'users', [$show]);
+			Database::query('UPDATE {{table}} SET ally_request_text=\'\',ally_request=\'0\',ally_id=\'0\' WHERE id=?', 'users', [$show]);
 			// Send a notification.
-			Database::query("INSERT INTO {{table}} SET
-			`message_owner`='{$show}',
-			`message_sender`='{$user['id']}' ,
-			`message_time`='" . time() . "',
-			`message_type`='2',
-			`message_from`='{$ally['ally_tag']}',
-			`message_subject`='[" . $ally['ally_name'] . "] vous as refuse!',
-			`message_text`='Hi!<br>L\'Alliance <b>" . $ally['ally_name'] . "</b> a refusee votre candidature!<br>Begr&uuml;ndung/Text:<br>" . $_POST['text'] . "'", "messages");
+			SendSimpleMessage(
+                $show, $user['id'], time(), 2, $ally['ally_tag'],
+                '[' . $ally['ally_name'] . '] vous as refuse!',
+                "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> a refusee votre candidature!<br>Begr&uuml;ndung/Text:<br>' . $_POST['text']
+            );
 
 			header('Location:alliance.php?mode=admin&edit=requests');
 			die();
