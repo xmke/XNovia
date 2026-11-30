@@ -105,15 +105,12 @@ if ($MessPageMode !== 'write') {
 					$parse["error_label"] = $lang['mess_no_text'];
 				}
 				if ($error == 0) {
-					$_POST['text'] = str_replace("'", '&#39;', $_POST['text']);
-//					$_POST['text'] = str_replace('\r\n', '<br />', $_POST['text']);
-
 					$Owner   = $OwnerID;
 					$Sender  = $user['id'];
 					$From    = $user['username'] ." [".$user['galaxy'].":".$user['system'].":".$user['planet']."]";
 					$Subject = $_POST['subject'];
 					
-					$Message = trim ( nl2br ( strip_tags ( $_POST['text'], '<br>' ) ) ); 
+					$Message = trim($_POST['text']);
 					
 					SendSimpleMessage ( $Owner, $Sender, '', 1, $From, $Subject, $Message);
 					$messageSent = true;

@@ -55,7 +55,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
 
     $_POST['email'] = strip_tags($_POST['email']);
     if (!is_email($_POST['email'])) {
-        $errorlist .= "\"" . $_POST['email'] . "\" " . $lang['error_mail'];
+        $errorlist .= "\"" . htmlspecialchars($_POST['email']) . "\" " . $lang['error_mail'];
         $errors++;
     }
 

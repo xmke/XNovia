@@ -43,10 +43,10 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         $Next       = ( !empty($_POST['next'])   ) ? true : false;
         $DelSel     = ( !empty($_POST['delsel']) ) ? true : false;
         $DelDat     = ( !empty($_POST['deldat']) ) ? true : false;
-        $CurrPage   = ( !empty($_POST['curr'])   ) ? $_POST['curr'] : 1;
-        $Selected   = ( !empty($_POST['sele'])   ) ? $_POST['sele'] : 0;
-        $SelType    = isset($_POST['type']) ? $_POST['type'] : "";
-        $SelPage    = isset($_POST['page']) ? $_POST['page'] : "";
+        $CurrPage   = ( !empty($_POST['curr'])   ) ? max(1, (int) $_POST['curr']) : 1;
+        $Selected   = (int) ($_POST['selected_type'] ?? 0);
+        $SelType    = (int) ($_POST['type'] ?? $Selected);
+        $SelPage    = max(1, (int) ($_POST['page'] ?? 1));
 
         $ViewPage = 1;
         if ( $Selected != $SelType ) {
@@ -118,16 +118,16 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['mlst_scpt'] .= "}\n";
 		$parse['mlst_scpt'] .= "</script>\n";
 
-		$parse['tbl_rows']   = "";
+		$parse['mlst_data_rows'] = "";
 		$parse['mlst_title'] = $lang['mlst_title'];
 
-		$StartRec           = 1 + (($ViewPage - 1) * 25);
+		$StartRec           = max(0, ($ViewPage - 1) * 25);
 		$Messages           = Database::query('SELECT `message_id`, `message_from`, `message_owner`, `message_text`, `message_time` FROM {{table}} WHERE `message_type` = ? ORDER BY `message_time` DESC LIMIT ?,25;', 'messages', [$Selected, $StartRec]);
 		while ($row = $Messages->fetch(PDO::FETCH_ASSOC)) {
 			$OwnerData = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$row['message_owner']]);
 			$bloc['mlst_id']      = $row['message_id'];
 			$bloc['mlst_from']    = $row['message_from'];
-			$bloc['mlst_to']      = $OwnerData['username'] ." ID:". $row['message_owner'];
+			$bloc['mlst_to']      = ($OwnerData['username'] ?? '') ." ID:". $row['message_owner'];
 			$bloc['mlst_text']    = $row['message_text'];
 			$bloc['mlst_time']    = gmdate ( "d. M Y H:i:s", $row['message_time'] );
 
@@ -138,7 +138,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		if (isset($_POST['delit'])) {
 			Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$_POST['delit']]);
-			AdminMessage ( $lang['mlst_mess_del'] ." ( ". $_POST['delit'] ." )", $lang['mlst_title'], "./messagelist.php", 3);
+			AdminMessage ( $lang['mlst_mess_del'] ." ( ". (int) $_POST['delit'] ." )", $lang['mlst_title'], "./messagelist.php", 3);
 		}
 		display ($display, $lang['mlst_title'], false, true);
 	} else {

@@ -4,7 +4,7 @@
 <form action="" method="post">
 <input type="hidden" name="curr" value="{{{mlst_data_page}}}">
 <input type="hidden" name="pmax" value="{{{mlst_data_pagemax}}}">
-<input type="hidden" name="sele" value="{{{mlst_data_sele}}}">
+<input type="hidden" name="selected_type" value="{{mlst_data_sele}}">
 <table width="700" border="0" cellspacing="1" cellpadding="1">
 <tr>
 	<td class="c"><div align="center"><input type="submit" name="prev"value="{{{mlst_hdr_prev}}}" /></div></div></td>
