@@ -34,9 +34,20 @@ define('QRYLESS', true);
 
 require_once dirname(__FILE__) . '/common.php';
 
+use Xmke\Xnova\Common\Authentication;
+
 includeLang('logout');
 
-session_destroy();
+$token = $_COOKIE[Authentication::REMEMBER_COOKIE] ?? null;
+if (Authentication::validToken($token)) {
+    Authentication::removeToken('remember', $token);
+}
+Authentication::setRememberCookie('', time() - 3600);
 setcookie('nova-cookie', '', time() - 3600);
+$params = session_get_cookie_params();
+setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $params['path'], 'domain' => $params['domain'],
+    'secure' => $params['secure'], 'httponly' => $params['httponly'], 'samesite' => $params['samesite']]);
+$_SESSION = [];
+session_destroy();
 
 message($lang['see_you'], $lang['session_closed'], 'login.php');

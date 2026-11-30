@@ -40,6 +40,7 @@ $lang['PHP_SELF'] = 'neusuw.php';
 if($_POST && $mode == "change"){ //Array ( [db_character]
 
 	$iduser = $user["id"];
+	$db_email = $user['email'];
 	//Nombre de usuario
 	if(isset($_POST["db_character"])&& $_POST["db_character"] != ''){
 		$username = $_POST['db_character'];
@@ -121,10 +122,10 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 	WHERE `id` = ? LIMIT 1', "users", [$db_email, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
 
 
-	if(isset($_POST["db_password"]) && md5($_POST["db_password"]) == $user["password"]){
+	if(isset($_POST["db_password"]) && is_string($_POST['db_password']) && \Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])){
 
 		if($_POST["newpass1"] == $_POST["newpass2"]){
-			$newpass = md5($_POST["newpass1"]);
+			$newpass = \Xmke\Xnova\Common\Authentication::hash($_POST["newpass1"]);
 			Database::query('UPDATE {{table}} SET `password` = ? WHERE `id` = ? LIMIT 1', "users", [$newpass, $user['id']]);
 			setcookie($game_config['COOKIE_NAME'], "", time()-100000, "/", "", 0);//le da el expire
 			message($lang['succeful_changepass'],$lang['changue_pass']);

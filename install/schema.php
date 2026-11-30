@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/query-indexes.php';
+require_once __DIR__ . '/migrate-authentication.php';
 
 function installDefinitions(): array
 {
@@ -47,6 +48,7 @@ function installSchema(PDO $connection, string $prefix, array $tables, string $s
         $connection->exec(str_replace('{{table}}', $prefix . $table, $definition));
     }
     installQueryIndexes($connection, $prefix);
+    installAuthenticationSchema($connection, $prefix);
 
     if ($connection->query("SELECT 1 FROM `{$prefix}config` LIMIT 1")->fetchColumn() === false) {
         $connection->exec(str_replace('{{table}}', $prefix . 'config', $seedConfig));

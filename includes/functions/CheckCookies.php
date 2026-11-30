@@ -28,62 +28,39 @@
  *
  */
 
+use Xmke\Xnova\Common\Authentication;
+
 function CheckCookies($IsUserChecked)
 {
     global $lang, $game_config, $user;
 
     includeLang('cookies');
     
-    $userData = array();
-    if (isset($_SESSION['user_id'])) {
-        if(!defined('QRYLESS')){
-            $sql =<<<EOF
-            SELECT * FROM {{table}}
-                WHERE id      =?
-                LIMIT 1
-            EOF;
-        }else{
-            $sql =<<<EOF
-SELECT authlevel, bana FROM {{table}}
-    WHERE id      =?
-    LIMIT 1
-EOF;
+    $fields = defined('QRYLESS') ? 'u.id, u.authlevel, u.bana, u.password' : 'u.*';
+    $userData = null;
+    if (isset($_SESSION['user_id'], $_SESSION['password_version'])) {
+        $userData = Database::fetch("SELECT {$fields} FROM {{table}} AS u WHERE u.id = ?", 'users', [$_SESSION['user_id']]);
+        if ($userData === null || !hash_equals(hash('sha256', $userData['password']), $_SESSION['password_version'])) {
+            $userData = null;
+            unset($_SESSION['user_id'], $_SESSION['password_version'], $_SESSION['csrf_token']);
         }
-        
-        $userData = Database::fetch($sql, 'users', [$_SESSION['user_id']]);
-    } else if (isset($_COOKIE['nova-cookie'])) {
-        $cookieData = \Xmke\Xnova\Common\SerializedArray::decode(is_string($_COOKIE['nova-cookie']) ? stripslashes($_COOKIE['nova-cookie']) : '');
-        $cookieData = array(
-            'id' => (isset($cookieData['id']) ? (int) $cookieData['id'] : 0),
-            'key' => (isset($cookieData['key']) ? (string) $cookieData['key'] : null)
-            );
-
-        $sql =<<<EOF
-SELECT * FROM {{table}} AS user
-    WHERE id=?
-      AND (
-          CAST(? AS BINARY)=CONCAT(?, SHA1(CONCAT(CAST(user.username AS BINARY), CAST(user.password AS BINARY), ?)))
-          OR (
-              CAST(CONVERT(CONVERT(user.username USING latin1) USING utf8mb4) AS BINARY)
-                  = CAST(CONVERT(user.username USING utf8mb4) AS BINARY)
-              AND CAST(? AS BINARY)=CONCAT(?, SHA1(CONCAT(CAST(CONVERT(user.username USING latin1) AS BINARY), CAST(user.password AS BINARY), ?)))
-          )
-      )
-    LIMIT 1
-EOF;
-        // Cookies created before the charset migration hash the legacy username bytes.
-        $key = $cookieData['key'] ?? '';
-        $salt = substr($key, 0, 3);
-        $userData = Database::fetch($sql, 'users', [$cookieData['id'], $key, $salt, $salt, $key, $salt, $salt]);
-        if (!isset($userData) || empty($userData)) {
-            message($lang['cookies']['Error2'] );
-        }
-        $_SESSION['user_id'] = $userData['id'];
     } else {
-        return array(
-            'state' => false,
-            'record' => array()
+        $token = $_COOKIE[Authentication::REMEMBER_COOKIE] ?? null;
+        if (Authentication::validToken($token)) {
+            $userData = Database::fetch(
+                "SELECT {$fields} FROM {{table}}auth_tokens AS t JOIN {{table}}users AS u ON u.id = t.user_id
+                 WHERE t.purpose = 'remember' AND t.token_hash = ? AND t.expires_at > ?
+                 AND t.password_version = SHA2(u.password, 256)",
+                '', [hash('sha256', $token), time()]
             );
+            if ($userData !== null) {
+                Authentication::startSession($userData);
+            }
+        }
+    }
+
+    if ($userData === null) {
+        return ['state' => false, 'record' => []];
     }
 
     $sessionData = array(

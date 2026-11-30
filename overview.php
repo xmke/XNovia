@@ -76,7 +76,7 @@ switch ($mode) {
             display($page, $lang['rename_and_abandon_planet']);
         } elseif ($_POST['kolonieloeschen'] == 1 && $_POST['deleteid'] == $user['current_planet']) {
                 // Verify the password before abandoning the colony.
-                if (md5($_POST['pw']) == $user["password"] && $user['id_planet'] != $user['current_planet']) {
+                if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], $user['password']) && $user['id_planet'] != $user['current_planet']) {
 
                 include_once(ROOT_PATH . 'includes/functions/AbandonColony.php');
                 if (CheckFleets($planetrow)){

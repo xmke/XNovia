@@ -58,6 +58,7 @@ require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
 use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Common\Authentication;
 
 define('INSIDE' , true);
 define('INSTALL', false);
@@ -174,7 +175,6 @@ switch ($mode) {
             $adm_pass   = $_POST['adm_pass'];
             $adm_email  = $_POST['adm_email'];
             $adm_planet = $_POST['adm_planet'];
-            $md5pass    = md5($adm_pass);
 
             if (!isset($_POST['adm_user'])) {
                 header("Location: ?mode=ins&page=3&error=3");
@@ -218,8 +218,8 @@ switch ($mode) {
             $QryInsertAdm .= "`planet`            = '1', ";
             $QryInsertAdm .= "`current_planet`    = '1', ";
             $QryInsertAdm .= "`register_time`     = '". time() ."', ";
-            $QryInsertAdm .= "`password`          = '". $md5pass ."';";
-            Database::query($QryInsertAdm, 'users', [$adm_user, $adm_email]);
+            $QryInsertAdm .= "`password`          = ?;";
+            Database::query($QryInsertAdm, 'users', [$adm_user, $adm_email, Authentication::hash($adm_pass)]);
             unset($_SESSION['installer_pending_admin'], $_SESSION['installer_csrf']);
 
             $QryAddAdmPlt  = "INSERT INTO {{table}} SET ";
@@ -303,6 +303,7 @@ switch ($mode) {
                     $connection->exec(str_replace('{{prefix}}', $prefix, $query));
                 }
                 applyUnicodeMigration($connection, unicodeMigrationPlan($connection, $prefix));
+                installAuthenticationSchema($connection, $prefix);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (MySQL {$code}).");

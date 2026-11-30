@@ -33,86 +33,72 @@ define('INSTALL' , false);
 define('DISABLE_IDENTITY_CHECK', true);
 require_once dirname(__FILE__) . '/common.php';
 
-$mailData = array(
-    'recipient' => NULL,
-    'sender' => 'no-reply',
-    'subject' => 'XNova:Legacies - Changement de mot de passe'
-    );
+use Xmke\Xnova\Common\Authentication;
 
 includeLang('lostpassword');
 
-$username = NULL;
-if (!empty($_POST)) {
-    if(isset($_POST['pseudo']) && !empty($_POST['pseudo'])) {
-        $username = $_POST['pseudo'];
-        $sql =<<<EOF
-SELECT users.email, users.username
-  FROM {{table}} AS users
-  WHERE users.username=?
-  LIMIT 1
-EOF;
-        if (!($result = Database::fetch($sql, 'users', [$username]))) {
-            message("Cet utilisateur n'existe pas", 'Erreur', 'lostpassword.php');
-            die();
+$notice = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    requireCsrfPost();
+    if (($_POST['action'] ?? '') === 'reset') {
+        $token = $_POST['reset_code'] ?? null;
+        $password = $_POST['password'] ?? null;
+        if (Authentication::validToken($token) && is_string($password)
+            && strlen($password) >= 12 && strlen($password) <= 1024
+            && $password === ($_POST['confirm_password'] ?? null)) {
+            $parameters = [hash('sha256', $token), time()];
+            $validReset = Database::fetch(
+                "SELECT 1 FROM {{table}}auth_tokens AS t JOIN {{table}}users AS u ON u.id = t.user_id
+                 WHERE t.purpose = 'reset' AND t.token_hash = ? AND t.expires_at > ?
+                 AND t.password_version = SHA2(u.password, 256)",
+                '', $parameters
+            );
         }
-        list($mailData['recipient'], $username) = $result;
-    } else if(isset($_POST['email']) && !empty($_POST['email'])) {
-        $email = $_POST['email'];
-        $sql =<<<EOF
-SELECT users.email, users.username
-  FROM {{table}} AS users
-  WHERE users.email=?
-  LIMIT 1
-EOF;
-        if (!($result = Database::fetch($sql, 'users', [$email]))) {
-            message("Cet email n'est utilisé par aucun joueur", 'Erreur', 'lostpassword.php');
-            die();
+        if (isset($validReset)) {
+            $result = Database::query(
+                "UPDATE {{table}}users AS u JOIN {{table}}auth_tokens AS t ON t.user_id = u.id
+                 SET u.password = ?
+                 WHERE t.purpose = 'reset' AND t.token_hash = ? AND t.expires_at > ?
+                 AND t.password_version = SHA2(u.password, 256)",
+                '', [Authentication::hash($password), $parameters[0], time()]
+            );
+            if ($result->rowCount() === 1) {
+                Authentication::removeToken('reset', $token);
+                message('Mot de passe mis ? jour. Vous pouvez vous connecter.', 'Nouveau mot de passe', 'login.php');
+            }
         }
-        list($mailData['recipient'], $username) = $result;
+        $notice = 'Code invalide ou expir?. V?rifiez aussi que les deux mots de passe correspondent.';
     } else {
-        message('Veuillez entrer votre login ou votre email.', 'Erreur', 'lostpassword.php');
-        die();
-    }
-
-    if (!is_null($mailData['recipient'])) {
-        $characters = 'abcdefghijklmnopqrstuvwxyz0123456789';
-        $randomPass = '';
-        $size = rand(8, 10);
-        for ($i = 0; $i < $size; $i++) {
-            $randomPass .= $characters[rand(0, strlen($characters) - 1)];
+        $username = $_POST['pseudo'] ?? '';
+        $email = $_POST['email'] ?? '';
+        $account = null;
+        if (is_string($username) && $username !== '') {
+            $account = Database::fetch('SELECT id, email, password FROM {{table}} WHERE username = ? LIMIT 1', 'users', [$username]);
+        } elseif (is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $account = Database::fetch('SELECT id, email, password FROM {{table}} WHERE email = ? LIMIT 1', 'users', [$email]);
         }
-
-        $message =<<<EOF
-Votre mot de passe a été modifié, veuillez trouver ci-dessous vos informations de connexion :
-login : $username
-mot de passe : $randomPass
-
-A bientôt sur XNova:Legacies
-EOF;
-
-        $version = VERSION;
-        $headers =<<<EOF
-From: {$mailData['sender']}
-X-Sender: Legacies/{$version}
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
-EOF;
-        mail($mailData['recipient'], $mailData['subject'], $message, $headers);
-
-        $sql =<<<EOF
-UPDATE {{table}} AS users
-  SET users.password=?
-  WHERE users.username=?
-EOF;
-
-        Database::query($sql, 'users', [md5($randomPass), $username]);
-        message('Mot de passe envoyé ! Veuillez regarder votre boite e-mail ou dans vos spam.', 'Nouveau mot de passe', 'index.php');
-        die();
+        if ($account !== null && filter_var($account['email'], FILTER_VALIDATE_EMAIL)) {
+            $recent = Database::fetch(
+                "SELECT 1 FROM {{table}} WHERE user_id = ? AND purpose = 'reset' AND expires_at > ?",
+                'auth_tokens', [$account['id'], time() + 1500]
+            );
+            if ($recent === null) {
+                $token = Authentication::newToken($account, 'reset', 1800);
+                $body = "Saisissez ce code sur la page de r?cup?ration XNova. Il expire dans 30 minutes.\n\n" . $token;
+                $sender = getenv('XNOVA_MAIL_FROM');
+                $headers = ['Content-Type' => 'text/plain; charset=UTF-8'];
+                if (filter_var($sender, FILTER_VALIDATE_EMAIL)) {
+                    $headers['From'] = $sender;
+                }
+                if (!mail($account['email'], 'XNova - Password reset', $body, $headers)) {
+                    Authentication::removeToken('reset', $token);
+                }
+            }
+        }
+        $notice = 'Si le compte existe et peut recevoir des e-mails, un code lui sera envoy?.';
     }
 }
 
-$parse = $lang;
+$parse = $lang + ['csrf_token' => csrfToken(), 'notice' => $notice];
 $page = $MustacheEngine->render(gettemplate('lostpassword'), $parse);
 display($page, $lang['ResetPass'] ?? 'Lost password');

@@ -77,10 +77,16 @@ require_once dirname(__FILE__) .'/common.php';
           $username = $user['username'];
        }
        // Adresse e-Mail
-       if (isset($_POST["db_email"]) && $_POST["db_email"] != '') {
-          $db_email = CheckInputStrings ( $_POST['db_email'] );
-       } else {
-          $db_email = $user['email'];
+       $db_email = $user['email'];
+       $newEmail = $_POST['db_email'] ?? '';
+       if (is_string($newEmail) && $newEmail !== '' && $newEmail !== $db_email) {
+          if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL) || !is_string($_POST['db_password'] ?? null)
+              || !\Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])) {
+             http_response_code(403);
+             message($lang['Error'], $lang['Options']);
+          }
+          $db_email = $newEmail;
+          Database::query("DELETE FROM {{table}} WHERE user_id = ? AND purpose = 'reset'", 'auth_tokens', [$user['id']]);
        }
        // Cantidad de sondas de espionaje
        if (isset($_POST["spio_anz"]) && is_numeric($_POST["spio_anz"])) {
@@ -217,9 +223,9 @@ require_once dirname(__FILE__) .'/common.php';
        `db_deaktjava` = ?
        WHERE `id` = ? LIMIT 1', "users", [$db_email, $SortMode, $SortOrderMode, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
 
-       if (isset($_POST["db_password"]) && md5($_POST["db_password"]) == $user["password"]) {
+       if (isset($_POST["db_password"]) && is_string($_POST['db_password']) && \Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])) {
           if (!empty($_POST['newpass1']) && !empty($_POST['newpass2']) && $_POST["newpass1"] == $_POST["newpass2"]) {
-             $newpass = md5($_POST["newpass1"]);
+             $newpass = \Xmke\Xnova\Common\Authentication::hash($_POST["newpass1"]);
              Database::query('UPDATE {{table}} SET `password` = ? WHERE `id` = ? LIMIT 1', "users", [$newpass, $user['id']]);
              setcookie($game_config["COOKIE_NAME"], "", time()-100000, "/", "", 0); //le da el expire
              message($lang['succeful_changepass'], $lang['changue_pass'],"login.php",1);

@@ -41,7 +41,13 @@ function getmicrotime(){
 }
 $StartPageGeneration = getmicrotime();
 $SqlQueries = 0;
-session_start();
+session_start([
+    'use_strict_mode' => 1,
+    'use_only_cookies' => 1,
+    'cookie_httponly' => 1,
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'cookie_samesite' => 'Lax',
+]);
 
 if (in_array(strtolower(getenv('DEBUG')), array('1', 'on', 'true'))) {
     define('DEBUG', true);

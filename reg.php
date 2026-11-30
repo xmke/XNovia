@@ -36,45 +36,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 includeLang('reg');
 
-function sendpassemail($emailaddress, $password)
-{
-    global $lang, $MustacheEngine;
 
-    $parse['gameurl'] = GAMEURL;
-    $parse['password'] = $password;
-    $email = $MustacheEngine->render($lang['mail_welcome'], $parse);
-    $status = mymail($emailaddress, $lang['mail_title'], $email);
-    return $status;
-}
-
-function mymail($to, $title, $body, $from = '')
-{
-    global $game_config;
-    $from = trim($from);
-
-    if (!$from) {
-        $from = ADMINEMAIL;
-    }
-
-    $rp = ADMINEMAIL;
-
-    $head = '';
-    $head .= "MIME-Version: 1.0\r\n";
-    $head .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    $head .= "Content-Transfer-Encoding: 8bit\r\n";
-    $head .= "Date: " . date('r') . " \r\n";
-    $head .= "Return-Path: $rp \r\n";
-    $head .= "From: $from \r\n";
-    $head .= "Sender: $from \r\n";
-    $head .= "Reply-To: $from \r\n";
-    $head .= "Organization: ". $game_config["game_name"]. " \r\n";
-    $head .= "X-Sender: $from \r\n";
-    $head .= "X-Priority: 3 \r\n";
-    $body = str_replace("\r\n", "\n", $body);
-    $body = str_replace("\n", "\r\n", $body);
-
-    return mail($to, $title, $body, $head);
-}
 
 if ($_POST) {
     $errors = 0;
@@ -147,9 +109,9 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $UserEmail = CheckInputStrings ($_POST['email']);
         $UserPlanet = CheckInputStrings($_POST['planet']);
 
-        $md5newpass = md5($newpass);
+        $passwordHash = \Xmke\Xnova\Common\Authentication::hash($newpass);
         // Creation de l'utilisateur
-        Database::query('INSERT INTO {{table}} SET username=?, email=?, user_lastip=?, id_planet=?, register_time=?, password=?', 'users', [strip_tags($UserName), $UserEmail, $_SERVER['REMOTE_ADDR'], 0, time(), $md5newpass]);
+        Database::query('INSERT INTO {{table}} SET username=?, email=?, user_lastip=?, id_planet=?, register_time=?, password=?', 'users', [strip_tags($UserName), $UserEmail, $_SERVER['REMOTE_ADDR'], 0, time(), $passwordHash]);
         // On cherche le numero d'enregistrement de l'utilisateur fraichement cree
         $NewUser = Database::fetch('SELECT `id` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$_POST['character']]);
         
@@ -241,12 +203,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
         $Message = $lang['thanksforregistry'];
-        if (sendpassemail($_POST['email'], "$newpass")) {
-            $Message .= " (" . htmlentities($_POST["email"]) . ")";
-        } else {
-            $Message .= " (" . htmlentities($_POST["email"]) . ")";
-            $Message .= "<br><br>" . $lang['error_mailsend'] . " <b>" . $newpass . "</b>";
-        }
+
         message($Message, $lang['reg_welldone']);
     }
 } elseif ( $game_config['secu'] == 1 ){
