@@ -3,6 +3,7 @@
 <center>
 <br>
 <form action="{{PHP_SELF}}?mode=change" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="600">
 
 	<td class="c" colspan="5">

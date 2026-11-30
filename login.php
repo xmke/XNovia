@@ -40,11 +40,18 @@ use Xmke\Xnova\Common\Authentication;
 includeLang('login');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    requireCsrfPost();
     $username = $_POST['username'] ?? null;
     $password = $_POST['password'] ?? null;
-    $login = is_string($username) && is_string($password)
+    $login = is_string($username) && strlen($username) <= 256 && is_string($password) && strlen($password) <= 1024
         ? Database::fetch('SELECT id, username, password, banaday FROM {{table}} WHERE username = ? LIMIT 1', 'users', [$username])
         : null;
+    $account = $login === null ? 'unknown:' . (is_string($username) ? substr($username, 0, 256) : '') : 'id:' . $login['id'];
+    if (!Authentication::allowLoginAttempt($account, $_SERVER['REMOTE_ADDR'] ?? '')) {
+        http_response_code(429);
+        header('Retry-After: 900');
+        message($lang['Login_FailPassword'], $lang['Login_Error']);
+    }
     if (!$login || !Authentication::verify($password, $login['password'])) {
         message($lang['Login_FailPassword'], $lang['Login_Error']);
     }
@@ -74,7 +81,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     header('Location: frames.php');
     exit;
 } else {
-    $parse                 = $lang;
+    $parse = $lang + ['csrf_token' => csrfToken()];
     $Count                 = Database::fetch('SELECT COUNT(DISTINCT users.id) AS `players` FROM {{table}} AS users WHERE users.authlevel < 3', 'users');
     $LastPlayer            = Database::fetch('SELECT users.`username` FROM {{table}} AS users ORDER BY `register_time` DESC LIMIT 1', 'users');
     $parse['last_user']    = $LastPlayer['username'] ?? '';

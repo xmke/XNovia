@@ -18,6 +18,16 @@ function installAuthenticationSchema(PDO $connection, string $prefix): void
     if ((int) $length < 255) {
         $connection->exec("ALTER TABLE `{$prefix}users` MODIFY password VARCHAR(255) NOT NULL DEFAULT ''");
     }
+    $emailColumn = $connection->prepare(
+        "SELECT 1 FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'verified_email'"
+    );
+    $emailColumn->execute([$prefix . 'users']);
+    if ($emailColumn->fetchColumn() === false) {
+        $connection->exec("ALTER TABLE `{$prefix}users`
+            ADD verified_email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+            ADD UNIQUE KEY unique_verified_email (verified_email)");
+    }
     $connection->exec(
         "CREATE TABLE IF NOT EXISTS `{$prefix}auth_tokens` (
             user_id BIGINT UNSIGNED NOT NULL,
@@ -27,6 +37,14 @@ function installAuthenticationSchema(PDO $connection, string $prefix): void
             expires_at BIGINT UNSIGNED NOT NULL,
             PRIMARY KEY (user_id, purpose),
             UNIQUE KEY token_lookup (purpose, token_hash)
+        ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+    );
+    $connection->exec(
+        "CREATE TABLE IF NOT EXISTS `{$prefix}auth_attempts` (
+            bucket CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+            attempts SMALLINT UNSIGNED NOT NULL,
+            expires_at BIGINT UNSIGNED NOT NULL,
+            KEY attempt_expiry (expires_at)
         ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
     );
 }

@@ -1,6 +1,7 @@
 <center>
 <br><br>
 <form action="{{PHP_SELF}}?mode=change" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="519">
 <tbody>
 {{opt_adm_frame}}
@@ -20,7 +21,7 @@
 	<th><input name="newpass2"    size="20" maxlength="40" type="password"></th>
 </tr><tr>
 	<th><a title="{{emaildir_tip}}">{{emaildir}}</a></th>
-	<th><input name="db_email" maxlength="100" size="20" value="{{opt_mail1_data}}" type="text"></th>
+	<th><input name="db_email" maxlength="100" size="20" value="{{opt_mail1_data}}" type="text"> <a href="verify-email.php">V?rifier cette adresse</a></th>
 </tr><tr>
 	<td class="c" colspan="2">{{general_settings}}</td>
 </tr><tr>

@@ -39,7 +39,8 @@ require_once dirname(__FILE__) .'/common.php';
 
     $mode = isset($_GET['mode']) ? $_GET['mode'] : "";
 
-    if ($_POST && $mode == "exit") { // Array ( [db_character]
+    if ($_POST && $mode == "exit") {
+       requireCsrfPost(); // Array ( [db_character]
        if (isset($_POST["exit_modus"]) && $_POST["exit_modus"] == 'on' and $user['urlaubs_until'] <= time()){
           $urlaubs_modus = "0";
           Database::query('UPDATE {{table}} SET
@@ -66,7 +67,8 @@ require_once dirname(__FILE__) .'/common.php';
        message($lang['You_cant_exit_vmode'], $lan['Error'] ,"options.php",1);
        }
     }
-    if ($_POST && $mode == "change") { // Array ( [db_character]
+    if ($_POST && $mode == "change") {
+       requireCsrfPost(); // Array ( [db_character]
        $iduser = $user["id"];
 
       
@@ -80,13 +82,12 @@ require_once dirname(__FILE__) .'/common.php';
        $db_email = $user['email'];
        $newEmail = $_POST['db_email'] ?? '';
        if (is_string($newEmail) && $newEmail !== '' && $newEmail !== $db_email) {
-          if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL) || !is_string($_POST['db_password'] ?? null)
+          if (strlen($newEmail) > 64 || !filter_var($newEmail, FILTER_VALIDATE_EMAIL) || !is_string($_POST['db_password'] ?? null)
               || !\Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])) {
              http_response_code(403);
              message($lang['Error'], $lang['Options']);
           }
           $db_email = $newEmail;
-          Database::query("DELETE FROM {{table}} WHERE user_id = ? AND purpose = 'reset'", 'auth_tokens', [$user['id']]);
        }
        // Cantidad de sondas de espionaje
        if (isset($_POST["spio_anz"]) && is_numeric($_POST["spio_anz"])) {
@@ -208,6 +209,7 @@ require_once dirname(__FILE__) .'/common.php';
        }
 
        Database::query('UPDATE {{table}} SET
+       `verified_email` = CASE WHEN BINARY email = BINARY ? THEN verified_email ELSE NULL END,
        `email` = ?,
        `planet_sort` = ?,
        `planet_sort_order` = ?,
@@ -221,7 +223,7 @@ require_once dirname(__FILE__) .'/common.php';
        `settings_mis` = ?,
        `urlaubs_modus` = ?,
        `db_deaktjava` = ?
-       WHERE `id` = ? LIMIT 1', "users", [$db_email, $SortMode, $SortOrderMode, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
+       WHERE `id` = ? LIMIT 1', "users", [$db_email, $db_email, $SortMode, $SortOrderMode, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
 
        if (isset($_POST["db_password"]) && is_string($_POST['db_password']) && \Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])) {
           if (!empty($_POST['newpass1']) && !empty($_POST['newpass2']) && $_POST["newpass1"] == $_POST["newpass2"]) {
@@ -241,7 +243,7 @@ require_once dirname(__FILE__) .'/common.php';
        }
        message($lang['succeful_save'], $lang['Options'],"options.php",1);
     } else {
-       $parse = $lang;
+       $parse = $lang + ['csrf_token' => csrfToken()];
 
        $parse['opt_lst_skin_data']   = "<option value =\"skins/epicblue/\">skins/epicblue/</option>";
        $parse['opt_lst_skin_data']  .= "<option value =\"skins/xnova/\">skins/xnova/</option>";

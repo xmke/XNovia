@@ -37,10 +37,10 @@ $mode = $_GET['mode'] ?? '';
 
 $lang['PHP_SELF'] = 'neusuw.php';
 
-if($_POST && $mode == "change"){ //Array ( [db_character]
+if($_POST && $mode == "change"){
+    requireCsrfPost(); //Array ( [db_character]
 
 	$iduser = $user["id"];
-	$db_email = $user['email'];
 	//Nombre de usuario
 	if(isset($_POST["db_character"])&& $_POST["db_character"] != ''){
 		$username = $_POST['db_character'];
@@ -108,8 +108,7 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 		$db_deaktjava = "0";
 	}
 	Database::query('UPDATE {{table}} SET
-	`email` = ?,
-	`spio_anz` = ?,
+		`spio_anz` = ?,
 	`settings_tooltiptime` = ?,
 	`settings_fleetactions` = ?,
 	`settings_allylogo` = ?,
@@ -119,7 +118,7 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 	`settings_mis` = ?,
 	`urlaubs_modus` = ?,
 	`db_deaktjava` = ?
-	WHERE `id` = ? LIMIT 1', "users", [$db_email, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
+	WHERE `id` = ? LIMIT 1', "users", [$spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
 
 
 	if(isset($_POST["db_password"]) && is_string($_POST['db_password']) && \Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])){
@@ -146,7 +145,7 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 else
 {
 
-	$parse = $lang;
+	$parse = $lang + ['csrf_token' => csrfToken()];
 
 	$parse['user_username'] = $user['username'];
 	$parse['user_email'] = $user['email'];

@@ -50,7 +50,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $validReset = Database::fetch(
                 "SELECT 1 FROM {{table}}auth_tokens AS t JOIN {{table}}users AS u ON u.id = t.user_id
                  WHERE t.purpose = 'reset' AND t.token_hash = ? AND t.expires_at > ?
-                 AND t.password_version = SHA2(u.password, 256)",
+                 AND t.password_version = SHA2(CONCAT(u.password, CHAR(0), u.verified_email), 256)",
                 '', $parameters
             );
         }
@@ -59,7 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 "UPDATE {{table}}users AS u JOIN {{table}}auth_tokens AS t ON t.user_id = u.id
                  SET u.password = ?
                  WHERE t.purpose = 'reset' AND t.token_hash = ? AND t.expires_at > ?
-                 AND t.password_version = SHA2(u.password, 256)",
+                 AND t.password_version = SHA2(CONCAT(u.password, CHAR(0), u.verified_email), 256)",
                 '', [Authentication::hash($password), $parameters[0], time()]
             );
             if ($result->rowCount() === 1) {
@@ -73,24 +73,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $email = $_POST['email'] ?? '';
         $account = null;
         if (is_string($username) && $username !== '') {
-            $account = Database::fetch('SELECT id, email, password FROM {{table}} WHERE username = ? LIMIT 1', 'users', [$username]);
+            $account = Database::fetch('SELECT id, verified_email, password FROM {{table}} WHERE username = ? LIMIT 1', 'users', [$username]);
         } elseif (is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $account = Database::fetch('SELECT id, email, password FROM {{table}} WHERE email = ? LIMIT 1', 'users', [$email]);
+            $account = Database::fetch('SELECT id, verified_email, password FROM {{table}} WHERE verified_email = ? LIMIT 1', 'users', [$email]);
         }
-        if ($account !== null && filter_var($account['email'], FILTER_VALIDATE_EMAIL)) {
+        if ($account !== null && filter_var($account['verified_email'], FILTER_VALIDATE_EMAIL)) {
             $recent = Database::fetch(
                 "SELECT 1 FROM {{table}} WHERE user_id = ? AND purpose = 'reset' AND expires_at > ?",
                 'auth_tokens', [$account['id'], time() + 1500]
             );
             if ($recent === null) {
                 $token = Authentication::newToken($account, 'reset', 1800);
-                $body = "Saisissez ce code sur la page de r?cup?ration XNova. Il expire dans 30 minutes.\n\n" . $token;
-                $sender = getenv('XNOVA_MAIL_FROM');
-                $headers = ['Content-Type' => 'text/plain; charset=UTF-8'];
-                if (filter_var($sender, FILTER_VALIDATE_EMAIL)) {
-                    $headers['From'] = $sender;
-                }
-                if (!mail($account['email'], 'XNova - Password reset', $body, $headers)) {
+                if (!Authentication::mailCode($account['verified_email'], 'XNova - Password reset',
+                    'Saisissez ce code sur la page de r?cup?ration XNova. Il expire dans 30 minutes.', $token)) {
                     Authentication::removeToken('reset', $token);
                 }
             }
