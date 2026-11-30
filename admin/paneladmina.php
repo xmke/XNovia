@@ -46,6 +46,28 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
     $parse['adm_sub_form3'] = "";
 
     // Render the templates.
+    if (($_POST['result'] ?? '') === 'usr_level') {
+        requireCsrfPost();
+        $player = $_POST['player'] ?? null;
+        $level = filter_var($_POST['authlvl'] ?? null, FILTER_VALIDATE_INT);
+        if (!is_string($player) || $player === '' || !in_array($level, [LEVEL_PLAYER, LEVEL_MODERATOR, LEVEL_OPERATOR, LEVEL_ADMIN], true)) {
+            http_response_code(400);
+            exit;
+        }
+        $changed = Database::query(
+            'UPDATE {{table}} AS target JOIN {{table}} AS actor ON actor.id = ?
+             SET target.authlevel = ?
+             WHERE target.username = ? AND target.id <> actor.id
+             AND actor.authlevel >= ? AND target.authlevel < actor.authlevel AND ? < actor.authlevel',
+            'users', [$user['id'], $level, $player, LEVEL_MODERATOR, $level]
+        );
+        if ($changed->rowCount() !== 1) {
+            http_response_code(403);
+            exit;
+        }
+        header('Location: paneladmina.php?action=usr_level', true, 303);
+        exit;
+    }
     if (isset($_GET['result'])) {
 
         switch ($_GET['result']){
@@ -107,33 +129,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 break;
 
             case 'usr_level':
-                if (!isset($_GET['s']) || !isset($_SESSION['CSRF']) || $_GET['s'] !== $_SESSION['CSRF']) {
-                    AdminMessage(
-                        'One have tried to overcome administration privilleges.',
-                        'Hacking attempt');
-                    break;
-                }
-
-                $player = isset($_GET['player']) ? $_GET['player'] : '';
-                $level  = isset($_GET['authlvl']) ? $_GET['authlvl'] : '';
-
-                if ($level >= $user['authlevel'] && $user['authlevel'] != LEVEL_ADMIN) {
-                    AdminMessage('Not enough privilleges to promote user.', $lang['adm_mod_level']);
-                    break;
-                }
-
-                $userData = Database::fetch('SELECT id FROM {{table}} WHERE `username` = ?;', 'users', [$player]);
-                if (empty($user)) {
-                    AdminMessage('No such user.', $lang['adm_mod_level']);
-                    break;
-                }
-
-                Database::query('UPDATE {{table}} SET `authlevel` = ? WHERE id=?', 'users', [$level, $userData['id']]);
-                $message    = $lang['adm_mess_lvl1']. " ". $player ." ".$lang['adm_mess_lvl2'];
-                $message   .= "<font color=\"red\">".$lang['adm_usr_level'][$level]."</font>!";
-
-                AdminMessage($message, $lang['adm_mod_level']);
-                break;
+                http_response_code(405);
+                header('Allow: POST');
+                exit;
 
             case 'ip_search':
                 $pattern = isset($_GET['ip']) ? $_GET['ip'] : '';
@@ -157,8 +155,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
     if (isset($_GET['action'])) {
         $bloc = $lang;
 
-        $_SESSION['CSRF'] = bin2hex(random_bytes(20));
-        $bloc['csrf_hack'] = $_SESSION['CSRF'];
+        $bloc['csrf_token'] = csrfToken();
 
         switch ($_GET['action']){
             case 'usr_search':
@@ -170,7 +167,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 break;
 
             case 'usr_level':
-                for ($Lvl = 0; $Lvl < 4; $Lvl++) {
+                $bloc['adm_level_lst'] = '';
+                for ($Lvl = LEVEL_PLAYER; $Lvl < (int) $user['authlevel']; $Lvl++) {
                     $bloc['adm_level_lst'] .= "<option value=\"". $Lvl ."\">". $lang['adm_usr_level'][ $Lvl ] ."</option>";
                 }
                 $SubPanelTPL       = gettemplate('admin/admin_panel_frm3');

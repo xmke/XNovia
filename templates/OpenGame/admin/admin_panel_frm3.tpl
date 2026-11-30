@@ -1,8 +1,8 @@
 <br >
 <center>
 <table width="300">
-<form action="" method="get">
-	<input type="hidden" name="s" value="{{csrf_hack}}" />
+<form action="" method="post">
+	<input type="hidden" name="csrf_token" value="{{csrf_token}}" />
 	<tr>
 	  <td class="c" colspan="6">{{adm_mod_level}}</td>
 	</tr>
