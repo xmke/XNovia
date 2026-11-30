@@ -28,28 +28,24 @@
  *
  */
 
-function SendSimpleMessage ( $Owner, $Sender, $Time, $Type, $From, $Subject, $Message) {
+/**
+ * Store a message and update the recipient's unread counters.
+ * $Sender is a player id, or 0/empty for system messages.
+ */
+function SendSimpleMessage($Owner, $Sender, $Time, $Type, $From, $Subject, $Message): void
+{
 	global $messfields;
 
-	if ($Time == '') {
-		$Time = time();
+	$type = (int) $Type;
+	if (!isset($messfields[$type])) {
+		$type = 0;
 	}
-
-	Database::query('INSERT INTO {{table}} SET message_owner=?, message_sender=?, message_time=?, message_type=?, message_from=?, message_subject=?, message_text=?', 'messages', [$Owner, $Sender, $Time, $Type, $From, $Subject, $Message]);
-
-	$QryUpdateUser  = "UPDATE {{table}} SET ";
-	$QryUpdateUser .= Database::identifier($messfields[$Type]) . ' = ' . Database::identifier($messfields[$Type]) . ' + 1, ';
-	$QryUpdateUser .= Database::identifier($messfields[100]) . ' = ' . Database::identifier($messfields[100]) . ' + 1 ';
-	$QryUpdateUser .= "WHERE ";
-	$QryUpdateUser .= "`id` = ?;";
-	Database::query($QryUpdateUser, 'users', [$Owner]);
-
+	$time = (int) $Time > 0 ? (int) $Time : time();
+	Database::query(
+		'INSERT INTO {{table}} SET message_owner = ?, message_sender = ?, message_time = ?, message_type = ?, message_from = ?, message_subject = ?, message_text = ?',
+		'messages', [(int) $Owner, (int) $Sender, $time, $type, (string) $From, (string) $Subject, (string) $Message]
+	);
+	$counter = Database::identifier($messfields[$type]);
+	$total = Database::identifier($messfields[100]);
+	Database::query("UPDATE {{table}} SET {$counter} = {$counter} + 1, {$total} = {$total} + 1 WHERE `id` = ?", 'users', [(int) $Owner]);
 }
-
-// Revision history :
-// 1.0 - Initial release as a reusable function.
-// 1.1 - Handle messages by type.
-// 1.2 - Fix apostrophe handling in text fields.
-// 1.3 - Use $Time to display the exact timestamp of fleet events.
-
-?>

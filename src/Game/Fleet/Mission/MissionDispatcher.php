@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Game\Fleet\Mission;
+
+use Xmke\Xnova\Core\Database;
+
+/**
+ * Routes a due fleet to the handler of its mission.
+ */
+final class MissionDispatcher
+{
+    public const ATTACK = 1;
+    public const GROUP_ATTACK = 2;
+    public const TRANSPORT = 3;
+    public const DEPLOY = 4;
+    public const HOLD = 5;
+    public const ESPIONAGE = 6;
+    public const COLONIZATION = 7;
+    public const RECYCLING = 8;
+    public const MOON_DESTRUCTION = 9;
+    public const EXPEDITION = 15;
+
+    /** @var array<int, class-string<FleetMission>> */
+    private const HANDLERS = [
+        self::ATTACK => AttackMission::class,
+        // Group combat is not simulated: every fleet of the group fights on its own
+        // instead of being deleted with its ships.
+        self::GROUP_ATTACK => AttackMission::class,
+        self::TRANSPORT => TransportMission::class,
+        self::DEPLOY => DeployMission::class,
+        self::HOLD => HoldMission::class,
+        self::ESPIONAGE => EspionageMission::class,
+        self::COLONIZATION => ColonizationMission::class,
+        self::RECYCLING => RecyclingMission::class,
+        self::MOON_DESTRUCTION => MoonDestructionMission::class,
+        self::EXPEDITION => ExpeditionMission::class,
+    ];
+
+    /** @var array<class-string<FleetMission>, FleetMission> */
+    private array $instances = [];
+
+    public function dispatch(array $fleet): void
+    {
+        $handler = self::HANDLERS[(int) $fleet['fleet_mission']] ?? null;
+        if ($handler === null) {
+            // Unknown mission: nothing can process it.
+            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$fleet['fleet_id']]);
+            return;
+        }
+        ($this->instances[$handler] ??= new $handler())->process($fleet);
+    }
+
+    /**
+     * Process every fleet event that is due, oldest first (100 per request).
+     */
+    public function processDueFleets(int $now): void
+    {
+        $pending = Database::query(
+            'SELECT fleet_id FROM {{table}} WHERE (
+             (fleet_mess = 0 AND ((fleet_mission = 15 AND fleet_end_stay <= ?)
+                                OR (fleet_mission <> 15 AND fleet_start_time <= ?)))
+             OR (fleet_mess <> 0 AND fleet_end_time <= ?))
+             ORDER BY fleet_id LIMIT 100',
+            'fleets', [$now, $now, $now]
+        )->fetchAll(\PDO::FETCH_COLUMN);
+        foreach ($pending as $id) {
+            Database::transaction(function () use ($id, $now): void {
+                $fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ? FOR UPDATE', 'fleets', [$id]);
+                if ($fleet === null) {
+                    return;
+                }
+                $due = (int) $fleet['fleet_mess'] !== 0 ? $fleet['fleet_end_time']
+                    : ((int) $fleet['fleet_mission'] === self::EXPEDITION ? $fleet['fleet_end_stay'] : $fleet['fleet_start_time']);
+                if ($due <= $now) {
+                    $this->dispatch($fleet);
+                }
+            });
+        }
+    }
+}

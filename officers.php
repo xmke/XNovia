@@ -47,7 +47,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 		requireCsrfToken();
 		if ($CurrentUser['rpg_points'] > 0) {
 			$Selected    = (int) ($_GET['offi'] ?? 0);
-			if ( in_array($Selected, $reslist['officier']) ) {
+			if ( in_array($Selected, $reslist['officer']) ) {
 				$Result = IsOfficerAvailable ( $CurrentUser, $Selected );
 				if ( $Result == 1 ) {
 					$CurrentUser[$resource[$Selected]] += 1;

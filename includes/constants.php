@@ -65,5 +65,5 @@ define('SHOW_ADMIN_IN_RECORDS'    , 0);
 // Defaults for newly created colonies and planets.
 define('BASE_STORAGE_SIZE'        , 10000000);
 define('BUILD_METAL'              , 500);
-define('BUILD_CRISTAL'            , 500);
+define('BUILD_CRYSTAL'            , 500);
 define('BUILD_DEUTERIUM'          , 0);

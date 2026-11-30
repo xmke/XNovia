@@ -28,40 +28,24 @@
  *
  */
 
-function colorNumber($n, $s = '') {
-	if ($n > 0) {
-		if ($s != '') {
-			$s = colorGreen($s);
-		} else {
-			$s = colorGreen($n);
-		}
-	} elseif ($n < 0) {
-		if ($s != '') {
-			$s = colorRed($s);
-		} else {
-			$s = colorRed($n);
-		}
-	} else {
-		if ($s != '') {
-			$s = $s;
-		} else {
-			$s = $n;
-		}
-	}
-	return $s;
+use Xmke\Xnova\Game\Format;
+
+function colorNumber($n, $s = '')
+{
+    return Format::signed($n, (string) $s);
 }
 
-function colorRed($n) {
-	return '<font color="#FF0000">' . $n . '</font>';
+function colorRed($n)
+{
+    return Format::red($n);
 }
 
-function colorGreen($n) {
-	return '<font color="#00FF00">' . $n . '</font>';
+function colorGreen($n)
+{
+    return Format::green($n);
 }
 
-function pretty_number($n, $floor = true) {
-	if ($floor) {
-		$n = floor($n);
-	}
-	return number_format($n, 0, ",", ".");
+function pretty_number($n, $floor = true)
+{
+    return Format::number($n, (bool) $floor);
 }

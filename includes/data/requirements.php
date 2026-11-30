@@ -1,266 +1,270 @@
-<?php return array(
+<?php
+
+use Xmke\Xnova\Game\Element;
+
+return array(
 //
 // Planet buildings requirements
 // {{{
-    Legacies_Empire::ID_BUILDING_FUSION_REACTOR => array(
-        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHESIZER => 5,
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY     => 3
+    Element::ID_BUILDING_FUSION_REACTOR => array(
+        Element::ID_BUILDING_DEUTERIUM_SYNTHESIZER => 5,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY     => 3
         ),
 
-    Legacies_Empire::ID_BUILDING_NANITE_FACTORY => array(
-        Legacies_Empire::ID_BUILDING_ROBOTIC_FACTORY     => 10,
-        Legacies_Empire::ID_RESEARCH_COMPUTER_TECHNOLOGY => 10
+    Element::ID_BUILDING_NANITE_FACTORY => array(
+        Element::ID_BUILDING_ROBOTIC_FACTORY     => 10,
+        Element::ID_RESEARCH_COMPUTER_TECHNOLOGY => 10
         ),
 
-    Legacies_Empire::ID_BUILDING_SHIPYARD => array(
-        Legacies_Empire::ID_BUILDING_ROBOTIC_FACTORY => 2
+    Element::ID_BUILDING_SHIPYARD => array(
+        Element::ID_BUILDING_ROBOTIC_FACTORY => 2
         ),
 
-    Legacies_Empire::ID_BUILDING_TERRAFORMER => array(
-        Legacies_Empire::ID_BUILDING_NANITE_FACTORY    => 1,
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 12
+    Element::ID_BUILDING_TERRAFORMER => array(
+        Element::ID_BUILDING_NANITE_FACTORY    => 1,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 12
         ),
 // }}}
 
 //
 // Moon buildings requirements
 // {{{
-     Legacies_Empire::ID_BUILDING_SENSOR_PHALANX => array(
-        Legacies_Empire::ID_BUILDING_LUNAR_BASE => 1
+     Element::ID_BUILDING_SENSOR_PHALANX => array(
+        Element::ID_BUILDING_LUNAR_BASE => 1
         ),
 
-     Legacies_Empire::ID_BUILDING_JUMP_GATE => array(
-        Legacies_Empire::ID_BUILDING_LUNAR_BASE            => 1,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 7
+     Element::ID_BUILDING_JUMP_GATE => array(
+        Element::ID_BUILDING_LUNAR_BASE            => 1,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 7
         ),
 // }}}
 
 //
 // Technologies requirements
 // {{{
-    Legacies_Empire::ID_RESEARCH_ESPIONAGE_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB => 3
+    Element::ID_RESEARCH_ESPIONAGE_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB => 3
         ),
 
-    Legacies_Empire::ID_RESEARCH_COMPUTER_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB => 1
+    Element::ID_RESEARCH_COMPUTER_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB => 1
         ),
 
-    Legacies_Empire::ID_RESEARCH_WEAPON_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB => 4
+    Element::ID_RESEARCH_WEAPON_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB => 4
         ),
 
-    Legacies_Empire::ID_RESEARCH_SHIELDING_TECHNOLOGY => array(
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 3,
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 6
+    Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => array(
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 3,
+        Element::ID_BUILDING_RESEARCH_LAB      => 6
         ),
 
-    Legacies_Empire::ID_RESEARCH_ARMOUR_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB => 2
+    Element::ID_RESEARCH_ARMOUR_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB => 2
         ),
 
-    Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB => 1
+    Element::ID_RESEARCH_ENERGY_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB => 1
         ),
 
-    Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => array(
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 5,
-        Legacies_Empire::ID_RESEARCH_SHIELDING_TECHNOLOGY  => 5,
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 7
+    Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => array(
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 5,
+        Element::ID_RESEARCH_SHIELDING_TECHNOLOGY  => 5,
+        Element::ID_BUILDING_RESEARCH_LAB      => 7
         ),
 
-    Legacies_Empire::ID_RESEARCH_COMBUSTION_DRIVE => array(
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 1,
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 1
+    Element::ID_RESEARCH_COMBUSTION_DRIVE => array(
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 1,
+        Element::ID_BUILDING_RESEARCH_LAB      => 1
         ),
 
-    Legacies_Empire::ID_RESEARCH_IMPULSE_DRIVE => array(
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 1,
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 2
+    Element::ID_RESEARCH_IMPULSE_DRIVE => array(
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 1,
+        Element::ID_BUILDING_RESEARCH_LAB      => 2
         ),
 
-    Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE => array(
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 3,
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB          => 7
+    Element::ID_RESEARCH_HYPERSPACE_DRIVE => array(
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 3,
+        Element::ID_BUILDING_RESEARCH_LAB          => 7
         ),
 
-    Legacies_Empire::ID_RESEARCH_LASER_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 1,
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 2
+    Element::ID_RESEARCH_LASER_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB      => 1,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 2
         ),
 
-    Legacies_Empire::ID_RESEARCH_ION_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 4,
-        Legacies_Empire::ID_RESEARCH_LASER_TECHNOLOGY  => 5,
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 4
+    Element::ID_RESEARCH_ION_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB      => 4,
+        Element::ID_RESEARCH_LASER_TECHNOLOGY  => 5,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 4
         ),
 
-    Legacies_Empire::ID_RESEARCH_PLASMA_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB      => 5,
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 8,
-        Legacies_Empire::ID_RESEARCH_LASER_TECHNOLOGY  => 10,
-        Legacies_Empire::ID_RESEARCH_ION_TECHNOLOGY    => 5
+    Element::ID_RESEARCH_PLASMA_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB      => 5,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 8,
+        Element::ID_RESEARCH_LASER_TECHNOLOGY  => 10,
+        Element::ID_RESEARCH_ION_TECHNOLOGY    => 5
         ),
 
-    Legacies_Empire::ID_RESEARCH_INTERGALACTIC_RESEARCH_NETWORK => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB          => 10,
-        Legacies_Empire::ID_RESEARCH_COMPUTER_TECHNOLOGY   => 8,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 8
+    Element::ID_RESEARCH_INTERGALACTIC_RESEARCH_NETWORK => array(
+        Element::ID_BUILDING_RESEARCH_LAB          => 10,
+        Element::ID_RESEARCH_COMPUTER_TECHNOLOGY   => 8,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 8
         ),
 
-    Legacies_Empire::ID_RESEARCH_EXPEDITION_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB        => 3,
-        Legacies_Empire::ID_RESEARCH_COMPUTER_TECHNOLOGY => 4,
-        Legacies_Empire::ID_RESEARCH_IMPULSE_DRIVE       => 3
+    Element::ID_RESEARCH_EXPEDITION_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB        => 3,
+        Element::ID_RESEARCH_COMPUTER_TECHNOLOGY => 4,
+        Element::ID_RESEARCH_IMPULSE_DRIVE       => 3
         ),
 
-    Legacies_Empire::ID_RESEARCH_GRAVITON_TECHNOLOGY => array(
-        Legacies_Empire::ID_BUILDING_RESEARCH_LAB => 12
+    Element::ID_RESEARCH_GRAVITON_TECHNOLOGY => array(
+        Element::ID_BUILDING_RESEARCH_LAB => 12
         ),
 // }}}
 
 //
 // Fleets requirements
 // {{{
-    Legacies_Empire::ID_SHIP_LIGHT_TRANSPORT => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD         => 2,
-        Legacies_Empire::ID_RESEARCH_COMBUSTION_DRIVE => 2
+    Element::ID_SHIP_LIGHT_TRANSPORT => array(
+        Element::ID_BUILDING_SHIPYARD         => 2,
+        Element::ID_RESEARCH_COMBUSTION_DRIVE => 2
         ),
 
-    Legacies_Empire::ID_SHIP_LARGE_TRANSPORT => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD         => 4,
-        Legacies_Empire::ID_RESEARCH_COMBUSTION_DRIVE => 6
+    Element::ID_SHIP_LARGE_TRANSPORT => array(
+        Element::ID_BUILDING_SHIPYARD         => 4,
+        Element::ID_RESEARCH_COMBUSTION_DRIVE => 6
         ),
 
-    Legacies_Empire::ID_SHIP_LIGHT_FIGHTER => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD         => 1,
-        Legacies_Empire::ID_RESEARCH_COMBUSTION_DRIVE => 1
+    Element::ID_SHIP_LIGHT_FIGHTER => array(
+        Element::ID_BUILDING_SHIPYARD         => 1,
+        Element::ID_RESEARCH_COMBUSTION_DRIVE => 1
         ),
 
-    Legacies_Empire::ID_SHIP_HEAVY_FIGHTER => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD          => 3,
-        Legacies_Empire::ID_RESEARCH_ARMOUR_TECHNOLOGY => 2,
-        Legacies_Empire::ID_RESEARCH_IMPULSE_DRIVE     => 2
+    Element::ID_SHIP_HEAVY_FIGHTER => array(
+        Element::ID_BUILDING_SHIPYARD          => 3,
+        Element::ID_RESEARCH_ARMOUR_TECHNOLOGY => 2,
+        Element::ID_RESEARCH_IMPULSE_DRIVE     => 2
         ),
 
-    Legacies_Empire::ID_SHIP_CRUISER => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD       => 5,
-        Legacies_Empire::ID_RESEARCH_IMPULSE_DRIVE  => 4,
-        Legacies_Empire::ID_RESEARCH_ION_TECHNOLOGY => 2
+    Element::ID_SHIP_CRUISER => array(
+        Element::ID_BUILDING_SHIPYARD       => 5,
+        Element::ID_RESEARCH_IMPULSE_DRIVE  => 4,
+        Element::ID_RESEARCH_ION_TECHNOLOGY => 2
         ),
 
-    Legacies_Empire::ID_SHIP_BATTLESHIP => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD         => 7,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE => 4
+    Element::ID_SHIP_BATTLESHIP => array(
+        Element::ID_BUILDING_SHIPYARD         => 7,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE => 4
         ),
 
-    Legacies_Empire::ID_SHIP_COLONY_SHIP => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD      => 4,
-        Legacies_Empire::ID_RESEARCH_IMPULSE_DRIVE => 3
+    Element::ID_SHIP_COLONY_SHIP => array(
+        Element::ID_BUILDING_SHIPYARD      => 4,
+        Element::ID_RESEARCH_IMPULSE_DRIVE => 3
         ),
 
-    Legacies_Empire::ID_SHIP_RECYCLER => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD             => 4,
-        Legacies_Empire::ID_RESEARCH_COMBUSTION_DRIVE     => 6,
-        Legacies_Empire::ID_RESEARCH_SHIELDING_TECHNOLOGY => 2
+    Element::ID_SHIP_RECYCLER => array(
+        Element::ID_BUILDING_SHIPYARD             => 4,
+        Element::ID_RESEARCH_COMBUSTION_DRIVE     => 6,
+        Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => 2
         ),
 
-    Legacies_Empire::ID_SHIP_SPY_DRONE => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD             => 3,
-        Legacies_Empire::ID_RESEARCH_COMBUSTION_DRIVE     => 3,
-        Legacies_Empire::ID_RESEARCH_ESPIONAGE_TECHNOLOGY => 2
+    Element::ID_SHIP_SPY_DRONE => array(
+        Element::ID_BUILDING_SHIPYARD             => 3,
+        Element::ID_RESEARCH_COMBUSTION_DRIVE     => 3,
+        Element::ID_RESEARCH_ESPIONAGE_TECHNOLOGY => 2
         ),
 
-    Legacies_Empire::ID_SHIP_BOMBER => array(
-        Legacies_Empire::ID_RESEARCH_IMPULSE_DRIVE     => 6,
-        Legacies_Empire::ID_BUILDING_SHIPYARD          => 8,
-        Legacies_Empire::ID_RESEARCH_PLASMA_TECHNOLOGY => 5
+    Element::ID_SHIP_BOMBER => array(
+        Element::ID_RESEARCH_IMPULSE_DRIVE     => 6,
+        Element::ID_BUILDING_SHIPYARD          => 8,
+        Element::ID_RESEARCH_PLASMA_TECHNOLOGY => 5
         ),
 
-    Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD => 1
+    Element::ID_SHIP_SOLAR_SATELLITE => array(
+        Element::ID_BUILDING_SHIPYARD => 1
         ),
 
-    Legacies_Empire::ID_SHIP_DESTROYER => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD              => 9,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE      => 6,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 5
+    Element::ID_SHIP_DESTROYER => array(
+        Element::ID_BUILDING_SHIPYARD              => 9,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE      => 6,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 5
         ),
 
-    Legacies_Empire::ID_SHIP_DEATH_STAR => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD              => 12,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE      => 7,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 6,
-        Legacies_Empire::ID_RESEARCH_GRAVITON_TECHNOLOGY   => 1
+    Element::ID_SHIP_DEATH_STAR => array(
+        Element::ID_BUILDING_SHIPYARD              => 12,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE      => 7,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 6,
+        Element::ID_RESEARCH_GRAVITON_TECHNOLOGY   => 1
         ),
 
-    Legacies_Empire::ID_SHIP_BATTLECRUISER => array(
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 5,
-        Legacies_Empire::ID_RESEARCH_LASER_TECHNOLOGY      => 12,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE      => 5,
-        Legacies_Empire::ID_BUILDING_SHIPYARD              => 8
+    Element::ID_SHIP_BATTLECRUISER => array(
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 5,
+        Element::ID_RESEARCH_LASER_TECHNOLOGY      => 12,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE      => 5,
+        Element::ID_BUILDING_SHIPYARD              => 8
         ),
 
-    Legacies_Empire::ID_SHIP_SUPERNOVA => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD              => 25,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE      => 18,
-        Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 14,
-        Legacies_Empire::ID_RESEARCH_GRAVITON_TECHNOLOGY   => 3
+    Element::ID_SHIP_SUPERNOVA => array(
+        Element::ID_BUILDING_SHIPYARD              => 25,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE      => 18,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 14,
+        Element::ID_RESEARCH_GRAVITON_TECHNOLOGY   => 3
         ),
 // }}}
 
 //
 // Defenses requirements
 // {{{
-    Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD => 1
+    Element::ID_DEFENSE_ROCKET_LAUNCHER => array(
+        Element::ID_BUILDING_SHIPYARD => 1
         ),
 
-    Legacies_Empire::ID_DEFENSE_LIGHT_LASER => array(
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 1,
-        Legacies_Empire::ID_BUILDING_SHIPYARD          => 2,
-        Legacies_Empire::ID_RESEARCH_LASER_TECHNOLOGY  => 3
+    Element::ID_DEFENSE_LIGHT_LASER => array(
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 1,
+        Element::ID_BUILDING_SHIPYARD          => 2,
+        Element::ID_RESEARCH_LASER_TECHNOLOGY  => 3
         ),
 
-    Legacies_Empire::ID_DEFENSE_HEAVY_LASER => array(
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY => 3,
-        Legacies_Empire::ID_BUILDING_SHIPYARD          => 4,
-        Legacies_Empire::ID_RESEARCH_LASER_TECHNOLOGY  => 6
+    Element::ID_DEFENSE_HEAVY_LASER => array(
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 3,
+        Element::ID_BUILDING_SHIPYARD          => 4,
+        Element::ID_RESEARCH_LASER_TECHNOLOGY  => 6
         ),
 
-    Legacies_Empire::ID_DEFENSE_ION_CANNON => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD             => 6,
-        Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY    => 6,
-        Legacies_Empire::ID_RESEARCH_WEAPON_TECHNOLOGY    => 3,
-        Legacies_Empire::ID_RESEARCH_SHIELDING_TECHNOLOGY => 1
+    Element::ID_DEFENSE_ION_CANNON => array(
+        Element::ID_BUILDING_SHIPYARD             => 6,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY    => 6,
+        Element::ID_RESEARCH_WEAPON_TECHNOLOGY    => 3,
+        Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => 1
         ),
 
-    Legacies_Empire::ID_DEFENSE_GAUSS_CANNON => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD       => 4,
-        Legacies_Empire::ID_RESEARCH_ION_TECHNOLOGY => 4
+    Element::ID_DEFENSE_GAUSS_CANNON => array(
+        Element::ID_BUILDING_SHIPYARD       => 4,
+        Element::ID_RESEARCH_ION_TECHNOLOGY => 4
         ),
 
-    Legacies_Empire::ID_DEFENSE_PLASMA_TURRET => array(
-        Legacies_Empire::ID_BUILDING_SHIPYARD          => 8,
-        Legacies_Empire::ID_RESEARCH_PLASMA_TECHNOLOGY => 7
+    Element::ID_DEFENSE_PLASMA_TURRET => array(
+        Element::ID_BUILDING_SHIPYARD          => 8,
+        Element::ID_RESEARCH_PLASMA_TECHNOLOGY => 7
         ),
 
-    Legacies_Empire::ID_DEFENSE_SMALL_SHIELD_DOME => array(
-        Legacies_Empire::ID_RESEARCH_SHIELDING_TECHNOLOGY => 2,
-        Legacies_Empire::ID_BUILDING_SHIPYARD             => 1
+    Element::ID_DEFENSE_SMALL_SHIELD_DOME => array(
+        Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => 2,
+        Element::ID_BUILDING_SHIPYARD             => 1
         ),
 
-    Legacies_Empire::ID_DEFENSE_LARGE_SHIELD_DOME => array(
-        Legacies_Empire::ID_RESEARCH_SHIELDING_TECHNOLOGY => 6,
-        Legacies_Empire::ID_BUILDING_SHIPYARD             => 6
+    Element::ID_DEFENSE_LARGE_SHIELD_DOME => array(
+        Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => 6,
+        Element::ID_BUILDING_SHIPYARD             => 6
         ),
 
-    Legacies_Empire::ID_SPECIAL_ANTIBALLISTIC_MISSILE => array(
-        Legacies_Empire::ID_BUILDING_MISSILE_SILO => 2
+    Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => array(
+        Element::ID_BUILDING_MISSILE_SILO => 2
         ),
 
-    Legacies_Empire::ID_SPECIAL_INTERPLANETARY_MISSILE => array(
-        Legacies_Empire::ID_BUILDING_MISSILE_SILO => 4
+    Element::ID_SPECIAL_INTERPLANETARY_MISSILE => array(
+        Element::ID_BUILDING_MISSILE_SILO => 4
     ),
 // }}}
 

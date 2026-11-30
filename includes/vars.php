@@ -32,7 +32,6 @@ if (!defined('ROOT_PATH')) {
     die('Hacking attempt');
 }
 
-require_once ROOT_PATH . 'includes/classes/Legacies/Empire.php';
 
 // Fields that track pending messages.
 $messfields = array (

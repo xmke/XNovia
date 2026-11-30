@@ -6,7 +6,10 @@
     "autoload": {
         "psr-4": {
             "Xmke\\Xnova\\": "src/"
-        }
+        },
+        "files": [
+            "src/aliases.php"
+        ]
     },
     "authors": [
         {

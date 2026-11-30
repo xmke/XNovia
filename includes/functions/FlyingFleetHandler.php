@@ -28,87 +28,14 @@
  *
  */
 
+use Xmke\Xnova\Game\Fleet\Mission\MissionDispatcher;
+
 function ProcessDueFleets(): void
 {
-    $now = time();
-    $pending = Database::query(
-        'SELECT fleet_id FROM {{table}} WHERE fleet_mission <> 10 AND (
-         (fleet_mess = 0 AND ((fleet_mission = 15 AND fleet_end_stay <= ?)
-                            OR (fleet_mission <> 15 AND fleet_start_time <= ?)))
-         OR (fleet_mess <> 0 AND fleet_end_time <= ?))
-         ORDER BY fleet_id LIMIT 100',
-        'fleets', [$now, $now, $now]
-    )->fetchAll(PDO::FETCH_COLUMN);
-    foreach ($pending as $id) {
-        Database::transaction(static function () use ($id, $now): void {
-            $fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ? FOR UPDATE', 'fleets', [$id]);
-            if ($fleet === null) {
-                return;
-            }
-            $due = (int) $fleet['fleet_mess'] !== 0 ? $fleet['fleet_end_time']
-                : ((int) $fleet['fleet_mission'] === 15 ? $fleet['fleet_end_stay'] : $fleet['fleet_start_time']);
-            if ($due <= $now) {
-                FlyingFleetHandler($fleet);
-            }
-        });
-    }
+    (new MissionDispatcher())->processDueFleets(time());
 }
 
 function FlyingFleetHandler(array $CurrentFleet): void
 {
-    switch ($CurrentFleet["fleet_mission"]) {
-        case 1:
-            // Attaquer
-            MissionCaseAttack ( $CurrentFleet );
-            break;
-
-        case 2:
-            // Group attack.
-            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
-            break;
-
-        case 3:
-            // Transporter
-            MissionCaseTransport ( $CurrentFleet );
-            break;
-
-        case 4:
-            // Stationner
-            MissionCaseStay ( $CurrentFleet );
-            break;
-
-        case 5:
-            // Hold at an ally's planet.
-            MissionCaseStayAlly ( $CurrentFleet );
-            break;
-
-        case 6:
-            // Espionage fleet
-            MissionCaseSpy ( $CurrentFleet );
-            break;
-
-        case 7:
-            // Coloniser
-            MissionCaseColonisation ( $CurrentFleet );
-            break;
-
-        case 8:
-            // Recyclage
-            MissionCaseRecycling ( $CurrentFleet );
-            break;
-
-        case 9:
-            // Destruction mission (type 9).
-            MissionCaseDestruction ( $CurrentFleet );
-            break;
-
-        case 15:
-            // Expeditions
-            MissionCaseExpedition ( $CurrentFleet );
-            break;
-
-        default: {
-            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
-        }
-    }
+    (new MissionDispatcher())->dispatch($CurrentFleet);
 }

@@ -125,12 +125,11 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['mlst_title'] = $lang['mlst_title'];
 
 		$StartRec           = max(0, ($ViewPage - 1) * 25);
-		$Messages           = Database::query('SELECT `message_id`, `message_from`, `message_owner`, `message_text`, `message_time` FROM {{table}} WHERE `message_type` = ? ORDER BY `message_time` DESC LIMIT ?,25;', 'messages', [$Selected, $StartRec]);
+		$Messages           = Database::query('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_text`, m.`message_time`, u.`username` AS owner_name FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` WHERE m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$Selected, $StartRec]);
 		while ($row = $Messages->fetch(PDO::FETCH_ASSOC)) {
-			$OwnerData = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$row['message_owner']]);
 			$bloc['mlst_id']      = $row['message_id'];
 			$bloc['mlst_from']    = $row['message_from'];
-			$bloc['mlst_to']      = ($OwnerData['username'] ?? '') ." ID:". $row['message_owner'];
+			$bloc['mlst_to']      = ($row['owner_name'] ?? '') ." ID:". $row['message_owner'];
 			$bloc['mlst_text']    = $row['message_text'];
 			$bloc['mlst_time']    = gmdate ( "d. M Y H:i:s", $row['message_time'] );
 

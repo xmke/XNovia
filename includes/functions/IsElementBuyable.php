@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\Game\Element;
+
 function IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, $Incremental = true, $ForDestroy = false) {
     global $pricelist, $resource;
 
@@ -45,9 +47,9 @@ function IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, $Incremental 
     }
 
     $array = array(
-        Legacies_Empire::RESOURCE_METAL,
-        Legacies_Empire::RESOURCE_CRYSTAL,
-        Legacies_Empire::RESOURCE_DEUTERIUM,
+        Element::RESOURCE_METAL,
+        Element::RESOURCE_CRYSTAL,
+        Element::RESOURCE_DEUTERIUM,
         'energy_max'
         );
 

@@ -2,7 +2,7 @@
 
 namespace Xmke\Xnova\Common;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 
 final class FleetDeparture
 {

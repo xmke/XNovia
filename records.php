@@ -38,7 +38,7 @@ includeLang('records');
 
 $parse = [];
 if (is_file($cacheFile) && is_readable($cacheFile) && time() - filemtime($cacheFile) <= $timeDelay) {
-    $parse = \Xmke\Xnova\Common\SerializedArray::decode(ReadFromFile($cacheFile));
+    $parse = \Xmke\Xnova\Common\SerializedArray::decode((is_readable($cacheFile) ? file_get_contents($cacheFile) : false));
 }
 if ($parse === [])
 {

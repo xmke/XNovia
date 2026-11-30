@@ -1,0 +1,75 @@
+<?php
+
+namespace Xmke\Xnova\Game\Fleet\Mission;
+
+use Database;
+use PDO;
+
+/**
+ * Deliver the cargo to the target planet.
+ */
+final class TransportMission implements FleetMission
+{
+    public function process(array $FleetRow): void
+    {
+    	global $lang;
+
+    	$QryStartPlanet   = "SELECT name, id_owner FROM {{table}} ";
+    	$QryStartPlanet  .= "WHERE ";
+    	$QryStartPlanet  .= "`galaxy` = ? AND ";
+    	$QryStartPlanet  .= "`system` = ? AND ";
+    	$QryStartPlanet  .= "`planet` = ? AND ";
+    	$QryStartPlanet  .= "`planet_type` = ?;";
+    	$StartPlanet      = Database::fetch($QryStartPlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
+    	$StartName        = $StartPlanet['name'];
+    	$StartOwner       = $StartPlanet['id_owner'];
+
+    	$QryTargetPlanet  = "SELECT name, id_owner FROM {{table}} ";
+    	$QryTargetPlanet .= "WHERE ";
+    	$QryTargetPlanet .= "`galaxy` = ? AND ";
+    	$QryTargetPlanet .= "`system` = ? AND ";
+    	$QryTargetPlanet .= "`planet` = ? AND ";
+    	$QryTargetPlanet .= "`planet_type` = ?;";
+    	$TargetPlanet     = Database::fetch($QryTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+    	$TargetName       = $TargetPlanet['name'];
+    	$TargetOwner      = $TargetPlanet['id_owner'];
+
+    	if ($FleetRow['fleet_mess'] == 0) {
+    		if ($FleetRow['fleet_start_time'] < time()) {
+    			StoreGoodsToPlanet ($FleetRow, false);
+    			$Message         = sprintf( $lang['sys_tran_mess_owner'],
+    									$TargetName, GetTargetAddressLink($FleetRow, ''),
+    									$FleetRow['fleet_resource_metal'], $lang['Metal'],
+    									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
+    									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
+
+    			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
+    			if ($TargetOwner <> $StartOwner) {
+    				$Message         = sprintf( $lang['sys_tran_mess_user'],
+    										$StartName, GetStartAddressLink($FleetRow, ''),
+    										$TargetName, GetTargetAddressLink($FleetRow, ''),
+    										$FleetRow['fleet_resource_metal'], $lang['Metal'],
+    										$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
+    										$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
+    				SendSimpleMessage ( $TargetOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
+    			}
+
+    			$QryUpdateFleet  = "UPDATE {{table}} SET ";
+    			$QryUpdateFleet .= "`fleet_resource_metal` = '0' , ";
+    			$QryUpdateFleet .= "`fleet_resource_crystal` = '0' , ";
+    			$QryUpdateFleet .= "`fleet_resource_deuterium` = '0' , ";
+    			$QryUpdateFleet .= "`fleet_mess` = '1' ";
+    			$QryUpdateFleet .= "WHERE `fleet_id` = ? ";
+    			$QryUpdateFleet .= "LIMIT 1 ;";
+    			Database::query($QryUpdateFleet, 'fleets', [$FleetRow['fleet_id']]);
+    		}
+    	} else {
+    		if ($FleetRow['fleet_end_time'] < time()) {
+    			$Message             = sprintf ($lang['sys_tran_mess_back'], $StartName, GetStartAddressLink($FleetRow, ''));
+    			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
+    			RestoreFleetToPlanet ( $FleetRow, true );
+    			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
+    		}
+    	}
+    }
+}

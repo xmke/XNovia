@@ -28,18 +28,20 @@
  *
  */
 
-require_once ROOT_PATH . 'includes/classes/Legacies/Empire/Shipyard.php';
+use Xmke\Xnova\Game\Shipyard;
+use Xmke\Xnova\Game\Element;
+
 
 function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
     global $lang, $resource, $MustacheEngine;
 
     // Without a shipyard nothing can be built
-    if (!isset($currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]] == 0) {
-        message($lang['need_hangar'], $lang['tech'][Legacies_Empire::ID_BUILDING_SHIPYARD]);
+    if (!isset($currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]] == 0) {
+        message($lang['need_hangar'], $lang['tech'][Element::ID_BUILDING_SHIPYARD]);
         return;
     }
 
-    $shipyard = Legacies_Empire_Shipyard::factory($currentPlanet, $currentUser);
+    $shipyard = Shipyard::factory($currentPlanet, $currentUser);
     if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
         foreach ($_POST['fmenge'] as $shipId => $count) {
             $shipId = intval($shipId);
@@ -58,7 +60,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
     $TabIndex  = 0;
     $PageTable = "";
     $types = include ROOT_PATH . 'includes/data/types.php';
-    foreach ($types[Legacies_Empire::TYPE_DEFENSE] as $shipId) {
+    foreach ($types[Element::TYPE_DEFENSE] as $shipId) {
         if ($shipyard->checkAvailability($shipId)) {
             // Available to build.
 
@@ -102,9 +104,9 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
                 }
                 //@todo
                 $PageTable .= '<br /><a onclick="document.getElementById(\'fmenge:'.$shipId.'\').value=\''.strval($maxElements).'\';" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
-            } else if (in_array($shipId, array(Legacies_Empire::ID_DEFENSE_SMALL_SHIELD_DOME, Legacies_Empire::ID_DEFENSE_LARGE_SHIELD_DOME))) {
+            } else if (in_array($shipId, array(Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME))) {
                 $PageTable .= '<span style="color:red">Limite de construction atteinte.</span>';
-            } else if (in_array($shipId, array(Legacies_Empire::ID_DEFENSE_SMALL_SHIELD_DOME, Legacies_Empire::ID_DEFENSE_LARGE_SHIELD_DOME))) {
+            } else if (in_array($shipId, array(Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME))) {
                 $PageTable .= '<span style="color:red">Silo plein.</span>';
             }
             $PageTable .= '</td>';

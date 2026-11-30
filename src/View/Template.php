@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\View;
+
+use Minifier\TinyMinify;
+use Mustache\Engine;
+
+/**
+ * Loads (and caches minified copies of) the Mustache templates of the theme.
+ */
+final class Template
+{
+    private static ?Engine $engine = null;
+
+    public static function engine(): Engine
+    {
+        // Escaping keeps existing entities: some legacy columns (planet names) are stored pre-escaped.
+        return self::$engine ??= new Engine([
+            'escape' => static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+        ]);
+    }
+
+    /**
+     * Template source by name, e.g. "overview_body" or "admin/left_menu".
+     */
+    public static function get(string $name): string
+    {
+        if (!preg_match('~^[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)*$~D', $name)) {
+            throw new \InvalidArgumentException('Invalid template name.');
+        }
+        $file = TEMPLATE_DIR . '/' . TEMPLATE_NAME . "/{$name}.tpl";
+        $cacheFile = ROOT_PATH . 'cache/' . $name . '.tpl.cache';
+        $useCache = !defined('NO_TEMPLATE_CACHE');
+        if ($useCache && is_readable($file) && is_readable($cacheFile) && filemtime($cacheFile) >= filemtime($file)) {
+            $cached = file_get_contents($cacheFile);
+            if ($cached !== false) {
+                return $cached;
+            }
+        }
+
+        $source = is_readable($file) ? file_get_contents($file) : false;
+        if ($source === false) {
+            error_log('XNova template could not be read: ' . $name);
+            return '';
+        }
+        if ($useCache) {
+            $source = TinyMinify::html($source);
+            $directory = dirname($cacheFile);
+            if (is_dir($directory) && is_writable($directory) && (!is_file($cacheFile) || is_writable($cacheFile))) {
+                file_put_contents($cacheFile, $source, LOCK_EX);
+            }
+        }
+        return $source;
+    }
+
+    /**
+     * Render a named template.
+     */
+    public static function render(string $name, array $data = []): string
+    {
+        return self::engine()->render(self::get($name), $data);
+    }
+}

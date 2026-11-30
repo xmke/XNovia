@@ -31,21 +31,27 @@
 function BuildFlyingFleetTable () {
 	global $lang, $MustacheEngine;
 	$TableTPL     = gettemplate('admin/fleet_rows');
-	$FlyingFleets = Database::query("SELECT * FROM {{table}} ORDER BY `fleet_end_time` ASC;", 'fleets');
+	// Owner and target names come with the fleets (one query instead of 2 per fleet).
+	$FlyingFleets = Database::query(
+		'SELECT f.*, o.username AS owner_name, t.username AS target_name
+		 FROM {{table}}fleets AS f
+		 LEFT JOIN {{table}}users AS o ON o.id = f.fleet_owner
+		 LEFT JOIN {{table}}users AS t ON t.id = f.fleet_target_owner
+		 ORDER BY f.fleet_end_time ASC',
+		''
+	);
 	$table = "";
 	while ( $CurrentFleet = $FlyingFleets->fetch(PDO::FETCH_ASSOC) ) {
-		$FleetOwner       = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentFleet['fleet_owner']]);
-		$TargetOwner      = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentFleet['fleet_target_owner']]);
 		$Bloc['Id']       = $CurrentFleet['fleet_id'];
 		$Bloc['Mission']  = CreateMissionPopupLink ( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
 		$Bloc['Mission'] .= "<br>". (($CurrentFleet['fleet_mess'] == 1) ? "R" : "A" );
 
 		$Bloc['Fleet']    = CreateFleetPopupLink ( $CurrentFleet, $lang['tech'][200], '' );
-		$Bloc['St_Owner'] = "[". $CurrentFleet['fleet_owner'] ."]<br>". e($FleetOwner['username']);
+		$Bloc['St_Owner'] = "[". $CurrentFleet['fleet_owner'] ."]<br>". e((string) $CurrentFleet['owner_name']);
 		$Bloc['St_Posit'] = "[".$CurrentFleet['fleet_start_galaxy'] .":". $CurrentFleet['fleet_start_system'] .":". $CurrentFleet['fleet_start_planet'] ."]<br>". ( ($CurrentFleet['fleet_start_type'] == 1) ? "[P]": (($CurrentFleet['fleet_start_type'] == 2) ? "D" : "L"  )) ."";
 		$Bloc['St_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_start_time']);
-		if (is_array($TargetOwner)) {
-			$Bloc['En_Owner'] = "[". $CurrentFleet['fleet_target_owner'] ."]<br>". e($TargetOwner['username']);
+		if ($CurrentFleet['target_name'] !== null) {
+			$Bloc['En_Owner'] = "[". $CurrentFleet['fleet_target_owner'] ."]<br>". e($CurrentFleet['target_name']);
 		} else {
 			$Bloc['En_Owner'] = "";
 		}

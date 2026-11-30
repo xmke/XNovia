@@ -89,10 +89,10 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 	$CurrentBuildtLvl = $CurrentPlanet[ $resource[$BuildID] ];
 
 	$BuildLevel       = ($CurrentBuildtLvl > 0) ? $CurrentBuildtLvl : 1;
-	$Prod[1]          = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-	$Prod[2]          = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-	$Prod[3]          = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-	$Prod[4]          = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
+	$Prod[1]          = (floor(($ProdGrid[$BuildID]['formula']['metal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp)     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+	$Prod[2]          = (floor(($ProdGrid[$BuildID]['formula']['crystal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp)   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+	$Prod[3]          = (floor(($ProdGrid[$BuildID]['formula']['deuterium'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+	$Prod[4]          = (floor(($ProdGrid[$BuildID]['formula']['energy'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp)    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
 	$BuildLevel       = "";
 
 	$ActualProd       = floor($Prod[$BuildID] ?? 0);
@@ -110,10 +110,10 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 	$ProdFirst = 0;
 	for ( $BuildLevel = $BuildStartLvl; $BuildLevel < $BuildStartLvl + 10; $BuildLevel++ ) {
 		if ($BuildID != 42) {
-			$Prod[1] = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-			$Prod[2] = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-			$Prod[3] = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-			$Prod[4] = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
+			$Prod[1] = (floor(($ProdGrid[$BuildID]['formula']['metal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp)     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+			$Prod[2] = (floor(($ProdGrid[$BuildID]['formula']['crystal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp)   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+			$Prod[3] = (floor(($ProdGrid[$BuildID]['formula']['deuterium'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+			$Prod[4] = (floor(($ProdGrid[$BuildID]['formula']['energy'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp)    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
 
 			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
 			if ($ProdFirst > 0) {

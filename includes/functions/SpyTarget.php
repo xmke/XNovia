@@ -73,7 +73,7 @@ function SpyTarget ( $TargetPlanet, $Mode, $TitleString ) {
 		while ($CurrentLook < $Loops) {
 			$row     = 0;
 			for ($Item = $ResFrom[$CurrentLook]; $Item <= $ResTo[$CurrentLook]; $Item++) {
-				if ( $TargetPlanet[$resource[$Item]] > 0) {
+				if (isset($resource[$Item]) && ($TargetPlanet[$resource[$Item]] ?? 0) > 0) {
 					if ($row == 0) {
 						$String  .= "<tr>";
 					}

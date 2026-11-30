@@ -1,40 +1,15 @@
 <?php
-/**
- * This file is part of XNova:Legacies
- *
- * @license http://www.gnu.org/licenses/gpl-3.0.txt
- * @see http://www.xnova-ng.org/
- *
- * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
- * All rights reserved.
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- *                                --> NOTICE <--
- *  This file is part of the core development branch, changing its contents will
- * make you unable to use the automatic updates manager. Please refer to the
- * documentation for further information about customizing XNova.
- *
- */
+
+namespace Xmke\Xnova\Game;
+
+use Database;
+use PDO;
 
 /**
- *
- * Enter description here ...
- * @author Greg
- *
+ * Shipyard queue of a planet (ships and defenses): what can be built and the
+ * progress of the queue.
  */
-class Legacies_Empire_Shipyard
+final class Shipyard
 {
     protected $_currentPlanet = null;
     protected $_currentUser = null;
@@ -43,9 +18,9 @@ class Legacies_Empire_Shipyard
     private $_now = 0;
 
     protected $_resourcesTypes = array(
-        Legacies_Empire::RESOURCE_METAL,
-        Legacies_Empire::RESOURCE_CRYSTAL,
-        Legacies_Empire::RESOURCE_DEUTERIUM
+        Element::RESOURCE_METAL,
+        Element::RESOURCE_CRYSTAL,
+        Element::RESOURCE_DEUTERIUM
         );
 
     protected static $_instances = array();
@@ -86,7 +61,7 @@ class Legacies_Empire_Shipyard
         $sql = "UPDATE {{table}} AS planet SET ";
         $parameters = [];
 
-        $fieldList = array_merge($reslist[Legacies_Empire::TYPE_SHIP], $reslist[Legacies_Empire::TYPE_DEFENSE]);
+        $fieldList = array_merge($reslist[Element::TYPE_SHIP], $reslist[Element::TYPE_DEFENSE]);
         foreach ($fieldList as $field) {
             $column = $resource[$field];
             $sql .= "`{$column}`=?,";
@@ -118,7 +93,7 @@ SQL_EOF;
             return $this;
         }
 
-        if (!in_array($shipId, $reslist[Legacies_Empire::TYPE_SHIP]) && !in_array($shipId, $reslist[Legacies_Empire::TYPE_DEFENSE])) {
+        if (!in_array($shipId, $reslist[Element::TYPE_SHIP]) && !in_array($shipId, $reslist[Element::TYPE_DEFENSE])) {
             return $this;
         }
 
@@ -194,19 +169,19 @@ SQL_EOF;
         }
 
         foreach ($requirements[$shipId] as $requirement => $level) {
-            if (in_array($requirement, $reslist[Legacies_Empire::TYPE_BUILDING]) &&
+            if (in_array($requirement, $reslist[Element::TYPE_BUILDING]) &&
                 isset($this->_currentPlanet[$resource[$requirement]]) &&
                 $this->_currentPlanet[$resource[$requirement]] >= $level) {
                 continue;
-            } else if (in_array($requirement, $reslist[Legacies_Empire::TYPE_RESEARCH]) &&
+            } else if (in_array($requirement, $reslist[Element::TYPE_RESEARCH]) &&
                 isset($this->_currentUser[$resource[$requirement]]) &&
                 $this->_currentUser[$resource[$requirement]] >= $level) {
                 continue;
-            } else if (in_array($requirement, $reslist[Legacies_Empire::TYPE_DEFENSE]) &&
+            } else if (in_array($requirement, $reslist[Element::TYPE_DEFENSE]) &&
                 isset($this->_currentPlanet[$resource[$requirement]]) &&
                 $this->_currentPlanet[$resource[$requirement]] >= $level) {
                 continue;
-            } else if (in_array($requirement, $reslist[Legacies_Empire::TYPE_SHIP]) &&
+            } else if (in_array($requirement, $reslist[Element::TYPE_SHIP]) &&
                 isset($this->_currentPlanet[$resource[$requirement]]) &&
                 $this->_currentPlanet[$resource[$requirement]] >= $level) {
                 continue;
@@ -232,10 +207,10 @@ SQL_EOF;
         global $pricelist, $resource;
 
         $resources = array(
-            Legacies_Empire::RESOURCE_METAL,
-            Legacies_Empire::RESOURCE_CRYSTAL,
-            Legacies_Empire::RESOURCE_DEUTERIUM,
-            Legacies_Empire::RESOURCE_ENERGY
+            Element::RESOURCE_METAL,
+            Element::RESOURCE_CRYSTAL,
+            Element::RESOURCE_DEUTERIUM,
+            Element::RESOURCE_ENERGY
             );
 
         $qty = 0;
@@ -250,25 +225,25 @@ SQL_EOF;
         }
 
         $limitedElementsQty = array(
-            Legacies_Empire::ID_DEFENSE_SMALL_SHIELD_DOME      => array(
-                'current'   => $this->_currentPlanet[$resource[Legacies_Empire::ID_DEFENSE_SMALL_SHIELD_DOME]],
-                'requested' => $this->_currentPlanet[$resource[Legacies_Empire::ID_DEFENSE_SMALL_SHIELD_DOME]],
+            Element::ID_DEFENSE_SMALL_SHIELD_DOME      => array(
+                'current'   => $this->_currentPlanet[$resource[Element::ID_DEFENSE_SMALL_SHIELD_DOME]],
+                'requested' => $this->_currentPlanet[$resource[Element::ID_DEFENSE_SMALL_SHIELD_DOME]],
                 'limit'     => 1
                 ),
-            Legacies_Empire::ID_DEFENSE_LARGE_SHIELD_DOME      => array(
-                'current'   => $this->_currentPlanet[$resource[Legacies_Empire::ID_DEFENSE_LARGE_SHIELD_DOME]],
-                'requested' => $this->_currentPlanet[$resource[Legacies_Empire::ID_DEFENSE_LARGE_SHIELD_DOME]],
+            Element::ID_DEFENSE_LARGE_SHIELD_DOME      => array(
+                'current'   => $this->_currentPlanet[$resource[Element::ID_DEFENSE_LARGE_SHIELD_DOME]],
+                'requested' => $this->_currentPlanet[$resource[Element::ID_DEFENSE_LARGE_SHIELD_DOME]],
                 'limit'     => 1
                 ),
-            Legacies_Empire::ID_SPECIAL_ANTIBALLISTIC_MISSILE  => array(
-                'current'   => $this->_currentPlanet[$resource[Legacies_Empire::ID_SPECIAL_ANTIBALLISTIC_MISSILE]],
-                'requested' => $this->_currentPlanet[$resource[Legacies_Empire::ID_SPECIAL_ANTIBALLISTIC_MISSILE]],
-                'limit'     => $this->_currentPlanet[$resource[Legacies_Empire::ID_BUILDING_MISSILE_SILO]] * 10
+            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE  => array(
+                'current'   => $this->_currentPlanet[$resource[Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE]],
+                'requested' => $this->_currentPlanet[$resource[Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE]],
+                'limit'     => $this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] * 10
                 ),
-            Legacies_Empire::ID_SPECIAL_INTERPLANETARY_MISSILE => array(
-                'current'   => $this->_currentPlanet[$resource[Legacies_Empire::ID_SPECIAL_INTERPLANETARY_MISSILE]],
-                'requested' => $this->_currentPlanet[$resource[Legacies_Empire::ID_SPECIAL_INTERPLANETARY_MISSILE]],
-                'limit'     => $this->_currentPlanet[$resource[Legacies_Empire::ID_BUILDING_MISSILE_SILO]] * 5
+            Element::ID_SPECIAL_INTERPLANETARY_MISSILE => array(
+                'current'   => $this->_currentPlanet[$resource[Element::ID_SPECIAL_INTERPLANETARY_MISSILE]],
+                'requested' => $this->_currentPlanet[$resource[Element::ID_SPECIAL_INTERPLANETARY_MISSILE]],
+                'limit'     => $this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] * 5
                 )
             );
 
@@ -314,19 +289,19 @@ SQL_EOF;
 
         $scale = 30;
 
-        $totalCost = bcmul(bcadd($pricelist[$shipId][Legacies_Empire::RESOURCE_METAL], $pricelist[$shipId][Legacies_Empire::RESOURCE_CRYSTAL]), $qty, $scale);
+        $totalCost = bcmul(bcadd($pricelist[$shipId][Element::RESOURCE_METAL], $pricelist[$shipId][Element::RESOURCE_CRYSTAL]), $qty, $scale);
         $speedFactor = $game_config['game_speed'];
 
-        $shipyardSpeedup = bcdiv(1, bcadd($this->_currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]], 1, $scale), $scale);
-        $naniteSpeedup = bcpow(.5, $this->_currentPlanet[$resource[Legacies_Empire::ID_BUILDING_NANITE_FACTORY]], $scale);
+        $shipyardSpeedup = bcdiv(1, bcadd($this->_currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]], 1, $scale), $scale);
+        $naniteSpeedup = bcpow(.5, $this->_currentPlanet[$resource[Element::ID_BUILDING_NANITE_FACTORY]], $scale);
         $structuresSpeedup = bcmul($shipyardSpeedup, $naniteSpeedup, $scale);
 
         $officerSpeedup = 1;
-        if (in_array($shipId, $reslist[Legacies_Empire::TYPE_SHIP])) {
+        if (in_array($shipId, $reslist[Element::TYPE_SHIP])) {
             $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrat'] * .05);
-        } else if (in_array($shipId, $reslist[Legacies_Empire::TYPE_SPECIAL])) {
+        } else if (in_array($shipId, $reslist[Element::TYPE_SPECIAL])) {
             $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrat'] * .05);
-        } else if (in_array($shipId, $reslist[Legacies_Empire::TYPE_DEFENSE])) {
+        } else if (in_array($shipId, $reslist[Element::TYPE_DEFENSE])) {
             $officerSpeedup = 1 - ($this->_currentUser['rpg_defender'] * .375);
         }
 

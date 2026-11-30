@@ -28,19 +28,21 @@
  *
  */
 
-require_once ROOT_PATH . 'includes/classes/Legacies/Empire/Shipyard.php';
+use Xmke\Xnova\Game\Shipyard;
+use Xmke\Xnova\Game\Element;
+
 
 function FleetBuildingPage(&$currentPlanet, &$currentUser)
 {
     global $lang, $resource, $MustacheEngine;
 
     // Without a shipyard nothing can be built
-    if (!isset($currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]] == 0) {
-        message($lang['need_hangar'], $lang['tech'][Legacies_Empire::ID_BUILDING_SHIPYARD]);
+    if (!isset($currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]] == 0) {
+        message($lang['need_hangar'], $lang['tech'][Element::ID_BUILDING_SHIPYARD]);
         return;
     }
 
-    $shipyard = Legacies_Empire_Shipyard::factory($currentPlanet, $currentUser);
+    $shipyard = Shipyard::factory($currentPlanet, $currentUser);
     if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
         foreach ($_POST['fmenge'] as $shipId => $count) {
             $shipId = intval($shipId);
@@ -52,7 +54,7 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
                 continue;
             }
 
-            if ($shipId == Legacies_Empire::ID_SHIP_DEATH_STAR && $currentUser['rpg_destroyer'] == 1) { // FIXME: Officers
+            if ($shipId == Element::ID_SHIP_DEATH_STAR && $currentUser['rpg_destroyer'] == 1) { // FIXME: Officers
                 $count = $count * 2;
             }
 
@@ -66,7 +68,7 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
     $tableIndex = 0;
     $types = include ROOT_PATH . 'includes/data/types.php';
     $PageTable = "";
-    foreach ($types[Legacies_Empire::TYPE_SHIP] as $shipId) {
+    foreach ($types[Element::TYPE_SHIP] as $shipId) {
         if ($shipyard->checkAvailability($shipId)) {
             // Available to build.
             // Check that at least one unit can be bought

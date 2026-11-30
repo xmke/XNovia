@@ -36,15 +36,12 @@ header('Referrer-Policy: same-origin');
 
 require realpath(dirname(__FILE__)) . '/vendor/autoload.php';
 
-use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Core\Config;
+use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\View\Template;
 
-function getmicrotime(){
-    list($usec, $sec) = explode(" ",microtime());
-    return ((float)$usec + (float)$sec);
-}
-$StartPageGeneration = getmicrotime();
-$SqlQueries = 0;
+$StartPageGeneration = microtime(true);
 session_start([
     'use_strict_mode' => 1,
     'use_only_cookies' => 1,
@@ -55,8 +52,7 @@ session_start([
 
 define('ROOT_PATH', realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR);
 
-// Escaping keeps existing entities: some legacy columns (planet names) are stored pre-escaped.
-$MustacheEngine = new Engine(['escape' => static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)]);
+$MustacheEngine = Template::engine();
 
 define('VERSION', '2021a');
 
@@ -77,10 +73,12 @@ define('TEMPLATE_NAME', 'OpenGame');
 include(ROOT_PATH . 'includes/constants.php');
 include(ROOT_PATH . 'includes/functions.php');
 include(ROOT_PATH . 'includes/unlocalised.php');
-include(ROOT_PATH . 'includes/todofleetcontrol.php');
+// Game functions (one function or a small group of related functions per file).
+foreach (glob(ROOT_PATH . 'includes/functions/*.php') as $functionFile) {
+    require_once $functionFile;
+}
 include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
-include(ROOT_PATH . 'includes/db.php');
 include(ROOT_PATH . 'includes/strings.php');
 
 // Every state-changing form must carry the session CSRF token (added to all
@@ -89,9 +87,9 @@ if (isPostRequest() && !defined('CSRF_CHECKED_BY_PAGE')) {
     requireCsrfPost();
 }
 
-$query = Database::query('SELECT config_name, config_value FROM {{table}}', 'config');
-while($row = $query->fetch(PDO::FETCH_ASSOC)) {
-    $game_config[$row['config_name']] = $row['config_value'];
+$game_config = Config::all();
+if (($game_config['debug'] ?? '0') === '1') {
+    Database::enableQueryLog();
 }
 
 if (!defined('DISABLE_IDENTITY_CHECK')) {

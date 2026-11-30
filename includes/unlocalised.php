@@ -28,266 +28,111 @@
  *
  */
 
-use Minifier\TinyMinify;
 use Xmke\Xnova\Common\Language;
-
-function MergeUserTechnology($user){
-    $userTechnologies = Database::fetch('SELECT * FROM {{table}} WHERE `uid` = ? LIMIT 1;', "users_tech", [$user['id']]);
-    if(isset($userTechnologies)){
-        $user+= $userTechnologies;
-    }
-	return $user;
-}
-
-
+use Xmke\Xnova\Game\Fleet\FleetArray;
+use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Template;
 
 /**
- * Decode a stored "id,count;id,count;" fleet string into [shipId => count].
- * Unknown ships and non-positive counts are dropped.
- *
- * @return array<int, int>
+ * Add the technology levels (users_tech) to a player record (no query when already merged).
+ */
+function MergeUserTechnology($user)
+{
+    if (!is_array($user) || !isset($user['id'])) {
+        return $user;
+    }
+    if (array_key_exists('spy_tech', $user)) {
+        return $user;
+    }
+    return $user + (Database::fetch('SELECT * FROM {{table}} WHERE `uid` = ? LIMIT 1;', 'users_tech', [$user['id']]) ?? []);
+}
+
+/**
+ * @return array<int, int> [shipId => count]
  */
 function ParseFleetArray(?string $fleetArray): array
 {
     global $reslist;
 
-    $ships = [];
-    foreach (explode(';', (string) $fleetArray) as $group) {
-        [$ship, $amount] = array_pad(explode(',', $group, 2), 2, null);
-        $shipId = filter_var($ship, FILTER_VALIDATE_INT);
-        $count = filter_var($amount, FILTER_VALIDATE_INT);
-        if ($shipId !== false && $count !== false && $count > 0 && in_array($shipId, $reslist['fleet'], true)) {
-            $ships[$shipId] = ($ships[$shipId] ?? 0) + $count;
-        }
-    }
-    return $ships;
+    return FleetArray::decode($fleetArray, $reslist['fleet']);
 }
 
-/**
- * Encode [shipId => count] back to the stored fleet string format.
- */
 function BuildFleetArray(array $ships): string
 {
-    $fleet = '';
-    foreach ($ships as $shipId => $count) {
-        if ($count > 0) {
-            $fleet .= (int) $shipId . ',' . (int) $count . ';';
-        }
-    }
-    return $fleet;
+    return FleetArray::encode($ships);
 }
 
-function GetTargetDistance($OrigGalaxy, $DestGalaxy, $OrigSystem, $DestSystem, $OrigPlanet, $DestPlanet) {
-    $distance = 0;
-
-    if (($OrigGalaxy - $DestGalaxy) != 0) {
-        $distance = abs($OrigGalaxy - $DestGalaxy) * 20000;
-    } elseif (($OrigSystem - $DestSystem) != 0) {
-        $distance = abs($OrigSystem - $DestSystem) * 5 * 19 + 2700;
-    } elseif (($OrigPlanet - $DestPlanet) != 0) {
-        $distance = abs($OrigPlanet - $DestPlanet) * 5 + 1000;
-    } else {
-        $distance = 5;
-    }
-
-    return $distance;
+function GetTargetDistance($OrigGalaxy, $DestGalaxy, $OrigSystem, $DestSystem, $OrigPlanet, $DestPlanet): int
+{
+    return Navigation::distance((int) $OrigGalaxy, (int) $DestGalaxy, (int) $OrigSystem, (int) $DestSystem, (int) $OrigPlanet, (int) $DestPlanet);
 }
 
-// Calculate travel time from the fleet's maximum speed.
-function GetMissionDuration ($GameSpeed, $MaxFleetSpeed, $Distance, $SpeedFactor) {
-    $Duration = 0;
-    $Duration = round(((35000 / $GameSpeed * sqrt($Distance * 10 / $MaxFleetSpeed) + 10) / $SpeedFactor));
-
-    return $Duration;
+function GetMissionDuration($GameSpeed, $MaxFleetSpeed, $Distance, $SpeedFactor): int
+{
+    return Navigation::duration($GameSpeed, $MaxFleetSpeed, $Distance, (float) $SpeedFactor);
 }
 
-// Return the adjusted fleet speed factor.
-function GetGameSpeedFactor () {
+function GetGameSpeedFactor(): float
+{
     global $game_config;
 
-    return $game_config['fleet_speed'] / 2500;
+    return Navigation::gameSpeedFactor($game_config['fleet_speed']);
 }
 
 /**
- *  Calculate the fleet speed using the player's technologies.
- *  Includes drive upgrades.
+ * Speeds of every ship of $FleetArray, or of the single ship $Fleet when it is not 0.
+ *
+ * @return array<int, float>|float
  */
-function GetFleetMaxSpeed ($FleetArray, $Fleet, $Player) {
-    global $reslist, $pricelist;
-
-    if ($Fleet != 0) {
-        $FleetArray[$Fleet] =  1;
-    }
-    $speedalls = array();
-    foreach ($FleetArray as $Ship => $Count) {
-        if ($Ship == 202) {
-            if ($Player['impulse_motor_tech'] >= 5) {
-                $speedalls[$Ship] = $pricelist[$Ship]['speed2'] + (($pricelist[$Ship]['speed'] * $Player['impulse_motor_tech']) * 0.2);
-            } else {
-                $speedalls[$Ship] = $pricelist[$Ship]['speed']  + (($pricelist[$Ship]['speed'] * $Player['combustion_tech']) * 0.1);
-            }
-        }
-        if ($Ship == 203 or $Ship == 204 or $Ship == 209 or $Ship == 210) {
-            $speedalls[$Ship] = $pricelist[$Ship]['speed'] + (($pricelist[$Ship]['speed'] * $Player['combustion_tech']) * 0.1);
-        }
-        if ($Ship == 205 or $Ship == 206 or $Ship == 208) {
-            $speedalls[$Ship] = $pricelist[$Ship]['speed'] + (($pricelist[$Ship]['speed'] * $Player['impulse_motor_tech']) * 0.2);
-        }
-        if ($Ship == 211) {
-            if ($Player['hyperspace_motor_tech'] >= 8) {
-                $speedalls[$Ship] = $pricelist[$Ship]['speed2'] + (($pricelist[$Ship]['speed'] * $Player['hyperspace_motor_tech']) * 0.3);
-            } else {
-                $speedalls[$Ship] = $pricelist[$Ship]['speed']  + (($pricelist[$Ship]['speed'] * $Player['impulse_motor_tech']) * 0.2);
-            }
-        }
-        if ($Ship == 207 or $Ship == 213 or $Ship == 214 or $Ship == 215 or $Ship == 216) {
-            $speedalls[$Ship] = $pricelist[$Ship]['speed'] + (($pricelist[$Ship]['speed'] * $Player['hyperspace_motor_tech']) * 0.3);
-        }
-    }
-    if ($Fleet != 0) {
-        $ShipSpeed = isset($speedalls[$Ship]) ? $speedalls[$Ship] : 0; // e.g. solar satellites
-        $speedalls = $ShipSpeed;
-    }
-
-    return $speedalls;
-}
-
-// ----------------------------------------------------------------------------------------------------------------
-// Calculate base fuel consumption using the player's technologies.
-function GetShipConsumption ( $Ship, $Player ) {
+function GetFleetMaxSpeed($FleetArray, $Fleet, $Player)
+{
     global $pricelist;
-    if ($Player['impulse_motor_tech'] >= 5) {
-        $Consumption  = $pricelist[$Ship]['consumption2'];
-    } else {
-        $Consumption  = $pricelist[$Ship]['consumption'];
+
+    if ($Fleet != 0) {
+        return Navigation::shipSpeed((int) $Fleet, $Player, $pricelist);
     }
-
-    return $Consumption;
+    return Navigation::fleetSpeeds($FleetArray, $Player, $pricelist);
 }
 
-// ----------------------------------------------------------------------------------------------------------------
-// Calculate fuel consumption for this mission.
-function GetFleetConsumption ($FleetArray, $SpeedFactor, $MissionDuration, $MissionDistance, $FleetMaxSpeed, $Player) {
+function GetShipConsumption($Ship, $Player): float
+{
+    global $pricelist;
 
-    $consumption = 0;
-    $basicConsumption = 0;
-    foreach ($FleetArray as $Ship => $Count) {
-        if ($Ship > 0) {
-            $ShipSpeed         = GetFleetMaxSpeed ( array(), $Ship, $Player );
-            $ShipConsumption   = GetShipConsumption ( $Ship, $Player );
-            $spd               = 35000 / ($MissionDuration * $SpeedFactor - 10) * sqrt( $MissionDistance * 10 / $ShipSpeed );
-            $basicConsumption  = $ShipConsumption * $Count;
-            $consumption      += $basicConsumption * $MissionDistance / 35000 * (($spd / 10) + 1) * (($spd / 10) + 1);
-        }
-    }
-
-    $consumption = round($consumption) + 1;
-
-    return $consumption;
+    return Navigation::shipConsumption((int) $Ship, $Player, $pricelist);
 }
 
-// ----------------------------------------------------------------------------------------------------------------
-//
-// Format values for display.
-//
+function GetFleetConsumption($FleetArray, $SpeedFactor, $MissionDuration, $MissionDistance, $FleetMaxSpeed, $Player): int
+{
+    global $pricelist;
 
-// Format a duration in days, hours, minutes and seconds.
-function pretty_time ($seconds) {
-    $day = floor($seconds / (24 * 3600));
-    $wholeSeconds = (int) $seconds;
-    $hs = intdiv($wholeSeconds, 3600) % 24;
-    $ms = intdiv($wholeSeconds, 60) % 60;
-    $sr = $wholeSeconds % 60;
-
-    if ($hs < 10) { $hh = "0" . $hs; } else { $hh = $hs; }
-    if ($ms < 10) { $mm = "0" . $ms; } else { $mm = $ms; }
-    if ($sr < 10) { $ss = "0" . $sr; } else { $ss = $sr; }
-
-    $time = '';
-    if ($day != 0) { $time .= $day . 'j '; }
-    if ($hs  != 0) { $time .= $hh . 'h ';  } else { $time .= '00h '; }
-    if ($ms  != 0) { $time .= $mm . 'm ';  } else { $time .= '00m '; }
-    $time .= $ss . 's';
-
-    return $time;
+    return Navigation::consumption($FleetArray, (float) $SpeedFactor, $MissionDuration, $MissionDistance, $Player, $pricelist);
 }
 
-// Format a duration in minutes.
-function pretty_time_hour ($seconds) {
-    $min = intdiv((int) $seconds, 60) % 60;
-
-    $time = '';
-    if ($min != 0) { $time .= $min . 'min '; }
-
-    return $time;
+function pretty_time($seconds): string
+{
+    return Format::duration($seconds);
 }
 
-// Format the construction time and its description.
-function ShowBuildTime ($time) {
+function pretty_time_hour($seconds): string
+{
+    return Format::minutes($seconds);
+}
+
+function ShowBuildTime($time): string
+{
     global $lang;
 
-    return "<br>". $lang['ConstructionTime'] .": " . pretty_time($time);
+    return "<br>" . $lang['ConstructionTime'] . ": " . Format::duration($time);
 }
 
-// ----------------------------------------------------------------------------------------------------------------
-//
-function add_points ($resources, $userid) {
-    return false;
-}
-
-function remove_points ($resources, $userid) {
-    return false;
-}
-
-function get_userdata () {
-    return '';
-}
-
-// ----------------------------------------------------------------------------------------------------------------
-//
-// Fonction de lecture / ecriture / exploitation de templates
-//
-function ReadFromFile($filename) {
-    $content = @file_get_contents ($filename);
-    return $content;
-}
-
-function saveToFile($filename, $content) {
-    $content = file_put_contents($filename, $content);
-}
-
-function getTemplate($templateName) {
-    $filename = TEMPLATE_DIR . '/' . TEMPLATE_NAME . "/{$templateName}.tpl";
-    $cacheFile = ROOT_PATH . 'cache/' . $templateName . '.tpl.cache';
-    if (!defined('NO_TEMPLATE_CACHE') && is_readable($filename) && is_readable($cacheFile)
-        && filemtime($cacheFile) >= filemtime($filename)) {
-        $cached = ReadFromFile($cacheFile);
-        if ($cached !== false) {
-            return $cached;
-        }
-    }
-
-    $fileContent = ReadFromFile($filename);
-    if ($fileContent === false) {
-        error_log('XNova template could not be read: ' . $templateName);
-        return '';
-    }
-    if (!defined('NO_TEMPLATE_CACHE')) {
-        $fileContent = TinyMinify::html($fileContent);
-        $directory = dirname($cacheFile);
-        if (is_dir($directory) && is_writable($directory) && (!is_file($cacheFile) || is_writable($cacheFile))) {
-            file_put_contents($cacheFile, $fileContent, LOCK_EX);
-        }
-    }
-    return $fileContent;
+function getTemplate($templateName): string
+{
+    return Template::get((string) $templateName);
 }
 
 /**
- * String localization.
- *
- * @param string $filename
- * @param string $extension
- * @return void
+ * Load a language file: the default language first, then the player's language on top.
  */
 function includeLang($filename, $extension = '.mo')
 {
@@ -306,8 +151,6 @@ function includeLang($filename, $extension = '.mo')
     }
 }
 
-// ----------------------------------------------------------------------------------------------------------------
-//
 // Display the origin coordinates as a link.
 function GetStartAddressLink ( $FleetRow, $FleetType ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$FleetRow['fleet_start_galaxy']."&system=".$FleetRow['fleet_start_system']."\" ". $FleetType ." >";

@@ -147,7 +147,7 @@ function LoadCostTable($f) {
         return $rows;
     }
 
-    require_once __DIR__ . '/includes/classes/Legacies/Empire.php';
+    require_once __DIR__ . '/vendor/autoload.php';
     $types = require __DIR__ . '/includes/data/types.php';
     $prices = require __DIR__ . '/includes/data/prices.php';
     require __DIR__ . '/language/en/tech.mo';

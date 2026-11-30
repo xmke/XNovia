@@ -79,10 +79,11 @@ include(ROOT_PATH . 'includes/debug.class.php');
 include(ROOT_PATH . 'includes/constants.php');
 include(ROOT_PATH . 'includes/functions.php');
 include(ROOT_PATH . 'includes/unlocalised.php');
-include(ROOT_PATH . 'includes/todofleetcontrol.php');
+foreach (glob(ROOT_PATH . 'includes/functions/*.php') as $functionFile) {
+    require_once $functionFile;
+}
 include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
-include(ROOT_PATH . 'includes/db.php');
 include(ROOT_PATH . 'includes/strings.php');
 
 include(ROOT_PATH . 'includes/migrateinfo.php');
