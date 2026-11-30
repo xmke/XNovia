@@ -43,6 +43,8 @@ Run `php install/migrate-utf8.php --apply` to convert those tables, then run the
 
 For an existing installation, run `php install/migrate-authentication.php` before using the updated site. PHP must support Argon2id. Existing MD5 password hashes are upgraded after a successful sign-in. Existing sessions and legacy remember-me cookies require users to sign in again. Password recovery requires working PHP mail delivery and an email address verified in the account settings. Existing addresses are unverified until the account holder completes this step.
 
+For Apache deployment, enable the project's `.htaccess` rules (Options, FileInfo and AuthConfig) or apply the same rules to the virtual host. Run the PHP development server on loopback only. Deploy HTTPS for public hosting and keep the web installer inaccessible from the internet.
+
 The conversion uses each column's declared source encoding and may widen `TEXT` columns to preserve capacity. Review any text that was already stored with corrupted characters separately.
 
 ## Project status
