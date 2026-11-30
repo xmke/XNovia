@@ -35,13 +35,14 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
 
-		$parse = $lang;
+		$parse = $lang + ['csrf_token' => csrfToken()];
 
 		$mode = isset($_GET['mode']) ? $_GET['mode'] : "";
 
 		if ($mode != 'change') {
 			$parse['Name'] = "Nom du joueur";
 		} elseif ($mode == 'change') {
+            requireCsrfPost();
 			$nam = $_POST['nam'];
 			Database::query('DELETE FROM {{table}} WHERE who2=?', 'banned', [$nam]);
 			Database::query('UPDATE {{table}} SET bana=0, banaday=0 WHERE username=?', "users", [$nam]);

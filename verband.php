@@ -174,7 +174,8 @@ require_once dirname(__FILE__) .'/common.php';
 
 		if ($f['fleet_mess'] == 0) {
 			$page .= "     <form action=\"fleetback.php\" method=\"post\">
-      <input name=\"zawracanie\" value=" . $f['fleet_id'] . " type=hidden>
+      <input name=\"csrf_token\" value=\"" . csrfToken() . "\" type=\"hidden\">
+      <input name=\"fleetid\" value=" . $f['fleet_id'] . " type=hidden>
          <input value=\" Retour \" type=\"submit\">
        </form></th>";
 		} else $page .= "&nbsp;</th>";

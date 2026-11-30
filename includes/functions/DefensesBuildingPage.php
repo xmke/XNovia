@@ -127,7 +127,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             );
         $BuildQueue = $MustacheEngine->render(gettemplate('buildings_script'), $parse);
     }
-    $parse = $lang;
+    $parse = $lang + ['csrf_token' => csrfToken()];
     // The page markup is in $PageTable.
     $parse['buildlist']    = $PageTable;
     // The active construction queue is in $BuildQueue.

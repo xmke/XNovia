@@ -32,6 +32,7 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 	includeLang('fleet');
+    requireCsrfPost();
 
 	$BoxTitle   = $lang['fl_error'];
 	$TxtColor   = "red";

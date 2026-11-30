@@ -1,6 +1,7 @@
 <br /><br />
 <h2>{{{adm_opt_title}}}</h2>
 <form action="" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <input type="hidden" name="opt_save" value="1">
 <table width="519" style="color:#FFFFFF">
 <tbody>

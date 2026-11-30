@@ -45,6 +45,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         $DelDat     = ( !empty($_POST['deldat']) ) ? true : false;
         $CurrPage   = ( !empty($_POST['curr'])   ) ? max(1, (int) $_POST['curr']) : 1;
         $Selected   = (int) ($_POST['selected_type'] ?? 0);
+        if ($DelSel || $DelDat || isset($_POST['delit'])) {
+            requireCsrfPost();
+        }
         $SelType    = (int) ($_POST['type'] ?? $Selected);
         $SelPage    = max(1, (int) ($_POST['page'] ?? 1));
 
@@ -73,8 +76,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
                 $ViewPage = $MaxPage;
             }
         } elseif ($DelSel == true) {
-            foreach($_POST['sele'] as $MessId => $Value) {
-                if ($Value = "on") {
+            foreach ((array) ($_POST['sele'] ?? []) as $MessId => $Value) {
+                if ($Value === "on" && filter_var($MessId, FILTER_VALIDATE_INT)) {
                     Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$MessId]);
                 }
             }
@@ -92,7 +95,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         $Mess     = Database::fetch('SELECT COUNT(*) AS `max` FROM {{table}} WHERE `message_type` = ?;', 'messages', [$Selected]);
         $MaxPage  = ceil ( ($Mess['max'] / 25) );
 
-		$parse                      = $lang;
+		$parse = $lang + ['csrf_token' => csrfToken()];
 		$parse['mlst_data_page']    = $ViewPage;
 		$parse['mlst_data_pagemax'] = $MaxPage;
 		$parse['mlst_data_sele']    = $Selected;

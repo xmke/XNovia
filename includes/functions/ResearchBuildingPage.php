@@ -30,7 +30,7 @@
 
 function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $ThePlanet)
 {
-	global $lang, $resource, $reslist, $_GET, $MustacheEngine;
+	global $lang, $resource, $reslist, $MustacheEngine;
 
 	$CurrentUser = MergeUserTechnology($CurrentUser);
 
@@ -47,9 +47,9 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 	}
 
 	// Process requested construction actions.
-	if (isset($_GET['cmd'])) {
-		$TheCommand = $_GET['cmd'];
-		$Techno     = $_GET['tech'];
+	if (isset($_POST['cmd'])) {
+		$TheCommand = $_POST['cmd'];
+		$Techno     = ($_POST['tech'] ?? null);
 		if ( is_numeric($Techno) ) {
 			if ( in_array($Techno, $reslist['tech']) ) {
 				// The technology has already been validated.
@@ -114,7 +114,8 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 				}
 			}
 		} else {
-			ResetThisFuckingCheater($CurrentUser['id']); //sanction
+			http_response_code(400);
+            exit;
 			$bContinue = false;
 			
 		}
@@ -152,13 +153,16 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 								$TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
 							}
 						} else {
-							$TechnoLink  = "<a href=\"buildings.php?mode=research&cmd=search&tech=".$Tech."\">";
+							$TechnoLink = '<form action="buildings.php?mode=research" method="post">'
+                                . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
+                                . '<input type="hidden" name="tech" value="' . (int) $Tech . '">'
+                                . '<button type="submit" name="cmd" value="search">';
 							if ($LevelToDo == 1) {
 								$TechnoLink .= "<font color=#00FF00>". $lang['Rechercher'] ."</font>";
 							} else {
 								$TechnoLink .= "<font color=#00FF00>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
 							}
-							$TechnoLink  .= "</a>";
+							$TechnoLink .= "</button></form>";
 						}
 					} else {
 						if ($LevelToDo == 1) {
@@ -172,7 +176,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 					// Construction is in progress.
 					if ($ThePlanet["b_tech_id"] == $Tech) {
 						// C'est le technologie en cours de recherche
-						$bloc       = $lang;
+						$bloc = $lang + ['csrf_token' => csrfToken()];
 						if ($ThePlanet['id'] != $CurrentPlanet['id']) {
 							// Research is taking place on another planet.
 							$bloc['tech_time']  = $ThePlanet["b_tech"] - time();

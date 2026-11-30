@@ -2,6 +2,7 @@
 <br><br>
 <h2>{{{mlst_title}}}</h2>
 <form action="" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <input type="hidden" name="curr" value="{{{mlst_data_page}}}">
 <input type="hidden" name="pmax" value="{{{mlst_data_pagemax}}}">
 <input type="hidden" name="selected_type" value="{{mlst_data_sele}}">

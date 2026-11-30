@@ -41,6 +41,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 
 	if (in_array((int) $CurrentUser['authlevel'], array(LEVEL_ADMIN))) {
 		if (($_POST['opt_save'] ?? '') === '1') {
+            requireCsrfPost();
 			// Jeu Ouvert ou Fermé !
 			if (isset($_POST['closed']) && $_POST['closed'] == 'on') {
 				$game_config['game_disable']         = "1";
@@ -228,7 +229,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			AdminMessage ('Options changees avec succes !', 'Succes', '?');
 		} else {
 
-			$parse                           = $lang;
+			$parse = $lang + ['csrf_token' => csrfToken()];
 			$parse['game_name']              = $game_config['game_name'];
 			$parse['game_speed']             = $game_config['game_speed'];
 			$parse['fleet_speed']            = $game_config['fleet_speed'];

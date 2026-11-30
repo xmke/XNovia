@@ -3,7 +3,11 @@
 <tbody>
 <tr>
 	<td class="c" align="center">
-    	<a href="{{destroyurl}}">{{nfo_destroy}}: {{name}} {{nfo_level}} {{levelvalue}} ?</a>
+        <form action="buildings.php" method="post">
+            <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+            <input type="hidden" name="building" value="{{destroy_id}}">
+            <button type="submit" name="cmd" value="destroy">{{nfo_destroy}}: {{name}} {{nfo_level}} {{levelvalue}} ?</button>
+        </form>
 	</td>
 </tr><tr>
 	<th>{{nfo_needed}} : {{nfo_metal}}:<b>{{metal}}</b> {{nfo_crysta}}:<b>{{crystal}}</b> {{nfo_deuter}}:<b>{{deuterium}}</b></th>

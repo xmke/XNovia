@@ -40,8 +40,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		$PageTpl   = gettemplate("admin/banned");
 
-		$parse     = $lang;
+		$parse = $lang + ['csrf_token' => csrfToken()];
 		if ($mode == 'banit') {
+            requireCsrfPost();
 			$name              = $_POST['name'];
 			$reas              = $_POST['why'];
 			$days              = $_POST['days'];

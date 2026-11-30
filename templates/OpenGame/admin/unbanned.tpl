@@ -1,6 +1,7 @@
 <br><br>
 <h2>D&eacute;bannir un joueur </h2>
 <form action="unbanned.php?mode=change" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="409" style="color:#FFFFFF">
 <tbody>
 <tr>

@@ -33,6 +33,14 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 	includeLang('buildings');
+    if (isset($_GET['cmd'])) {
+        http_response_code(405);
+        header('Allow: POST');
+        exit;
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        requireCsrfPost();
+    }
 
 	// Update the construction queue when needed.
 	UpdatePlanetBuildingQueue ( $planetrow, $user );

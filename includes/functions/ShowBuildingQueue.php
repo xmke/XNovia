@@ -28,6 +28,15 @@
  *
  */
 
+function queueActionForm(string $command, int $listId, string $label): string
+{
+    return '<form action="buildings.php" method="post">'
+        . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
+        . '<input type="hidden" name="listid" value="' . $listId . '">'
+        . '<button type="submit" name="cmd" value="' . htmlspecialchars($command) . '">'
+        . htmlspecialchars($label) . '</button></form>';
+}
+
 function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 	global $lang;
 
@@ -75,7 +84,7 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 					$ListIDRow .= "	<td class=\"k\">";
 					if ($ListID == 1) {
 						$ListIDRow .= "		<div id=\"blc\" class=\"z\">". $BuildTime ."<br>";
-						$ListIDRow .= "		<a href=\"buildings.php?listid=". $ListID ."&amp;cmd=cancel&amp;planet=". $PlanetID ."\">". $lang['DelFirstQueue'] ."</a></div>";
+                        $ListIDRow .= queueActionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
 						$ListIDRow .= "		<script language=\"JavaScript\">";
 						$ListIDRow .= "			pp = \"". $BuildTime ."\";\n";      // temps necessaire (a compter de maintenant et sans ajouter time() )
 						$ListIDRow .= "			pk = \"". $ListID ."\";\n";         // id index (dans la liste de construction)
@@ -86,7 +95,7 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 						$ListIDRow .= "		<strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";
 					} else {
 						$ListIDRow .= "		<font color=\"red\">";
-						$ListIDRow .= "		<a href=\"buildings.php?listid=". $ListID ."&amp;cmd=remove&amp;planet=". $PlanetID ."\">". $lang['DelFromQueue'] ."</a></font>";
+                        $ListIDRow .= queueActionForm('remove', (int) $ListID, $lang['DelFromQueue']) . "</font>";
 					}
 					$ListIDRow .= "	</td>";
 					$ListIDRow .= "</tr>";

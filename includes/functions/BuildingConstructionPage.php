@@ -29,7 +29,7 @@
  */
 
 function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
-	global $lang, $resource, $reslist, $game_config, $_GET, $MustacheEngine;
+	global $lang, $resource, $reslist, $game_config, $MustacheEngine;
 
 	CheckPlanetUsedFields ( $CurrentPlanet );
 
@@ -38,13 +38,13 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 	$Allowed['3'] = array( 12, 14, 21, 22, 23, 24, 34, 41, 42, 43);
 
 	// Process requested construction actions.
-	if (isset($_GET['cmd'])) {
+	if (isset($_POST['cmd'])) {
 		// Handle a construction request.
 		$bThisIsCheated = false;
 		$bDoItNow       = false;
-		$TheCommand     = $_GET['cmd'];
-		$Element        = isset($_GET['building']) ? $_GET['building'] : "";
-		$ListID         = isset($_GET['listid']) ? $_GET['listid'] : "";
+		$TheCommand     = $_POST['cmd'];
+		$Element        = isset($_POST['building']) ? $_POST['building'] : "";
+		$ListID         = isset($_POST['listid']) ? $_POST['listid'] : "";
 		if ( !empty ( $Element )) {
 			if ( !strchr ( $Element, " ") ) {
 				if ( !strchr ( $Element, ",") ) {
@@ -89,7 +89,8 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 					break;
 			} // switch
 		} elseif ($bThisIsCheated == true) {
-			ResetThisFuckingCheater ( $CurrentUser['id'] );
+			http_response_code(400);
+            exit;
 		}
 	}
 
@@ -122,7 +123,8 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 			if (IsTechnologyAvailable($CurrentUser, $CurrentPlanet, $Element)) {
 				$HaveRessources        = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, false);
 				$parse                 = array();
-				$parse['i']            = $Element;
+				$parse['i'] = $Element;
+                $parse['csrf_token'] = csrfToken();
 				$BuildingLevel         = $CurrentPlanet[$resource[$Element]];
 				$parse['nivel']        = ($BuildingLevel == 0) ? "" : " (". $lang['level'] ." ". $BuildingLevel .")";
 				$parse['n']            = $ElementName;

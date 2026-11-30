@@ -14,7 +14,11 @@
 	</td>
 	<td class="k">
 	{{#BuildStartOK}}
-		<a href="?cmd=insert&building={{i}}"><font color=#00FF00>{{BuildClickLabel}}</font></a>
+		<form action="buildings.php" method="post">
+            <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+            <input type="hidden" name="building" value="{{i}}">
+            <button type="submit" name="cmd" value="insert">{{BuildClickLabel}}</button>
+        </form>
 	{{/BuildStartOK}}
 	{{^BuildStartOK}}
 		<font color=#FF0000>{{BuildClickLabel}}</font>

@@ -1,3 +1,9 @@
+<form action="buildings.php?mode=research" method="post">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <input type="hidden" name="tech" value="{{tech_id}}">
+    <button type="submit" name="cmd" value="cancel">{{cancel}}</button>
+    {{tech_name}}
+</form>
 <div id="brp" class="z"></div>
 <script   type="text/javascript">
 v = new Date();
@@ -15,7 +21,7 @@ function t(){
 		if ( m > 59 ) { h = Math.floor( m / 60 ); m = m - h * 60; }
 		if ( s < 10 ) { s = "0" + s }
 		if ( m < 10 ) { m = "0" + m }
-		brp.innerHTML = h + ':' + m + ':' + s + '<br><a href=buildings.php?mode=research&cmd=cancel&tech={{tech_id}}>{{cancel}}<br>{{{tech_name}}}</a>';
+		brp.innerHTML = h + ':' + m + ':' + s;
 	}
 	window.setTimeout("t();",999);
 }
