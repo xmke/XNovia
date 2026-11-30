@@ -28,6 +28,7 @@
  *
  */
 
+require_once dirname(__DIR__) . '/includes/error-reporting.php';
 header('Content-Type: text/html; charset=UTF-8');
 
 $configPath = dirname(__DIR__) . '/config.php';

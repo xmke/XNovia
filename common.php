@@ -28,6 +28,7 @@
  *
  */
 
+require_once __DIR__ . '/includes/error-reporting.php';
 header('Content-Type: text/html; charset=UTF-8');
 
 require realpath(dirname(__FILE__)) . '/vendor/autoload.php';
@@ -48,13 +49,6 @@ session_start([
     'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
     'cookie_samesite' => 'Lax',
 ]);
-
-if (in_array(strtolower(getenv('DEBUG')), array('1', 'on', 'true'))) {
-    define('DEBUG', true);
-}
-
-!defined('DEBUG') || @ini_set('display_errors', false);
-!defined('DEBUG') || @error_reporting(E_ALL);
 
 define('ROOT_PATH', realpath(dirname(__FILE__)) . DIRECTORY_SEPARATOR);
 
