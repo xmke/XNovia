@@ -61,14 +61,14 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			if ($ForDestroy == false) {
 				// Update mining experience.
 				if (in_array($Element, $XPBuildings)) {
-					$AjoutXP                        = $Units / 1000;
-					$CurrentUser['xpminier']       += $AjoutXP;
+					$AddedXp                        = $Units / 1000;
+					$CurrentUser['xp_miner']       += $AddedXp;
 				}
 			} else {
 				// Update mining experience.
 				if (in_array($Element, $XPBuildings)) {
-					$AjoutXP                        = ($Units * 3) / 1000;
-					$CurrentUser['xpminier']       -= $AjoutXP;
+					$AddedXp                        = ($Units * 3) / 1000;
+					$CurrentUser['xp_miner']       -= $AddedXp;
 				}
 			}
 
@@ -122,10 +122,10 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id']]);
 
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
-			$QryUpdateUser   .= "`xpminier` = ? ";
+			$QryUpdateUser   .= "`xp_miner` = ? ";
 			$QryUpdateUser   .= "WHERE ";
 			$QryUpdateUser   .= "`id` = ?;";
-			Database::query($QryUpdateUser, 'users', [$CurrentUser['xpminier'], $CurrentUser['id']]);
+			Database::query($QryUpdateUser, 'users', [$CurrentUser['xp_miner'], $CurrentUser['id']]);
 
 			$RetValue = true;
 		} else {

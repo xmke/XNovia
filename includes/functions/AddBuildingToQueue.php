@@ -50,7 +50,6 @@ function AddBuildingToQueue ( &$CurrentPlanet, $CurrentUser, $Element, $AddMode 
 	} else {
 		$QueueID      = false;
 	}
-	
 
 	if ( $QueueID != false ) {
 		// Check whether the item is already in the queue.

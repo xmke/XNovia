@@ -71,21 +71,11 @@ function ShowGalaxyFooter ( $Galaxy, $System,  $CurrentMIP, $CurrentRC, $Current
 	$Result .= "<th class=c colspan=8><!--<div id=\"fleetstatus\"></div>-->";
 	$Result .= "<table style=\"font-weight: bold\" width=\"100%\" id=\"fleetstatustable\">";
 	$Result .= "<!-- will be filled with content later on while processing ajax replys -->";
-//	$Result .= "<tr style=\"display: none; align:left\" id=\"fleetstatusrow\">";
-//	$Result .= "<th colspan=8><div style=\"align:left\" id=\"fleetstatus\"></div></th>";
-//	$Result .= "</tr>";
+
 	$Result .= "</table>";
 	$Result .= "</th>";
 	$Result .= "\n";
 	$Result .= "</tr>";
-/*
-<tr style=\"display: none;\" id=\"fleetstatusrow\"><th colspan="8"><!--<div id="fleetstatus"></div>-->
-<table style="font-weight: bold;" width=100% id="fleetstatustable">
-<!-- will be filled with content later on while processing ajax replys -->
-</table>
-</th>
-</tr>
-*/
 	return $Result;
 }
 

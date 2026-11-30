@@ -13,7 +13,7 @@ function installQueryIndexes(PDO $connection, string $prefix): int
             'fleet_origin' => 'fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_start_type',
             'fleet_destination' => 'fleet_end_galaxy, fleet_end_system, fleet_end_planet, fleet_end_type',
         ],
-        'iraks' => ['missile_owner_time' => 'owner, zeit'],
+        'iraks' => ['missile_owner_time' => 'owner, impact_time'],
         'messages' => ['message_owner_type' => 'message_owner, message_type'],
         'notes' => ['note_owner' => 'owner'],
         'planets' => [

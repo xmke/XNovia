@@ -43,10 +43,10 @@ function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) {
 
 		// Build the player's planet selector.
 		$PlanetList = array();
-		//$parse['planetlist'] = '';
+
 		$ThisUsersPlanets    = SortUserPlanets ( $CurrentUser );
 		while ($CurPlanet = $ThisUsersPlanets->fetch(PDO::FETCH_BOTH)) {
-			if ($CurPlanet["destruyed"] == 0) {
+			if ($CurPlanet["destroyed"] == 0) {
 				$PlanetList[] = array("currentSelectedPlanet" => $CurPlanet['id'] == $CurrentUser['current_planet'], "id" => $CurPlanet['id'], "name" => $CurPlanet['name'], "galaxy" => $CurPlanet['galaxy'], "system" => $CurPlanet['system'], "planet" => $CurPlanet['planet']);
 			}
 		}

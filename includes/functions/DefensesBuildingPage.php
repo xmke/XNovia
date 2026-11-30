@@ -33,7 +33,7 @@ require_once ROOT_PATH . 'includes/classes/Legacies/Empire/Shipyard.php';
 function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
     global $lang, $resource, $MustacheEngine;
 
-    // S'il n'y a pas de Chantier
+    // Without a shipyard nothing can be built
     if (!isset($currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]] == 0) {
         message($lang['need_hangar'], $lang['tech'][Legacies_Empire::ID_BUILDING_SHIPYARD]);
         return;
@@ -73,7 +73,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             // Start the row.
             $PageTable .= "\n<tr>";
 
-            // Imagette + Link vers la page d'info
+            // Thumbnail with a link to the information page
             $PageTable .= "<th class=l>";
             $PageTable .= "<a href=infos.php?gid=".$shipId.">";
             $PageTable .= "<img border=0 src=\"skins/epicblue/gebaeude/".$shipId.".gif\" align=top width=120 height=120></a>";
@@ -85,13 +85,13 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br>";
             // Show the price and any missing resources.
             $PageTable .= GetElementPrice($currentUser, $currentPlanet, $shipId, false);
-            // On affiche le temps de construction (c'est toujours tellement plus joli)
+            // Construction time
             $PageTable .= ShowBuildTime($BuildOneElementTime);
             $PageTable .= "</td>";
 
             // Case nombre d'elements a construire
             $PageTable .= "<td class=k>";
-            // Si ... Et Seulement si je peux construire je mets la p'tite zone de saisie
+            // Quantity field, only when the element can be built
             $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
             if (bccomp($maxElements, 0) > 0) {
                 $TabIndex++;
@@ -138,9 +138,4 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
     display($page, $lang['Defense']);
 
 }
-// Version History
-// - 1.0 Modularisation
-// - 1.1 Enforce the maximum number of units per queue entry.
-// - 1.2 Correction limitation bouclier meme si en queue de fabrication
-//
 ?>

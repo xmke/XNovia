@@ -1,66 +1,75 @@
 <?php
 /**
- * Tis file is part of XNova:Legacies
- *
- * @license http://www.gnu.org/licenses/gpl-3.0.txt
- * @see http://www.xnova-ng.org/
- *
- * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
- * All rights reserved.
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- *                                --> NOTICE <--
- *  This file is part of the core development branch, changing its contents will
- * make you unable to use the automatic updates manager. Please refer to the
- * documentation for further information about customizing XNova.
- *
- */
+* Tis file is part of XNova:Legacies
+*
+* @license http://www.gnu.org/licenses/gpl-3.0.txt
+* @see http://www.xnova-ng.org/
+*
+* Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
+* All rights reserved.
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*
+*                                --> NOTICE <--
+*  This file is part of the core development branch, changing its contents will
+* make you unable to use the automatic updates manager. Please refer to the
+* documentation for further information about customizing XNova.
+*
+*/
 
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
+require_once dirname(dirname(__FILE__)) .'/common.php';
 
-function mass_message_run($parent){
-	if($_POST["mode"] == "change"){
-		if(isset($_POST["tresc"])&& $_POST["tresc"] != ''){
-			$game_config['tresc'] = $parent->safe_get_post_var("tresc");
-		}
-		if(isset($_POST["temat"])&& $_POST["temat"] != ''){
-			$game_config['temat'] = $parent->safe_get_post_var("temat");
-		}
-		$kolor = 'red';
-		if($game_config['tresc'] !='' and $game_config['temat']){
-			$sq = Database::query("SELECT `id` FROM {{table}}", "users");
-			while($u = $sq->fetch(PDO::FETCH_ASSOC)){
-				Database::query('INSERT INTO {{table}} SET
-					`message_owner`=?,
-					`message_sender`=\'1\' ,
-					`message_time`=?,
-					`message_type`=\'0\',
-					`message_from`=?,
-					`message_subject`=?,
-					`message_text`=?
-					', "messages", [$u['id'], (time()), '<font color="' . ($kolor) . '">Administracja</font>', '<font color="' . ($kolor) . '">' . ($game_config['temat']) . '</font>', '<font color="' . ($kolor) . '"><b>' . ($game_config['tresc']) . '</b></font>']);
-				Database::query('UPDATE {{table}} SET new_message=new_message+1 WHERE id=?', 'users', [$u['id']]);
+if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
+	if ($_POST){
+		if(isset($_GET['mode']) && $_GET['mode'] == "change") {
+			if (isset($_POST["message_text"]) && $_POST["message_text"] != '') {
+				$game_config['message_text'] = $_POST['message_text'];
 			}
-			$parent->smarty->assign("message","<font color=\"lime\">Wysłałeś wiadomość do wszystkich graczy</font>");
+			if (isset($_POST["message_subject"]) && $_POST["message_subject"] != '') {
+				$game_config['message_subject'] = $_POST['message_subject'];
+			}
+			if ($user['authlevel'] == LEVEL_ADMIN) {
+				$senderColor = 'red';
+				$rankLabel = 'Administrator';
+			} elseif ($user['authlevel'] == LEVEL_OPERATOR) {
+				$senderColor = 'skyblue';
+				$rankLabel = 'Operator';
+			} elseif ($user['authlevel'] == LEVEL_MODERATOR) {
+				$senderColor = 'yellow';
+				$rankLabel = 'Moderator';
+			}
+			if ($game_config['message_text'] != '' and $game_config['message_subject']) {
+				$sq      = Database::query("SELECT `id` FROM {{table}}", "users");
+				$Time    = time();
+				$From    = "<font color=\"". $senderColor ."\">". $rankLabel ." ".e($user['username'])."</font>";
+				$Subject = "<font color=\"". $senderColor ."\">". $game_config['message_subject'] ."</font>";
+				$Message = "<font color=\"". $senderColor ."\"><b>". $game_config['message_text'] ."</b></font>";
+				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
+					SendSimpleMessage ( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
+				}
+				message("OK !", "Complete", "../overview.php", 3);
+			}
 		}
+	} else {
+			$parse = $lang + $game_config;
+			$parse['debug'] = ($game_config['debug'] == 1) ? " checked='checked'/":'';
+			$page = $MustacheEngine->render(gettemplate('admin/mass_message_body'), $parse);
+			display($page, '', false, true);
+		}
+	} else {
+		message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
-	$parent->smarty->display("mass_message.tpl");
-}
-
-function mass_message_info(){
-	return array("name" => "Send MassMessages","description"=>"Sends messagess to all players","default_weight"=>"0");
-}

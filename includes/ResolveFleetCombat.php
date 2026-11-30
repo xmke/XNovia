@@ -74,11 +74,11 @@ function ResolveFleetCombat ($CurrentSet, $TargetSet, $CurrentTechno, $TargetTec
 
 		if (!is_null($CurrentSet)) {
 			foreach($CurrentSet as $a => $b) {
-				$CurrentSet[$a]["armor"] = $CurrentSet[$a]['count'] * ($pricelist[$a]['metal'] + $pricelist[$a]['crystal']) / 10 * (1 + (0.1 * ($CurrentTechno["defence_tech"]) + (0.05 * $CurrentPlayer['rpg_amiral'])));
+				$CurrentSet[$a]["armor"] = $CurrentSet[$a]['count'] * ($pricelist[$a]['metal'] + $pricelist[$a]['crystal']) / 10 * (1 + (0.1 * ($CurrentTechno["defence_tech"]) + (0.05 * $CurrentPlayer['rpg_admiral'])));
 				$rand = rand(80, 120) / 100;
-				$CurrentSet[$a]["shield"] = $CurrentSet[$a]['count'] * $CombatCaps[$a]['shield'] * (1 + (0.1 * $CurrentTechno["shield_tech"]) + (0.05 * $CurrentPlayer['rpg_amiral'])) * $rand;
+				$CurrentSet[$a]["shield"] = $CurrentSet[$a]['count'] * $CombatCaps[$a]['shield'] * (1 + (0.1 * $CurrentTechno["shield_tech"]) + (0.05 * $CurrentPlayer['rpg_admiral'])) * $rand;
 				$shipAttack = $CombatCaps[$a]['attack'];
-				$technologies = (1 + (0.1 * $CurrentTechno["military_tech"]+(0.05 * $CurrentPlayer['rpg_amiral'])));
+				$technologies = (1 + (0.1 * $CurrentTechno["military_tech"]+(0.05 * $CurrentPlayer['rpg_admiral'])));
 				$rand = rand(80, 120) / 100;
 				$count = $CurrentSet[$a]['count'];
 				$CurrentSet[$a]["attack"] = $count * $shipAttack * $technologies * $rand;
@@ -93,11 +93,11 @@ function ResolveFleetCombat ($CurrentSet, $TargetSet, $CurrentTechno, $TargetTec
 
 		if (!is_null($TargetSet)) {
 			foreach($TargetSet as $a => $b) {
-				$TargetSet[$a]["armor"] = $TargetSet[$a]['count'] * ($pricelist[$a]['metal'] + $pricelist[$a]['crystal']) / 10 * (1 + (0.1 * ($TargetTechno["defence_tech"]) + (0.05 * $TargetPlayer['rpg_amiral'])));
+				$TargetSet[$a]["armor"] = $TargetSet[$a]['count'] * ($pricelist[$a]['metal'] + $pricelist[$a]['crystal']) / 10 * (1 + (0.1 * ($TargetTechno["defence_tech"]) + (0.05 * $TargetPlayer['rpg_admiral'])));
 				$rand = rand(80, 120) / 100;
-				$TargetSet[$a]["shield"] = $TargetSet[$a]['count'] * $CombatCaps[$a]['shield'] * (1 + (0.1 * $TargetTechno["shield_tech"])+ (0.05 * $TargetPlayer['rpg_amiral'])) * $rand;
+				$TargetSet[$a]["shield"] = $TargetSet[$a]['count'] * $CombatCaps[$a]['shield'] * (1 + (0.1 * $TargetTechno["shield_tech"])+ (0.05 * $TargetPlayer['rpg_admiral'])) * $rand;
 				$shipAttack = $CombatCaps[$a]['attack'];
-				$technologies = (1 + (0.1 * $TargetTechno["military_tech"]) + (0.05 * $TargetPlayer['rpg_amiral']));
+				$technologies = (1 + (0.1 * $TargetTechno["military_tech"]) + (0.05 * $TargetPlayer['rpg_admiral']));
 				$rand = rand(80, 120) / 100;
 				$count = $TargetSet[$a]['count'];
 				$TargetSet[$a]["attack"] = $count * $shipAttack * $technologies * $rand;
@@ -202,7 +202,7 @@ function ResolveFleetCombat ($CurrentSet, $TargetSet, $CurrentTechno, $TargetTec
 
 		$rounds[$i]["attacker"]["shield"] = $attackerShield;
 		$rounds[$i]["defender"]["shield"] = $defenderShield;
-		// print_r($rounds[$i]);
+
 		$TargetSet = $defenderIndex;
 		$CurrentSet = $attackerIndex;
 	}
@@ -265,11 +265,11 @@ function ResolveFleetCombat ($CurrentSet, $TargetSet, $CurrentTechno, $TargetTec
 		$winner = "w";
 	}
 
-	$debris['metal']    = ((($attackerDebrisBefore['metal']   - $attackerDebrisAfter['metal'])   + ($defenderDebrisBefore['metal']   - $defenderDebrisAfter['metal']))   * ($game_config['Fleet_Cdr'] / 100));
-	$debris['crystal']  = ((($attackerDebrisBefore['crystal'] - $attackerDebrisAfter['crystal']) + ($defenderDebrisBefore['crystal'] - $defenderDebrisAfter['crystal'])) * ($game_config['Fleet_Cdr'] / 100));
+	$debris['metal']    = ((($attackerDebrisBefore['metal']   - $attackerDebrisAfter['metal'])   + ($defenderDebrisBefore['metal']   - $defenderDebrisAfter['metal']))   * ($game_config['fleet_debris_percentage'] / 100));
+	$debris['crystal']  = ((($attackerDebrisBefore['crystal'] - $attackerDebrisAfter['crystal']) + ($defenderDebrisBefore['crystal'] - $defenderDebrisAfter['crystal'])) * ($game_config['fleet_debris_percentage'] / 100));
 
-	$debris['metal']   += ((($attackerDebrisBefore['metal']   - $attackerDebrisAfter['metal'])   + ($defenderDebrisBefore['metal']   - $defenderDebrisAfter['metal']))   * ($game_config['Defs_Cdr'] / 100));
-	$debris['crystal'] += ((($attackerDebrisBefore['crystal'] - $attackerDebrisAfter['crystal']) + ($defenderDebrisBefore['crystal'] - $defenderDebrisAfter['crystal'])) * ($game_config['Defs_Cdr'] / 100));
+	$debris['metal']   += ((($attackerDebrisBefore['metal']   - $attackerDebrisAfter['metal'])   + ($defenderDebrisBefore['metal']   - $defenderDebrisAfter['metal']))   * ($game_config['defense_debris_percentage'] / 100));
+	$debris['crystal'] += ((($attackerDebrisBefore['crystal'] - $attackerDebrisAfter['crystal']) + ($defenderDebrisBefore['crystal'] - $defenderDebrisAfter['crystal'])) * ($game_config['defense_debris_percentage'] / 100));
 
 	$debris["attacker"] = (($attackerDebrisBefore['metal'] - $attackerDebrisAfter['metal']) + ($attackerDebrisBefore['crystal'] - $attackerDebrisAfter['crystal']));
 	$debris["defender"]      = (($defenderDebrisBefore['metal']      - $defenderDebrisAfter['metal'])      + ($defenderDebrisBefore['crystal']      - $defenderDebrisAfter['crystal']) + $defenderDefenseLosses);

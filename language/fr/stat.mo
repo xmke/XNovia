@@ -48,7 +48,7 @@ $lang['Alliance']      = "Alliance";
 $lang['Points']        = "Points";
 $lang['Members']       = "Membres";
 $lang['PerMember']     = "Par Membres";
-$lang['Ecrire']        = "Ecrire un message";
+$lang['Write_message']        = "Ecrire un message";
 
 // Created by Chlorel (XNova Team). All rights reversed (C) 2008
 ?>

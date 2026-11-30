@@ -40,7 +40,7 @@ function GetElementPrice ($user, $planet, $Element, $userfactor = true) {
         }
 	}
 
-	$is_buyeable = true;
+	$isBuyable = true;
 	$array = array(
 		'metal'      => $lang["Metal"],
 		'crystal'    => $lang["Crystal"],
@@ -60,7 +60,7 @@ function GetElementPrice ($user, $planet, $Element, $userfactor = true) {
 			if ($cost > $planet[$ResType]) {
 				$text .= "<b style=\"color:red;\"> <t title=\"-" . pretty_number ($cost - $planet[$ResType]) . "\">";
 				$text .= "<span class=\"noresources\">" . pretty_number($cost) . "</span></t></b> ";
-				$is_buyeable = false; //style="cursor: pointer;"
+				$isBuyable = false; //style="cursor: pointer;"
 			} else {
 				$text .= "<b style=\"color:lime;\"> <span class=\"noresources\">" . pretty_number($cost) . "</span></b> ";
 			}

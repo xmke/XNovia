@@ -38,7 +38,6 @@ if(!isset($user['authlevel'])) {
 
 includeLang('messages');
 
-
 $OwnerID       = isset($_GET['id'])            ? $_GET['id']              : '';
 $MessCategory  = isset($_GET['messcat'])       ? $_GET['messcat']         : '';
 $MessPageMode  = isset($_GET['mode'])          ?  (string)$_GET['mode']   : '';
@@ -58,7 +57,6 @@ foreach($MessageType as $MessType){
 	$WaitingMess[$MessType] = $user[$messfields[$MessType]];
 	$TotalMess[$MessType] = 0;
 }
-
 
 if ($MessPageMode !== 'write') {
     $counts = Database::query(
@@ -204,7 +202,7 @@ if ($MessPageMode !== 'write') {
 			$page .= "</tr>";
 
 			if ($MessCategory == 100) {
-				$UsrMess       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
+				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
 				$SubUpdateQry  = "";
 				for ($MessType = 0; $MessType < 101; $MessType++) {
 					if ( in_array($MessType, $MessageType) ) {
@@ -218,7 +216,7 @@ if ($MessPageMode !== 'write') {
 				$QryUpdateUser .= "`id` = ?;";
 				Database::query($QryUpdateUser, 'users', [$user['id'], $user['id']]);
 
-				while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
+				while ($CurMess = $UserMessages->fetch(PDO::FETCH_BOTH)) {
 					$page .= "\n<tr>";
 					$page .= "<input name=\"showmes". $CurMess['message_id'] . "\" type=\"hidden\" value=\"1\">";
 					$page .= "<th><input name=\"delmes". $CurMess['message_id'] . "\" type=\"checkbox\"></th>";
@@ -237,7 +235,7 @@ if ($MessPageMode !== 'write') {
 					$page .= "</tr>";
 				}
 			} else {
-				$UsrMess       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
+				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
 				if ($WaitingMess[$MessCategory] <> '') {
 					$QryUpdateUser  = "UPDATE {{table}} SET ";
 					$QryUpdateUser .= Database::identifier($messfields[$MessCategory]) . " = 0, ";
@@ -246,7 +244,7 @@ if ($MessPageMode !== 'write') {
 					$QryUpdateUser .= "`id` = ?;";
 					Database::query($QryUpdateUser, 'users', [$WaitingMess[$MessCategory], $user['id']]);
 				}
-				while ($CurMess = $UsrMess->fetch(PDO::FETCH_BOTH)) {
+				while ($CurMess = $UserMessages->fetch(PDO::FETCH_BOTH)) {
 					if ($CurMess['message_type'] == $MessCategory) {
 						$page .= "\n<tr>";
 						$page .= "<input name=\"showmes". $CurMess['message_id'] . "\" type=\"hidden\" value=\"1\">";
@@ -267,7 +265,6 @@ if ($MessPageMode !== 'write') {
 					}
 				}
 			}
-
 
 			$page .= "<tr>";
 			$page .= "<th style=\"color: rgb(242, 204, 74);\" colspan=\"4\">";
@@ -324,9 +321,3 @@ if ($MessPageMode !== 'write') {
 	}
 
 	display($page, $lang['mess_pagetitle']);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Version originelle (Tom1991)
-// 1.1 - Chlorel simplified the flow and removed duplicate code.
-// 1.2 - Combine two files to simplify maintenance.

@@ -74,8 +74,8 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 
 	$RowsTPL        = gettemplate ('overview_fleet_event');
 	$MissionType    = $FleetRow['fleet_mission'];
-	$FleetContent   = CreateFleetPopupedFleetLink ( $FleetRow, $lang['ov_fleet'], $FleetPrefix . $FleetStyle[ $MissionType ] );
-	$FleetCapacity  = CreateFleetPopupedMissionLink ( $FleetRow, $lang['type_mission'][ $MissionType ], $FleetPrefix . $FleetStyle[ $MissionType ] );
+	$FleetContent   = CreateFleetPopupLink ( $FleetRow, $lang['ov_fleet'], $FleetPrefix . $FleetStyle[ $MissionType ] );
+	$FleetCapacity  = CreateMissionPopupLink ( $FleetRow, $lang['type_mission'][ $MissionType ], $FleetPrefix . $FleetStyle[ $MissionType ] );
 
     $StartID = '';
     $TargetID = '';
@@ -92,7 +92,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$StartID  = $lang['ov_moon_to'];
 		}
 		$StartID .= $originName;
-		$StartID .= GetStartAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$StartID .= GetStartAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 
 		if ( $MissionType != 15 ) {
 			if       ($TargetType == 1) {
@@ -106,7 +106,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$TargetID  = $lang['ov_explo_to_target'];
 		}
 		$TargetID .= $targetName;
-		$TargetID .= GetTargetAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$TargetID .= GetTargetAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 	} else {
 		if       ($StartType == 1) {
 			$StartID  = $lang['ov_back_planet'];
@@ -114,7 +114,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$StartID  = $lang['ov_back_moon'];
 		}
 		$StartID .= $originName;
-		$StartID .= GetStartAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$StartID .= GetStartAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 
 		if ( $MissionType != 15 ) {
 			if       ($TargetType == 1) {
@@ -128,42 +128,42 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$TargetID  = $lang['ov_explo_from'];
 		}
 		$TargetID .= $targetName;
-		$TargetID .= GetTargetAdressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$TargetID .= GetTargetAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 	}
 
 	if ($Owner == true) {
-		$EventString  = $lang['ov_une'];     // 'Une de tes '
+		$EventString  = $lang['ov_une'];     // 'One of your '
 		$EventString .= $FleetContent;
 	} else {
-		$EventString  = $lang['ov_une_hostile']; // 'Une '
+		$EventString  = $lang['ov_une_hostile']; // 'A '
 		$EventString .= $FleetContent;
-		$EventString .= $lang['ov_hostile'];	// ' hostile de '
+		$EventString .= $lang['ov_hostile'];	// ' hostile, from '
 		$EventString .= BuildHostileFleetPlayerLink ( $FleetRow );
 	}
 
 	if       ($Status == 0) {
 		$Time         = $FleetRow['fleet_start_time'];
 		$Rest         = $Time - time();
-		$EventString .= $lang['ov_vennant']; // ' venant '
+		$EventString .= $lang['ov_vennant']; // ' coming from '
 		$EventString .= $StartID;
-		$EventString .= $lang['ov_atteint']; // ' atteint '
+		$EventString .= $lang['ov_atteint']; // ' reaches '
 		$EventString .= $TargetID;
-		$EventString .= $lang['ov_mission']; // '. Elle avait pour mission: '
+		$EventString .= $lang['ov_mission']; // '. Its mission was: '
 	} elseif ($Status == 1) {
 		$Time         = $FleetRow['fleet_end_stay'];
 		$Rest         = $Time - time();
-		$EventString .= $lang['ov_vennant']; // ' venant '
+		$EventString .= $lang['ov_vennant']; // ' coming from '
 		$EventString .= $StartID;
-		$EventString .= $lang['ov_explo_stay']; // ' explore '
+		$EventString .= $lang['ov_explo_stay']; // ' explores '
 		$EventString .= $TargetID;
-		$EventString .= $lang['ov_explo_mission']; // '. Elle a pour mission: '
+		$EventString .= $lang['ov_explo_mission']; // '. Its mission is: '
 	} elseif ($Status == 2) {
 		$Time         = $FleetRow['fleet_end_time'];
 		$Rest         = $Time - time();
-		$EventString .= $lang['ov_rentrant'];// ' rentrant '
+		$EventString .= $lang['ov_rentrant'];// ' returning '
 		$EventString .= $TargetID;
 		$EventString .= $StartID;
-		$EventString .= $lang['ov_mission']; // '. Elle avait pour mission: '
+		$EventString .= $lang['ov_mission']; // '. Its mission was: '
 	}
 	$EventString .= $FleetCapacity;
 

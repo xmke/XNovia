@@ -72,9 +72,4 @@ function MissionCaseStay ( $FleetRow ) {
 		}
 	}
 }
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 Initial module.
-// 1.1 FIX permet un retour de flotte cohérent
 ?>

@@ -54,7 +54,3 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$page = $MustacheEngine->render($BodyTPL, $parse);
 	display($page, $lang['ctc_title'], false);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Remove code unrelated to the contact form.

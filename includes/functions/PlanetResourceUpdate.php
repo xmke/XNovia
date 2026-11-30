@@ -30,13 +30,13 @@
 
 require_once ROOT_PATH . 'includes/classes/Legacies/Empire/Shipyard.php';
 
-function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Simul = false ) {
+function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Simulation = false ) {
     global $ProdGrid, $resource, $reslist, $game_config;
 
     // Update storage capacity.
-    $CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
-    $CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
-    $CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
+    $CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
+    $CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
+    $CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
 
     // Calculate storage limits, including allowed overflow.
     $MaxMetalStorage                = $CurrentPlanet['metal_max']     * MAX_OVERFLOW;
@@ -50,15 +50,15 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
 
     for ( $ProdID = 0; $ProdID < 300; $ProdID++ ) {
         if ( in_array( $ProdID, $reslist['prod']) ) {
-            $BuildLevelFactor = $CurrentPlanet[ $resource[$ProdID]."_porcent" ];
+            $BuildLevelFactor = $CurrentPlanet[ $resource[$ProdID]."_percent" ];
             $BuildLevel       = $CurrentPlanet[ $resource[$ProdID] ];
-            $Caps['metal_perhour']     +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['metal']     ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologue']  * 0.05 ) ) );
-            $Caps['crystal_perhour']   +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['crystal']   ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologue']  * 0.05 ) ) );
-            $Caps['deuterium_perhour'] +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['deuterium'] ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologue']  * 0.05 ) ) );
+            $Caps['metal_perhour']     +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['metal']     ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+            $Caps['crystal_perhour']   +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['crystal']   ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+            $Caps['deuterium_perhour'] +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['deuterium'] ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
             if ($ProdID < 4) {
-                $Caps['energy_used']   +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['energy']    ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_ingenieur'] * 0.05 ) ) );
+                $Caps['energy_used']   +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['energy']    ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
             } elseif ($ProdID >= 4 ) {
-                $Caps['energy_max']    +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['energy']    ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_ingenieur'] * 0.05 ) ) );
+                $Caps['energy_max']    +=  floor( eval  ( $ProdGrid[$ProdID]['formule']['energy']    ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
             }
         }
     }
@@ -86,8 +86,8 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
     $CurrentPlanet['last_update'] = $UpdateTime;
 
     if ($CurrentPlanet['energy_max'] == 0) {
-        // Ah ha ... l'energie max est 0 ...
-        // Soit pas de production d'energie ... Soit mode vacance
+        // No energy available:
+        // either nothing produces energy or the player is in vacation mode
         $CurrentPlanet['metal_perhour']     = $game_config['metal_basic_income'];
         $CurrentPlanet['crystal_perhour']   = $game_config['crystal_basic_income'];
         $CurrentPlanet['deuterium_perhour'] = $game_config['deuterium_basic_income'];
@@ -96,7 +96,7 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
         // When energy is sufficient, mines operate at full capacity.
         $production_level            = 100;
     } else {
-        // Cas ou il manque de l'energie ... On calcule un pourcentage de production
+        // Not enough energy: production is reduced proportionally
         $production_level            = floor(($CurrentPlanet['energy_max'] / $CurrentPlanet['energy_used']) * 100);
     }
     // Scale production values.
@@ -108,21 +108,21 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
 
     if ( $CurrentPlanet['metal'] <= $MaxMetalStorage ) {
         $MetalProduction = (($ProductionTime * ($CurrentPlanet['metal_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
-        $MetalBaseProduc = (($ProductionTime * ($game_config['metal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
-        $MetalTheorical  = $CurrentPlanet['metal'] + $MetalProduction  +  $MetalBaseProduc;
-        if ( $MetalTheorical <= $MaxMetalStorage ) {
-            $CurrentPlanet['metal']  = $MetalTheorical;
+        $MetalBaseProduction = (($ProductionTime * ($game_config['metal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
+        $MetalTheoretical  = $CurrentPlanet['metal'] + $MetalProduction  +  $MetalBaseProduction;
+        if ( $MetalTheoretical <= $MaxMetalStorage ) {
+            $CurrentPlanet['metal']  = $MetalTheoretical;
         } else {
             $CurrentPlanet['metal']  = $MaxMetalStorage;
         }
     }
 
     if ( $CurrentPlanet['crystal'] <= $MaxCristalStorage ) {
-        $CristalProduction = (($ProductionTime * ($CurrentPlanet['crystal_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
-        $CristalBaseProduc = (($ProductionTime * ($game_config['crystal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
-        $CristalTheorical  = $CurrentPlanet['crystal'] + $CristalProduction  +  $CristalBaseProduc;
-        if ( $CristalTheorical <= $MaxCristalStorage ) {
-            $CurrentPlanet['crystal']  = $CristalTheorical;
+        $CrystalProduction = (($ProductionTime * ($CurrentPlanet['crystal_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
+        $CrystalBaseProduction = (($ProductionTime * ($game_config['crystal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
+        $CrystalTheoretical  = $CurrentPlanet['crystal'] + $CrystalProduction  +  $CrystalBaseProduction;
+        if ( $CrystalTheoretical <= $MaxCristalStorage ) {
+            $CurrentPlanet['crystal']  = $CrystalTheoretical;
         } else {
             $CurrentPlanet['crystal']  = $MaxCristalStorage;
         }
@@ -130,16 +130,16 @@ function PlanetResourceUpdate ( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Sim
 
     if ( $CurrentPlanet['deuterium'] <= $MaxDeuteriumStorage ) {
         $DeuteriumProduction = (($ProductionTime * ($CurrentPlanet['deuterium_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
-        $DeuteriumBaseProduc = (($ProductionTime * ($game_config['deuterium_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
-        $DeuteriumTheorical  = $CurrentPlanet['deuterium'] + $DeuteriumProduction  +  $DeuteriumBaseProduc;
-        if ( $DeuteriumTheorical <= $MaxDeuteriumStorage ) {
-            $CurrentPlanet['deuterium']  = $DeuteriumTheorical;
+        $DeuteriumBaseProduction = (($ProductionTime * ($game_config['deuterium_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
+        $DeuteriumTheoretical  = $CurrentPlanet['deuterium'] + $DeuteriumProduction  +  $DeuteriumBaseProduction;
+        if ( $DeuteriumTheoretical <= $MaxDeuteriumStorage ) {
+            $CurrentPlanet['deuterium']  = $DeuteriumTheoretical;
         } else {
             $CurrentPlanet['deuterium']  = $MaxDeuteriumStorage;
         }
     }
 
-    if ($Simul == false) {
+    if ($Simulation == false) {
         $shipyard = Legacies_Empire_Shipyard::factory($CurrentPlanet, $CurrentUser);
         $shipyard->updateQueue();
         $CurrentPlanet = $shipyard->save();

@@ -32,85 +32,85 @@ header('Content-Type: text/html; charset=UTF-8');
 
 require_once __DIR__ . '/src/Common/SerializedArray.php';
 
-$v = '0.6c'; /* Version de la Calculadora */
+$v = '0.6c'; /* Calculator version */
 
-$edff = array();
-$invv = array();
-$hann = array();
-$deff = array();
+$buildingLevels = array();
+$researchLevels = array();
+$shipCounts = array();
+$defenseCounts = array();
 
-$edf = GetInFile('edf.txt');
-$edf_v = array_fill(0, count($edf), array(0, 0, 0, 0));
+$buildings = LoadCostTable('edf.txt');
+$buildingCosts = array_fill(0, count($buildings), array(0, 0, 0, 0));
 
-$inv = GetInFile('inv.txt');
-$inv_v = array_fill(0, count($inv), array(0, 0, 0, 0));
+$research = LoadCostTable('inv.txt');
+$researchCosts = array_fill(0, count($research), array(0, 0, 0, 0));
 
-$han = GetInFile('han.txt');
-$han_v = array_fill(0, count($han), array(0, 0, 0, 0));
+$ships = LoadCostTable('han.txt');
+$shipCosts = array_fill(0, count($ships), array(0, 0, 0, 0));
 
-$def = GetInFile('def.txt');
-$def_v = array_fill(0, count($def), array(0, 0, 0, 0));
+$defenses = LoadCostTable('def.txt');
+$defenseCosts = array_fill(0, count($defenses), array(0, 0, 0, 0));
 
 LoadCookies();
 
 if (!empty($_POST['reset'])) {
     foreach (['edf', 'inv', 'han', 'def'] as $elm) {
-        setcoookie($elm, '', time() - 3600);
+        setCalculatorCookie($elm, '', time() - 3600);
     }
 
     $_POST = array();
 }
 
 if (!empty($_POST['suma'])) {
-    if (!empty($_POST['edf'])) setcoookie('edf', serialize($_POST['edf']), time()+60*60*24*30);
-    if (!empty($_POST['inv'])) setcoookie('inv', serialize($_POST['inv']), time()+60*60*24*30);
-    if (!empty($_POST['han'])) setcoookie('han', serialize($_POST['han']), time()+60*60*24*30);
-    if (!empty($_POST['def'])) setcoookie('def', serialize($_POST['def']), time()+60*60*24*30);
+    if (!empty($_POST['edf'])) setCalculatorCookie('edf', serialize($_POST['edf']), time()+60*60*24*30);
+    if (!empty($_POST['inv'])) setCalculatorCookie('inv', serialize($_POST['inv']), time()+60*60*24*30);
+    if (!empty($_POST['han'])) setCalculatorCookie('han', serialize($_POST['han']), time()+60*60*24*30);
+    if (!empty($_POST['def'])) setCalculatorCookie('def', serialize($_POST['def']), time()+60*60*24*30);
 
     LoadCookies();
 
-    for($i = 0; $i < count($edf); $i++) {
-        if (!empty($edff)) {
-            $edf_v[$i][0] = og_pow($edf[$i][1], abs((int) ($edff[$i] ?? 0)), $edf[$i][4]);
-            $edf_v[$i][1] = og_pow($edf[$i][2], abs((int) ($edff[$i] ?? 0)), $edf[$i][4]);
-            $edf_v[$i][2] = og_pow($edf[$i][3], abs((int) ($edff[$i] ?? 0)), $edf[$i][4]);
+    for($i = 0; $i < count($buildings); $i++) {
+        if (!empty($buildingLevels)) {
+            $buildingCosts[$i][0] = cumulativeLevelCost($buildings[$i][1], abs((int) ($buildingLevels[$i] ?? 0)), $buildings[$i][4]);
+            $buildingCosts[$i][1] = cumulativeLevelCost($buildings[$i][2], abs((int) ($buildingLevels[$i] ?? 0)), $buildings[$i][4]);
+            $buildingCosts[$i][2] = cumulativeLevelCost($buildings[$i][3], abs((int) ($buildingLevels[$i] ?? 0)), $buildings[$i][4]);
 
-            $edf_v[$i][3] = round(($edf_v[$i][0] + $edf_v[$i][1] + $edf_v[$i][2]) / 1000);
+            $buildingCosts[$i][3] = round(($buildingCosts[$i][0] + $buildingCosts[$i][1] + $buildingCosts[$i][2]) / 1000);
         }
     }
 
-    for($i = 0; $i < count($inv); $i++) {
-        if (!empty($invv)) {
-            $inv_v[$i][0] = og_pow($inv[$i][1], abs((int) ($invv[$i] ?? 0)), $inv[$i][4]);
-            $inv_v[$i][1] = og_pow($inv[$i][2], abs((int) ($invv[$i] ?? 0)), $inv[$i][4]);
-            $inv_v[$i][2] = og_pow($inv[$i][3], abs((int) ($invv[$i] ?? 0)), $inv[$i][4]);
+    for($i = 0; $i < count($research); $i++) {
+        if (!empty($researchLevels)) {
+            $researchCosts[$i][0] = cumulativeLevelCost($research[$i][1], abs((int) ($researchLevels[$i] ?? 0)), $research[$i][4]);
+            $researchCosts[$i][1] = cumulativeLevelCost($research[$i][2], abs((int) ($researchLevels[$i] ?? 0)), $research[$i][4]);
+            $researchCosts[$i][2] = cumulativeLevelCost($research[$i][3], abs((int) ($researchLevels[$i] ?? 0)), $research[$i][4]);
 
-            $inv_v[$i][3] = round(($inv_v[$i][0] + $inv_v[$i][1] + $inv_v[$i][2]) / 1000);
+            $researchCosts[$i][3] = round(($researchCosts[$i][0] + $researchCosts[$i][1] + $researchCosts[$i][2]) / 1000);
         }
     }
 
-    for($i = 0; $i < count($han); $i++) {
-        if (!empty($hann)) {
-            $han_v[$i][0] = $han[$i][1] * abs((int) ($hann[$i] ?? 0));
-            $han_v[$i][1] = $han[$i][2] * abs((int) ($hann[$i] ?? 0));
-            $han_v[$i][2] = $han[$i][3] * abs((int) ($hann[$i] ?? 0));
+    for($i = 0; $i < count($ships); $i++) {
+        if (!empty($shipCounts)) {
+            $shipCosts[$i][0] = $ships[$i][1] * abs((int) ($shipCounts[$i] ?? 0));
+            $shipCosts[$i][1] = $ships[$i][2] * abs((int) ($shipCounts[$i] ?? 0));
+            $shipCosts[$i][2] = $ships[$i][3] * abs((int) ($shipCounts[$i] ?? 0));
 
-            $han_v[$i][3] = round(($han_v[$i][0] + $han_v[$i][1] + $han_v[$i][2]) / 1000);
+            $shipCosts[$i][3] = round(($shipCosts[$i][0] + $shipCosts[$i][1] + $shipCosts[$i][2]) / 1000);
         }
     }
 
-    for($i = 0; $i < count($def); $i++) {
-        if (!empty($deff)) {
-            $def_v[$i][0] = $def[$i][1] * abs((int) ($deff[$i] ?? 0));
-            $def_v[$i][1] = $def[$i][2] * abs((int) ($deff[$i] ?? 0));
-            $def_v[$i][2] = $def[$i][3] * abs((int) ($deff[$i] ?? 0));
+    for($i = 0; $i < count($defenses); $i++) {
+        if (!empty($defenseCounts)) {
+            $defenseCosts[$i][0] = $defenses[$i][1] * abs((int) ($defenseCounts[$i] ?? 0));
+            $defenseCosts[$i][1] = $defenses[$i][2] * abs((int) ($defenseCounts[$i] ?? 0));
+            $defenseCosts[$i][2] = $defenses[$i][3] * abs((int) ($defenseCounts[$i] ?? 0));
 
-            $def_v[$i][3] = round(($def_v[$i][0] + $def_v[$i][1] + $def_v[$i][2]) / 1000);
+            $defenseCosts[$i][3] = round(($defenseCosts[$i][0] + $defenseCosts[$i][1] + $defenseCosts[$i][2]) / 1000);
         }
     }
 }
 
-function og_pow($v, $lvl, $x) {
+function cumulativeLevelCost($v, $lvl, $x) {
     $t = 0;
 
     if ($lvl != 1) {
@@ -130,7 +130,7 @@ function og_pow($v, $lvl, $x) {
     return round($t);
 }
 
-function GetInFile($f) {
+function LoadCostTable($f) {
     $path = __DIR__ . '/' . $f;
     if (is_readable($path)) {
         $rows = [];
@@ -164,10 +164,10 @@ function GetInFile($f) {
 }
 
 function CalculateTotal() {
-    global $edf_v, $inv_v, $han_v, $def_v;
+    global $buildingCosts, $researchCosts, $shipCosts, $defenseCosts;
     $t = 0;
 
-    foreach (array_merge($edf_v, $inv_v, $han_v, $def_v) as $e) {
+    foreach (array_merge($buildingCosts, $researchCosts, $shipCosts, $defenseCosts) as $e) {
         foreach($e as $a) {
             $t += $a;
         }
@@ -177,15 +177,15 @@ function CalculateTotal() {
 }
 
 function LoadCookies() {
-    global $edff, $invv, $hann, $deff;
+    global $buildingLevels, $researchLevels, $shipCounts, $defenseCounts;
 
-    if (!empty($_COOKIE['edf'])) $edff = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['edf']);
-    if (!empty($_COOKIE['inv'])) $invv = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['inv']);
-    if (!empty($_COOKIE['han'])) $hann = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['han']);
-    if (!empty($_COOKIE['def'])) $deff = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['def']);
+    if (!empty($_COOKIE['edf'])) $buildingLevels = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['edf']);
+    if (!empty($_COOKIE['inv'])) $researchLevels = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['inv']);
+    if (!empty($_COOKIE['han'])) $shipCounts = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['han']);
+    if (!empty($_COOKIE['def'])) $defenseCounts = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['def']);
 }
 
-function setcoookie(string $a, string $b, int $c = 0) {
+function setCalculatorCookie(string $a, string $b, int $c = 0) {
     setcookie($a, $b, ['expires' => $c, 'httponly' => true, 'samesite' => 'Lax']);
 
     $_COOKIE[$a] = $b;
@@ -201,7 +201,6 @@ function setcoookie(string $a, string $b, int $c = 0) {
 
     <center>
 
-
         <body>
             <form method="POST">
 <?php
@@ -216,8 +215,8 @@ for ($a = 0; $a < 4; $a++) {
             $loc = true;
 
             $c = 'edf'; $d = 'edff';
-            $t = $edf;
-            $t_v = $edf_v;
+            $t = $buildings;
+            $t_v = $buildingCosts;
 
             break;
         case 1:
@@ -225,8 +224,8 @@ for ($a = 0; $a < 4; $a++) {
             $loc = true;
 
             $c = 'inv'; $d = 'invv';
-            $t = $inv;
-            $t_v = $inv_v;
+            $t = $research;
+            $t_v = $researchCosts;
 
             break;
         case 2:
@@ -234,8 +233,8 @@ for ($a = 0; $a < 4; $a++) {
             $loc = false;
 
             $c = 'han'; $d = 'hann';
-            $t = $han;
-            $t_v = $han_v;
+            $t = $ships;
+            $t_v = $shipCosts;
 
             break;
         case 3:
@@ -243,8 +242,8 @@ for ($a = 0; $a < 4; $a++) {
             $loc = false;
 
             $c = 'def'; $d = 'deff';
-            $t = $def;
-            $t_v = $def_v;
+            $t = $defenses;
+            $t_v = $defenseCosts;
 
             break;
     }
@@ -293,8 +292,6 @@ for ($a = 0; $a < 4; $a++) {
                 Punkte: <?=number_format($tot, 0, '.', ''); ?>
 
             </form>
-
-
 
         </center>
     </body>

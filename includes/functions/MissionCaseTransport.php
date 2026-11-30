@@ -55,7 +55,7 @@ function MissionCaseTransport ( $FleetRow ) {
 		if ($FleetRow['fleet_start_time'] < time()) {
 			StoreGoodsToPlanet ($FleetRow, false);
 			$Message         = sprintf( $lang['sys_tran_mess_owner'],
-									$TargetName, GetTargetAdressLink($FleetRow, ''),
+									$TargetName, GetTargetAddressLink($FleetRow, ''),
 									$FleetRow['fleet_resource_metal'], $lang['Metal'],
 									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
 									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
@@ -63,8 +63,8 @@ function MissionCaseTransport ( $FleetRow ) {
 			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
 			if ($TargetOwner <> $StartOwner) {
 				$Message         = sprintf( $lang['sys_tran_mess_user'],
-										$StartName, GetStartAdressLink($FleetRow, ''),
-										$TargetName, GetTargetAdressLink($FleetRow, ''),
+										$StartName, GetStartAddressLink($FleetRow, ''),
+										$TargetName, GetTargetAddressLink($FleetRow, ''),
 										$FleetRow['fleet_resource_metal'], $lang['Metal'],
 										$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
 										$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
@@ -82,15 +82,11 @@ function MissionCaseTransport ( $FleetRow ) {
 		}
 	} else {
 		if ($FleetRow['fleet_end_time'] < time()) {
-			$Message             = sprintf ($lang['sys_tran_mess_back'], $StartName, GetStartAdressLink($FleetRow, ''));
+			$Message             = sprintf ($lang['sys_tran_mess_back'], $StartName, GetStartAddressLink($FleetRow, ''));
 			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
 			RestoreFleetToPlanet ( $FleetRow, true );
 			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
 		}
 	}
 }
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-
 ?>

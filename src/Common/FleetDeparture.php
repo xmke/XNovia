@@ -37,18 +37,18 @@ final class FleetDeparture
         }
         $values = array_values($debits);
         $debitSql = 'UPDATE {{table}} SET ' . implode(', ', $assignments)
-            . ' WHERE id = ? AND id_owner = ? AND destruyed = 0 AND ' . implode(' AND ', $minimums);
+            . ' WHERE id = ? AND id_owner = ? AND destroyed = 0 AND ' . implode(' AND ', $minimums);
 
         return Database::transaction(static function () use (
             $owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values
         ): bool {
             $player = Database::fetch(
-                'SELECT u.urlaubs_modus, t.computer_tech, t.expedition_tech
+                'SELECT u.vacation_mode, t.computer_tech, t.expedition_tech
                  FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id
                  WHERE u.id = ? FOR UPDATE',
                 '', [$owner]
             );
-            if ($player === null || (int) $player['urlaubs_modus'] !== 0) {
+            if ($player === null || (int) $player['vacation_mode'] !== 0) {
                 return false;
             }
             $usage = Database::fetch(

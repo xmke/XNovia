@@ -38,7 +38,7 @@ $lang['rec_defes']  = "Defenses";
 $lang['rec_fleet']  = "Fleet";
 $lang['rec_techn']  = "Technologies";
 $lang['rec_level']  = "Level";
-$lang['rec_nbre']   = "Number";
+$lang['rec_quantity']   = "Number";
 $lang['rec_rien']   = "-";
 
 ?>

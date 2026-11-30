@@ -60,7 +60,7 @@ function DeleteSelectedUser($UserID, ?int $actorId = null): bool
             if ( $OnePlanet['planet_type'] == 1 ) {
                 Database::query('DELETE FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$OnePlanet['galaxy'], $OnePlanet['system'], $OnePlanet['planet']]);
             } elseif ( $OnePlanet['planet_type'] == 3 ) {
-                Database::query('DELETE FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `lunapos` = ?;', 'lunas', [$OnePlanet['galaxy'], $OnePlanet['system'], $OnePlanet['planet']]);
+                Database::query('DELETE FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'moons', [$OnePlanet['galaxy'], $OnePlanet['system'], $OnePlanet['planet']]);
             }
             Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'planets', [$OnePlanet['id']]);
         }
@@ -68,11 +68,11 @@ function DeleteSelectedUser($UserID, ?int $actorId = null): bool
         Database::query('DELETE FROM {{table}} WHERE `message_owner` = ?;', 'messages', [$UserID]);
         Database::query('DELETE FROM {{table}} WHERE `owner` = ?;', 'notes', [$UserID]);
         Database::query('DELETE FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$UserID]);
-        Database::query('DELETE FROM {{table}} WHERE `id_owner1` = ?;', 'rw', [$UserID]);
-        Database::query('DELETE FROM {{table}} WHERE `id_owner2` = ?;', 'rw', [$UserID]);
+        Database::query('DELETE FROM {{table}} WHERE `id_owner1` = ?;', 'combat_reports', [$UserID]);
+        Database::query('DELETE FROM {{table}} WHERE `id_owner2` = ?;', 'combat_reports', [$UserID]);
         Database::query('DELETE FROM {{table}} WHERE `sender` = ?;', 'buddy', [$UserID]);
         Database::query('DELETE FROM {{table}} WHERE `owner` = ?;', 'buddy', [$UserID]);
-        Database::query('DELETE FROM {{table}} WHERE `user` = ?;', 'annonce', [$UserID]);
+        Database::query('DELETE FROM {{table}} WHERE `user` = ?;', 'announcements', [$UserID]);
         Database::query('DELETE FROM {{table}} WHERE user_id = ?', 'auth_tokens', [$UserID]);
         Database::query('DELETE FROM {{table}} WHERE id = ?', 'users', [$UserID]);
 

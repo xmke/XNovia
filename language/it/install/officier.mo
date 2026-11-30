@@ -35,7 +35,7 @@ $lang['off_tx_lvl']   = "Livello attuale : ";
 $lang['off_points']   = "Punti Ufficiali disponibili : ";
 
 $lang['Maxlvl']       = "Livello massimo raggiunto!";
-$lang['Officier']     = "Ufficiale";
+$lang['Officer']     = "Ufficiale";
 
 $lang['ttle'][601] = "Geologo";
 $lang['ttle'][602] = "Ammiraglio";

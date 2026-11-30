@@ -34,7 +34,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 	if ($CurrentUser['b_tech_planet'] != 0) {
 		// Research is underway on one of the player's colonies.
 		if ($CurrentUser['b_tech_planet'] != $CurrentPlanet['id']) {
-			// Et ce n'est pas sur celle ci !!
+			// and not on the current one
 			$ThePlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']]);
 		} else {
 			$ThePlanet = $CurrentPlanet;
@@ -53,7 +53,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$QryUpdatePlanet .= "`id` = ?;";
 			Database::query($QryUpdatePlanet, 'planets', [$ThePlanet['id']]);
 
-			// Mes a jour de la techno sur l'enregistrement Utilisateur
+			// Store the new technology level on the player record
 			// Update the score as well.
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
 			$QryUpdateUser   .= "`b_tech_planet` = '0' ";
@@ -74,8 +74,8 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$Result['OnWork'] = false;
 
 		} elseif ($ThePlanet["b_tech_id"] == 0) {
-			// Il n'y a rien a l'ouest ...
-			// Pas de Technologie en cours devait y avoir un bug lors de la derniere connexion
+			// No research is running although one was flagged
+			// (left over from an interrupted request): clear the flag.
 			// Update the record for the active research.
 			Database::query('UPDATE {{table}} SET `b_tech_planet` = \'0\'  WHERE `id` = ?;', 'users', [$CurrentUser['id']]);
 			$Result['WorkOn'] = "";
@@ -94,7 +94,4 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 	return $Result;
 }
 
-// History revision
-// 1.0 - Initial module and formatting.
-// 1.1 - Correction retour de fonction (retourne un tableau a la place d'un flag)
 ?>

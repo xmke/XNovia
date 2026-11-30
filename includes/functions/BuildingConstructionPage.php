@@ -69,12 +69,12 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 		if ($bDoItNow == true) {
 			switch($TheCommand){
 				case 'cancel':
-					// Interrompre le premier batiment de la queue
+					// Cancel the first building of the queue
 					CancelBuildingFromQueue ( $CurrentPlanet, $CurrentUser );
 					break;
 				case 'remove':
-					// Supprimer un element de la queue (mais pas le premier)
-					// $RemID -> element de la liste a supprimer
+					// Remove a queue entry (not the first one)
+
 					RemoveBuildingFromQueue ( $CurrentPlanet, $CurrentUser, $ListID );
 					break;
 				case 'insert':
@@ -82,7 +82,7 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 					AddBuildingToQueue ( $CurrentPlanet, $CurrentUser, $Element, true );
 					break;
 				case 'destroy':
-					// Detruit un batiment deja construit sur la planete !
+					// Tear down a building already present on the planet
 					AddBuildingToQueue ( $CurrentPlanet, $CurrentUser, $Element, false );
 					break;
 				default:
@@ -121,7 +121,7 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 			}
 
 			if (IsTechnologyAvailable($CurrentUser, $CurrentPlanet, $Element)) {
-				$HaveRessources        = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, false);
+				$HaveResources        = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, false);
 				$parse                 = array();
 				$parse['i'] = $Element;
                 $parse['csrf_token'] = csrfToken();
@@ -139,9 +139,9 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 				$parse["BuildStartOK"]    = false;
 
 				if ($Element == 31) {
-					// Spécial Laboratoire
-					if ($CurrentUser["b_tech_planet"] != 0 &&     // Si pas 0 y a une recherche en cours
-						$game_config['BuildLabWhileRun'] != 1) {  // Variable qui contient le parametre
+					// Research lab special case
+					if ($CurrentUser["b_tech_planet"] != 0 &&     // Non-zero while a research is running
+						$game_config['BuildLabWhileRun'] != 1) {  // Holds the parameter
 						// Check whether the configuration allows building during research.
 						$parse["BuildClickLabel"] = $lang['in_working'];
 						$parse["BuildStartOK"]    = false;
@@ -151,14 +151,14 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 					if ($Queue['lenght'] == 0) {
 						if ($NextBuildLevel == 1) {
 							$parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-							if ( $HaveRessources == true ) {
+							if ( $HaveResources == true ) {
 								$parse["BuildStartOK"]    = true;
 							} else {
 								$parse["BuildStartOK"]    = false;
 							}
 						} else {
 							$parse["BuildClickLabel"] = $lang['BuildNextLevel'] ." ". $NextBuildLevel;
-							if ( $HaveRessources == true ) {
+							if ( $HaveResources == true ) {
 								$parse["BuildStartOK"]    = true;
 							} else {
 								$parse["BuildStartOK"]    = false;
@@ -188,7 +188,7 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 
 	$parse                         = $lang;
 
-	// Faut il afficher la liste de construction ??
+	// Show the construction queue when it is not empty
 	if ($Queue['lenght'] > 0) {
 		$parse['BuildListScript']  = InsertBuildListScript ( "buildings", $lang);
 		$parse['BuildList']        = $Queue['buildlist'];

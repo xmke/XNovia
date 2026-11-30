@@ -30,7 +30,7 @@ parent.frames['Hauptframe'].location.replace("overview.php");
 </tr><tr>
 	<td><div><a href="planetlist.php" accesskey="1" target="{{mf}}">{{adm_pltlst}}</a></div></td>
 </tr><tr>
-	<td><div><a href="activeplanet.php" accesskey="k" target="{{mf}}">{{adm_actplt}}</a></div></td>
+	<td><div><a href="active_planets.php" accesskey="k" target="{{mf}}">{{adm_actplt}}</a></div></td>
 </tr><tr>
 	<td style="background-color:#FFFFFF" height="1px"></td>
 </tr><tr>
@@ -48,7 +48,7 @@ parent.frames['Hauptframe'].location.replace("overview.php");
 </tr><tr>
 	<td><div><a href="banned.php" accesskey="k" target="{{mf}}">{{adm_ban}}</a></div></td>
 </tr><tr>
-	<td><div><a href="md5changepass.php" accesskey="k" target="{{mf}}">{{change_pass}}</a></div></td>
+	<td><div><a href="change_password.php" accesskey="k" target="{{mf}}">{{change_pass}}</a></div></td>
 </tr><tr>
 	<td><div><a href="unbanned.php" accesskey="k" target="{{mf}}">{{adm_unban}}</a></div></td>
 </tr><tr>
@@ -58,7 +58,7 @@ parent.frames['Hauptframe'].location.replace("overview.php");
 </tr><tr>
 	<td><div><a href="messagelist.php" accesskey="k" target="{{mf}}">{{adm_msg}}</a></div></td>
 </tr><tr>
-	<td><div><a href="md5enc.php" accesskey="p" target="{{mf}}">{{adm_md5}}</a></div></td>
+	<td><div><a href="mass_message.php" target="{{mf}}">{{adm_mass_message}}</a></div></td>
 </tr><tr>
 	<td><div><a href="ElementQueueFixer.php" accesskey="p" target="{{mf}}">{{adm_build}}</a></div></td>
 </tr><tr>
@@ -67,7 +67,7 @@ parent.frames['Hauptframe'].location.replace("overview.php");
 	<td><div><a href="http://www.xnova-ng.org/forum/index.php" accesskey="3" target="{{mf}}">{{adm_help}}</a></div></td>
 </tr>
 <tr>
-	<td><div><a href="paneladmina.php" accesskey="k" target="{{mf}}">{{adm_plrsch}}</a></div></td>
+	<td><div><a href="panel.php" accesskey="k" target="{{mf}}">{{adm_plrsch}}</a></div></td>
 </tr>
 {{#isAdminLevel}}
 <!-- Admin Tools -->
@@ -80,7 +80,7 @@ parent.frames['Hauptframe'].location.replace("overview.php");
 <tr>
 	<td><div><a href="variables.php" accesskey="k" target="{{mf}}">PhpInfo</a></div></td>
 </tr><tr>
-	<td><div><a href="XNovaResetUnivers.php" accesskey="e" target="{{mf}}">{{adm_reset}}</a></div></td>
+	<td><div><a href="reset_universe.php" accesskey="e" target="{{mf}}">{{adm_reset}}</a></div></td>
 </tr><tr>
 	<td><div><a href="errors.php" accesskey="e" target="{{mf}}">{{adm_error}}</a></div></td>
 </tr><tr>

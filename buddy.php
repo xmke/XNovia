@@ -68,7 +68,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 		$text = $_POST['text'] ?? '';
 		$text = is_string($text) ? $text : '';
 		if ( mb_strlen($text, 'UTF-8') > 5000 ) {
-			message( "Le texte ne doit pas faire plus de 5000 caract&egrave;res !", "Erreur" );
+			message($lang['buddy_text_too_long'], $lang['sys_error_title']);
 		}
 		$text = strip_tags($text);
 		Database::query('INSERT INTO {{table}} SET sender=?, owner=?, active=0, text=?', 'buddy', [$uid, $u, $text]);
@@ -115,7 +115,7 @@ if ( $a == 2 && isset( $u ) ) {
 		message( $lang['You_cannot_ask_yourself_for_a_request'], $lang['Buddy_request'] );
 	}
 }
-// con a indicamos las solicitudes y con e las distiguimos
+// $a selects the requests, $e tells own requests from received ones
 if ( $a == 1 )
 	$TableTitle = ( $e == 1 ) ? $lang['My_requests']:$lang['Anothers_requests'];
 else
@@ -160,7 +160,7 @@ $buddyrow = Database::query(
 
 $i = 0;
 while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
-	// para solicitudes
+	// Requests
 	if ( $i === 0 && $a == 1 ) {
 		$page .= "
 		<tr>
@@ -175,7 +175,7 @@ while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 
 	$i++;
 	$UserAlly = "";
-	if ( $u["ally_id"] != 0 ) { // Alianza
+	if ( $u["ally_id"] != 0 ) { // Alliance
 
 		// if($allyrow){
 		$UserAlly = "<a href=alliance.php?mode=ainfo&a=" . $u["ally_id"] . ">" . htmlspecialchars($u["ally_name"]) . "</a>";

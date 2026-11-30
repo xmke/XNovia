@@ -31,11 +31,11 @@
 function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy, $CanDestroy;
 
-	// Lune
+	// Moon
 	$Result  = "<th style=\"white-space: nowrap;\" width=30>";
 	if(isset($GalaxyRowUser['id'])){
 		if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-			$MissionType6Link = "<a href=# onclick=&#039javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spio_anz"].");&#039 >". $lang['type_mission'][6] ."</a><br /><br />";
+			$MissionType6Link = "<a href=# onclick=&#039javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spy_probe_count"].");&#039 >". $lang['type_mission'][6] ."</a><br /><br />";
 		} elseif ($GalaxyRowUser['id'] == $user['id']) {
 			$MissionType6Link = "";
 		}
@@ -72,11 +72,10 @@ function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 		$MissionType4Link = "";
 		$MissionType9Link = "";
 	}
-	
 
 	$MissionType3Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a><br />";
 
-	if ($GalaxyRow && isset($GalaxyRowPlanet["destruyed"]) && $GalaxyRowPlanet["destruyed"] == 0 && $GalaxyRow["id_luna"] != 0) {
+	if ($GalaxyRow && isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] == 0 && $GalaxyRow["id_moon"] != 0) {
 		$Result .= "<a style=\"cursor: pointer;\"";
 		$Result .= " onmouseover='return overlib(\"";
 		$Result .= "<table width=240>";
@@ -112,7 +111,7 @@ function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 		$Result .= "</th>";
 		$Result .= "</tr>";
 		$Result .= "</table>\"";
-//        $Result .= ", STICKY, MOUSEOFF, DELAY, ". ($user["settings_tooltiptime"] * 1000) .", CENTER, OFFSETX, -40, OFFSETY, -40 );'";
+
 		$Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
 		$Result .= " onmouseout='return nd();'>";
 		$Result .= "<img src=skins/epicblue/planeten/small/s_mond.jpg height=22 width=22>";

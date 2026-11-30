@@ -46,7 +46,7 @@ function IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, $Incremental 
 
     $array = array(
         Legacies_Empire::RESOURCE_METAL,
-        Legacies_Empire::RESOURCE_CRISTAL,
+        Legacies_Empire::RESOURCE_CRYSTAL,
         Legacies_Empire::RESOURCE_DEUTERIUM,
         'energy_max'
         );

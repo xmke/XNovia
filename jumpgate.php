@@ -57,8 +57,8 @@ if (!$target || $target === $origin || !$ships) {
 $result = Database::transaction(static function () use ($target, $origin, $owner, $ships): string {
     $fields = implode(', ', array_map(static fn($field) => "`{$field}`", array_keys($ships)));
     $gates = Database::query(
-        "SELECT id, sprungtor, last_jump_time, {$fields} FROM {{table}}
-         WHERE id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destruyed = 0 AND sprungtor > 0
+        "SELECT id, jump_gate, last_jump_time, {$fields} FROM {{table}}
+         WHERE id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destroyed = 0 AND jump_gate > 0
          ORDER BY id FOR UPDATE",
         'planets', [$origin, $target, $owner]
     )->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);

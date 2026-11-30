@@ -36,7 +36,7 @@ function CheckCookies($IsUserChecked)
 
     includeLang('cookies');
     
-    $fields = defined('QRYLESS') ? 'u.id, u.authlevel, u.bana, u.password, u.lang' : 'u.*';
+    $fields = defined('QRYLESS') ? 'u.id, u.authlevel, u.banned, u.password, u.lang' : 'u.*';
     $userData = null;
     if (isset($_SESSION['user_id'], $_SESSION['password_version'])) {
         $userData = Database::fetch("SELECT {$fields} FROM {{table}} AS u WHERE u.id = ?", 'users', [$_SESSION['user_id']]);
@@ -68,7 +68,7 @@ function CheckCookies($IsUserChecked)
         'remote_addr' => $_SERVER['REMOTE_ADDR']/* . (isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? '|' . $_SERVER['HTTP_X_FORWARDED_FOR'] : '')*/,
         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
         );
-        if(!defined('QRYLESS')){ //la page chargée s'en chargera
+        if(!defined('QRYLESS')){ // the requested page handles the rest
             $now = time();
     $sql =<<<EOF
 UPDATE {{table}}

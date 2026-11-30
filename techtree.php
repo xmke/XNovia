@@ -73,9 +73,3 @@ require_once dirname(__FILE__) .'/common.php';
 	$page                   = $MustacheEngine->render(gettemplate('techtree_body'), $parse);
 
 	display($page, $lang['Tech']);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// - 1.0 Adapt the code to the XNova skin.
-// - 1.1 Link to technology details.
-// - 1.2 suppression du lien details ou il n'est pas necessaire

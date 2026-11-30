@@ -163,7 +163,6 @@ class Legacies_Block_Image_Png
             break;
         }
 
-
         return array(
             'abscix' => $positionAbscix,
             'ordinate' => $positionOrdinates,
@@ -264,7 +263,6 @@ FROM {{table}}users AS users
 LEFT JOIN {{table}}statpoints AS stats ON stats.id_owner=users.id
 WHERE users.id=?
 EOF;
-
 
 $data = Database::fetch($sql, '', [$id]);
 if ($data === null) {

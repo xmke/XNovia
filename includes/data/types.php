@@ -4,15 +4,15 @@
 // {{{
     Legacies_Empire::TYPE_BUILDING => array(
         Legacies_Empire::ID_BUILDING_METAL_MINE,
-        Legacies_Empire::ID_BUILDING_CRISTAL_MINE,
-        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHETISER,
+        Legacies_Empire::ID_BUILDING_CRYSTAL_MINE,
+        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHESIZER,
         Legacies_Empire::ID_BUILDING_SOLAR_PLANT,
         Legacies_Empire::ID_BUILDING_FUSION_REACTOR,
         Legacies_Empire::ID_BUILDING_ROBOTIC_FACTORY,
         Legacies_Empire::ID_BUILDING_NANITE_FACTORY,
         Legacies_Empire::ID_BUILDING_SHIPYARD,
         Legacies_Empire::ID_BUILDING_METAL_STORAGE,
-        Legacies_Empire::ID_BUILDING_CRISTAL_STORAGE,
+        Legacies_Empire::ID_BUILDING_CRYSTAL_STORAGE,
         Legacies_Empire::ID_BUILDING_DEUTERIUM_TANK,
         Legacies_Empire::ID_BUILDING_RESEARCH_LAB,
         Legacies_Empire::ID_BUILDING_TERRAFORMER,
@@ -62,7 +62,7 @@
         Legacies_Empire::ID_SHIP_SPY_DRONE,
         Legacies_Empire::ID_SHIP_BOMBER,
         Legacies_Empire::ID_SHIP_SOLAR_SATELLITE,
-        Legacies_Empire::ID_SHIP_DESTRUCTOR,
+        Legacies_Empire::ID_SHIP_DESTROYER,
         Legacies_Empire::ID_SHIP_DEATH_STAR,
         Legacies_Empire::ID_SHIP_BATTLECRUISER,
         Legacies_Empire::ID_SHIP_SUPERNOVA
@@ -112,8 +112,8 @@
 // {{{
     Legacies_Empire::TYPE_PRODUCTION => array(
         Legacies_Empire::ID_BUILDING_METAL_MINE,
-        Legacies_Empire::ID_BUILDING_CRISTAL_MINE,
-        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHETISER,
+        Legacies_Empire::ID_BUILDING_CRYSTAL_MINE,
+        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHESIZER,
         Legacies_Empire::ID_BUILDING_SOLAR_PLANT,
         Legacies_Empire::ID_BUILDING_FUSION_REACTOR,
         Legacies_Empire::ID_SHIP_SOLAR_SATELLITE

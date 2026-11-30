@@ -162,7 +162,7 @@ $lang['tech'] = array(
 502 => 'Missile Interception',
 503 => 'Missile Interplanétaire',
 
-600 => "Officier",
+600 => "Officer",
 601 => "Géologue",
 602 => "Amiral",
 603 => "Ingenieur",

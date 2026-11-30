@@ -31,7 +31,7 @@
 define('ADMINEMAIL', "admin@xnova-ng.org");
 define('GAMEURL', "http://".$_SERVER['HTTP_HOST']."/");
 
-// Definition du monde connu !
+// Size of the universe
 define('MAX_GALAXY_IN_WORLD', 9);
 define('MAX_SYSTEM_IN_GALAXY', 499);
 define('MAX_PLANET_IN_SYSTEM', 15);
@@ -47,7 +47,7 @@ define('SPY_REPORT_ROW'           , 2);
 // Fields granted per lunar base level.
 define('FIELDS_BY_MOONBASIS_LEVEL', 4);
 
-// Nombre maximum de colonie par joueur
+// Maximum number of colonies per player
 define('MAX_PLAYER_PLANETS'       , 9000);
 // Maximum number of entries in the building queue.
 

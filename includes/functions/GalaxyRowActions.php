@@ -62,11 +62,11 @@ function GalaxyRowActions ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Gal
 			$MissileBtn = false;
 		}
 
-		if ($GalaxyRowPlayer && $GalaxyRowPlanet["destruyed"] == 0) {
+		if ($GalaxyRowPlayer && $GalaxyRowPlanet["destroyed"] == 0) {
 			if ($user["settings_esp"] == "1" &&
 				$GalaxyRowPlayer['id']) {
-				$Result .= "<a href=# onclick=\"javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", 1, ".$user["spio_anz"].");\" >";
-				$Result .= "<img src=skins/epicblue/img/e.gif alt=\"".$lang['gl_espionner']."\" title=\"".$lang['gl_espionner']."\" border=0></a>";
+				$Result .= "<a href=# onclick=\"javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", 1, ".$user["spy_probe_count"].");\" >";
+				$Result .= "<img src=skins/epicblue/img/e.gif alt=\"".$lang['gl_spy']."\" title=\"".$lang['gl_spy']."\" border=0></a>";
                 $Result .= "&nbsp;";
 			}
 			if ($user["settings_wri"] == "1" &&

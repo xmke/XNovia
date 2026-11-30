@@ -145,7 +145,7 @@ function GetFleetMaxSpeed ($FleetArray, $Fleet, $Player) {
         }
     }
     if ($Fleet != 0) {
-        $ShipSpeed = isset($speedalls[$Ship]) ? $speedalls[$Ship] : 0; //pour les satellites solaires par ex
+        $ShipSpeed = isset($speedalls[$Ship]) ? $speedalls[$Ship] : 0; // e.g. solar satellites
         $speedalls = $ShipSpeed;
     }
 
@@ -309,21 +309,21 @@ function includeLang($filename, $extension = '.mo')
 // ----------------------------------------------------------------------------------------------------------------
 //
 // Display the origin coordinates as a link.
-function GetStartAdressLink ( $FleetRow, $FleetType ) {
+function GetStartAddressLink ( $FleetRow, $FleetType ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$FleetRow['fleet_start_galaxy']."&system=".$FleetRow['fleet_start_system']."\" ". $FleetType ." >";
     $Link .= "[".$FleetRow['fleet_start_galaxy'].":".$FleetRow['fleet_start_system'].":".$FleetRow['fleet_start_planet']."]</a>";
     return $Link;
 }
 
 // Display the target coordinates as a link.
-function GetTargetAdressLink ( $FleetRow, $FleetType ) {
+function GetTargetAddressLink ( $FleetRow, $FleetType ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$FleetRow['fleet_end_galaxy']."&system=".$FleetRow['fleet_end_system']."\" ". $FleetType ." >";
     $Link .= "[".$FleetRow['fleet_end_galaxy'].":".$FleetRow['fleet_end_system'].":".$FleetRow['fleet_end_planet']."]</a>";
     return $Link;
 }
 
 // Display the planet coordinates as a link.
-function BuildPlanetAdressLink ( $CurrentPlanet ) {
+function BuildPlanetAddressLink ( $CurrentPlanet ) {
     $Link  = "<a href=\"galaxy.php?mode=3&galaxy=".$CurrentPlanet['galaxy']."&system=".$CurrentPlanet['system']."\">";
     $Link .= "[".$CurrentPlanet['galaxy'].":".$CurrentPlanet['system'].":".$CurrentPlanet['planet']."]</a>";
     return $Link;
@@ -369,7 +369,7 @@ function GetNextJumpWaitTime ( $CurMoon ) {
  *
  * @deprecated
  */
-function CreateFleetPopupedFleetLink ( $FleetRow, $Texte, $FleetType ) {
+function CreateFleetPopupLink ( $FleetRow, $MessageText, $FleetType ) {
     global $lang;
 
     $FleetRec     = explode(";", $FleetRow['fleet_array'] ?? '');
@@ -382,7 +382,7 @@ function CreateFleetPopupedFleetLink ( $FleetRow, $Texte, $FleetType ) {
         }
     }
     $FleetPopup  .= "</table>";
-    $FleetPopup  .= "');\" onmouseout=\"return nd();\" class=\"". $FleetType ."\">". $Texte ."</a>";
+    $FleetPopup  .= "');\" onmouseout=\"return nd();\" class=\"". $FleetType ."\">". $MessageText ."</a>";
 
     return $FleetPopup;
 
@@ -391,25 +391,25 @@ function CreateFleetPopupedFleetLink ( $FleetRow, $Texte, $FleetType ) {
 // ----------------------------------------------------------------------------------------------------------------
 //
 // Create the mission popup link and include resources when available.
-function CreateFleetPopupedMissionLink ( $FleetRow, $Texte, $FleetType ) {
+function CreateMissionPopupLink ( $FleetRow, $MessageText, $FleetType ) {
     global $lang;
 
     $FleetTotalC  = $FleetRow['fleet_resource_metal'] + $FleetRow['fleet_resource_crystal'] + $FleetRow['fleet_resource_deuterium'];
     if ($FleetTotalC <> 0) {
-        $FRessource   = "<table width=200>";
-        $FRessource  .= "<tr><td width=50% align=left><font color=white>". $lang['Metal'] ."<font></td><td width=50% align=right><font color=white>". pretty_number($FleetRow['fleet_resource_metal']) ."<font></td></tr>";
-        $FRessource  .= "<tr><td width=50% align=left><font color=white>". $lang['Crystal'] ."<font></td><td width=50% align=right><font color=white>". pretty_number($FleetRow['fleet_resource_crystal']) ."<font></td></tr>";
-        $FRessource  .= "<tr><td width=50% align=left><font color=white>". $lang['Deuterium'] ."<font></td><td width=50% align=right><font color=white>". pretty_number($FleetRow['fleet_resource_deuterium']) ."<font></td></tr>";
-        $FRessource  .= "</table>";
+        $FleetResources   = "<table width=200>";
+        $FleetResources  .= "<tr><td width=50% align=left><font color=white>". $lang['Metal'] ."<font></td><td width=50% align=right><font color=white>". pretty_number($FleetRow['fleet_resource_metal']) ."<font></td></tr>";
+        $FleetResources  .= "<tr><td width=50% align=left><font color=white>". $lang['Crystal'] ."<font></td><td width=50% align=right><font color=white>". pretty_number($FleetRow['fleet_resource_crystal']) ."<font></td></tr>";
+        $FleetResources  .= "<tr><td width=50% align=left><font color=white>". $lang['Deuterium'] ."<font></td><td width=50% align=right><font color=white>". pretty_number($FleetRow['fleet_resource_deuterium']) ."<font></td></tr>";
+        $FleetResources  .= "</table>";
     } else {
-        $FRessource   = "";
+        $FleetResources   = "";
     }
 
-    if ($FRessource <> "") {
-        $MissionPopup  = "<a href='#' onmouseover=\"return overlib('". $FRessource ."');";
-        $MissionPopup .= "\" onmouseout=\"return nd();\" class=\"". $FleetType ."\">" . $Texte ."</a>";
+    if ($FleetResources <> "") {
+        $MissionPopup  = "<a href='#' onmouseover=\"return overlib('". $FleetResources ."');";
+        $MissionPopup .= "\" onmouseout=\"return nd();\" class=\"". $FleetType ."\">" . $MessageText ."</a>";
     } else {
-        $MissionPopup  = $Texte ."";
+        $MissionPopup  = $MessageText ."";
     }
 
     return $MissionPopup;

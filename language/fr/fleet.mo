@@ -63,7 +63,7 @@ $lang['fl_noships'] = "Pas de vaisseaux";
 $lang['fl_unselectall'] = "Aucun vaisseau";
 $lang['fl_selectall'] = "Tous les vaisseaux";
 
-// floten1.php
+// fleet_destination.php
 $lang['fl_floten1_ttl'] = "Envoyer la flotte";
 $lang['fl_noenought'] = "Pas assez de vaisseaux disponibles !";
 $lang['fl_speed'] = "Vitesse";
@@ -87,12 +87,12 @@ $lang['fl_myplanets'] = "Mes planetes";
 $lang['fl_nocolonies'] = "Pas de Colonie";
 $lang['fl_grattack'] = "Attaques groupées";
 
-// floten2.php
-$lang['fl_ressources'] = "Ressources";
-$lang['fl_allressources'] = "Toutes les ressources";
+// fleet_mission.php
+$lang['fl_resources'] = "Ressources";
+$lang['fl_allresources'] = "Toutes les ressources";
 $lang['fl_space_left'] = "Restant";
 
-// floten3.php
+// fleet_send.php
 $lang['fl_fleet_err'] = "Erreur de flotte !";
 $lang['fl_fleet_err_pl'] = "Erreur de Planète de Destination !";
 $lang['fl_ownpl_err'] = "Action impossible !";
@@ -118,7 +118,7 @@ $lang['fl_limit_system'] = "<li>Mauvais Systeme !</li>";
 $lang['fl_limit_galaxy'] = "<li>Mauvaise Galaxie !</li>";
 $lang['fl_no_planet_type'] = "Mauvaise destination !";
 $lang['fl_no_fleetarray'] = "Mauvaise table de flotte !";
-$lang['fl_noressources'] = "Vous n'avez pas assez de ressources. Consommation de Deut : ";
+$lang['fl_noresources'] = "Vous n'avez pas assez de ressources. Consommation de Deut : ";
 $lang['fl_nostoragespa'] = "Vous n'avez pas assez d'espace de chargement! Disponible ";
 $lang['fl_fleet_send'] = "Flottes Envoyées";
 $lang['fl_expe_warning'] = "Attention ! Les expéditions sont des missions risquées, il n'est pas recommandé d'utiliser cette fonction pour ghoster votre flotte !";

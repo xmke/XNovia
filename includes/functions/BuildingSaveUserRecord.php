@@ -31,10 +31,10 @@
 function BuildingSaveUserRecord ( $CurrentUser ) {
 
 	$QryUpdateUser  = "UPDATE {{table}} SET ";
-	$QryUpdateUser .= "`xpminier` = ? ";
+	$QryUpdateUser .= "`xp_miner` = ? ";
 	$QryUpdateUser .= "WHERE ";
 	$QryUpdateUser .= "`id` = ?;";
-	Database::query($QryUpdateUser, 'users', [$CurrentUser['xpminier'], $CurrentUser["id"]]);
+	Database::query($QryUpdateUser, 'users', [$CurrentUser['xp_miner'], $CurrentUser["id"]]);
 
 	return;
 }

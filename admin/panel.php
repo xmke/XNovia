@@ -1,0 +1,197 @@
+<?php
+/**
+ * Tis file is part of XNova:Legacies
+ *
+ * @license http://www.gnu.org/licenses/gpl-3.0.txt
+ * @see http://www.xnova-ng.org/
+ *
+ * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
+ * All rights reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *                                --> NOTICE <--
+ *  This file is part of the core development branch, changing its contents will
+ * make you unable to use the automatic updates manager. Please refer to the
+ * documentation for further information about customizing XNova.
+ *
+ */
+
+define('INSIDE' , true);
+define('INSTALL' , false);
+define('IN_ADMIN', true);
+
+require_once dirname(dirname(__FILE__)) .'/common.php';
+
+	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
+
+    includeLang('admin/adminpanel');
+
+    $PanelMainTPL = gettemplate('admin/admin_panel_main');
+
+    $parse                  = $lang;
+    $parse['adm_sub_form1'] = "";
+    $parse['adm_sub_form2'] = "";
+    $parse['adm_sub_form3'] = "";
+
+    // Render the templates.
+    if (($_POST['result'] ?? '') === 'usr_level') {
+        requireCsrfPost();
+        $player = $_POST['player'] ?? null;
+        $level = filter_var($_POST['authlvl'] ?? null, FILTER_VALIDATE_INT);
+        if (!is_string($player) || $player === '' || !in_array($level, [LEVEL_PLAYER, LEVEL_MODERATOR, LEVEL_OPERATOR, LEVEL_ADMIN], true)) {
+            http_response_code(400);
+            exit;
+        }
+        $changed = Database::query(
+            'UPDATE {{table}} AS target JOIN {{table}} AS actor ON actor.id = ?
+             SET target.authlevel = ?
+             WHERE target.username = ? AND target.id <> actor.id
+             AND actor.authlevel >= ? AND target.authlevel < actor.authlevel AND ? < actor.authlevel',
+            'users', [$user['id'], $level, $player, LEVEL_MODERATOR, $level]
+        );
+        if ($changed->rowCount() !== 1) {
+            http_response_code(403);
+            exit;
+        }
+        header('Location: panel.php?action=usr_level', true, 303);
+        exit;
+    }
+    if (isset($_GET['result'])) {
+
+        switch ($_GET['result']){
+            case 'usr_search':
+                $pattern = (string) ($_GET['player'] ?? '');
+                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', [Database::containsPattern($pattern)]);
+                if ($SelUser === null) {
+                    AdminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
+                }
+                $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$SelUser['id_planet']]);
+
+                $bloc                   = $lang;
+                $bloc['answer1']        = $SelUser['id'];
+                $bloc['answer2']        = $SelUser['username'];
+                $bloc['answer3']        = $SelUser['user_lastip'];
+                $bloc['answer4']        = $SelUser['email'];
+                $bloc['answer5']        = $lang['adm_usr_level'][ $SelUser['authlevel'] ];
+                $bloc['answer6']        = "[".$SelUser['id_planet']."] ".e($MatchedUserHome['name']);
+                $bloc['answer7']        = "[".$SelUser['galaxy'].":".$SelUser['system'].":".$SelUser['planet']."] ";
+                $SubPanelTPL            = gettemplate('admin/admin_panel_asw1');
+                $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
+                break;
+
+            case 'usr_data':
+                $pattern = (string) ($_GET['player'] ?? '');
+                $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', [Database::containsPattern($pattern)]);
+                if ($SelUser === null) {
+                    AdminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
+                }
+                $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$SelUser['id_planet']]);
+
+                $bloc                    = $lang;
+                $bloc['answer1']         = $SelUser['id'];
+                $bloc['answer2']         = $SelUser['username'];
+                $bloc['answer3']         = $SelUser['user_lastip'];
+                $bloc['answer4']         = $SelUser['email'];
+                $bloc['answer5']         = $lang['adm_usr_level'][ $SelUser['authlevel'] ];
+                $bloc['answer6']         = "[".$SelUser['id_planet']."] ".e($MatchedUserHome['name']);
+                $bloc['answer7']         = "[".$SelUser['galaxy'].":".$SelUser['system'].":".$SelUser['planet']."] ";
+                $SubPanelTPL             = gettemplate('admin/admin_panel_asw1');
+                $parse['adm_sub_form1']  = $MustacheEngine->render( $SubPanelTPL, $bloc );
+
+                $parse['adm_sub_form2']  = "<table><tbody>";
+                $parse['adm_sub_form2'] .= "<tr><td colspan=\"4\" class=\"c\">".$lang['adm_colony']."</td></tr>";
+                $MatchedUserColony = Database::query('SELECT * FROM {{table}} WHERE `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
+                while ( $Colony = $MatchedUserColony->fetch(PDO::FETCH_ASSOC) ) {
+                    if ($Colony['id'] != $SelUser['id_planet']) {
+                        $parse['adm_sub_form2'] .= "<tr><th>".$Colony['id']."</th>";
+                        $parse['adm_sub_form2'] .= "<th>". (($Colony['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'] ) ."</th>";
+                        $parse['adm_sub_form2'] .= "<th>[".$Colony['galaxy'].":".$Colony['system'].":".$Colony['planet']."]</th>";
+                        $parse['adm_sub_form2'] .= "<th>".e($Colony['name'])."</th></tr>";
+                    }
+                }
+                $parse['adm_sub_form2'] .= "</tbody></table>";
+
+                $parse['adm_sub_form3']  = "<table><tbody>";
+                $parse['adm_sub_form3'] .= "<tr><td colspan=\"4\" class=\"c\">".$lang['adm_technos']."</td></tr>";
+                for ($Item = 100; $Item <= 199; $Item++) {
+                    if (isset($resource[$Item]) && $resource[$Item] != "") {
+                        $parse['adm_sub_form3'] .= "<tr><th>".$lang['tech'][$Item]."</th>";
+                        $parse['adm_sub_form3'] .= "<th>".$SelUser[$resource[$Item]]."</th></tr>";
+                    }
+                }
+                $parse['adm_sub_form3'] .= "</tbody></table>";
+                break;
+
+            case 'usr_level':
+                http_response_code(405);
+                header('Allow: POST');
+                exit;
+
+            case 'ip_search':
+                $pattern = isset($_GET['ip']) ? $_GET['ip'] : '';
+                $SelUser    = Database::query('SELECT * FROM {{table}} WHERE `user_lastip` = ? LIMIT 10;', 'users', [$pattern]);
+                $bloc                   = $lang;
+                $bloc['adm_this_ip']    = $pattern;
+                $bloc['adm_plyer_lst'] = "";
+                while ( $MatchedUser = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
+                    $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$MatchedUser['id_planet']]);
+                    $bloc['adm_plyer_lst'] .= "<tr><th>".e($MatchedUser['username'])."</th><th>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".e($MatchedUserHome['name'])."</th></tr>";
+                }
+                $SubPanelTPL            = gettemplate('admin/admin_panel_asw2');
+                $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Process form submissions.
+    if (isset($_GET['action'])) {
+        $bloc = $lang;
+
+        $bloc['csrf_token'] = csrfToken();
+
+        switch ($_GET['action']){
+            case 'usr_search':
+                $SubPanelTPL            = gettemplate('admin/admin_panel_frm1');
+                break;
+
+            case 'usr_data':
+                $SubPanelTPL            = gettemplate('admin/admin_panel_frm4');
+                break;
+
+            case 'usr_level':
+                $bloc['adm_level_lst'] = '';
+                for ($Lvl = LEVEL_PLAYER; $Lvl < (int) $user['authlevel']; $Lvl++) {
+                    $bloc['adm_level_lst'] .= "<option value=\"". $Lvl ."\">". $lang['adm_usr_level'][ $Lvl ] ."</option>";
+                }
+                $SubPanelTPL       = gettemplate('admin/admin_panel_frm3');
+                break;
+
+            case 'ip_search':
+                $SubPanelTPL            = gettemplate('admin/admin_panel_frm2');
+                break;
+
+            default:
+                break;
+        }
+        $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
+    }
+
+    $page = $MustacheEngine->render( $PanelMainTPL, $parse );
+    display( $page, $lang['panel_mainttl'], false, true );
+} else {
+    message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+}

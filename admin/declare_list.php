@@ -74,7 +74,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['adm_ul_count'] = $i;
 
 		$page = $MustacheEngine->render( $PageTPL, $parse );
-		display( $page, "Liste des joueurs ayant declare une IP collective", false, true);
+		display($page, $lang['adm_declare_list_title'], false, true);
 	} else {
 		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
 	}

@@ -35,7 +35,7 @@ function GalaxyRowDebris ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 	if ($GalaxyRow) {
 		if ($GalaxyRow["metal"] != 0 || $GalaxyRow["crystal"] != 0) {
 			$RecNeeded = ceil(($GalaxyRow["metal"] + $GalaxyRow["crystal"]) / $pricelist[209]['capacity']);
-			$RecSended = min($RecNeeded, (int) $CurrentRC);
+			$RecyclersSent = min($RecNeeded, (int) $CurrentRC);
 			$Result  = "<th style=\"";
 			if       (($GalaxyRow["metal"] + $GalaxyRow["crystal"]) >= 10000000) {
 				$Result .= "background-color: rgb(100, 0, 0);";
@@ -59,7 +59,7 @@ function GalaxyRowDebris ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$Result .= "<th>";
 			$Result .= "<table>";
 			$Result .= "<tr>";
-			$Result .= "<td class=c colspan=2>".$lang['gl_ressource']."</td>";
+			$Result .= "<td class=c colspan=2>".$lang['gl_resource']."</td>";
 			$Result .= "</tr><tr>";
 			$Result .= "<th>".$lang['Metal']." </th><th>". number_format( $GalaxyRow['metal'], 0, '', '.') ."</th>";
 			$Result .= "</tr><tr>";
@@ -68,13 +68,13 @@ function GalaxyRowDebris ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$Result .= "<td class=c colspan=2>".$lang['gl_action']."</td>";
 			$Result .= "</tr><tr>";
 			$Result .= "<th colspan=2 align=left>";
-			$Result .= "<a href= # onclick=&#039javascript:doit (8, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$RecSended.");&#039 >". $lang['type_mission'][8] ."</a>";
+			$Result .= "<a href= # onclick=&#039javascript:doit (8, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$RecyclersSent.");&#039 >". $lang['type_mission'][8] ."</a>";
 			$Result .= "</tr>";
 			$Result .= "</table>";
 			$Result .= "</th>";
 			$Result .= "</tr>";
 			$Result .= "</table>\"";
-//			$Result .= ", STICKY, MOUSEOFF, DELAY, ". ($user["settings_tooltiptime"] * 1000) .", CENTER, OFFSETX, -40, OFFSETY, -40 );'";
+
             $Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
 			$Result .= " onmouseout='return nd();'>";
 			$Result .= "<img src=skins/epicblue/planeten/debris.jpg height=22 width=22></a>";

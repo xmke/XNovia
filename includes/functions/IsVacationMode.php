@@ -31,17 +31,17 @@
     function IsVacationMode($CurrentUser){
        global $game_config;
 
-       if($CurrentUser['urlaubs_modus'] == 1){
+       if($CurrentUser['vacation_mode'] == 1){
          Database::query('UPDATE {{table}} SET
                    metal_perhour = ?,
                    crystal_perhour = ?,
                    deuterium_perhour = ?,
-                   metal_mine_porcent = \'0\',
-                   crystal_mine_porcent = \'0\',
-                   deuterium_sintetizer_porcent = \'0\',
-                   solar_plant_porcent = \'0\',
-                   fusion_plant_porcent = \'0\',
-                   solar_satelit_porcent = \'0\'
+                   metal_mine_percent = \'0\',
+                   crystal_mine_percent = \'0\',
+                   deuterium_synthesizer_percent = \'0\',
+                   solar_plant_percent = \'0\',
+                   fusion_plant_percent = \'0\',
+                   solar_satellite_percent = \'0\'
                  WHERE `id_owner` = ? AND `planet_type` = \'1\' ', 'planets', [$game_config['metal_basic_income'], $game_config['crystal_basic_income'], $game_config['deuterium_basic_income'], $CurrentUser['id']]);
           
           return true;

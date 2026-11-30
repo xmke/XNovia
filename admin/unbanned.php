@@ -40,13 +40,13 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$mode = isset($_GET['mode']) ? $_GET['mode'] : "";
 
 		if ($mode != 'change') {
-			$parse['Name'] = "Nom du joueur";
+			$parse['Name'] = $lang['adm_player_name'];
 		} elseif ($mode == 'change') {
             requireCsrfPost();
-			$nam = $_POST['nam'];
-			Database::query('DELETE FROM {{table}} WHERE who2=?', 'banned', [$nam]);
-			Database::query('UPDATE {{table}} SET bana=0, banaday=0 WHERE username=?', "users", [$nam]);
-			message("Le joueur {$nam} a bien &eacute;t&eacute; d&eacute;banni!", 'Information');
+			$playerName = $_POST['nam'];
+			Database::query('DELETE FROM {{table}} WHERE who2=?', 'banned', [$playerName]);
+			Database::query('UPDATE {{table}} SET banned=0, banned_until=0 WHERE username=?', "users", [$playerName]);
+			message(sprintf($lang['adm_unban_done'], e($playerName)), 'Information');
 		}
 
 		display($MustacheEngine->render(gettemplate('admin/unbanned'), $parse), "Overview", false, true);

@@ -46,7 +46,7 @@ class Legacies_Empire
     const TYPE_PRODUCTION = 'prod';
 
     const RESOURCE_METAL      = 'metal';
-    const RESOURCE_CRISTAL    = 'crystal';
+    const RESOURCE_CRYSTAL    = 'crystal';
     const RESOURCE_DEUTERIUM  = 'deuterium';
     const RESOURCE_ENERGY     = 'energy';
     const RESOURCE_MULTIPLIER = 'factor';
@@ -59,15 +59,15 @@ class Legacies_Empire
     const SHIPS_CAPACITY              = 'capacity';
 
     const ID_BUILDING_METAL_MINE            = 1;
-    const ID_BUILDING_CRISTAL_MINE          = 2;
-    const ID_BUILDING_DEUTERIUM_SYNTHETISER = 3;
+    const ID_BUILDING_CRYSTAL_MINE          = 2;
+    const ID_BUILDING_DEUTERIUM_SYNTHESIZER = 3;
     const ID_BUILDING_SOLAR_PLANT           = 4;
     const ID_BUILDING_FUSION_REACTOR        = 12;
     const ID_BUILDING_ROBOTIC_FACTORY       = 14;
     const ID_BUILDING_NANITE_FACTORY        = 15;
     const ID_BUILDING_SHIPYARD              = 21;
     const ID_BUILDING_METAL_STORAGE         = 22;
-    const ID_BUILDING_CRISTAL_STORAGE       = 23;
+    const ID_BUILDING_CRYSTAL_STORAGE       = 23;
     const ID_BUILDING_DEUTERIUM_TANK        = 24;
     const ID_BUILDING_RESEARCH_LAB          = 31;
     const ID_BUILDING_TERRAFORMER           = 33;
@@ -106,7 +106,7 @@ class Legacies_Empire
     const ID_SHIP_SPY_DRONE       = 210;
     const ID_SHIP_BOMBER          = 211;
     const ID_SHIP_SOLAR_SATELLITE = 212;
-    const ID_SHIP_DESTRUCTOR      = 213;
+    const ID_SHIP_DESTROYER      = 213;
     const ID_SHIP_DEATH_STAR      = 214;
     const ID_SHIP_BATTLECRUISER   = 215;
     const ID_SHIP_SUPERNOVA       = 216;

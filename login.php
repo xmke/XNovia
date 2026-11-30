@@ -44,7 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $username = $_POST['username'] ?? null;
     $password = $_POST['password'] ?? null;
     $login = is_string($username) && strlen($username) <= 256 && is_string($password) && strlen($password) <= 1024
-        ? Database::fetch('SELECT id, username, password, banaday FROM {{table}} WHERE username = ? LIMIT 1', 'users', [$username])
+        ? Database::fetch('SELECT id, username, password, banned_until FROM {{table}} WHERE username = ? LIMIT 1', 'users', [$username])
         : null;
     $account = $login === null ? 'unknown:' . (is_string($username) ? substr($username, 0, 256) : '') : 'id:' . $login['id'];
     if (!Authentication::allowLoginAttempt($account, $_SERVER['REMOTE_ADDR'] ?? '')) {
@@ -64,8 +64,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $login['password'] = $hash;
     }
-    if ($login['banaday'] > 0 && $login['banaday'] <= time()) {
-        Database::query("UPDATE {{table}} SET banaday = 0, bana = 0, urlaubs_modus = 0 WHERE id = ?", 'users', [$login['id']]);
+    if ($login['banned_until'] > 0 && $login['banned_until'] <= time()) {
+        Database::query("UPDATE {{table}} SET banned_until = 0, banned = 0, vacation_mode = 0 WHERE id = ?", 'users', [$login['id']]);
         Database::query('DELETE FROM {{table}} WHERE who = ?', 'banned', [$login['username']]);
     }
 

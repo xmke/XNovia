@@ -30,7 +30,6 @@
 
 function InsertBuildListScript ( $CallProgram, $languageStrings) {
 
-
 	$BuildListScript  = "<script type=\"text/javascript\">\n";
 	$BuildListScript .= "<!--\n";
 	$BuildListScript .= "function t() {\n";

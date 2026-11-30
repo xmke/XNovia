@@ -37,9 +37,9 @@ require_once ROOT_PATH . 'includes/classes/Legacies/Empire.php';
 // Fields that track pending messages.
 $messfields = array (
     0   => "mnl_spy",
-    1   => "mnl_joueur",
+    1   => "mnl_player",
     2   => "mnl_alliance",
-    3   => "mnl_attaque",
+    3   => "mnl_attack",
     4   => "mnl_exploit",
     5   => "mnl_transport",
     15  => "mnl_expedition",

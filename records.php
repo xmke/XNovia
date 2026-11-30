@@ -43,7 +43,6 @@ if (is_file($cacheFile) && is_readable($cacheFile) && time() - filemtime($cacheF
 if ($parse === [])
 {
 
-    
     $headerTpl = gettemplate('records_section_header');
     $tableRows = gettemplate('records_section_rows');
     $parse['rec_title'] = $lang['rec_title'];
@@ -65,14 +64,13 @@ if ($parse === [])
 
     $bloc['section']    = $lang['rec_fleet'];
     $bloc['player']     = $lang['rec_playe'];
-    $bloc['level']      = $lang['rec_nbre'];
+    $bloc['level']      = $lang['rec_quantity'];
     $parse['fleet']     = $MustacheEngine->render($headerTpl, $bloc);
 
     $bloc['section']    = $lang['rec_defes'];
     $bloc['player']     = $lang['rec_playe'];
-    $bloc['level']      = $lang['rec_nbre'];
+    $bloc['level']      = $lang['rec_quantity'];
     $parse['defenses']  = $MustacheEngine->render($headerTpl, $bloc);
-
 
     foreach($lang['tech'] as $element => $elementName)
     {
@@ -92,7 +90,6 @@ if ($parse === [])
             }
             else if($element >= 100 && $element < 200)
             {
-                
 
                     $techRecordQry = <<<SQL
                         SELECT 
@@ -115,7 +112,6 @@ if ($parse === [])
                         GROUP BY t.%1\$s
                         ORDER BY players ASC
 SQL;
-
 
                 $record = Database::fetch(sprintf($techRecordQry, $resource[$element]), '');
                     

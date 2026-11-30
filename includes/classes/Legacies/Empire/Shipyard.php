@@ -44,7 +44,7 @@ class Legacies_Empire_Shipyard
 
     protected $_resourcesTypes = array(
         Legacies_Empire::RESOURCE_METAL,
-        Legacies_Empire::RESOURCE_CRISTAL,
+        Legacies_Empire::RESOURCE_CRYSTAL,
         Legacies_Empire::RESOURCE_DEUTERIUM
         );
 
@@ -106,7 +106,7 @@ $sql .=<<<SQL_EOF
   /*save*/
 SQL_EOF;
         Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_now(), $this->_currentPlanet['last_update'], $this->_currentPlanet['id']]); // FIXME
-        //die($this->_currentPlanet['energy_max'] + $this->_currentPlanet["energy_used"]);
+
         return $this->_currentPlanet;
     }
 
@@ -219,7 +219,7 @@ SQL_EOF;
     protected function _checkMaximumQuantity($shipId, $qty)
     {
         $max = $this->getMaximumBuildableElementsCount($shipId);
-        //die("qty: ".$qty." max: ". $max);
+
         if (bccomp($qty, $max) > 0) {
             return $max;
         }
@@ -233,7 +233,7 @@ SQL_EOF;
 
         $resources = array(
             Legacies_Empire::RESOURCE_METAL,
-            Legacies_Empire::RESOURCE_CRISTAL,
+            Legacies_Empire::RESOURCE_CRYSTAL,
             Legacies_Empire::RESOURCE_DEUTERIUM,
             Legacies_Empire::RESOURCE_ENERGY
             );
@@ -314,7 +314,7 @@ SQL_EOF;
 
         $scale = 30;
 
-        $totalCost = bcmul(bcadd($pricelist[$shipId][Legacies_Empire::RESOURCE_METAL], $pricelist[$shipId][Legacies_Empire::RESOURCE_CRISTAL]), $qty, $scale);
+        $totalCost = bcmul(bcadd($pricelist[$shipId][Legacies_Empire::RESOURCE_METAL], $pricelist[$shipId][Legacies_Empire::RESOURCE_CRYSTAL]), $qty, $scale);
         $speedFactor = $game_config['game_speed'];
 
         $shipyardSpeedup = bcdiv(1, bcadd($this->_currentPlanet[$resource[Legacies_Empire::ID_BUILDING_SHIPYARD]], 1, $scale), $scale);
@@ -323,11 +323,11 @@ SQL_EOF;
 
         $officerSpeedup = 1;
         if (in_array($shipId, $reslist[Legacies_Empire::TYPE_SHIP])) {
-            $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrate'] * .05);
+            $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrat'] * .05);
         } else if (in_array($shipId, $reslist[Legacies_Empire::TYPE_SPECIAL])) {
-            $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrate'] * .05);
+            $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrat'] * .05);
         } else if (in_array($shipId, $reslist[Legacies_Empire::TYPE_DEFENSE])) {
-            $officerSpeedup = 1 - ($this->_currentUser['rpg_defenseur'] * .375);
+            $officerSpeedup = 1 - ($this->_currentUser['rpg_defender'] * .375);
         }
 
         $baseTime = ($totalCost / $speedFactor) * $structuresSpeedup;

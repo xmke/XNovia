@@ -62,7 +62,7 @@ function ShowLeftMenu ( $Level , $Template = 'left_menu') {
 
 	//Check whether announcements are enabled.
 	$parse["enable_announces"] = $game_config['enable_announces'] == 1;
-	//Maintenant le marchand
+	// Merchant link
 	$parse["enable_marchand"] = $game_config['enable_marchand'] == 1;
 	//Check whether notes are enabled.
 	$parse["enable_notes"] = $game_config['enable_notes'] == 1;
@@ -74,8 +74,3 @@ function ShowLeftMenu ( $Level , $Template = 'left_menu') {
 }
 	$Menu = ShowLeftMenu ( $user['authlevel'] );
 	display ( $Menu, "Menu", '', false );
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Extract a function for a future XNova version.
-// 1.1 - Support administrator, game operator and moderator roles.

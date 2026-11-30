@@ -48,7 +48,7 @@ function MissionCaseColonisation ( $FleetRow ) {
 				if ( $NewOwnerPlanet == true ) {
 					$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_allisok'];
 					SendSimpleMessage ( $FleetRow['fleet_owner'], 1, $FleetRow['fleet_start_time'], 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'], $TheMessage);
-					// Verifier ce que contient fleet_array (et le cas et cheant retirer un element '208'
+					// Remove one colony ship (208) from the fleet
 					if ($FleetRow['fleet_amount'] == 1) {
 						Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
 					} else {
@@ -91,7 +91,7 @@ function MissionCaseColonisation ( $FleetRow ) {
 		}
 	} else {
 		if ($FleetRow['fleet_end_time'] <= time()) {
-		// Retour de flotte
+		// Fleet return
 		RestoreFleetToPlanet ( $FleetRow, true );
 		Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
 		}

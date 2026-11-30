@@ -35,12 +35,11 @@ require_once dirname(__FILE__) .'/common.php';
 includeLang('messages');
 includeLang('system');
 
-
 $Mode = $_GET['mode'] ?? '';
-
 
 if ($Mode != 'add') {
 
+    $parse = $lang;
     $parse['Declaration']     = $lang['Declaration'] ?? 'Multi-account declaration';
     $parse['DeclarationText'] = $lang['DeclarationText'] ?? 'Explain why the accounts share an internet connection.';
 
@@ -49,15 +48,14 @@ if ($Mode != 'add') {
 
 }
 if ($Mode == 'add') {
-    $Texte = $_POST['texte'] ?? '';
-    if (!is_string($Texte) || trim($Texte) === '') {
+    $MessageText = $_POST['text'] ?? '';
+    if (!is_string($MessageText) || trim($MessageText) === '') {
         http_response_code(400);
         exit;
     }
-    $Joueur = $user['username'];
+    $PlayerName = $user['username'];
 
-    Database::query('INSERT INTO {{table}} SET player=?, sharer=0, reason=?', 'multi', [$user['id'], $Texte]);
-
+    Database::query('INSERT INTO {{table}} SET player=?, sharer=0, reason=?', 'multi', [$user['id'], $MessageText]);
 
     message($lang['sys_request_ok'],$lang['sys_ok']);
 

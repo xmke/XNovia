@@ -51,15 +51,12 @@ function GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, $Incremental 
 						$cost[$ResType] = floor($pricelist[$Element][$ResType]);
 					}
 				}
-				
-			
+
 			if ($ForDestroy == true) {
 				$cost[$ResType]  = isset($cost[$ResType]) ? floor($cost[$ResType]) / 2 : 0;
 				$cost[$ResType] /= 2;
 			}
 		}
-	
-	
 
 	return $cost;
 }

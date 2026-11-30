@@ -67,9 +67,3 @@ require_once dirname(__FILE__) .'/common.php';
 			BuildingConstructionPage ( $planetrow, $user );
 			break;
 	}
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Nettoyage modularisation
-// 1.1 - Refactor the control flow.
-// 1.2 - Liste de construction batiments

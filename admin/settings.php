@@ -42,7 +42,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 	if (in_array((int) $CurrentUser['authlevel'], array(LEVEL_ADMIN))) {
 		if (($_POST['opt_save'] ?? '') === '1') {
             requireCsrfPost();
-			// Jeu Ouvert ou Fermé !
+			// Game open or closed
 			if (isset($_POST['closed']) && $_POST['closed'] == 'on') {
 				$game_config['game_disable']         = "1";
 				$game_config['close_reason']         = addslashes( $_POST['close_reason'] );
@@ -75,24 +75,24 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 				$game_config['ForumBannerFrame']     = "0";
 			}
 
-			// Mode Debug ou pas !
+			// Debug mode
 			if (isset($_POST['debug']) && $_POST['debug'] == 'on') {
 				$game_config['debug'] = "1";
 			} else {
 				$game_config['debug'] = "0";
 			}
 
-			// Nom du Jeu
+			// Game name
 			if (isset($_POST['game_name']) && $_POST['game_name'] != '') {
 				$game_config['game_name'] = $_POST['game_name'];
 			}
 
-			// Adresse du Forum
+			// Forum address
 			if (isset($_POST['forum_url']) && $_POST['forum_url'] != '') {
 				$game_config['forum_url'] = $_POST['forum_url'];
 			}
 
-			// Vitesse du Jeu
+			// Game speed
 			if (isset($_POST['game_speed']) && is_numeric($_POST['game_speed'])) {
 				$game_config['game_speed'] = $_POST['game_speed'];
 			}
@@ -136,10 +136,10 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 			if (isset($_POST['enable_link_']) && is_numeric($_POST['enable_link_'])) {
 				$game_config['link_enable'] = $_POST['enable_link_'];
 			}
-						// Texte de ce lien...
+						// Link text
 $game_config['link_name'] = addslashes( $_POST['name_link_']);
 
-			// URL de ce lien...
+			// Link URL
 $game_config['link_url'] = $_POST['url_link_'];
 			// Banner image.
 $game_config['banner_source_post'] = $_POST['banner_source_post'];
@@ -151,7 +151,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 	if (isset($_POST['enable_announces_']) && is_numeric($_POST['enable_announces_'])) {
 				$game_config['enable_announces'] = $_POST['enable_announces_'];
 			}
-						// Activation -ou non- du marchand
+						// Merchant enabled
 	if (isset($_POST['enable_marchand_']) && is_numeric($_POST['enable_marchand_'])) {
 				$game_config['enable_marchand'] = $_POST['enable_marchand_'];
 			}
@@ -159,23 +159,23 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 	if (isset($_POST['enable_notes_']) && is_numeric($_POST['enable_notes_'])) {
 				$game_config['enable_notes'] = $_POST['enable_notes_'];
 			}
-									// Nom du bot antimulti
+									// Anti-multi bot name
 									$game_config['bot_name'] = addslashes( $_POST['name_bot']);
 
-										// email du bot antimulti
-									$game_config['bot_adress'] = addslashes( $_POST['adress_bot']);
+										// Anti-multi bot e-mail
+									$game_config['bot_address'] = addslashes( $_POST['adress_bot']);
 
 					// Enable or disable notes.
 	if (isset($_POST['duration_ban']) && is_numeric($_POST['duration_ban'])) {
 				$game_config['ban_duration'] = $_POST['duration_ban'];
 			}
 
-								// Activation -ou non- du bot
+								// Anti-multi bot enabled
 	if (isset($_POST['bot_enable']) && is_numeric($_POST['bot_enable'])) {
 				$game_config['enable_bot'] = $_POST['bot_enable'];
 			}
 
-			// Activation du jeu
+			// Game activation
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_disable\';', 'config', [$game_config['game_disable']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'close_reason\';', 'config', [$game_config['close_reason']]);
 
@@ -184,7 +184,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'stat_settings\';', 'config', [$game_config['stat_settings']]);
 
 
-				// Configuration du Jeu
+				// Game configuration
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'forum_url\';', 'config', [$game_config['forum_url']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_name\';', 'config', [$game_config['game_name']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_speed\';', 'config', [$game_config['game_speed']]);
@@ -206,7 +206,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_name\';', 'config', [$game_config['link_name']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_url\';', 'config', [$game_config['link_url']]);
 
-			// Options Planete
+			// Planet options
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'initial_fields\';', 'config', [$game_config['initial_fields']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'metal_basic_income\';', 'config', [$game_config['metal_basic_income']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'crystal_basic_income\';', 'config', [$game_config['crystal_basic_income']]);
@@ -215,7 +215,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 
 			//Bot antimulti
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_name\';', 'config', [$game_config['bot_name']]);
-			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_adress\';', 'config', [$game_config['bot_adress']]);
+			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_address\';', 'config', [$game_config['bot_address']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'ban_duration\';', 'config', [$game_config['ban_duration']]);
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_bot\';', 'config', [$game_config['enable_bot']]);
 
@@ -247,7 +247,7 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			$parse['enable_marchand']    = $game_config['enable_marchand'];
 			$parse['enable_notes']    = $game_config['enable_notes'];
 			$parse['bot_name']    = stripslashes($game_config['bot_name']);
-			$parse['bot_adress']    = stripslashes($game_config['bot_adress']);
+			$parse['bot_address']    = stripslashes($game_config['bot_address']);
 			$parse['ban_duration']    = stripslashes($game_config['ban_duration']);
 			$parse['enable_bot']    = stripslashes($game_config['enable_bot']);
 

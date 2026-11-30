@@ -33,7 +33,7 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 // ----------------------------------------------------------------------------------------------------------
-// Creation de la Liste de flotte disponible sur la lune
+// List of the ships available on the moon
 //
 function BuildFleetListRows ( $CurrentPlanet ) {
 	global $resource, $lang, $MustacheEngine;
@@ -62,7 +62,7 @@ function BuildFleetListRows ( $CurrentPlanet ) {
 //
 function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 	global $resource;
-	$QrySelectMoons  = "SELECT id, `galaxy`, `system`, planet, name, sprungtor, last_jump_time FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = ?;";
+	$QrySelectMoons  = "SELECT id, `galaxy`, `system`, planet, name, jump_gate, last_jump_time FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = ?;";
 	$MoonList        = Database::query($QrySelectMoons, 'planets', [$CurrentUser['id']]);
 	$Combo           = "";
 	while ( $CurMoon = $MoonList->fetch(PDO::FETCH_ASSOC) ) {
@@ -77,22 +77,22 @@ function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 }
 
 // ----------------------------------------------------------------------------------------------------------
-// Creation du tableau de production de ressources
+// Resource production table
 // Use the planet's production settings, including reduced production rates.
-// Tient compte aussi du multiplicateur de ressources
+// Includes the resource multiplier
 //
 function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template) {
 	global $ProdGrid, $resource, $game_config, $MustacheEngine;
 
-	$BuildLevelFactor = $CurrentPlanet[$resource[$BuildID] . "_porcent"] ?? 0;
+	$BuildLevelFactor = $CurrentPlanet[$resource[$BuildID] . "_percent"] ?? 0;
 	$BuildTemp        = $CurrentPlanet[ 'temp_max' ];
 	$CurrentBuildtLvl = $CurrentPlanet[ $resource[$BuildID] ];
 
 	$BuildLevel       = ($CurrentBuildtLvl > 0) ? $CurrentBuildtLvl : 1;
-	$Prod[1]          = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-	$Prod[2]          = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-	$Prod[3]          = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-	$Prod[4]          = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_ingenieur'] * 0.05)));
+	$Prod[1]          = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+	$Prod[2]          = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+	$Prod[3]          = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+	$Prod[4]          = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
 	$BuildLevel       = "";
 
 	$ActualProd       = floor($Prod[$BuildID] ?? 0);
@@ -110,10 +110,10 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 	$ProdFirst = 0;
 	for ( $BuildLevel = $BuildStartLvl; $BuildLevel < $BuildStartLvl + 10; $BuildLevel++ ) {
 		if ($BuildID != 42) {
-			$Prod[1] = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-			$Prod[2] = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-			$Prod[3] = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-			$Prod[4] = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_ingenieur'] * 0.05)));
+			$Prod[1] = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+			$Prod[2] = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+			$Prod[3] = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
+			$Prod[4] = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
 
 			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
 			if ($ProdFirst > 0) {
@@ -144,7 +144,7 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 				}
 			}
 		} else {
-			// Cas particulier de la phalange
+			// Sensor phalanx special case
 			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
 			$bloc['build_range']     = ($BuildLevel * $BuildLevel) - 1;
 		}
@@ -203,7 +203,6 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	$parse['image']       = $BuildID;
 	$parse['description'] = $lang['info'][$BuildID]['description'];
 
-
 	if       ($BuildID >=   1 && $BuildID <=   3) {
 		// Mines.
 		$PageTPL              = gettemplate('info_buildings_table');
@@ -255,7 +254,7 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 		// Laboratoire
 		$PageTPL              = gettemplate('info_buildings_general');
 	} elseif ($BuildID >= 202 && $BuildID <= 216) {
-		// Flotte
+		// Fleet
 		$PageTPL              = gettemplate('info_buildings_fleet');
 		$parse['element_typ'] = $lang['tech'][200];
 		$parse['rf_info_to']  = ShowRapidFireTo ($BuildID);   // Rapid Fire vers
@@ -263,14 +262,14 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 		$parse['hull_pt']     = pretty_number ($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
 		$parse['shield_pt']   = pretty_number ($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
 		$parse['attack_pt']   = pretty_number ($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
-		$parse['capacity_pt'] = pretty_number ($pricelist[$BuildID]['capacity']); // Capacitée de fret
+		$parse['capacity_pt'] = pretty_number ($pricelist[$BuildID]['capacity']); // Cargo capacity
 		$parse['base_speed']  = pretty_number ($pricelist[$BuildID]['speed']);    // Vitesse de base
 		$parse['base_conso']  = pretty_number ($pricelist[$BuildID]['consumption']);  // Consommation de base
 		if ($BuildID == 202) {
-			$parse['upd_speed']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['speed2']) .")</font>";       // Vitesse rééquipée
-			$parse['upd_conso']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['consumption2']) .")</font>"; // Consommation apres rééquipement
+			$parse['upd_speed']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
+			$parse['upd_conso']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['consumption2']) .")</font>"; // Consumption with upgraded drive
 		} elseif ($BuildID == 211) {
-			$parse['upd_speed']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['speed2']) .")</font>";       // Vitesse rééquipée
+			$parse['upd_speed']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
 		}
 	} elseif ($BuildID >= 401 && $BuildID <= 408) {
 		// Defenses
@@ -291,7 +290,7 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 		$parse['attack_pt']   = pretty_number ($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
 	} elseif ($BuildID >= 601 && $BuildID <= 615) {
 		// Officiers
-		$PageTPL              = gettemplate('info_officiers_general');
+		$PageTPL              = gettemplate('info_officers_general');
 	}
 
 	// ---- Tableau d'evolution
@@ -300,12 +299,12 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 		$parse['table_data']  = ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $TableTPL);
 	}
 
-	// La page principale
+	// Main page
 	$page  = $MustacheEngine->render($PageTPL, $parse);
 	if ($GateTPL != '') {
 		if ($CurrentPlanet[$resource[$BuildID]] > 0) {
 			$RestString               = GetNextJumpWaitTime ( $CurrentPlanet );
-			$parse['gate_start_link'] = BuildPlanetAdressLink ( $CurrentPlanet );
+			$parse['gate_start_link'] = BuildPlanetAddressLink ( $CurrentPlanet );
 			if ($RestString['value'] != 0) {
 				$parse['gate_time_script'] = InsertJavaScriptChronoApplet ( "Gate", "1", $RestString['value'], true );
 				$parse['gate_wait_time']   = "<div id=\"bxx". "Gate" . "1" ."\"></div>";
@@ -324,18 +323,18 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	if ($DestroyTPL != '') {
 		if ($CurrentPlanet[$resource[$BuildID]] > 0) {
 			// ---- Destruction
-			$NeededRessources     = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $BuildID, true, true);
+			$NeededResources     = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $BuildID, true, true);
 			$DestroyTime          = GetBuildingTime  ($CurrentUser, $CurrentPlanet, $BuildID) / 2;
             $parse['destroy_id'] = (int) $BuildID;
             $parse['csrf_token'] = csrfToken();
-			$parse['levelvalue']  = $CurrentPlanet[$resource[$BuildID]]; // Niveau du batiment a detruire
+			$parse['levelvalue']  = $CurrentPlanet[$resource[$BuildID]]; // Level of the building to tear down
 			$parse['nfo_metal']   = $lang['Metal'];
 			$parse['nfo_crysta']  = $lang['Crystal'];
 			$parse['nfo_deuter']  = $lang['Deuterium'];
-			$parse['metal']       = pretty_number ($NeededRessources['metal']);     // Cout en metal de la destruction
-			$parse['crystal']     = pretty_number ($NeededRessources['crystal']);   // Cout en cristal de la destruction
-			$parse['deuterium']   = pretty_number ($NeededRessources['deuterium']); // Cout en deuterium de la destruction
-			$parse['destroytime'] = pretty_time   ($DestroyTime);                   // Durée de la destruction
+			$parse['metal']       = pretty_number ($NeededResources['metal']);     // Metal cost of the teardown
+			$parse['crystal']     = pretty_number ($NeededResources['crystal']);   // Crystal cost of the teardown
+			$parse['deuterium']   = pretty_number ($NeededResources['deuterium']); // Deuterium cost of the teardown
+			$parse['destroytime'] = pretty_time   ($DestroyTime);                   // Teardown duration
 			// L'insert de destruction
 			$page .= $MustacheEngine->render($DestroyTPL, $parse);
 		}
@@ -345,8 +344,8 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 }
 
 // ----------------------------------------------------------------------------------------------------------
-// Appel de la page ...
-// Tout le reste ne sert qu'a la calculer :)
+// Render the page
+
 //
 
 	$gid = (int) ($_GET['gid'] ?? 0);
@@ -358,8 +357,3 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	$page = ShowBuildingInfoPage ($user, $planetrow, $gid);
 
 	display ($page, $lang['nfo_page_title']);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Rewrite.
-// 1.1 - Add the jump gate interface.

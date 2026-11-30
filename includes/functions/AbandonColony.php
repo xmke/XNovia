@@ -29,34 +29,34 @@
  */
 
     function AbandonColony($user,$planetrow) {
-       $destruyed = time() + 3600; //Temps avant la suppression dans la galaxie
+       $destroyedAt = time() + 3600; // Time before the planet disappears from the galaxy
        $DeleteMoon = false;
        if ($planetrow["planet_type"]==1){
        //Check whether the colony being abandoned has a moon.
           $QryWithMoon  = "SELECT * FROM {{table}} ";
           $QryWithMoon .= "WHERE ";
-          $QryWithMoon .= "`destruyed` = '0' AND ";
+          $QryWithMoon .= "`destroyed` = '0' AND ";
           $QryWithMoon .= "`galaxy` = ? AND ";
           $QryWithMoon .= "`system` = ? AND ";
-          $QryWithMoon .= "`lunapos` = ? AND ";
+          $QryWithMoon .= "`planet` = ? AND ";
           $QryWithMoon .= "`id_owner` = ? ;";
-          $IsMoon = Database::fetch($QryWithMoon, 'lunas', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
+          $IsMoon = Database::fetch($QryWithMoon, 'moons', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
           if($IsMoon){
-          //Envoi la demande de suppression de la lune associée à la colonie
-                $DeleteMoon = true; // borrar luna
+          // The moon of the colony is removed as well
+                $DeleteMoon = true;
             }
 
        //Mark the colony for destruction.
           $QryUpdatePlanet = "UPDATE {{table}} SET ";
-          $QryUpdatePlanet .= "`destruyed` = ?, ";
+          $QryUpdatePlanet .= "`destroyed` = ?, ";
           $QryUpdatePlanet .= "`id_owner` = '0' ";
           $QryUpdatePlanet .= "WHERE ";
           $QryUpdatePlanet .= "`id` = ? LIMIT 1;";
-          Database::query($QryUpdatePlanet, 'planets', [$destruyed, $user['current_planet']]);
+          Database::query($QryUpdatePlanet, 'planets', [$destroyedAt, $user['current_planet']]);
 
           //When removing a moon.
        }elseif($planetrow["planet_type"]==3){
-          $DeleteMoon = true; //borrar luna
+          $DeleteMoon = true;
        }
 
        if ($DeleteMoon){
@@ -69,21 +69,21 @@
           $QryDeleteMoon .= "`id_owner` = ? ;";
           Database::query($QryDeleteMoon, 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
 
-          $Qrydestructionlune  = "DELETE FROM {{table}} ";
-          $Qrydestructionlune .= "WHERE ";
-          $Qrydestructionlune .= "`galaxy` = ? AND ";
-          $Qrydestructionlune .= "`system` = ? AND ";
-          $Qrydestructionlune .= "`lunapos` = ? AND ";
-          $Qrydestructionlune .= "`id_owner` = ? ;";
-          Database::query($Qrydestructionlune, 'lunas', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
+          $QryDeleteMoonRecord  = "DELETE FROM {{table}} ";
+          $QryDeleteMoonRecord .= "WHERE ";
+          $QryDeleteMoonRecord .= "`galaxy` = ? AND ";
+          $QryDeleteMoonRecord .= "`system` = ? AND ";
+          $QryDeleteMoonRecord .= "`planet` = ? AND ";
+          $QryDeleteMoonRecord .= "`id_owner` = ? ;";
+          Database::query($QryDeleteMoonRecord, 'moons', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
 
-          $Qrydestructionlune2  = "UPDATE {{table}} SET ";
-          $Qrydestructionlune2 .= "`id_luna` = '0' ";
-          $Qrydestructionlune2 .= "WHERE ";
-          $Qrydestructionlune2 .= "`galaxy` = ? AND ";
-          $Qrydestructionlune2 .= "`system` = ? AND ";
-          $Qrydestructionlune2 .= "`planet` = ? ;";
-          Database::query($Qrydestructionlune2, 'galaxy', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+          $QryResetGalaxyMoon  = "UPDATE {{table}} SET ";
+          $QryResetGalaxyMoon .= "`id_moon` = '0' ";
+          $QryResetGalaxyMoon .= "WHERE ";
+          $QryResetGalaxyMoon .= "`galaxy` = ? AND ";
+          $QryResetGalaxyMoon .= "`system` = ? AND ";
+          $QryResetGalaxyMoon .= "`planet` = ? ;";
+          Database::query($QryResetGalaxyMoon, 'galaxy', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
 
        }
 

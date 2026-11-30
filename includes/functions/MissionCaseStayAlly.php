@@ -53,7 +53,7 @@ function MissionCaseStayAlly ( $FleetRow ) {
 		if ($FleetRow['fleet_start_time'] <= time()) {
 
 			$Message         = sprintf( $lang['sys_tran_mess_owner'],
-									$TargetName, GetTargetAdressLink($FleetRow, ''),
+									$TargetName, GetTargetAddressLink($FleetRow, ''),
 									$FleetRow['fleet_resource_metal'], $lang['Metal'],
 									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
 									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
@@ -61,8 +61,8 @@ function MissionCaseStayAlly ( $FleetRow ) {
 			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
 
 			$Message         = sprintf( $lang['sys_tran_mess_user'],
-									$StartName, GetStartAdressLink($FleetRow, ''),
-									$TargetName, GetTargetAdressLink($FleetRow, ''),
+									$StartName, GetStartAddressLink($FleetRow, ''),
+									$TargetName, GetTargetAddressLink($FleetRow, ''),
 									$FleetRow['fleet_resource_metal'], $lang['Metal'],
 									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
 									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
@@ -72,7 +72,7 @@ function MissionCaseStayAlly ( $FleetRow ) {
 	} else {
 		if ($FleetRow['fleet_end_time'] < time()) {
 			$Message         = sprintf ($lang['sys_tran_mess_back'],
-									$StartName, GetStartAdressLink($FleetRow, ''));
+									$StartName, GetStartAddressLink($FleetRow, ''));
 			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
 			RestoreFleetToPlanet ( $FleetRow, true );
 			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);

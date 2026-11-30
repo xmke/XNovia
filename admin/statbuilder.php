@@ -44,11 +44,8 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 
 	// Rotate the statistics.
 
-
 	//@Todo
 
-
-	
     $technologyColumns = [];
     foreach ($reslist['tech'] as $id) {
         if (isset($resource[$id])) {
@@ -81,11 +78,9 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
     $nextPlanet = $planets->fetch(PDO::FETCH_ASSOC);
 
 	while ($CurUser = $GameUsers->fetch(PDO::FETCH_ASSOC)) {
-		
-		
-		
+
 		// Total resources spent on research.
-		$Points         = GetTechnoPoints ( $CurUser ); //todo optimiser la requête du while
+		$Points         = GetTechnoPoints ( $CurUser );
 		$TTechCount     = $Points['TechCount'];
 		$TTechPoints    = ($Points['TechPoint'] / $game_config['stat_settings']);
 
@@ -131,9 +126,7 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 				Database::query($QryUpdatePlanet, 'planets', [$PlanetPoints, $CurPlanet['id']]);
 			}
 		}
-		
-		
-			
+
 		// The current ranks become the previous ranks; new ranks are computed below.
 		Database::query(
 			'UPDATE {{table}} SET `id_ally` = ?, `stat_code` = 1,
@@ -179,9 +172,7 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 		$OldDefsRank  = isset($CurAlly['defs_rank']) ? $CurAlly['defs_rank'] : 0;
 		$OldFleetRank = isset($CurAlly['fleet_rank']) ? $CurAlly['fleet_rank'] : 0;
 
-		
 		Database::query('DELETE FROM {{table}} WHERE `stat_type` = \'2\' AND `id_owner` = ?;', 'statpoints', [$CurAlly['id']]);
-		
 
         $TTechCount = $CurAlly['tech_count'] ?? 0;
         $TTechPoints = $CurAlly['tech_points'] ?? 0;
@@ -197,7 +188,7 @@ if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], 
 		$QryInsertStats  = "INSERT INTO {{table}} SET ";
 		$QryInsertStats .= "`id_owner` = ?, ";
 		$QryInsertStats .= "`id_ally` = '0', ";
-		$QryInsertStats .= "`stat_type` = '2', "; // 1 pour joueur , 2 pour alliance
+		$QryInsertStats .= "`stat_type` = '2', "; // 1 for players, 2 for alliances
 		$QryInsertStats .= "`stat_code` = '1', "; // de 1 a 5 mis a jour de maniere automatique
 		$QryInsertStats .= "`tech_points` = ?, ";
 		$QryInsertStats .= "`tech_count` = ?, ";

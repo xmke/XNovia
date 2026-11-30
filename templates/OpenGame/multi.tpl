@@ -7,11 +7,11 @@
          </tr>
          <tr>
 		    <td><form method="post" action="multi.php?mode=add">
-			<textarea name="texte" id="texte"></textarea>
+			<textarea name="text" id="text"></textarea>
 			</td>
 		 </tr>
        </table>
-       	<input type="submit" value="Envoyer" />
+       	<input type="submit" value="{{sys_send}}" />
 		</form>
 
 

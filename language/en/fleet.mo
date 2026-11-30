@@ -63,7 +63,7 @@ $lang['fl_noships'] = "No ship's";
 $lang['fl_unselectall'] = "Unselect All";
 $lang['fl_selectall'] = "Select All";
 
-// floten1.php
+// fleet_destination.php
 $lang['fl_floten1_ttl'] = "Send Fleet";
 $lang['fl_noenought'] = "Not enough ship's available!";
 $lang['fl_speed'] = "Speed";
@@ -87,12 +87,12 @@ $lang['fl_myplanets'] = "My Planet's";
 $lang['fl_nocolonies'] = "No colonies";
 $lang['fl_grattack'] = "Grouped Attack's";
 
-// floten2.php
-$lang['fl_ressources'] = "Resources";
-$lang['fl_allressources'] = "All resources";
+// fleet_mission.php
+$lang['fl_resources'] = "Resources";
+$lang['fl_allresources'] = "All resources";
 $lang['fl_space_left'] = "Left";
 
-// floten3.php
+// fleet_send.php
 $lang['fl_fleet_err'] = "Fleet Error!";
 $lang['fl_fleet_err_pl'] = "Invalid Planet Destination!";
 $lang['fl_ownpl_err'] = "Action impossible!";
@@ -118,7 +118,7 @@ $lang['fl_limit_system'] = "<li>Wrong System!</li>";
 $lang['fl_limit_galaxy'] = "<li>Wrong Galaxy!</li>";
 $lang['fl_no_planet_type'] = "Wrong Destination!";
 $lang['fl_no_fleetarray'] = "Invalid fleet array!";
-$lang['fl_noressources'] = "You do not have enough resources. Consumption of deuterium: ";
+$lang['fl_noresources'] = "You do not have enough resources. Consumption of deuterium: ";
 $lang['fl_nostoragespa'] = "You do not have enough cargo space. Available ";
 $lang['fl_fleet_send'] = "Fleet Send";
 $lang['fl_expe_warning'] = "Warning! Expedition's are risky missions, it is not recommended to use this feature for your fleet!";

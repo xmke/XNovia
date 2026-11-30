@@ -116,13 +116,13 @@ if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authle
 
 if (!empty($user) && !defined('QRYLESS')) {
     ProcessDueFleets();
-    require ROOT_PATH . 'rak.php';
+    require ROOT_PATH . 'includes/missile_impacts.php';
 }
 
 if (!empty($user) && !defined('QRYLESS')) {
     SetSelectedPlanet($user);
     
-    $planetSql = 'SELECT p.*, g.metal AS metal_debris, g.crystal AS cristal_debris, g.id_luna, g.luna
+    $planetSql = 'SELECT p.*, g.metal AS metal_debris, g.crystal AS crystal_debris, g.id_moon, g.moon
          FROM {{table}}planets AS p
          LEFT JOIN {{table}}galaxy AS g ON p.id = g.id_planet
          WHERE p.id = ? AND p.id_owner = ?';
@@ -139,8 +139,6 @@ if (!empty($user) && !defined('QRYLESS')) {
         exit;
     }
 
-
-    
     CheckPlanetUsedFields($planetrow);
     
 } else {

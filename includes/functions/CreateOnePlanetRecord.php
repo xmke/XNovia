@@ -67,12 +67,12 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 	$QrySelectPlanet .= "`planet` = ?;";
 	$PlanetExist = Database::fetch($QrySelectPlanet, 'planets', [$Galaxy, $System, $Position]);
 
-	// Si $PlanetExist est autre chose que false ... c'est qu'il y a quelque chose là-bas ...
-	// C'est donc aussi que je ne peux pas m'y poser !!
+	// Something already exists at these coordinates,
+	// so no planet can be created there.
 	if (!$PlanetExist) {
 		$planet                      = PlanetSizeRandomiser ($Position, $HomeWorld);
 		$planet['metal']             = BUILD_METAL;
-		$planet['crystal']           = BUILD_CRISTAL;
+		$planet['crystal']           = BUILD_CRYSTAL;
 		$planet['deuterium']         = BUILD_DEUTERIUM;
 		$planet['metal_perhour']     = $game_config['metal_basic_income'];
 		$planet['crystal_perhour']   = $game_config['crystal_basic_income'];
@@ -81,11 +81,11 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$planet['crystal_max']       = BASE_STORAGE_SIZE;
 		$planet['deuterium_max']     = BASE_STORAGE_SIZE;
 
-		// Posistion  1 -  3: 80% entre  40 et  70 Cases (  55+ / -15 )
-		// Posistion  4 -  6: 80% entre 120 et 310 Cases ( 215+ / -95 )
-		// Posistion  7 -  9: 80% entre 105 et 195 Cases ( 150+ / -45 )
-		// Posistion 10 - 12: 80% entre  75 et 125 Cases ( 100+ / -25 )
-		// Posistion 13 - 15: 80% entre  60 et 190 Cases ( 125+ / -65 )
+		// Positions  1 -  3: 80% between  40 and  70 fields ( 55 +/- 15)
+		// Positions  4 -  6: 80% between 120 and 310 fields (215 +/- 95)
+		// Positions  7 -  9: 80% between 105 and 195 fields (150 +/- 45)
+		// Positions 10 - 12: 80% between  75 and 125 fields (100 +/- 25)
+		// Positions 13 - 15: 80% between  60 and 190 fields (125 +/- 65)
 
 		$planet['galaxy'] = $Galaxy;
 		$planet['system'] = $System;
@@ -162,7 +162,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$QryInsertPlanet .= "`deuterium_max` = ?;";
 		Database::query($QryInsertPlanet, 'planets', [$planet['name'], $planet['id_owner'], $planet['galaxy'], $planet['system'], $planet['planet'], $planet['last_update'], $planet['planet_type'], $planet['image'], $planet['diameter'], $planet['field_max'], $planet['temp_min'], $planet['temp_max'], $planet['metal'], $planet['metal_perhour'], $planet['metal_max'], $planet['crystal'], $planet['crystal_perhour'], $planet['crystal_max'], $planet['deuterium'], $planet['deuterium_perhour'], $planet['deuterium_max']]);
 
-		// On recupere l'id de planete nouvellement créé
+		// Fetch the id of the new planet
 		$QrySelectPlanet  = "SELECT `id` ";
 		$QrySelectPlanet .= "FROM {{table}} ";
 		$QrySelectPlanet .= "WHERE ";
@@ -182,7 +182,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 		$GetGalaxyID      = Database::fetch($QrySelectGalaxy, 'galaxy', [$planet['galaxy'], $planet['system'], $planet['planet']]);
 
 		if ($GetGalaxyID) {
-			// Ah ... Ce secteur de ce vaste monde a deja ete occupé
+			// The galaxy slot already exists: attach the planet to it
 			$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
 			$QryUpdateGalaxy .= "`id_planet` = ? ";
 			$QryUpdateGalaxy .= "WHERE ";
@@ -191,7 +191,7 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 			$QryUpdateGalaxy .= "`planet` = ?;";
 			Database::query($QryUpdateGalaxy, 'galaxy', [$GetPlanetID['id'], $planet['galaxy'], $planet['system'], $planet['planet']]);
 		} else {
-			// C'est tout vide ... y a que dalle ... j'm'y pose !!
+			// Empty galaxy slot: create it
 			$QryInsertGalaxy  = "INSERT INTO {{table}} SET ";
 			$QryInsertGalaxy .= "`galaxy` = ?, ";
 			$QryInsertGalaxy .= "`system` = ?, ";

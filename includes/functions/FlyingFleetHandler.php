@@ -83,7 +83,7 @@ function FlyingFleetHandler(array $CurrentFleet): void
             break;
 
         case 6:
-            // Flotte d'espionnage
+            // Espionage fleet
             MissionCaseSpy ( $CurrentFleet );
             break;
 

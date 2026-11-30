@@ -106,15 +106,15 @@ function MissionCaseDestruction($FleetRow)
          $combatResult        = ResolveFleetCombat($CurrentSet, $TargetSet, $CurrentTechno, $TargetTechno, $CurrentUser, $TargetUser);
          $totaltime    = (microtime(true) - $starttime);
 
-         // Ce qu'il reste de l'attaquant
+         // Surviving attacker units
          $CurrentSet   = $combatResult["attacker"];
-         // Ce qu'il reste de l'attaqué
+         // Surviving defender units
          $TargetSet    = $combatResult["defender"];
-         // Le resultat de la bataille
+         // Battle result
          $FleetResult  = $combatResult["winner"];
-         // Rapport long (rapport de bataille détaillé)
+         // Detailed combat report
          $combatRounds   = $combatResult["rounds"];
-         // Rapport court (cdr + unités perdues)
+         // Short report (debris and lost units)
          $debris         = $combatResult["debris"];
 
          $FleetArray   = "";
@@ -153,33 +153,33 @@ function MissionCaseDestruction($FleetRow)
             $rawChances = pow(sqrt(1 / floatval($TargetPlanet['diameter'])) * $destructionPower * $gravitonPower, 2);
             $chances = (1 - (1 / ((2500 / floatval($game_config['game_speed'])) * pow(1 + $rawChances, 2)))) * .5;
 
-            $tirage = mt_rand(0, 100000000);
-            $probalune = sprintf($lang['sys_destruc_lune'], (int) ($chances * 100));
-            if ($tirage <= ($chance * 1000000)) {
-                $resultat = '1';
-                $finmess = $lang['sys_destruc_reussi'];
+            $roll = mt_rand(0, 100000000);
+            $moonDestructionChance = sprintf($lang['sys_destruc_lune'], (int) ($chances * 100));
+            if ($roll <= ($chance * 1000000)) {
+                $outcome = '1';
+                $finalMessage = $lang['sys_destruc_reussi'];
 
                 //Remove the moon from the planet, moon and galaxy tables in that order.
                 Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'planets', [$TargetPlanet['id']]);
-                $Qrydestructionlune  = "UPDATE {{table}} SET ";
-                $Qrydestructionlune .= "`destruyed` = '1' ";
-                $Qrydestructionlune .= "WHERE ";
-                $Qrydestructionlune .= "`galaxy` = ? AND ";
-                $Qrydestructionlune .= "`system` = ? AND ";
-                $Qrydestructionlune .= "`lunapos` = ? ";
-                $Qrydestructionlune .= "LIMIT 1 ;";
-                Database::query($Qrydestructionlune, 'lunas', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
+                $QryDeleteMoonRecord  = "UPDATE {{table}} SET ";
+                $QryDeleteMoonRecord .= "`destroyed` = '1' ";
+                $QryDeleteMoonRecord .= "WHERE ";
+                $QryDeleteMoonRecord .= "`galaxy` = ? AND ";
+                $QryDeleteMoonRecord .= "`system` = ? AND ";
+                $QryDeleteMoonRecord .= "`planet` = ? ";
+                $QryDeleteMoonRecord .= "LIMIT 1 ;";
+                Database::query($QryDeleteMoonRecord, 'moons', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 
-                $Qrydestructionlune2  = "UPDATE {{table}} SET ";
-                $Qrydestructionlune2 .= "`id_luna` = '0' ";
-                $Qrydestructionlune2 .= "WHERE ";
-                $Qrydestructionlune2 .= "`galaxy` = ? AND ";
-                $Qrydestructionlune2 .= "`system` = ? AND ";
-                $Qrydestructionlune2 .= "`planet` = ? ";
-                $Qrydestructionlune2 .= "LIMIT 1 ;";
+                $QryResetGalaxyMoon  = "UPDATE {{table}} SET ";
+                $QryResetGalaxyMoon .= "`id_moon` = '0' ";
+                $QryResetGalaxyMoon .= "WHERE ";
+                $QryResetGalaxyMoon .= "`galaxy` = ? AND ";
+                $QryResetGalaxyMoon .= "`system` = ? AND ";
+                $QryResetGalaxyMoon .= "`planet` = ? ";
+                $QryResetGalaxyMoon .= "LIMIT 1 ;";
                 //$Qrydestructionlune2 .= ";";
 
-                Database::query($Qrydestructionlune2, 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
+                Database::query($QryResetGalaxyMoon, 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
                 //Redirect incoming fleets to the planet after the moon is destroyed.
                 $QryDetFleets1  = "UPDATE {{table}} SET ";
                 $QryDetFleets1 .= "`fleet_start_type` = '1' ";
@@ -199,7 +199,7 @@ function MissionCaseDestruction($FleetRow)
                 $QryDetFleets2 .= ";";
                 Database::query($QryDetFleets2, 'fleets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 
-                //maintenant on va verifier si la vue du joueur n est pas calee sur la lune qui est detruite
+                // If the defender is viewing the destroyed moon, switch the view to the planet
                 if ($TargetUser['current_planet'] == $TargetPlanet['id']){
                 $QryPlanet  = "SELECT * FROM {{table}} ";
 
@@ -211,40 +211,40 @@ function MissionCaseDestruction($FleetRow)
                 $Planet     = Database::fetch($QryPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
                 $IDPlanet     = $Planet['id'];
 
-                $Qryvue  = "UPDATE {{table}} SET ";
-                $Qryvue .= "`current_planet` = ? ";
-                $Qryvue .= "WHERE ";
-                $Qryvue .= "`id` = ? ";
-                $Qryvue .= ";";
+                $QryResetCurrentPlanet  = "UPDATE {{table}} SET ";
+                $QryResetCurrentPlanet .= "`current_planet` = ? ";
+                $QryResetCurrentPlanet .= "WHERE ";
+                $QryResetCurrentPlanet .= "`id` = ? ";
+                $QryResetCurrentPlanet .= ";";
 
-                Database::query($Qryvue, 'users', [$IDPlanet, $TargetUserID]);
+                Database::query($QryResetCurrentPlanet, 'users', [$IDPlanet, $TargetUserID]);
             }
         } else {
-            $resultat = '0';
-        }// la lune a resisté
+            $outcome = '0';
+        }// The moon survived
 
         // If the moon survives, calculate the chance that the Deathstars are destroyed.
         $destructionrip = (1 - (1 / pow($TargetPlanet['diameter'], 1 / 4))) * .5;
 
-        //maintenant qu on sait quelle chance tentons la destruction, allez roule croupier
-        $chance2 = round($destructionrip * 100); // En pourcentage
-        if ($resultat == 0) {
-            $tirage2 = mt_rand(0, 100);
-            $probarip = sprintf($lang['sys_destruc_rip'], $chance2);
+        // Roll for the moon destruction
+        $chance2 = round($destructionrip * 100); // In percent
+        if ($outcome == 0) {
+            $roll2 = mt_rand(0, 100);
+            $deathStarLossChance = sprintf($lang['sys_destruc_rip'], $chance2);
 
-            if ($tirage2 <= $chance2) {
-                $resultat2 = ' detruite 1'; // RIP detruite
-                $finmess = $lang['sys_destruc_echec'];
+            if ($roll2 <= $chance2) {
+                $outcome2 = ' detruite 1'; // RIP detruite
+                $finalMessage = $lang['sys_destruc_echec'];
                 Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
             }
          else          {
-                      $resultat2 = 'sauvees 0'; // les RIP sont saines et sauves
-            $finmess = $lang['sys_destruc_null'];
+                      $outcome2 = 'sauvees 0'; // The death stars survived
+            $finalMessage = $lang['sys_destruc_null'];
             }}
          //fin
          }
 
-         $introdestruc       = sprintf ($lang['sys_destruc_mess'], $DepName , $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
+         $destructionIntro       = sprintf ($lang['sys_destruc_mess'], $DepName , $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
 
          // Update the attacked planet.
 
@@ -270,9 +270,7 @@ function MissionCaseDestruction($FleetRow)
 
          $QryUpdateTarget .= "LIMIT 1;";
 
-         Database::query($QryUpdateTarget, 'planets', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
-
-
+         Database::query($QryUpdateTarget, 'planets', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
 
          // Update the debris field at the attacked planet.
 
@@ -293,8 +291,6 @@ function MissionCaseDestruction($FleetRow)
          $QryUpdateGalaxy .= "LIMIT 1;";
 
          Database::query($QryUpdateGalaxy, 'galaxy', [$debris['metal'], $debris['crystal'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
-
-
 
          // Calculate the chance of moon formation.
 
@@ -330,9 +326,7 @@ function MissionCaseDestruction($FleetRow)
 
          }
 
-
-
-         if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_luna'] == 0) {
+         if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
 
             $TargetPlanetName = CreateOneMoonRecord ( $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance );
 
@@ -344,41 +338,35 @@ function MissionCaseDestruction($FleetRow)
 
          }
 
-
-
          $AttackDate        = date("r", $FleetRow["fleet_start_time"]);
 
          $title             = sprintf ($lang['sys_destruc_title'], $AttackDate);
 
          $report            = "<center><table><tr><td>". $title ."<br />";
 
-         $zniszczony        = false;
+         $defenderDestroyed        = false;
 
-         $a_zestrzelona     = 0;
+         $attackerDestroyed     = 0;
 
-         $AttackTechon['A'] = $CurrentTechno["military_tech"] * 10;
+         $AttackTechnology['A'] = $CurrentTechno["military_tech"] * 10;
 
-         $AttackTechon['B'] = $CurrentTechno["defence_tech"] * 10;
+         $AttackTechnology['B'] = $CurrentTechno["defence_tech"] * 10;
 
-         $AttackTechon['C'] = $CurrentTechno["shield_tech"] * 10;
+         $AttackTechnology['C'] = $CurrentTechno["shield_tech"] * 10;
 
          $AttackerData      = sprintf ($lang['sys_attack_attacker_pos'], $CurrentUser["username"], $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'] );
 
-         $AttackerTech      = sprintf ($lang['sys_attack_techologies'], $AttackTechon['A'], $AttackTechon['B'], $AttackTechon['C']);
+         $AttackerTech      = sprintf ($lang['sys_attack_techologies'], $AttackTechnology['A'], $AttackTechnology['B'], $AttackTechnology['C']);
 
+         $DefendTechnology['A'] = $TargetTechno["military_tech"] * 10;
 
+         $DefendTechnology['B'] = $TargetTechno["defence_tech"] * 10;
 
-         $DefendTechon['A'] = $TargetTechno["military_tech"] * 10;
-
-         $DefendTechon['B'] = $TargetTechno["defence_tech"] * 10;
-
-         $DefendTechon['C'] = $TargetTechno["shield_tech"] * 10;
+         $DefendTechnology['C'] = $TargetTechno["shield_tech"] * 10;
 
          $DefenderData      = sprintf ($lang['sys_attack_defender_pos'], $TargetUser["username"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'] );
 
-         $DefenderTech      = sprintf ($lang['sys_attack_techologies'], $DefendTechon['A'], $DefendTechon['B'], $DefendTechon['C']);
-
-
+         $DefenderTech      = sprintf ($lang['sys_attack_techologies'], $DefendTechnology['A'], $DefendTechnology['B'], $DefendTechnology['C']);
 
          foreach ($combatRounds as $a => $b) {
 
@@ -434,17 +422,15 @@ function MissionCaseDestruction($FleetRow)
 
                if ($a == 2) {
 
-                  $a_zestrzelona = 1;
+                  $attackerDestroyed = 1;
 
                }
 
-               $zniszczony = true;
+               $defenderDestroyed = true;
 
                $report .= "<br />". $lang['sys_destroyed'];
 
             }
-
-
 
             $report .= "</table></center></th></tr></table>";
 
@@ -498,19 +484,17 @@ function MissionCaseDestruction($FleetRow)
 
             } else {
 
-               $zniszczony = true;
+               $defenderDestroyed = true;
 
                $report .= "<br />". $lang['sys_destroyed'];
 
             }
             $report .= "</table></center></th></tr></table>";
 
-
-
-            if (($zniszczony == false) and !($a == 8)) {
+            if (($defenderDestroyed == false) and !($a == 8)) {
                $AttackWaveStat    = sprintf ($lang['sys_attack_attack_wave'], floor($b["attacker"]["attack"]), floor($b["defender"]["shield"]));
-               $DefendWavaStat    = sprintf ($lang['sys_attack_defend_wave'], floor($b["defender"]["attack"]), floor($b["attacker"]["shield"]));
-               $report           .= "<br /><center>".$AttackWaveStat."<br />".$DefendWavaStat."</center>";
+               $DefendWaveStat    = sprintf ($lang['sys_attack_defend_wave'], floor($b["defender"]["attack"]), floor($b["attacker"]["shield"]));
+               $report           .= "<br /><center>".$AttackWaveStat."<br />".$DefendWaveStat."</center>";
             }
          }
 
@@ -518,24 +502,24 @@ function MissionCaseDestruction($FleetRow)
             case "a":
                $report           .= $lang['sys_attacker_won'] ."<br />";
                $report           .= $DebrisField ."<br />";
-               $report           .= $introdestruc ."<br />";
+               $report           .= $destructionIntro ."<br />";
                $report           .= $lang['sys_destruc_mess1'];
-               $report           .= $finmess ."<br />";
-               $report           .= $probalune ."<br />";
-               $report           .= $probarip ."<br />";
+               $report           .= $finalMessage ."<br />";
+               $report           .= $moonDestructionChance ."<br />";
+               $report           .= $deathStarLossChance ."<br />";
                break;
 
             case "r":
                $report           .= $lang['sys_both_won'] ."<br />";
                $report           .= $DebrisField ."<br />";
-               $report           .= $introdestruc ."<br />";
+               $report           .= $destructionIntro ."<br />";
                $report           .= $lang['sys_destruc_stop'] ."<br />";
                break;
 
             case "w":
                $report           .= $lang['sys_defender_won'] ."<br />";
                $report           .= $DebrisField ."<br />";
-               $report           .= $introdestruc ."<br />";
+               $report           .= $destructionIntro ."<br />";
                $report           .= $lang['sys_destruc_stop'] ."<br />";
                Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                break;
@@ -553,14 +537,12 @@ function MissionCaseDestruction($FleetRow)
          $QryInsertRapport .= "`id_owner1` = ?, ";
          $QryInsertRapport .= "`id_owner2` = ?, ";
          $QryInsertRapport .= "`rid` = ?, ";
-         $QryInsertRapport .= "`a_zestrzelona` = ?, ";
-         $QryInsertRapport .= "`raport` = ?;";
-         Database::query($QryInsertRapport, 'rw', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $a_zestrzelona, addslashes ( $report )]);
-
-
+         $QryInsertRapport .= "`attacker_destroyed` = ?, ";
+         $QryInsertRapport .= "`report` = ?;";
+         Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ( $report )]);
 
          // Set the report summary colors for the attacker.
-         $report  = "<a href # OnClick=\"f( 'rw.php?raport=". $rid ."', '');\" >";
+         $report  = "<a href # OnClick=\"f( 'combat_report.php?report=". $rid ."', '');\" >";
          $report .= "<center>";
 
          if ($FleetResult == "a") {
@@ -573,7 +555,7 @@ function MissionCaseDestruction($FleetRow)
 
          $report .= $lang['sys_mess_destruc_report'] ." [". $FleetRow['fleet_end_galaxy'] .":". $FleetRow['fleet_end_system'] .":". $FleetRow['fleet_end_planet'] ."] </font></a><br /><br />";
          $report .= "<font color=\"red\">". $lang['sys_perte_attaquant'] .": ". $debris["attacker"] ."</font>";
-         $report .= "<font color=\"green\">   ". $lang['sys_perte_defenseur'] .":". $debris["defender"] ."</font><br />" ;
+         $report .= "<font color=\"green\">   ". $lang['sys_defender_losses'] .":". $debris["defender"] ."</font><br />" ;
          $report .= $lang['sys_debris'] ." ". $lang['Metal'] .":<font color=\"#adaead\">". $debris['metal'] ."</font>   ". $lang['Crystal'] .":<font color=\"#ef51ef\">". $debris['crystal'] ."</font><br /></center>";
 
          $QryUpdateFleet  = "UPDATE {{table}} SET ";
@@ -586,7 +568,7 @@ function MissionCaseDestruction($FleetRow)
          Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $FleetRow['fleet_id']]);
          SendSimpleMessage ( $CurrentUserID, '', $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_destruc_report'], $report );
          // Set the report summary colors for the defender.
-         $report2  = "<a href # OnClick=\"f( 'rw.php?raport=". $rid ."', '');\" >";
+         $report2  = "<a href # OnClick=\"f( 'combat_report.php?report=". $rid ."', '');\" >";
          $report2 .= "<center>";
 
          if ($FleetResult == "a") {

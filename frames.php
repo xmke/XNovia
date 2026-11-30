@@ -35,7 +35,7 @@ define('FRAMES_PAGE', true);
 $XNova_Host    = $_SERVER['HTTP_HOST'];
 $XNova_Script  = $_SERVER['SCRIPT_NAME'];
 $Uri_Array     = explode ('/', $XNova_Script);
-// On vire le script
+// Stop here
 array_pop($Uri_Array);
 $XNova_URI     = implode ('/', $Uri_Array);
 
@@ -51,5 +51,4 @@ $parse['frames_error'] = $lang['frames_error'];
 $Page                  = $MustacheEngine->render( gettemplate( 'frames_template' ), $parse);
 
 display ( $Page, $game_config['game_name'], '', false );
-
 

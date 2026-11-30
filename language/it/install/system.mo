@@ -36,7 +36,7 @@ $lang['user_level'] = array (
 );
 
 $lang['sys_overview'] = "Riepilogo";
-$lang['mod_marchand'] = "Mercante";
+$lang['mod_merchant'] = "Mercante";
 $lang['sys_moon'] = "Luna";
 $lang['sys_error'] = "Errore";
 $lang['sys_no_vars'] = "Il file vars.php non esiste, contattare l'amministratore!";
@@ -60,7 +60,7 @@ $lang['sys_attack_defend_wave'] = "La flotta in difesa spara %s punti danno sull
 $lang['sys_attacker_won'] = "L'attaccante ha vinto la battaglia!";
 $lang['sys_defender_won'] = "Il difensore ha vinto la battaglia!";
 $lang['sys_both_won'] = "La battaglia &egrave; finita in parit&agrave; ed entrambe le flotte ritornano ai loro pianeti di origine!";
-$lang['sys_stealed_ressources'] = "L'attaccante ha rubato %s unit&agrave; di %s, %s unit&agrave; di %s e %s unit&agrave; di %s.";
+$lang['sys_stolen_resources'] = "L'attaccante ha rubato %s unit&agrave; di %s, %s unit&agrave; di %s e %s unit&agrave; di %s.";
 $lang['sys_rapport_build_time'] = "Rapporto creato in %s secondi";
 $lang['sys_mess_tower'] = "Torre di controllo";
 $lang['sys_mess_attack_report'] = "Rapporto di combattimento";
@@ -113,7 +113,7 @@ $lang['sys_buildlist'] = "Coda di costruzione";
 $lang['sys_buildlist_fail'] = "Costruzione impossibile";
 $lang['sys_gain'] = "Guadagna";
 $lang['sys_perte_attaquant'] = "Perdite dell'attaccante";
-$lang['sys_perte_defenseur'] = "Perdite del difensore";
+$lang['sys_defender_losses'] = "Perdite del difensore";
 $lang['sys_debris'] = "Detriti";
 $lang['sys_noaccess'] = "Accesso negato";
 $lang['sys_noalloaw'] = "Non si ha accesso a questa pagina";

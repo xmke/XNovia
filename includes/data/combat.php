@@ -17,7 +17,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -46,7 +46,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -75,7 +75,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -104,7 +104,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -133,7 +133,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 10,
@@ -162,7 +162,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 8,
@@ -191,7 +191,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -220,7 +220,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -249,7 +249,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 0,
             Legacies_Empire::ID_SHIP_BOMBER               => 0,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 0,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 0,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 0,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 0,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 0,
@@ -278,7 +278,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 20,
@@ -307,7 +307,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 1,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -321,7 +321,7 @@
             )
         ),
 
-    Legacies_Empire::ID_SHIP_DESTRUCTOR => array(
+    Legacies_Empire::ID_SHIP_DESTROYER => array(
         Legacies_Empire::ID_COMBAT_SHIELDS    => 500,
         Legacies_Empire::ID_COMBAT_FIREPOWER  => 2000,
         Legacies_Empire::ID_COMBAT_RAPID_FIRE => array(
@@ -336,7 +336,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 2,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -365,7 +365,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 1250,
             Legacies_Empire::ID_SHIP_BOMBER               => 25,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 1250,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 5,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 5,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 15,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 200,
@@ -394,7 +394,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 5,
             Legacies_Empire::ID_SHIP_BOMBER               => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 5,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 1,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
@@ -423,7 +423,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE            => 6250,
             Legacies_Empire::ID_SHIP_BOMBER               => 125,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE      => 6250,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR           => 25,
+            Legacies_Empire::ID_SHIP_DESTROYER           => 25,
             Legacies_Empire::ID_SHIP_DEATH_STAR           => 5,
             Legacies_Empire::ID_SHIP_BATTLECRUISER        => 75,
             Legacies_Empire::ID_DEFENSE_ROCKET_LAUNCHER   => 1000,
@@ -456,7 +456,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -477,7 +477,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -498,7 +498,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -519,7 +519,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -540,7 +540,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -561,7 +561,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -582,7 +582,7 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
@@ -603,12 +603,11 @@
             Legacies_Empire::ID_SHIP_SPY_DRONE       => 5,
             Legacies_Empire::ID_SHIP_BOMBER          => 1,
             Legacies_Empire::ID_SHIP_SOLAR_SATELLITE => 0,
-            Legacies_Empire::ID_SHIP_DESTRUCTOR      => 1,
+            Legacies_Empire::ID_SHIP_DESTROYER      => 1,
             Legacies_Empire::ID_SHIP_DEATH_STAR      => 1,
             Legacies_Empire::ID_SHIP_BATTLECRUISER   => 1
             )
         ),
-
 
     Legacies_Empire::ID_SPECIAL_ANTIBALLISTIC_MISSILE => array(
         Legacies_Empire::ID_COMBAT_SHIELDS   => 1,

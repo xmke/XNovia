@@ -31,11 +31,11 @@
 function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy;
 
-	// Planete (Image)
+	// Planet (image)
 	$Result  = "<th width=30>";
 	if(isset($GalaxyRowPlanet) && isset($GalaxyRowPlanet['id_owner'])){
 
-		if ($GalaxyRow && $GalaxyRowPlanet["destruyed"] == 0 && $GalaxyRow["id_planet"] != 0) {
+		if ($GalaxyRow && $GalaxyRowPlanet["destroyed"] == 0 && $GalaxyRow["id_planet"] != 0) {
 			if ($HavePhalanx <> 0) {
 				if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 					if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
@@ -62,7 +62,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			}
 
 			if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-				$MissionType6Link = "<a href=# onclick=&#039javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spio_anz"].");&#039 >". $lang['type_mission'][6] ."</a><br /><br />";
+				$MissionType6Link = "<a href=# onclick=&#039javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spy_probe_count"].");&#039 >". $lang['type_mission'][6] ."</a><br /><br />";
 			} elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
 				$MissionType6Link = "";
 			}
@@ -105,11 +105,11 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$Result .= "</th>";
 			$Result .= "</tr>";
 			$Result .= "</table>\"";
-	//		$Result .= ", STICKY, MOUSEOFF, DELAY, ". ($user["settings_tooltiptime"] * 1000) .", CENTER, OFFSETX, -40, OFFSETY, -40 );'";
+
 			$Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
 			$Result .= " onmouseout='return nd();'>";
 			$Result .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
-	//		$Result .= $GalaxyRowPlanet["name"];
+
 			$Result .= "</a>";
 		}
 	}

@@ -63,7 +63,7 @@ $lang['fl_noships'] = "Numero navi";
 $lang['fl_unselectall'] = "Nessuna nave";
 $lang['fl_selectall'] = "Tutte le navi";
 
-// floten1.php
+// fleet_destination.php
 $lang['fl_floten1_ttl'] = "Invia la flotta";
 $lang['fl_noenought'] = "Navi non sufficienti!";
 $lang['fl_speed'] = "Velocit&agrave;";
@@ -87,12 +87,12 @@ $lang['fl_myplanets'] = "Propri pianeti";
 $lang['fl_nocolonies'] = "N. colonie";
 $lang['fl_grattack'] = "Attacco di gruppo";
 
-// floten2.php
-$lang['fl_ressources'] = "Risorse";
-$lang['fl_allressources'] = "Tutte le risorse";
+// fleet_mission.php
+$lang['fl_resources'] = "Risorse";
+$lang['fl_allresources'] = "Tutte le risorse";
 $lang['fl_space_left'] = "Spazio residuo";
 
-// floten3.php
+// fleet_send.php
 $lang['fl_fleet_err'] = "Errore flotta!";
 $lang['fl_fleet_err_pl'] = "Errore di destinazione del pianeta!";
 $lang['fl_ownpl_err'] = "Azione impossibile!";
@@ -118,7 +118,7 @@ $lang['fl_limit_system'] = "<li>Sistema errato!</li>";
 $lang['fl_limit_galaxy'] = "<li>Galassia errata!</li>";
 $lang['fl_no_planet_type'] = "Destinazione errata!";
 $lang['fl_no_fleetarray'] = "Tabella della flotta errata!";
-$lang['fl_noressources'] = "Non ci sono risorse sufficienti. Consumo di Deuterio : ";
+$lang['fl_noresources'] = "Non ci sono risorse sufficienti. Consumo di Deuterio : ";
 $lang['fl_nostoragespa'] = "Non c'&egrave; spazio sufficiente! Disponibile ";
 $lang['fl_fleet_send'] = "Flotta inviata";
 $lang['fl_expe_warning'] = "Attenzione! Le Spedizioni sono delle missioni rischiose, si consiglia di non scegliere questa missione per effettuare il fleetsave della flotta!";

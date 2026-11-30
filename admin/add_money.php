@@ -44,8 +44,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		if ($mode == 'addit') {
 			$id          = $_POST['id'];
 			$metal       = $_POST['metal'];
-			$cristal     = $_POST['cristal'];
-			$deut        = $_POST['deut'];
+			$crystalAmount     = $_POST['crystal_amount'];
+			$deuteriumAmount        = $_POST['deut'];
 
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
 			$QryUpdatePlanet .= "`metal` = `metal` + ?, ";
@@ -53,7 +53,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$QryUpdatePlanet .= "`deuterium` = `deuterium` + ? ";
 			$QryUpdatePlanet .= "WHERE ";
 			$QryUpdatePlanet .= "`id` = ? ";
-			Database::query($QryUpdatePlanet, "planets", [$metal, $cristal, $deut, $id]);
+			Database::query($QryUpdatePlanet, "planets", [$metal, $crystalAmount, $deuteriumAmount, $id]);
 
 			AdminMessage ( $lang['adm_am_done'], $lang['adm_am_ttle'] );
 		}

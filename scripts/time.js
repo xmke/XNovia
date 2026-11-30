@@ -1,35 +1,16 @@
-function HeureCheck()
-{
-krucial = new Date;
-heure = krucial.getHours();
-min = krucial.getMinutes();
-sec = krucial.getSeconds();
-jour = krucial.getDate();
-mois = krucial.getMonth()+1;
-annee = krucial.getFullYear();
-if (sec < 10) { sec0 = "0"; }
-else { sec0 = ""; }
-if (min < 10) { min0 = "0"; }
-else { min0 = ""; }
-if (heure < 10) { heure0 = "0"; }
-else { heure0 = ""; }
-if (mois < 10) { mois0 = "0"; }
-else { mois0 = ""; }
-if (jour < 10) { jour0 = "0"; }
-else { jour0 = ""; }
-if (annee < 10) { annee0 = "0"; }
-else { annee0 = ""; }
-DinaDate = "" + jour0 + jour + "/" +  mois0 + mois + "/" + annee0 + annee;
-total = DinaDate
-DinaHeure = heure0 + heure + ":" + min0 + min + ":" + sec0 + sec;
-total = DinaHeure
-total = "Nous sommes le " + DinaDate + " et il est " + DinaHeure + ".";
-
-document.getElementById("dateheure").innerHTML = total;
-
-tempo = setTimeout("HeureCheck()", 1000)
+// Live clock of the overview page. The sentence comes from the data-template
+// attribute ("%s" is replaced by the date, then by the time).
+function updateClock() {
+    var clock = document.getElementById('clock');
+    if (!clock) {
+        return;
+    }
+    var now = new Date();
+    var pad = function (value) { return (value < 10 ? '0' : '') + value; };
+    var date = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear();
+    var time = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    var template = clock.getAttribute('data-template') || '%s %s';
+    clock.textContent = template.replace('%s', date).replace('%s', time);
+    setTimeout(updateClock, 1000);
 }
-window.onload = HeureCheck;
-
-//Script réalisé par Max485 membre de XNova
-//Message de Tom : La flemme d'en faire un mieux ^^
+window.addEventListener('load', updateClock);

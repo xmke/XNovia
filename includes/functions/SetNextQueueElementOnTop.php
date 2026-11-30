@@ -31,7 +31,7 @@
 function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 	global $lang, $resource;
 
-	// Garde fou ... Si le temps de construction n'est pas 0 on ne fait rien !!!
+	// Nothing to do while a construction is running
 	if ($CurrentPlanet['b_building'] == 0) {
 		$CurrentQueue  = $CurrentPlanet['b_building_id'];
 		if ($CurrentQueue != 0) {
@@ -43,7 +43,7 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 				$Level               = $ListIDArray[1];
 				$BuildTime           = $ListIDArray[2];
 				$BuildEndTime        = $ListIDArray[3];
-				$BuildMode           = $ListIDArray[4]; // pour savoir si on construit ou detruit
+				$BuildMode           = $ListIDArray[4]; // build or destroy
 				$HaveNoMoreLevel     = false;
 
 				if ($BuildMode == 'destroy') {
@@ -51,14 +51,14 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 				} else {
 					$ForDestroy = false;
 				}
-				$HaveRessources = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+				$HaveResources = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 				if ($ForDestroy) {
 					if ($CurrentPlanet[$resource[$Element]] == 0) {
-						$HaveRessources  = false;
+						$HaveResources  = false;
 						$HaveNoMoreLevel = true;
 					}
 				}
-				if ( $HaveRessources == true ) {
+				if ( $HaveResources == true ) {
 					$Needed                        = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 					$CurrentPlanet['metal']       -= $Needed['metal'];
 					$CurrentPlanet['crystal']     -= $Needed['crystal'];

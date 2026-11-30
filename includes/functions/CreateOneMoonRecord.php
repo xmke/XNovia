@@ -40,14 +40,14 @@ function CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $Moon
 	$QryGetMoonPlanetData .= "`planet` = ?;";
 	$MoonPlanet = Database::fetch($QryGetMoonPlanetData, 'planets', [$Galaxy, $System, $Planet]);
 
-	$QryGetMoonGalaxyData  = "SELECT id_luna FROM {{table}} ";
+	$QryGetMoonGalaxyData  = "SELECT id_moon FROM {{table}} ";
 	$QryGetMoonGalaxyData .= "WHERE ";
 	$QryGetMoonGalaxyData .= "`galaxy` = ? AND ";
 	$QryGetMoonGalaxyData .= "`system` = ? AND ";
 	$QryGetMoonGalaxyData .= "`planet` = ?;";
 	$MoonGalaxy = Database::fetch($QryGetMoonGalaxyData, 'galaxy', [$Galaxy, $System, $Planet]);
 
-	if ($MoonGalaxy['id_luna'] == 0) {
+	if ($MoonGalaxy['id_moon'] == 0) {
 		if ($MoonPlanet['id'] != 0) {
 			$SizeMin                = 2000 + ( $Chance * 100 );
 			$SizeMax                = 6000 + ( $Chance * 200 );
@@ -62,29 +62,29 @@ function CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $Moon
 			$QryInsertMoonInLunas  .= "`name` = ?, ";
 			$QryInsertMoonInLunas  .= "`galaxy` = ?, ";
 			$QryInsertMoonInLunas  .= "`system` = ?, ";
-			$QryInsertMoonInLunas  .= "`lunapos` = ?, ";
+			$QryInsertMoonInLunas  .= "`planet` = ?, ";
 			$QryInsertMoonInLunas  .= "`id_owner` = ?, ";
 			$QryInsertMoonInLunas  .= "`temp_max` = ?, ";
 			$QryInsertMoonInLunas  .= "`temp_min` = ?, ";
 			$QryInsertMoonInLunas  .= "`diameter` = ?, ";
-			$QryInsertMoonInLunas  .= "`id_luna` = ?;";
-			Database::query($QryInsertMoonInLunas, 'lunas', [( ($MoonName == '') ? $lang['sys_moon'] : $MoonName ), $Galaxy, $System, $Planet, $Owner, $maxtemp, $mintemp, $size, $MoonID]);
+			$QryInsertMoonInLunas  .= "`id_moon` = ?;";
+			Database::query($QryInsertMoonInLunas, 'moons', [( ($MoonName == '') ? $lang['sys_moon'] : $MoonName ), $Galaxy, $System, $Planet, $Owner, $maxtemp, $mintemp, $size, $MoonID]);
 
 			$QryGetMoonIdFromLunas  = "SELECT id FROM {{table}} ";
 			$QryGetMoonIdFromLunas .= "WHERE ";
 			$QryGetMoonIdFromLunas .= "`galaxy` = ? AND ";
 			$QryGetMoonIdFromLunas .= "`system` = ? AND ";
-			$QryGetMoonIdFromLunas .= "`lunapos` = ?;";
-			$lunarow = Database::fetch($QryGetMoonIdFromLunas, 'lunas', [$Galaxy, $System, $Planet]);
+			$QryGetMoonIdFromLunas .= "`planet` = ?;";
+			$moonRow = Database::fetch($QryGetMoonIdFromLunas, 'moons', [$Galaxy, $System, $Planet]);
 
 			$QryUpdateMoonInGalaxy  = "UPDATE {{table}} SET ";
-			$QryUpdateMoonInGalaxy .= "`id_luna` = ?, ";
-			$QryUpdateMoonInGalaxy .= "`luna` = '0' ";
+			$QryUpdateMoonInGalaxy .= "`id_moon` = ?, ";
+			$QryUpdateMoonInGalaxy .= "`moon` = '0' ";
 			$QryUpdateMoonInGalaxy .= "WHERE ";
 			$QryUpdateMoonInGalaxy .= "`galaxy` = ? AND ";
 			$QryUpdateMoonInGalaxy .= "`system` = ? AND ";
 			$QryUpdateMoonInGalaxy .= "`planet` = ?;";
-			Database::query($QryUpdateMoonInGalaxy, 'galaxy', [$lunarow['id'], $Galaxy, $System, $Planet]);
+			Database::query($QryUpdateMoonInGalaxy, 'galaxy', [$moonRow['id'], $Galaxy, $System, $Planet]);
 
 			$QryInsertMoonInPlanet  = "INSERT INTO {{table}} SET ";
 			$QryInsertMoonInPlanet .= "`name` = ?, ";

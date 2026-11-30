@@ -55,7 +55,7 @@
 <th><textarea name="name_bot" cols="1" rows="1" size="80" >{{{bot_name}}}</textarea></th>
 </tr><tr>
 	<th>{{{bot_adress_multi}}}</th>
-<th><textarea name="adress_bot" cols="80" rows="1" size="80" >{{{bot_adress}}}</textarea></th>
+<th><textarea name="adress_bot" cols="80" rows="1" size="80" >{{{bot_address}}}</textarea></th>
 </tr><tr>
 	<th>{{{bot_ban_duration}}}</th>
 	<th><input name="duration_ban" size="20" value="{{{ban_duration}}}" type="text"></th>

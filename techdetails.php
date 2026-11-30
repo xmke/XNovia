@@ -47,18 +47,12 @@ function buildRequirementsTree($tree, $depth = 0)
     }
 }
 
-    
-
-
-
-
 $Id = (int) ($_GET['techid'] ?? 0);
 if (!isset($lang['tech'][$Id])) {
     http_response_code(404);
     exit;
 }
 $a = buildRequirementsTree($requirements[$Id] ?? []);
-
 
 $requirementsRaw = "";
 foreach($a as $node) {
@@ -75,7 +69,6 @@ foreach($a as $node) {
     }
     $requirementsRaw .= "<br />";
 }
-       
 
 $PageTPL             = gettemplate('techtree_details');
 
@@ -83,16 +76,16 @@ $parse               = $lang;
 $parse['te_dt_id']   = $Id;
 $parse['te_dt_name'] = $lang['tech'][$Id];
 $parse['te_req_tree'] = $requirementsRaw;
-$Liste = "";
+$ListItems = "";
 
 if ($Id == 12) {
-    $Liste .= "<tr><th>".$lang['tech']['31']." (".$lang['level']." 1)</th></tr>";
-    $Liste .= "<tr><td class=\"c\">2</td><tr>";
-    $Liste .= "<tr><th>".$lang['tech']['3']." (".$lang['level']." 5)</th></tr>";
-    $Liste .= "<tr><th>".$lang['tech']['113']." (".$lang['level']." 3) <a href=\"techtreedetails.php?tech=113\">[i]</a></th></tr>";
+    $ListItems .= "<tr><th>".$lang['tech']['31']." (".$lang['level']." 1)</th></tr>";
+    $ListItems .= "<tr><td class=\"c\">2</td><tr>";
+    $ListItems .= "<tr><th>".$lang['tech']['3']." (".$lang['level']." 5)</th></tr>";
+    $ListItems .= "<tr><th>".$lang['tech']['113']." (".$lang['level']." 3) <a href=\"techtreedetails.php?tech=113\">[i]</a></th></tr>";
 }
 
-$parse['Liste'] = $Liste;
+$parse['Liste'] = $ListItems;
 $page = $MustacheEngine->render($PageTPL, $parse);
 
 display ($page, $lang['Tech'], false);

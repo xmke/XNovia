@@ -64,10 +64,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             );
             if ($result->rowCount() === 1) {
                 Authentication::removeToken('reset', $token);
-                message('Mot de passe mis ? jour. Vous pouvez vous connecter.', 'Nouveau mot de passe', 'login.php');
+                message($lang['pwreset_done'], $lang['pwreset_title'], 'login.php');
             }
         }
-        $notice = 'Code invalide ou expir?. V?rifiez aussi que les deux mots de passe correspondent.';
+        $notice = $lang['pwreset_invalid'];
     } else {
         $username = $_POST['pseudo'] ?? '';
         $email = $_POST['email'] ?? '';
@@ -85,12 +85,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($recent === null) {
                 $token = Authentication::newToken($account, 'reset', 1800);
                 if (!Authentication::mailCode($account['verified_email'], 'XNova - Password reset',
-                    'Saisissez ce code sur la page de r?cup?ration XNova. Il expire dans 30 minutes.', $token)) {
+                    $lang['pwreset_mail'], $token)) {
                     Authentication::removeToken('reset', $token);
                 }
             }
         }
-        $notice = 'Si le compte existe et peut recevoir des e-mails, un code lui sera envoy?.';
+        $notice = $lang['pwreset_sent'];
     }
 }
 

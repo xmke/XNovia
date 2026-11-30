@@ -107,7 +107,7 @@
             {{#hasDebrisField}}
             <th style="background-image: none;" width=30>
               <a style="cursor: pointer;" 
-                 onmouseover='return overlib("<table width=240><tr><td class=c colspan=2>*Débris* [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src=skins/epicblue/planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>*Ressources*</td></tr><tr><th>*Métal* </th><th>{{metal_debris}}</th></tr><tr><th>*Cristal* </th><th>{{cristal_debris}}</th></tr><tr><td class=c colspan=2>*Action*</td></tr><tr><th colspan=2 align=left><a href= # onclick=&#039javascript:doit (8, 1, 1, 1, 2, 1);&#039 >*Recycler*</a></tr></table></th></tr></table>",
+                 onmouseover='return overlib("<table width=240><tr><td class=c colspan=2>{{Debris}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src=skins/epicblue/planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>{{gl_resource}}</td></tr><tr><th>{{Metal}} </th><th>{{metal_debris}}</th></tr><tr><th>{{Crystal}} </th><th>{{crystal_debris}}</th></tr><tr><td class=c colspan=2>{{gl_action}}</td></tr><tr><th colspan=2 align=left><a href= # onclick=&#039javascript:doit (8, 1, 1, 1, 2, 1);&#039 >{{gl_recycle}}</a></tr></table></th></tr></table>",
                  STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );' 
                  onmouseout='return nd();'>
                   <img src=skins/epicblue/planeten/debris.jpg height=22 width=22>

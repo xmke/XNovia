@@ -103,11 +103,11 @@ function MissionCaseAttack ($FleetRow)
             $mtime = $mtime[1] + $mtime[0];
             $endtime = $mtime;
             $totaltime = ($endtime - $starttime);
-            // Ce qu'il reste de l'attaquant
+            // Surviving attacker units
             $CurrentSet = $combatResult["attacker"];
             // Surviving defender units.
             $TargetSet = $combatResult["defender"];
-            // Le resultat de la bataille
+            // Battle result
             $FleetResult = $combatResult["winner"];
             // Detailed combat report.
             $combatRounds = $combatResult["rounds"];
@@ -138,12 +138,12 @@ function MissionCaseAttack ($FleetRow)
             // Calculate the looted resources.
             $Mining['metal'] = 0;
             $Mining['crystal'] = 0;
-            $Mining['deuter'] = 0;
+            $Mining['deuterium_amount'] = 0;
             if ($FleetResult == "a") {
                 if ($FleetStorage > 0) {
                     $metal = $TargetPlanet['metal'] / 2;
                     $crystal = $TargetPlanet['crystal'] / 2;
-                    $deuter = $TargetPlanet["deuterium"] / 2;
+                    $deuteriumAmount = $TargetPlanet["deuterium"] / 2;
                     if (($metal) > $FleetStorage / 3) {
                         $Mining['metal'] = $FleetStorage / 3;
                         $FleetStorage = $FleetStorage - $Mining['metal'];
@@ -160,18 +160,18 @@ function MissionCaseAttack ($FleetRow)
                         $FleetStorage = $FleetStorage - $Mining['crystal'];
                     }
 
-                    if (($deuter) > $FleetStorage) {
-                        $Mining['deuter'] = $FleetStorage;
-                        $FleetStorage = $FleetStorage - $Mining['deuter'];
+                    if (($deuteriumAmount) > $FleetStorage) {
+                        $Mining['deuterium_amount'] = $FleetStorage;
+                        $FleetStorage = $FleetStorage - $Mining['deuterium_amount'];
                     } else {
-                        $Mining['deuter'] = $deuter;
-                        $FleetStorage = $FleetStorage - $Mining['deuter'];
+                        $Mining['deuterium_amount'] = $deuteriumAmount;
+                        $FleetStorage = $FleetStorage - $Mining['deuterium_amount'];
                     }
                 }
             }
             $Mining['metal'] = round($Mining['metal']);
             $Mining['crystal'] = round($Mining['crystal']);
-            $Mining['deuter'] = round($Mining['deuter']);
+            $Mining['deuterium_amount'] = round($Mining['deuterium_amount']);
             // Update the attacked planet.
             $QryUpdateTarget = "UPDATE {{table}} SET ";
             $QryUpdateTarget .= $TargetPlanetUpd;
@@ -184,7 +184,7 @@ function MissionCaseAttack ($FleetRow)
             $QryUpdateTarget .= "`planet` = ? AND ";
             $QryUpdateTarget .= "`planet_type` = ? ";
             $QryUpdateTarget .= "LIMIT 1;";
-            Database::query($QryUpdateTarget, 'planets', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+            Database::query($QryUpdateTarget, 'planets', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
             // Update the debris field at the attacked planet.
             $QryUpdateGalaxy = "UPDATE {{table}} SET ";
             $QryUpdateGalaxy .= "`metal` = `metal` + ?, ";
@@ -213,7 +213,7 @@ function MissionCaseAttack ($FleetRow)
                 $ChanceMoon = sprintf ($lang['sys_moonproba'], $MoonChance);
             }
 
-            if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_luna'] == 0) {
+            if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
                 $TargetPlanetName = CreateOneMoonRecord ($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
                 $GottenMoon = sprintf ($lang['sys_moonbuilt'], $TargetPlanetName, $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
             } elseif ($UserChance = 0 or $UserChance > $MoonChance) {
@@ -223,19 +223,19 @@ function MissionCaseAttack ($FleetRow)
             $AttackDate = date("r", $FleetRow["fleet_start_time"]);
             $title = sprintf ($lang['sys_attack_title'], $AttackDate);
             $report = "<center><table><tr><td>" . $title . "<br />";
-            $zniszczony = false;
-            $a_zestrzelona = 0;
-            $AttackTechon['A'] = $CurrentTechno["military_tech"] * 10;
-            $AttackTechon['B'] = $CurrentTechno["defence_tech"] * 10;
-            $AttackTechon['C'] = $CurrentTechno["shield_tech"] * 10;
+            $defenderDestroyed = false;
+            $attackerDestroyed = 0;
+            $AttackTechnology['A'] = $CurrentTechno["military_tech"] * 10;
+            $AttackTechnology['B'] = $CurrentTechno["defence_tech"] * 10;
+            $AttackTechnology['C'] = $CurrentTechno["shield_tech"] * 10;
             $AttackerData = sprintf ($lang['sys_attack_attacker_pos'], $CurrentUser["username"], $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
-            $AttackerTech = sprintf ($lang['sys_attack_techologies'], $AttackTechon['A'], $AttackTechon['B'], $AttackTechon['C']);
+            $AttackerTech = sprintf ($lang['sys_attack_techologies'], $AttackTechnology['A'], $AttackTechnology['B'], $AttackTechnology['C']);
 
-            $DefendTechon['A'] = $TargetTechno["military_tech"] * 10;
-            $DefendTechon['B'] = $TargetTechno["defence_tech"] * 10;
-            $DefendTechon['C'] = $TargetTechno["shield_tech"] * 10;
+            $DefendTechnology['A'] = $TargetTechno["military_tech"] * 10;
+            $DefendTechnology['B'] = $TargetTechno["defence_tech"] * 10;
+            $DefendTechnology['C'] = $TargetTechno["shield_tech"] * 10;
             $DefenderData = sprintf ($lang['sys_attack_defender_pos'], $TargetUser["username"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
-            $DefenderTech = sprintf ($lang['sys_attack_techologies'], $DefendTechon['A'], $DefendTechon['B'], $DefendTechon['C']);
+            $DefenderTech = sprintf ($lang['sys_attack_techologies'], $DefendTechnology['A'], $DefendTechnology['B'], $DefendTechnology['C']);
 
             foreach ($combatRounds as $a => $b) {
                 $report .= "<table border=1 width=100%><tr><th><br /><center>" . $AttackerData . "<br />" . $AttackerTech . "<table border=1>";
@@ -264,9 +264,9 @@ function MissionCaseAttack ($FleetRow)
                     $report .= $report1 . $report2 . $report3 . $report4 . $report5;
                 } else {
                     if ($a == 2) {
-                        $a_zestrzelona = 1;
+                        $attackerDestroyed = 1;
                     }
-                    $zniszczony = true;
+                    $defenderDestroyed = true;
                     $report .= "<br />" . $lang['sys_destroyed'];
                 }
 
@@ -296,20 +296,20 @@ function MissionCaseAttack ($FleetRow)
                     $report5 .= "</tr>";
                     $report .= $report1 . $report2 . $report3 . $report4 . $report5;
                 } else {
-                    $zniszczony = true;
+                    $defenderDestroyed = true;
                     $report .= "<br />" . $lang['sys_destroyed'];
                 }
                 $report .= "</table></center></th></tr></table>";
 
-                if (($zniszczony == false) and !($a == 8)) {
+                if (($defenderDestroyed == false) and !($a == 8)) {
                     $AttackWaveStat = sprintf ($lang['sys_attack_attack_wave'], pretty_number (floor($b["attacker"]["attack"])), pretty_number (floor($b["defender"]["shield"])));
-                    $DefendWavaStat = sprintf ($lang['sys_attack_defend_wave'], pretty_number (floor($b["defender"]["attack"])), pretty_number (floor($b["attacker"]["shield"])));
-                    $report .= "<br /><center>" . $AttackWaveStat . "<br />" . $DefendWavaStat . "</center>";
+                    $DefendWaveStat = sprintf ($lang['sys_attack_defend_wave'], pretty_number (floor($b["defender"]["attack"])), pretty_number (floor($b["attacker"]["shield"])));
+                    $report .= "<br /><center>" . $AttackWaveStat . "<br />" . $DefendWaveStat . "</center>";
                 }
             }
             switch ($FleetResult) {
                 case "a":
-                    $Pillage = sprintf ($lang['sys_stealed_ressources'], pretty_number ($Mining['metal']), $lang['metal'], pretty_number ($Mining['crystal']), $lang['crystal'], pretty_number ($Mining['deuter']), $lang['Deuterium']);
+                    $Pillage = sprintf ($lang['sys_stolen_resources'], pretty_number ($Mining['metal']), $lang['metal'], pretty_number ($Mining['crystal']), $lang['crystal'], pretty_number ($Mining['deuterium_amount']), $lang['Deuterium']);
                     $report .= $lang['sys_attacker_won'] . "<br />" . $Pillage . "<br />";
                     $report .= $DebrisField . "<br />";
                     $report .= $ChanceMoon . "<br />";
@@ -340,11 +340,11 @@ function MissionCaseAttack ($FleetRow)
             $QryInsertRapport .= "`id_owner1` = ?, ";
             $QryInsertRapport .= "`id_owner2` = ?, ";
             $QryInsertRapport .= "`rid` = ?, ";
-            $QryInsertRapport .= "`a_zestrzelona` = ?, ";
-            $QryInsertRapport .= "`raport` = ?;";
-            Database::query($QryInsertRapport, 'rw', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $a_zestrzelona, addslashes ($report)]);
+            $QryInsertRapport .= "`attacker_destroyed` = ?, ";
+            $QryInsertRapport .= "`report` = ?;";
+            Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ($report)]);
             // Set the report summary colors for the attacker.
-            $report = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
+            $report = "<a href # OnClick=\"f( 'combat_report.php?report=" . $rid . "', '');\" >";
             $report .= "<center>";
             if ($FleetResult == "a") {
                 $report .= "<font color=\"green\">";
@@ -355,13 +355,13 @@ function MissionCaseAttack ($FleetRow)
             }
             $report .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
             $report .= "<font color=\"red\">" . $lang['sys_perte_attaquant'] . ": " . pretty_number ($debris["attacker"]) . "</font>";
-            $report .= "<font color=\"green\">   " . $lang['sys_perte_defenseur'] . ":" . pretty_number ($debris["defender"]) . "</font><br />" ;
-            $report .= $lang['sys_gain'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($Mining['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($Mining['crystal']) . "</font>   " . $lang['Deuterium'] . ":<font color=\"#f77542\">" . pretty_number ($Mining['deuter']) . "</font><br />";
+            $report .= "<font color=\"green\">   " . $lang['sys_defender_losses'] . ":" . pretty_number ($debris["defender"]) . "</font><br />" ;
+            $report .= $lang['sys_gain'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($Mining['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($Mining['crystal']) . "</font>   " . $lang['Deuterium'] . ":<font color=\"#f77542\">" . pretty_number ($Mining['deuterium_amount']) . "</font><br />";
             $report .= $lang['sys_debris'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . pretty_number ($debris['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . pretty_number ($debris['crystal']) . "</font><br /></center>";
 
             $Mining['metal'] = $Mining['metal'] + $FleetRow["fleet_resource_metal"];
             $Mining['crystal'] = $Mining['crystal'] + $FleetRow["fleet_resource_crystal"];
-            $Mining['deuter'] = $Mining['deuter'] + $FleetRow["fleet_resource_deuterium"];
+            $Mining['deuterium_amount'] = $Mining['deuterium_amount'] + $FleetRow["fleet_resource_deuterium"];
 
             $QryUpdateFleet = "UPDATE {{table}} SET ";
             $QryUpdateFleet .= "`fleet_amount` = ?, ";
@@ -372,38 +372,38 @@ function MissionCaseAttack ($FleetRow)
             $QryUpdateFleet .= "`fleet_resource_deuterium` = ? ";
             $QryUpdateFleet .= "WHERE fleet_id = ? ";
             $QryUpdateFleet .= "LIMIT 1 ;";
-            Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $Mining['metal'], $Mining['crystal'], $Mining['deuter'], $FleetRow['fleet_id']]);
+            Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_id']]);
 
             SendSimpleMessage ($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
-            // Ajout du petit point raideur
-            $AddPoint = $CurrentUser['xpraid'] + 1;
+            // Raider experience point
+            $AddPoint = $CurrentUser['xp_raid'] + 1;
 
-            $QryUpdateOfficier = "UPDATE {{table}} SET ";
-            $QryUpdateOfficier .= "`xpraid` = ? ";
-            $QryUpdateOfficier .= "WHERE id = ? ";
-            $QryUpdateOfficier .= "LIMIT 1 ;";
-            Database::query($QryUpdateOfficier, 'users', [$AddPoint, $CurrentUserID]);
-            // Ajout d'un point au compteur de raids
+            $QryUpdateOfficer = "UPDATE {{table}} SET ";
+            $QryUpdateOfficer .= "`xp_raid` = ? ";
+            $QryUpdateOfficer .= "WHERE id = ? ";
+            $QryUpdateOfficer .= "LIMIT 1 ;";
+            Database::query($QryUpdateOfficer, 'users', [$AddPoint, $CurrentUserID]);
+            // Raid counter
             $RaidsTotal = $CurrentUser['raids'] + 1;
             if ($FleetResult == "a") {
-                $RaidsWin = $CurrentUser['raidswin'] + 1;
-                $QryUpdateRaidsCompteur = "UPDATE {{table}} SET ";
-                $QryUpdateRaidsCompteur .= "`raidswin` =?, ";
-                $QryUpdateRaidsCompteur .= "`raids` =? ";
-                $QryUpdateRaidsCompteur .= "WHERE id = ? ";
-                $QryUpdateRaidsCompteur .= "LIMIT 1 ;";
-                Database::query($QryUpdateRaidsCompteur, 'users', [$RaidsWin, $RaidsTotal, $CurrentUserID]);
+                $RaidsWin = $CurrentUser['raids_won'] + 1;
+                $QryUpdateRaidCounter = "UPDATE {{table}} SET ";
+                $QryUpdateRaidCounter .= "`raids_won` =?, ";
+                $QryUpdateRaidCounter .= "`raids` =? ";
+                $QryUpdateRaidCounter .= "WHERE id = ? ";
+                $QryUpdateRaidCounter .= "LIMIT 1 ;";
+                Database::query($QryUpdateRaidCounter, 'users', [$RaidsWin, $RaidsTotal, $CurrentUserID]);
             } elseif ($FleetResult == "r" || $FleetResult == "w") {
-                $RaidsLoose = $CurrentUser['raidsloose'] + 1;
-                $QryUpdateRaidsCompteur = "UPDATE {{table}} SET ";
-                $QryUpdateRaidsCompteur .= "`raidswin` =?, ";
-                $QryUpdateRaidsCompteur .= "`raids` =? ";
-                $QryUpdateRaidsCompteur .= "WHERE id = ? ";
-                $QryUpdateRaidsCompteur .= "LIMIT 1 ;";
-                Database::query($QryUpdateRaidsCompteur, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
+                $RaidsLoose = $CurrentUser['raids_lost'] + 1;
+                $QryUpdateRaidCounter = "UPDATE {{table}} SET ";
+                $QryUpdateRaidCounter .= "`raids_won` =?, ";
+                $QryUpdateRaidCounter .= "`raids` =? ";
+                $QryUpdateRaidCounter .= "WHERE id = ? ";
+                $QryUpdateRaidCounter .= "LIMIT 1 ;";
+                Database::query($QryUpdateRaidCounter, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
             }
             // Set the report summary colors for the attacker.
-            $report2 = "<a href # OnClick=\"f( 'rw.php?raport=" . $rid . "', '');\" >";
+            $report2 = "<a href # OnClick=\"f( 'combat_report.php?report=" . $rid . "', '');\" >";
             $report2 .= "<center>";
             if ($FleetResult == "a") {
                 $report2 .= "<font color=\"green\">";

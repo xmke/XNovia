@@ -32,7 +32,7 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 
 	$CurrentQueue  = $CurrentPlanet['b_building_id'];
 	if ($CurrentQueue != 0) {
-		// Creation du tableau de la liste de construction
+		// Split the construction queue
 		$QueueArray          = explode ( ";", $CurrentQueue );
 		// Count the queue entries.
 		$ActualCount         = count ( $QueueArray );
@@ -40,7 +40,7 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		// Stockage de l'element a 'interrompre'
 		$CanceledIDArray     = explode ( ",", $QueueArray[0] );
 		$Element             = $CanceledIDArray[0];
-		$BuildMode           = $CanceledIDArray[4]; // pour savoir si on construit ou detruit
+		$BuildMode           = $CanceledIDArray[4]; // build or destroy
 
 		$nb_item = $Element;
 

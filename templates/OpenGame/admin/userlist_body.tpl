@@ -11,7 +11,7 @@
 	<th><a href="?cmd=sort&type=user_lastip">{{adm_ul_adip}}</a></th>
 	<th><a href="?cmd=sort&type=register_time">{{adm_ul_regd}}</a></th>
 	<th><a href="?cmd=sort&type=onlinetime">{{adm_ul_lconn}}</a></th>
-	<th><a href="?cmd=sort&type=bana">{{adm_ul_bana}}</a></th>
+	<th><a href="?cmd=sort&type=banned">{{adm_ul_banned}}</a></th>
 	<th>{{adm_ul_detai}}</th>
 	<th>{{adm_ul_actio}}</th>
 

@@ -28,20 +28,19 @@
  *
  */
 
-function CheckAbandonMoonState ($lunarow) {
-	if (($lunarow['destruyed'] + 172800) <= time() && $lunarow['destruyed'] != 0) {
-		$query = Database::query('DELETE FROM {{table}} WHERE id = ?', "lunas", [$lunarow['id']]);
+function CheckAbandonMoonState ($moonRow) {
+	if (($moonRow['destroyed'] + 172800) <= time() && $moonRow['destroyed'] != 0) {
+		$query = Database::query('DELETE FROM {{table}} WHERE id = ?', "moons", [$moonRow['id']]);
 	}
 }
 
 // Remove a planet and its associated records.
 function CheckAbandonPlanetState (&$planet) {
-	if ($planet['destruyed'] <= time()) {
+	if ($planet['destroyed'] <= time()) {
 		$id = $planet['id'];
 		Database::query('DELETE FROM {{table}} WHERE id=?', 'planets', [$id]);
 		Database::query('DELETE FROM {{table}} WHERE id_planet=?', 'galaxy', [$id]);
 	}
 }
-
 
 ?>

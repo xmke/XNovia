@@ -32,10 +32,10 @@ function f(target_url,win_name) {
 </tr><tr>
 	<td colspan="2"><div><a href="buildings.php?mode=defense" accesskey="d" target="{{mf}}">{{Defense}}</a></div></td>
 </tr><tr>
-	<td colspan="2"><div><a href="officier.php" accesskey="o" target="{{mf}}">{{Officiers}}</a></div></td>
+	<td colspan="2"><div><a href="officers.php" accesskey="o" target="{{mf}}">{{Officers}}</a></div></td>
 </tr>
 {{#enable_marchand}}
-	<tr><td colspan="2"><div><a href="marchand.php" target="Hauptframe">Marchand</a></div></td></tr>
+	<tr><td colspan="2"><div><a href="merchant.php" target="Hauptframe">Marchand</a></div></td></tr>
 {{/enable_marchand}}
 
 <tr>
@@ -54,7 +54,7 @@ function f(target_url,win_name) {
 </tr><tr>
 	<td colspan="2"><div><a href="galaxy2.php" accesskey="s" target="{{mf}}">NEWGALAXY</a></div></td>
 </tr><tr>
-	<td colspan="2"><div><a href="imperium.php" accesskey="i" target="{{mf}}">{{Imperium}}</a></div></td>
+	<td colspan="2"><div><a href="empire.php" accesskey="i" target="{{mf}}">{{Imperium}}</a></div></td>
 </tr><tr>
 	<td colspan="2"><div><a href="resources.php" accesskey="r" target="{{mf}}">{{Resources}}</a></div></td>
 </tr><tr>
@@ -82,7 +82,7 @@ function f(target_url,win_name) {
 
 {{#enable_announces}}
 	<tr>
-			<td colspan="2"><div><a href="annonce.php" target="Hauptframe">Annonces</a></div></td>
+			<td colspan="2"><div><a href="announcements.php" target="Hauptframe">Annonces</a></div></td>
 		</tr>
 {{/enable_announces}}
 
@@ -96,7 +96,7 @@ function f(target_url,win_name) {
 <tr><tr>
 	<td colspan="2"><div><a href="{{forum_url}}" accesskey="1" target="{{mf}}">{{Board}}</a></div></td>
 </tr><tr>
-	<td colspan="2"><div><a href="add_declare.php" accesskey="1" target="{{mf}}">{{multi}}</a></div></td>
+	<td colspan="2"><div><a href="declare_shared_ip.php" accesskey="1" target="{{mf}}">{{multi}}</a></div></td>
 </tr><tr>
 	<td colspan="2"><div><a href="rules.php"  accesskey="c" target="{{mf}}">{{Rules}}</a></div></td>
 </tr><tr>

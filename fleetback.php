@@ -46,22 +46,22 @@ require_once dirname(__FILE__) .'/common.php';
 		if ($FleetRow !== null && $FleetRow['fleet_owner'] == $user['id']) {
 			if ($FleetRow['fleet_mess'] == 0) {
 				if ($FleetRow['fleet_end_stay'] != 0) {
-					// Faut calculer le temps reel de retour
+					// Compute the actual return time
 					if ($FleetRow['fleet_start_time'] < time()) {
 						// The fleet has yet to start holding at its destination.
 						// Calculate elapsed time since the fleet launched.
 						$CurrentFlyingTime = time() - $FleetRow['start_time'];
 					} else {
-						// On est deja en stationnement
+						// The fleet is already holding at the target
 						// Calculate the duration of the outbound or return leg.
 						$CurrentFlyingTime = $FleetRow['fleet_start_time'] - $FleetRow['start_time'];
 					}
 				} else {
-					// C'est quoi le stationnement ??
+					// Holding duration
 					// Calculate elapsed time since departure.
 					$CurrentFlyingTime = time() - $FleetRow['start_time'];
 				}
-				// Allez houste au bout du compte y a la maison !! (E.T. phone home.............)
+				// Send the fleet back home
 				$ReturnFlyingTime  = $CurrentFlyingTime + time();
 
 				$QryUpdateFleet  = "UPDATE {{table}} SET ";
@@ -86,12 +86,3 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	message ("<font color=\"".$TxtColor."\">". $BoxMessage ."</font>", $BoxTitle, "fleet.php", 2);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// Updated by Chlorel. 22 Jan 2008 (String extraction, bug corrections, code uniformisation
-// Created by DxPpLmOs. All rights reversed (C) 2007
-// Updated by -= MoF =- for Deutsches Ugamela Forum
-// 06.12.2007 - 08:41
-// Open Source
-// (c) by MoF

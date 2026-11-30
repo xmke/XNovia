@@ -47,7 +47,7 @@ $lang['GameName']          = 'In-Game Name';
 $lang['accept']            = 'I accept the agreement';
 $lang['signup']            = ' Signup ';
 $lang['neededpass']        = 'Password';
-$lang['code_secu']          = 'Security';
+$lang['captcha_code']          = 'Security';
 
 // Send
 $lang['mail_welcome']      = 'Thank you for registering at SteadGame({gameurl}) \nYour password is: {password}\n\nHave fun!\n{gameurl}';
@@ -59,7 +59,7 @@ $lang['text_message_ig']   = 'Welcome to SteadGame, we wish you all the best and
 
 
 // Errors
-$lang['error_secu']        = 'Security code invalid!<br />';
+$lang['error_captcha']        = 'Security code invalid!<br />';
 $lang['error_mail']        = 'E-mail invalid!<br />';
 $lang['error_planet']      = 'Error in planet name!<br />';
 $lang['error_hplanetnum']  = 'You must use alphanumeric characters to name your planet!<br />';

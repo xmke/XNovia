@@ -62,7 +62,6 @@ if (empty($id))
 define('INSIDE' , true);
 require_once dirname(__FILE__) .'/common.php';
 
-
 if(empty($user['id'])){
 echo '<script language="javascript">';
 echo 'parent.location="../";';
@@ -95,13 +94,7 @@ $page = '';
 
 includeLang('alliance');
 
-
-/*
-  Alianza consiste en tres partes.
-  La primera es la comun. Es decir, no se necesita comprobar si se esta en una alianza o no.
-  La segunda, es sin alianza. Eso implica las solicitudes.
-  La ultima, seria cuando ya se esta dentro de una.
-*/
+/* The alliance page has three parts: the common part (no membership check), the part for players without an alliance and the part for members. */
 // Initial request handling.
 
 if ($mode === 'ainfo') {
@@ -109,18 +102,18 @@ if ($mode === 'ainfo') {
 	$tag = $_GET['tag'] ?? '';
 	// Guard against invalid input.
 	// query
-	$lang['Alliance_information'] = "Information Alliance";
+	$lang['Alliance_information'] = $lang['ally_info_title'];
 
 	if (isset($_GET['tag'])) {
 		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE ally_tag=?', "alliance", [$tag]);
 	} elseif (is_numeric($a) && $a != 0) {
 		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE id=?', "alliance", [$a]);
 	} else {
-      message("Cette alliance n'existe pas !", "Information Alliance (1)");
+      message($lang['ally_not_found'], $lang['ally_info_title']);
 	}
 	// Handle a missing alliance.
 	if (!$allyrow) {
-      message("Cette alliance n'existe pas !", "Information Alliance (1)");
+      message($lang['ally_not_found'], $lang['ally_info_title']);
 	}
     extract($allyrow, EXTR_SKIP);
     $id = $allyrow['id'];
@@ -135,7 +128,7 @@ if ($mode === 'ainfo') {
 	if ($ally_description != "") {
 		$ally_description = "<tr><th colspan=2 height=100>{$ally_description}</th></tr>";
 	} else
-		$ally_description = "<tr><th colspan=2 height=100>Il n'y as aucune descriptions de cette alliance.</th></tr>";
+		$ally_description = "<tr><th colspan=2 height=100>" . $lang['ally_no_description'] . "</th></tr>";
 
 	if ($ally_web != "") {
 		$ally_web = "<tr>
@@ -154,7 +147,7 @@ if ($mode === 'ainfo') {
 	if ($user['ally_id'] == 0) {
 		$lang['bewerbung'] = "<tr>
 	  <th>Candidature</th>
-	  <th><a href=\"alliance.php?mode=apply&amp;allyid=" . $id . "\">Cliquer ici pour ecrire votre candidature</a></th>
+	  <th><a href=\"alliance.php?mode=apply&amp;allyid=" . $id . "\">" . $lang['ally_apply_link'] . "</a></th>
 
 	</tr>";
 	} else
@@ -164,16 +157,11 @@ if ($mode === 'ainfo') {
 	display($page, str_replace('%s', $ally_name, $lang['Info_of_Alliance']));
 }
 // --[Alliance checks]-------------------------
-if ($user['ally_id'] == 0) { // Sin alianza
+if ($user['ally_id'] == 0) { // Player without an alliance
 	if ($mode == 'make' && $user['ally_request'] == 0) { // Make alliance
-		/*
-	  Aca se crean las alianzas...
-	*/
+		/* Alliance creation */
 		if ($yes == 1 && $_POST) {
-			/*
-		  Por el momento solo estoy improvisando, luego se perfeccionara el sistema :)
-		  Creo que aqui se realiza una query para comprovar el nombre, y luego le pregunta si es el tag correcto...
-		*/
+			/* Check that the name and tag are free, then create the alliance. */
 			if (!$_POST['atag']) {
 				message($lang['have_not_tag'], $lang['make_alliance']);
 			}
@@ -219,7 +207,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		$lang['searchtext'] = e($_POST['searchtext'] ?? '');
 		$page = $MustacheEngine->render(gettemplate('alliance_searchform'), $lang);
 
-		if ($_POST) { // esta parte es igual que el buscador de search.php...
+		if ($_POST) { // Same search as search.php
 			// searchtext
 			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", [Database::containsPattern((string) ($_POST['searchtext'] ?? '')), Database::containsPattern((string) ($_POST['searchtext'] ?? ''))]);
 
@@ -255,7 +243,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 		extract($allyrow);
 
-		if ($_POST['further'] == $lang['Send']) { // esta parte es igual que el buscador de search.php...
+		if ($_POST['further'] == $lang['Send']) { // Same search as search.php
 			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
 			// Show the success message.
 			message($lang['apply_registered'], $lang['your_apply']);
@@ -276,7 +264,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		display($page, $lang['Write_to_alliance']);
 	}
 
-	if ($user['ally_request'] != 0) { // Esperando una respuesta
+	if ($user['ally_request'] != 0) { // Waiting for an answer to the application
 		// Look up the alliance tag.
 		$allyquery = Database::fetch('SELECT ally_tag FROM {{table}} WHERE id=? ORDER BY `id`', "alliance", [(intval($user['ally_request']))]);
 
@@ -294,10 +282,8 @@ if ($user['ally_id'] == 0) { // Sin alianza
 		}
 
 		display($page, "Deine Anfrage");
-	} else { // Vista sin allianza
-		/*
-	  Vista normal de cuando no se tiene ni solicitud ni alianza
-	*/
+	} else { // View for players without an alliance
+		// Default view: no application and no alliance
 		$page .= $MustacheEngine->render(gettemplate('alliance_defaultmenu'), $lang);
 		display($page, $lang['alliance']);
 	}
@@ -305,7 +291,7 @@ if ($user['ally_id'] == 0) { // Sin alianza
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------
 // Alliance member actions.
-elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
+elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance member view
 
 	$ally = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$user['ally_id']]);
 
@@ -381,18 +367,13 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		} else {
 			// Ask the player to confirm leaving.
 			$lang['Want_go_out'] = str_replace("%s", $ally_name, $lang['Want_go_out']);
-			$page = MessageForm($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", "Oui");
+			$page = MessageForm($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", $lang['sys_yes']);
 		}
 		display($page);
 	}
 
-	if ($mode == 'memberslist') { // Lista de miembros.
-		/*
-	  Lista de miembros.
-	  Por lo que parece solo se hace una query fijandose los usuarios con el mismo ally_id.
-	  seguido del query del planeta principal de cada uno para sacarle la posicion, pero
-	  voy a ver si tambien agrego las cordenadas en el id user...
-	*/
+	if ($mode == 'memberslist') {
+		// Member list: members of the alliance with their home planet coordinates and points.
 		// Load the alliance ranks.
 		$allianceRanks = $ally_ranks;
 		// $user_can_watch_memberlist
@@ -438,7 +419,6 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		$template = gettemplate('alliance_memberslist_row');
 		$page_list = '';
 		while ($u = $listuser->fetch(PDO::FETCH_BOTH)) {
-
 
 			$i++;
 			$u['i'] = $i;
@@ -492,10 +472,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 	}
 
 	if ($mode == 'circular') { // Correo circular
-		/*
-	  Mandar un correo circular.
-	  creo que aqui tendria que ver yo como crear el sistema de mensajes...
-	*/
+		/* Send a circular message to the members. */
 		// Loop through the ranks.
 		$allianceRanks = $ally_ranks;
 		// Check permissions.
@@ -529,10 +506,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
-			/*
-		  Aca un mensajito diciendo que a quien se mando.
-		*/
-			$page = MessageForm($lang['Circular_sended'], "Les membres suivants ont reçu un message:" . $list, "alliance.php", $lang['Ok'], true);
+			/* Confirmation listing the recipients. */
+			$page = MessageForm($lang['Circular_sended'], $lang['ally_circular_recipients'] . $list, "alliance.php", $lang['Ok'], true);
 			display($page, $lang['Send_circular_mail']);
 		}
 
@@ -657,9 +632,9 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ally['ally_rank'], $ally['id']]);
 		}
 
-		if (empty($ally_ranks)) { // si no hay rangos
+		if (empty($ally_ranks)) { // No ranks defined
 			$list = "<th>{$lang['There_is_not_range']}</th>";
-		} else { // Si hay rangos
+		} else { // Ranks defined
 			// Load the table template.
 			$list = $MustacheEngine->render(gettemplate('alliance_admin_laws_head'), $lang);
 			$template = gettemplate('alliance_admin_laws_row');
@@ -732,7 +707,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$ally['ally_request_notallow'] = intval($_POST['request_notallow']);
 
 			if ($ally['ally_request_notallow'] != 0 && $ally['ally_request_notallow'] != 1) {
-            message("Aller à \"Candidature\" et sur une option dans le formulaire!", "Erreur");
+            message($lang['ally_choose_application_option'], $lang['sys_error_title']);
 				exit;
 			}
 
@@ -762,9 +737,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				WHERE `id`=?', "alliance", [$ally['ally_description'], $ally['id']]);
 			}
 		}
-		/*
-	  Depende del $t, muestra el formulario para cada tipo de texto.
-	*/
+		/* Show the form of the text selected by $t. */
 		if ($t == 3) {
 			$lang['request_type'] = $lang['Show_of_request_text'];
 		} elseif ($t == 2) {
@@ -791,7 +764,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		$lang['ally_request_notallow_1'] = (($ally['ally_request_notallow'] == 0) ? ' SELECTED' : '');
 		$lang['csrf_token'] = csrfToken();
         $lang['ally_owner_range'] = htmlspecialchars($ally['ally_owner_range'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
-		$lang['Transfer_alliance'] = MessageForm("Abandonner / Transf&eacute;rer L'alliance", "", "?mode=admin&edit=give", $lang['Continue']);
+		$lang['Transfer_alliance'] = MessageForm($lang['ally_transfer_title'], "", "?mode=admin&edit=give", $lang['Continue']);
 		$lang['Disolve_alliance'] = MessageForm("Dissoudre L'alliance", "", "?mode=admin&edit=exit", $lang['Continue']);
 
 		$page .= $MustacheEngine->render(gettemplate('alliance_admin'), $lang);
@@ -829,18 +802,13 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
     }
 
 	if ($mode == 'admin' && $edit == 'members') { // Manage alliance members.
-		/*
-	  En la administrar a los miembros se pueden establecer los rangos
-	  para dar los diferentes derechos "Leyes"
-	*/
+		/* Member management: assign the ranks that grant permissions. */
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_kick) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
 
-		/*
-	  Kickear usuarios requiere el permiso numero 1
-	*/
+		/* Kicking members requires permission number 1. */
         if (isset($kick)) {
             Database::query(
                 "UPDATE {{table}} SET ally_id = 0, ally_name = '', ally_rank_id = 0
@@ -914,9 +882,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 				$ally_range = $ally_ranks[$u['ally_rank_id']-1]['name'];
 			}
 
-			/*
-		  Aca viene la parte jodida...
-		*/
+			/* Member rows with the available actions. */
 			if ($ally['ally_owner'] == $u['id'] || $rank == $u['id']) {
 				$u["functions"] = '';
 			} elseif ($ally_ranks[$user['ally_rank_id']-1][5] == 1 || $ally['ally_owner'] == $user['id']) {
@@ -975,7 +941,6 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		// Action 10 changes the alliance name.
 	}
 
-
 	if ($mode == 'admin' && $edit == 'requests') { // Manage membership applications.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_manage_applications) {
 			message($lang['Denied_access'], $lang['Check_the_requests']);
@@ -1023,7 +988,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 			$i++;
 		}
 		if ($parse['list'] == '') {
-			$parse['list'] = '<tr><th colspan=2>Il ne reste plus aucune candidature</th></tr>';
+			$parse['list'] = '<tr><th colspan=2>' . $lang['ally_no_applications'] . '</th></tr>';
 		}
 		// When displaying the selected application.
 		if (isset($show) && $show != 0 && $parse['list'] != '') {
@@ -1039,7 +1004,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		$parse['Back'] = $lang['Back'];
 
 		$parse['There_is_hanging_request'] = str_replace('%n', $i, $lang['There_is_hanging_request']);
-		// $parse['list'] = $lang['Return_to_overview'];
+
 		$page = $MustacheEngine->render(gettemplate('alliance_admin_request_table'), $parse);
 		display($page, $lang['Check_the_requests']);
 	}
@@ -1098,10 +1063,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_exit_alliance) {
 			message($lang['Denied_access'], $lang['Members_list']);
 		}
-		/*
-	  Si bien, se tendria que confirmar, no tengo animos para hacerlo mas detallado...
-	  sorry :(
-	*/
+		/* Disbanding is confirmed by the POST form. */
 		if (!isPostRequest()) {
 			header('Location: alliance.php?mode=admin&edit=ally');
 			exit;
@@ -1164,7 +1126,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		// Alliance logo.
 		$imageUrl = escapeAllianceUrl($ally['ally_image'] ?? '');
         $lang['ally_image'] = $imageUrl === '' ? '' : '<tr><th colspan="2"><img src="' . $imageUrl . '"></th></tr>';
-		// $ally_image =
+
 		$lang['range'] = $range;
         $lang['ally_description'] = renderAllianceText($ally['ally_description'] ?? '');
         $lang['ally_text'] = renderAllianceText($ally['ally_text'] ?? '');

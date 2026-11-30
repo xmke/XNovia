@@ -56,7 +56,6 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			  }
 			}
 
-
 			AdminMessage ("deleted ".$i." cache files.", "Done");
 			
 		}else{
@@ -67,7 +66,6 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			display ( $Page, "Clear cache", false, true);
 		}
 
-		
 	} else {
 		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
 	}

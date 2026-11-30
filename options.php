@@ -41,8 +41,8 @@ function endPlayerVacation(int $userId): bool
 {
     return Database::transaction(static function () use ($userId): bool {
         $changed = Database::query(
-            'UPDATE {{table}} SET urlaubs_modus = 0, urlaubs_until = 0
-             WHERE id = ? AND urlaubs_modus = 1 AND urlaubs_until <= ?',
+            'UPDATE {{table}} SET vacation_mode = 0, vacation_until = 0
+             WHERE id = ? AND vacation_mode = 1 AND vacation_until <= ?',
             'users', [$userId, time()]
         );
         if ($changed->rowCount() !== 1) {
@@ -50,9 +50,9 @@ function endPlayerVacation(int $userId): bool
         }
 
         Database::query(
-            'UPDATE {{table}} SET energy_used = 10, energy_max = 10, metal_mine_porcent = 10,
-             crystal_mine_porcent = 10, deuterium_sintetizer_porcent = 10, solar_plant_porcent = 10,
-             fusion_plant_porcent = 10, solar_satelit_porcent = 10 WHERE id_owner = ? AND planet_type = 1',
+            'UPDATE {{table}} SET energy_used = 10, energy_max = 10, metal_mine_percent = 10,
+             crystal_mine_percent = 10, deuterium_synthesizer_percent = 10, solar_plant_percent = 10,
+             fusion_plant_percent = 10, solar_satellite_percent = 10 WHERE id_owner = ? AND planet_type = 1',
             'planets', [$userId]
         );
         return true;
@@ -96,13 +96,13 @@ function savePlayerOptions(array $user, array $input, array $config): string
     $order = match ($input['settings_order'] ?? null) {
         'ASC' => 0, 'DESC' => 1, default => (int) $user['planet_sort_order'],
     };
-    $vacation = $enabled('urlaubs_modus');
+    $vacation = $enabled('vacation_mode');
 
     return Database::transaction(static function () use (
         $user, $userId, $config, $username, $email, $checkPassword, $passwordHash, $vacation, $sort, $order, $number, $enabled
     ): string {
-        $current = Database::fetch('SELECT username, email, password, urlaubs_modus FROM {{table}} WHERE id = ? FOR UPDATE', 'users', [$userId]);
-        if ($current === null || (int) $current['urlaubs_modus'] === 1) {
+        $current = Database::fetch('SELECT username, email, password, vacation_mode FROM {{table}} WHERE id = ? FOR UPDATE', 'users', [$userId]);
+        if ($current === null || (int) $current['vacation_mode'] === 1) {
             return 'You_cant_exit_vmode';
         }
         if ($current['username'] !== $user['username'] || $current['email'] !== $user['email']
@@ -129,9 +129,9 @@ function savePlayerOptions(array $user, array $input, array $config): string
             $income = $config['metal_basic_income'];
             Database::query(
                 'UPDATE {{table}} SET metal_perhour = ?, crystal_perhour = ?, deuterium_perhour = ?,
-                 energy_used = 0, energy_max = 0, metal_mine_porcent = 0, crystal_mine_porcent = 0,
-                 deuterium_sintetizer_porcent = 0, solar_plant_porcent = 0, fusion_plant_porcent = 0,
-                 solar_satelit_porcent = 0 WHERE id_owner = ? AND planet_type = 1',
+                 energy_used = 0, energy_max = 0, metal_mine_percent = 0, crystal_mine_percent = 0,
+                 deuterium_synthesizer_percent = 0, solar_plant_percent = 0, fusion_plant_percent = 0,
+                 solar_satellite_percent = 0 WHERE id_owner = ? AND planet_type = 1',
                 'planets', [$income, $income, $income, $userId]
             );
         }
@@ -139,15 +139,15 @@ function savePlayerOptions(array $user, array $input, array $config): string
         Database::query(
             'UPDATE {{table}} SET username = ?, password = COALESCE(?, password),
              verified_email = CASE WHEN BINARY email = BINARY ? THEN verified_email ELSE NULL END,
-             email = ?, planet_sort = ?, planet_sort_order = ?, spio_anz = ?,
+             email = ?, planet_sort = ?, planet_sort_order = ?, spy_probe_count = ?,
              settings_tooltiptime = ?, settings_fleetactions = ?, settings_allylogo = ?,
              settings_esp = ?, settings_wri = ?, settings_bud = ?, settings_mis = ?,
-             urlaubs_modus = ?, urlaubs_until = ?, db_deaktjava = ?
+             vacation_mode = ?, vacation_until = ?, delete_account = ?
              WHERE id = ?',
-            'users', [$username, $passwordHash, $email, $email, $sort, $order, $number('spio_anz'),
+            'users', [$username, $passwordHash, $email, $email, $sort, $order, $number('spy_probe_count'),
                 $number('settings_tooltiptime'), $number('settings_fleetactions'), $enabled('settings_allylogo'),
                 $enabled('settings_esp'), $enabled('settings_wri'), $enabled('settings_bud'), $enabled('settings_mis'),
-                $vacation, $vacation ? time() + 172800 : 0, $enabled('db_deaktjava'), $userId]
+                $vacation, $vacation ? time() + 172800 : 0, $enabled('delete_account'), $userId]
         );
 
         return $passwordHash !== null ? 'succeful_changepass' : 'succeful_save';
@@ -197,11 +197,11 @@ $parse['language_form'] = $MustacheEngine->render(gettemplate('options_language'
 
 $parse['opt_usern_data'] = $user['username'];
 $parse['opt_mail1_data'] = $user['email'];
-$parse['opt_probe_data'] = $user['spio_anz'];
+$parse['opt_probe_data'] = $user['spy_probe_count'];
 $parse['opt_toolt_data'] = $user['settings_tooltiptime'];
 $parse['opt_fleet_data'] = $user['settings_fleetactions'];
 $parse['opt_allyl_data'] = (bool) $user['settings_allylogo'];
-$parse['opt_delac_data'] = (bool) $user['db_deaktjava'];
+$parse['opt_delac_data'] = (bool) $user['delete_account'];
 $parse['user_settings_esp'] = (bool) $user['settings_esp'];
 $parse['user_settings_wri'] = (bool) $user['settings_wri'];
 $parse['user_settings_mis'] = (bool) $user['settings_mis'];
@@ -211,7 +211,7 @@ $parse['planetsort_name'] = (int) $user['planet_sort'] === 1;
 $parse['planetsort_coords'] = (int) $user['planet_sort'] === 2;
 $parse['planetsortorder_desc'] = (int) $user['planet_sort_order'] === 1;
 $parse['planetsortorder_asc'] = (int) $user['planet_sort_order'] === 0;
-$parse['vacation_until'] = date('d.m.Y G:i:s', (int) $user['urlaubs_until']);
-$parse['vacation_can_exit'] = (int) $user['urlaubs_until'] <= time();
-$template = $user['urlaubs_modus'] ? 'options_body_vmode' : 'options_body';
+$parse['vacation_until'] = date('d.m.Y G:i:s', (int) $user['vacation_until']);
+$parse['vacation_can_exit'] = (int) $user['vacation_until'] <= time();
+$template = $user['vacation_mode'] ? 'options_body_vmode' : 'options_body';
 display($MustacheEngine->render(gettemplate($template), $parse), $lang['Options'], false);

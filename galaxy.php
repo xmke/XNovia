@@ -37,16 +37,15 @@ require_once dirname(__FILE__) .'/common.php';
     $user = MergeUserTechnology($user);
     $fleetmax      = $user['computer_tech'] + 1;
     $CurrentPlID   = $planetrow['id'];
-    $CurrentMIP    = $planetrow['interplanetary_misil'];
+    $CurrentMIP    = $planetrow['interplanetary_missile'];
     $CurrentRC     = $planetrow['recycler'];
-    $CurrentSP     = $planetrow['spy_sonde'];
+    $CurrentSP     = $planetrow['spy_probe'];
     $HavePhalanx   = $planetrow['phalanx'];
     $CurrentSystem = $planetrow['system'];
     $CurrentGalaxy = $planetrow['galaxy'];
     $CanDestroy    = $planetrow[$resource[213]] + $planetrow[$resource[214]];
 
     $maxfleet_count = (int) Database::fetch('SELECT COUNT(*) AS total FROM {{table}} WHERE fleet_owner = ?', 'fleets', [$user['id']])['total'];
-
 
     if (!isset($mode)) {
         if (isset($_GET['mode'])) {
@@ -126,7 +125,7 @@ require_once dirname(__FILE__) .'/common.php';
     }
 
     $planetcount = 0;
-    $lunacount   = 0;
+    $moonCount   = 0;
 
     $page = InsertGalaxyScripts($planetrow);
 
@@ -146,10 +145,3 @@ require_once dirname(__FILE__) .'/common.php';
     $page .= "</tbody></table></div>";
 
     display ($page, $lang['Galaxy'], false);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Created by Perberos
-// 1.1 - Modified by -MoF- (UGamela germany)
-// 1.2 - 1er Nettoyage Chlorel ...
-// 1.3 - Chlorel's second cleanup and debugging pass.

@@ -33,7 +33,7 @@
 $lang['Multiverse']   = '<b>XNova</b> Uni';
 
 $lang['Overview']     = 'Riepilogo';
-$lang['Officiers']    = 'Ufficiali';
+$lang['Officers']    = 'Ufficiali';
 
 $lang['Buildings']    = 'Strutture';
 $lang['Research']     = 'Laboratorio';
@@ -44,8 +44,8 @@ $lang['multi']      = 'Dichiarazione di multi';
 
 $lang['Resources']    = 'Risorse';
 $lang['Imperium']     = 'Impero';
-$lang['Marchand']     = 'Mercante';
-$lang['Annonces']     = 'Annunci';
+$lang['Merchant']     = 'Mercante';
+$lang['Announcements']     = 'Annunci';
 $lang['Technology']   = 'Tecnologie';
 
 $lang['Galaxy']       = 'Galassia';

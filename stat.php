@@ -178,7 +178,7 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 			} else {
 				$parse['player_name']     = htmlspecialchars($StatRow['username'] ?? '');
 			}
-			$parse['player_mes']      = "<a href=\"messages.php?mode=write&id=" . (int) $StatRow['id'] . "\"><img src=\"skins/epicblue/img/m.gif\" border=\"0\" alt=\"". $lang['Ecrire'] ."\" /></a>";
+			$parse['player_mes']      = "<a href=\"messages.php?mode=write&id=" . (int) $StatRow['id'] . "\"><img src=\"skins/epicblue/img/m.gif\" border=\"0\" alt=\"". $lang['Write_message'] ."\" /></a>";
 			if ($StatRow['ally_name'] == $user['ally_name']) {
 				$parse['player_alliance'] = "<font color=\"#33CCFF\">".htmlspecialchars($StatRow['ally_name'] ?? '')."</font>";
 			} else {
@@ -195,7 +195,3 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 	$page = $MustacheEngine->render( gettemplate('stat_body'), $parse );
 
 	display($page, $lang['stat_title']);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Réécriture module

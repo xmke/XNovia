@@ -38,7 +38,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         handleAdminUserDeletion($user);
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
 			$requestedSort = $_GET['type'] ?? '';
-			$TypeSort = in_array($requestedSort, ['id', 'username', 'email', 'user_lastip', 'register_time', 'onlinetime', 'banaday', 'bana'], true) ? $requestedSort : 'id';
+			$TypeSort = in_array($requestedSort, ['id', 'username', 'email', 'user_lastip', 'register_time', 'onlinetime', 'banned_until', 'banned'], true) ? $requestedSort : 'id';
 		} else {
 			$TypeSort = "id";
 		}
@@ -46,7 +46,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$PageTPL = gettemplate('admin/userlist_body');
 		$RowsTPL = gettemplate('admin/userlist_rows');
 
-		$query   = Database::query("SELECT `id`, `username`, `email`, `user_lastip`, `register_time`, `onlinetime`, `banaday`, `bana`, authlevel FROM {{table}} ORDER BY `". $TypeSort ."` ASC", 'users');
+		$query   = Database::query("SELECT `id`, `username`, `email`, `user_lastip`, `register_time`, `onlinetime`, `banned_until`, `banned`, authlevel FROM {{table}} ORDER BY `". $TypeSort ."` ASC", 'users');
 
 		$parse                 = $lang;
 		$parse['adm_ul_table'] = "";
@@ -68,12 +68,12 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$Bloc['adm_ul_data_adip']   = "<font color=\"".$Color."\">". $u['user_lastip'] ."</font>";
 			$Bloc['adm_ul_data_regd']   = gmdate ( "d/m/Y G:i:s", $u['register_time'] );
 			$Bloc['adm_ul_data_lconn']  = gmdate ( "d/m/Y G:i:s", $u['onlinetime'] );
-			$Bloc['adm_ul_data_banna']  = ( $u['bana'] == 1 ) ? "<a href # title=\"". gmdate ( "d/m/Y G:i:s", $u['banaday']) ."\">". $lang['adm_ul_yes'] ."</a>" : $lang['adm_ul_no'];
-			$Bloc['adm_ul_data_detai']  = ""; // Lien vers une page de details genre Empire @todo
+			$Bloc['adm_ul_data_banna']  = ( $u['banned'] == 1 ) ? "<a href # title=\"". gmdate ( "d/m/Y G:i:s", $u['banned_until']) ."\">". $lang['adm_ul_yes'] ."</a>" : $lang['adm_ul_no'];
+			$Bloc['adm_ul_data_detai']  = ""; // @todo Link to a detail page similar to the empire view
             $Bloc['adm_ul_data_actio'] = (int) $u['authlevel'] < (int) $user['authlevel']
                 ? '<form action="userlist.php" method="post">'
                     . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
-                    . '<button type="submit" name="delete_user" value="' . (int) $u['id'] . '">Supprimer</button></form>'
+                    . '<button type="submit" name="delete_user" value="' . (int) $u['id'] . '">' . $lang['sys_delete'] . '</button></form>'
                 : '';
 
 

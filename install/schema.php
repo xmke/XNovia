@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/query-indexes.php';
 require_once __DIR__ . '/migrate-authentication.php';
+require_once __DIR__ . '/migrate-english-schema.php';
 
 function installDefinitions(): array
 {
@@ -9,8 +10,8 @@ function installDefinitions(): array
 
     return [
         'tables' => [
-            'aks' => $QryTableAks,
-            'annonce' => $QryTableAnnonce,
+            'acs' => $QryTableAks,
+            'announcements' => $QryTableAnnonce,
             'alliance' => $QryTableAlliance,
             'banned' => $QryTableBanned,
             'buddy' => $QryTableBuddy,
@@ -20,11 +21,11 @@ function installDefinitions(): array
             'fleets' => $QryTableFleets,
             'galaxy' => $QryTableGalaxy,
             'iraks' => $QryTableIraks,
-            'lunas' => $QryTableLunas,
+            'moons' => $QryTableLunas,
             'messages' => $QryTableMessages,
             'notes' => $QryTableNotes,
             'planets' => $QryTablePlanets,
-            'rw' => $QryTableRw,
+            'combat_reports' => $QryTableRw,
             'statpoints' => $QryTableStatPoints,
             'users' => $QryTableUsers,
             'users_tech' => $QryTableUsersTech,
@@ -41,6 +42,8 @@ function installSchema(PDO $connection, string $prefix, array $tables, string $s
     if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
         throw new InvalidArgumentException('Invalid database table prefix.');
     }
+    // Existing installations keep their data: legacy identifiers are renamed before tables are created.
+    migrateEnglishSchema($connection, $prefix);
 
     // PDO executes static schema definitions. Only the validated prefix is substituted.
     foreach ($tables as $table => $definition) {

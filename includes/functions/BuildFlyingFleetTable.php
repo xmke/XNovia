@@ -37,10 +37,10 @@ function BuildFlyingFleetTable () {
 		$FleetOwner       = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentFleet['fleet_owner']]);
 		$TargetOwner      = Database::fetch('SELECT `username` FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentFleet['fleet_target_owner']]);
 		$Bloc['Id']       = $CurrentFleet['fleet_id'];
-		$Bloc['Mission']  = CreateFleetPopupedMissionLink ( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
+		$Bloc['Mission']  = CreateMissionPopupLink ( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
 		$Bloc['Mission'] .= "<br>". (($CurrentFleet['fleet_mess'] == 1) ? "R" : "A" );
 
-		$Bloc['Fleet']    = CreateFleetPopupedFleetLink ( $CurrentFleet, $lang['tech'][200], '' );
+		$Bloc['Fleet']    = CreateFleetPopupLink ( $CurrentFleet, $lang['tech'][200], '' );
 		$Bloc['St_Owner'] = "[". $CurrentFleet['fleet_owner'] ."]<br>". e($FleetOwner['username']);
 		$Bloc['St_Posit'] = "[".$CurrentFleet['fleet_start_galaxy'] .":". $CurrentFleet['fleet_start_system'] .":". $CurrentFleet['fleet_start_planet'] ."]<br>". ( ($CurrentFleet['fleet_start_type'] == 1) ? "[P]": (($CurrentFleet['fleet_start_type'] == 2) ? "D" : "L"  )) ."";
 		$Bloc['St_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_start_time']);
@@ -61,6 +61,5 @@ function BuildFlyingFleetTable () {
 	}
 	return $table;
 }
-
 
 ?>

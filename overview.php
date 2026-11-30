@@ -32,7 +32,7 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-$lunarow = Database::fetch('SELECT id FROM {{table}} WHERE `id_owner` = ? AND `galaxy` = ? AND `system` = ? AND `lunapos` = ?;', 'lunas', [$planetrow['id_owner'], $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+$moonRow = Database::fetch('SELECT id FROM {{table}} WHERE `id_owner` = ? AND `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'moons', [$planetrow['id_owner'], $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
 
 //CheckPlanetUsedFields ($lunarow);
 
@@ -49,7 +49,7 @@ switch ($mode) {
     case 'renameplanet':
         // -----------------------------------------------------------------------------------------------
         if ($action === $lang['namer']) {
-            // Reponse au changement de nom de la planete
+            // Planet rename
             $UserPlanet = CheckInputStrings($_POST['newname']);
             $newname = trim($UserPlanet);
             if ($newname != "") {
@@ -60,12 +60,12 @@ switch ($mode) {
                 // Check whether this is a moon.
                 if ($planetrow['planet_type'] == 3) {
                     // Also update the name in the moons table.
-                    Database::query('UPDATE {{table}} SET `name` = ? WHERE `galaxy` = ? AND `system` = ? AND `lunapos` = ? LIMIT 1;', "lunas", [$newname, $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+                    Database::query('UPDATE {{table}} SET `name` = ? WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', "moons", [$newname, $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
                 }
             }
         } elseif ($action === $lang['colony_abandon']) {
             // Handle colony abandonment.
-            // Affichage de la forme d'abandon de colonie
+            // Colony abandonment form
             $parse = $lang;
             $parse['planet_id'] = $planetrow['id'];
             $parse['galaxy_galaxy'] = $planetrow['galaxy'];
@@ -82,7 +82,7 @@ switch ($mode) {
 
                 include_once(ROOT_PATH . 'includes/functions/AbandonColony.php');
                 if (CheckFleets($planetrow)){
-                   $strMessage = "Vous ne pouvez pas abandonner la colonie, il y a de la flotte en vol !";
+                   $strMessage = $lang['colony_fleet_in_flight'];
                    message($strMessage, $lang['colony_abandon'], 'overview.php?mode=renameplanet',3);
                 }
 
@@ -93,7 +93,7 @@ switch ($mode) {
                     $QryUpdateUser .= "WHERE ";
                     $QryUpdateUser .= "`id` = ? LIMIT 1";
                     Database::query($QryUpdateUser, "users", [$user['id']]);
-                    // Tout s'est bien passé ! La colo a été effacée !!
+                    // The colony has been abandoned
                     message($lang['deletemessage_ok'] , $lang['colony_abandon'], 'overview.php',3);
 
                 } elseif ($user['id_planet'] == $user["current_planet"]) {
@@ -102,7 +102,7 @@ switch ($mode) {
                     message($lang['deletemessage_wrong'], $lang['colony_abandon'], 'overview.php?mode=renameplanet');
 
                 } else {
-                    // Erreur de saisie du mot de passe je n'efface pas !!!
+                    // Wrong password: nothing is deleted
                     message($lang['deletemessage_fail'] , $lang['colony_abandon'], 'overview.php?mode=renameplanet');
 
                 }
@@ -133,25 +133,25 @@ switch ($mode) {
             // -----------------------------------------------------------------------------------------------
             // --- Gestion Officiers -------------------------------------------------------------------------
             // Advance the level, award a skill point and show the level-up message.
-            $XpMinierUp = $user['lvl_minier'] * 5000;
+            $XpMinerUp = $user['lvl_miner'] * 5000;
             $XpRaidUp = $user['lvl_raid'] * 10;
-            $XpMinier = $user['xpminier'];
-            $XPRaid = $user['xpraid'];
+            $XpMiner = $user['xp_miner'];
+            $XPRaid = $user['xp_raid'];
 
-            $LvlUpMinier = $user['lvl_minier'] + 1;
+            $LvlUpMiner = $user['lvl_miner'] + 1;
             $LvlUpRaid = $user['lvl_raid'] + 1;
-            $HaveNewLevelMineur = "";
+            $HaveNewLevelMiner = "";
             $HaveNewLevelRaid = "";
-            if (($LvlUpMinier + $LvlUpRaid) <= 100) {
-                if ($XpMinier >= $XpMinierUp) {
+            if (($LvlUpMiner + $LvlUpRaid) <= 100) {
+                if ($XpMiner >= $XpMinerUp) {
                     $QryUpdateUser = "UPDATE {{table}} SET ";
-                    $QryUpdateUser .= "`lvl_minier` = ?, ";
+                    $QryUpdateUser .= "`lvl_miner` = ?, ";
                     $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
                     $QryUpdateUser .= "WHERE ";
                     $QryUpdateUser .= "`id` = ?;";
-                    Database::query($QryUpdateUser, 'users', [$LvlUpMinier, $user['id']]);
-                    $HaveNewLevelMineur .= "<tr>";
-                    $HaveNewLevelMineur .= "<th colspan=\"4\"><a href=\"officier.php\">" . $lang['Have_new_level_mineur'] . "</a></th>";
+                    Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id']]);
+                    $HaveNewLevelMiner .= "<tr>";
+                    $HaveNewLevelMiner .= "<th colspan=\"4\"><a href=\"officers.php\">" . $lang['Have_new_level_miner'] . "</a></th>";
                 }
                 if ($XPRaid >= $XpRaidUp) {
                     $QryUpdateUser = "UPDATE {{table}} SET ";
@@ -161,7 +161,7 @@ switch ($mode) {
                     $QryUpdateUser .= "`id` = ?;";
                     Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id']]);
                     $HaveNewLevelRaid  .= "<tr>";
-                    $HaveNewLevelRaid  .= "<th colspan=\"4\"><a href=\"officier.php\">" . $lang['Have_new_level_raid'] . "</a></th>";
+                    $HaveNewLevelRaid  .= "<th colspan=\"4\"><a href=\"officers.php\">" . $lang['Have_new_level_raid'] . "</a></th>";
                 }
             }
             // -----------------------------------------------------------------------------------------------
@@ -196,19 +196,19 @@ switch ($mode) {
                 $StartTime = $FleetRow['fleet_start_time'];
                 $StayTime = $FleetRow['fleet_end_stay'];
                 $EndTime = $FleetRow['fleet_end_time'];
-                // Flotte a l'aller
+                // Outbound fleet
                 $Label = "fs";
                 if ($StartTime > time()) {
                     $fpage[$StartTime] = BuildFleetEventTable ($FleetRow, 0, true, $Label, $Record);
                 }
 
                 if ($FleetRow['fleet_mission'] <> 4) {
-                    // Flotte en stationnement
+                    // Holding fleet
                     $Label = "ft";
                     if ($StayTime > time()) {
                         $fpage[$StayTime] = BuildFleetEventTable ($FleetRow, 1, true, $Label, $Record);
                     }
-                    // Flotte au retour
+                    // Returning fleet
                     $Label = "fe";
                     if ($EndTime > time() && $FleetRow['fleet_mission'] <> 7) {
                         $fpage[$EndTime] = BuildFleetEventTable ($FleetRow, 2, true, $Label, $Record);
@@ -230,7 +230,7 @@ switch ($mode) {
                 $QryPlanets .= "`name` " . $Order;
             }
             $planets_query = Database::query($QryPlanets, 'planets', [$user['id'], $user['current_planet']]);
-            $Colone = 1;
+            $Column = 1;
             $AllPlanets = "<tr>";
             while ($UserPlanet = $planets_query->fetch(PDO::FETCH_BOTH)) {
                 //PlanetResourceUpdate ($user, $UserPlanet, time());
@@ -260,50 +260,50 @@ switch ($mode) {
                     }
 
                     $AllPlanets .= "</center></th>";
-                    if ($Colone <= 1) {
-                        $Colone++;
+                    if ($Column <= 1) {
+                        $Column++;
                     } else {
                         $AllPlanets .= "</tr><tr>";
-                        $Colone = 1;
+                        $Column = 1;
                     }
                 }
             }
             // -----------------------------------------------------------------------------------------------
             // --- Missile attacks -------------------------------------------------------------
             $iraks_query = Database::query(
-                'SELECT i.zeit, i.anzahl, i.galaxy, i.system, i.planet, i.galaxy_angreifer, i.system_angreifer, i.planet_angreifer,
+                'SELECT i.impact_time, i.missile_count, i.galaxy, i.system, i.planet, i.attacker_galaxy, i.attacker_system, i.attacker_planet,
                         (SELECT p.name FROM {{table}}planets AS p
                          WHERE p.galaxy = i.galaxy AND p.system = i.system AND p.planet = i.planet AND p.planet_type = 1 LIMIT 1) AS target_name,
                         (SELECT p.name FROM {{table}}planets AS p
-                         WHERE p.galaxy = i.galaxy_angreifer AND p.system = i.system_angreifer
-                           AND p.planet = i.planet_angreifer AND p.planet_type = 1 LIMIT 1) AS origin_name
-                 FROM {{table}}iraks AS i WHERE i.owner = ? AND i.zeit > ?',
+                         WHERE p.galaxy = i.attacker_galaxy AND p.system = i.attacker_system
+                           AND p.planet = i.attacker_planet AND p.planet_type = 1 LIMIT 1) AS origin_name
+                 FROM {{table}}iraks AS i WHERE i.owner = ? AND i.impact_time > ?',
                 '', [$user['id'], time()]
             );
             $Record = 4000;
             while ($irak = $iraks_query->fetch(PDO::FETCH_BOTH)) {
                 $Record++;
-                $fpage[$irak['zeit']] = '';
+                $fpage[$irak['impact_time']] = '';
 
-                if ($irak['zeit'] > time()) {
-                    $time = $irak['zeit'] - time();
+                if ($irak['impact_time'] > time()) {
+                    $time = $irak['impact_time'] - time();
 
-                    $fpage[$irak['zeit']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, true);
+                    $fpage[$irak['impact_time']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, true);
 
-                    $fpage[$irak['zeit']] .= "<tr><th><div id=\"bxxfm{$Record}\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $irak['zeit'] + 1 * 60 * 60) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">Une attaque de missiles (" . $irak['anzahl'] . ") de " . ($irak['origin_name'] ?? '') . " ";
-                    $fpage[$irak['zeit']] .= '<a href="galaxy.php?mode=3&galaxy=' . $irak["galaxy_angreifer"] . '&system=' . $irak["system_angreifer"] . '&planet=' . $irak["planet_angreifer"] . '">[' . $irak["galaxy_angreifer"] . ':' . $irak["system_angreifer"] . ':' . $irak["planet_angreifer"] . ']</a>';
-                    $fpage[$irak['zeit']] .= ' arrive sur la plan&egrave;te' . ($irak['target_name'] ?? '') . ' ';
-                    $fpage[$irak['zeit']] .= '<a href="galaxy.php?mode=3&galaxy=' . $irak["galaxy"] . '&system=' . $irak["system"] . '&planet=' . $irak["planet"] . '">[' . $irak["galaxy"] . ':' . $irak["system"] . ':' . $irak["planet"] . ']</a>';
-                    $fpage[$irak['zeit']] .= '</font>';
-                    $fpage[$irak['zeit']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, false);
-                    $fpage[$irak['zeit']] .= "</th>";
+                    $fpage[$irak['impact_time']] .= "<tr><th><div id=\"bxxfm{$Record}\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $irak['impact_time'] + 1 * 60 * 60) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">Une attaque de missiles (" . $irak['missile_count'] . ") de " . ($irak['origin_name'] ?? '') . " ";
+                    $fpage[$irak['impact_time']] .= '<a href="galaxy.php?mode=3&galaxy=' . $irak["attacker_galaxy"] . '&system=' . $irak["attacker_system"] . '&planet=' . $irak["attacker_planet"] . '">[' . $irak["attacker_galaxy"] . ':' . $irak["attacker_system"] . ':' . $irak["attacker_planet"] . ']</a>';
+                    $fpage[$irak['impact_time']] .= $lang['ov_missiles_arrive'] . e($irak['target_name'] ?? '') . ' ';
+                    $fpage[$irak['impact_time']] .= '<a href="galaxy.php?mode=3&galaxy=' . $irak["galaxy"] . '&system=' . $irak["system"] . '&planet=' . $irak["planet"] . '">[' . $irak["galaxy"] . ':' . $irak["system"] . ':' . $irak["planet"] . ']</a>';
+                    $fpage[$irak['impact_time']] .= '</font>';
+                    $fpage[$irak['impact_time']] .= InsertJavaScriptChronoApplet ("fm", $Record, $time, false);
+                    $fpage[$irak['impact_time']] .= "</th>";
                 }
             }
             // -----------------------------------------------------------------------------------------------
             $parse = $lang;
             // -----------------------------------------------------------------------------------------------
             // News Frame ...
-            // Banner ADS Google (meme si je suis contre cela)
+            // Advertising banner
             $parse["OverviewNewsFrame_Enabled"] = $game_config['OverviewNewsFrame'] == '1';
             if($parse["OverviewNewsFrame_Enabled"]){
                 $parse["OverviewNewsFrame"] = stripslashes($game_config['OverviewNewsText']);
@@ -328,11 +328,11 @@ switch ($mode) {
                 $parse['bannerframe'] = "";
             }
             // --- Moon display ---------------------------------------------------------
-            if (isset($lunarow) && isset($lunarow['id']) && $lunarow['id'] <> 0) {
+            if (isset($moonRow) && isset($moonRow['id']) && $moonRow['id'] <> 0) {
                 if ($planetrow['planet_type'] == 1) {
-                    $lune = Database::fetch('SELECT `id`, `name`, `image` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = \'3\'', 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
-                    $parse['moon_img'] = "<a href=\"?cp=" . $lune['id'] . "&re=0\" title=\"" . e($lune['name']) . "\"><img src=\"skins/epicblue/planeten/" . $lune['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
-                    $parse['moon'] = $lune['name'];
+                    $moonRecord = Database::fetch('SELECT `id`, `name`, `image` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = \'3\'', 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+                    $parse['moon_img'] = "<a href=\"?cp=" . $moonRecord['id'] . "&re=0\" title=\"" . e($moonRecord['name']) . "\"><img src=\"skins/epicblue/planeten/" . $moonRecord['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
+                    $parse['moon'] = $moonRecord['name'];
                 } else {
                     $parse['moon_img'] = "";
                     $parse['moon'] = "";
@@ -380,18 +380,18 @@ switch ($mode) {
 
             if (isset($fpage) && count($fpage) > 0) {
                 ksort($fpage);
-                $flotten = "";
+                $groupFleets = "";
                 foreach ($fpage as $time => $content) {
-                    $flotten .= $content . "\n";
+                    $groupFleets .= $content . "\n";
                 }
-                $parse['fleet_list'] = $flotten;
+                $parse['fleet_list'] = $groupFleets;
             }else{
                 $parse['fleet_list'] = "";
             }
 
             
             $parse['energy_used'] = $planetrow["energy_max"] - $planetrow["energy_used"];
-            $parse['Have_new_level_mineur'] = $HaveNewLevelMineur;
+            $parse['Have_new_level_miner'] = $HaveNewLevelMiner;
             $parse['Have_new_level_raid'] = $HaveNewLevelRaid;
             $parse['time'] = "<div id=\"dateheure\"></div>";
             $parse['planet_image'] = $planetrow['image'];
@@ -399,8 +399,8 @@ switch ($mode) {
             $parse['max_users'] = $game_config['users_amount'];
 
             $parse['metal_debris'] = pretty_number($planetrow['metal_debris']);
-            $parse['crystal_debris'] = pretty_number($planetrow['cristal_debris']);
-            $parse['has_debrisField'] = ($planetrow['metal_debris'] != 0 || $planetrow['cristal_debris'] != 0) && $planetrow[$resource[209]] != 0;
+            $parse['crystal_debris'] = pretty_number($planetrow['crystal_debris']);
+            $parse['has_debrisField'] = ($planetrow['metal_debris'] != 0 || $planetrow['crystal_debris'] != 0) && $planetrow[$resource[209]] != 0;
             $parse['recycle_csrf'] = csrfToken();
             $parse['recycle_string'] = $lang['type_mission'][8];
      
@@ -416,10 +416,10 @@ switch ($mode) {
                     $Build .= $lang['tech'][$CurrBuild[0]] . ' (' . ($CurrBuild[1]) . ')';
                     $Build .= "<br /><div id=\"blc\" class=\"z\">" . pretty_time($RestTime) . "</div>";
                     $Build .= "\n<script language=\"JavaScript\">";
-                    $Build .= "\n	pp = \"" . $RestTime . "\";\n"; // temps necessaire (a compter de maintenant et sans ajouter time() )
-                    $Build .= "\n	pk = \"" . 1 . "\";\n"; // id index (dans la liste de construction)
+                    $Build .= "\n	pp = \"" . $RestTime . "\";\n"; // remaining time (from now, without time())
+                    $Build .= "\n	pk = \"" . 1 . "\";\n"; // queue index
                     $Build .= "\n	pm = \"cancel\";\n"; // mot de controle
-                    $Build .= "\n	pl = \"" . $PlanetID . "\";\n"; // id planete
+                    $Build .= "\n	pl = \"" . $PlanetID . "\";\n"; // planet id
                     $Build .= "\n	t();\n";
                     $Build .= "\n</script>\n";
 
@@ -440,7 +440,7 @@ switch ($mode) {
             $parse['case_pourcentage'] = floor($planetrow["field_current"] / CalculateMaxPlanetFields($planetrow) * 100) . $lang['o/o'];
             // Barre de remplissage
             $parse['case_barre'] = floor($planetrow["field_current"] / CalculateMaxPlanetFields($planetrow) * 100) * 4.0;
-            // Couleur de la barre de remplissage
+            // Fill bar colour
             if ($parse['case_barre'] > (100 * 4.0)) {
                 $parse['case_barre'] = 400;
                 $parse['case_barre_barcolor'] = '#C00000';
@@ -450,15 +450,15 @@ switch ($mode) {
                 $parse['case_barre_barcolor'] = '#00C000';
             }
             // Upgrades view.
-            $parse['xpminier'] = $user['xpminier'];
-            $parse['xpraid'] = $user['xpraid'];
-            $parse['lvl_minier'] = $user['lvl_minier'];
+            $parse['xp_miner'] = $user['xp_miner'];
+            $parse['xp_raid'] = $user['xp_raid'];
+            $parse['lvl_miner'] = $user['lvl_miner'];
             $parse['lvl_raid'] = $user['lvl_raid'];
 
-            $LvlMinier = $user['lvl_minier'];
+            $LvlMiner = $user['lvl_miner'];
             $LvlRaid = $user['lvl_raid'];
 
-            $parse['lvl_up_minier'] = $LvlMinier * 5000;
+            $parse['lvl_up_miner'] = $LvlMiner * 5000;
             $parse['lvl_up_raid'] = $LvlRaid * 10;
             // Nombre de raids, pertes, etc ...
             $parse['Raids'] = $lang['Raids'];
@@ -468,8 +468,8 @@ switch ($mode) {
 
             
             $parse['raids'] = isset($user['raids']) ? $user['raids'] : 0;
-            $parse['raidswin'] = isset($user['raidswin']) ? $user['raidswin'] : 0;
-            $parse['raidsloose'] = isset($user['raidsloose']) ? $user['raidsloose'] : 0;
+            $parse['raids_won'] = isset($user['raids_won']) ? $user['raids_won'] : 0;
+            $parse['raids_lost'] = isset($user['raids_lost']) ? $user['raids_lost'] : 0;
 
             $page = $MustacheEngine->render(gettemplate('overview_body'), $parse);
             

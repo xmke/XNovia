@@ -116,9 +116,9 @@ function MissionCaseRecycling ($FleetRow) {
 		}
 	} else {
 		if ($FleetRow['fleet_end_time'] <= time()) {
-			// Mettre le message de retour de flotte
+			// Fleet return message
 			$Message         = sprintf( $lang['sys_tran_mess_owner'],
-						$lang['Debris'] ?? '', GetTargetAdressLink($FleetRow, ''),
+						$lang['Debris'] ?? '', GetTargetAddressLink($FleetRow, ''),
 						pretty_number($FleetRow['fleet_resource_metal']), $lang['Metal'],
 						pretty_number($FleetRow['fleet_resource_crystal']), $lang['Crystal'],
 						pretty_number($FleetRow['fleet_resource_deuterium']), $lang['Deuterium'] );
@@ -129,9 +129,4 @@ function MissionCaseRecycling ($FleetRow) {
 		}
 	}
 }
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 Initial module.
-
 ?>

@@ -32,15 +32,15 @@ function ShowGalaxyRows ($Galaxy, $System) {
 	global $lang, $planetcount, $CurrentRC, $user;
 
     $rows = Database::query(
-        'SELECT g.planet AS slot, g.id_planet, g.id_luna, g.metal, g.crystal,
-                p.id AS planet_id, p.id_owner, p.name AS planet_name, p.image, p.galaxy, p.last_update, p.destruyed AS planet_destroyed,
-                l.id AS moon_id, l.name AS moon_name, l.diameter, l.temp_min, l.destruyed AS moon_destroyed,
-                u.id AS user_id, u.username, u.ally_id, u.bana, u.urlaubs_modus, u.onlinetime, u.authlevel,
+        'SELECT g.planet AS slot, g.id_planet, g.id_moon, g.metal, g.crystal,
+                p.id AS planet_id, p.id_owner, p.name AS planet_name, p.image, p.galaxy, p.last_update, p.destroyed AS planet_destroyed,
+                l.id AS moon_id, l.name AS moon_name, l.diameter, l.temp_min, l.destroyed AS moon_destroyed,
+                u.id AS user_id, u.username, u.ally_id, u.banned, u.vacation_mode, u.onlinetime, u.authlevel,
                 a.ally_name, a.ally_tag, a.ally_web,
                 (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.ally_id = a.id) AS alliance_members
          FROM {{table}}galaxy AS g
          LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet
-         LEFT JOIN {{table}}lunas AS l ON l.id = g.id_luna
+         LEFT JOIN {{table}}moons AS l ON l.id = g.id_moon
          LEFT JOIN {{table}}users AS u ON u.id = p.id_owner
          LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id
          WHERE g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
@@ -77,26 +77,26 @@ function ShowGalaxyRows ($Galaxy, $System) {
     $Result = '';
     for ($Planet = 1; $Planet <= 15; $Planet++) {
         $row = $slots[$Planet] ?? null;
-        $GalaxyRow = $row === null ? [] : array_intersect_key($row, array_flip(['id_planet', 'id_luna', 'metal', 'crystal']));
+        $GalaxyRow = $row === null ? [] : array_intersect_key($row, array_flip(['id_planet', 'id_moon', 'metal', 'crystal']));
         $GalaxyRowPlanet = $row === null || $row['planet_id'] === null ? [] : [
             'id' => $row['planet_id'], 'id_owner' => $row['id_owner'], 'name' => $row['planet_name'],
-            'image' => $row['image'], 'galaxy' => $row['galaxy'], 'last_update' => $row['last_update'], 'destruyed' => $row['planet_destroyed'],
+            'image' => $row['image'], 'galaxy' => $row['galaxy'], 'last_update' => $row['last_update'], 'destroyed' => $row['planet_destroyed'],
         ];
         $GalaxyRowMoon = $row === null || $row['moon_id'] === null ? [] : [
             'id' => $row['moon_id'], 'name' => $row['moon_name'], 'diameter' => $row['diameter'],
-            'temp_min' => $row['temp_min'], 'destruyed' => $row['moon_destroyed'],
+            'temp_min' => $row['temp_min'], 'destroyed' => $row['moon_destroyed'],
         ];
         $GalaxyRowPlayer = [];
         $alliance = [];
         if ($GalaxyRowPlanet !== []) {
-            if ($GalaxyRowPlanet['destruyed'] != 0 && $GalaxyRowPlanet['id_owner'] != '') {
+            if ($GalaxyRowPlanet['destroyed'] != 0 && $GalaxyRowPlanet['id_owner'] != '') {
                 CheckAbandonPlanetState($GalaxyRowPlanet);
             } else {
                 $planetcount++;
                 if ($row['user_id'] !== null) {
                     $GalaxyRowPlayer = [
                         'id' => $row['user_id'], 'username' => $row['username'], 'ally_id' => $row['ally_id'],
-                        'bana' => $row['bana'], 'urlaubs_modus' => $row['urlaubs_modus'],
+                        'banned' => $row['banned'], 'vacation_mode' => $row['vacation_mode'],
                         'onlinetime' => $row['onlinetime'], 'authlevel' => $row['authlevel'],
                     ];
                     if ($row['ally_name'] !== null) {
@@ -108,7 +108,7 @@ function ShowGalaxyRows ($Galaxy, $System) {
                     }
                 }
             }
-            if (!empty($GalaxyRowMoon['destruyed'])) {
+            if (!empty($GalaxyRowMoon['destroyed'])) {
                 CheckAbandonMoonState($GalaxyRowMoon);
             }
         }

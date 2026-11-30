@@ -33,10 +33,7 @@ define('INSTALL' , false);
 define('DISABLE_IDENTITY_CHECK', true);
 require_once dirname(__FILE__) .'/common.php';
 
-
 includeLang('reg');
-
-
 
 if ($_POST) {
     $errors = 0;
@@ -46,10 +43,10 @@ if ($_POST) {
         $_POST[$field] = is_string($value) ? $value : '';
     }
 
-//si la secu est active
+// Registration CAPTCHA
 
-if ( $game_config['secu'] == 1 ){
-if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $lang['error_secu']; $errors++; }
+if ( $game_config['registration_captcha'] == 1 ){
+if (!$_POST['registration_captcha'] || $_POST['registration_captcha'] != $_SESSION['registration_captcha'] ) { $errorlist .= $lang['error_captcha']; $errors++; }
 }
 
     $_POST['email'] = strip_tags($_POST['email']);
@@ -87,13 +84,13 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $errorlist .= $lang['error_rgt'];
         $errors++;
     }
-    // Le meilleur moyen de voir si un nom d'utilisateur est pris c'est d'essayer de l'appeler !!
+    // The username must be free
     $ExistUser = Database::fetch('SELECT `username` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$_POST['character']]);
     if ($ExistUser) {
         $errorlist .= $lang['error_userexist'];
         $errors++;
     }
-    // Si l'on verifiait que l'adresse email n'existe pas encore ???
+    // The e-mail address must be free
     $ExistMail = Database::fetch('SELECT `email` FROM {{table}} WHERE `email` = ? LIMIT 1;', 'users', [$_POST['email']]);
     if ($ExistMail) {
         $errorlist .= $lang['error_emailexist'];
@@ -109,16 +106,16 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $UserPlanet = CheckInputStrings($_POST['planet']);
 
         $passwordHash = \Xmke\Xnova\Common\Authentication::hash($newpass);
-        // Creation de l'utilisateur
+        // Create the account
         Database::query('INSERT INTO {{table}} SET username=?, email=?, user_lastip=?, id_planet=?, register_time=?, password=?', 'users', [strip_tags($UserName), $UserEmail, $_SERVER['REMOTE_ADDR'], 0, time(), $passwordHash]);
-        // On cherche le numero d'enregistrement de l'utilisateur fraichement cree
+        // Fetch the id of the new account
         $NewUser = Database::fetch('SELECT `id` FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$_POST['character']]);
         
-        $iduser = $NewUser['id'];
+        $userId = $NewUser['id'];
         // Find a vacant planet slot.
-        $LastSettedGalaxyPos = $game_config['LastSettedGalaxyPos'];
-        $LastSettedSystemPos = $game_config['LastSettedSystemPos'];
-        $LastSettedPlanetPos = $game_config['LastSettedPlanetPos'];
+        $LastSettedGalaxyPos = $game_config['LastAssignedGalaxyPos'];
+        $LastSettedSystemPos = $game_config['LastAssignedSystemPos'];
+        $LastSettedPlanetPos = $game_config['LastAssignedPlanetPos'];
 
         $Galaxy = 1;
         $System = 1;
@@ -128,7 +125,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         while (!$newpos_checked) {
             for ($Galaxy = $LastSettedGalaxyPos; $Galaxy <= MAX_GALAXY_IN_WORLD; $Galaxy++) {
                 for ($System = $LastSettedSystemPos; $System <= MAX_SYSTEM_IN_GALAXY; $System++) {
-                    for ($Posit = $LastSettedPlanetPos; $Posit <= 4; $Posit++) {
+                    for ($PositionIndex = $LastSettedPlanetPos; $PositionIndex <= 4; $PositionIndex++) {
                         $Planet = round (rand (4, 12));
 
                         switch ($LastSettedPlanetPos) {
@@ -170,9 +167,9 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
             
             if (!$GalaxyRow) {
                 CreateOnePlanetRecord ($Galaxy, $System, $Planet, $NewUser['id'], $UserPlanet, true);
-                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastSettedGalaxyPos\';', 'config', [$LastSettedGalaxyPos]);
-                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastSettedSystemPos\';', 'config', [$LastSettedSystemPos]);
-                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastSettedPlanetPos\';', 'config', [$LastSettedPlanetPos]);
+                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastAssignedGalaxyPos\';', 'config', [$LastSettedGalaxyPos]);
+                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastAssignedSystemPos\';', 'config', [$LastSettedSystemPos]);
+                Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastAssignedPlanetPos\';', 'config', [$LastSettedPlanetPos]);
                 $newpos_checked = true;
             }
         }
@@ -196,7 +193,7 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
         $sender = 1;
         $Subject = $lang['subject_message_ig'];
         $message = $lang['text_message_ig'];
-        SendSimpleMessage($iduser, $sender, time(), 1, $from, $Subject, $message);
+        SendSimpleMessage($userId, $sender, time(), 1, $from, $Subject, $message);
 
         // Update the registered player count.
         Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
@@ -205,31 +202,25 @@ if (!$_POST['secu'] || $_POST['secu'] != $_SESSION['secu'] ) { $errorlist .= $la
 
         message($Message, $lang['reg_welldone']);
     }
-} elseif ( $game_config['secu'] == 1 ){
+} elseif ( $game_config['registration_captcha'] == 1 ){
 
 $parse = $lang;
-$_SESSION['nombre1']= rand(0,50);
-$_SESSION['nombre2']= rand(0,50);
-$_SESSION['secu'] = $_SESSION['nombre1'] + $_SESSION['nombre2'];
+$_SESSION['captcha_first']= rand(0,50);
+$_SESSION['captcha_second']= rand(0,50);
+$_SESSION['registration_captcha'] = $_SESSION['captcha_first'] + $_SESSION['captcha_second'];
 
     $parse['servername'] = '<img src="images/xnova.png" align="top" border="0" >';
-    $parse['code_secu'] = "<th>Securite: </th>";
-	$parse['affiche'] = $_SESSION['nombre1']." + ".$_SESSION['nombre2']." = <input name='secu' size='3' maxlength='3' type='text'>";
+    $parse['captcha_code'] = "<th>Securite: </th>";
+	$parse['affiche'] = $_SESSION['captcha_first']." + ".$_SESSION['captcha_second']." = <input name='registration_captcha' size='3' maxlength='3' type='text'>";
 	$page = $MustacheEngine->render(gettemplate('registry_form'), $parse);
 
 	}else{
 
-    // Afficher le formulaire d'enregistrement
+    // Registration form
     $parse = $lang;
-	$parse['code_secu'] = "";
+	$parse['captcha_code'] = "";
 	$parse['affiche'] = "";
     $parse['servername'] = '<img src="images/xnova.png" align="top" border="0" >';
     $page = $MustacheEngine->render(gettemplate('registry_form'), $parse);
 }
     display ($page, $lang['registry'], false);
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Version originelle
-// 1.1 - Menage + rangement + utilisation fonction de creation planete nouvelle generation
-// 1.2 - Ajout securite activable ou non

@@ -32,14 +32,13 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-
-function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
+function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 	global $lang, $ProdGrid, $resource, $reslist, $game_config, $_POST, $MustacheEngine;
 
 	includeLang('resources');
 
-	$RessBodyTPL = gettemplate('resources');
-	$RessRowTPL  = gettemplate('resources_row');
+	$ResourceBodyTPL = gettemplate('resources');
+	$ResourceRowTPL  = gettemplate('resources_row');
 
 	// Moons do not produce resources.
 	if ($CurrentPlanet['planet_type'] == 3) {
@@ -52,9 +51,9 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$SubQry               = "";
 	$productionParameters = [];
 	if ($_POST) {
-		$ProductionFields = ['metal_mine', 'crystal_mine', 'deuterium_sintetizer', 'solar_plant', 'fusion_plant', 'solar_satelit'];
+		$ProductionFields = ['metal_mine', 'crystal_mine', 'deuterium_synthesizer', 'solar_plant', 'fusion_plant', 'solar_satellite'];
 		foreach ($ProductionFields as $Field) {
-			$FieldName = $Field . '_porcent';
+			$FieldName = $Field . '_percent';
 			$Value = $_POST[$Field] ?? null;
 			if ($Value !== null && isset($CurrentPlanet[$FieldName])) {
 				if (!is_numeric($Value) || !in_array((int) $Value, $ValidList['percent'], true)) {
@@ -76,22 +75,22 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$parse['production_level'] = 100;
 	if       ($CurrentPlanet['energy_max'] == 0 &&
 		$CurrentPlanet['energy_used'] > 0) {
-		$post_porcent = 0;
+		$productionPercent = 0;
 	} elseif ($CurrentPlanet['energy_max'] >  0 &&
 		($CurrentPlanet['energy_used'] + $CurrentPlanet['energy_max']) < 0 ) {
-		$post_porcent = floor(($CurrentPlanet['energy_max']) / $CurrentPlanet['energy_used'] * 100);
+		$productionPercent = floor(($CurrentPlanet['energy_max']) / $CurrentPlanet['energy_used'] * 100);
 	} else {
-		$post_porcent = 100;
+		$productionPercent = 100;
 	}
-	if ($post_porcent > 100) {
-		$post_porcent = 100;
+	if ($productionPercent > 100) {
+		$productionPercent = 100;
 	}
 
 	// -------------------------------------------------------------------------------------------------------
 	// Update storage capacity.
-	$CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
-	$CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
-	$CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_stockeur'] * 0.5));
+	$CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
+	$CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
+	$CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
 
 	// -------------------------------------------------------------------------------------------------------
 	$parse['resource_row']               = "";
@@ -103,12 +102,12 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$BuildTemp                           = $CurrentPlanet[ 'temp_max' ];
 	foreach($reslist['prod'] as $ProdID) {
 		if ($CurrentPlanet[$resource[$ProdID]] > 0 && isset($ProdGrid[$ProdID])) {
-			$BuildLevelFactor                    = $CurrentPlanet[ $resource[$ProdID]."_porcent" ];
+			$BuildLevelFactor                    = $CurrentPlanet[ $resource[$ProdID]."_percent" ];
 			$BuildLevel                          = $CurrentPlanet[ $resource[$ProdID] ];
-			$metal     = floor( eval ( $ProdGrid[$ProdID]['formule']['metal']     ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologue']  * 0.05 ) ) );
-			$crystal   = floor( eval ( $ProdGrid[$ProdID]['formule']['crystal']   ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologue']  * 0.05 ) ) );
-			$deuterium = floor( eval ( $ProdGrid[$ProdID]['formule']['deuterium'] ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologue']  * 0.05 ) ) );
-			$energy    = floor( eval ( $ProdGrid[$ProdID]['formule']['energy']    ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_ingenieur'] * 0.05 ) ) );
+			$metal     = floor( eval ( $ProdGrid[$ProdID]['formule']['metal']     ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+			$crystal   = floor( eval ( $ProdGrid[$ProdID]['formule']['crystal']   ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+			$deuterium = floor( eval ( $ProdGrid[$ProdID]['formule']['deuterium'] ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+			$energy    = floor( eval ( $ProdGrid[$ProdID]['formule']['energy']    ) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
 			if ($energy > 0) {
 				$CurrentPlanet['energy_max']    += $energy;
 			} else {
@@ -118,18 +117,18 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 			$CurrentPlanet['crystal_perhour']   += $crystal;
 			$CurrentPlanet['deuterium_perhour'] += $deuterium;
 
-			$metal                               = $metal     * 0.01 * $post_porcent;
-			$crystal                             = $crystal   * 0.01 * $post_porcent;
-			$deuterium                           = $deuterium * 0.01 * $post_porcent;
-			$energy                              = $energy    * 0.01 * $post_porcent;
-			$Field                               = $resource[$ProdID] ."_porcent";
+			$metal                               = $metal     * 0.01 * $productionPercent;
+			$crystal                             = $crystal   * 0.01 * $productionPercent;
+			$deuterium                           = $deuterium * 0.01 * $productionPercent;
+			$energy                              = $energy    * 0.01 * $productionPercent;
+			$Field                               = $resource[$ProdID] ."_percent";
 			$CurrRow                             = array();
 			$CurrRow['name']                     = $resource[$ProdID];
-			$CurrRow['porcent']                  = $CurrentPlanet[$Field];
+			$CurrRow['percent']                  = $CurrentPlanet[$Field];
 			$CurrRow['option'] = "";
 			for ($Option = 10; $Option >= 0; $Option--) {
 				$OptValue = $Option * 10;
-				if ($Option == $CurrRow['porcent']) {
+				if ($Option == $CurrRow['percent']) {
 					$OptSelected    = " selected=selected";
 				} else {
 					$OptSelected    = "";
@@ -148,7 +147,7 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 			$CurrRow['deuterium_type']           = colorNumber ( $CurrRow['deuterium_type'] );
 			$CurrRow['energy_type']              = colorNumber ( $CurrRow['energy_type']    );
 
-			$parse['resource_row']              .= $MustacheEngine->render ( $RessRowTPL, $CurrRow );
+			$parse['resource_row']              .= $MustacheEngine->render ( $ResourceRowTPL, $CurrRow );
 		}
 	}
 
@@ -270,14 +269,10 @@ function BuildRessourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$QryUpdatePlanet .= "`id` = ?;";
 	Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['id'], ...$productionParameters, $CurrentPlanet['id']]);
 
-	$page = $MustacheEngine->render( $RessBodyTPL, $parse );
+	$page = $MustacheEngine->render( $ResourceBodyTPL, $parse );
 
 	return $page;
 }
 
-	$Page = BuildRessourcePage ( $user, $planetrow );
+	$Page = BuildResourcePage ( $user, $planetrow );
 	display( $Page, $lang['Production_of_resources_in_the_planet'] );
-
-// -----------------------------------------------------------------------------------------------------------
-// History version
-// 1.0 - Extract a function for XNova.

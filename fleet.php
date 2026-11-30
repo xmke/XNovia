@@ -84,7 +84,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$planettype     = isset($_GET['planettype']) ? intval($_GET['planettype']) : $planetrow['planet_type'];
 	$target_mission = isset($_GET['target_mission']) ? intval($_GET['target_mission']) : 0; //@todo check if OK
 
-	$page  = "<script language=\"JavaScript\" src=\"scripts/flotten.js\"></script>\n";
+	$page  = "<script language=\"JavaScript\" src=\"scripts/fleets.js\"></script>\n";
 	$page .= "<script language=\"JavaScript\" src=\"scripts/ocnt.js\"></script>\n";
 	$page .= "<br><center>";
 	$page .= "<table width='519' border='0' cellpadding='0' cellspacing='1'>";
@@ -107,7 +107,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<th>".$lang['fl_start_t']."</th>";
 	$page .= "<th>".$lang['fl_dest']."</th>";
 	$page .= "<th>".$lang['fl_dest_t']."</th>";
-//	$page .= "<th>".$lang['fl_back_t']."</th>";
+
 	$page .= "<th>".$lang['fl_back_in']."</th>";
 	$page .= "<th>".$lang['fl_order']."</th>";
 	$page .= "</tr>";
@@ -144,16 +144,16 @@ require_once dirname(__FILE__) .'/common.php';
 			}
 		}
 		$page .= "\">". pretty_number($f['fleet_amount']) ."</a></th>";
-		// (04) Fleet From (Planete d'origine)
+		// (04) Fleet origin
 		$page .= "<th>[".$f['fleet_start_galaxy'].":".$f['fleet_start_system'].":".$f['fleet_start_planet']."]</th>";
 		// (05) Fleet Start Time
 		$page .= "<th>". gmdate("d. M Y H:i:s", $f['fleet_start_time']) ."</th>";
-		// (06) Fleet Target (Planete de destination)
+		// (06) Fleet target
 		$page .= "<th>[".$f['fleet_end_galaxy'].":".$f['fleet_end_system'].":".$f['fleet_end_planet']."]</th>";
 		// (07) Fleet Target Time
 		$page .= "<th>". gmdate("d. M Y H:i:s", $f['fleet_end_time']) ."</th>";
 		// (08) Fleet Back Time
-//		$page .= "<th><font color=\"lime\"><div id=\"time_0\"><font>". pretty_time(floor($f['fleet_end_time'] + 1 - time())) ."</font></th>";
+
 		// (09) Fleet Back In
 		$page .= "<th><font color=\"lime\"><div id=\"time_0\"><font>". pretty_time(floor($f['fleet_end_time'] + 1 - time())) ."</font></th>";
 		// (10) Orders
@@ -165,7 +165,7 @@ require_once dirname(__FILE__) .'/common.php';
 				$page .= "<input value=\" ".$lang['fl_back_to_ttl']." \" type=\"submit\" name=\"send\">";
 				$page .= "</form>";
 			if ($f['fleet_mission'] == 1) {
-				$page .= "<form action=\"verband.php\" method=\"post\">";
+				$page .= "<form action=\"fleet_group.php\" method=\"post\">";
                 $page .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
 				$page .= "<input name=\"fleetid\" value=\"". $f['fleet_id'] ."\" type=\"hidden\">";
 				$page .= "<input value=\" ".$lang['fl_associate']." \" type=\"submit\">";
@@ -189,7 +189,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$page .= "<th>-</th>";
 		$page .= "<th>-</th>";
 		$page .= "<th>-</th>";
-//		$page .= "<th>-</th>";
+
 		$page .= "<th>-</th>";
 		$page .= "<th>-</th>";
 		$page .= "</tr>";
@@ -204,7 +204,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<center>";
 
 	// Select a new mission.
-	$page .= "<form action=\"floten1.php\" method=\"post\">";
+	$page .= "<form action=\"fleet_destination.php\" method=\"post\">";
 	$page .= "<table width=\"519\" border=\"0\" cellpadding=\"0\" cellspacing=\"1\">";
 	$page .= "<tr height=\"20\">";
 	$page .= "<td colspan=\"4\" class=\"c\">".$lang['fl_new_miss']."</td>";
@@ -222,7 +222,7 @@ require_once dirname(__FILE__) .'/common.php';
 	
 	$ShipData       = "";
 	//@todo
-	$CurrentShipSpeed = "Indisponible";
+	$CurrentShipSpeed = '-';
 	foreach ($reslist['fleet'] as $n => $i) {
 		if ($planetrow[$resource[$i]] > 0) {
 			$CurrentShipSpeed = GetFleetMaxSpeed (array(), $i, $user);
@@ -234,7 +234,7 @@ require_once dirname(__FILE__) .'/common.php';
 			$ShipData .= "<input type=\"hidden\" name=\"speed" .$i ."\" value=\"" . $CurrentShipSpeed . "\" />";
 			$ShipData .= "<input type=\"hidden\" name=\"capacity". $i ."\" value=\"". $pricelist[$i]['capacity'] ."\" />";
 			$page .= "</th>";
-			// Satelitte Solaire (eux ne peuvent pas bouger !)
+			// Solar satellites cannot fly
 			if ($i == 212) {
 				$page .= "<th></th><th></th>";
 			} else {

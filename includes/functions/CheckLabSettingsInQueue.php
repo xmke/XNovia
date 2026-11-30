@@ -37,7 +37,7 @@ function CheckLabSettingsInQueue ( $CurrentPlanet ) {
 			$Queue = explode (";", $BuildQueue);
 			$CurrentBuilding = $Queue[0];
 		} else {
-			// Y a pas de queue de construction la liste n'a qu'un seul element
+			// The queue has a single entry
 			$CurrentBuilding = $BuildQueue;
 		}
 

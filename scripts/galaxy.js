@@ -30,7 +30,7 @@ var ajax = new sack();
     }
     
     function doit (order, galaxy, system, planet, planettype, shipcount) {
-        ajax.requestFile = "flotenajax.php?action=send";
+        ajax.requestFile = "fleet_ajax.php?action=send";
         ajax.runResponse = whenResponse;
         ajax.execute = true;
         

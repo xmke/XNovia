@@ -92,7 +92,7 @@ SELECT
     a.`ally_tag`,
     g.`metal` AS metal_debris,
     g.`crystal` AS cristal_debris,
-    l.`id_luna` AS moon_id,
+    l.`id_moon` AS moon_id,
     l.`name` AS moon_name,
     l.`temp_min` AS moon_temp_min,
     l.`temp_max` AS moon_temp_max,
@@ -108,9 +108,9 @@ FROM
         AND g.`system` = p.`system`
         AND g.`planet` = p.`planet`
         LEFT JOIN
-    {{table}}lunas l ON p.`galaxy` = l.`galaxy`
+    {{table}}moons l ON p.`galaxy` = l.`galaxy`
         AND p.`system` = l.`system`
-        AND p.`planet` = l.`lunapos`
+        AND p.`planet` = l.`planet`
 WHERE
     p.`galaxy` = ? AND p.`system` = ?
         AND p.`planet_type` = 1;
@@ -134,20 +134,20 @@ for($pos = 0; $pos < MAX_PLANET_IN_SYSTEM; $pos++){
 
         $GalaxyViewData[$pos] = $GalaxyPlanetsRows[$pos+1];
         $GalaxyViewData[$pos]['existant'] = true;
-        $GalaxyViewData[$pos]['hasDebrisField'] = (isset($GalaxyPlanetsRows[$pos+1]['metal_debris']) && $GalaxyPlanetsRows[$pos+1]['metal_debris'] != 0) || (isset($GalaxyPlanetsRows[$pos+1]['cristal_debris']) && $GalaxyPlanetsRows[$pos+1]['cristal_debris'] != 0);
+        $GalaxyViewData[$pos]['hasDebrisField'] = (isset($GalaxyPlanetsRows[$pos+1]['metal_debris']) && $GalaxyPlanetsRows[$pos+1]['metal_debris'] != 0) || (isset($GalaxyPlanetsRows[$pos+1]['crystal_debris']) && $GalaxyPlanetsRows[$pos+1]['crystal_debris'] != 0);
         $GalaxyViewData[$pos]['hasMoon'] = isset($GalaxyPlanetsRows[$pos+1]['moon_id']);
         $GalaxyViewData[$pos]['count'] = "true";
         $GalaxyViewData[$pos]['isMySelf'] = $GalaxyViewData[$pos]['id_owner'] == $user['id'];
     }else{
         $GalaxyViewData[$pos]['existant'] = false;
         $GalaxyViewData[$pos]['planet'] = $pos+1;
-        //$GalaxyViewData[$pos]['id'] = "0";
+
         $GalaxyViewData[$pos]['name'] = "Espace disponible";
         $GalaxyViewData[$pos]['id_owner'] = "0";
         $GalaxyViewData[$pos]['galaxy'] = $Position_Galaxy;
         $GalaxyViewData[$pos]['system'] = $Position_System;
         $GalaxyViewData[$pos]['hasMoon'] = false;
-        $GalaxyViewData[$pos]['hasDebrisField'] = false; //Peut-être utile pour introduire des champs de débris flottants dans l'espace ?
+        $GalaxyViewData[$pos]['hasDebrisField'] = false; // Could be used to show free-floating debris fields
     }
     $GalaxyViewData[$pos]['position'] = $pos+1;
     

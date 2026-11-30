@@ -44,7 +44,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		if ($mode == 'banit') {
             requireCsrfPost();
 			$name              = $_POST['name'];
-			$reas              = $_POST['why'];
+			$banReason              = $_POST['why'];
 			$days              = $_POST['days'];
 			$hour              = $_POST['hour'];
 			$mins              = $_POST['mins'];
@@ -68,11 +68,11 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$QryInsertBan     .= "`longer` = ?, ";
 			$QryInsertBan     .= "`author` = ?, ";
 			$QryInsertBan     .= "`email` = ?;";
-			Database::query($QryInsertBan, 'banned', [$name, $reas, $name, $Now, $BannedUntil, $admin, $mail]);
+			Database::query($QryInsertBan, 'banned', [$name, $banReason, $name, $Now, $BannedUntil, $admin, $mail]);
 
 			$QryUpdateUser     = "UPDATE {{table}} SET ";
-			$QryUpdateUser    .= "`bana` = '1', ";
-			$QryUpdateUser    .= "`banaday` = ? ";
+			$QryUpdateUser    .= "`banned` = '1', ";
+			$QryUpdateUser    .= "`banned_until` = ? ";
 			$QryUpdateUser    .= "WHERE ";
 			$QryUpdateUser    .= "`username` = ?;";
 			Database::query($QryUpdateUser, 'users', [$BannedUntil, $name]);

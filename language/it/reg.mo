@@ -47,7 +47,7 @@ $lang['GameName']          = 'Nome in gioco';
 $lang['accept']            = 'Ho letto ed accetto le regole';
 $lang['signup']            = ' Registrati ';
 $lang['neededpass']        = 'Password';
-$lang['code_secu']          = 'Sicurezza';
+$lang['captcha_code']          = 'Sicurezza';
 
 // Send
 $lang['mail_welcome']      = 'Grazie per l\'iscrizione al gioco ({gameurl}xnova/login.php)<br> La vostra password &egrave;: "{password}"<br> Buon divertimento!<br> {gameurl}';
@@ -59,7 +59,7 @@ $lang['text_message_ig']   = 'Benvenuto su neverbackdown, vi auguriamo buon gioc
 
 
 // Errors
-$lang['error_secu']        = 'Codice di sicurezza invalido !<br />';
+$lang['error_captcha']        = 'Codice di sicurezza invalido !<br />';
 $lang['error_mail']        = 'E-mail invalida !<br />';
 $lang['error_planet']      = 'Errore nel nome del pianeta!.<br />';
 $lang['error_hplanetnum']  = 'Si possono utilizzare solo caratteri alfanumeriic per il nome del pianeta!<br />';

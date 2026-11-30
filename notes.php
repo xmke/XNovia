@@ -32,7 +32,6 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-
 $a = isset($_GET['a']) ? $_GET['a'] : "";
 $n = isset($_GET['n']) ? intval($_GET['n']) : 0;
 $s = isset($_POST['s']) ? $_POST['s'] : "";
@@ -55,9 +54,7 @@ if($s == 1 || $s == 2){//Edicion y agregar notas
 		Database::query('INSERT INTO {{table}} SET owner=?, time=?, priority=?, title=?, text=?', "notes", [$user['id'], $time, $priority, $title, $text]);
 		message($lang['NoteAdded'], $lang['Please_Wait'],'notes.php',"3");
 	}elseif($s == 2){
-		/*
-		  pequeño query para averiguar si la nota que se edita es del propio jugador
-		*/
+		/* The edited note must belong to the player */
 		$id = isset($_POST['n']) ? intval($_POST['n']) : 0;
 
         $updated = Database::query(
@@ -94,11 +91,9 @@ elseif($_POST){//Borrar
 		header("Location: notes.php");
 	}
 
-}else{//sin post...
-	if($a == 1){//crear una nueva nota.
-		/*
-		  Formulario para crear una nueva nota.
-		*/
+}else{// No form submitted
+	if($a == 1){// Create a new note
+		/* New note form */
 
 		$parse = $lang;
 
@@ -118,9 +113,7 @@ elseif($_POST){//Borrar
 
 	}
 	elseif($a == 2){//editar
-		/*
-		  Formulario donde se puestra la nota y se puede editar.
-		*/
+		/* Note display and edit form */
 		$note = Database::fetch('SELECT id, title, text, priority FROM {{table}} WHERE owner=? AND id=?', 'notes', [$user['id'], $n]);
 
 		if(!$note){ message($lang['notpossiblethisway'],$lang['Error']); }
@@ -147,16 +140,16 @@ elseif($_POST){//Borrar
 	else{//default
 
 		$notes_query = Database::query("SELECT id, time, priority, title, CHAR_LENGTH(COALESCE(text, '')) AS text_length FROM {{table}} WHERE owner=? ORDER BY time DESC", 'notes', [$user['id']]);
-		//Loop para crear la lista de notas que el jugador tiene
+		// List of the player's notes
 		$count = 0;
 		$parse=$lang;
 		$list = "";
 		while($note = $notes_query->fetch(PDO::FETCH_BOTH)){
 			$count++;
-			//Colorea el titulo dependiendo de la prioridad
+			// Title colour depends on the priority
 			if($note["priority"] == 0){ $parse['NOTE_COLOR'] = "lime";}//Importante
 			elseif($note["priority"] == 1){ $parse['NOTE_COLOR'] = "yellow";}//Normal
-			elseif($note["priority"] == 2){ $parse['NOTE_COLOR'] = "red";}//Sin importancia
+			elseif($note["priority"] == 2){ $parse['NOTE_COLOR'] = "red";}// Unimportant
 
 			//fragmento de template
 			$parse['NOTE_ID'] = $note['id'];

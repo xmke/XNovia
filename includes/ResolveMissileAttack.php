@@ -28,20 +28,20 @@
  *
  */
 
-function ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $primaryTarget = '0') {
+function ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $defenses, $primaryTarget = '0') {
 	// Initialize variables.
 	$temp = '';
 	$temp2 = '';
 
-	$def[10] = $iraks;
+	$defenses[10] = $iraks;
 
 	$metal     = Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 	$crystal   = Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-	$deut       = Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	$deuteriumAmount       = Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 	$remaining = Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	for($temp = 0; $temp < 11; $temp++) {
-		$remaining[$temp] = $def[$temp];
+		$remaining[$temp] = $defenses[$temp];
 	}
 
 	$destroyed = Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -62,7 +62,7 @@ function ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $p
 	$crystalCosts = Array( 0, 0.5, 2, 15, 6, 50, 10, 50,  2.5, 0);
 	$deuteriumCosts     = Array( 0,   0, 0,  2, 0, 30,  0,  0, 10.0, 2);
 
-	$damage = floor(($def[10] - $def[9]) * (12000 * (1 + ($attackerWeapons / 10))));
+	$damage = floor(($defenses[10] - $defenses[9]) * (12000 * (1 + ($attackerWeapons / 10))));
 	if ($damage < 0)
 		$damage = 0;
 
@@ -98,27 +98,27 @@ function ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $p
 	// Simulation
 	// Calculate interplanetary and interceptor missile counts.
 	$remaining[10] = 0;
-	$destroyed[10] += $def[10];
+	$destroyed[10] += $defenses[10];
 	$metal[10] += $destroyed[10] * $metalCosts[8];
 	$crystal[10] += $destroyed[10] * $crystalCosts[8];
-	$deut[10] += $destroyed[10] * $deuteriumCosts[8];
+	$deuteriumAmount[10] += $destroyed[10] * $deuteriumCosts[8];
 
-	$remaining[9] = ($def[9] - $def[10]);
+	$remaining[9] = ($defenses[9] - $defenses[10]);
 	if ($remaining[9] < 0)
 		$remaining[9] = 0;
 
-	$destroyed[11] = $def[9] - $remaining[9];
-	$destroyed[9] += ($def[9] - $remaining[9]);
+	$destroyed[11] = $defenses[9] - $remaining[9];
+	$destroyed[9] += ($defenses[9] - $remaining[9]);
 	$metal[9] += $destroyed[9] * $metalCosts[9];
 	$crystal[9] += $destroyed[9] * $crystalCosts[9];
-	$deut[9] += $destroyed[9] * $deuteriumCosts[9];
+	$deuteriumAmount[9] += $destroyed[9] * $deuteriumCosts[9];
 	$metal[11] += $metal[9];
 	$crystal[11] += $crystal[9];
-	$deut[11] += $deut[9];
+	$deuteriumAmount[11] += $deuteriumAmount[9];
 	// Apply missile damage to targets in order.
 	for($temp = 0; $temp < 9; $temp++) {
-		if ($damage >= ($hull[$targetOrder[$temp]] * $def[$targetOrder[$temp]])) {
-			$destroyed[$targetOrder[$temp]] += $def[$targetOrder[$temp]];
+		if ($damage >= ($hull[$targetOrder[$temp]] * $defenses[$targetOrder[$temp]])) {
+			$destroyed[$targetOrder[$temp]] += $defenses[$targetOrder[$temp]];
 
 			$remaining[$targetOrder[$temp]] = 0;
 
@@ -128,18 +128,18 @@ function ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $p
 
 			$damage -= $destroyed[$targetOrder[$temp]] * $hull[$targetOrder[$temp]];
 
-			$remaining[$targetOrder[$temp]] = ($def[$targetOrder[$temp]] - $destroyed[$targetOrder[$temp]]);
+			$remaining[$targetOrder[$temp]] = ($defenses[$targetOrder[$temp]] - $destroyed[$targetOrder[$temp]]);
 		}
 
 		$metal[$targetOrder[$temp]] += $destroyed[$targetOrder[$temp]] * $metalCosts[$targetOrder[$temp]];
 		$crystal[$targetOrder[$temp]] += $destroyed[$targetOrder[$temp]] * $crystalCosts[$targetOrder[$temp]];
-		$deut[$targetOrder[$temp]] += $destroyed[$targetOrder[$temp]] * $deuteriumCosts[$targetOrder[$temp]];
+		$deuteriumAmount[$targetOrder[$temp]] += $destroyed[$targetOrder[$temp]] * $deuteriumCosts[$targetOrder[$temp]];
 
 		$remaining[11] += $remaining[$targetOrder[$temp]];
 		$destroyed[11] += $destroyed[$targetOrder[$temp]];
 		$metal[11] += $metal[$targetOrder[$temp]];
 		$crystal[11] += $crystal[$targetOrder[$temp]];
-		$deut[11] += $deut[$targetOrder[$temp]];
+		$deuteriumAmount[11] += $deuteriumAmount[$targetOrder[$temp]];
 	}
 
 	$return = array();
@@ -148,7 +148,7 @@ function ResolveMissileAttack($defenderArmor, $attackerWeapons, $iraks, $def, $p
 	$return['destroyed'] = $destroyed; // Destroyed defenses.
 	$return['metalLosses'] = $metal; // Total metal losses.
 	$return['crystalLosses'] = $crystal; // Total crystal losses.
-	$return['deuteriumLosses'] = $deut; // Total deuterium losses.
+	$return['deuteriumLosses'] = $deuteriumAmount; // Total deuterium losses.
 
 	return $return;
 }

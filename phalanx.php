@@ -95,7 +95,7 @@ require_once dirname(__FILE__) .'/common.php';
 					$StayTime    = $FleetRow['fleet_end_stay'];
 					$EndTime     = $FleetRow['fleet_end_time'];
 
-					// Flotte hostile ? ou pas ??
+					// Hostile fleet?
 					if ($FleetRow['fleet_owner'] == $TargetInfo['id_owner']) {
 						$FleetType = true;
 					} else {

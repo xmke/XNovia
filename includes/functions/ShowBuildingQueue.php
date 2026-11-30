@@ -45,7 +45,7 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 	if ($CurrentQueue != 0) {
 		// The construction queue contains at least one item.
 		$QueueArray    = explode ( ";", $CurrentQueue );
-		// Compte le nombre d'elements
+		// Number of queue entries
 		$ActualCount   = count ( $QueueArray );
 	} else {
 		// Queue de fabrication vide
@@ -58,8 +58,8 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 		$PlanetID     = $CurrentPlanet['id'];
 		for ($QueueID = 0; $QueueID < $ActualCount; $QueueID++) {
 			// Each construction queue entry has five fields.
-			// [0] -> Le batiment
-			// [1] -> Le niveau du batiment
+			// [0] building id
+			// [1] building level
 			// [2] -> Construction duration.
 			// [3] -> Expected completion time.
 			// [4] -> type d'action
@@ -86,10 +86,10 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 						$ListIDRow .= "		<div id=\"blc\" class=\"z\">". $BuildTime ."<br>";
                         $ListIDRow .= queueActionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
 						$ListIDRow .= "		<script language=\"JavaScript\">";
-						$ListIDRow .= "			pp = \"". $BuildTime ."\";\n";      // temps necessaire (a compter de maintenant et sans ajouter time() )
-						$ListIDRow .= "			pk = \"". $ListID ."\";\n";         // id index (dans la liste de construction)
+						$ListIDRow .= "			pp = \"". $BuildTime ."\";\n";      // remaining time (from now, without time())
+						$ListIDRow .= "			pk = \"". $ListID ."\";\n";         // queue index
 						$ListIDRow .= "			pm = \"cancel\";\n";                // mot de controle
-						$ListIDRow .= "			pl = \"". $PlanetID ."\";\n";       // id planete
+						$ListIDRow .= "			pl = \"". $PlanetID ."\";\n";       // planet id
 						$ListIDRow .= "			t();\n";
 						$ListIDRow .= "		</script>";
 						$ListIDRow .= "		<strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";

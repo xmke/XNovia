@@ -39,8 +39,8 @@ requireCsrfPost();
     $Galaxy = (int) ($_POST['g'] ?? 0);
     $System = (int) ($_POST['s'] ?? 0);
     $Planet = (int) ($_POST['p'] ?? 0);
-    $TypePl = (int) ($_POST['t'] ?? 0);
-    if ($Mode !== 8 || $TypePl !== 2 || min($Galaxy, $System, $Planet) < 1
+    $PlanetTypeId = (int) ($_POST['t'] ?? 0);
+    if ($Mode !== 8 || $PlanetTypeId !== 2 || min($Galaxy, $System, $Planet) < 1
         || $Galaxy > MAX_GALAXY_IN_WORLD || $System > MAX_SYSTEM_IN_GALAXY || $Planet > MAX_PLANET_IN_SYSTEM) {
         header('Location: fleet.php');
         exit;
@@ -91,7 +91,7 @@ requireCsrfPost();
     $fuel = GetFleetConsumption($FleetArray, $SpeedFactor, $duration, $distance, $RecyclerSpeed, $user);
     $now = time();
     $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
-        (int) $user['id'], $planetrow, $FleetArray, [$Galaxy, $System, $Planet, $TypePl], $Mode,
+        (int) $user['id'], $planetrow, $FleetArray, [$Galaxy, $System, $Planet, $PlanetTypeId], $Mode,
         [(int) ($now + $duration), (int) ($now + 2 * $duration), 0, $now], [0, 0, 0], (int) $fuel
     );
     if (!$launched) {

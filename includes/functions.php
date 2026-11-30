@@ -135,23 +135,23 @@ function renderMessageBody(array $message): string
     return nl2br($text);
 }
 
-function check_urlaubmodus ($user) {
-	if ($user['urlaubs_modus'] == 1) {
-		message("Vous êtes en mode vacances!", $title = $user['username'], $dest = "", $time = "3");
+function checkVacationMode ($user) {
+	if ($user['vacation_mode'] == 1) {
+		message($GLOBALS['lang']['sys_vacation_active'], $user['username']);
 	}
 }
 
-function check_urlaubmodus_time () {
+function checkVacationModeDuration () {
 	global $user, $game_config;
-	if ($game_config['urlaubs_modus_erz'] == 1) {
-		$begrenzung             = 86400; //24x60x60= 24h
-		$urlaub_modus_time      = $user['urlaubs_modus_time'];
-		$urlaub_modus_time_soll = $urlaub_modus_time + $begrenzung;
-		$time_jetzt             = time();
-		if ($user['urlaubs_modus'] == 1 && $urlaub_modus_time_soll > $time_jetzt) {
-			$soll_datum = date("d.m.Y", $urlaub_modus_time_soll);
-			$soll_uhrzeit = date("H:i:s", $urlaub_modus_time_soll);
-			message("Vous êtes en mode vacances!<br>Le mode vacance dure jusque $soll_datum $soll_uhrzeit<br>	Ce n'est qu'après cette période que vous pouvez changer vos options.", "Mode vacance");
+	if ($game_config['vacation_mode_minimum'] == 1) {
+		$minimumDuration             = 86400; //24x60x60= 24h
+		$vacationStart      = $user['urlaubs_modus_time'];
+		$vacationEnd = $vacationStart + $minimumDuration;
+		$currentTime             = time();
+		if ($user['vacation_mode'] == 1 && $vacationEnd > $currentTime) {
+			$untilDate = date("d.m.Y", $vacationEnd);
+			$untilTime = date("H:i:s", $vacationEnd);
+			message(sprintf($GLOBALS['lang']['sys_vacation_until'], $untilDate . ' ' . $untilTime), $GLOBALS['lang']['sys_vacation_title']);
 		}
 	}
 }
@@ -161,7 +161,7 @@ function check_urlaubmodus_time () {
 // Validate an email address.
 //
 function is_email($email) {
-	return(preg_match("/^[-_.[:alnum:]]+@((([[:alnum:]]|[[:alnum:]][[:alnum:]-]*[[:alnum:]])\.)+(ad|ae|aero|af|ag|ai|al|am|an|ao|aq|ar|arpa|as|at|au|aw|az|ba|bb|bd|be|bf|bg|bh|bi|biz|bj|bm|bn|bo|br|bs|bt|bv|bw|by|bz|ca|cc|cd|cf|cg|ch|ci|ck|cl|cm|cn|co|com|coop|cr|cs|cu|cv|cx|cy|cz|de|dj|dk|dm|do|dz|ec|edu|ee|eg|eh|er|es|et|eu|fi|fj|fk|fm|fo|fr|ga|gb|gd|ge|gf|gh|gi|gl|gm|gn|gov|gp|gq|gr|gs|gt|gu|gw|gy|hk|hm|hn|hr|ht|hu|id|ie|il|in|info|int|io|iq|ir|is|it|jm|jo|jp|ke|kg|kh|ki|km|kn|kp|kr|kw|ky|kz|la|lb|lc|li|lk|lr|ls|lt|lu|lv|ly|ma|mc|md|mg|mh|mil|mk|ml|mm|mn|mo|mp|mq|mr|ms|mt|mu|museum|mv|mw|mx|my|mz|na|name|nc|ne|net|nf|ng|ni|nl|no|np|nr|nt|nu|nz|om|org|pa|pe|pf|pg|ph|pk|pl|pm|pn|pr|pro|ps|pt|pw|py|qa|re|ro|ru|rw|sa|sb|sc|sd|se|sg|sh|si|sj|sk|sl|sm|sn|so|sr|st|su|sv|sy|sz|tc|td|tf|tg|th|tj|tk|tm|tn|to|tp|tr|tt|tv|tw|tz|ua|ug|uk|um|us|uy|uz|va|vc|ve|vg|vi|vn|vu|wf|ws|ye|yt|yu|za|zm|zw)$|(([0-9][0-9]?|[0-1][0-9][0-9]|[2][0-4][0-9]|[2][5][0-5])\.){3}([0-9][0-9]?|[0-1][0-9][0-9]|[2][0-4][0-9]|[2][5][0-5]))$/i", $email));
+	return(preg_match("/^[-_.[:alnum:]]+@((([[:alnum:]]|[[:alnum:]][[:alnum:]-]*[[:alnum:]])\.)+(ad|ae|aero|af|ag|ai|al|am|an|ao|aq|ar|arpa|as|at|au|aw|az|ba|bb|bd|be|bf|bg|bh|bi|biz|bj|bm|bn|bo|br|bs|bt|bv|bw|by|bz|ca|cc|cd|cf|cg|ch|ci|ck|cl|cm|cn|co|com|coop|cr|cs|cu|cv|cx|cy|cz|de|dj|dk|dm|do|dz|ec|edu|ee|eg|eh|er|es|et|eu|fi|fj|fk|fm|fo|fr|ga|gb|gd|ge|gf|gh|gi|gl|gm|gn|gov|gp|gq|gr|gs|gt|gu|gw|gy|hk|hm|hn|hr|ht|hu|id|ie|il|in|info|int|io|iq|ir|is|it|jm|jo|jp|ke|kg|kh|ki|km|kn|kp|kr|kw|ky|kz|la|lb|lc|li|lk|lr|ls|lt|lu|lv|ly|ma|mc|md|mg|mh|mil|mk|ml|mm|mn|mo|mp|mq|mr|ms|mt|mu|museum|mv|mw|mx|my|mz|na|name|nc|ne|net|nf|ng|ni|nl|no|np|nr|nt|nu|nz|om|org|pa|pe|pf|pg|ph|pk|pl|pm|pn|pr|pro|ps|pt|pw|py|qa|re|ro|ru|combat_reports|sa|sb|sc|sd|se|sg|sh|si|sj|sk|sl|sm|sn|so|sr|st|su|sv|sy|sz|tc|td|tf|tg|th|tj|tk|tm|tn|to|tp|tr|tt|tv|tw|tz|ua|ug|uk|um|us|uy|uz|va|vc|ve|vg|vi|vn|vu|wf|ws|ye|yt|yu|za|zm|zw)$|(([0-9][0-9]?|[0-1][0-9][0-9]|[2][0-4][0-9]|[2][5][0-5])\.){3}([0-9][0-9]?|[0-1][0-9][0-9]|[2][0-4][0-9]|[2][5][0-5]))$/i", $email));
 }
 
 // ----------------------------------------------------------------------------------------------------------------
@@ -200,11 +200,7 @@ function message($mes, $title = 'Error', $dest = "", $time = "3", $color = 'oran
 //
 // Render a page in the selected layout.
 //
-// $page      -> la page
-// $title     -> le titre de la page
-// $topnav    -> Whether to show resources.
-// $metatags  -> S'il y a quelques actions particulieres a faire ...
-// $AdminPage -> Whether this is an admin page.
+
 function display ($page, $title = '', $topnav = true, $AdminPage = false) {
 	global $link, $user, $planetrow, $MustacheEngine, $StartPageGeneration, $SqlQueries;
 	if(!defined('FRAMES_PAGE')){
@@ -219,8 +215,7 @@ function display ($page, $title = '', $topnav = true, $AdminPage = false) {
 		}else{
 			$DisplayPage  = InstallHeader ($title);
 		}
-		
-	
+
 		if ($topnav) {
 			$DisplayPage .= ShowTopNavigationBar( $user, $planetrow );
 		}
@@ -231,21 +226,19 @@ function display ($page, $title = '', $topnav = true, $AdminPage = false) {
 		if(!defined('IN_INSTALL')){
 			$EndPageGeneration = getmicrotime();
 
-			echo "\r\n<br />Page générée en ".round($EndPageGeneration-$StartPageGeneration, 3) ." secondes avec ".$SqlQueries." requêtes.<br />\r\n";
+			echo "\r\n<br />" . sprintf($GLOBALS['lang']['sys_page_generated'] ?? 'Page generated in %s seconds with %d queries.', round($EndPageGeneration - $StartPageGeneration, 3), $SqlQueries) . "<br />\r\n";
 		}
-
 
 	}else{
 		echo injectCsrfTokens($page);
 	}
-	
 
 	die();
 }
 
 // ----------------------------------------------------------------------------------------------------------------
 //
-// Entete de page
+// Page header
 //
 function StdUserHeader ($title = '') {
 	global $user, $langInfos, $MustacheEngine;
@@ -263,7 +256,7 @@ function StdUserHeader ($title = '') {
 
 // ----------------------------------------------------------------------------------------------------------------
 //
-// Entete de page administration
+// Administration page header
 //
 function AdminUserHeader ($title = '', $metatags = '') {
 	global $user, $langInfos, $MustacheEngine;
@@ -278,7 +271,7 @@ function AdminUserHeader ($title = '', $metatags = '') {
 
 // ----------------------------------------------------------------------------------------------------------------
 //
-// Entete de page d'installation du jeu
+// Installer page header
 //
 function InstallHeader ($title = '', $metatags = '') {
 	global $langInfos, $MustacheEngine;
@@ -289,8 +282,6 @@ function InstallHeader ($title = '', $metatags = '') {
 	$parse['-body-'] = "<body>"; //  class=\"style\" topmargin=\"0\" leftmargin=\"0\" marginwidth=\"0\" marginheight=\"0\">";
 	return $MustacheEngine->render(gettemplate('install/simple_header'), $parse);
 }
-
-
 
 // ----------------------------------------------------------------------------------------------------------------
 //

@@ -38,9 +38,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse = $lang;
 		$query = Database::query("SELECT `id`,`name`,`galaxy`,`system`,`planet`,`last_update` FROM {{table}} WHERE planet_type='1'", "planets");
 		$i = 0;
-		$parse['planetes'] = "";
+		$parse['planets'] = "";
 		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
-			$parse['planetes'] .= "<tr>"
+			$parse['planets'] .= "<tr>"
 			. "<td class=b><center><b>" . $u['id'] . "</center></b></td>"
 			. "<td class=b><center><b>" . e($u['name']) . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['galaxy'] . "</center></b></td>"
@@ -52,9 +52,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		}
 
 		if ($i == "1")
-			$parse['planetes'] .= "<tr><th class=b colspan=6>Il y a qu'une seule plan&egrave;te</th></tr>";
+			$parse['planets'] .= "<tr><th class=b colspan=6>" . $lang['adm_single_planet'] . "</th></tr>";
 		else
-			$parse['planetes'] .= "<tr><th class=b colspan=6>Il y a {$i} plan&egrave;tes</th></tr>";
+			$parse['planets'] .= "<tr><th class=b colspan=6>" . sprintf($lang['adm_planet_count'], $i) . "</th></tr>";
 
 		display($MustacheEngine->render(gettemplate('admin/planetlist_body'), $parse), 'Planetlist', false, true);
 	} else {

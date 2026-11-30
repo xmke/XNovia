@@ -88,7 +88,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
             $LimitDate = mktime (0,0,0, $SelMonth, $SelDay, $SelYear );
             if ($LimitDate != false) {
                 Database::query('DELETE FROM {{table}} WHERE `message_time` <= ?;', 'messages', [$LimitDate]);
-                Database::query('DELETE FROM {{table}} WHERE `time` <= ?;', 'rw', [$LimitDate]);
+                Database::query('DELETE FROM {{table}} WHERE `time` <= ?;', 'combat_reports', [$LimitDate]);
             }
         }
 

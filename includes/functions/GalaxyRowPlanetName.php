@@ -53,7 +53,7 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 		$ownerId != $user['id']) {
 		$Inactivity = pretty_time_hour(time() - $GalaxyRowPlanet['last_update']);
 	}
-	if ($GalaxyRowPlanet && $GalaxyRowPlanet["destruyed"] == 0) {
+	if ($GalaxyRowPlanet && $GalaxyRowPlanet["destroyed"] == 0) {
 		if ($HavePhalanx <> 0) {
 			if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
 				$Range = GetPhalanxRange ( $HavePhalanx );
@@ -81,7 +81,7 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 				$Result .= " (".$Inactivity.")";
 			}
 		}
-	} elseif (isset($GalaxyRowPlanet["destruyed"]) && $GalaxyRowPlanet["destruyed"] != 0) {
+	} elseif (isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] != 0) {
 		$Result .= $lang['gl_destroyedplanet'];
 	}
 

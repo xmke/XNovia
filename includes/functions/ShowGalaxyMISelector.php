@@ -31,7 +31,7 @@
 function ShowGalaxyMISelector ( $Galaxy, $System, $Planet, $Current, $MICount ) {
 	global $lang;
 
-	$Result  = "<form action=\"raketenangriff.php?c=".$Current."&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."\" method=\"POST\">";
+	$Result  = "<form action=\"missile_attack.php?c=".$Current."&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."\" method=\"POST\">";
 	$Result .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
 	$Result .= "<tr>";
 	$Result .= "<table border=\"0\">";

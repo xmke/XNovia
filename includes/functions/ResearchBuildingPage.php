@@ -36,11 +36,11 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 
 	$NoResearchMessage = "";
 	$bContinue         = true;
-	// Deja est qu'il y a un laboratoire sur la planete ???
+	// A research lab is required
 	if ($CurrentPlanet[$resource[31]] == 0) {
 		message($lang['no_laboratory'], $lang['Research']);
 	}
-	// Ensuite ... Est ce que la labo est en cours d'upgrade ?
+	// Is the lab being upgraded?
 	if (!CheckLabSettingsInQueue ( $CurrentPlanet )) {
 		$NoResearchMessage = $lang['labo_on_update'];
 		$bContinue         = false;
@@ -144,9 +144,9 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 					$LevelToDo = 1 + $CurrentUser[$resource[$Tech]];
 					if ($CanBeDone) {
 						if (!CheckLabSettingsInQueue ( $CurrentPlanet )) {
-							// Le laboratoire est cours de construction ou d'evolution
+							// The lab is being built or upgraded
 							// The configuration disallows research during
-							// que le labo est en construction ou evolution !
+							// while the lab is being upgraded
 							if ($LevelToDo == 1) {
 								$TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."</font>";
 							} else {
@@ -175,7 +175,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 				} else {
 					// Construction is in progress.
 					if ($ThePlanet["b_tech_id"] == $Tech) {
-						// C'est le technologie en cours de recherche
+						// This technology is being researched
 						$bloc = $lang + ['csrf_token' => csrfToken()];
 						if ($ThePlanet['id'] != $CurrentPlanet['id']) {
 							// Research is taking place on another planet.
@@ -184,7 +184,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 							$bloc['tech_home']  = $ThePlanet["id"];
 							$bloc['tech_id']    = $ThePlanet["b_tech_id"];
 						} else {
-							// Ca se passe sur la planete actuelle
+							// Research on the current planet
 							$bloc['tech_time']  = $CurrentPlanet["b_tech"] - time();
 							$bloc['tech_name']  = "";
 							$bloc['tech_home']  = $CurrentPlanet["id"];
@@ -192,7 +192,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 						}
 						$TechnoLink  = $MustacheEngine->render($TechScrTPL, $bloc);
 					} else {
-						// Technologie pas en cours recherche
+						// Technology not being researched
 						$TechnoLink  = "<center>-</center>";
 					}
 				}
@@ -210,8 +210,4 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 	display( $Page, $lang['Research'] );
 }
 
-// History revision
-// 1.0 - Initial release with modularization, rewrite, comments and formatting.
-// 1.1 - BUG affichage de la techno en cours
-// 1.2 - Allow active research to be canceled cleanly.
 ?>

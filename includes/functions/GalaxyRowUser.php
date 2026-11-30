@@ -31,55 +31,55 @@
 function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2Points) {
 	global $lang, $user, $game_config;
 
-	// Joueur
+	// Player
 	$Result  = "<th width=150>";
 	if(isset($GalaxyRowPlanet)){
-		if ($GalaxyRowUser && isset($GalaxyRowPlanet["destruyed"]) && $GalaxyRowPlanet["destruyed"] == 0) {
+		if ($GalaxyRowUser && isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] == 0) {
             $NoobProt = $game_config['noobprotection'] ?? 0;
             $NoobTime = $game_config['noobprotectiontime'] ?? 0;
             $NoobMulti = $game_config['noobprotectionmulti'] ?? 0;
             $RowUserPoints = $User2Points['total_points'] ?? 0;
             $CurrentLevel = $CurrentPoints * $NoobMulti;
             $RowUserLevel = $RowUserPoints * $NoobMulti;
-			if       ($GalaxyRowUser['bana'] == 1 AND
-					  $GalaxyRowUser['urlaubs_modus'] == 1) {
-				$Systemtatus2 = $lang['vacation_shortcut']." <a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
-				$Systemtatus  = "<span class=\"vacation\">";
-			} elseif ($GalaxyRowUser['bana'] == 1) {
-				$Systemtatus2 = "<a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
-				$Systemtatus  = "";
-			} elseif ($GalaxyRowUser['urlaubs_modus'] == 1) {
-				$Systemtatus2 = "<span class=\"vacation\">".$lang['vacation_shortcut']."</span>";
-				$Systemtatus  = "<span class=\"vacation\">";
+			if       ($GalaxyRowUser['banned'] == 1 AND
+					  $GalaxyRowUser['vacation_mode'] == 1) {
+				$StatusLabel = $lang['vacation_shortcut']." <a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
+				$StatusOpen  = "<span class=\"vacation\">";
+			} elseif ($GalaxyRowUser['banned'] == 1) {
+				$StatusLabel = "<a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
+				$StatusOpen  = "";
+			} elseif ($GalaxyRowUser['vacation_mode'] == 1) {
+				$StatusLabel = "<span class=\"vacation\">".$lang['vacation_shortcut']."</span>";
+				$StatusOpen  = "<span class=\"vacation\">";
 			} elseif ($GalaxyRowUser['onlinetime'] < (time()-60 * 60 * 24 * 7) AND
 					  $GalaxyRowUser['onlinetime'] > (time()-60 * 60 * 24 * 28)) {
-				$Systemtatus2 = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span>";
-				$Systemtatus  = "<span class=\"inactive\">";
+				$StatusLabel = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span>";
+				$StatusOpen  = "<span class=\"inactive\">";
 			} elseif ($GalaxyRowUser['onlinetime'] < (time()-60 * 60 * 24 * 28)) {
-				$Systemtatus2 = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span><span class=\"longinactive\"> ".$lang['inactif_28_shortcut']."</span>";
-				$Systemtatus  = "<span class=\"longinactive\">";
+				$StatusLabel = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span><span class=\"longinactive\"> ".$lang['inactif_28_shortcut']."</span>";
+				$StatusOpen  = "<span class=\"longinactive\">";
 			} elseif ($RowUserLevel < $CurrentPoints AND
 					  $NoobProt == 1 AND
 					  $NoobTime * 1000 > $RowUserPoints) {
-				$Systemtatus2 = "<span class=\"noob\">".$lang['weak_player_shortcut']."</span>";
-				$Systemtatus  = "<span class=\"noob\">";
+				$StatusLabel = "<span class=\"noob\">".$lang['weak_player_shortcut']."</span>";
+				$StatusOpen  = "<span class=\"noob\">";
 			} elseif ($RowUserPoints > $CurrentLevel AND
 					  $NoobProt == 1 AND
 					  $NoobTime * 1000 > $CurrentPoints) {
-				$Systemtatus2 = $lang['strong_player_shortcut'];
-				$Systemtatus  = "<span class=\"strong\">";
+				$StatusLabel = $lang['strong_player_shortcut'];
+				$StatusOpen  = "<span class=\"strong\">";
 			} else {
-				$Systemtatus2 = "";
-				$Systemtatus  = "";
+				$StatusLabel = "";
+				$StatusOpen  = "";
 			}
-			$Systemtatus4 = isset($User2Points['total_rank']) ? $User2Points['total_rank'] : '';
-			if ($Systemtatus2 != '') {
-				$Systemtatus6 = "<font color=\"white\">(</font>";
-				$Systemtatus7 = "<font color=\"white\">)</font>";
+			$PlayerRank = isset($User2Points['total_rank']) ? $User2Points['total_rank'] : '';
+			if ($StatusLabel != '') {
+				$StatusPrefix = "<font color=\"white\">(</font>";
+				$StatusSuffix = "<font color=\"white\">)</font>";
 			}
-			if ($Systemtatus2 == '') {
-				$Systemtatus6 = "";
-				$Systemtatus7 = "";
+			if ($StatusLabel == '') {
+				$StatusPrefix = "";
+				$StatusSuffix = "";
 			}
 			$admin = "";
 			if ($GalaxyRowUser['authlevel'] == LEVEL_ADMIN) {
@@ -89,17 +89,17 @@ function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2P
 			} else if ($GalaxyRowUser['authlevel'] == LEVEL_MODERATOR) {
 				$admin = "<font color=\"skyblue\"><blink>M</blink></font>";
 			}
-			$Systemtart = isset($User2Points['total_rank']) ? $User2Points['total_rank'] : 1;
-			if (strlen($Systemtart) < 3) {
-				$Systemtart = 1;
+			$StatsStart = isset($User2Points['total_rank']) ? $User2Points['total_rank'] : 1;
+			if (strlen($StatsStart) < 3) {
+				$StatsStart = 1;
 			} else {
-				$Systemtart = (floor( $User2Points['total_rank'] / 100 ) * 100) + 1;
+				$StatsStart = (floor( $User2Points['total_rank'] / 100 ) * 100) + 1;
 			}
 			$Result .= "<a style=\"cursor: pointer;\"";
 			$Result .= " onmouseover='return overlib(\"";
 			$Result .= "<table width=190>";
 			$Result .= "<tr>";
-			$Result .= "<td class=c colspan=2>".$lang['Player']." ".e($GalaxyRowUser['username'])." ".$lang['Place']." ".$Systemtatus4."</td>";
+			$Result .= "<td class=c colspan=2>".$lang['Player']." ".e($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
 			$Result .= "</tr><tr>";
 			if ($GalaxyRowUser['id'] != $user['id']) {
 				$Result .= "<td><a href=messages.php?mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
@@ -107,17 +107,17 @@ function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2P
 				$Result .= "<td><a href=buddy.php?a=2&u=".$GalaxyRowUser['id'].">".$lang['gl_buddyreq']."</a></td>";
 				$Result .= "</tr><tr>";
 			}
-			$Result .= "<td><a href=stat.php?who=player&start=".$Systemtart.">".$lang['gl_stats']."</a></td>";
+			$Result .= "<td><a href=stat.php?who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
 			$Result .= "</tr>";
 			$Result .= "</table>\"";
 			$Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
 			$Result .= " onmouseout='return nd();'>";
-			$Result .= $Systemtatus;
+			$Result .= $StatusOpen;
 			$Result .= $GalaxyRowUser["username"]."</span>";
-			$Result .= $Systemtatus6;
-			$Result .= $Systemtatus;
-			$Result .= $Systemtatus2;
-			$Result .= $Systemtatus7." ".$admin;
+			$Result .= $StatusPrefix;
+			$Result .= $StatusOpen;
+			$Result .= $StatusLabel;
+			$Result .= $StatusSuffix." ".$admin;
 			$Result .= "</span></a>";
 		}
 	}

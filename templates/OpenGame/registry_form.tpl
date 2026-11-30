@@ -31,7 +31,7 @@
      if (event.which==60 || event.which==62) return false;"></th>
 </tr>
 <tr>
-{{{code_secu}}}
+{{{captcha_code}}}
 <th>{{{affiche}}}</th>
 </tr>
 <tr>

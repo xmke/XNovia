@@ -254,9 +254,9 @@ switch ($mode) {
             $QryAddAdmGlx .= "`id_planet`         = '1'; ";
             Database::query($QryAddAdmGlx, 'galaxy');
 
-            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedGalaxyPos';", 'config');
-            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedSystemPos';", 'config');
-            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastSettedPlanetPos';", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedGalaxyPos';", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedSystemPos';", 'config');
+            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedPlanetPos';", 'config');
             Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
             $subTpl = gettemplate ('install/ins_acc_done');

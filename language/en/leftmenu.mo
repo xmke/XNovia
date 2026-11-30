@@ -33,7 +33,7 @@
 $lang['Multiverse']   = '<b>XNova</b> Uni';
 
 $lang['Overview']     = 'Overview';
-$lang['Officiers']    = 'Officers';
+$lang['Officers']    = 'Officers';
 
 $lang['Buildings']    = 'Buildings';
 $lang['Research']     = 'Research';
@@ -44,8 +44,8 @@ $lang['multi']      = 'Declaration of multi';
 
 $lang['Resources']    = 'Resources';
 $lang['Imperium']     = 'Empire';
-$lang['Marchand']     = 'Merchant';
-$lang['Annonces']     = 'Classified Ad\'';
+$lang['Merchant']     = 'Merchant';
+$lang['Announcements']     = 'Classified Ad\'';
 $lang['Technology']   = 'Technology';
 
 $lang['Galaxy']       = 'Galaxy';
@@ -103,7 +103,7 @@ $lang['adm_unban']    = 'Unban';
 
 $lang['adm_updpt']    = 'Points Update';
 $lang['adm_msg']      = 'Message List';
-$lang['adm_md5']      = 'Encryption Tool';
+$lang['adm_mass_message'] = 'Message all players';
 $lang['adm_build']    = 'Queue production';
 
 $lang['adm_error']    = 'Error\'s';

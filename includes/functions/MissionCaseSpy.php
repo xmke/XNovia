@@ -110,8 +110,8 @@ function MissionCaseSpy ( $FleetRow ) {
 	SendSimpleMessage($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . "<br />" . $AttackLink . $MessageEnd);
 
 	$TargetMessage  = $lang['sys_mess_spy_ennemyfleet'] . " " . htmlspecialchars($CurrentPlanet['name'] ?? '');
-	$TargetMessage .= " " . BuildPlanetAdressLink($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";
-	$TargetMessage .= $lang['sys_mess_spy_seen_at'] . " " . htmlspecialchars($TargetPlanet['name']) . " " . BuildPlanetAdressLink($TargetPlanet) . ".";
+	$TargetMessage .= " " . BuildPlanetAddressLink($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";
+	$TargetMessage .= $lang['sys_mess_spy_seen_at'] . " " . htmlspecialchars($TargetPlanet['name']) . " " . BuildPlanetAddressLink($TargetPlanet) . ".";
 	SendSimpleMessage($TargetUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_spy_control'], $lang['sys_mess_spy_activity'], $TargetMessage);
 
 	if ($ProbesLost) {

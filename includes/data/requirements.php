@@ -3,7 +3,7 @@
 // Planet buildings requirements
 // {{{
     Legacies_Empire::ID_BUILDING_FUSION_REACTOR => array(
-        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHETISER => 5,
+        Legacies_Empire::ID_BUILDING_DEUTERIUM_SYNTHESIZER => 5,
         Legacies_Empire::ID_RESEARCH_ENERGY_TECHNOLOGY     => 3
         ),
 
@@ -181,7 +181,7 @@
         Legacies_Empire::ID_BUILDING_SHIPYARD => 1
         ),
 
-    Legacies_Empire::ID_SHIP_DESTRUCTOR => array(
+    Legacies_Empire::ID_SHIP_DESTROYER => array(
         Legacies_Empire::ID_BUILDING_SHIPYARD              => 9,
         Legacies_Empire::ID_RESEARCH_HYPERSPACE_DRIVE      => 6,
         Legacies_Empire::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 5

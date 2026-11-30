@@ -39,7 +39,6 @@ foreach($lang['changelog'] as $a => $b)
 	$ChangeList[] = array('version_number' => $a, 'description' => $b);
 }
 
-
 $lang['changelist'] = $ChangeList;
 
 $page = $MustacheEngine->render(gettemplate('changelog_body'), $lang);

@@ -14,7 +14,7 @@
 	<th><input name="metal" type="text" value="0" /></th>
 </tr><tr>
 	<th>{{Crystal}}</td>
-	<th><input name="cristal" type="text" value="0" /></th>
+	<th><input name="crystal_amount" type="text" value="0" /></th>
 </tr><tr>
 	<th>{{Deuterium}}</td>
 	<th><input name="deut" type="text" value="0" /></th>

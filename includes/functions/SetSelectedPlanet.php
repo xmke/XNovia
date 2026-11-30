@@ -42,7 +42,7 @@ function SetSelectedPlanet ( &$CurrentUser )
 		$RestorePlanet == 0) {
 		$IsPlanetMine   = Database::fetch('SELECT `id` FROM {{table}} WHERE `id` = ? AND `id_owner` = ?;', 'planets', [$SelectPlanet, $CurrentUser['id']]);
 		if ($IsPlanetMine) {
-			// Ouaip elle est a moi ... Donc ... on met la met comme planete courrante
+			// The planet belongs to the player: make it the current planet
 			$CurrentUser['current_planet'] = $SelectPlanet;
 			// Persist the selected planet as well.
 			Database::query('UPDATE {{table}} SET `current_planet` = ? WHERE `id` = ?;', 'users', [$SelectPlanet, $CurrentUser['id']]);

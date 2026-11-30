@@ -52,7 +52,7 @@ while($u = $query->fetch(PDO::FETCH_ASSOC)){
 }
 
 if ($i=="0")
- $parse['banned'] .= "<tr><th class=b colspan=5>Il n'y a pas de joueurs bannis</th></tr>";
+ $parse['banned'] .= "<tr><th class=b colspan=5>" . $lang['banned_none'] . "</th></tr>";
 else
   $parse['banned'] .= "<tr><th class=b colspan=5>Il y a {$i} joueurs bannis</th></tr>";
 

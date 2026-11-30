@@ -56,9 +56,6 @@ function GalaxyLegendPopup () {
 	$Result .= "\");' onmouseout='return nd();'>";
 	$Result .= $lang['Legend']."</a>";
 
-
-
-
 	return $Result;
 }
 

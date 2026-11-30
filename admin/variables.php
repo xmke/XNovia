@@ -33,11 +33,10 @@ define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
-	if ($user['authlevel'] == LEVEL_ADMIN) { //Visible uniquement aux administrateurs
+	if ($user['authlevel'] == LEVEL_ADMIN) { // Administrators only
 
-		die(phpinfo()); //Faisons simple et lisible.
+		die(phpinfo());
 
-		
 	} else {
 		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
 	}

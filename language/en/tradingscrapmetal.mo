@@ -32,7 +32,7 @@ $lang['Intergalactic_merchant'] = 'Intergalactic Trader';
 $lang['Merchant_text_decript'] = 'A intergalatic trader is by.  You may sell him espionage probe\'s for 1k crystal.';
 $lang['How_much_want_exchange'] = 'How many probes do you exchange';
 $lang['Merchant_give_you'] = 'The trader offer\'s you %n crystal';
-$lang['Spionagesonde'] = 'Espionage Probe';
+$lang['Espionage_probe'] = 'Espionage Probe';
 $lang['Exchange'] = 'Exchange';
 
 ?>

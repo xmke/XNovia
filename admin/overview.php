@@ -38,7 +38,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
 			$requestedSort = $_GET['type'] ?? '';
-			$TypeSort = in_array($requestedSort, ['id', 'user_lastip', 'username', 'galaxy', 'system', 'planet', 'user_agent', 'current_page', 'ally_name', 'email', 'xpraid', 'xpminier', 'urlaubs_modus', 'bana', 'onlinetime'], true) ? $requestedSort : 'id';
+			$TypeSort = in_array($requestedSort, ['id', 'user_lastip', 'username', 'galaxy', 'system', 'planet', 'user_agent', 'current_page', 'ally_name', 'email', 'xp_raid', 'xp_miner', 'vacation_mode', 'banned', 'onlinetime'], true) ? $requestedSort : 'id';
 		} else {
 			$TypeSort = "id";
 		}
@@ -51,8 +51,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['mf']                = "Hauptframe";
 		$parse['adm_ov_data_yourv'] = VERSION;
 
-		$Last15Mins = Database::query("SELECT `id`, `user_lastip`, `username`, `galaxy`, `system`, `planet`, `user_agent`, `current_page`, `ally_name`,`email`, `xpraid`, `xpminier`, `urlaubs_modus`, `bana`, `onlinetime` FROM {{table}} WHERE `onlinetime` >= ? ORDER BY `". $TypeSort ."` ASC;", 'users', [time() - 15 * 60]);
-		
+		$Last15Mins = Database::query("SELECT `id`, `user_lastip`, `username`, `galaxy`, `system`, `planet`, `user_agent`, `current_page`, `ally_name`,`email`, `xp_raid`, `xp_miner`, `vacation_mode`, `banned`, `onlinetime` FROM {{table}} WHERE `onlinetime` >= ? ORDER BY `". $TypeSort ."` ASC;", 'users', [time() - 15 * 60]);
 
 		$Count      = 0;
 		$Color      = "lime";
@@ -84,16 +83,15 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$Bloc['adm_ov_data_pict']    = "m.gif";
 			$PrevIP                      = $TheUser['user_lastip'];
 
-			//Tweaks vue générale
+			// Overview tweaks
 			$Bloc['usr_email']    = $TheUser['email'];
-			$Bloc['usr_xp_raid']    = $TheUser['xpraid'];
-			$Bloc['usr_xp_min']    = $TheUser['xpminier'];
-			$Bloc['state_vacancy']     = $TheUser['urlaubs_modus'] == 1 ? $lang['adm_ul_yes'] : $lang['adm_ul_no'];
-			$Bloc['is_banned']         = $TheUser['bana'] == 1 ? $lang['adm_ul_yes'] : $lang['adm_ul_no'];
+			$Bloc['usr_xp_raid']    = $TheUser['xp_raid'];
+			$Bloc['usr_xp_min']    = $TheUser['xp_miner'];
+			$Bloc['state_vacancy']     = $TheUser['vacation_mode'] == 1 ? $lang['adm_ul_yes'] : $lang['adm_ul_no'];
+			$Bloc['is_banned']         = $TheUser['banned'] == 1 ? $lang['adm_ul_yes'] : $lang['adm_ul_no'];
 			$Bloc['usr_planet_gal']    = $TheUser['galaxy'];
 			$Bloc['usr_planet_sys']    = $TheUser['system'];
 			$Bloc['usr_planet_pos']    = $TheUser['planet'];
-
 
 			$parse['adm_ov_data_table'] .= $MustacheEngine->render( $RowsTPL, $Bloc );
 			$Count++;

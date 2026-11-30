@@ -10,10 +10,10 @@
 
 
 
-	{{{Have_new_level_mineur}}}
+	{{{Have_new_level_miner}}}
 	{{{Have_new_level_raid}}}
 	<tr><th>{{Server_time}}</th>
-	<th colspan="3"><div id="dateheure"></div></th></tr>
+	<th colspan="3"><div id="clock" data-template="{{clock_text}}"></div></th></tr>
 	<tr><th>{{MembersOnline}}</th>
 	<th colspan="3">{{NumberMembersOnline}}</th></tr>
 	{{#OverviewNewsFrame_Enabled}}
@@ -31,12 +31,12 @@
 	<th>{{Developed_fields}}</th>
 	<th colspan="3" align="center"><div  style="border: 1px solid rgb(153, 153, 255); width: 400px;"><div  id="CaseBarre" style="background-color: {{case_barre_barcolor}}; width: {{case_barre}}px;"><font color="#CCF19F">{{case_pourcentage}}</font></div></th>
 	<tr><tr><th>{{ov_off_level}}</th><th colspan="3" align="center"><table border="0" width="100%"><tbody><tr>
-		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{lvl_minier}}</b></td>
+		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{lvl_miner}}</b></td>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_raids}} : {{lvl_raid}}</b></td></tr></tbody></table></th></tr>
 	<tr><th>{{ov_off_expe}}</th>
 	<th colspan="3" align="center"><table border="0" width="100%"><tbody><tr>
-		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{xpminier}} / {{lvl_up_minier}}</b></td>
-		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_raids}} : {{xpraid}} / {{lvl_up_raid}}</b></td></tr></tbody></table></th></tr>
+		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{xp_miner}} / {{lvl_up_miner}}</b></td>
+		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_raids}} : {{xp_raid}} / {{lvl_up_raid}}</b></td></tr></tbody></table></th></tr>
 	<th>{{Temperature}}</th>
 	<th colspan="3">{{ov_temp_from}} {{planet_temp_min}}{{ov_temp_unit}} {{ov_temp_to}} {{planet_temp_max}}{{ov_temp_unit}}</th></tr>
 	<tr><th>{{Position}}</th>
@@ -73,9 +73,9 @@
 		<td align="right" width="50%" style="background-color: transparent;"><b>{{NumberOfRaids}} :</b></td>
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids}}</b></td></tr>
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{RaidsWin}} :</b></td>
-		<td align="left" width="50%" style="background-color: transparent;"><b>{{raidswin}}</b></td></tr></tr>
+		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_won}}</b></td></tr></tr>
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{RaidsLoose}} :</b></td>
-		<td align="left" width="50%" style="background-color: transparent;"><b>{{raidsloose}}</b></td></tr></tbody></table></th></tr>
+		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_lost}}</b></td></tr></tbody></table></th></tr>
 	{{{bannerframe}}}
 </table>
 <br>

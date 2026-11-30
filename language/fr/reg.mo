@@ -47,7 +47,7 @@ $lang['GameName']          = 'Pseudo';
 $lang['accept']            = 'J\'accèpte le règlement';
 $lang['signup']            = ' S\'enregistrer ';
 $lang['neededpass']        = 'Mot de passe';
-$lang['code_secu']          = 'Securite';
+$lang['captcha_code']          = 'Securite';
 
 // Send
 $lang['mail_welcome']      = 'Merci beaucoup de votre inscription à notre jeu ({gameurl}) \nVotre mot de passe est : {password}\n\nBon amusement !\n{gameurl}';
@@ -59,7 +59,7 @@ $lang['text_message_ig']   = 'Bienvenue sur XNova, nous vous souhaitons bon jeu 
 
 
 // Errors
-$lang['error_secu']        = 'Code de securite invalide !<br />';
+$lang['error_captcha']        = 'Code de securite invalide !<br />';
 $lang['error_mail']        = 'E-mail invalide !<br />';
 $lang['error_planet']      = 'Erreur dans votre nom de planète !.<br />';
 $lang['error_hplanetnum']  = 'Vous devez utiliser des caractères alphanumérique pour votre nom de planète !<br />';

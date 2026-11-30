@@ -45,7 +45,7 @@
 	<td class="c" colspan="2">{{galaxyvision_options}}</td>
 </tr><tr>
 	<th><a title="{{spy_cant_tip}}">{{spy_cant}}</a></th>
-	<th><input name="spio_anz" maxlength="2" size="2" value="{{opt_probe_data}}" type="text"></th>
+	<th><input name="spy_probe_count" maxlength="2" size="2" value="{{opt_probe_data}}" type="text"></th>
 </tr><tr>
 	<th>{{tooltip_time}}</th>
 	<th><input name="settings_tooltiptime" maxlength="2" size="2" value="{{opt_toolt_data}}" type="text"> {{seconds}}</th>
@@ -74,10 +74,10 @@
 	<td class="c" colspan="2">{{delete_vacations}}</td>
 </tr><tr>
 	<th><a title="{{vacations_tip}}">{{mode_vacations}}</a></th>
-	<th><input name="urlaubs_modus" type="checkbox"></th>
+	<th><input name="vacation_mode" type="checkbox"></th>
 </tr><tr>
 	<th><a title="{{deleteaccount_tip}}">{{deleteaccount}}</a></th>
-	<th><input name="db_deaktjava" type="checkbox"{{#opt_delac_data}} checked{{/opt_delac_data}}></th>
+	<th><input name="delete_account" type="checkbox"{{#opt_delac_data}} checked{{/opt_delac_data}}></th>
 </tr><tr>
 	<th colspan="2"><input value="{{save_settings}}" type="submit"></th>
 </tr>

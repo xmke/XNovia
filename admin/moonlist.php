@@ -52,9 +52,9 @@ $parse['moon'] = '';
 		}
 
 		if ($i == "1")
-			$parse['moon'] .= "<tr><th class=b colspan=6>Il y a qu'une seule lune</th></tr>";
+			$parse['moon'] .= "<tr><th class=b colspan=6>" . $lang['adm_single_moon'] . "</th></tr>";
 		else
-			$parse['moon'] .= "<tr><th class=b colspan=6>Il y a {$i} lunes</th></tr>";
+			$parse['moon'] .= "<tr><th class=b colspan=6>" . sprintf($lang['adm_moon_count'], $i) . "</th></tr>";
 
 		display($MustacheEngine->render(gettemplate('admin/moonlist_body'), $parse), 'Lunalist' , false, true);
 	} else {
