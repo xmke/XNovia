@@ -98,12 +98,15 @@ if (empty($user) && !defined('DISABLE_IDENTITY_CHECK')) {
     exit(0);
 }
 
+<<<<<<< HEAD
 if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authlevel'] === LEVEL_PLAYER) {
     http_response_code(503);
     header('Retry-After: 300');
     message(nl2br(htmlspecialchars(stripslashes($game_config['close_reason'] ?? 'Maintenance'))), $game_config['game_name']);
 }
 
+=======
+>>>>>>> 86b4b49d24d9af11712c0c056ebe89468824c494
 if (!empty($user) && !defined('QRYLESS')) {
     ProcessDueFleets();
     require ROOT_PATH . 'rak.php';

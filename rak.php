@@ -74,8 +74,12 @@ foreach ($pendingMissiles as $id) {
             $remaining = [];
             foreach ($fields as $index => $field) {
                 $assignments[] = "`{$field}` = ?";
+<<<<<<< HEAD
                 // MySQL interprets an integer bound to an ENUM as its ordinal.
                 $remaining[] = (string) (int) $impact['remaining'][$index];
+=======
+                $remaining[] = (int) $impact['remaining'][$index];
+>>>>>>> 86b4b49d24d9af11712c0c056ebe89468824c494
             }
             Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE id = ?', 'planets', [...$remaining, $target['id']]);
             $destroyed = array_sum(array_slice($impact['destroyed'], 0, 9));
