@@ -77,6 +77,10 @@ function mymail($to, $title, $body, $from = '')
 if ($_POST) {
     $errors = 0;
     $errorlist = "";
+    foreach (['email', 'planet', 'character', 'passwrd', 'rgt'] as $field) {
+        $value = $_POST[$field] ?? '';
+        $_POST[$field] = is_string($value) ? $value : '';
+    }
 
 //si la secu est active
 

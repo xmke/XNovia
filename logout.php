@@ -37,6 +37,6 @@ require_once dirname(__FILE__) . '/common.php';
 includeLang('logout');
 
 session_destroy();
-setcookie('nova-cookie', NULL, 0);
+setcookie('nova-cookie', '', time() - 3600);
 
 message($lang['see_you'], $lang['session_closed'], 'login.php');

@@ -157,7 +157,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
     if (isset($_GET['action'])) {
         $bloc = $lang;
 
-        $_SESSION['CSRF'] = sha1(uniqid(null, true));
+        $_SESSION['CSRF'] = bin2hex(random_bytes(20));
         $bloc['csrf_hack'] = $_SESSION['CSRF'];
 
         switch ($_GET['action']){

@@ -407,8 +407,6 @@ function SimulateLegacyCombat($attackerData, $defenderData, $attackerShips, $def
 								}
 							}
 
-							srand((float) microtime() * 10000000);
-
 							$rand = @array_rand($randomDefenders['a']);
 							$explode = explode("|", $rand);
 							$targetShotsById = $explode[0];
@@ -539,8 +537,6 @@ function SimulateLegacyCombat($attackerData, $defenderData, $attackerShips, $def
 									unset($randomAttackers['a'][$idx]);
 								}
 							}
-
-							srand((float) microtime() * 10000000);
 
 							$rand = @array_rand($randomAttackers['a']);
 							$explode = explode("|", $rand);

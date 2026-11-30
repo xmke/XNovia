@@ -93,7 +93,7 @@ function MissionCaseSpy ( $FleetRow ) {
 						if ($TargetForce > 100) {
 							$TargetForce = 100;
 						}
-						$TargetChances = rand(0, $TargetForce);
+						$TargetChances = rand(0, (int) $TargetForce);
 						$SpyerChances  = rand(0, 100);
 						if ($TargetChances >= $SpyerChances) {
 							$DestProba = sprintf( $lang['sys_mess_spy_lostproba'], $TargetChances);

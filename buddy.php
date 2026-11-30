@@ -64,10 +64,12 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 	$buddy = Database::fetch('SELECT * FROM {{table}} WHERE sender=? AND owner=? OR sender=? AND owner=?', 'buddy', [$uid, $u, $u, $uid]);
 
 	if ( !$buddy ) {
-		if ( strlen( $_POST['text'] ) > 5000 ) {
+		$text = $_POST['text'] ?? '';
+		$text = is_string($text) ? $text : '';
+		if ( strlen($text) > 5000 ) {
 			message( "Le texte ne doit pas faire plus de 5000 caract&egrave;res !", "Erreur" );
 		}
-		$text = strip_tags( $_POST['text'] ) ;
+		$text = strip_tags($text);
 		Database::query('INSERT INTO {{table}} SET sender=?, owner=?, active=0, text=?', 'buddy', [$uid, $u, $text]);
 		message( $lang['Request_sent'], $lang['Buddy_request'], 'buddy.php' );
 	} else {

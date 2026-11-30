@@ -45,15 +45,18 @@ require_once dirname(__FILE__) .'/common.php';
 		$protectiontime = 9999999999999999;
 	}
 
-	$fleetarray  = unserialize(base64_decode(str_rot13($_POST["usedfleet"])));
+	$encodedFleet = $_POST['usedfleet'] ?? '';
+	$fleetarray = is_string($encodedFleet) && $encodedFleet !== ''
+		? unserialize(base64_decode(str_rot13($encodedFleet)), ['allowed_classes' => false])
+		: [];
 
-	if (!is_array($fleetarray)) {
+	if (!is_array($fleetarray) || $fleetarray === []) {
 		message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
 	// Verify that the planet has enough ships.
 	foreach ($fleetarray as $Ship => $Count) {
-		if ($Count > $CurrentPlanet[$resource[$Ship]]) {
+		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || $Count > $CurrentPlanet[$resource[$Ship]]) {
 			message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 	}

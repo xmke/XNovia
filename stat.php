@@ -97,7 +97,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_alliancetable_header'), $parse);
 
-		$start = floor($range / 100 % 100) * 100;
+		$start = (intdiv((int) $range, 100) % 100) * 100;
 		$query = Database::query("SELECT * FROM {{table}} WHERE `stat_type` = '2' AND `stat_code` = '1' ORDER BY `". $Order ."` DESC LIMIT ?,100;", 'statpoints', [(int) $start]);
 
 		$start++;
@@ -150,7 +150,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_playertable_header'), $parse);
 
-		$start = floor($range / 100 % 100) * 100;
+		$start = (intdiv((int) $range, 100) % 100) * 100;
 
 		$query = <<<SQL_EOF
 		SELECT 

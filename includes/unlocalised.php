@@ -158,9 +158,10 @@ function GetFleetConsumption ($FleetArray, $SpeedFactor, $MissionDuration, $Miss
 // Format a duration in days, hours, minutes and seconds.
 function pretty_time ($seconds) {
     $day = floor($seconds / (24 * 3600));
-    $hs = floor($seconds / 3600 % 24);
-    $ms = floor($seconds / 60 % 60);
-    $sr = floor($seconds / 1 % 60);
+    $wholeSeconds = (int) $seconds;
+    $hs = intdiv($wholeSeconds, 3600) % 24;
+    $ms = intdiv($wholeSeconds, 60) % 60;
+    $sr = $wholeSeconds % 60;
 
     if ($hs < 10) { $hh = "0" . $hs; } else { $hh = $hs; }
     if ($ms < 10) { $mm = "0" . $ms; } else { $mm = $ms; }
@@ -177,7 +178,7 @@ function pretty_time ($seconds) {
 
 // Format a duration in minutes.
 function pretty_time_hour ($seconds) {
-    $min = floor($seconds / 60 % 60);
+    $min = intdiv((int) $seconds, 60) % 60;
 
     $time = '';
     if ($min != 0) { $time .= $min . 'min '; }

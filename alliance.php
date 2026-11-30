@@ -870,7 +870,7 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 			$u['i'] = $i;
 			// Days inactive.
 			$u['points'] = "" . pretty_number($UserPoints['total_points']) . "";
-			$days = floor(round(time() - $u["onlinetime"]) / 3600 % 24);
+			$days = intdiv(time() - (int) $u['onlinetime'], 3600) % 24;
 			$u["onlinetime"] = str_replace("%s", $days, "%s d");
 			// Rank name.
 			if ($ally['ally_owner'] == $u['id']) {

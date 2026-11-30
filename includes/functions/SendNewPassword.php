@@ -46,11 +46,9 @@
     $Taille=6;
 
 
-    srand((float)microtime()*1000000);
-
      for($i=0;$i<$Taille;$i++){
 
-      $CaracterBoucle=rand(0,$Count-1);
+      $CaracterBoucle=random_int(0,$Count-1);
 
       $NewPass=$NewPass.substr($Caracters,$CaracterBoucle,1);
       }

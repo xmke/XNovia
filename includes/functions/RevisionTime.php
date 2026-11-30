@@ -29,6 +29,7 @@
  */
 
 function RevisionTime ($seconds) {
+	$seconds   = (int) $seconds;
 	$days      = floor($seconds / 86400);
 	$hours     = (floor(($seconds % 86400) / 3600));
 	$minutes   = floor(($seconds % 3600) / 60);

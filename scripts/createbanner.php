@@ -232,7 +232,6 @@ class Legacies_Block_Image_Png
         }
 
         imagePng($gdHandler);
-        imageDestroy($gdHandler);
 
         $imageData = ob_get_contents();
         ob_end_clean();

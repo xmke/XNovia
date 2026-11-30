@@ -140,7 +140,7 @@ function MissionCaseExpedition ( $FleetRow ) {
 				if ($FleetCapacity > 5000) {
 					$MinCapacity = $FleetCapacity - 5000;
 					$MaxCapacity = $FleetCapacity;
-					$FoundGoods  = rand($MinCapacity, $MaxCapacity);
+					$FoundGoods  = rand((int) $MinCapacity, (int) $MaxCapacity);
 					$FoundMetal  = intval($FoundGoods / 2);
 					$FoundCrist  = intval($FoundGoods / 4);
 					$FoundDeute  = intval($FoundGoods / 6);

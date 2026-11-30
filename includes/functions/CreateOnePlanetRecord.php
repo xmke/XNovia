@@ -47,7 +47,8 @@ function PlanetSizeRandomiser ($Position, $HomeWorld = false) {
 	} else {
 		$PlanetFields     = $game_config['initial_fields'];
 	}
-	$PlanetSize           = ($PlanetFields ^ (14 / 1.5)) * 75;
+	// Preserve the legacy XOR formula and its integer operands.
+	$PlanetSize           = ((int) $PlanetFields ^ 9) * 75;
 
 	$return['diameter']   = $PlanetSize;
 	$return['field_max']  = $PlanetFields;
@@ -70,7 +71,6 @@ function CreateOnePlanetRecord($Galaxy, $System, $Position, $PlanetOwnerID, $Pla
 	// C'est donc aussi que je ne peux pas m'y poser !!
 	if (!$PlanetExist) {
 		$planet                      = PlanetSizeRandomiser ($Position, $HomeWorld);
-		$planet['diameter']          = ($planet['field_max'] ^ (14 / 1.5)) * 75 ;
 		$planet['metal']             = BUILD_METAL;
 		$planet['crystal']           = BUILD_CRISTAL;
 		$planet['deuterium']         = BUILD_DEUTERIUM;
