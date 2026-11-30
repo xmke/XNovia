@@ -32,30 +32,23 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
-	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		includeLang('admin/changepass');
+if ((int) $user['authlevel'] !== LEVEL_ADMIN) {
+    http_response_code(403);
+    message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+}
 
-		$parse   = $lang;
+includeLang('admin/changepass');
+if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_POST['user'] ?? null)) {
+    $result = Database::query(
+        'UPDATE {{table}} SET password = ? WHERE username = ? AND authlevel < ?',
+        'users', [md5($_POST['md5q']), $_POST['user'], LEVEL_ADMIN]
+    );
+    if ($result->rowCount() === 0) {
+        http_response_code(403);
+        message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+    }
+    message('OK !', 'Information');
+}
 
-		if (isset($_POST['md5q']) && $_POST['md5q'] != "") {
-
-			Database::query('UPDATE {{table}} SET `password` = ? WHERE `username` = ?;', 'users', [(md5 ($_POST['md5q'])), $_POST['user']]);
-			message("OK !", 'Information');
-			//$QueryUpdatePass = "UPDATE {{table}} SET ";
-			//$QueryUpdatePass .= "`password` = '" . md5 ($_POST['md5q']) . "', ";
-			//$QueryUpdatePass = "WHERE ";
-	        //$QueryUpdatePass .= "`username`=" . $_POST['user'] . "";
-
-		} else {
-
-		}
-
-		$PageTpl = gettemplate("admin/changepass");
-		$Page    = $MustacheEngine->render( $PageTpl, $parse);
-
-		display( $Page, $lang['md5_title'], false, true );
-	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
-	}
-
-?>
+$page = $MustacheEngine->render(gettemplate('admin/changepass'), $lang);
+display($page, $lang['md5_title'], false, true);
