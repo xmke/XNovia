@@ -28,89 +28,87 @@
  *
  */
 
-function FlyingFleetHandler (&$planet) {
-	global $resource;
-
-	Database::query("LOCK TABLE {{table}}lunas WRITE, {{table}}rw WRITE, {{table}}errors WRITE, {{table}}messages WRITE, {{table}}fleets WRITE, {{table}}planets WRITE, {{table}}galaxy WRITE ,{{table}}users WRITE", "");
-
-	$now = time();
-    $fleetquery = Database::query(
-        'SELECT * FROM {{table}}
-         WHERE ((fleet_start_galaxy=? AND fleet_start_system=? AND fleet_start_planet=? AND fleet_start_type=?)
-             OR (fleet_end_galaxy=? AND fleet_end_system=? AND fleet_end_planet=? AND fleet_end_type=?))
-           AND (fleet_start_time < ? OR fleet_end_time < ?)',
-        'fleets',
-        [
-            $planet['galaxy'], $planet['sys'], $planet['planet'], $planet['planet_type'],
-            $planet['galaxy'], $planet['sys'], $planet['planet'], $planet['planet_type'],
-            $now, $now,
-        ]
-    );
-
-	while ($CurrentFleet = $fleetquery->fetch(PDO::FETCH_BOTH)) {
-		switch ($CurrentFleet["fleet_mission"]) {
-			case 1:
-				// Attaquer
-				MissionCaseAttack ( $CurrentFleet );
-				break;
-
-			case 2:
-				// Group attack.
-				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
-				break;
-
-			case 3:
-				// Transporter
-				MissionCaseTransport ( $CurrentFleet );
-				break;
-
-			case 4:
-				// Stationner
-				MissionCaseStay ( $CurrentFleet );
-				break;
-
-			case 5:
-				// Hold at an ally's planet.
-			MissionCaseStayAlly ( $CurrentFleet );
-				break;
-
-			case 6:
-				// Flotte d'espionnage
-				MissionCaseSpy ( $CurrentFleet );
-				break;
-
-			case 7:
-				// Coloniser
-				MissionCaseColonisation ( $CurrentFleet );
-				break;
-
-			case 8:
-				// Recyclage
-				MissionCaseRecycling ( $CurrentFleet );
-				break;
-
-			case 9:
-				// Destruction mission (type 9).
-				MissionCaseDestruction ( $CurrentFleet );
-				break;
-
-			case 10:
-				// Missiles !!
-
-				break;
-
-			case 15:
-				// Expeditions
-				MissionCaseExpedition ( $CurrentFleet );
-				break;
-
-			default: {
-				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
-			}
-		}
-	}
-
-	Database::query("UNLOCK TABLES", "");
+function ProcessDueFleets(): void
+{
+    $now = time();
+    $pending = Database::query(
+        'SELECT fleet_id FROM {{table}} WHERE fleet_mission <> 10 AND (
+         (fleet_mess = 0 AND ((fleet_mission = 15 AND fleet_end_stay <= ?)
+                            OR (fleet_mission <> 15 AND fleet_start_time <= ?)))
+         OR (fleet_mess <> 0 AND fleet_end_time <= ?))
+         ORDER BY fleet_id LIMIT 100',
+        'fleets', [$now, $now, $now]
+    )->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($pending as $id) {
+        Database::transaction(static function () use ($id, $now): void {
+            $fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ? FOR UPDATE', 'fleets', [$id]);
+            if ($fleet === null) {
+                return;
+            }
+            $due = (int) $fleet['fleet_mess'] !== 0 ? $fleet['fleet_end_time']
+                : ((int) $fleet['fleet_mission'] === 15 ? $fleet['fleet_end_stay'] : $fleet['fleet_start_time']);
+            if ($due <= $now) {
+                FlyingFleetHandler($fleet);
+            }
+        });
+    }
 }
 
-?>
+function FlyingFleetHandler(array $CurrentFleet): void
+{
+    switch ($CurrentFleet["fleet_mission"]) {
+        case 1:
+            // Attaquer
+            MissionCaseAttack ( $CurrentFleet );
+            break;
+
+        case 2:
+            // Group attack.
+            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
+            break;
+
+        case 3:
+            // Transporter
+            MissionCaseTransport ( $CurrentFleet );
+            break;
+
+        case 4:
+            // Stationner
+            MissionCaseStay ( $CurrentFleet );
+            break;
+
+        case 5:
+            // Hold at an ally's planet.
+            MissionCaseStayAlly ( $CurrentFleet );
+            break;
+
+        case 6:
+            // Flotte d'espionnage
+            MissionCaseSpy ( $CurrentFleet );
+            break;
+
+        case 7:
+            // Coloniser
+            MissionCaseColonisation ( $CurrentFleet );
+            break;
+
+        case 8:
+            // Recyclage
+            MissionCaseRecycling ( $CurrentFleet );
+            break;
+
+        case 9:
+            // Destruction mission (type 9).
+            MissionCaseDestruction ( $CurrentFleet );
+            break;
+
+        case 15:
+            // Expeditions
+            MissionCaseExpedition ( $CurrentFleet );
+            break;
+
+        default: {
+            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$CurrentFleet['fleet_id']]);
+        }
+    }
+}

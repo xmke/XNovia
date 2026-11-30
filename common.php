@@ -98,38 +98,12 @@ includeLang('tech');
 if (empty($user) && !defined('DISABLE_IDENTITY_CHECK')) {
     header('Location: login.php');
     exit(0);
-}else{
-    if(!defined('QRYLESS')){
-       $now = time();
-    $sql =<<<SQL_EOF
-    SELECT
-      fleet_start_galaxy AS galaxy,
-      fleet_start_system AS sys,
-      fleet_start_planet AS planet,
-      fleet_start_type AS planet_type
-        FROM {{table}}
-        WHERE `fleet_start_time` <= ?
-    UNION
-    SELECT
-      fleet_end_galaxy AS galaxy,
-      fleet_end_system AS sys,
-      fleet_end_planet AS planet,
-      fleet_end_type AS planet_type
-        FROM {{table}}
-        WHERE `fleet_end_time` <= ?
-    SQL_EOF;
-    
-    $_fleets = Database::query($sql, 'fleets', [$now, $now]);
-    while ($row = $_fleets->fetch(PDO::FETCH_BOTH)) {
-        FlyingFleetHandler($row);
-    }
-    
-    unset($_fleets); 
-    }
-    
 }
- 
-include(ROOT_PATH . 'rak.php');
+
+if (!empty($user) && !defined('QRYLESS')) {
+    ProcessDueFleets();
+    require ROOT_PATH . 'rak.php';
+}
 
 if (!empty($user) && !defined('QRYLESS')) {
     SetSelectedPlanet($user);
