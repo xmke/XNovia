@@ -709,7 +709,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		display($page, $lang['Law_settings']);
 	}
 
-	if ($mode == 'admin' && $edit == 'ally') { // Manage alliance settings. TODO: Review this branch.
+	if ($mode == 'admin' && $edit == 'ally') {
+        if (!$user_admin) {
+            http_response_code(403);
+            message($lang['Denied_access'], $lang['Alliance_admin']);
+        }
 		if ($t != 1 && $t != 2 && $t != 3) {
 			$t = 1;
 		}
@@ -788,25 +792,34 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		display($page, $lang['Alliance_admin']);
 	}
 
-	if ($mode == 'admin' && $edit == 'give') {
-	if ($_POST["id"]) {
-	  Database::query('update {{table}} set `ally_owner`=? where `id`=?', 'alliance', [$_POST["id"], $user['ally_id']]);
-	  } else {
-	$selection=Database::query('SELECT id, username FROM {{table}} WHERE ally_id=?', 'users', [$user['ally_id']]);
-  $select='';
-while($data=$selection->fetch(PDO::FETCH_BOTH)){
-  $select.='<OPTION VALUE="'.$data['id'].'">'.$data['username'];
-}
-  $page .= '<br><form method="post" action="alliance.php?mode=admin&edit=give"><table width="600" border="0" cellpadding="0" cellspacing="1" ALIGN="center">';
-	$page .= '<tr><td class="c" colspan="4" align="center">A qui voulez vous donner l alliance ?</td></tr>';
-  $page .= '<tr>';
-	$page .= "<th colspan=\"3\">Choisissez le joueur a qui vous souhaitez donner l alliance :</th><th colspan=\"1\"><SELECT NAME=\"id\">$select</SELECT></th>";
-	$page .= '</tr>';
-	$page .= '<tr><th colspan="4"><INPUT TYPE="submit" VALUE="Donner"></th></tr>';
-	}
-  }
-
-
+    if ($mode == 'admin' && $edit == 'give') {
+        if ($ally['ally_owner'] != $user['id']) {
+            http_response_code(403);
+            message($lang['Denied_access'], $lang['Alliance_admin']);
+        }
+        if (isset($_POST['id'])) {
+            $successor = filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $transfer = Database::query(
+                'UPDATE {{table}}alliance AS a JOIN {{table}}users AS u ON u.ally_id = a.id
+                 SET a.ally_owner = u.id WHERE a.id = ? AND a.ally_owner = ? AND u.id = ? AND u.ally_request = 0',
+                '', [$ally['id'], $user['id'], $successor ?: 0]
+            );
+            if ($transfer->rowCount() === 0) {
+                http_response_code(403);
+                message($lang['Denied_access'], $lang['Alliance_admin']);
+            }
+            header('Location: alliance.php');
+            exit;
+        }
+        $selection = Database::query('SELECT id, username FROM {{table}} WHERE ally_id = ? AND ally_request = 0 AND id <> ?', 'users', [$ally['id'], $user['id']]);
+        $select = '';
+        while ($member = $selection->fetch(PDO::FETCH_ASSOC)) {
+            $select .= '<option value="' . (int) $member['id'] . '">' . htmlspecialchars($member['username']) . '</option>';
+        }
+        $page .= '<form method="post" action="alliance.php?mode=admin&amp;edit=give">'
+            . '<select name="id">' . $select . '</select><button type="submit">Donner</button></form>';
+        display($page, $lang['Alliance_admin']);
+    }
 
 	if ($mode == 'admin' && $edit == 'members') { // Manage alliance members.
 		/*
@@ -821,23 +834,23 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 		/*
 	  Kickear usuarios requiere el permiso numero 1
 	*/
-		if (isset($kick)) {
-			if ($ally['ally_owner'] != $user['id'] && !$user_can_kick) {
-				message($lang['Denied_access'], $lang['Members_list']);
-			}
-
-			$u = Database::fetch('SELECT id, ally_id FROM {{table}} WHERE id=? LIMIT 1', 'users', [$kick]);
-			// Remove the member.
-			if ($u['ally_id'] == $ally['id'] && $u['id'] != $ally['ally_owner']) {
-				Database::query('UPDATE {{table}} SET `ally_id`=\'0\' ,`ally_name` = \'\' WHERE `id`=?', 'users', [$u['id']]);
-			}
-		} elseif (isset($_POST['newrang'])) {
-			$q = Database::fetch('SELECT id FROM {{table}} WHERE id=? LIMIT 1', 'users', [$u]);
-
-			if ((isset($ally_ranks[$_POST['newrang']-1]) || $_POST['newrang'] == 0) && $q['id'] != $ally['ally_owner']) {
-				Database::query('UPDATE {{table}} SET `ally_rank_id`=? WHERE `id`=?', 'users', [(strip_tags($_POST['newrang'])), (intval($id))]);
-			}
-		}
+        if (isset($kick)) {
+            Database::query(
+                "UPDATE {{table}} SET ally_id = 0, ally_name = '', ally_rank_id = 0
+                 WHERE id = ? AND ally_id = ? AND id <> ?",
+                'users', [$kick, $ally['id'], $ally['ally_owner']]
+            );
+        } elseif (isset($_POST['newrang'])) {
+            $rank = filter_var($_POST['newrang'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if ($ally['ally_owner'] != $user['id'] || $rank === false || ($rank !== 0 && !isset($ally_ranks[$rank - 1]))) {
+                http_response_code(403);
+                message($lang['Denied_access'], $lang['Members_list']);
+            }
+            Database::query(
+                'UPDATE {{table}} SET ally_rank_id = ? WHERE id = ? AND ally_id = ? AND id <> ?',
+                'users', [$rank, $id, $ally['id'], $ally['ally_owner']]
+            );
+        }
 		// Load the row templates.
 		$template = gettemplate('alliance_admin_members_row');
 		$f_template = gettemplate('alliance_admin_members_function');
@@ -960,45 +973,30 @@ while($data=$selection->fetch(PDO::FETCH_BOTH)){
 			message($lang['Denied_access'], $lang['Check_the_requests']);
 		}
 
-		if ($_POST['action'] == "Accepter") {
-			$_POST['text'] = strip_tags($_POST['text']);
-
-			// Add the player's points when they join the alliance.
-			Database::query('UPDATE {{table}} SET
-			ally_members=ally_members+1
-			WHERE id=?', 'alliance', [$ally['id']]);
-
-			Database::query('UPDATE {{table}} SET
-			ally_name=?,
-			ally_request_text=\'\',
-			ally_request=\'0\',
-			ally_id=?
-			WHERE id=?', 'users', [$ally['ally_name'], $ally['id'], $show]);
-			// Send a notification.
-
-			SendSimpleMessage(
-                $show, $user['id'], time(), 2, $ally['ally_tag'],
-                '[' . $ally['ally_name'] . '] vous a acceptee!',
-                "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> a acceptee votre candidature!<br>Charte:<br>' . $_POST['text']
+        $action = $_POST['action'] ?? '';
+        if ($action === 'Accepter' || $action === 'Refuser') {
+            $accept = $action === 'Accepter';
+            $application = Database::query(
+                "UPDATE {{table}} SET ally_name = ?, ally_id = ?, ally_rank_id = 0, ally_request = 0, ally_request_text = ''
+                 WHERE id = ? AND ally_request = ? AND ally_id = 0",
+                'users', [$accept ? $ally['ally_name'] : '', $accept ? $ally['id'] : 0, $show, $ally['id']]
             );
-
-			header('Location:alliance.php?mode=admin&edit=requests');
-			die();
-
-		} elseif ($_POST['action'] == "Refuser" && $_POST['action'] != '') {
-			$_POST['text'] = strip_tags($_POST['text']);
-
-			Database::query('UPDATE {{table}} SET ally_request_text=\'\',ally_request=\'0\',ally_id=\'0\' WHERE id=?', 'users', [$show]);
-			// Send a notification.
-			SendSimpleMessage(
-                $show, $user['id'], time(), 2, $ally['ally_tag'],
-                '[' . $ally['ally_name'] . '] vous as refuse!',
-                "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> a refusee votre candidature!<br>Begr&uuml;ndung/Text:<br>' . $_POST['text']
+            if ($application->rowCount() !== 1) {
+                http_response_code(403);
+                message($lang['Denied_access'], $lang['Check_the_requests']);
+            }
+            if ($accept) {
+                Database::query('UPDATE {{table}} SET ally_members = ally_members + 1 WHERE id = ?', 'alliance', [$ally['id']]);
+            }
+            $subject = $accept ? 'vous a acceptee!' : 'vous a refuse!';
+            $reason = is_string($_POST['text'] ?? null) ? strip_tags($_POST['text']) : '';
+            SendSimpleMessage(
+                $show, $user['id'], time(), 2, $ally['ally_tag'], '[' . $ally['ally_name'] . '] ' . $subject,
+                "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> ' . $subject . '<br>' . $reason
             );
-
-			header('Location:alliance.php?mode=admin&edit=requests');
-			die();
-		}
+            header('Location: alliance.php?mode=admin&edit=requests');
+            exit;
+        }
 
 		$row = gettemplate('alliance_admin_request_row');
 		$i = 0;
