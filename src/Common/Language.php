@@ -18,4 +18,19 @@ class Language
 
     public const DEFAULT_LANGUAGE = self::ENGLISH;
 
+    public static function available(): array
+    {
+        static $available;
+        $labels = [self::ENGLISH => 'English', self::FRENCH => 'Français', self::ITALIAN => 'Italiano'];
+        $directory = dirname(__DIR__, 2) . '/language';
+        return $available ??= array_filter($labels, static fn(string $code): bool =>
+            is_readable("{$directory}/{$code}/lang_info.cfg") && is_readable("{$directory}/{$code}/options.mo"),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    public static function resolve(mixed $code): string
+    {
+        return is_string($code) && isset(self::available()[$code]) ? $code : self::DEFAULT_LANGUAGE;
+    }
 }

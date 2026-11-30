@@ -28,256 +28,190 @@
  *
  */
 
-define('INSIDE' , true);
-define('INSTALL' , false);
+use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Common\Language;
 
-require_once dirname(__FILE__) .'/common.php';
+define('INSIDE', true);
+define('INSTALL', false);
+require_once __DIR__ . '/common.php';
 
-    includeLang('options');
+includeLang('options');
 
-    $lang['PHP_SELF'] = 'options.php';
-
-    $mode = isset($_GET['mode']) ? $_GET['mode'] : "";
-
-    if ($_POST && $mode == "exit") {
-       requireCsrfPost(); // Array ( [db_character]
-       if (isset($_POST["exit_modus"]) && $_POST["exit_modus"] == 'on' and $user['urlaubs_until'] <= time()){
-          $urlaubs_modus = "0";
-          Database::query('UPDATE {{table}} SET
-             `urlaubs_modus` = \'0\',
-             `urlaubs_until` = \'0\'
-             WHERE `id` = ? LIMIT 1', "users", [$user['id']]);
-
-//Restore mine production after vacation mode.
-
-             Database::query('UPDATE {{table}} SET
-                   energy_used = \'10\',
-                   energy_max = \'10\',
-                   metal_mine_porcent = \'10\',
-                   crystal_mine_porcent = \'10\',
-                   deuterium_sintetizer_porcent = \'10\',
-                   solar_plant_porcent = \'10\',
-                   fusion_plant_porcent = \'10\',
-                   solar_satelit_porcent = \'10\'
-                 WHERE id_owner = ? AND `planet_type` = 1 ', 'planets', [$user['id']]);
-
-          message($lang['succeful_save'], $lang['Options'],"options.php",1);
-       }else{
-       $urlaubs_modus = "1";
-       message($lang['You_cant_exit_vmode'], $lan['Error'] ,"options.php",1);
-       }
-    }
-    if ($_POST && $mode == "change") {
-       requireCsrfPost(); // Array ( [db_character]
-       $iduser = $user["id"];
-
-      
-       // Nombre de usuario
-       if (isset($_POST["db_character"]) && $_POST["db_character"] != '') {
-          $username = CheckInputStrings ( $_POST['db_character'] );
-       } else {
-          $username = $user['username'];
-       }
-       // Adresse e-Mail
-       $db_email = $user['email'];
-       $newEmail = $_POST['db_email'] ?? '';
-       if (is_string($newEmail) && $newEmail !== '' && $newEmail !== $db_email) {
-          if (strlen($newEmail) > 64 || !filter_var($newEmail, FILTER_VALIDATE_EMAIL) || !is_string($_POST['db_password'] ?? null)
-              || !\Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])) {
-             http_response_code(403);
-             message($lang['Error'], $lang['Options']);
-          }
-          $db_email = $newEmail;
-       }
-       // Cantidad de sondas de espionaje
-       if (isset($_POST["spio_anz"]) && is_numeric($_POST["spio_anz"])) {
-          $spio_anz = $_POST["spio_anz"];
-       } else {
-          $spio_anz = "1";
-       }
-       // Mostrar tooltip durante
-       if (isset($_POST["settings_tooltiptime"]) && is_numeric($_POST["settings_tooltiptime"])) {
-          $settings_tooltiptime = $_POST["settings_tooltiptime"];
-       } else {
-          $settings_tooltiptime = "1";
-       }
-       // Maximo mensajes de flotas
-       if (isset($_POST["settings_fleetactions"]) && is_numeric($_POST["settings_fleetactions"])) {
-          $settings_fleetactions = $_POST["settings_fleetactions"];
-       } else {
-          $settings_fleetactions = "1";
-       } //
-       // Mostrar logos de los aliados
-       if (isset($_POST["settings_allylogo"]) && $_POST["settings_allylogo"] == 'on') {
-          $settings_allylogo = "1";
-       } else {
-          $settings_allylogo = "0";
-       }
-       // Espionaje
-       if (isset($_POST["settings_esp"]) && $_POST["settings_esp"] == 'on') {
-          $settings_esp = "1";
-       } else {
-          $settings_esp = "0";
-       }
-       // Escribir mensaje
-       if (isset($_POST["settings_wri"]) && $_POST["settings_wri"] == 'on') {
-          $settings_wri = "1";
-       } else {
-          $settings_wri = "0";
-       }
-       // A?dir a lista de amigos
-       if (isset($_POST["settings_bud"]) && $_POST["settings_bud"] == 'on') {
-          $settings_bud = "1";
-       } else {
-          $settings_bud = "0";
-       }
-       // Ataque con misiles
-       if (isset($_POST["settings_mis"]) && $_POST["settings_mis"] == 'on') {
-          $settings_mis = "1";
-       } else {
-          $settings_mis = "0";
-       }
-
-       // Modo vacaciones
-       if (isset($_POST["urlaubs_modus"]) && $_POST["urlaubs_modus"] == 'on') {
-        $blocked = Database::fetch(
-            'SELECT EXISTS(SELECT 1 FROM {{table}}fleets WHERE fleet_owner = ? OR fleet_taget_owner = ?)
-                 OR EXISTS(SELECT 1 FROM {{table}}planets WHERE id_owner = ? AND b_building <> 0)
-                 OR EXISTS(SELECT 1 FROM {{table}}users WHERE id = ? AND b_tech_planet <> 0) AS active',
-            '', array_fill(0, 4, $user['id'])
+function endPlayerVacation(int $userId): bool
+{
+    return Database::transaction(static function () use ($userId): bool {
+        $changed = Database::query(
+            'UPDATE {{table}} SET urlaubs_modus = 0, urlaubs_until = 0
+             WHERE id = ? AND urlaubs_modus = 1 AND urlaubs_until <= ?',
+            'users', [$userId, time()]
         );
-        if (!$blocked['active']) {
-          $urlaubs_modus = "1";
-          $time = time() + 172800;
-          Database::query('UPDATE {{table}} SET
-             `urlaubs_modus` = ?,
-             `urlaubs_until` = ?
-             WHERE `id` = ? LIMIT 1', "users", [$urlaubs_modus, $time, $iduser]);
-             }  else {
-             message ( 'Verifiez vos flottes, technologies et batiments','<center><font color=\"red\">Vous avez des actions en cours</font></center>'  );
-             }
+        if ($changed->rowCount() !== 1) {
+            return false;
+        }
 
-             Database::query('UPDATE {{table}} SET
-                   metal_perhour = ?,
-                   crystal_perhour = ?,
-                   deuterium_perhour = ?,
-                   energy_used = \'0\',
-                   energy_max = \'0\',
-                   metal_mine_porcent = \'0\',
-                   crystal_mine_porcent = \'0\',
-                   deuterium_sintetizer_porcent = \'0\',
-                   solar_plant_porcent = \'0\',
-                   fusion_plant_porcent = \'0\',
-                   solar_satelit_porcent = \'0\'
-                 WHERE id_owner = ? AND `planet_type` = 1 ', 'planets', [$game_config['metal_basic_income'], $game_config['metal_basic_income'], $game_config['metal_basic_income'], $user['id']]);
-       } else {
-          $urlaubs_modus = "0";
-       }
+        Database::query(
+            'UPDATE {{table}} SET energy_used = 10, energy_max = 10, metal_mine_porcent = 10,
+             crystal_mine_porcent = 10, deuterium_sintetizer_porcent = 10, solar_plant_porcent = 10,
+             fusion_plant_porcent = 10, solar_satelit_porcent = 10 WHERE id_owner = ? AND planet_type = 1',
+            'planets', [$userId]
+        );
+        return true;
+    });
+}
 
-       // Borrar cuenta
-       if (isset($_POST["db_deaktjava"]) && $_POST["db_deaktjava"] == 'on') {
-          $db_deaktjava = "1";
-       } else {
-          $db_deaktjava = "0";
-       }
-
-       /* Sort planets in the navigation and empire views. */
-       $SetSort = isset($_POST['settings_sort']) ? $_POST['settings_sort'] : "";
-       $SortMode = 0; //default : sort by ID
-       switch($SetSort){
-          case "sort_id":
-            $SortMode = 0;
-            break;
-         case "sort_name":
-            $SortMode = 1;
-            break;
-         case "sort_coord":
-            $SortMode = 2;
-            break;
-       }
-
-       $SortOrder = isset($_POST['settings_order']) ? $_POST['settings_order'] : "";
-       $SortOrderMode = 0; //default : ASC
-       switch($SortOrder){
-          case "DESC":
-            $SortOrderMode = 0;
-            break;
-         case "ASC":
-            $SortOrderMode = 1;
-            break;
-         
-       }
-
-       Database::query('UPDATE {{table}} SET
-       `verified_email` = CASE WHEN BINARY email = BINARY ? THEN verified_email ELSE NULL END,
-       `email` = ?,
-       `planet_sort` = ?,
-       `planet_sort_order` = ?,
-       `spio_anz` = ?,
-       `settings_tooltiptime` = ?,
-       `settings_fleetactions` = ?,
-       `settings_allylogo` = ?,
-       `settings_esp` = ?,
-       `settings_wri` = ?,
-       `settings_bud` = ?,
-       `settings_mis` = ?,
-       `urlaubs_modus` = ?,
-       `db_deaktjava` = ?
-       WHERE `id` = ? LIMIT 1', "users", [$db_email, $db_email, $SortMode, $SortOrderMode, $spio_anz, $settings_tooltiptime, $settings_fleetactions, $settings_allylogo, $settings_esp, $settings_wri, $settings_bud, $settings_mis, $urlaubs_modus, $db_deaktjava, $iduser]);
-
-       if (isset($_POST["db_password"]) && is_string($_POST['db_password']) && \Xmke\Xnova\Common\Authentication::verify($_POST['db_password'], $user['password'])) {
-          if (!empty($_POST['newpass1']) && !empty($_POST['newpass2']) && $_POST["newpass1"] == $_POST["newpass2"]) {
-             $newpass = \Xmke\Xnova\Common\Authentication::hash($_POST["newpass1"]);
-             Database::query('UPDATE {{table}} SET `password` = ? WHERE `id` = ? LIMIT 1', "users", [$newpass, $user['id']]);
-             setcookie($game_config["COOKIE_NAME"], "", time()-100000, "/", "", 0); //le da el expire
-             message($lang['succeful_changepass'], $lang['changue_pass'],"login.php",1);
-          }
-       }
-       if ($user['username'] != $_POST["db_character"]) {
-          $query = Database::fetch('SELECT id FROM {{table}} WHERE username=?', 'users', [$_POST["db_character"]]);
-          if (!$query) {
-             Database::query('UPDATE {{table}} SET username=? WHERE id=? LIMIT 1', "users", [$username, $user['id']]);
-             setcookie($game_config["COOKIE_NAME"], "", time()-100000, "/", "", 0); //le da el expire
-             message($lang['succeful_changename'], $lang['changue_name'],"login.php",1);
-          }
-       }
-       message($lang['succeful_save'], $lang['Options'],"options.php",1);
-    } else {
-       $parse = $lang + ['csrf_token' => csrfToken()];
-
-       $parse['opt_lst_skin_data']   = "<option value =\"skins/epicblue/\">skins/epicblue/</option>";
-       $parse['opt_lst_skin_data']  .= "<option value =\"skins/xnova/\">skins/xnova/</option>";
-
-       $parse['opt_usern_data'] = $user['username'];
-       $parse['opt_mail1_data'] = $user['email'];
-       $parse['opt_probe_data'] = $user['spio_anz'];
-       $parse['opt_toolt_data'] = $user['settings_tooltiptime'];
-       $parse['opt_fleet_data'] = $user['settings_fleetactions'];
-       $parse['opt_allyl_data'] = ($user['settings_allylogo'] == 1) ? " checked='checked'/":'';
-       $parse['opt_delac_data'] = ($user['db_deaktjava'] == 1) ? " checked='checked'/":'';
-       $parse['opt_modev_data'] = ($user['urlaubs_modus'] == 1)?" checked='checked'/":'';
-       $parse['opt_modev_exit'] = ($user['urlaubs_modus'] == 0)?" checked='1'/":'';
-       $parse['Vaccation_mode'] = $lang['Vaccation_mode'];
-       $parse['vacation_until'] = date("d.m.Y G:i:s",$user['urlaubs_until']);
-       $parse['user_settings_esp'] = ($user['settings_esp'] == 1) ? " checked='checked'/":'';
-       $parse['user_settings_wri'] = ($user['settings_wri'] == 1) ? " checked='checked'/":'';
-       $parse['user_settings_mis'] = ($user['settings_mis'] == 1) ? " checked='checked'/":'';
-       $parse['user_settings_bud'] = ($user['settings_bud'] == 1) ? " checked='checked'/":'';
-
-
-       //TODO: Rewrite planet sorting.
-       $parse['planetsort_id'] = $user['planet_sort'] == 0 ? "selected" : "";
-       $parse['planetsort_name'] = $user['planet_sort'] == 1 ? "selected" : "";
-       $parse['planetsort_coords'] = $user['planet_sort'] == 2 ? "selected" : "";
-
-       $parse['planetsortorder_desc'] = $user['planet_sort_order'] == 0 ? "selected" : "";
-       $parse['planetsortorder_asc'] = $user['planet_sort_order'] == 1 ? "selected" : "";
-
-       if($user['urlaubs_modus']){
-
-          display($MustacheEngine->render(gettemplate('options_body_vmode'), $parse), 'Options', false);
-       }else{
-       display($MustacheEngine->render(gettemplate('options_body'), $parse), 'Options', false);
-       }
-       die();
+function savePlayerOptions(array $user, array $input, array $config): string
+{
+    $email = $input['db_email'] ?? '';
+    $username = $input['db_character'] ?? '';
+    $password = $input['newpass1'] ?? '';
+    $confirmation = $input['newpass2'] ?? '';
+    if (!is_string($email) || !is_string($username) || !is_string($password) || !is_string($confirmation)) {
+        return 'options_invalid_settings';
     }
+
+    $username = $username === '' || $username === $user['username'] ? $user['username'] : CheckInputStrings($username);
+    $email = $email === '' ? $user['email'] : $email;
+    $emailChanged = $email !== $user['email'];
+    $passwordChanged = $password !== '' || $confirmation !== '';
+    if (mb_strlen($username) > 64 || ($emailChanged && (strlen($email) > 64 || !filter_var($email, FILTER_VALIDATE_EMAIL)))
+        || ($passwordChanged && ($password !== $confirmation || mb_strlen($password) < 8 || mb_strlen($password) > 40))) {
+        return 'options_invalid_settings';
+    }
+
+    $checkPassword = $emailChanged || $passwordChanged;
+    $currentPassword = $input['db_password'] ?? null;
+    if ($checkPassword && (!is_string($currentPassword) || !Authentication::verify($currentPassword, $user['password']))) {
+        return 'options_current_password_required';
+    }
+    $passwordHash = $passwordChanged ? Authentication::hash($password) : null;
+    $userId = (int) $user['id'];
+    $enabled = static fn(string $key): int => (int) (($input[$key] ?? null) === 'on');
+    $number = static function (string $key) use ($input, $user): int {
+        $value = filter_var($input[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 99]]);
+        return $value === false ? (int) $user[$key] : $value;
+    };
+    $sort = match ($input['settings_sort'] ?? null) {
+        'sort_id' => 0, 'sort_name' => 1, 'sort_coord' => 2, default => (int) $user['planet_sort'],
+    };
+    $order = match ($input['settings_order'] ?? null) {
+        'ASC' => 0, 'DESC' => 1, default => (int) $user['planet_sort_order'],
+    };
+    $vacation = $enabled('urlaubs_modus');
+
+    return Database::transaction(static function () use (
+        $user, $userId, $config, $username, $email, $checkPassword, $passwordHash, $vacation, $sort, $order, $number, $enabled
+    ): string {
+        $current = Database::fetch('SELECT username, email, password, urlaubs_modus FROM {{table}} WHERE id = ? FOR UPDATE', 'users', [$userId]);
+        if ($current === null || (int) $current['urlaubs_modus'] === 1) {
+            return 'You_cant_exit_vmode';
+        }
+        if ($current['username'] !== $user['username'] || $current['email'] !== $user['email']
+            || ($checkPassword && !hash_equals($current['password'], $user['password']))) {
+            return 'options_invalid_settings';
+        }
+        if ($username !== $current['username'] && Database::fetch(
+            'SELECT 1 FROM {{table}} WHERE username = ? AND id <> ? LIMIT 1', 'users', [$username, $userId]
+        ) !== null) {
+            return 'options_username_taken';
+        }
+
+        if ($vacation) {
+            $activity = Database::fetch(
+                'SELECT EXISTS(SELECT 1 FROM {{table}}fleets WHERE fleet_owner = ? OR fleet_target_owner = ? OR fleet_taget_owner = ?)
+                     OR EXISTS(SELECT 1 FROM {{table}}planets WHERE id_owner = ? AND b_building <> 0)
+                     OR EXISTS(SELECT 1 FROM {{table}}users WHERE id = ? AND b_tech_planet <> 0) AS active',
+                '', array_fill(0, 5, $userId)
+            );
+            if ($activity['active']) {
+                return 'options_vacation_blocked';
+            }
+
+            $income = $config['metal_basic_income'];
+            Database::query(
+                'UPDATE {{table}} SET metal_perhour = ?, crystal_perhour = ?, deuterium_perhour = ?,
+                 energy_used = 0, energy_max = 0, metal_mine_porcent = 0, crystal_mine_porcent = 0,
+                 deuterium_sintetizer_porcent = 0, solar_plant_porcent = 0, fusion_plant_porcent = 0,
+                 solar_satelit_porcent = 0 WHERE id_owner = ? AND planet_type = 1',
+                'planets', [$income, $income, $income, $userId]
+            );
+        }
+
+        Database::query(
+            'UPDATE {{table}} SET username = ?, password = COALESCE(?, password),
+             verified_email = CASE WHEN BINARY email = BINARY ? THEN verified_email ELSE NULL END,
+             email = ?, planet_sort = ?, planet_sort_order = ?, spio_anz = ?,
+             settings_tooltiptime = ?, settings_fleetactions = ?, settings_allylogo = ?,
+             settings_esp = ?, settings_wri = ?, settings_bud = ?, settings_mis = ?,
+             urlaubs_modus = ?, urlaubs_until = ?, db_deaktjava = ?
+             WHERE id = ?',
+            'users', [$username, $passwordHash, $email, $email, $sort, $order, $number('spio_anz'),
+                $number('settings_tooltiptime'), $number('settings_fleetactions'), $enabled('settings_allylogo'),
+                $enabled('settings_esp'), $enabled('settings_wri'), $enabled('settings_bud'), $enabled('settings_mis'),
+                $vacation, $vacation ? time() + 172800 : 0, $enabled('db_deaktjava'), $userId]
+        );
+
+        return $passwordHash !== null ? 'succeful_changepass' : 'succeful_save';
+    });
+}
+
+$mode = $_GET['mode'] ?? '';
+$languages = Language::available();
+$activeLanguage = Language::resolve($user['lang'] ?? null);
+$languageError = false;
+if ($mode === 'language') {
+    requireCsrfPost();
+    $requested = $_POST['language'] ?? null;
+    if (is_string($requested) && isset($languages[$requested])) {
+        Database::query('UPDATE {{table}} SET lang = ? WHERE id = ?', 'users', [$requested, $user['id']]);
+        $_SESSION['options_language_saved'] = true;
+        header('Location: options.php', true, 303);
+        exit;
+    }
+    http_response_code(400);
+    $languageError = true;
+} elseif ($mode === 'exit') {
+    requireCsrfPost();
+    $saved = ($_POST['exit_modus'] ?? null) === 'on' && endPlayerVacation((int) $user['id']);
+    message($lang[$saved ? 'succeful_save' : 'You_cant_exit_vmode'], $lang[$saved ? 'Options' : 'Error'], 'options.php', 1);
+} elseif ($mode === 'change') {
+    requireCsrfPost();
+    $result = savePlayerOptions($user, $_POST, $game_config);
+    $passwordChanged = $result === 'succeful_changepass';
+    if ($passwordChanged) {
+        Authentication::setRememberCookie('', time() - 3600);
+    } elseif ($result !== 'succeful_save') {
+        http_response_code(400);
+    }
+    message($lang[$result], $lang['Options'], $passwordChanged ? 'login.php' : 'options.php', 1);
+}
+
+$parse = $lang + ['csrf_token' => csrfToken()];
+$parse['language_options'] = [];
+foreach ($languages as $code => $label) {
+    $parse['language_options'][] = ['code' => $code, 'label' => $label, 'selected' => $code === $activeLanguage];
+}
+$parse['language_error'] = $languageError;
+$parse['language_saved'] = !empty($_SESSION['options_language_saved']);
+unset($_SESSION['options_language_saved']);
+$parse['language_form'] = $MustacheEngine->render(gettemplate('options_language'), $parse);
+
+$parse['opt_usern_data'] = $user['username'];
+$parse['opt_mail1_data'] = $user['email'];
+$parse['opt_probe_data'] = $user['spio_anz'];
+$parse['opt_toolt_data'] = $user['settings_tooltiptime'];
+$parse['opt_fleet_data'] = $user['settings_fleetactions'];
+$parse['opt_allyl_data'] = (bool) $user['settings_allylogo'];
+$parse['opt_delac_data'] = (bool) $user['db_deaktjava'];
+$parse['user_settings_esp'] = (bool) $user['settings_esp'];
+$parse['user_settings_wri'] = (bool) $user['settings_wri'];
+$parse['user_settings_mis'] = (bool) $user['settings_mis'];
+$parse['user_settings_bud'] = (bool) $user['settings_bud'];
+$parse['planetsort_id'] = (int) $user['planet_sort'] === 0;
+$parse['planetsort_name'] = (int) $user['planet_sort'] === 1;
+$parse['planetsort_coords'] = (int) $user['planet_sort'] === 2;
+$parse['planetsortorder_desc'] = (int) $user['planet_sort_order'] === 1;
+$parse['planetsortorder_asc'] = (int) $user['planet_sort_order'] === 0;
+$parse['vacation_until'] = date('d.m.Y G:i:s', (int) $user['urlaubs_until']);
+$parse['vacation_can_exit'] = (int) $user['urlaubs_until'] <= time();
+$template = $user['urlaubs_modus'] ? 'options_body_vmode' : 'options_body';
+display($MustacheEngine->render(gettemplate($template), $parse), $lang['Options'], false);

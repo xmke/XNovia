@@ -36,7 +36,7 @@ function CheckCookies($IsUserChecked)
 
     includeLang('cookies');
     
-    $fields = defined('QRYLESS') ? 'u.id, u.authlevel, u.bana, u.password' : 'u.*';
+    $fields = defined('QRYLESS') ? 'u.id, u.authlevel, u.bana, u.password, u.lang' : 'u.*';
     $userData = null;
     if (isset($_SESSION['user_id'], $_SESSION['password_version'])) {
         $userData = Database::fetch("SELECT {$fields} FROM {{table}} AS u WHERE u.id = ?", 'users', [$_SESSION['user_id']]);

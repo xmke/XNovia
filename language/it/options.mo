@@ -99,4 +99,20 @@ $lang['deleteaccount'] = "Cancella account";
 $lang['deleteaccount_tip'] = "Il tuo account verr&agrave; definitivamente cancellato fra 7 giorni!";
 $lang['save_settings'] = "Salva modifiche";
 
+$lang['options_language_label'] = 'Lingua dell’interfaccia';
+$lang['options_language_save'] = 'Salva lingua';
+$lang['options_language_success'] = 'Lingua aggiornata.';
+$lang['options_language_error'] = 'Scegli una lingua disponibile.';
+$lang['options_verify_email'] = 'Verifica questo indirizzo email';
+$lang['options_sort_age'] = 'Per data di colonizzazione';
+$lang['options_sort_name'] = 'Per nome';
+$lang['options_sort_coordinates'] = 'Per coordinate';
+$lang['options_sort_asc'] = 'Crescente';
+$lang['options_sort_desc'] = 'Decrescente';
+$lang['options_vacation_active'] = 'La modalità vacanza è attiva fino al';
+$lang['options_invalid_settings'] = 'Controlla le impostazioni inserite e riprova.';
+$lang['options_current_password_required'] = 'Inserisci la password attuale per modificare l’indirizzo email o la password.';
+$lang['options_username_taken'] = 'Questo nome giocatore è già in uso.';
+$lang['options_vacation_blocked'] = 'La modalità vacanza non è disponibile mentre sono attive flotte, costruzioni o ricerche.';
+
 ?>

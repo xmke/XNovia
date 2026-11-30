@@ -1,4 +1,4 @@
-<html>
+<html lang="{{page_language}}">
 <head>
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />

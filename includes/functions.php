@@ -200,6 +200,7 @@ function StdUserHeader ($title = '') {
 
 	$parse             = $langInfos;
 	$parse['title']    = $title;
+    $parse['page_language'] = \Xmke\Xnova\Common\Language::resolve($user['lang'] ?? null);
 	//@todo remove
 
 	$parse['defined_login'] = defined('LOGIN') && LOGIN == true ? true : false;
@@ -217,6 +218,7 @@ function AdminUserHeader ($title = '', $metatags = '') {
 
 	$parse           = $langInfos;
 	$parse['title']  = $title;
+    $parse['page_language'] = \Xmke\Xnova\Common\Language::resolve($user['lang'] ?? null);
 	$parse['-meta-'] = ($metatags) ? $metatags : "";
 	$parse['-body-'] = "<body>"; //  class=\"style\" topmargin=\"0\" leftmargin=\"0\" marginwidth=\"0\" marginheight=\"0\">";
 	return $MustacheEngine->render(gettemplate('admin/simple_header'), $parse);

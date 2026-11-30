@@ -45,6 +45,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 $parse['game_name'] = $game_config['game_name'];
 $parse['encoding'] = $langInfos['ENCODING'];
+$parse['page_language'] = \Xmke\Xnova\Common\Language::resolve($user['lang'] ?? null);
 $parse['frames_error'] = $lang['frames_error'];
 
 $Page                  = $MustacheEngine->render( gettemplate( 'frames_template' ), $parse);

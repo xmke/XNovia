@@ -1,4 +1,4 @@
-<html>
+<html lang="{{page_language}}">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html;charset={{encoding}}">
 		<link rel="shortcut icon" href="favicon.ico">

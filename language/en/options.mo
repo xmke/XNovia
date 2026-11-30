@@ -101,4 +101,20 @@ $lang['deleteaccount'] = "Delete Account";
 $lang['deleteaccount_tip'] = "Your account will be completely erased in 7 days.";
 $lang['save_settings'] = "Save change's";
 
+$lang['options_language_label'] = 'Interface language';
+$lang['options_language_save'] = 'Save language';
+$lang['options_language_success'] = 'Language updated.';
+$lang['options_language_error'] = 'Choose an available language.';
+$lang['options_verify_email'] = 'Verify this email address';
+$lang['options_sort_age'] = 'By colonization date';
+$lang['options_sort_name'] = 'By name';
+$lang['options_sort_coordinates'] = 'By coordinates';
+$lang['options_sort_asc'] = 'Ascending';
+$lang['options_sort_desc'] = 'Descending';
+$lang['options_vacation_active'] = 'Vacation mode is active until';
+$lang['options_invalid_settings'] = 'Check the submitted settings and try again.';
+$lang['options_current_password_required'] = 'Enter your current password to change your email address or password.';
+$lang['options_username_taken'] = 'This player name is already in use.';
+$lang['options_vacation_blocked'] = 'Vacation mode is unavailable while fleets, construction or research are active.';
+
 ?>

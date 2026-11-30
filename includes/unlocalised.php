@@ -275,13 +275,15 @@ function includeLang($filename, $extension = '.mo')
 
     $pathPattern = ROOT_PATH . "language/%s/{$filename}%s";
 
-    $locale = $user['lang'] ?? Language::DEFAULT_LANGUAGE;
-    $localized = sprintf($pathPattern, $locale, $extension);
-    if (is_file($localized) && is_readable($localized)) {
-        require_once $localized;
-        return;
+    $locale = Language::resolve($user['lang'] ?? null);
+    $fallback = sprintf($pathPattern, Language::DEFAULT_LANGUAGE, $extension);
+    if (is_readable($fallback)) {
+        require_once $fallback;
     }
-    require_once sprintf($pathPattern, Language::DEFAULT_LANGUAGE, $extension);
+    $localized = sprintf($pathPattern, $locale, $extension);
+    if ($localized !== $fallback && is_readable($localized)) {
+        require_once $localized;
+    }
 }
 
 // ----------------------------------------------------------------------------------------------------------------
