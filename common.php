@@ -88,8 +88,6 @@ if (!defined('DISABLE_IDENTITY_CHECK')) {
     $Result        = CheckTheUser ( $IsUserChecked );
     $IsUserChecked = $Result['state'];
     $user          = $Result['record'];
-} else if (!defined('DISABLE_IDENTITY_CHECK') && $game_config['game_disable'] && $user['authlevel'] == LEVEL_PLAYER) {
-    message(stripslashes($game_config['close_reason']), $game_config['game_name']);
 }
 
 includeLang('system');
@@ -98,6 +96,12 @@ includeLang('tech');
 if (empty($user) && !defined('DISABLE_IDENTITY_CHECK')) {
     header('Location: login.php');
     exit(0);
+}
+
+if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authlevel'] === LEVEL_PLAYER) {
+    http_response_code(503);
+    header('Retry-After: 300');
+    message(nl2br(htmlspecialchars(stripslashes($game_config['close_reason'] ?? 'Maintenance'))), $game_config['game_name']);
 }
 
 if (!empty($user) && !defined('QRYLESS')) {
