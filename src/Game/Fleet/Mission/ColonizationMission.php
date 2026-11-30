@@ -42,7 +42,7 @@ final class ColonizationMission implements FleetMission
     								$Class = explode (",", $Group);
     								if ($Class[0] == 208) {
     									if ($Class[1] > 1) {
-    										$NewFleet  .= $Class[0].",".($Class[1] - 1).";";
+    										$NewFleet  .= $Class[0].",".((int) $Class[1] - 1).";";
     									}
     								} else {
     									if ($Class[1] <> 0) {

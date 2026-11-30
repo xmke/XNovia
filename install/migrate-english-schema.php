@@ -119,7 +119,39 @@ function migrateEnglishSchema(PDO $connection, string $prefix): int
     foreach ($plan as $statement) {
         $connection->exec($statement);
     }
-    return count($plan);
+    return count($plan) + migrateAllianceRankKeys($connection, $prefix);
+}
+
+/**
+ * Rename the permission keys stored in the serialized alliance ranks.
+ */
+function migrateAllianceRankKeys(PDO $connection, string $prefix): int
+{
+    $keys = [
+        'onlinestatus' => 'online_status', 'memberlist' => 'member_list', 'mails' => 'circular_mail',
+        'rechtehand' => 'edit_rights', 'bewerbungenbearbeiten' => 'manage_applications',
+        'bewerbungen' => 'view_applications', 'administrieren' => 'administer', 'delete' => 'disband',
+    ];
+    $update = $connection->prepare("UPDATE `{$prefix}alliance` SET ally_ranks = ? WHERE id = ?");
+    $updated = 0;
+    foreach ($connection->query("SELECT id, ally_ranks FROM `{$prefix}alliance` WHERE ally_ranks <> ''") as $row) {
+        $ranks = \Xmke\Xnova\Common\SerializedArray::decode($row['ally_ranks']);
+        $changed = false;
+        foreach ($ranks as $index => $rank) {
+            foreach ($keys as $old => $new) {
+                if (is_array($rank) && array_key_exists($old, $rank)) {
+                    $ranks[$index][$new] = $rank[$old];
+                    unset($ranks[$index][$old]);
+                    $changed = true;
+                }
+            }
+        }
+        if ($changed) {
+            $update->execute([serialize($ranks), $row['id']]);
+            $updated++;
+        }
+    }
+    return $updated;
 }
 
 if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {

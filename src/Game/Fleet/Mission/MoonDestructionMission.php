@@ -4,6 +4,7 @@ namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
 use PDO;
+use Xmke\Xnova\Game\Element;
 
 /**
  * Try to destroy a moon with death stars.
@@ -126,8 +127,8 @@ final class MoonDestructionMission implements FleetMission
                 if (isset($CurrentSet['216']) && isset($CurrentSet['216']['count'])) {
                     $supernovaCount = floatval($CurrentSet['216']['count']);
                 }
-                if (isset($user[$resource[Legacies_Empire::ID_RESEARCH_GRAVITON_TECHNOLOGY]])) {
-                    $gravitonLevel = floatval($user[$resource[Legacies_Empire::ID_RESEARCH_GRAVITON_TECHNOLOGY]]);
+                if (isset($user[$resource[Element::ID_RESEARCH_GRAVITON_TECHNOLOGY]])) {
+                    $gravitonLevel = floatval($user[$resource[Element::ID_RESEARCH_GRAVITON_TECHNOLOGY]]);
                 }
                 $destructionPower = $ripCount + ($supernovaCount * 4);
                 $gravitonPower = 1 + pow(1 - $gravitonLevel, 2);

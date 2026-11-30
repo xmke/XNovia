@@ -59,6 +59,7 @@ if (!empty($_POST['reset'])) {
     }
 
     $_POST = array();
+    $buildingLevels = $researchLevels = $shipCounts = $defenseCounts = array();
 }
 
 if (!empty($_POST['suma'])) {
@@ -75,7 +76,7 @@ if (!empty($_POST['suma'])) {
             $buildingCosts[$i][1] = cumulativeLevelCost($buildings[$i][2], abs((int) ($buildingLevels[$i] ?? 0)), $buildings[$i][4]);
             $buildingCosts[$i][2] = cumulativeLevelCost($buildings[$i][3], abs((int) ($buildingLevels[$i] ?? 0)), $buildings[$i][4]);
 
-            $buildingCosts[$i][3] = round(($buildingCosts[$i][0] + $buildingCosts[$i][1] + $buildingCosts[$i][2]) / 1000);
+            $buildingCosts[$i][3] = ($buildingCosts[$i][0] + $buildingCosts[$i][1] + $buildingCosts[$i][2]) / 1000;
         }
     }
 
@@ -85,7 +86,7 @@ if (!empty($_POST['suma'])) {
             $researchCosts[$i][1] = cumulativeLevelCost($research[$i][2], abs((int) ($researchLevels[$i] ?? 0)), $research[$i][4]);
             $researchCosts[$i][2] = cumulativeLevelCost($research[$i][3], abs((int) ($researchLevels[$i] ?? 0)), $research[$i][4]);
 
-            $researchCosts[$i][3] = round(($researchCosts[$i][0] + $researchCosts[$i][1] + $researchCosts[$i][2]) / 1000);
+            $researchCosts[$i][3] = ($researchCosts[$i][0] + $researchCosts[$i][1] + $researchCosts[$i][2]) / 1000;
         }
     }
 
@@ -95,7 +96,7 @@ if (!empty($_POST['suma'])) {
             $shipCosts[$i][1] = $ships[$i][2] * abs((int) ($shipCounts[$i] ?? 0));
             $shipCosts[$i][2] = $ships[$i][3] * abs((int) ($shipCounts[$i] ?? 0));
 
-            $shipCosts[$i][3] = round(($shipCosts[$i][0] + $shipCosts[$i][1] + $shipCosts[$i][2]) / 1000);
+            $shipCosts[$i][3] = ($shipCosts[$i][0] + $shipCosts[$i][1] + $shipCosts[$i][2]) / 1000;
         }
     }
 
@@ -105,7 +106,7 @@ if (!empty($_POST['suma'])) {
             $defenseCosts[$i][1] = $defenses[$i][2] * abs((int) ($defenseCounts[$i] ?? 0));
             $defenseCosts[$i][2] = $defenses[$i][3] * abs((int) ($defenseCounts[$i] ?? 0));
 
-            $defenseCosts[$i][3] = round(($defenseCosts[$i][0] + $defenseCosts[$i][1] + $defenseCosts[$i][2]) / 1000);
+            $defenseCosts[$i][3] = ($defenseCosts[$i][0] + $defenseCosts[$i][1] + $defenseCosts[$i][2]) / 1000;
         }
     }
 }
@@ -168,21 +169,26 @@ function CalculateTotal() {
     $t = 0;
 
     foreach (array_merge($buildingCosts, $researchCosts, $shipCosts, $defenseCosts) as $e) {
-        foreach($e as $a) {
-            $t += $a;
-        }
+        $t += $e[3]; // points (1 point = 1000 resources)
     }
 
-    return round($t / 1000);
+    return $t;
 }
 
 function LoadCookies() {
     global $buildingLevels, $researchLevels, $shipCounts, $defenseCounts;
 
-    if (!empty($_COOKIE['edf'])) $buildingLevels = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['edf']);
-    if (!empty($_COOKIE['inv'])) $researchLevels = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['inv']);
-    if (!empty($_COOKIE['han'])) $shipCounts = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['han']);
-    if (!empty($_COOKIE['def'])) $defenseCounts = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['def']);
+    // Submitted values win: cookies set during this request are only sent back on the next one.
+    $load = static function (string $name): array {
+        if (isset($_POST[$name]) && is_array($_POST[$name])) {
+            return $_POST[$name];
+        }
+        return \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE[$name] ?? null);
+    };
+    $buildingLevels = $load('edf');
+    $researchLevels = $load('inv');
+    $shipCounts = $load('han');
+    $defenseCounts = $load('def');
 }
 
 function setCalculatorCookie(string $a, string $b, int $c = 0) {
@@ -192,7 +198,8 @@ function setCalculatorCookie(string $a, string $b, int $c = 0) {
 }
 
 ?>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
     <head>
         <title>OGame Clone</title>
@@ -211,37 +218,37 @@ $to = array_fill(0, 4, 0);
 for ($a = 0; $a < 4; $a++) {
     switch ($a) {
         case 0:
-            $title = 'Geb&auml;de';
+            $title = 'Buildings';
             $loc = true;
 
-            $c = 'edf'; $d = 'edff';
+            $c = 'edf'; $levels = $buildingLevels;
             $t = $buildings;
             $t_v = $buildingCosts;
 
             break;
         case 1:
-            $title = 'Forschung';
+            $title = 'Research';
             $loc = true;
 
-            $c = 'inv'; $d = 'invv';
+            $c = 'inv'; $levels = $researchLevels;
             $t = $research;
             $t_v = $researchCosts;
 
             break;
         case 2:
-            $title = 'Flotte';
+            $title = 'Fleet';
             $loc = false;
 
-            $c = 'han'; $d = 'hann';
+            $c = 'han'; $levels = $shipCounts;
             $t = $ships;
             $t_v = $shipCosts;
 
             break;
         case 3:
-            $title = 'Flotte';
+            $title = 'Defense';
             $loc = false;
 
-            $c = 'def'; $d = 'deff';
+            $c = 'def'; $levels = $defenseCounts;
             $t = $defenses;
             $t_v = $defenseCosts;
 
@@ -252,18 +259,18 @@ for ($a = 0; $a < 4; $a++) {
                 <table border="0" cellpadding="2" cellspacing="1" width="90%">
                     <tr>
                         <td class="c" style="width: 30%"><b><?=$title?></b></td>
-                        <td class="c" style="width: 10%"><b><?=$loc == true ? 'Stufe' : 'Anzahl'?></b></td>
-                        <td class="c" style="width: 15%"><b><span style="color: green">Metall</span></b></td>
-                        <td class="c" style="width: 15%"><b><span style="color: blue">Kristall</span></b></td>
+                        <td class="c" style="width: 10%"><b><?=$loc == true ? 'Level' : 'Amount'?></b></td>
+                        <td class="c" style="width: 15%"><b><span style="color: green">Metal</span></b></td>
+                        <td class="c" style="width: 15%"><b><span style="color: blue">Crystal</span></b></td>
                         <td class="c" style="width: 15%"><b><span style="color: darkred">Deuterium</span></b></td>
-                        <td class="c" style="width: 10%"><b>Punkte</b></td>
+                        <td class="c" style="width: 10%"><b>Points</b></td>
                     </tr>
 <?php
     for($i = 0; $i < count($t); $i++) {
 ?>
                     <tr>
                         <th style="width: 30%"><?=$t[$i][0]?></td>
-                        <th style="text-align: center; width: 10%"><input type="text" name="<?=$c?>[]" value="<?=!empty(${$d}[$i]) ? ${$d}[$i]: 0;?>" style="width: 30px;"></th>
+                        <th style="text-align: center; width: 10%"><input type="text" name="<?=$c?>[]" value="<?=abs((int) ($levels[$i] ?? 0))?>" style="width: 30px;"></th>
                         <th style="width: 15%"><span style="color: green"><?=number_format($t_v[$i][0], 0, ',', '.');?></span></th>
                         <th style="width: 15%"><span style="color: blue"><?=number_format($t_v[$i][1], 0, ',', '.');?></span></th>
                         <th style="width: 15%"><span style="color: darkred"><?=number_format($t_v[$i][2], 0, ',', '.');?></span></th>
@@ -276,8 +283,8 @@ for ($a = 0; $a < 4; $a++) {
 ?>
                     <tr>
                         <td colspan="4">&nbsp;</td>
-                        <td class="c">Summe: </th>
-                        <th><?=$to[$a]?> (<?=$tot > 0 ? round((100 * $to[$a]) / $tot) : 0?>%)</th>
+                        <td class="c">Total: </th>
+                        <th><?=number_format($to[$a], 0, ",", ".")?> (<?=$tot > 0 ? round((100 * $to[$a]) / $tot) : 0?>%)</th>
                     </tr>
                 </table><br />
 <?php
@@ -285,11 +292,11 @@ for ($a = 0; $a < 4; $a++) {
 
 ?>
 
-                <input type="submit" name="suma" value="Berechen">
-                <input type="submit" name="reset" value="Zur&uuml;cksetzen">
+                <input type="submit" name="suma" value="Calculate">
+                <input type="submit" name="reset" value="Reset">
 
                 <br /><br />
-                Punkte: <?=number_format($tot, 0, '.', ''); ?>
+                Points: <?=number_format($tot, 0, '.', ''); ?>
 
             </form>
 

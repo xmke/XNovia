@@ -248,7 +248,7 @@ switch ($mode) {
                             $CurrentBuild = explode (",", $QueueArray[0]);
                             $BuildElement = $CurrentBuild[0];
                             $BuildLevel = $CurrentBuild[1];
-                            $BuildRestTime = pretty_time($CurrentBuild[3] - time());
+                            $BuildRestTime = pretty_time((int) $CurrentBuild[3] - time());
                             $AllPlanets .= '' . $lang['tech'][$BuildElement] . ' (' . $BuildLevel . ')';
                             $AllPlanets .= "<br><font color=\"#7f7f7f\">(" . $BuildRestTime . ")</font>";
                         } else {

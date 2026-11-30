@@ -40,7 +40,7 @@ $pendingMissiles = Database::query(
     'iraks', [$dueAt]
 )->fetchAll(PDO::FETCH_COLUMN);
 foreach ($pendingMissiles as $id) {
-    Database::transaction(static function () use ($id, $dueAt): void {
+    Database::transaction(static function () use ($id, $dueAt, $lang): void {
         $missile = Database::fetch(
             'SELECT id, galaxy, `system`, planet, owner, target_id, missile_count, primary_target
              FROM {{table}} WHERE id = ? AND impact_time <= ? FOR UPDATE',

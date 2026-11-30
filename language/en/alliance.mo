@@ -117,6 +117,10 @@ $lang['External_text'] = 'External Text';
 $lang['Internal_text'] = 'Internal Text';
 $lang['Request_text'] = 'Full Application';
 $lang['Show_of_request_text'] = 'Number of application\'s';
+$lang['Public_text_of_alliance'] = 'Public text of the alliance';
+$lang['Internal_text_of_alliance'] = 'Internal text of the alliance';
+$lang['Info_of_Alliance'] = 'Alliance information: %s';
+$lang['Your_request'] = 'Your application';
 
 $lang['Law_settings'] = 'Configure Rights';
 $lang['Members_administrate'] = 'Manager Members';
@@ -158,8 +162,10 @@ $lang['Date_of_the_request'] = "Date of Application";
 $lang['Search'] = "Search";
 $lang['Request_responde'] = 'Respond to this request';
 $lang['Motive_optional'] = 'Reason\'s Optional';
-$lang['Go_out_welldone'] = 'Do you really want out of this alliance?';
-$lang['Want_go_out'] = 'Want to get out of this alliance?';
+$lang['Go_out_welldone'] = 'You have left the alliance %s.';
+$lang['Want_go_out'] = 'Do you really want to leave the alliance %s?';
+$lang['Owner_cant_go_out'] = 'The founder cannot leave the alliance: transfer or disband it first.';
+$lang['Alliance'] = 'Alliance';
 
 
 

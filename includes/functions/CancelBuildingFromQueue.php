@@ -62,7 +62,7 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 				// Missile silo (Level 30) | Missile silo (Level 31) | Metal mine (Level 40)
 				if ( $nb_item == $ListIDArray[0])
 				{
-					$ListIDArray[1]		 -= 1;
+					$ListIDArray[1]		  = (int) $ListIDArray[1] - 1;
 					$ListIDArray[2]		  = GetBuildingTimeLevel($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
 				}
 				$BuildEndTime        += $ListIDArray[2];

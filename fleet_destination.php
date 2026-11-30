@@ -277,8 +277,6 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</tr>";
 	$page .= "</table>";
 	$page .= "</div></center>";
-	$page .= "<input type=\"hidden\" name=\"maxepedition\" value=\"". e($_POST['maxepedition']) ."\" />";
-	$page .= "<input type=\"hidden\" name=\"curepedition\" value=\"". e($_POST['curepedition']) ."\" />";
 	$page .= "<input type=\"hidden\" name=\"target_mission\" value=\"". $target_mission ."\" />";
 	$page .= "</form>";
 	$page .= "<script>javascript:shortInfo(); </script>";

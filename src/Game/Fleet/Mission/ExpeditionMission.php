@@ -69,7 +69,7 @@ final class ExpeditionMission implements FleetMission
     				if ($Group != '') {
     					$Class = explode (",", $Group);
     					$ShipType = $Class[0];
-    					$ShipCount = $Class[1];
+    					$ShipCount = (int) $Class[1];
 
     					$FleetShips[$ShipType] = $ShipCount;
 

@@ -43,7 +43,7 @@ function RemoveBuildingFromQueue ( &$CurrentPlanet, $CurrentUser, $QueueID ) {
 				$ListIDArray          = explode ( ",", $QueueArray[$ID] );
 				if ($Element == $ListIDArray[0])
 				{
-					$ListIDArray[1]		 -= 1;
+					$ListIDArray[1]		  = (int) $ListIDArray[1] - 1;
 					$ListIDArray[2]		  = GetBuildingTimeLevel($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
 				}
 				$BuildEndTime        += $ListIDArray[2];

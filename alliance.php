@@ -30,34 +30,13 @@
 
 define('INSTALL' , false);
 
-$mode = $_GET['mode'] ?? null;
-if (empty($mode))   { unset($mode); }
-$a     = intval($_GET['a'] ?? 0);
-if (empty($a))      { unset($a); }
+// Request parameters (0 / '' when absent).
 $sort1 = intval($_GET['sort1'] ?? 0);
-if (empty($sort1))  { unset($sort1); }
 $sort2 = intval($_GET['sort2'] ?? 0);
-if (empty($sort2))  { unset($sort2); }
-$d = $_GET['d'] ?? null;
-if ((!is_numeric($d)) || (empty($d) && $d != 0))
-	unset($d);
-
-$edit = $_GET['edit'] ?? null;
-
-if (empty($edit))
-	unset($edit);
-
+$d = isset($_GET['d']) && is_numeric($_GET['d']) ? (int) $_GET['d'] : null;
 $rank = intval($_GET['rank'] ?? 0);
-if (empty($rank))
-	unset($rank);
-
 $kick = intval($_POST['kick'] ?? 0);
-if (empty($kick))
-	unset($kick);
-
 $id = intval($_GET['id'] ?? 0);
-if (empty($id))
-	unset($id);
 
 define('INSIDE' , true);
 require_once dirname(__FILE__) .'/common.php';
@@ -66,6 +45,7 @@ if(empty($user['id'])){
 echo '<script language="javascript">';
 echo 'parent.location="../";';
 echo '</script>';
+exit;
 }
 
 $mode     = $_GET['mode'] ?? '';
@@ -154,7 +134,7 @@ if ($mode === 'ainfo') {
 		$lang['bewerbung'] = "Candidature";
 
 	$page .= $MustacheEngine->render(gettemplate('alliance_ainfo'), $lang);
-	display($page, str_replace('%s', $ally_name, $lang['Info_of_Alliance']));
+	display($page, str_replace('%s', htmlspecialchars((string) $ally_name), $lang['Info_of_Alliance']));
 }
 // --[Alliance checks]-------------------------
 if ($user['ally_id'] == 0) { // Player without an alliance
@@ -281,7 +261,7 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 			$page = $MustacheEngine->render(gettemplate('alliance_apply_waitform'), $lang);
 		}
 
-		display($page, "Deine Anfrage");
+		display($page, $lang['Your_request']);
 	} else { // View for players without an alliance
 		// Default view: no application and no alliance
 		$page .= $MustacheEngine->render(gettemplate('alliance_defaultmenu'), $lang);
@@ -294,79 +274,45 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance member view
 
 	$ally = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$user['ally_id']]);
-
-	$ally_ranks = \Xmke\Xnova\Common\SerializedArray::decode($ally['ally_ranks'] ?? null);
-
-	$allianceRanks = $ally_ranks;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id']) {
-		$user_can_watch_memberlist_status = true;
-	} else
-		$user_can_watch_memberlist_status = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['memberlist'] == 1 || $ally['ally_owner'] == $user['id']) {
-		$user_can_watch_memberlist = true;
-	} else
-		$user_can_watch_memberlist = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['mails'] == 1 || $ally['ally_owner'] == $user['id']) {
-		$user_can_send_mails = true;
-	} else
-		$user_can_send_mails = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['kick'] == 1 || $ally['ally_owner'] == $user['id']) {
-		$user_can_kick = true;
-	} else
-		$user_can_kick = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['rechtehand'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_can_edit_rights = true;
-	else
-		$user_can_edit_rights = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['delete'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_can_exit_alliance = true;
-	else
-		$user_can_exit_alliance = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['bewerbungen'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_can_view_applications = true;
-	else
-		$user_can_view_applications = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['bewerbungenbearbeiten'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_can_manage_applications = true;
-	else
-		$user_can_manage_applications = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['administrieren'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_admin = true;
-	else
-		$user_admin = false;
-
-	if ($allianceRanks[$user['ally_rank_id']-1]['onlinestatus'] == 1 || $ally['ally_owner'] == $user['id'])
-		$user_onlinestatus = true;
-	else
-		$user_onlinestatus = false;
-
-	if (!$ally) {
-		Database::query('UPDATE {{table}} SET `ally_name`=\'\',`ally_id`=0 WHERE `id`=?', "users", [$user['id']]);
+	if ($ally === null) {
+		// The alliance no longer exists: detach the player.
+		Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0, `ally_request` = 0 WHERE `id` = ?', 'users', [$user['id']]);
 		message($lang['ally_notexist'], $lang['your_alliance'], 'alliance.php');
 	}
+
+	$ally_ranks = \Xmke\Xnova\Common\SerializedArray::decode($ally['ally_ranks'] ?? null);
+	$allianceRanks = $ally_ranks;
+	$isAllianceOwner = $ally['ally_owner'] == $user['id'];
+	$userRank = $ally_ranks[(int) $user['ally_rank_id'] - 1] ?? [];
+	$hasRight = static fn (string $right): bool => $isAllianceOwner || (int) ($userRank[$right] ?? 0) === 1;
+
+	$user_can_watch_memberlist_status = $hasRight('online_status');
+	$user_can_watch_memberlist = $hasRight('member_list');
+	$user_can_send_mails = $hasRight('circular_mail');
+	$user_can_kick = $hasRight('kick');
+	$user_can_edit_rights = $hasRight('edit_rights');
+	$user_can_exit_alliance = $hasRight('disband');
+	$user_can_view_applications = $hasRight('view_applications');
+	$user_can_manage_applications = $hasRight('manage_applications');
+	$user_admin = $hasRight('administer');
+	$user_onlinestatus = $user_can_watch_memberlist_status;
 
 	if ($mode == 'exit') {
 		if ($ally['ally_owner'] == $user['id']) {
 			message($lang['Owner_cant_go_out'], $lang['Alliance']);
 		}
-		// Leave the alliance.
+		$allianceName = htmlspecialchars($ally['ally_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		// Leave the alliance (the member count used to stay unchanged).
 		if ($yes == 1 && isPostRequest()) {
-			Database::query('UPDATE {{table}} SET `ally_id`=0, `ally_name` = \'\' WHERE `id`=?', "users", [$user['id']]);
-			$lang['Go_out_welldone'] = str_replace("%s", $ally_name, $lang['Go_out_welldone']);
-			$page = MessageForm($lang['Go_out_welldone'], "<br>", $PHP_SELF, $lang['Ok']);
-			// Remove the player's points from the alliance.
+			Database::transaction(static function () use ($user, $ally): void {
+				Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0 WHERE `id` = ?', 'users', [$user['id']]);
+				Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE `id` = ?', 'alliance', [$ally['id']]);
+			});
+			$lang['Go_out_welldone'] = str_replace("%s", $allianceName, $lang['Go_out_welldone']);
+			$page = MessageForm($lang['Go_out_welldone'], "<br>", 'alliance.php', $lang['Ok']);
 		} else {
 			// Ask the player to confirm leaving.
-			$lang['Want_go_out'] = str_replace("%s", $ally_name, $lang['Want_go_out']);
+			$lang['Want_go_out'] = str_replace("%s", $allianceName, $lang['Want_go_out']);
 			$page = MessageForm($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", $lang['sys_yes']);
 		}
 		display($page);
@@ -532,15 +478,15 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$name = strip_tags($_POST['newrangname']);
 
 			$allianceRanks[] = array('name' => $name,
-				'mails' => 0,
-				'delete' => 0,
+				'circular_mail' => 0,
+				'disband' => 0,
 				'kick' => 0,
-				'bewerbungen' => 0,
-				'administrieren' => 0,
-				'bewerbungenbearbeiten' => 0,
-				'memberlist' => 0,
-				'onlinestatus' => 0,
-				'rechtehand' => 0
+				'view_applications' => 0,
+				'administer' => 0,
+				'manage_applications' => 0,
+				'member_list' => 0,
+				'online_status' => 0,
+				'edit_rights' => 0
 				);
 
 			$ranks = serialize($allianceRanks);
@@ -551,18 +497,21 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 
 			header("Location: " . $goto);
 			exit();
-		} elseif ($_POST['id'] != '' && is_array($_POST['id'])) {
+		} elseif (isset($_POST['id']) && is_array($_POST['id'])) {
 			$ally_ranks_new = array();
 
 			foreach ($_POST['id'] as $id) {
+				if (!isset($allianceRanks[$id]['name'])) {
+					continue; // unknown rank
+				}
 				$name = $allianceRanks[$id]['name'];
 
 				$ally_ranks_new[$id]['name'] = $name;
 
 				if (isset($_POST['u' . $id . 'r0'])) {
-					$ally_ranks_new[$id]['delete'] = 1;
+					$ally_ranks_new[$id]['disband'] = 1;
 				} else {
-					$ally_ranks_new[$id]['delete'] = 0;
+					$ally_ranks_new[$id]['disband'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r1']) && $ally['ally_owner'] == $user['id']) {
@@ -572,45 +521,45 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 				}
 
 				if (isset($_POST['u' . $id . 'r2'])) {
-					$ally_ranks_new[$id]['bewerbungen'] = 1;
+					$ally_ranks_new[$id]['view_applications'] = 1;
 				} else {
-					$ally_ranks_new[$id]['bewerbungen'] = 0;
+					$ally_ranks_new[$id]['view_applications'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r3'])) {
-					$ally_ranks_new[$id]['memberlist'] = 1;
+					$ally_ranks_new[$id]['member_list'] = 1;
 				} else {
-					$ally_ranks_new[$id]['memberlist'] = 0;
+					$ally_ranks_new[$id]['member_list'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r4'])) {
-					$ally_ranks_new[$id]['bewerbungenbearbeiten'] = 1;
+					$ally_ranks_new[$id]['manage_applications'] = 1;
 				} else {
-					$ally_ranks_new[$id]['bewerbungenbearbeiten'] = 0;
+					$ally_ranks_new[$id]['manage_applications'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r5'])) {
-					$ally_ranks_new[$id]['administrieren'] = 1;
+					$ally_ranks_new[$id]['administer'] = 1;
 				} else {
-					$ally_ranks_new[$id]['administrieren'] = 0;
+					$ally_ranks_new[$id]['administer'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r6'])) {
-					$ally_ranks_new[$id]['onlinestatus'] = 1;
+					$ally_ranks_new[$id]['online_status'] = 1;
 				} else {
-					$ally_ranks_new[$id]['onlinestatus'] = 0;
+					$ally_ranks_new[$id]['online_status'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r7'])) {
-					$ally_ranks_new[$id]['mails'] = 1;
+					$ally_ranks_new[$id]['circular_mail'] = 1;
 				} else {
-					$ally_ranks_new[$id]['mails'] = 0;
+					$ally_ranks_new[$id]['circular_mail'] = 0;
 				}
 
 				if (isset($_POST['u' . $id . 'r8'])) {
-					$ally_ranks_new[$id]['rechtehand'] = 1;
+					$ally_ranks_new[$id]['edit_rights'] = 1;
 				} else {
-					$ally_ranks_new[$id]['rechtehand'] = 0;
+					$ally_ranks_new[$id]['edit_rights'] = 0;
 				}
 			}
 
@@ -648,15 +597,15 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"{$lang['Delete_range']}\" border=0></a>";
 					$lang['r0'] = $b['name'];
 					$lang['a'] = $a;
-					$lang['r1'] = "<input type=checkbox name=\"u{$a}r0\"" . (($b['delete'] == 1)?' checked="checked"':'') . ">"; //{$b[1]}
+					$lang['r1'] = "<input type=checkbox name=\"u{$a}r0\"" . (($b['disband'] == 1)?' checked="checked"':'') . ">"; //{$b[1]}
 					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
-					$lang['r3'] = "<input type=checkbox name=\"u{$a}r2\"" . (($b['bewerbungen'] == 1)?' checked="checked"':'') . ">";
-					$lang['r4'] = "<input type=checkbox name=\"u{$a}r3\"" . (($b['memberlist'] == 1)?' checked="checked"':'') . ">";
-					$lang['r5'] = "<input type=checkbox name=\"u{$a}r4\"" . (($b['bewerbungenbearbeiten'] == 1)?' checked="checked"':'') . ">";
-					$lang['r6'] = "<input type=checkbox name=\"u{$a}r5\"" . (($b['administrieren'] == 1)?' checked="checked"':'') . ">";
-					$lang['r7'] = "<input type=checkbox name=\"u{$a}r6\"" . (($b['onlinestatus'] == 1)?' checked="checked"':'') . ">";
-					$lang['r8'] = "<input type=checkbox name=\"u{$a}r7\"" . (($b['mails'] == 1)?' checked="checked"':'') . ">";
-					$lang['r9'] = "<input type=checkbox name=\"u{$a}r8\"" . (($b['rechtehand'] == 1)?' checked="checked"':'') . ">";
+					$lang['r3'] = "<input type=checkbox name=\"u{$a}r2\"" . (($b['view_applications'] == 1)?' checked="checked"':'') . ">";
+					$lang['r4'] = "<input type=checkbox name=\"u{$a}r3\"" . (($b['member_list'] == 1)?' checked="checked"':'') . ">";
+					$lang['r5'] = "<input type=checkbox name=\"u{$a}r4\"" . (($b['manage_applications'] == 1)?' checked="checked"':'') . ">";
+					$lang['r6'] = "<input type=checkbox name=\"u{$a}r5\"" . (($b['administer'] == 1)?' checked="checked"':'') . ">";
+					$lang['r7'] = "<input type=checkbox name=\"u{$a}r6\"" . (($b['online_status'] == 1)?' checked="checked"':'') . ">";
+					$lang['r8'] = "<input type=checkbox name=\"u{$a}r7\"" . (($b['circular_mail'] == 1)?' checked="checked"':'') . ">";
+					$lang['r9'] = "<input type=checkbox name=\"u{$a}r8\"" . (($b['edit_rights'] == 1)?' checked="checked"':'') . ">";
 
 					$list .= $MustacheEngine->render($template, $lang);
 				} else {
@@ -666,13 +615,13 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 					$lang['a'] = $a;
 					$lang['r1'] = "<b>-</b>";
 					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
-					$lang['r3'] = "<input type=checkbox name=\"u{$a}r2\"" . (($b['bewerbungen'] == 1)?' checked="checked"':'') . ">";
-					$lang['r4'] = "<input type=checkbox name=\"u{$a}r3\"" . (($b['memberlist'] == 1)?' checked="checked"':'') . ">";
-					$lang['r5'] = "<input type=checkbox name=\"u{$a}r4\"" . (($b['bewerbungenbearbeiten'] == 1)?' checked="checked"':'') . ">";
-					$lang['r6'] = "<input type=checkbox name=\"u{$a}r5\"" . (($b['administrieren'] == 1)?' checked="checked"':'') . ">";
-					$lang['r7'] = "<input type=checkbox name=\"u{$a}r6\"" . (($b['onlinestatus'] == 1)?' checked="checked"':'') . ">";
-					$lang['r8'] = "<input type=checkbox name=\"u{$a}r7\"" . (($b['mails'] == 1)?' checked="checked"':'') . ">";
-					$lang['r9'] = "<input type=checkbox name=\"u{$a}r8\"" . (($b['rechtehand'] == 1)?' checked="checked"':'') . ">";
+					$lang['r3'] = "<input type=checkbox name=\"u{$a}r2\"" . (($b['view_applications'] == 1)?' checked="checked"':'') . ">";
+					$lang['r4'] = "<input type=checkbox name=\"u{$a}r3\"" . (($b['member_list'] == 1)?' checked="checked"':'') . ">";
+					$lang['r5'] = "<input type=checkbox name=\"u{$a}r4\"" . (($b['manage_applications'] == 1)?' checked="checked"':'') . ">";
+					$lang['r6'] = "<input type=checkbox name=\"u{$a}r5\"" . (($b['administer'] == 1)?' checked="checked"':'') . ">";
+					$lang['r7'] = "<input type=checkbox name=\"u{$a}r6\"" . (($b['online_status'] == 1)?' checked="checked"':'') . ">";
+					$lang['r8'] = "<input type=checkbox name=\"u{$a}r7\"" . (($b['circular_mail'] == 1)?' checked="checked"':'') . ">";
+					$lang['r9'] = "<input type=checkbox name=\"u{$a}r8\"" . (($b['edit_rights'] == 1)?' checked="checked"':'') . ">";
 
 					$list .= $MustacheEngine->render($template, $lang);
 				}
@@ -717,7 +666,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			`ally_web`=?,
 			`ally_request_notallow`=?
 			WHERE `id`=?', "alliance", [$ally['ally_owner_range'], $ally['ally_image'], $ally['ally_web'], $ally['ally_request_notallow'], $ally['id']]);
-		} elseif ($_POST['t']) {
+		} elseif (!empty($_POST['t'])) {
 			if ($t == 3) {
 				$ally['ally_request'] = strip_tags($_POST['text']);
 
@@ -746,16 +695,12 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$lang['request_type'] = $lang['Public_text_of_alliance'];
 		}
 
-		if ($t == 2) {
-			$lang['text'] = htmlspecialchars($ally['ally_text'] ?? '');
-			$lang['Texts'] = "Interner Text";
-			$lang['Show_of_request_text'] = "Internet Allianz Text";
-		} else {
-			$lang['text'] = htmlspecialchars($ally['ally_description'] ?? '');
-		}
-
-		if ($t == 3) {
-		}
+		// The request text (t=3) used to show the public text instead.
+		$lang['text'] = htmlspecialchars(match ((int) $t) {
+			2 => $ally['ally_text'] ?? '',
+			3 => $ally['ally_request'] ?? '',
+			default => $ally['ally_description'] ?? '',
+		});
 		$lang['t'] = $t;
 
 		$lang['ally_web'] = escapeAllianceUrl($ally['ally_web'] ?? '');
@@ -809,7 +754,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		}
 
 		/* Kicking members requires permission number 1. */
-        if (isset($kick)) {
+        if ($kick !== 0) {
             Database::query(
                 "UPDATE {{table}} SET ally_id = 0, ally_name = '', ally_rank_id = 0
                  WHERE id = ? AND ally_id = ? AND id <> ?",
@@ -885,7 +830,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			/* Member rows with the available actions. */
 			if ($ally['ally_owner'] == $u['id'] || $rank == $u['id']) {
 				$u["functions"] = '';
-			} elseif ($ally_ranks[$user['ally_rank_id']-1][5] == 1 || $ally['ally_owner'] == $user['id']) {
+			} elseif ($user_can_kick) {
 				$f['Expel_user'] = $lang['Expel_user'];
 				$f['Set_range'] = $lang['Set_range'];
 				$f['You_are_sure_want_kick_to'] = str_replace("%s", e($u['username']), $lang['You_are_sure_want_kick_to']);
@@ -977,7 +922,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$query = Database::query('SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
 		while ($r = $query->fetch(PDO::FETCH_BOTH)) {
 			// Collect the selected applicant's details.
-			if (isset($show) && $r['id'] == $show) {
+			if ($show !== 0 && $r['id'] == $show) {
 				$s['username'] = e($r['username']);
 				$s['ally_request_text'] = nl2br(htmlspecialchars($r['ally_request_text']));
 				$s['id'] = $r['id'];
@@ -991,7 +936,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$parse['list'] = '<tr><th colspan=2>' . $lang['ally_no_applications'] . '</th></tr>';
 		}
 		// When displaying the selected application.
-		if (isset($show) && $show != 0 && $parse['list'] != '') {
+		if ($show !== 0 && $parse['list'] != '') {
 			// Application details.
 			$s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
 			// Application form.
@@ -1080,32 +1025,28 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 	{
 	 // Default view. TODO: Review this branch.
 		// Alliance image.
-		if ($ally['ally_ranks'] != '') {
-			$allyImage = escapeAllianceUrl((string) $ally['ally_image']);
-		$ally['ally_ranks'] = $allyImage === '' ? '' : "<tr><td colspan=2><img src=\"{$allyImage}\"></td></tr>";
-		}
 		// Temporary rank display.
 		if ($ally['ally_owner'] == $user['id']) {
-			$range = ($ally['ally_owner_range'] != '')?$lang['Founder']:$ally['ally_owner_range'];
+			$range = ($ally['ally_owner_range'] != '') ? $ally['ally_owner_range'] : $lang['Founder'];
 		} elseif ($user['ally_rank_id'] != 0 && isset($ally_ranks[$user['ally_rank_id']-1]['name'])) {
 			$range = $ally_ranks[$user['ally_rank_id']-1]['name'];
 		} else {
 			$range = $lang['member'];
 		}
 		// Member list link.
-		if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['memberlist'] != 0) {
+		if ($user_can_watch_memberlist) {
 			$lang['members_list'] = " (<a href=\"?mode=memberslist\">{$lang['Members_list']}</a>)";
 		} else {
 			$lang['members_list'] = '';
 		}
 		// Alliance administration link.
-		if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['administrieren'] != 0) {
+		if ($user_admin) {
 			$lang['alliance_admin'] = " (<a href=\"?mode=admin&edit=ally\">{$lang['Alliance_admin']}</a>)";
 		} else {
 			$lang['alliance_admin'] = '';
 		}
 		// Circular message link.
-		if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['mails'] != 0) {
+		if ($user_can_send_mails) {
 			$lang['send_circular_mail'] = "<tr><th>{$lang['Circular_message']}</th><th><a href=\"?mode=circular\">{$lang['Send_circular_mail']}</a></th></tr>";
 		} else {
 			$lang['send_circular_mail'] = '';
@@ -1115,13 +1056,12 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$request = Database::query('SELECT id FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
 		$request_count = $request->rowCount();
 		if ($request_count != 0) {
-			if ($ally['ally_owner'] == $user['id'] || $ally_ranks[$user['ally_rank_id']-1]['bewerbungen'] != 0)
+			if ($user_can_view_applications)
 				$lang['requests'] = "<tr><th>{$lang['Requests']}</th><th><a href=\"alliance.php?mode=admin&edit=requests\">{$request_count} {$lang['XRequests']}</a></th></tr>";
 		}
+		$lang['ally_owner'] = '';
 		if ($ally['ally_owner'] != $user['id']) {
 			$lang['ally_owner'] .= MessageForm($lang['Exit_of_this_alliance'], "", "?mode=exit", $lang['Continue']);
-		} else {
-			$lang['ally_owner'] .= '';
 		}
 		// Alliance logo.
 		$imageUrl = escapeAllianceUrl($ally['ally_image'] ?? '');

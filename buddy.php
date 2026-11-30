@@ -80,7 +80,7 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 
 $page = "<br>";
 
-if ( $a == 2 && isset( $u ) ) {
+if ( $a == 2 && $u > 0 ) {
 	// Enter a message for the buddy request.
 	$u = Database::fetch('SELECT id, username FROM {{table}} WHERE id=?', "users", [$u]);
 	if ( isset( $u ) && $u["id"] != $user["id"] ) {
@@ -127,7 +127,7 @@ $page .= "
 	<td class=c colspan=6>{$TableTitle}</td>
 </tr>";
 
-if ( !isset( $a ) ) {
+if ( $a === "" ) {
 	$page .= "
 	<tr>
 		<th colspan=6><a href=?a=1>{$lang['Requests']}</a></th>

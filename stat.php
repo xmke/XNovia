@@ -50,8 +50,8 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 	}
 	return "<font color=\"#87CEEB\">*</font>";
 }
-	$who   = (isset($_POST['who']))   ? $_POST['who']   : (isset($_GET['who']) ? $_GET['who'] : '');
-	if (!isset($who)) {
+	$who   = (int) ($_POST['who'] ?? $_GET['who'] ?? 1);
+	if ($who !== 2) {
 		$who   = 1;
 	}
 	$type   = (isset($_POST['type']))   ? $_POST['type']   : (isset($_GET['type']) ? $_GET['type'] : 1);
