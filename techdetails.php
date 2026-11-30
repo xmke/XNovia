@@ -52,8 +52,12 @@ function buildRequirementsTree($tree, $depth = 0)
 
 
 
-$Id                  = $_GET['techid'];
-$a = buildRequirementsTree($requirements[$Id]);
+$Id = (int) ($_GET['techid'] ?? 0);
+if (!isset($lang['tech'][$Id])) {
+    http_response_code(404);
+    exit;
+}
+$a = buildRequirementsTree($requirements[$Id] ?? []);
 
 
 $requirementsRaw = "";
@@ -74,7 +78,6 @@ foreach($a as $node) {
        
 
 $PageTPL             = gettemplate('techtree_details');
-$RowsTPL             = gettemplate('techtree_details_rows');
 
 $parse               = $lang;
 $parse['te_dt_id']   = $Id;

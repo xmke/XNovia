@@ -83,6 +83,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$OldRank = "defs_old_rank";
 	}
 
+	$LastPage = 0;
 	if ($who == 2) {
 		$MaxAllys = Database::fetch("SELECT COUNT(*) AS `count` FROM {{table}} WHERE 1;", 'alliance');
 		if ($MaxAllys['count'] > 100) {
@@ -101,7 +102,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$query = Database::query("SELECT * FROM {{table}} WHERE `stat_type` = '2' AND `stat_code` = '1' ORDER BY `". $Order ."` DESC LIMIT ?,100;", 'statpoints', [(int) $start]);
 
 		$start++;
-		$parse['stat_date']   = $game_config['stats'];
+		$parse['stat_date']   = $game_config['stats'] ?? '';
 		$parse['stat_values'] = "";
 		while ($StatRow = $query->fetch(PDO::FETCH_ASSOC)) {
 			$parse['ally_rank']       = $start;

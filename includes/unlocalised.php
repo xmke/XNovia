@@ -237,25 +237,24 @@ function parsetemplate($template, $array){
 }
 
 function getTemplate($templateName) {
-
     $filename = TEMPLATE_DIR . '/' . TEMPLATE_NAME . "/{$templateName}.tpl";
     $cacheFile = ROOT_PATH . 'cache/' . $templateName . '.tpl.cache';
-
-    $fileContent = "";
-    if(!defined('NO_TEMPLATE_CACHE')){
-        if(!file_exists($cacheFile)){
-        
-            $fileContent = ReadFromFile($filename);
-            $fileContent = TinyMinify::html($fileContent);
-            file_put_contents($cacheFile, $fileContent);
-        }else{
-            $fileContent = file_get_contents($cacheFile);
-        }
-    }else{
-        $fileContent = file_get_contents($filename);
+    if (!defined('NO_TEMPLATE_CACHE') && is_file($cacheFile) && is_readable($cacheFile)) {
+        return ReadFromFile($cacheFile) ?: '';
     }
 
-
+    $fileContent = ReadFromFile($filename);
+    if ($fileContent === false) {
+        error_log('XNova template could not be read: ' . $templateName);
+        return '';
+    }
+    if (!defined('NO_TEMPLATE_CACHE')) {
+        $fileContent = TinyMinify::html($fileContent);
+        $directory = dirname($cacheFile);
+        if (is_dir($directory) && is_writable($directory) && (!is_file($cacheFile) || is_writable($cacheFile))) {
+            file_put_contents($cacheFile, $fileContent, LOCK_EX);
+        }
+    }
     return $fileContent;
 }
 
@@ -272,17 +271,13 @@ function includeLang($filename, $extension = '.mo')
 
     $pathPattern = ROOT_PATH . "language/%s/{$filename}%s";
 
-    if (isset($user['lang']) && !empty($user['lang'])) {
-        
-        if ($fp = @fopen($filename = sprintf($pathPattern, $user['lang'], $extension), 'r', true)) {
-            fclose($fp);
-
-            require_once $filename;
-            return;
-        }
+    $locale = $user['lang'] ?? Language::DEFAULT_LANGUAGE;
+    $localized = sprintf($pathPattern, $locale, $extension);
+    if (is_file($localized) && is_readable($localized)) {
+        require_once $localized;
+        return;
     }
-    require_once sprintf($pathPattern, Language::DEFAULT_LANGUAGE, '.mo');
-    return;
+    require_once sprintf($pathPattern, Language::DEFAULT_LANGUAGE, $extension);
 }
 
 // ----------------------------------------------------------------------------------------------------------------

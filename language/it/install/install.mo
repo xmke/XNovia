@@ -59,15 +59,15 @@ $lang['ins_tx_inst2']     = "� necessario disporre di un database MySQL";
 $lang['ins_tx_inst3']     = "� necessario compilare correttamente il modulo sottostante per continuare l'installazione: ";
 $lang['ins_tx_acc1']      = "Si sta per creare un account amministratore ";
 $lang['ins_tx_acc2']      = "Compila il modulo con le informazioni account: ";
-$lang['ins_tx_goto1']     = "Scegliendo questa metodo  d'installazione, potrete trasformare una banca dati in un database XNova UGamela".
-$lang['ins_tx_goto2']     = "Questo funziona, ma � preferibile ad una installazione completa di XNova".
-$lang['ins_tx_goto3']     = "Si prende un rischio da trasformare il database, fare un backup prima! "
+$lang['ins_tx_goto1']     = "Scegliendo questa metodo  d'installazione, potrete trasformare una banca dati in un database XNova UGamela";
+$lang['ins_tx_goto2']     = "Questo funziona, ma � preferibile ad una installazione completa di XNova";
+$lang['ins_tx_goto3']     = "Si prende un rischio da trasformare il database, fare un backup prima! ";
 $lang['ins_tx_goto4']     = "Occorre aver gi� installato UGamela ";
 $lang['ins_tx_goto5']     = "Compila il modulo sottostante con informazioni esatte dal database di cui � stato installato UGamela. Se si � sbagliato, il rookeries trasferimento: ";
 $lang['ins_tx_done1']     = "Il database � installato! ";
-$lang['ins_tx_done2']     = "L'account Administrator � stato creato correttamente! "
-$lang['ins_tx_done3']     = "Si consiglia di rimuovere la cartella <i> installa </ i> se non hai bisogno di installazione!"
-$lang['ins_tx_done4']     = "Il trasferimento � stato fatto correttamente! "
+$lang['ins_tx_done2']     = "L'account Administrator � stato creato correttamente! ";
+$lang['ins_tx_done3']     = "Si consiglia di rimuovere la cartella <i> installa </ i> se non hai bisogno di installazione!";
+$lang['ins_tx_done4']     = "Il trasferimento � stato fatto correttamente! ";
 
 $lang['ins_form_server']  = "Server SQL";
 $lang['ins_form_db']      = "Database";
@@ -77,7 +77,7 @@ $lang['ins_form_pass']    = "Password";
 $lang['ins_form_install'] = "Installa";
 
 $lang['ins_acc_user']     = "Pseudo";
-$lang['ins_acc_pass']     = ""Password";";
+$lang['ins_acc_pass']     = "Password";
 $lang['ins_acc_email']    = "Adresse e-Mail";
 $lang['ins_acc_planet']   = "Pianeta madre";
 

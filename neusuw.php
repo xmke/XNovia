@@ -32,7 +32,8 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-includeLang('usuw');
+includeLang('options');
+$mode = $_GET['mode'] ?? '';
 
 $lang['PHP_SELF'] = 'neusuw.php';
 
@@ -130,9 +131,9 @@ if($_POST && $mode == "change"){ //Array ( [db_character]
 		}
 
 	}
-	if($user['username']!=$_POST["db_character"]){
+	if ($user['username'] !== $username){
 
-		$query = Database::fetch('SELECT id FROM {{table}} WHERE username=?', 'users', [$_POST["db_character"]]);
+		$query = Database::fetch('SELECT id FROM {{table}} WHERE username=?', 'users', [$username]);
 		if(!$query){
 			Database::query('UPDATE {{table}} SET username=? WHERE id=? LIMIT 1', "users", [$username, $user['id']]);
 			setcookie($game_config['COOKIE_NAME'], "", time()-100000, "/", "", 0);//le da el expire
@@ -161,7 +162,7 @@ else
 	
 	$page = $MustacheEngine->render(gettemplate('usuw_body'), $parse);
 
-	display($page,$lang['Usuw']);
+	display($page,$lang['Options']);
 
 	die();
 }

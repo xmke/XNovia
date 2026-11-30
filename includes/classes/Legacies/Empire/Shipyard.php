@@ -67,10 +67,7 @@ class Legacies_Empire_Shipyard
         $this->_currentPlanet = $currentPlanet;
         $this->_currentUser = $currentUser;
 
-        $this->_queue = empty($currentPlanet['b_hangar_id']) ? [] : unserialize($currentPlanet['b_hangar_id']);
-        if (!is_array($this->_queue)) {
-            $this->_queue = array();
-        }
+        $this->_queue = \Xmke\Xnova\Common\SerializedArray::decode($currentPlanet['b_hangar_id'] ?? null);
 
         $this->_now = time();
     }

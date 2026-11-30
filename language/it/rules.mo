@@ -38,7 +38,7 @@ $lang['Trade']        = 'IV.   Scambio di account';
 $lang['Bash']         = 'V.    Bashing';
 $lang['Push']         = 'VI.   Pushing';
 $lang['Bugusing']     = 'VII.  Bugusing';
-$lang['MailIngame']   = 'VIII. L'abuso della funzione di segnalazione dei messaggi ingame';
+$lang['MailIngame']   = 'VIII. L\'abuso della funzione di segnalazione dei messaggi ingame';
 $lang['OutXnova']     = 'IX.   Minacce al di fuori del campo di applicazione del server';
 $lang['Spam']         = 'X.    Spam, insulti e contenuti offensivi';
 

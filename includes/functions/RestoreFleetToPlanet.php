@@ -29,39 +29,36 @@
  */
 
 function RestoreFleetToPlanet ( $FleetRow, $Start = true ) {
-	global $resource;
+    global $resource, $reslist;
 
-	$FleetRecord         = explode(";", $FleetRow['fleet_array']);
-	$QryUpdFleet         = "";
-	foreach ($FleetRecord as $Item => $Group) {
-		if ($Group != '') {
-			$Class        = explode (",", $Group);
-			$QryUpdFleet .= "`". $resource[$Class[0]] ."` = `".$resource[$Class[0]]."` + '".$Class[1]."', \n";
-		}
-	}
+    $assignments = [];
+    $parameters = [];
+    foreach (explode(';', $FleetRow['fleet_array'] ?? '') as $group) {
+        [$ship, $amount] = array_pad(explode(',', $group, 2), 2, null);
+        $shipId = filter_var($ship, FILTER_VALIDATE_INT);
+        if (!in_array($shipId, $reslist['fleet'], true) || !isset($resource[$shipId]) || !is_numeric($amount) || $amount <= 0) {
+            continue;
+        }
+        $column = $resource[$shipId];
+        $assignments[] = "`{$column}` = `{$column}` + ?";
+        $parameters[] = $amount;
+    }
 
-	$QryUpdatePlanet   = "UPDATE {{table}} SET ";
-	if ($QryUpdFleet != "") {
-		$QryUpdatePlanet  .= $QryUpdFleet;
-	}
-	$QryUpdatePlanet  .= "`metal` = `metal` + '". $FleetRow['fleet_resource_metal'] ."', ";
-	$QryUpdatePlanet  .= "`crystal` = `crystal` + '". $FleetRow['fleet_resource_crystal'] ."', ";
-	$QryUpdatePlanet  .= "`deuterium` = `deuterium` + '". $FleetRow['fleet_resource_deuterium'] ."' ";
-	$QryUpdatePlanet  .= "WHERE ";
-	if ($Start == true) {
-		$QryUpdatePlanet  .= "`galaxy` = '". $FleetRow['fleet_start_galaxy'] ."' AND ";
-		$QryUpdatePlanet  .= "`system` = '". $FleetRow['fleet_start_system'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet` = '". $FleetRow['fleet_start_planet'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet_type` = '". $FleetRow['fleet_start_type'] ."' ";
-	} else {
-		$QryUpdatePlanet  .= "`galaxy` = '". $FleetRow['fleet_end_galaxy'] ."' AND ";
-		$QryUpdatePlanet  .= "`system` = '". $FleetRow['fleet_end_system'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet` = '". $FleetRow['fleet_end_planet'] ."' AND ";
-		$QryUpdatePlanet  .= "`planet_type` = '". $FleetRow['fleet_end_type'] ."' ";
-	}
-	$QryUpdatePlanet  .= "LIMIT 1;";
-	Database::query($QryUpdatePlanet, 'planets');
+    foreach (['metal', 'crystal', 'deuterium'] as $material) {
+        $assignments[] = "`{$material}` = `{$material}` + ?";
+        $parameters[] = $FleetRow['fleet_resource_' . $material] ?? 0;
+    }
 
+    $location = $Start ? 'fleet_start_' : 'fleet_end_';
+    foreach (['galaxy', 'system', 'planet', 'type'] as $coordinate) {
+        $parameters[] = $FleetRow[$location . $coordinate];
+    }
+
+    Database::query(
+        'UPDATE {{table}} SET ' . implode(', ', $assignments)
+        . ' WHERE galaxy = ? AND system = ? AND planet = ? AND planet_type = ? LIMIT 1',
+        'planets', $parameters
+    );
 }
 
 ?>

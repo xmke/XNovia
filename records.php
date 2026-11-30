@@ -36,7 +36,11 @@ $cacheFile = ROOT_PATH . 'cache/' . basename(__FILE__) . '.cache';
 $timeDelay = 21600; // 21600s = 6h
 includeLang('records');
 
-if(!file_exists($cacheFile) || (time() - filemtime($cacheFile)) > $timeDelay)
+$parse = [];
+if (is_file($cacheFile) && is_readable($cacheFile) && time() - filemtime($cacheFile) <= $timeDelay) {
+    $parse = \Xmke\Xnova\Common\SerializedArray::decode(ReadFromFile($cacheFile));
+}
+if ($parse === [])
 {
 
     
@@ -150,13 +154,9 @@ SQL;
         }
     }
     
-    file_put_contents($cacheFile, serialize($parse));
-}
-else
-{
-    
-    $fileData = file_get_contents($cacheFile);
-    $parse = unserialize($fileData);
+    if (is_writable(dirname($cacheFile)) && (!is_file($cacheFile) || is_writable($cacheFile))) {
+        file_put_contents($cacheFile, serialize($parse), LOCK_EX);
+    }
 }
 
     $recordTpl = gettemplate('records_body');

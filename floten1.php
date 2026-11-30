@@ -45,10 +45,10 @@ require_once dirname(__FILE__) .'/common.php';
 		1 => 10,
 		);
 
-	$g = $_POST['galaxy'];
-	$s = $_POST['system'];
-	$p = $_POST['planet'];
-	$t = $_POST['planet_type'];
+	$g = $_POST['galaxy'] ?? 0;
+	$s = $_POST['system'] ?? 0;
+	$p = $_POST['planet'] ?? 0;
+	$t = $_POST['planet_type'] ?? 0;
 
 	if (!$g) {
 		$g = $planetrow['galaxy'];
@@ -65,11 +65,13 @@ require_once dirname(__FILE__) .'/common.php';
 
 	// Check that all requested units are available.
 	$FleetHiddenBlock  = "";
+	$page = "";
+	$speedalls = [];
 	//die(var_dump($_POST));
 	$fleet = array('fleetlist' => '', 'amount' => 0);
 	foreach ($reslist['fleet'] as $n => $i) {
-		if ($i > 200 && $i < 300 && $i != 212 && $_POST["ship$i"] > "0") {
-			if ($_POST["ship$i"] > $planetrow[$resource[$i]]) {
+		if ($i > 200 && $i < 300 && $i != 212 && ($_POST["ship$i"] ?? 0) > 0) {
+			if ($_POST["ship$i"] > ($planetrow[$resource[$i] ?? ''] ?? 0)) {
 				$page .= $lang['fl_noenought'];
 				$speedalls[$i]             = GetFleetMaxSpeed ( array(), $i, $user );
 			} else {
@@ -94,7 +96,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$speedallsmin = min($speedalls);
 	}
 	$target_mission = isset($_POST['target_mission']) ? intval($_POST['target_mission']) : 0;
-	$page  = "<script type=\"text/javascript\" src=\"scripts/flotten.js\"></script>";
+	$page .= "<script type=\"text/javascript\" src=\"scripts/flotten.js\"></script>";
 	$page .= "<script type=\"text/javascript\">\n";
 	$page .= "function getStorageFaktor() {\n";
 	$page .= "	return 1\n";

@@ -33,8 +33,6 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 includeLang('changelog');
 
-$template = gettemplate('changelog_table');
-
 $ChangeList = array();
 foreach($lang['changelog'] as $a => $b)
 {

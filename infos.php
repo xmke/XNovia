@@ -84,18 +84,18 @@ function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template) {
 	global $ProdGrid, $resource, $game_config, $MustacheEngine;
 
-	$BuildLevelFactor = $CurrentPlanet[ $resource[$BuildID]."_porcent" ];
+	$BuildLevelFactor = $CurrentPlanet[$resource[$BuildID] . "_porcent"] ?? 0;
 	$BuildTemp        = $CurrentPlanet[ 'temp_max' ];
 	$CurrentBuildtLvl = $CurrentPlanet[ $resource[$BuildID] ];
 
 	$BuildLevel       = ($CurrentBuildtLvl > 0) ? $CurrentBuildtLvl : 1;
-	$Prod[1]          = (floor(eval($ProdGrid[$BuildID]['formule']['metal'])     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-	$Prod[2]          = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'])   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-	$Prod[3]          = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium']) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-	$Prod[4]          = (floor(eval($ProdGrid[$BuildID]['formule']['energy'])    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_ingenieur'] * 0.05)));
+	$Prod[1]          = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
+	$Prod[2]          = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
+	$Prod[3]          = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
+	$Prod[4]          = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_ingenieur'] * 0.05)));
 	$BuildLevel       = "";
 
-	$ActualProd       = floor($Prod[$BuildID]);
+	$ActualProd       = floor($Prod[$BuildID] ?? 0);
 	if ($BuildID != 12) {
 		$ActualNeed       = floor($Prod[4]);
 	} else {
@@ -110,10 +110,10 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 	$ProdFirst = 0;
 	for ( $BuildLevel = $BuildStartLvl; $BuildLevel < $BuildStartLvl + 10; $BuildLevel++ ) {
 		if ($BuildID != 42) {
-			$Prod[1] = (floor(eval($ProdGrid[$BuildID]['formule']['metal'])     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-			$Prod[2] = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'])   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-			$Prod[3] = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium']) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
-			$Prod[4] = (floor(eval($ProdGrid[$BuildID]['formule']['energy'])    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_ingenieur'] * 0.05)));
+			$Prod[1] = (floor(eval($ProdGrid[$BuildID]['formule']['metal'] ?? 'return 0;')     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
+			$Prod[2] = (floor(eval($ProdGrid[$BuildID]['formule']['crystal'] ?? 'return 0;')   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
+			$Prod[3] = (floor(eval($ProdGrid[$BuildID]['formule']['deuterium'] ?? 'return 0;') * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologue']  * 0.05)));
+			$Prod[4] = (floor(eval($ProdGrid[$BuildID]['formule']['energy'] ?? 'return 0;')    * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_ingenieur'] * 0.05)));
 
 			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
 			if ($ProdFirst > 0) {
@@ -126,7 +126,7 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 				$bloc['build_gain']      = "";
 			}
 			if ($BuildID != 12) {
-				$bloc['build_prod']      = pretty_number(floor($Prod[$BuildID]));
+				$bloc['build_prod']      = pretty_number(floor($Prod[$BuildID] ?? 0));
 				$bloc['build_prod_diff'] = colorNumber( pretty_number(floor($Prod[$BuildID] - $ActualProd)) );
 				$bloc['build_need']      = colorNumber( pretty_number(floor($Prod[4])) );
 				$bloc['build_need_diff'] = colorNumber( pretty_number(floor($Prod[4] - $ActualNeed)) );
@@ -138,7 +138,7 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 			}
 			if ($ProdFirst == 0) {
 				if ($BuildID != 12) {
-					$ProdFirst = floor($Prod[$BuildID]);
+					$ProdFirst = floor($Prod[$BuildID] ?? 0);
 				} else {
 					$ProdFirst = floor($Prod[4]);
 				}
@@ -161,8 +161,8 @@ function ShowRapidFireTo ($BuildID) {
 	global $lang, $CombatCaps;
 	$ResultString = "";
 	for ($Type = 200; $Type < 500; $Type++) {
-		if ($CombatCaps[$BuildID]['sd'][$Type] > 1) {
-			$ResultString .= $lang['nfo_rf_again']. " ". $lang['tech'][$Type] ." <font color=\"#00ff00\">".$CombatCaps[$BuildID]['sd'][$Type]."</font><br>";
+		if (($CombatCaps[$BuildID]['sd'][$Type] ?? 0) > 1) {
+			$ResultString .= $lang['nfo_rf_again']. " ". ($lang['tech'][$Type] ?? $lang['info'][$Type]['name'] ?? (string) $Type) ." <font color=\"#00ff00\">".$CombatCaps[$BuildID]['sd'][$Type]."</font><br>";
 		}
 	}
 	return $ResultString;
@@ -176,8 +176,8 @@ function ShowRapidFireFrom ($BuildID) {
 
 	$ResultString = "";
 	for ($Type = 200; $Type < 500; $Type++) {
-		if ($CombatCaps[$Type]['sd'][$BuildID] > 1) {
-			$ResultString .= $lang['nfo_rf_from']. " ". $lang['tech'][$Type] ." <font color=\"#ff0000\">".$CombatCaps[$Type]['sd'][$BuildID]."</font><br>";
+		if (($CombatCaps[$Type]['sd'][$BuildID] ?? 0) > 1) {
+			$ResultString .= $lang['nfo_rf_from']. " ". ($lang['tech'][$Type] ?? $lang['info'][$Type]['name'] ?? (string) $Type) ." <font color=\"#ff0000\">".$CombatCaps[$Type]['sd'][$BuildID]."</font><br>";
 		}
 	}
 	return $ResultString;
@@ -192,6 +192,7 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 
 	includeLang('infos');
 
+	$PageTPL              = gettemplate('info_buildings_general');
 	$GateTPL              = '';
 	$DestroyTPL           = '';
 	$TableHeadTPL         = '';
@@ -347,7 +348,12 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 // Tout le reste ne sert qu'a la calculer :)
 //
 
-	$gid  = $_GET['gid'];
+	$gid = (int) ($_GET['gid'] ?? 0);
+	includeLang('infos');
+	if (!isset($lang['info'][$gid])) {
+		http_response_code(404);
+		exit;
+	}
 	$page = ShowBuildingInfoPage ($user, $planetrow, $gid);
 
 	display ($page, $lang['nfo_page_title']);

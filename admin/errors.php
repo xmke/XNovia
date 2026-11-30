@@ -35,14 +35,15 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 includeLang('admin/interface');
 $parse = $lang;
+$parse['errors_list'] = '';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
 
 		// Delete the error records.
-		extract($_GET);
+		$delete = $_GET['delete'] ?? null;
 		if (isset($delete)) {
 			Database::query('DELETE FROM {{table}} WHERE `error_id`=?', 'errors', [$delete]);
-		} elseif ($deleteall == 'yes') {
+		} elseif (($_GET['deleteall'] ?? '') === 'yes') {
 			Database::query("TRUNCATE TABLE {{table}}", 'errors');
 		}
 

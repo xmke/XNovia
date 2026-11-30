@@ -34,7 +34,11 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$open = true;
 
-	$raportrow = Database::fetch('SELECT * FROM {{table}} WHERE `rid` = ?;', 'rw', [(($_GET["raport"]))]);
+	$raportrow = Database::fetch('SELECT * FROM {{table}} WHERE `rid` = ?;', 'rw', [$_GET["raport"] ?? ""]);
+	if ($raportrow === null) {
+		http_response_code(404);
+		exit;
+	}
 
 	if (($raportrow["id_owner1"] == $user["id"]) or
 		($raportrow["id_owner2"] == $user["id"]) or
@@ -53,7 +57,7 @@ require_once dirname(__FILE__) .'/common.php';
 			$Page .= "<td>Le contact avec la flotte attaquante a &eacute;t&eacute; perdue.<br>";
 			$Page .= "(En d'autres termes, elle a &eacute;t&eacute; abattu au premier tour .)</td>";
 		} else {
-			$Page .= "<td>". stripslashes( $raportrow["raport"] ) ."</td>";
+			$Page .= "<td>". stripslashes($raportrow["raport"] ?? '') ."</td>";
 		}
 		$Page .= "</tr>";
 		$Page .= "</table>";

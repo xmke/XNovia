@@ -38,7 +38,8 @@ require_once dirname(__FILE__) .'/common.php';
 	$PageTPL     = gettemplate('phalanx_body');
 	$PhalanxMoon = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 
-	if ( $PhalanxMoon['planet_type'] == 3) {
+	$page = '';
+	if (($PhalanxMoon['planet_type'] ?? 0) == 3) {
 		$parse                     = $lang;
 
 		$parse['phl_pl_galaxy']    = $PhalanxMoon['galaxy'];
@@ -46,23 +47,31 @@ require_once dirname(__FILE__) .'/common.php';
 		$parse['phl_pl_place']     = $PhalanxMoon['planet'];
 		$parse['phl_pl_name']      = $user['username'];
 
-		if ( $PhalanxMoon['deuterium'] > 10000 ) {
-			Database::query('UPDATE {{table}} SET `deuterium` = `deuterium` - \'10000\' WHERE `id` = ?;', 'planets', [$user['current_planet']]);
-			$parse['phl_er_deuter'] = "";
-			$DoScan                 = true;
-		} else {
-			$parse['phl_er_deuter'] = $lang['phl_no_deuter'];
-			$DoScan                 = false;
-		}
+        $coordinates = [];
+        foreach (['galaxy', 'system', 'planet', 'planettype'] as $field) {
+            $value = filter_var($_GET[$field] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($value === false) {
+                http_response_code(400);
+                exit;
+            }
+            $coordinates[] = $value;
+        }
+        [$Galaxy, $System, $Planet, $PlType] = $coordinates;
+        $TargetInfo = Database::fetch(
+            'SELECT * FROM {{table}} WHERE galaxy = ? AND system = ? AND planet = ? AND planet_type = ?',
+            'planets', $coordinates
+        );
+        if ($TargetInfo === null) {
+            http_response_code(404);
+            exit;
+        }
 
-		if ($DoScan == true) {
-			$Galaxy  = $_GET["galaxy"];
-			$System  = $_GET["system"];
-			$Planet  = $_GET["planet"];
-			$PlType  = $_GET["planettype"];
-
-			$TargetInfo = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$Galaxy, $System, $Planet, $PlType]);
-			$TargetName = $TargetInfo['name'];
+        $Fleets = '';
+        $Record = 0;
+        $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
+        if ($PhalanxMoon['deuterium'] > 10000) {
+            Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ?', 'planets', [$user['current_planet']]);
+            $parse['phl_er_deuter'] = '';
 
 			$QryLookFleets  = "SELECT * ";
 			$QryLookFleets .= "FROM {{table}} ";

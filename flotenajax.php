@@ -36,6 +36,13 @@ require_once dirname(__FILE__) .'/common.php';
 	includeLang('galaxy');
 	includeLang('fleet');
 
+    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'mission'] as $field) {
+        if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
+            http_response_code(400);
+            exit;
+        }
+    }
+
 	$user = MergeUserTechnology($user);
 	$UserSpyProbes  = $planetrow['spy_sonde'];
 	$UserRecycles   = $planetrow['recycler'];
@@ -43,6 +50,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$UserMissiles   = $planetrow['interplanetary_misil'];
 
 	$fleet          = array();
+	$fleet['fleetarray'] = [];
 	$speedalls      = array();
 	$PartialFleet   = false; // 610
 	$PartialCount   = 0;
@@ -50,7 +58,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$fleet['amount'] = 0;
 	foreach ($reslist['fleet'] as $Node => $ShipID) {
 		$TName = "ship".$ShipID;
-		if ($ShipID > 200 && $ShipID < 300 && isset($_POST[$TName]) && $_POST[$TName] > 0) {
+		if ($ShipID > 200 && $ShipID < 300 && isset($resource[$ShipID], $_POST[$TName]) && is_numeric($_POST[$TName]) && $_POST[$TName] > 0) {
 			if ($_POST[$TName] > $planetrow[$resource[$ShipID]]) {
 				$fleet['fleetarray'][$ShipID]   = $planetrow[$resource[$ShipID]];
 				$fleet['fleetlist']            .= $ShipID .",". $planetrow[$resource[$ShipID]] .";";
@@ -65,6 +73,9 @@ require_once dirname(__FILE__) .'/common.php';
 			}
 		}
 	}
+
+	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Nbre` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
+	$CurrentFlyingFleets = $CurrentFlyingFleets["Nbre"];
 
 	if ($PartialFleet == true) {
 		if ( $PartialCount < 1 ) {
@@ -96,23 +107,28 @@ require_once dirname(__FILE__) .'/common.php';
 		die ( $ResultMessage );
 	}
 
-	$FleetArray = $fleet['fleetarray'];
+	$FleetArray = $fleet['fleetarray'] ?? [];
 
-	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Nbre` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
-	$CurrentFlyingFleets = $CurrentFlyingFleets["Nbre"];
+
+	// Check whether the request includes a fleet.
+	if ($FleetArray === []) {
+		$ResultMessage = "618;".$lang['gs_c618']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
+		die ( $ResultMessage );
+	}
+
 
 	$TargetRow = Database::fetch('SELECT * FROM {{table}} WHERE galaxy=? AND system=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
-	if       ($TargetRow['id_owner'] == '') {
-		$TargetUser = $user;
-	} elseif ($TargetRow['id_owner'] != '') {
-		$TargetUser = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetRow['id_owner']]);
-	}
+    $targetOwner = $TargetRow['id_owner'] ?? '';
+    $TargetUser = $targetOwner === ''
+        ? $user
+        : (Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'users', [$targetOwner]) ?? $user);
+
 	$UserPoints    = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
 	$User2Points   = Database::fetch('SELECT * FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TargetUser['id']]);
 
-	$CurrentPoints = $UserPoints['total_points'];
-	$TargetPoints  = $User2Points['total_points'];
+	$CurrentPoints = $UserPoints['total_points'] ?? 0;
+	$TargetPoints  = $User2Points['total_points'] ?? 0;
 	$TargetVacat   = $TargetUser['urlaubs_modus'];
 
 	// Test s'il y a un slot de libre au moins !
@@ -121,11 +137,6 @@ require_once dirname(__FILE__) .'/common.php';
 		die ( $ResultMessage );
 	}
 
-	// Check whether the request includes a fleet.
-	if (!is_array($FleetArray)) {
-		$ResultMessage = "618;".$lang['gs_c618']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
-		die ( $ResultMessage );
-	}
 
 	// Allow only espionage and recycling missions.
 	if (! (($_POST["mission"] == 6) OR
@@ -152,7 +163,7 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	if ($CurrentPoints          > ($TargetPoints * $PrNoobMulti) AND
-		$TargetRow['id_owner'] != '' AND
+		$targetOwner != '' AND
 		$_POST['mission']      == 6  AND
 		$PrNoob                == 1  AND
 		$TargetPoints           < ($PrNoobTime * 1000)) {
@@ -161,7 +172,7 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	if ($TargetPoints           > ($CurrentPoints * $PrNoobMulti) AND
-		$TargetRow['id_owner'] != '' AND
+		$targetOwner != '' AND
 		$_POST['mission']      == 6  AND
 		$PrNoob                == 1  AND
 		$CurrentPoints          < ($PrNoobTime * 1000)) {
@@ -169,13 +180,13 @@ require_once dirname(__FILE__) .'/common.php';
 		die ( $ResultMessage );
 	}
 
-	if ($TargetRow['id_owner'] == '' AND
+	if ($targetOwner == '' AND
 		$_POST['mission']      != 8 ) {
 		$ResultMessage = "601;".$lang['gs_c601']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
 		die ( $ResultMessage );
 	}
 
-	if (($TargetRow["id_owner"] == $planetrow["id_owner"]) AND
+	if (($targetOwner == $planetrow["id_owner"]) AND
 		($_POST["mission"] == 6)) {
 		$ResultMessage = "618;".$lang['gs_c618']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
 		die ( $ResultMessage );
@@ -233,7 +244,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$QryInsertFleet .= "`fleet_end_type` = ?, ";
 	$QryInsertFleet .= "`fleet_target_owner` = ?, ";
 	$QryInsertFleet .= "`start_time` = ?;";
-	Database::query($QryInsertFleet, 'fleets', [$user['id'], intval($_POST['mission']), $FleetShipCount, $FleetDBArray, $fleet['start_time'], intval($_POST['thisgalaxy']), intval($_POST['thissystem']), intval($_POST['thisplanet']), intval($_POST['thisplanettype']), $fleet['end_time'], intval($_POST['galaxy']), intval($_POST['system']), intval($_POST['planet']), intval($_POST['planettype']), $TargetRow['id_owner'], time()]);
+	Database::query($QryInsertFleet, 'fleets', [$user['id'], intval($_POST['mission']), $FleetShipCount, $FleetDBArray, $fleet['start_time'], intval($_POST['thisgalaxy']), intval($_POST['thissystem']), intval($_POST['thisplanet']), intval($_POST['thisplanettype']), $fleet['end_time'], intval($_POST['galaxy']), intval($_POST['system']), intval($_POST['planet']), intval($_POST['planettype']), ((int) $targetOwner), time()]);
 
 	$UserDeuterium   -= $consumption;
 	$QryUpdatePlanet  = "UPDATE {{table}} SET ";

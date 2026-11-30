@@ -38,6 +38,10 @@ require_once dirname(__FILE__) .'/common.php';
 includeLang('login');
 
 if (!empty($_POST)) {
+    if (!is_string($_POST['username'] ?? null) || !is_string($_POST['password'] ?? null)) {
+        http_response_code(400);
+        message($lang['Login_FailUser'], $lang['Login_Error']);
+    }
     $userData = array(
         'username' => $_POST['username'],
         'password' => $_POST['password']

@@ -28,6 +28,8 @@
  *
  */
 
+require_once __DIR__ . '/src/Common/SerializedArray.php';
+
 $v = '0.6c'; /* Version de la Calculadora */
 
 $edff = array();
@@ -67,9 +69,9 @@ if (!empty($_POST['suma'])) {
 
     for($i = 0; $i < count($edf); $i++) {
         if (!empty($edff)) {
-            $edf_v[$i][0] = og_pow($edf[$i][1], abs($edff[$i]), $edf[$i][4]);
-            $edf_v[$i][1] = og_pow($edf[$i][2], abs($edff[$i]), $edf[$i][4]);
-            $edf_v[$i][2] = og_pow($edf[$i][3], abs($edff[$i]), $edf[$i][4]);
+            $edf_v[$i][0] = og_pow($edf[$i][1], abs((int) ($edff[$i] ?? 0)), $edf[$i][4]);
+            $edf_v[$i][1] = og_pow($edf[$i][2], abs((int) ($edff[$i] ?? 0)), $edf[$i][4]);
+            $edf_v[$i][2] = og_pow($edf[$i][3], abs((int) ($edff[$i] ?? 0)), $edf[$i][4]);
 
             $edf_v[$i][3] = round(($edf_v[$i][0] + $edf_v[$i][1] + $edf_v[$i][2]) / 1000);
         }
@@ -77,9 +79,9 @@ if (!empty($_POST['suma'])) {
 
     for($i = 0; $i < count($inv); $i++) {
         if (!empty($invv)) {
-            $inv_v[$i][0] = og_pow($inv[$i][1], abs($invv[$i]), $inv[$i][4]);
-            $inv_v[$i][1] = og_pow($inv[$i][2], abs($invv[$i]), $inv[$i][4]);
-            $inv_v[$i][2] = og_pow($inv[$i][3], abs($invv[$i]), $inv[$i][4]);
+            $inv_v[$i][0] = og_pow($inv[$i][1], abs((int) ($invv[$i] ?? 0)), $inv[$i][4]);
+            $inv_v[$i][1] = og_pow($inv[$i][2], abs((int) ($invv[$i] ?? 0)), $inv[$i][4]);
+            $inv_v[$i][2] = og_pow($inv[$i][3], abs((int) ($invv[$i] ?? 0)), $inv[$i][4]);
 
             $inv_v[$i][3] = round(($inv_v[$i][0] + $inv_v[$i][1] + $inv_v[$i][2]) / 1000);
         }
@@ -87,9 +89,9 @@ if (!empty($_POST['suma'])) {
 
     for($i = 0; $i < count($han); $i++) {
         if (!empty($hann)) {
-            $han_v[$i][0] = $han[$i][1] * abs($hann[$i]);
-            $han_v[$i][1] = $han[$i][2] * abs($hann[$i]);
-            $han_v[$i][2] = $han[$i][3] * abs($hann[$i]);
+            $han_v[$i][0] = $han[$i][1] * abs((int) ($hann[$i] ?? 0));
+            $han_v[$i][1] = $han[$i][2] * abs((int) ($hann[$i] ?? 0));
+            $han_v[$i][2] = $han[$i][3] * abs((int) ($hann[$i] ?? 0));
 
             $han_v[$i][3] = round(($han_v[$i][0] + $han_v[$i][1] + $han_v[$i][2]) / 1000);
         }
@@ -97,9 +99,9 @@ if (!empty($_POST['suma'])) {
 
     for($i = 0; $i < count($def); $i++) {
         if (!empty($deff)) {
-            $def_v[$i][0] = $def[$i][1] * abs($deff[$i]);
-            $def_v[$i][1] = $def[$i][2] * abs($deff[$i]);
-            $def_v[$i][2] = $def[$i][3] * abs($deff[$i]);
+            $def_v[$i][0] = $def[$i][1] * abs((int) ($deff[$i] ?? 0));
+            $def_v[$i][1] = $def[$i][2] * abs((int) ($deff[$i] ?? 0));
+            $def_v[$i][2] = $def[$i][3] * abs((int) ($deff[$i] ?? 0));
 
             $def_v[$i][3] = round(($def_v[$i][0] + $def_v[$i][1] + $def_v[$i][2]) / 1000);
         }
@@ -127,25 +129,36 @@ function og_pow($v, $lvl, $x) {
 }
 
 function GetInFile($f) {
-    $f = file($f);
-
-    $ar = array();
-
-    foreach ($f as $line) {
-        $tmp = array();
-
-        $exp = explode(':', $line);
-        $tmp[] = $exp[0];
-
-        $x = explode(' ', trim($exp[1]));
-        foreach ($x as $y) {
-            $tmp[] = $y;
+    $path = __DIR__ . '/' . $f;
+    if (is_readable($path)) {
+        $rows = [];
+        foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            $parts = explode(':', $line, 2);
+            if (count($parts) !== 2) {
+                continue;
+            }
+            $values = preg_split('/\s+/', trim($parts[1]));
+            if (count($values) >= 3) {
+                $rows[] = [$parts[0], ...$values];
+            }
         }
-
-        $ar[] = $tmp;
+        return $rows;
     }
 
-    return $ar;
+    require_once __DIR__ . '/includes/classes/Legacies/Empire.php';
+    $types = require __DIR__ . '/includes/data/types.php';
+    $prices = require __DIR__ . '/includes/data/prices.php';
+    require __DIR__ . '/language/en/tech.mo';
+
+    $groups = ['edf.txt' => 'build', 'inv.txt' => 'tech', 'han.txt' => 'fleet', 'def.txt' => 'defense'];
+    $rows = [];
+    foreach ($types[$groups[$f]] as $id) {
+        $cost = $prices[$id] ?? null;
+        if ($cost !== null) {
+            $rows[] = [$lang['tech'][$id] ?? (string) $id, $cost['metal'], $cost['crystal'], $cost['deuterium'], $cost['factor'] ?? 1];
+        }
+    }
+    return $rows;
 }
 
 function CalculateTotal() {
@@ -164,10 +177,10 @@ function CalculateTotal() {
 function LoadCookies() {
     global $edff, $invv, $hann, $deff;
 
-    if (!empty($_COOKIE['edf'])) $edff = unserialize($_COOKIE['edf']);
-    if (!empty($_COOKIE['inv'])) $invv = unserialize($_COOKIE['inv']);
-    if (!empty($_COOKIE['han'])) $hann = unserialize($_COOKIE['han']);
-    if (!empty($_COOKIE['def'])) $deff = unserialize($_COOKIE['def']);
+    if (!empty($_COOKIE['edf'])) $edff = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['edf']);
+    if (!empty($_COOKIE['inv'])) $invv = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['inv']);
+    if (!empty($_COOKIE['han'])) $hann = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['han']);
+    if (!empty($_COOKIE['def'])) $deff = \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE['def']);
 }
 
 function setcoookie($a, $b, $c = '') {
@@ -188,7 +201,7 @@ function setcoookie($a, $b, $c = '') {
 
 
         <body>
-            <form method="POST" action="http://<?php echo $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']?>">
+            <form method="POST">
 <?php
 
 $tot = CalculateTotal();
@@ -253,7 +266,7 @@ for ($a = 0; $a < 4; $a++) {
                         <th style="width: 15%"><span style="color: green"><?=number_format($t_v[$i][0], 0, ',', '.');?></span></th>
                         <th style="width: 15%"><span style="color: blue"><?=number_format($t_v[$i][1], 0, ',', '.');?></span></th>
                         <th style="width: 15%"><span style="color: darkred"><?=number_format($t_v[$i][2], 0, ',', '.');?></span></th>
-                        <th style="width: 10%"><?=number_format($t_v[$i][3], 0, ',', '.');?> (<?=@round((100 * $t_v[$i][3]) / $tot)?>%)</th>
+                        <th style="width: 10%"><?=number_format($t_v[$i][3], 0, ',', '.');?> (<?=$tot > 0 ? round((100 * $t_v[$i][3]) / $tot) : 0?>%)</th>
                     </tr>
 <?php
 
@@ -263,7 +276,7 @@ for ($a = 0; $a < 4; $a++) {
                     <tr>
                         <td colspan="4">&nbsp;</td>
                         <td class="c">Summe: </th>
-                        <th><?=$to[$a]?> (<?=@round((100 * $to[$a]) / $tot)?>%)</th>
+                        <th><?=$to[$a]?> (<?=$tot > 0 ? round((100 * $to[$a]) / $tot) : 0?>%)</th>
                     </tr>
                 </table><br />
 <?php

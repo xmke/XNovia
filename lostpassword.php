@@ -112,4 +112,4 @@ EOF;
 
 $parse = $lang;
 $page = $MustacheEngine->render(gettemplate('lostpassword'), $parse);
-display($page, $lang['registry']);
+display($page, $lang['ResetPass'] ?? 'Lost password');

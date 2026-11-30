@@ -32,6 +32,12 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
+if (!isset($_GET['galaxy'], $_GET['system'], $_GET['planet'], $_POST['SendMI']) || (int) $_POST['SendMI'] < 1) {
+    http_response_code(400);
+    exit;
+}
+
+
 $planet    = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$user['current_planet']]);
 $user = MergeUserTechnology($user);
 $iraks = $planet['interplanetary_misil'];
@@ -42,7 +48,7 @@ $g = intval($_GET['galaxy']);
 $s = intval($_GET['system']);
 $i = intval($_GET['planet']);
 $anz = intval($_POST['SendMI']);
-$primaryTargetId = $_POST['Target'];
+$primaryTargetId = $_POST['Target'] ?? 'all';
 
 
 $currentplanet = Database::fetch('SELECT * FROM {{table}} WHERE id=?', 'planets', [$user['current_planet']]);

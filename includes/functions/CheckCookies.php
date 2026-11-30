@@ -52,7 +52,7 @@ EOF;
         
         $userData = Database::fetch($sql, 'users', [$_SESSION['user_id']]);
     } else if (isset($_COOKIE['nova-cookie'])) {
-        $cookieData = unserialize(stripslashes($_COOKIE['nova-cookie']), ['allowed_classes' => false]);
+        $cookieData = \Xmke\Xnova\Common\SerializedArray::decode(is_string($_COOKIE['nova-cookie']) ? stripslashes($_COOKIE['nova-cookie']) : '');
         $cookieData = array(
             'id' => (isset($cookieData['id']) ? (int) $cookieData['id'] : 0),
             'key' => (isset($cookieData['key']) ? (string) $cookieData['key'] : null)

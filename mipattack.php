@@ -31,8 +31,14 @@
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
+
+if (!isset($_GET['galaxy'], $_GET['system'], $_GET['planet'], $_POST['SendMI']) || (int) $_POST['SendMI'] < 1) {
+    http_response_code(400);
+    exit;
+}
+
 // Read the input values.
-$Attaquant = $_GET['current'];
+$Attaquant = $user['current_planet'];
 $NbreMip   = $_POST['SendMI'];
 
 $Galaxy    = $_GET['galaxy'];
@@ -42,6 +48,11 @@ $Planet    = $_GET['planet'];
 $PlaneteAttaquant = Database::fetch('SELECT * FROM {{table}} WHERE `id`=?', "planets", [$Attaquant]);
 $PlaneteAdverse   = Database::fetch('SELECT * FROM {{table}} WHERE galaxy = ? AND system = ? AND planet = ?', "planets", [$Galaxy, $System, $Planet]);
 
+if ($PlaneteAttaquant === null || $PlaneteAdverse === null) {
+    http_response_code(404);
+    exit;
+}
+
 $MipAttaquant = $PlaneteAttaquant['interplanetary_misil'];
 if ($MipAttaquant < $NbreMip) {
     message('Vous ne poss&eacute;dez pas assez de Missilles !', 'Erreur');
@@ -49,7 +60,7 @@ if ($MipAttaquant < $NbreMip) {
 
 $AntiMipAdverse = $PlaneteAdverse['interceptor_misil'];
 $MipRestant     = $NbreMip - $AntiMipAdverse;
-$AntiMipRestant = $$AntiMipAdverse - $NbreMip;
+$AntiMipRestant = $AntiMipAdverse - $NbreMip;
 
 echo $MipRestant;
 echo $AntiMipRestant;

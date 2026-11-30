@@ -36,20 +36,24 @@ includeLang('messages');
 includeLang('system');
 
 
-$Mode = $_GET['mode'];
+$Mode = $_GET['mode'] ?? '';
 
 
 if ($Mode != 'add') {
 
-    $parse['Declaration']     = $lang['Declaration'];
-    $parse['DeclarationText'] = $lang['DeclarationText'];
+    $parse['Declaration']     = $lang['Declaration'] ?? 'Multi-account declaration';
+    $parse['DeclarationText'] = $lang['DeclarationText'] ?? 'Explain why the accounts share an internet connection.';
 
     $page = $MustacheEngine->render(gettemplate('multi'), $parse);
-    display($page, $lang['messages']);
+    display($page, $lang['messages'] ?? $parse['Declaration']);
 
 }
 if ($Mode == 'add') {
-    $Texte = $_POST['texte'];
+    $Texte = $_POST['texte'] ?? '';
+    if (!is_string($Texte) || trim($Texte) === '') {
+        http_response_code(400);
+        exit;
+    }
     $Joueur = $user['username'];
 
     Database::query('INSERT INTO {{table}} SET player=?, text=?', 'multi', [$Joueur, $Texte]);

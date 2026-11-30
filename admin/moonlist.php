@@ -36,6 +36,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		includeLang('overview');
 
 		$parse = $lang;
+$parse['moon'] = '';
 		$query = Database::query("SELECT `id`,`name`,`galaxy`,`system`,`planet`,`last_update` FROM {{table}} WHERE planet_type='3'", "planets");
 		$i = 0;
 		while ($u = $query->fetch(PDO::FETCH_BOTH)) {

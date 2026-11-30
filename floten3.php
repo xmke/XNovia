@@ -35,8 +35,28 @@ require_once dirname(__FILE__) .'/common.php';
 	$user = MergeUserTechnology($user);
 	includeLang('fleet');
 
+    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'speed', 'speedfactor', 'mission'] as $field) {
+        if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
+            header('Location: fleet.php');
+            exit;
+        }
+    }
+    if ($_POST['speed'] <= 0 || $_POST['speedfactor'] <= 0) {
+        header('Location: fleet.php');
+        exit;
+    }
+
+
 	$CurrentPlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?', 'planets', [$user['current_planet']]);
 	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
+
+    if ($CurrentPlanet === null) {
+        header('Location: fleet.php');
+        exit;
+    }
+
+    $targetOwner = $TargetPlanet['id_owner'] ?? '';
+    $HeDBRec = null;
 
 	$protection      = $game_config['noobprotection'];
 	$protectiontime  = $game_config['noobprotectiontime'];
@@ -46,17 +66,17 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	$encodedFleet = $_POST['usedfleet'] ?? '';
-	$fleetarray = is_string($encodedFleet) && $encodedFleet !== ''
-		? unserialize(base64_decode(str_rot13($encodedFleet)), ['allowed_classes' => false])
-		: [];
+	$fleetarray = is_string($encodedFleet)
+        ? \Xmke\Xnova\Common\SerializedArray::decode(base64_decode(str_rot13($encodedFleet), true))
+        : [];
 
-	if (!is_array($fleetarray) || $fleetarray === []) {
+	if ($fleetarray === []) {
 		message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 	}
 
 	// Verify that the planet has enough ships.
 	foreach ($fleetarray as $Ship => $Count) {
-		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || $Count > $CurrentPlanet[$resource[$Ship]]) {
+		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || !is_numeric($Count) || $Count <= 0 || $Count > $CurrentPlanet[$resource[$Ship]]) {
 			message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 	}
@@ -191,10 +211,10 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$HeDBRec = null;
 	if(!$UsedPlanet && $YourPlanet){ //Checks inutiles pour la colonisation
-		if ($TargetPlanet['id_owner'] == '') {
+		if ($targetOwner == '') {
 			$HeDBRec = $user;
-		} elseif ($TargetPlanet['id_owner'] != '') {
-			$HeDBRec = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetPlanet['id_owner']]);
+		} elseif ($targetOwner != '') {
+			$HeDBRec = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$targetOwner]);
 			$HeDBRec = MergeUserTechnology($HeDBRec);
 		}
 
@@ -207,7 +227,7 @@ require_once dirname(__FILE__) .'/common.php';
 		$VacationMode = $HeDBRec['urlaubs_modus'];
 
 		if ($MyGameLevel > ($HeGameLevel * $protectionmulti) AND
-			$TargetPlanet['id_owner'] != '' AND
+			$targetOwner != '' AND
 			$_POST['mission']     == 1  AND
 			$protection           == 1  AND
 			$HeGameLevel < ($protectiontime * 1000)) {
@@ -215,7 +235,7 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 
 		if ($MyGameLevel > ($HeGameLevel * $protectionmulti) AND
-			$TargetPlanet['id_owner'] != '' AND
+			$targetOwner != '' AND
 			$_POST['mission']     == 5  AND
 			$protection           == 1  AND
 			$HeGameLevel < ($protectiontime * 1000)) {
@@ -223,7 +243,7 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 
 		if ($MyGameLevel > ($HeGameLevel * $protectionmulti) AND
-			$TargetPlanet['id_owner'] != '' AND
+			$targetOwner != '' AND
 			$_POST['mission']     == 6  AND
 			$protection           == 1  AND
 			$HeGameLevel < ($protectiontime * 1000)) {
@@ -231,7 +251,7 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 
 		if (($MyGameLevel * $protectionmulti) < $HeGameLevel AND
-			$TargetPlanet['id_owner'] != '' AND
+			$targetOwner != '' AND
 			$_POST['mission']     == 1  AND
 			$protection           == 1  AND
 			$MyGameLevel < ($protectiontime * 1000)) {
@@ -239,7 +259,7 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 
 		if (($MyGameLevel * $protectionmulti) < $HeGameLevel AND
-			$TargetPlanet['id_owner'] != '' AND
+			$targetOwner != '' AND
 			$_POST['mission']     == 5  AND
 			$protection           == 1  AND
 			$MyGameLevel < ($protectiontime * 1000)) {
@@ -247,7 +267,7 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 
 		if (($MyGameLevel * $protectionmulti) < $HeGameLevel AND
-			$TargetPlanet['id_owner'] != '' AND
+			$targetOwner != '' AND
 			$_POST['mission']     == 6  AND
 			$protection           == 1  AND
 			$MyGameLevel < ($protectiontime * 1000)) {
@@ -272,10 +292,10 @@ require_once dirname(__FILE__) .'/common.php';
 		message("<font color=\"lime\"><b>".$lang['fl_noenoughtgoods']."</b></font>", $lang['type_mission'][3], "fleet.php", 1);
 	}
 	if ($_POST['mission'] != 15) {
-		if (isset($TargetPlanet) && $TargetPlanet['id_owner'] == '' AND $_POST['mission'] < 7) {
+		if (isset($TargetPlanet) && $targetOwner == '' AND $_POST['mission'] < 7) {
 			message ("<font color=\"red\"><b>". $lang['fl_bad_planet01'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
-		if (isset($TargetPlanet) && $TargetPlanet['id_owner'] != '' AND $_POST['mission'] == 7) {
+		if (isset($TargetPlanet) && $targetOwner != '' AND $_POST['mission'] == 7) {
 			message ("<font color=\"red\"><b>". $lang['fl_bad_planet02'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 		if (isset($HeDBRec) && $HeDBRec['ally_id'] != $user['ally_id'] AND $_POST['mission'] == 4) {
@@ -284,13 +304,13 @@ require_once dirname(__FILE__) .'/common.php';
 		if (isset($TargetPlanet) && $TargetPlanet['ally_deposit'] < 1 AND $HeDBRec != $user AND $_POST['mission'] == 5) {
 			message ("<font color=\"red\"><b>". $lang['fl_no_allydeposit'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
-		if (isset($TargetPlanet) && ($TargetPlanet["id_owner"] == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 1)) {
+		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 1)) {
 			message ("<font color=\"red\"><b>". $lang['fl_no_self_attack'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
-		if (isset($TargetPlanet) && ($TargetPlanet["id_owner"] == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 6)) {
+		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 6)) {
 			message ("<font color=\"red\"><b>". $lang['fl_no_self_spy'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
-		if (isset($TargetPlanet) && ($TargetPlanet["id_owner"] != $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 4)) {
+		if (isset($TargetPlanet) && ($targetOwner != $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 4)) {
 			message ("<font color=\"red\"><b>". $lang['fl_only_stay_at_home'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
 		}
 	}
@@ -367,11 +387,11 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$fleet['start_time'] = $duration + time();
 	if ($_POST['mission'] == 15) {
-		$StayDuration    = $_POST['expeditiontime'] * 3600;
-		$StayTime        = $fleet['start_time'] + $_POST['expeditiontime'] * 3600;
+		$StayDuration    = ((int) ($_POST['expeditiontime'] ?? 0)) * 3600;
+		$StayTime        = $fleet['start_time'] + ((int) ($_POST['expeditiontime'] ?? 0)) * 3600;
 	} elseif ($_POST['mission'] == 5) {
-		$StayDuration    = $_POST['holdingtime'] * 3600;
-		$StayTime        = $fleet['start_time'] + $_POST['holdingtime'] * 3600;
+		$StayDuration    = ((int) ($_POST['holdingtime'] ?? 0)) * 3600;
+		$StayTime        = $fleet['start_time'] + ((int) ($_POST['holdingtime'] ?? 0)) * 3600;
 	} else {
 		$StayDuration    = 0;
 		$StayTime        = 0;
@@ -393,19 +413,19 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$FleetStorage        -= $consumption;
 	$StorageNeeded        = 0;
-	if ($_POST['resource1'] < 1) {
+	if (($_POST['resource1'] ?? 0) < 1) {
 		$TransMetal      = 0;
 	} else {
 		$TransMetal      = $_POST['resource1'];
 		$StorageNeeded  += $TransMetal;
 	}
-	if ($_POST['resource2'] < 1) {
+	if (($_POST['resource2'] ?? 0) < 1) {
 		$TransCrystal    = 0;
 	} else {
 		$TransCrystal    = $_POST['resource2'];
 		$StorageNeeded  += $TransCrystal;
 	}
-	if ($_POST['resource3'] < 1) {
+	if (($_POST['resource3'] ?? 0) < 1) {
 		$TransDeuterium  = 0;
 	} else {
 		$TransDeuterium  = $_POST['resource3'];

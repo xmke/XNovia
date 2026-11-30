@@ -34,7 +34,7 @@ require_once dirname(__FILE__) .'/common.php';
 	includeLang('fleet');
 
 	$user = MergeUserTechnology($user);
-	$fleetid = intval($_POST['fleetid']);
+	$fleetid = intval($_POST['fleetid'] ?? 0);
 
 	if (!is_numeric($fleetid) || empty($fleetid)) {
 		header("Location: overview.php");

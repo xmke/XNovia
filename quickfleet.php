@@ -34,11 +34,16 @@ require_once dirname(__FILE__) .'/common.php';
 
 includeLang('fleet');
 
-	$Mode   = $_GET['mode'];
-	$Galaxy = $_GET['g'];
-	$System = $_GET['s'];
-	$Planet = $_GET['p'];
-	$TypePl = $_GET['t'];
+    $Mode = (int) ($_GET['mode'] ?? 0);
+    $Galaxy = (int) ($_GET['g'] ?? 0);
+    $System = (int) ($_GET['s'] ?? 0);
+    $Planet = (int) ($_GET['p'] ?? 0);
+    $TypePl = (int) ($_GET['t'] ?? 0);
+    if ($Mode !== 8 || min($Galaxy, $System, $Planet, $TypePl) < 1) {
+        header('Location: fleet.php');
+        exit;
+    }
+    $page = '';
 
 	// Cadre liste de flottes ...
 	$missiontype = array(
@@ -62,7 +67,7 @@ includeLang('fleet');
 		$QrySelectGalaxy .= "`planet` = ? ";
 		$QrySelectGalaxy .= "LIMIT 1;";
 		$TargetGalaxy     = Database::fetch($QrySelectGalaxy, 'galaxy', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
-		$DebrisSize       = $TargetGalaxy['metal'] + $TargetGalaxy['crystal'];
+		$DebrisSize       = ($TargetGalaxy['metal'] ?? 0) + ($TargetGalaxy['crystal'] ?? 0);
 		$RecyclerNeeded   = floor($DebrisSize / ($pricelist[209]['capacity'])) + 1;
 		$user = MergeUserTechnology($user);
 		$RecyclerSpeed    = $pricelist[209]['speed'] + (($pricelist[209]['speed'] * $user['combustion_tech']) * 0.1);

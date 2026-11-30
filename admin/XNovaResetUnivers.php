@@ -120,7 +120,7 @@ function XNovaResetUnivers ( $CurrentUser ) {
 	die;
 }
 
-	$mode      = $_POST['mode'];
+	$mode      = $_POST['mode'] ?? '';
 	$PageTpl   = gettemplate("admin/reset_body");
 	$parse     = $lang;
 
@@ -128,7 +128,7 @@ function XNovaResetUnivers ( $CurrentUser ) {
 		XNovaResetUnivers ( $user );
 	} else {
 		$Page = $MustacheEngine->render($PageTpl, $parse);
-		display ($Page, $lang['Reset'], false, true);
+		display ($Page, $lang['adm_rz_ttle'], false, true);
 	}
 
 ?>

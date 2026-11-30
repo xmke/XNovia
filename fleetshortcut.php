@@ -33,8 +33,7 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 
-$mode = $_GET['mode'];
-$a = $_GET['a'];
+$a = filter_var($_GET['a'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
 /*
   Este script es original xD
   La funcion de este script es administrar una variable del $user
@@ -44,25 +43,25 @@ $a = $_GET['a'];
 if(isset($_GET['mode'])){
 	if($_POST){
 		//Pegamos el texto :P
-		if($_POST["n"] == ""){$_POST["n"] = "Unbenannt";}
+		if(($_POST["n"] ?? "") == ""){$_POST["n"] = "Unbenannt";}
 
-		$r = strip_tags($_POST[n]).",".intval($_POST[g]).",".intval($_POST[s]).",".intval($_POST[p]).",".intval($_POST[t])."\r\n";
+		$r = strip_tags($_POST['n']).",".intval($_POST['g'] ?? 0).",".intval($_POST['s'] ?? 0).",".intval($_POST['p'] ?? 0).",".intval($_POST['t'] ?? 0)."\r\n";
 		$user['fleet_shortcut'] .= $r;
-		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user[fleet_shortcut], $user[id]]);
+		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
 		message("Le raccourcis a &eacute;t&eacute; enregistr&eacute; !","Enregistrment","fleetshortcut.php");
 	}
 	$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
 	<tr height=20>
 	<td colspan=2 class=c>Nom [Galaxie/Syst&egrave;me solaire/Plan&egrave;te]</td>
 	</tr><tr height=\"20\"><th>
-	<input type=text name=n value=\"$g\" size=32 maxlength=32 title=\"Name\">
-	<input type=text name=g value=\"$s\" size=3 maxlength=1 title=\"Galaxie\">
-	<input type=text name=s value=\"$p\" size=3 maxlength=3 title=\"Sonnensystem\">
-	<input type=text name=p value=\"$t\" size=3 maxlength=3 title=\"Planet\">
+	<input type=text name=n value=\"\" size=32 maxlength=32 title=\"Name\">
+	<input type=text name=g value=\"\" size=3 maxlength=1 title=\"Galaxie\">
+	<input type=text name=s value=\"\" size=3 maxlength=3 title=\"Sonnensystem\">
+	<input type=text name=p value=\"\" size=3 maxlength=3 title=\"Planet\">
 	 <select name=t>";
-	$page .= '<option value="1"'.(($c[4]==1)?" SELECTED":"").">Plan&egrave;te</option>";
-	$page .= '<option value="2"'.(($c[4]==2)?" SELECTED":"").">D&eacute;bris</option>";
-	$page .= '<option value="3"'.(($c[4]==3)?" SELECTED":"").">Lune</option>";
+	$page .= '<option value="1"'." SELECTED".">Plan&egrave;te</option>";
+	$page .= '<option value="2"'."".">D&eacute;bris</option>";
+	$page .= '<option value="3"'."".">Lune</option>";
 	$page .= "</select>
 	</th></tr><tr>
 	<th><input type=\"reset\" value=\"Zur&uuml;cksetzen\"> <input type=\"submit\" value=\"Enregistrer\">";
@@ -71,25 +70,30 @@ if(isset($_GET['mode'])){
 	$page .= '<tr><td colspan=2 class=c><a href=fleetshortcut.php>Effacer</a></td></tr></tr></table></form>';
 }
 elseif(isset($_GET['a'])){
+	$scarray = explode("\r\n", $user['fleet_shortcut'] ?? '');
+	if ($a === false || empty($scarray[$a]) || count(explode(',', $scarray[$a])) < 5) {
+		http_response_code(404);
+		exit;
+	}
 	if($_POST){
 		//Armamos el array...
 		$scarray = explode("\r\n",$user['fleet_shortcut']);
-		if($_POST["delete"]){
+		if(!empty($_POST["delete"])){
 			unset($scarray[$a]);
 			$user['fleet_shortcut'] =  implode("\r\n",$scarray);
-			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user[fleet_shortcut], $user[id]]);
+			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
 			message("Shortcut wurde gel&ouml;scht","Gel&ouml;scht","fleetshortcut.php");
 		}
 		else{
 			$r = explode(",",$scarray[$a]);
-			$r[0] = strip_tags($_POST['n']);
-			$r[1] = intval($_POST['g']);
-			$r[2] = intval($_POST['s']);
-			$r[3] = intval($_POST['p']);
-			$r[4] = intval($_POST['t']);
+			$r[0] = strip_tags($_POST['n'] ?? '');
+			$r[1] = intval($_POST['g'] ?? 0);
+			$r[2] = intval($_POST['s'] ?? 0);
+			$r[3] = intval($_POST['p'] ?? 0);
+			$r[4] = intval($_POST['t'] ?? 0);
 			$scarray[$a] = implode(",",$r);
 			$user['fleet_shortcut'] =  implode("\r\n",$scarray);
-			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user[fleet_shortcut], $user[id]]);
+			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
 			message("Le raccourcis a &eacute;t&eacute; &eacute;dit&eacute; !.","Editer","fleetshortcut.php");
 		}
 	}
@@ -141,7 +145,8 @@ else{
 		$i=$e=0;
 		foreach($scarray as $a => $b){
 			if($b!=""){
-			$c = explode(',',$b);
+			$c = explode(',', $b);
+			if (count($c) < 5) { continue; }
 			if($i==0){$page .= "<tr height=\"20\">";}
 			$page .= "<th><a href=\"?a=".$e++."\">";
 			$page .= "{$c[0]} {$c[1]}:{$c[2]}:{$c[3]}";

@@ -36,13 +36,13 @@ require_once dirname(__FILE__) .'/common.php';
 	$BoxTitle   = $lang['fl_error'];
 	$TxtColor   = "red";
 	$BoxMessage = $lang['fl_notback'];
-	if ( is_numeric($_POST['fleetid']) ) {
+	if ( is_numeric($_POST['fleetid'] ?? null) ) {
 		$fleetid  = intval($_POST['fleetid']);
 
 		$FleetRow = Database::fetch('SELECT * FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$fleetid]);
 		$i = 0;
 
-		if ($FleetRow['fleet_owner'] == $user['id']) {
+		if ($FleetRow !== null && $FleetRow['fleet_owner'] == $user['id']) {
 			if ($FleetRow['fleet_mess'] == 0) {
 				if ($FleetRow['fleet_end_stay'] != 0) {
 					// Faut calculer le temps reel de retour

@@ -40,7 +40,7 @@ function DisplayGameSettingsPage ( $CurrentUser ) {
 	includeLang('admin/settings');
 
 	if (in_array((int) $CurrentUser['authlevel'], array(LEVEL_ADMIN))) {
-		if ($_POST['opt_save'] == "1") {
+		if (($_POST['opt_save'] ?? '') === '1') {
 			// Jeu Ouvert ou Ferm� !
 			if (isset($_POST['closed']) && $_POST['closed'] == 'on') {
 				$game_config['game_disable']         = "1";

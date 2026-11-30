@@ -268,17 +268,26 @@ WHERE users.id=?
 EOF;
 
 
-$data = array_merge(
-    array(
-        'game_name' => 'XNova:Legacies',
-        'date' => date('d M Y')
-        ),
-    Database::fetch($sql, '', [$id]) ?? []
-    );
+$data = Database::fetch($sql, '', [$id]);
+if ($data === null) {
+    http_response_code(404);
+    exit;
+}
+if (!function_exists('imageftbbox') || !function_exists('imagettftext') || !is_readable(FONT_FILE)) {
+    if (!is_readable(BACKGROUND_FILE)) {
+        http_response_code(503);
+        exit;
+    }
+    header('Content-Type: image/png');
+    readfile(BACKGROUND_FILE);
+    exit;
+}
+$data['game_name'] = 'XNova:Legacies';
+$data['date'] = date('d M Y');
 
 function number_format_custom($number)
 {
-    return number_format($number, 0, ',', '.');
+    return number_format($number ?? 0, 0, ',', '.');
 }
 
 $image = new Legacies_Block_Image_Png();

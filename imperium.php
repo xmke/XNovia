@@ -94,43 +94,46 @@ foreach ($planet as $p) {
 	$data['text'] = pretty_number($p['energy_max'] - $p['energy_used']) . ' / ' . pretty_number($p['energy_max']);
 	$parse['file_energy'] .= $MustacheEngine->render($row2, $data);
 
-	foreach ($resource as $i => $res) {
+	foreach (array_merge($reslist['build'], $reslist['tech'], $reslist['fleet'], $reslist['defense']) as $i) {
+		$res = $resource[$i] ?? '';
+		$planetQuantity = $p[$res] ?? 0;
+		$userQuantity = $user[$res] ?? 0;
 		if (in_array($i, $reslist['build']))
-			$data['text'] = ($p[$resource[$i]]    == 0) ? '-' : "<a href=\"buildings.php?cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$p[$resource[$i]]}</a>";
+			$data['text'] = ($planetQuantity    == 0) ? '-' : "<a href=\"buildings.php?cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$planetQuantity}</a>";
 		elseif (in_array($i, $reslist['tech']))
-			$data['text'] = ($user[$resource[$i]] == 0) ? '-' : "<a href=\"buildings.php?mode=research&cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$user[$resource[$i]]}</a>";
+			$data['text'] = ($userQuantity == 0) ? '-' : "<a href=\"buildings.php?mode=research&cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$userQuantity}</a>";
 		elseif (in_array($i, $reslist['fleet']))
-			$data['text'] = ($p[$resource[$i]]    == 0) ? '-' : "<a href=\"buildings.php?mode=fleet&cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$p[$resource[$i]]}</a>";
+			$data['text'] = ($planetQuantity    == 0) ? '-' : "<a href=\"buildings.php?mode=fleet&cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$planetQuantity}</a>";
 		elseif (in_array($i, $reslist['defense']))
-			$data['text'] = ($p[$resource[$i]]    == 0) ? '-' : "<a href=\"buildings.php?mode=defense&cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$p[$resource[$i]]}</a>";
+			$data['text'] = ($planetQuantity    == 0) ? '-' : "<a href=\"buildings.php?mode=defense&cp={$p['id']}&amp;re=0&amp;planettype={$p['planet_type']}\">{$planetQuantity}</a>";
 
-		@$r[$i] .= $MustacheEngine->render($row2, $data);
+		$r[$i] = ($r[$i] ?? '') . $MustacheEngine->render($row2, $data);
 	}
 }
 
 // {building_row}
 $parse['building_row'] = "";
 foreach ($reslist['build'] as $a => $i) {
-	$data['text'] = $lang['tech'][$i];
-	$parse['building_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . $r[$i] . "</tr>";
+	$data['text'] = $lang['tech'][$i] ?? (string) $i;
+	$parse['building_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . ($r[$i] ?? '') . "</tr>";
 }
 // {technology_row}
 $parse['technology_row'] = "";
 foreach ($reslist['tech'] as $a => $i) {
-	$data['text'] = $lang['tech'][$i];
-	$parse['technology_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . $r[$i] . "</tr>";
+	$data['text'] = $lang['tech'][$i] ?? (string) $i;
+	$parse['technology_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . ($r[$i] ?? '') . "</tr>";
 }
 // {fleet_row}
 $parse['fleet_row'] = "";
 foreach ($reslist['fleet'] as $a => $i) {
-	$data['text'] = $lang['tech'][$i];
-	$parse['fleet_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . $r[$i] . "</tr>";
+	$data['text'] = $lang['tech'][$i] ?? (string) $i;
+	$parse['fleet_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . ($r[$i] ?? '') . "</tr>";
 }
 // {defense_row}
 $parse['defense_row'] = "";
 foreach ($reslist['defense'] as $a => $i) {
-	$data['text'] = $lang['tech'][$i];
-	$parse['defense_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . $r[$i] . "</tr>";
+	$data['text'] = $lang['tech'][$i] ?? (string) $i;
+	$parse['defense_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . ($r[$i] ?? '') . "</tr>";
 }
 
 $page = $MustacheEngine->render(gettemplate('imperium_table'), $parse);

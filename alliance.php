@@ -30,32 +30,32 @@
 
 define('INSTALL' , false);
 
-$mode = $_GET['mode'];
+$mode = $_GET['mode'] ?? null;
 if (empty($mode))   { unset($mode); }
-$a     = intval($_GET['a']);
+$a     = intval($_GET['a'] ?? 0);
 if (empty($a))      { unset($a); }
-$sort1 = intval($_GET['sort1']);
+$sort1 = intval($_GET['sort1'] ?? 0);
 if (empty($sort1))  { unset($sort1); }
-$sort2 = intval($_GET['sort2']);
+$sort2 = intval($_GET['sort2'] ?? 0);
 if (empty($sort2))  { unset($sort2); }
-$d = $_GET['d'];
+$d = $_GET['d'] ?? null;
 if ((!is_numeric($d)) || (empty($d) && $d != 0))
 	unset($d);
 
-$edit = $_GET['edit'];
+$edit = $_GET['edit'] ?? null;
 
 if (empty($edit))
 	unset($edit);
 
-$rank = intval($_GET['rank']);
+$rank = intval($_GET['rank'] ?? 0);
 if (empty($rank))
 	unset($rank);
 
-$kick = intval($_GET['kick']);
+$kick = intval($_GET['kick'] ?? 0);
 if (empty($kick))
 	unset($kick);
 
-$id = intval($_GET['id']);
+$id = intval($_GET['id'] ?? 0);
 if (empty($id))
 	unset($id);
 
@@ -69,16 +69,18 @@ echo 'parent.location="../";';
 echo '</script>';
 }
 
-$mode     = $_GET['mode'];
-$yes      = $_GET['yes'];
-$edit     = $_GET['edit'];
-$allyid   = intval($_GET['allyid']);
-$show     = intval($_GET['show']);
-$sort     = intval($_GET['sort']);
-$sendmail = intval($_GET['sendmail']);
-$t        = $_GET['t'];
-$a        = intval($_GET['a']);
-$tag      = $_GET['tag'];
+$mode     = $_GET['mode'] ?? '';
+$yes      = $_GET['yes'] ?? '';
+$edit     = $_GET['edit'] ?? '';
+$allyid   = intval($_GET['allyid'] ?? 0);
+$show     = intval($_GET['show'] ?? 0);
+$sort     = intval($_GET['sort'] ?? 0);
+$sendmail = intval($_GET['sendmail'] ?? 0);
+$t        = $_GET['t'] ?? '';
+$a        = intval($_GET['a'] ?? 0);
+$tag      = $_GET['tag'] ?? '';
+
+$page = '';
 
 includeLang('alliance');
 
@@ -91,9 +93,9 @@ includeLang('alliance');
 */
 // Initial request handling.
 
-if ($_GET['mode'] == 'ainfo') {
-	$a = intval($_GET['a']);
-	$tag = $_GET['tag'];
+if ($mode === 'ainfo') {
+	$a = intval($_GET['a'] ?? 0);
+	$tag = $_GET['tag'] ?? '';
 	// Guard against invalid input.
 	// query
 	$lang['Alliance_information'] = "Information Alliance";
@@ -210,12 +212,12 @@ if ($user['ally_id'] == 0) { // Sin alianza
 	if ($mode == 'search' && $user['ally_request'] == 0) { // search one
 
 		$parse = $lang;
-		$lang['searchtext'] = $_POST['searchtext'];
+		$lang['searchtext'] = ($_POST['searchtext'] ?? '');
 		$page = parsetemplate(gettemplate('alliance_searchform'), $lang);
 
 		if ($_POST) { // esta parte es igual que el buscador de search.php...
 			// searchtext
-			$search = Database::query('SELECT * FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", ['%' . ($_POST['searchtext']) . '%', '%' . ($_POST['searchtext']) . '%']);
+			$search = Database::query('SELECT * FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", ['%' . (($_POST['searchtext'] ?? '')) . '%', '%' . (($_POST['searchtext'] ?? '')) . '%']);
 
 			if ($search->rowCount() != 0) {
 				$template = gettemplate('alliance_searchresult_row');
@@ -303,8 +305,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 
 	$ally = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$user['ally_id']]);
 
-	$ally_ranks = empty($ally['ally_ranks']) ? [] : unserialize($ally['ally_ranks']);
-	$ally_ranks = is_array($ally_ranks) ? $ally_ranks : [];
+	$ally_ranks = \Xmke\Xnova\Common\SerializedArray::decode($ally['ally_ranks'] ?? null);
 
 	$allianceRanks = $ally_ranks;
 
@@ -397,8 +398,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Con alianza
 		}
 		// Display order.
 		if ($sort2) {
-			$sort1 = intval($_GET['sort1']);
-			$sort2 = intval($_GET['sort2']);
+			$sort1 = intval($_GET['sort1'] ?? 0);
+			$sort2 = intval($_GET['sort2'] ?? 0);
 
 			if ($sort1 == 1) {
 				$sort = " ORDER BY `username`";

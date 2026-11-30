@@ -32,6 +32,18 @@ define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 	includeLang('fleet');
+
+    foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'speed', 'speedfactor'] as $field) {
+        if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
+            header('Location: fleet.php');
+            exit;
+        }
+    }
+    if ($_POST['speed'] <= 0 || $_POST['speedfactor'] <= 0) {
+        header('Location: fleet.php');
+        exit;
+    }
+
 	
 	$user = MergeUserTechnology($user);
 	$galaxy     = intval($_POST['galaxy']);
@@ -42,6 +54,7 @@ require_once dirname(__FILE__) .'/common.php';
 	// Check whether the planet exists and belongs to the player.
 	$YourPlanet = false;
 	$UsedPlanet = false;
+	$missiontype = [];
 	$select       = Database::query("SELECT * FROM {{table}}", "planets");
 
 	while ($row = $select->fetch(PDO::FETCH_BOTH)) {
@@ -61,15 +74,15 @@ require_once dirname(__FILE__) .'/common.php';
 
 	// Determine the missions available for the target planet.
 	if ($_POST['planettype'] == "2") {
-		if ($_POST['ship209'] >= 1) {
+		if (($_POST['ship209'] ?? 0) >= 1) {
 			$missiontype = array(8 => $lang['type_mission'][8]);
 		} else {
 			$missiontype = array();
 		}
 	} elseif ($_POST['planettype'] == "1" || $_POST['planettype'] == "3") {
-		if ($_POST['ship208'] >= 1 && !$UsedPlanet) {
+		if (($_POST['ship208'] ?? 0) >= 1 && !$UsedPlanet) {
 			$missiontype = array(7 => $lang['type_mission'][7]);
-		} elseif ($_POST['ship210'] >= 1 && !$YourPlanet) {
+		} elseif (($_POST['ship210'] ?? 0) >= 1 && !$YourPlanet) {
 			$missiontype = array(6 => $lang['type_mission'][6]);
 		}
 
@@ -79,12 +92,12 @@ require_once dirname(__FILE__) .'/common.php';
 			isset($_POST['ship205']) && $_POST['ship205'] >= 1 ||
 			isset($_POST['ship206']) && $_POST['ship206'] >= 1 ||
 			isset($_POST['ship207']) && $_POST['ship207'] >= 1 ||
-			isset($_POST['ship210']) && $_POST['ship210'] >= 1 ||
+			($_POST['ship210'] ?? 0) >= 1 ||
 			isset($_POST['ship211']) && $_POST['ship211'] >= 1 ||
-			isset($_POST['ship213']) && $_POST['ship213'] >= 1 ||
-			isset($_POST['ship214']) && $_POST['ship214'] >= 1 ||
+			($_POST['ship213'] ?? 0) >= 1 ||
+			($_POST['ship214'] ?? 0) >= 1 ||
 			isset($_POST['ship215']) && $_POST['ship215'] >= 1 ||
-			isset($_POST['ship216']) && $_POST['ship216'] >= 1) {
+			($_POST['ship216'] ?? 0) >= 1) {
 			if (!$YourPlanet) {
 				$missiontype[1] = $lang['type_mission'][1];
 				$missiontype[5] = $lang['type_mission'][5];
@@ -93,31 +106,44 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 
 
-	} elseif ($_POST['ship209'] >= 1 || $_POST['ship208'] >= 1) {
+	} elseif (($_POST['ship209'] ?? 0) >= 1 || ($_POST['ship208'] ?? 0) >= 1) {
 		$missiontype[3] = $lang['type_mission'][3];
 	}
 	if ($YourPlanet)
 		$missiontype[4] = $lang['type_mission'][4];
 
 	if ( $_POST['planettype'] == 3 &&
-		($_POST['ship214']         ||
-		 $_POST['ship213'])        &&
+		(($_POST['ship214'] ?? 0)         ||
+		 ($_POST['ship213'] ?? 0))        &&
 		 !$YourPlanet              &&
 		 $UsedPlanet) {
 		$missiontype[2] = $lang['type_mission'][2];
 	}
 	if ( $_POST['planettype'] == 3 &&
-       ($_POST['ship214'] >= 1 || $_POST['ship216'] >= 1) &&
+       (($_POST['ship214'] ?? 0) >= 1 || ($_POST['ship216'] ?? 0) >= 1) &&
        !$YourPlanet            &&
        $UsedPlanet) {
        $missiontype[9] = $lang['type_mission'][9];
    }
 
-	$fleetarray    = isset($_POST["usedfleet"]) ? unserialize(base64_decode(str_rot13($_POST["usedfleet"]))) : array();
-	$mission       = $_POST['target_mission'];
+	$encodedFleet = $_POST['usedfleet'] ?? '';
+	$fleetarray = is_string($encodedFleet)
+        ? \Xmke\Xnova\Common\SerializedArray::decode(base64_decode(str_rot13($encodedFleet), true))
+        : [];
+	foreach ($fleetarray as $ship => $count) {
+        if (!in_array($ship, $reslist['fleet'], true) || !isset($resource[$ship]) || !is_numeric($count) || $count <= 0) {
+            header('Location: fleet.php');
+            exit;
+        }
+    }
+    $mission       = $_POST['target_mission'] ?? 0;
 	$SpeedFactor   = $_POST['speedfactor'];
 	$AllFleetSpeed = GetFleetMaxSpeed ($fleetarray, 0, $user);
 	$GenFleetSpeed = $_POST['speed'];
+	if (empty($AllFleetSpeed)) {
+		header('Location: fleet.php');
+		exit;
+	}
 	$MaxFleetSpeed = min($AllFleetSpeed);
 
 	$distance      = GetTargetDistance ( $_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet'] );
