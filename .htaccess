@@ -1,8 +1,9 @@
 Options -Indexes -Includes -ExecCGI
 
-RedirectMatch 404 "(?i)/(?:\.git|backups|cache|config|db|includes|language|src|templates|vendor)(?:/|$)"
+# Code, settings, data and development files are never served (any path segment starting with a dot too).
+RedirectMatch 404 "(?i)/(?:\.(?!well-known/)[^/]*|backups|cache|config|db|docker|help|includes|language|logs?|src|templates|tests|vendor)(?:/|$)"
 
-<FilesMatch "(?i)^(?:\..*|config\.php|composer\.(?:json|lock)|readme\.md|licence|agents\.md)$">
+<FilesMatch "(?i)(?:^\.|^(?:config\.php|composer\.(?:json|lock)|licence|version|dockerfile|compose.*\.ya?ml|phpunit\.xml(?:\.dist)?)$|\.(?:md|sql|gz|zip|tar|log|bak|old|orig|swp|dist|sh|ini|env|neon|lock|cache)$|~$)">
     Require all denied
 </FilesMatch>
 
