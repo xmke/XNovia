@@ -32,6 +32,15 @@ final class ContentSecurityPolicyTest extends TestCase
         self::assertDoesNotMatchRegularExpression("~script-src[^;]*'unsafe-inline'~", $policy);
     }
 
+    public function testPolicyIsEnforced(): void
+    {
+        putenv('XNOVIA_CSP');
+        self::assertSame('Content-Security-Policy', ContentSecurityPolicy::headerName());
+        putenv('XNOVIA_CSP=report-only');
+        self::assertSame('Content-Security-Policy-Report-Only', ContentSecurityPolicy::headerName());
+        putenv('XNOVIA_CSP');
+    }
+
     public function testReportEndpointIsPublicAndTakesBrowserPosts(): void
     {
         $route = Routes::find('csp_report');

@@ -15,8 +15,8 @@ final class ContentSecurityPolicy
 {
     public const REPORT_URI = 'index.php?page=csp_report';
 
-    /** Report-Only while the inline scripts are being moved out (see help/tech/security.md). */
-    private const ENFORCE = false;
+    /** Blocking policy; XNOVIA_CSP=report-only turns it back into reports only. */
+    private const ENFORCE = true;
 
     private static ?string $nonce = null;
 
