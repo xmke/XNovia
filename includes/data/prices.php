@@ -288,8 +288,8 @@ return array(
         Element::RESOURCE_DEUTERIUM          => 0,
         Element::RESOURCE_ENERGY             => 0,
         Element::RESOURCE_MULTIPLIER         => 1,
-        Element::SHIPS_CONSUMPTION_PRIMARY   => 20,
-        Element::SHIPS_CONSUMPTION_SECONDARY => 40,
+        Element::SHIPS_CONSUMPTION_PRIMARY   => 10,
+        Element::SHIPS_CONSUMPTION_SECONDARY => 20,
         Element::SHIPS_CELERITY_PRIMARY      => 5000,
         Element::SHIPS_CELERITY_SECONDARY    => 10000,
         Element::SHIPS_CAPACITY              => 5000
@@ -330,7 +330,7 @@ return array(
         Element::SHIPS_CONSUMPTION_PRIMARY   => 75,
         Element::SHIPS_CONSUMPTION_SECONDARY => 75,
         Element::SHIPS_CELERITY_PRIMARY      => 10000,
-        Element::SHIPS_CELERITY_SECONDARY    => 15000,
+        Element::SHIPS_CELERITY_SECONDARY    => 10000,
         Element::SHIPS_CAPACITY              => 100
         ),
 
@@ -505,7 +505,7 @@ return array(
         Element::RESOURCE_MULTIPLIER => 1
         ),
 
-    Element::ID_DEFENSE_ION_CANNON => array(
+    Element::ID_DEFENSE_GAUSS_CANNON => array(
         Element::RESOURCE_METAL      => 20000,
         Element::RESOURCE_CRYSTAL    => 15000,
         Element::RESOURCE_DEUTERIUM  => 2000,
@@ -513,7 +513,7 @@ return array(
         Element::RESOURCE_MULTIPLIER => 1
         ),
 
-    Element::ID_DEFENSE_GAUSS_CANNON => array(
+    Element::ID_DEFENSE_ION_CANNON => array(
         Element::RESOURCE_METAL      => 2000,
         Element::RESOURCE_CRYSTAL    => 6000,
         Element::RESOURCE_DEUTERIUM  => 0,

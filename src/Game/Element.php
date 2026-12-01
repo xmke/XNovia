@@ -87,8 +87,8 @@ final class Element
     const ID_DEFENSE_ROCKET_LAUNCHER   = 401;
     const ID_DEFENSE_LIGHT_LASER       = 402;
     const ID_DEFENSE_HEAVY_LASER       = 403;
-    const ID_DEFENSE_ION_CANNON        = 404;
-    const ID_DEFENSE_GAUSS_CANNON      = 405;
+    const ID_DEFENSE_GAUSS_CANNON        = 404;
+    const ID_DEFENSE_ION_CANNON      = 405;
     const ID_DEFENSE_PLASMA_TURRET     = 406;
     const ID_DEFENSE_SMALL_SHIELD_DOME = 407;
     const ID_DEFENSE_LARGE_SHIELD_DOME = 408;

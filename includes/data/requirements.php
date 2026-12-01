@@ -20,6 +20,10 @@ return array(
         Element::ID_BUILDING_ROBOTIC_FACTORY => 2
         ),
 
+    Element::ID_BUILDING_MISSILE_SILO => array(
+        Element::ID_BUILDING_SHIPYARD => 1
+        ),
+
     Element::ID_BUILDING_TERRAFORMER => array(
         Element::ID_BUILDING_NANITE_FACTORY    => 1,
         Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 12
@@ -100,7 +104,7 @@ return array(
         ),
 
     Element::ID_RESEARCH_PLASMA_TECHNOLOGY => array(
-        Element::ID_BUILDING_RESEARCH_LAB      => 5,
+        Element::ID_BUILDING_RESEARCH_LAB      => 4,
         Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 8,
         Element::ID_RESEARCH_LASER_TECHNOLOGY  => 10,
         Element::ID_RESEARCH_ION_TECHNOLOGY    => 5
@@ -232,14 +236,14 @@ return array(
         Element::ID_RESEARCH_LASER_TECHNOLOGY  => 6
         ),
 
-    Element::ID_DEFENSE_ION_CANNON => array(
+    Element::ID_DEFENSE_GAUSS_CANNON => array(
         Element::ID_BUILDING_SHIPYARD             => 6,
         Element::ID_RESEARCH_ENERGY_TECHNOLOGY    => 6,
         Element::ID_RESEARCH_WEAPON_TECHNOLOGY    => 3,
         Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => 1
         ),
 
-    Element::ID_DEFENSE_GAUSS_CANNON => array(
+    Element::ID_DEFENSE_ION_CANNON => array(
         Element::ID_BUILDING_SHIPYARD       => 4,
         Element::ID_RESEARCH_ION_TECHNOLOGY => 4
         ),
@@ -264,8 +268,9 @@ return array(
         ),
 
     Element::ID_SPECIAL_INTERPLANETARY_MISSILE => array(
-        Element::ID_BUILDING_MISSILE_SILO => 4
-    ),
+        Element::ID_BUILDING_MISSILE_SILO  => 4,
+        Element::ID_RESEARCH_IMPULSE_DRIVE => 1
+        ),
 // }}}
 
 //

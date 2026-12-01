@@ -48,7 +48,7 @@ define('SPY_REPORT_ROW'           , 2);
 define('FIELDS_BY_MOONBASIS_LEVEL', 4);
 
 // Maximum number of colonies per player
-define('MAX_PLAYER_PLANETS'       , 9000);
+define('MAX_PLAYER_PLANETS'       , 9);
 // Maximum number of entries in the building queue.
 
 define('MAX_BUILDING_QUEUE_SIZE'  , 5);
@@ -63,7 +63,7 @@ define('MAX_OVERFLOW'             , 1.1);
 define('SHOW_ADMIN_IN_RECORDS'    , 0);
 
 // Defaults for newly created colonies and planets.
-define('BASE_STORAGE_SIZE'        , 10000000);
+define('BASE_STORAGE_SIZE'        , 100000);
 define('BUILD_METAL'              , 500);
 define('BUILD_CRYSTAL'            , 500);
 define('BUILD_DEUTERIUM'          , 0);

@@ -27,8 +27,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -56,8 +56,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -85,8 +85,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -114,8 +114,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -143,8 +143,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 10,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -172,8 +172,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 8,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -201,8 +201,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -230,8 +230,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -259,8 +259,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 0,
             Element::ID_DEFENSE_LIGHT_LASER       => 0,
             Element::ID_DEFENSE_HEAVY_LASER       => 0,
-            Element::ID_DEFENSE_ION_CANNON        => 0,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 0,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 0,
+            Element::ID_DEFENSE_ION_CANNON      => 0,
             Element::ID_DEFENSE_PLASMA_TURRET     => 0,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 0,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 0
@@ -288,8 +288,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 20,
             Element::ID_DEFENSE_LIGHT_LASER       => 20,
             Element::ID_DEFENSE_HEAVY_LASER       => 10,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 10,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 10,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -297,7 +297,7 @@ return array(
         ),
 
     Element::ID_SHIP_SOLAR_SATELLITE => array(
-        Element::ID_COMBAT_SHIELDS    => 10,
+        Element::ID_COMBAT_SHIELDS    => 1,
         Element::ID_COMBAT_FIREPOWER  => 1,
         Element::ID_COMBAT_RAPID_FIRE => array(
             Element::ID_SHIP_LIGHT_TRANSPORT      => 1,
@@ -317,8 +317,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -346,8 +346,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 10,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -375,8 +375,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 200,
             Element::ID_DEFENSE_LIGHT_LASER       => 200,
             Element::ID_DEFENSE_HEAVY_LASER       => 100,
-            Element::ID_DEFENSE_ION_CANNON        => 50,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 100,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 50,
+            Element::ID_DEFENSE_ION_CANNON      => 100,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -404,8 +404,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1,
             Element::ID_DEFENSE_LIGHT_LASER       => 1,
             Element::ID_DEFENSE_HEAVY_LASER       => 1,
-            Element::ID_DEFENSE_ION_CANNON        => 1,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 1,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 1,
+            Element::ID_DEFENSE_ION_CANNON      => 1,
             Element::ID_DEFENSE_PLASMA_TURRET     => 1,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -433,8 +433,8 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER   => 1000,
             Element::ID_DEFENSE_LIGHT_LASER       => 1000,
             Element::ID_DEFENSE_HEAVY_LASER       => 500,
-            Element::ID_DEFENSE_ION_CANNON        => 250,
-            Element::ID_DEFENSE_GAUSS_CANNON      => 500,
+            Element::ID_DEFENSE_GAUSS_CANNON        => 250,
+            Element::ID_DEFENSE_ION_CANNON      => 500,
             Element::ID_DEFENSE_PLASMA_TURRET     => 5,
             Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
             Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1
@@ -508,7 +508,7 @@ return array(
             )
         ),
 
-    Element::ID_DEFENSE_ION_CANNON => array(
+    Element::ID_DEFENSE_GAUSS_CANNON => array(
         Element::ID_COMBAT_SHIELDS    => 200,
         Element::ID_COMBAT_FIREPOWER  => 1100,
         Element::ID_COMBAT_RAPID_FIRE => array(
@@ -529,7 +529,7 @@ return array(
             )
         ),
 
-    Element::ID_DEFENSE_GAUSS_CANNON => array (
+    Element::ID_DEFENSE_ION_CANNON => array (
         Element::ID_COMBAT_SHIELDS    => 500,
         Element::ID_COMBAT_FIREPOWER  => 150,
         Element::ID_COMBAT_RAPID_FIRE => array(
@@ -593,7 +593,7 @@ return array(
         ),
 
     Element::ID_DEFENSE_LARGE_SHIELD_DOME => array(
-        Element::ID_COMBAT_SHIELDS    => 2000,
+        Element::ID_COMBAT_SHIELDS    => 10000,
         Element::ID_COMBAT_FIREPOWER  => 1,
         Element::ID_COMBAT_RAPID_FIRE => array(
             Element::ID_SHIP_LIGHT_TRANSPORT => 1,

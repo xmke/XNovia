@@ -54,11 +54,11 @@ final class Navigation
         return match (true) {
             // Small cargo switches to the impulse drive at impulse level 5.
             $ship === 202 => $impulse >= 5
-                ? $prices[$ship]['speed2'] + $base * $impulse * 0.2
+                ? $prices[$ship]['speed2'] * (1 + $impulse * 0.2)
                 : $base + $base * $combustion * 0.1,
             // Bomber switches to the hyperspace drive at hyperspace level 8.
             $ship === 211 => $hyperspace >= 8
-                ? $prices[$ship]['speed2'] + $base * $hyperspace * 0.3
+                ? $prices[$ship]['speed2'] * (1 + $hyperspace * 0.3)
                 : $base + $base * $impulse * 0.2,
             in_array($ship, self::COMBUSTION, true) => $base + $base * $combustion * 0.1,
             in_array($ship, self::IMPULSE, true) => $base + $base * $impulse * 0.2,
@@ -82,7 +82,9 @@ final class Navigation
 
     public static function shipConsumption(int $ship, array $player, array $prices): float
     {
-        return (float) $prices[$ship][(int) ($player['impulse_motor_tech'] ?? 0) >= 5 ? 'consumption2' : 'consumption'];
+        // Only the small cargo changes drive (impulse level 5) and burns more fuel with it.
+        $upgraded = $ship === 202 && (int) ($player['impulse_motor_tech'] ?? 0) >= 5;
+        return (float) $prices[$ship][$upgraded ? 'consumption2' : 'consumption'];
     }
 
     /**

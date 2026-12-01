@@ -99,7 +99,8 @@ final class ElementCost
             $hours = ($levelCost / $speed) * (1 / (self::planetLevel($planet, Element::ID_BUILDING_ROBOTIC_FACTORY) + 1)) * $nanites;
             $bonus = 1 - (int) ($user['rpg_constructor'] ?? 0) * 0.1;
         } elseif (GameData::isOfType($element, Element::TYPE_RESEARCH)) {
-            $hours = $levelCost / $speed / ((self::researchLabLevel($user, $planet) + 1) * 2);
+            // OGame: (metal + crystal) / (1000 * (1 + lab)) hours at speed 1 (game_speed 2500).
+            $hours = ($levelCost / ($speed * 0.4)) / (self::researchLabLevel($user, $planet) + 1);
             $bonus = 1 - (int) ($user['rpg_scientist'] ?? 0) * 0.1;
         } elseif (GameData::isOfType($element, Element::TYPE_DEFENSE)) {
             $hours = ($unitCost / $speed) * (1 / (self::planetLevel($planet, Element::ID_BUILDING_SHIPYARD) + 1)) * $nanites;

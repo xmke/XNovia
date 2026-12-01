@@ -44,7 +44,7 @@ return array(
             Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
             Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
             Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (((10 * $BuildLevel * pow((1.1), $BuildLevel)) * (-0.002 * $BuildTemp + 1.28)) * (0.1 * $BuildLevelFactor)),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(30 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
             )
         ),
 
