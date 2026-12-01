@@ -1,50 +1,57 @@
-<br>
-<table width="760">
-<tr><td class="c" colspan="7">{{lobby_universes_title}}</td></tr>
-<tr>
-	<th>#</th><th>{{lobby_universe_name}}</th><th>{{lobby_created}}</th><th>{{lobby_opens_at}}</th>
-	<th>{{lobby_players}}</th><th>{{lobby_registration}}</th><th></th>
-</tr>
-{{#universes}}
-<tr>
-	<th>{{id}}</th><th>{{name}}</th><th>{{created_at}}</th><th>{{opens_at}}</th><th>{{players}}</th>
-	<th>{{#archived}}{{lobby_archived}}{{/archived}}{{^archived}}{{#registration_open}}{{lobby_open}}{{/registration_open}}{{^registration_open}}{{lobby_closed}}{{/registration_open}}{{/archived}}</th>
-	<th><a href="index.php?page=lobby/universes&id={{id}}">{{lobby_edit}}</a></th>
-</tr>
-{{/universes}}
-<tr><th colspan="7"><a href="index.php?page=lobby/universes&mode=new">{{lobby_new_universe}}</a></th></tr>
-</table>
-{{#editing}}
-<br>
-<form action="index.php?page=lobby/universes" method="post" accept-charset="UTF-8">
-<input type="hidden" name="id" value="{{id}}">
-<table width="519">
-<tr><td class="c" colspan="2">{{#is_new}}{{lobby_new_universe}}{{/is_new}}{{^is_new}}{{lobby_edit}} : {{name}}{{/is_new}}</td></tr>
-{{#error}}<tr><th colspan="2" style="color:red">{{error}}</th></tr>{{/error}}
-{{#archived}}<tr><th colspan="2">{{lobby_archived_readonly}}</th></tr>{{/archived}}
-<tr><th>{{lobby_universe_name}}</th><th><input name="name" value="{{name}}" maxlength="64" required></th></tr>
-<tr><th>{{lobby_opens_at}}</th><th><input name="opens_at" type="datetime-local" value="{{opens_at}}"></th></tr>
-<tr><th>{{lobby_registration_open}}</th><th><input name="registration_open" type="checkbox"{{#registration_open}} checked{{/registration_open}}></th></tr>
-{{#fields}}
-<tr>
-	<th>{{label}}</th>
-	<th>{{#switch}}<input name="{{name}}" type="checkbox"{{#checked}} checked{{/checked}}>{{/switch}}{{^switch}}<input name="{{name}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" required>{{/switch}}</th>
-</tr>
-{{/fields}}
-{{^archived}}<tr><th colspan="2"><input type="submit" value="{{lobby_save}}"></th></tr>{{/archived}}
-</table>
-</form>
-{{^is_new}}{{^archived}}
-<br>
-<form action="index.php?page=lobby/universes" method="post">
-<input type="hidden" name="id" value="{{id}}">
-<input type="hidden" name="action" value="archive">
-<table width="519">
-<tr><td class="c" colspan="2">{{lobby_archive}}</td></tr>
-<tr><th colspan="2">{{lobby_archive_warning}}</th></tr>
-<tr><th><label><input name="confirm" type="checkbox"> {{lobby_archive_confirm}}</label></th><th><input type="submit" value="{{lobby_archive}}"></th></tr>
-</table>
-</form>
-{{/archived}}{{/is_new}}
-{{/editing}}
-<p><a href="index.php?page=lobby">{{lobby_back}}</a></p>
+<link rel="stylesheet" href="css/lobby.css?v={{asset_v}}">
+<div class="lobby">
+	<header class="lobby-hero is-compact">
+		<nav class="lobby-nav"><a href="index.php?page=lobby">&laquo; {{lobby_back}}</a></nav>
+		<div class="lobby-hero-text"><h1>{{lobby_universes_title}}</h1></div>
+	</header>
+	<section class="lobby-panel">
+		<div class="lobby-strip">{{lobby_universes_title}}</div>
+		<table class="lobby-table">
+			<thead><tr>
+				<th>#</th><th>{{lobby_universe_name}}</th><th>{{lobby_created}}</th><th>{{lobby_opens_at}}</th>
+				<th class="is-num">{{lobby_players}}</th><th>{{lobby_registration}}</th><th></th>
+			</tr></thead>
+			<tbody>
+			{{#universes}}
+			<tr>
+				<td>{{id}}</td><td><b>{{name}}</b></td><td>{{created_at}}</td><td>{{opens_at}}</td><td class="is-num">{{players}}</td>
+				<td>{{#archived}}<span class="lobby-badge is-archived">{{lobby_archived}}</span>{{/archived}}{{^archived}}{{#not_open_yet}}<span class="lobby-badge is-pending">{{lobby_not_open_yet}}</span>{{/not_open_yet}}{{^not_open_yet}}{{#registration_open}}<span class="lobby-badge is-open">{{lobby_open}}</span>{{/registration_open}}{{^registration_open}}<span class="lobby-badge is-closed">{{lobby_closed}}</span>{{/registration_open}}{{/not_open_yet}}{{/archived}}</td>
+				<td><a class="lobby-btn is-small is-ghost" href="index.php?page=lobby/universes&id={{id}}">{{lobby_edit}}</a></td>
+			</tr>
+			{{/universes}}
+			</tbody>
+		</table>
+		<div class="lobby-panel-actions"><a class="lobby-btn" href="index.php?page=lobby/universes&mode=new">+ {{lobby_new_universe}}</a></div>
+	</section>
+	{{#editing}}
+	<div class="lobby-panels">
+		<form class="lobby-panel" action="index.php?page=lobby/universes" method="post" accept-charset="UTF-8">
+			<input type="hidden" name="id" value="{{id}}">
+			<div class="lobby-strip">{{#is_new}}{{lobby_new_universe}}{{/is_new}}{{^is_new}}{{lobby_edit}} : {{name}}{{/is_new}}</div>
+			<div class="lobby-panel-body">
+				{{#error}}<p class="lobby-alert"><b>{{error}}</b></p>{{/error}}
+				{{#archived}}<p class="lobby-warn">{{lobby_archived_readonly}}</p>{{/archived}}
+				<label class="lobby-field"><span>{{lobby_universe_name}}</span><input name="name" value="{{name}}" maxlength="64" required></label>
+				<label class="lobby-field"><span>{{lobby_opens_at}}</span><input name="opens_at" type="datetime-local" value="{{opens_at}}"></label>
+				<label class="lobby-field"><span>{{lobby_registration_open}}</span><span><input name="registration_open" type="checkbox"{{#registration_open}} checked{{/registration_open}}></span></label>
+				{{#fields}}
+				<label class="lobby-field"><span>{{label}}</span>{{#switch}}<span><input name="{{name}}" type="checkbox"{{#checked}} checked{{/checked}}></span>{{/switch}}{{^switch}}<input name="{{name}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" required>{{/switch}}</label>
+				{{/fields}}
+			</div>
+			{{^archived}}<div class="lobby-panel-actions"><input class="lobby-btn" type="submit" value="{{lobby_save}}"></div>{{/archived}}
+		</form>
+		{{^is_new}}{{^archived}}
+		<form class="lobby-panel is-danger" action="index.php?page=lobby/universes" method="post">
+			<input type="hidden" name="id" value="{{id}}">
+			<input type="hidden" name="action" value="archive">
+			<div class="lobby-strip">{{lobby_archive}}</div>
+			<div class="lobby-panel-body">
+				<p class="lobby-warn">{{lobby_archive_warning}}</p>
+				<label class="lobby-check"><input name="confirm" type="checkbox"> {{lobby_archive_confirm}}</label>
+			</div>
+			<div class="lobby-panel-actions"><input class="lobby-btn is-danger" type="submit" value="{{lobby_archive}}"></div>
+		</form>
+		{{/archived}}{{/is_new}}
+	</div>
+	{{/editing}}
+</div>

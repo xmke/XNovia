@@ -61,6 +61,7 @@ final class UniversesController implements \Xmke\Xnova\Http\Controller
         }
         $rows = [];
         $population = Universes::population();
+        $now = time();
         foreach (Universes::all() as $row) {
             $rows[] = [
                 'id' => $row['id'],
@@ -68,7 +69,9 @@ final class UniversesController implements \Xmke\Xnova\Http\Controller
                 'created_at' => date('d/m/Y', (int) $row['created_at']),
                 'opens_at' => (int) $row['opens_at'] > 0 ? date('d/m/Y H:i', (int) $row['opens_at']) : '-',
                 'players' => $population[(int) $row['id']]['players'] ?? 0,
-                'registration_open' => (int) $row['registration_open'] === 1,
+                'registration_open' => Universes::acceptsPlayers($row, $now),
+                // Registration switched on, but the opening date is still to come.
+                'not_open_yet' => (int) $row['registration_open'] === 1 && (int) $row['opens_at'] > $now,
                 'archived' => Universes::isArchived($row),
             ];
         }

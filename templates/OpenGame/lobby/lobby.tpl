@@ -1,48 +1,66 @@
-<br>
-<table width="760">
-<tr>
-	<td class="c" colspan="2"><h1>{{lobby_title}}</h1></td>
-</tr><tr>
-	<th style="text-align:left">{{lobby_welcome}} <b>{{account_name}}</b></th>
-	<th style="text-align:right">
-		<a href="index.php?page=lobby/account">{{lobby_my_account}}</a>
-		{{#lobby_admin}} | <a href="index.php?page=lobby/universes">{{lobby_admin_universes}}</a> | <a href="index.php?page=lobby/accounts">{{lobby_admin_accounts}}</a>{{/lobby_admin}}
-		| <a href="index.php?page=logout&{{logout_query}}">{{lobby_logout}}</a>
-	</th>
-</tr>
-</table>
-{{#notice}}<p class="lobby-notice"><b>{{notice}}</b></p>{{/notice}}
-{{#no_universe}}<p>{{lobby_no_universe}}</p>{{/no_universe}}
-{{#universes}}
-<br>
-<table width="760" class="lobby-universe{{#current}} lobby-current{{/current}}">
-<tr>
-	<td class="c" colspan="4">{{name}}{{#current}} &mdash; {{lobby_current}}{{/current}}{{#archived}} &mdash; {{lobby_archived}} {{archived_at}}{{/archived}}</td>
-</tr><tr>
-	<th>{{lobby_speed}}</th><th>x {{game_speed}}</th>
-	<th>{{lobby_fleet_speed}}</th><th>x {{fleet_speed}}</th>
-</tr><tr>
-	<th>{{lobby_resources}}</th><th>x {{resources}}</th>
-	<th>{{lobby_size}}</th><th>{{size}}</th>
-</tr><tr>
-	<th>{{lobby_players}}</th><th>{{players}} ({{online}} {{lobby_online}})</th>
-	<th>{{lobby_registration}}</th><th>{{#registration_open}}{{lobby_open}}{{/registration_open}}{{^registration_open}}{{lobby_closed}}{{/registration_open}}{{#opens_at}}<br>{{lobby_opens_at}} {{opens_at}}{{/opens_at}}</th>
-</tr>
-{{#player}}
-<tr>
-	<th>{{lobby_my_player}}</th><th><b>{{username}}</b>{{#banned}} ({{lobby_banned}}){{/banned}}{{#leaving}} ({{lobby_leaving}}){{/leaving}}</th>
-	<th>{{lobby_rank}}</th><th>{{#rank}}{{rank}} &mdash; {{/rank}}{{points}} {{lobby_points}}</th>
-</tr><tr>
-	<th>{{lobby_news}}</th>
-	<th colspan="2">{{messages}} {{lobby_unread_messages}}{{#attacks}} &mdash; <span style="color:red"><b>{{attacks}} {{lobby_incoming_attacks}}</b></span>{{/attacks}}</th>
-	<th>{{#can_enter}}<form action="index.php?page=lobby&mode=enter" method="post"><input type="hidden" name="universe" value="{{id}}"><input type="submit" value="{{lobby_enter}}"></form>{{/can_enter}}{{^can_enter}}{{lobby_not_open_yet}}{{/can_enter}}</th>
-</tr>
-{{/player}}
-{{#can_join}}
-<tr><th colspan="4"><a href="index.php?page=lobby&mode=join&universe={{id}}">{{lobby_join}}</a></th></tr>
-{{/can_join}}
-{{#archived}}
-<tr><th colspan="4"><a href="index.php?page=lobby&mode=ranking&universe={{id}}">{{lobby_final_ranking}}</a></th></tr>
-{{/archived}}
-</table>
-{{/universes}}
+<link rel="stylesheet" href="css/lobby.css?v={{asset_v}}">
+<div class="lobby">
+	<header class="lobby-hero">
+		<nav class="lobby-nav">
+			<a href="index.php?page=lobby/account">{{lobby_my_account}}</a>
+			{{#lobby_admin}}<a href="index.php?page=lobby/universes">{{lobby_admin_universes}}</a><a href="index.php?page=lobby/accounts">{{lobby_admin_accounts}}</a>{{/lobby_admin}}
+			<a class="lobby-nav-logout" href="index.php?page=logout&{{logout_query}}">{{lobby_logout}}</a>
+		</nav>
+		<div class="lobby-hero-text">
+			<h1>{{lobby_title}}</h1>
+			<p>{{lobby_welcome}}, <b>{{account_name}}</b></p>
+		</div>
+	</header>
+
+	{{#notice}}<p class="lobby-notice">{{notice}}</p>{{/notice}}
+	{{#no_universe}}<p class="lobby-empty">{{lobby_no_universe}}</p>{{/no_universe}}
+
+	<div class="lobby-grid">
+	{{#universes}}
+		<article class="lobby-card{{#current}} is-current{{/current}}{{#archived}} is-archived{{/archived}}">
+			<header class="lobby-card-head">
+				<span class="lobby-planet" aria-hidden="true"></span>
+				<div>
+					<h2>{{name}}</h2>
+					<div class="lobby-badges">
+						{{#current}}<span class="lobby-badge is-current">{{lobby_current}}</span>{{/current}}
+						{{#archived}}<span class="lobby-badge is-archived">{{lobby_archived}} {{archived_at}}</span>{{/archived}}
+						{{^archived}}{{#registration_open}}<span class="lobby-badge is-open">{{lobby_registration}} {{lobby_open}}</span>{{/registration_open}}{{^registration_open}}<span class="lobby-badge is-closed">{{lobby_registration}} {{lobby_closed}}</span>{{/registration_open}}{{/archived}}
+					</div>
+				</div>
+			</header>
+			{{#opens_at}}<p class="lobby-opens">{{lobby_opens_at}} <b>{{opens_at}}</b></p>{{/opens_at}}
+			<dl class="lobby-stats">
+				<div><dt>{{lobby_speed}}</dt><dd>x{{game_speed}}</dd></div>
+				<div><dt>{{lobby_fleet_speed}}</dt><dd>x{{fleet_speed}}</dd></div>
+				<div><dt>{{lobby_resources}}</dt><dd>x{{resources}}</dd></div>
+				<div><dt>{{lobby_players}}</dt><dd>{{players}} <small>({{online}} {{lobby_online}})</small></dd></div>
+				<div class="lobby-stats-wide"><dt>{{lobby_size}}</dt><dd>{{size}}</dd></div>
+			</dl>
+			{{#player}}
+			<section class="lobby-player">
+				<div class="lobby-player-id">
+					<span>{{lobby_my_player}}</span>
+					<b>{{username}}</b>{{#banned}} <em class="lobby-alert">{{lobby_banned}}</em>{{/banned}}{{#leaving}} <em class="lobby-warn">{{lobby_leaving}}</em>{{/leaving}}
+				</div>
+				<div class="lobby-player-rank">
+					<span>{{lobby_rank}}</span>
+					<b>{{#rank}}#{{rank}} &middot; {{/rank}}{{points}} {{lobby_points}}</b>
+				</div>
+				<div class="lobby-player-news">
+					<span>{{lobby_news}}</span>
+					<b>{{messages}} {{lobby_unread_messages}}</b>
+					{{#attacks}}<b class="lobby-alert">&#9888; {{attacks}} {{lobby_incoming_attacks}}</b>{{/attacks}}
+				</div>
+			</section>
+			<footer class="lobby-card-actions">
+				{{#can_enter}}<form action="index.php?page=lobby&mode=enter" method="post"><input type="hidden" name="universe" value="{{id}}"><input class="lobby-btn" type="submit" value="{{lobby_enter}}"></form>{{/can_enter}}
+				{{^can_enter}}<span class="lobby-muted">{{lobby_not_open_yet}}</span>{{/can_enter}}
+			</footer>
+			{{/player}}
+			{{#can_join}}<footer class="lobby-card-actions"><a class="lobby-btn" href="index.php?page=lobby&mode=join&universe={{id}}">{{lobby_join}}</a></footer>{{/can_join}}
+			{{#archived}}<footer class="lobby-card-actions"><a class="lobby-btn is-ghost" href="index.php?page=lobby&mode=ranking&universe={{id}}">{{lobby_final_ranking}}</a></footer>{{/archived}}
+		</article>
+	{{/universes}}
+	</div>
+</div>
