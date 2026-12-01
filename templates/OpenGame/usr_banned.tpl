@@ -1,4 +1,4 @@
-<style type="text/css">
+<style nonce="{{csp_nonce}}">
 <!--
 .Style1 {color: #000000}
 -->

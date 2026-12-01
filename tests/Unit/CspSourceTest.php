@@ -45,6 +45,15 @@ final class CspSourceTest extends TestCase
         self::assertSame([], self::find('~<script(?![^>]*\b(src|nonce)=)[^>]*>~i'));
     }
 
+    public function testStyleBlocksCarryTheNonce(): void
+    {
+        // style="" attributes stay allowed (style-src-attr): they cannot run code.
+        $found = self::find('~<style(?![^>]*\bnonce=)[^>]*>~i');
+        // The variables page adds the nonce to the style block printed by phpinfo().
+        $found = array_filter($found, static fn (string $line): bool => !str_contains($line, 'VariablesController.php'));
+        self::assertSame([], array_values($found));
+    }
+
     public function testNoInlineEventHandlers(): void
     {
         // onclick="...", onmouseover='...', OnClick=\"...\": use data-click (scripts/actions.js) instead.

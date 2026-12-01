@@ -15,7 +15,11 @@ final class VariablesController implements \Xmke\Xnova\Http\Controller
 
         if ($user['authlevel'] == LEVEL_ADMIN) { // Administrators only
 
-        		die(phpinfo());
+            // phpinfo() writes its own <style> block: give it the nonce of the Content-Security-Policy.
+            ob_start();
+            phpinfo();
+            echo str_replace('<style type="text/css">', '<style nonce="' . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . '">', (string) ob_get_clean());
+            exit;
 
         	} else {
         		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
