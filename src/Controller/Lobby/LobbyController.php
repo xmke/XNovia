@@ -68,7 +68,7 @@ final class LobbyController implements \Xmke\Xnova\Http\Controller
                 'online' => $population[$id]['online'] ?? 0,
                 'archived' => $archived,
                 'archived_at' => $archived ? date('d/m/Y', (int) $universe['archived_at']) : '',
-                'registration_open' => Universes::acceptsPlayers($universe),
+                'registration_open' => Universes::acceptsPlayers($universe, $now),
                 'current' => (int) ($_SESSION['universe_id'] ?? 0) === $id,
                 'player' => null,
             ];
@@ -77,7 +77,7 @@ final class LobbyController implements \Xmke\Xnova\Http\Controller
                     'can_enter' => Universes::canEnter($universe, $player, Account::isLobbyAdmin(), $now),
                 ];
             }
-            $row['can_join'] = $player === null && $row['registration_open'];
+            $row['can_join'] = $player === null && Universes::acceptsPlayers($universe, $now, Account::isLobbyAdmin());
             $rows[] = $row;
         }
 
@@ -139,7 +139,7 @@ final class LobbyController implements \Xmke\Xnova\Http\Controller
         global $lang;
 
         $universe = Universes::find($universeId);
-        if ($universe === null || !Universes::acceptsPlayers($universe) || isset(Account::players((int) $account['id'])[$universeId])) {
+        if ($universe === null || !Universes::acceptsPlayers($universe, time(), Account::isLobbyAdmin()) || isset(Account::players((int) $account['id'])[$universeId])) {
             $this->redirect('lobby_cannot_join');
         }
         $error = '';

@@ -36,10 +36,14 @@ final class Universes
         return !self::isArchived($universe) && (int) $universe['opens_at'] <= $now;
     }
 
-    /** New players are accepted: registration open and not archived (before the opening date too). */
-    public static function acceptsPlayers(array $universe): bool
+    /**
+     * New players are accepted: registration open, opening date reached and not archived. The lobby
+     * administrators may join before the opening date to prepare the universe.
+     */
+    public static function acceptsPlayers(array $universe, int $now, bool $lobbyAdmin = false): bool
     {
-        return !self::isArchived($universe) && (int) $universe['registration_open'] === 1;
+        return !self::isArchived($universe) && (int) $universe['registration_open'] === 1
+            && ($lobbyAdmin || (int) $universe['opens_at'] <= $now);
     }
 
     /**

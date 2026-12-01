@@ -91,7 +91,12 @@ final class UniverseTest extends TestCase
         self::assertTrue(Universes::canEnter($later, $staff, false, $now));
         self::assertTrue(Universes::canEnter($later, $player, true, $now));
         self::assertFalse(Universes::canEnter($archived, $staff, true, $now));
-        self::assertFalse(Universes::acceptsPlayers($archived));
-        self::assertTrue(Universes::acceptsPlayers($later));
+        self::assertTrue(Universes::acceptsPlayers($open, $now));
+        self::assertFalse(Universes::acceptsPlayers($archived, $now));
+        self::assertFalse(Universes::acceptsPlayers($archived, $now, true));
+        self::assertFalse(Universes::acceptsPlayers($later, $now));
+        self::assertTrue(Universes::acceptsPlayers($later, 2000));
+        self::assertTrue(Universes::acceptsPlayers($later, $now, true));
+        self::assertFalse(Universes::acceptsPlayers(['registration_open' => 0] + $open, $now));
     }
 }

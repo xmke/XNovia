@@ -13,8 +13,8 @@ players, planets, alliances, messages and rankings are not shared with the other
   without signing in again, to switch to another universe.
 * For each of your universes the lobby shows your name, rank, points, unread messages and the
   attacks heading for you.
-* A universe may open at a later date (registration can start before), close its registration, or
-  be archived: an archived universe can no longer be entered and the lobby shows its final ranking.
+* A universe may open at a later date (registration opens on that date, handy for an event
+  universe), close its registration, or be archived: an archived universe can no longer be entered and the lobby shows its final ranking.
 
 ## Registration
 
