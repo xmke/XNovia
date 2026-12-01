@@ -22,7 +22,7 @@ if [ "${XNOVIA_SKIP_INSTALL:-0}" != "1" ]; then
         as_www 'php install/cli.php --status >/dev/null 2>&1' || status=$?
         if [ "$status" = "2" ]; then
             echo "[xnovia] Migrations are pending: backing up the database first."
-            as_www "php install/backup.php '${XNOVIA_BACKUP_DIR}'" || {
+            as_www "php -d disable_functions= install/backup.php '${XNOVIA_BACKUP_DIR}'" || {
                 echo "[xnovia] Backup failed: the database was not migrated. Fix the backup or set XNOVIA_BACKUP_DIR= to skip it." >&2
                 exit 1
             }

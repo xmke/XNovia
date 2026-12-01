@@ -43,6 +43,14 @@ Security fixes of the PHP engine ship as patch releases of each branch. The game
 * `install/` not reachable from outside (the loopback check is a second barrier, not the only one;
   you can delete the directory after installation and restore it for upgrades).
 * `display_errors = Off` (forced by the application) and an `error_log` outside the document root.
+* PHP settings of the web server (the Docker images use `docker/php.ini`): `expose_php = Off`,
+  `allow_url_include = Off`, `allow_url_fopen = Off`, `zend.assertions = -1` and
+  `disable_functions = exec,passthru,shell_exec,system,proc_open,proc_nice,popen,pcntl_exec,pcntl_fork,dl,show_source,highlight_file,fsockopen,pfsockopen,stream_socket_client,stream_socket_server,curl_exec,curl_multi_exec,ftp_connect,ftp_ssl_connect,putenv`.
+  Put `disable_functions` in the php.ini of the web server only (Debian/Ubuntu:
+  `/etc/php/8.5/apache2/php.ini` or `/etc/php/8.5/fpm/php.ini`, or `php_admin_value[disable_functions]`
+  in the FPM pool), or start `install/backup.php` with `php -d disable_functions=`, since it runs
+  `mysqldump` through `proc_open`. `eval` cannot be disabled; `create_function` and string
+  assertions no longer exist in PHP 8.
 * Database account limited to the game database.
 * `config/config.php` readable by PHP only (`chmod 640`, owner the deploy user, group the PHP user).
 * `cache/` writable by PHP, not executable by the web server (it contains no PHP).

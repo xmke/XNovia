@@ -29,6 +29,11 @@ if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)
     exit(1);
 }
 
+if (!function_exists('proc_open')) {
+    fwrite(STDERR, "proc_open is disabled (disable_functions): run php -d disable_functions= install/backup.php\n");
+    exit(1);
+}
+
 $dump = null;
 foreach (['mariadb-dump', 'mysqldump'] as $candidate) {
     $path = Executable::find($candidate);

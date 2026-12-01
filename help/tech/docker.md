@@ -242,7 +242,7 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Restore it | `docker compose exec -T db sh -c '$(command -v mariadb \|\| command -v mysql) -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
 | Update | `docker/update.sh` (see [Updating](#updating)) |
 | Versions and migrations | `docker compose exec -u www-data app php install/cli.php --status` |
-| Back up now | `docker compose exec -u www-data app php install/backup.php /var/backups/xnovia` |
+| Back up now | `docker compose exec -u www-data app php -d disable_functions= install/backup.php /var/backups/xnovia` (the images disable `proc_open` and the other command functions for PHP) |
 | Stop / remove | `docker compose down` (add `-v` to **delete** the database and cache volumes). |
 
 Volumes: `db` holds the bundled database files, `backups` the automatic backups, `cache` the
