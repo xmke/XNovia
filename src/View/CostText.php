@@ -49,6 +49,38 @@ final class CostText
         return $text . '</font>';
     }
 
+    /**
+     * Energy line for a building whose output uses or makes energy, at the next level and against
+     * the level already built: "Energy needed: 48 (+26)". Empty for buildings with no energy effect.
+     */
+    public static function energy(array $user, array $planet, int $element): string
+    {
+        global $lang, $resource, $ProdGrid, $game_config;
+
+        $formula = $ProdGrid[$element]['formula']['energy'] ?? null;
+        if ($formula === null) {
+            return '';
+        }
+        $level = (int) ($planet[$resource[$element]] ?? 0);
+        $rate = (float) ($game_config['resource_multiplier'] ?? 1) * (1 + (int) ($user['rpg_engineer'] ?? 0) * 0.05);
+        $at = static fn (int $lvl): float => $lvl > 0
+            ? floor($formula($lvl, 10, (float) ($planet['temp_max'] ?? 0)) * $rate)
+            : 0.0;
+        $next = $at($level + 1);
+        if ($next == 0.0) {
+            return '';
+        }
+        $delta = abs($next - $at($level));
+        if ($next < 0) {
+            $free = (float) ($planet['energy_max'] ?? 0) + (float) ($planet['energy_used'] ?? 0);
+            $color = $delta > $free ? 'red' : 'lime';
+            return '<br>' . $lang['EnergyNeeded'] . ': <b style="color:' . $color . ';">' . Format::number(-$next)
+                . '</b> (+' . Format::number($delta) . ')';
+        }
+        return '<br>' . $lang['EnergyProduced'] . ': <b style="color:lime;">' . Format::number($next)
+            . '</b> (+' . Format::number($delta) . ')';
+    }
+
     /** @return array<string, float> */
     /** "Construction time: ..." line shown under a building, research, ship or defense. */
     public static function buildTime(int|float $seconds): string

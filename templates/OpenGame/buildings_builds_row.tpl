@@ -9,6 +9,7 @@
 		<a href="index.php?page=infos&gid={{i}}">{{n}}</a>{{nivel}}<br>
 		{{{descriptions}}}<br>
 		{{{price}}}
+		{{{energy}}}
 		{{{time}}}
 		{{{rest_price}}}
 	</td>

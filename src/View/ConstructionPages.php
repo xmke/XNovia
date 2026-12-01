@@ -136,6 +136,7 @@ final class ConstructionPages
                     $parse['time']         = CostText::buildTime($ElementBuildTime);
                     $parse['price']        = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Element);
                     $parse['rest_price']   = \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Element);
+                    $parse['energy']       = CostText::energy($CurrentUser, $CurrentPlanet, $Element);
                     $NextBuildLevel        = $CurrentPlanet[$resource[$Element]] + 1;
 
                     $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
