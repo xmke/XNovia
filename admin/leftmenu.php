@@ -1,6 +1,6 @@
 <?php
 /**
- * Tis file is part of XNova:Legacies
+ * This file is part of XNova:Legacies
  *
  * @license http://www.gnu.org/licenses/gpl-3.0.txt
  * @see http://www.xnova-ng.org/
@@ -28,26 +28,6 @@
  *
  */
 
-define('INSIDE' , true);
-define('INSTALL' , false);
-define('IN_ADMIN', true);
-require_once dirname(dirname(__FILE__)) .'/common.php';
-
-includeLang('leftmenu');
-
-	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		$parse                 = $lang;
-		$parse['mf']           = "Mainframe";
-		$parse['XNovaRelease'] = VERSION;
-		$parse['servername']   = $game_config['game_name'];
-
-		//Special admin tools
-		$parse['isAdminLevel'] = $user['authlevel'] == LEVEL_ADMIN;
-
-		$Page                  = $MustacheEngine->render(gettemplate('admin/left_menu'), $parse);
-		display( $Page, "", false, true);
-	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
-	}
-
-?>
+// The administration menu is now part of every administration page.
+header('Location: overview.php');
+exit;

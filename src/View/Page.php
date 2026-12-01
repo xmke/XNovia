@@ -18,31 +18,25 @@ final class Page
     {
         global $user, $planetrow, $lang, $StartPageGeneration;
 
-        if (defined('FRAMES_PAGE')) {
-            echo Csrf::injectIntoForms($content);
-            exit;
-        }
-
+        $menu = self::leftMenu();
         if (defined('IN_INSTALL')) {
-            $page = self::header('install/simple_header', $title);
+            $page = self::header('install/simple_header', $title, '');
         } else {
-            $page = self::header($adminPage ? 'admin/simple_header' : 'simple_header', $title);
+            $page = self::header($adminPage ? 'admin/simple_header' : 'simple_header', $title, $menu === null ? '' : 'xn-shell');
         }
-        if ($topNavigation) {
-            $page .= ShowTopNavigationBar($user, $planetrow);
-        }
-        $page .= "<center>\n" . $content . "\n</center>\n";
-        $page .= Template::render('overall_footer');
-        echo Csrf::injectIntoForms($page);
-
+        $main = $topNavigation ? ShowTopNavigationBar($user, $planetrow) : '';
+        $main .= "<center>\n" . $content . "\n</center>\n";
         if (!defined('IN_INSTALL')) {
             $seconds = round(microtime(true) - (float) $StartPageGeneration, 3);
             $format = $lang['sys_page_generated'] ?? 'Page generated in %s seconds with %d queries.';
-            echo "\r\n<br />" . sprintf($format, $seconds, Database::queryCount()) . "<br />\r\n";
+            $main .= "\n<br>" . sprintf($format, $seconds, Database::queryCount()) . "<br>\n";
             if (($GLOBALS['game_config']['debug'] ?? '0') === '1' && (int) ($user['authlevel'] ?? 0) >= LEVEL_ADMIN) {
-                echo self::queryLogTable();
+                $main .= self::queryLogTable();
             }
         }
+        $page .= $menu === null ? $main : Template::render('layout', ['menu' => $menu, 'content' => $main]);
+        $page .= Template::render('overall_footer');
+        echo Csrf::injectIntoForms($page);
         exit;
     }
 
@@ -59,12 +53,30 @@ final class Page
         self::display(Template::render('admin/message_body', ['color' => $color, 'title' => $title, 'mes' => $message]), $title, false, true);
     }
 
-    private static function header(string $template, string $title): string
+    /**
+     * Navigation column of the page, or null when the page is shown on its own
+     * (installer, login pages, visitors).
+     */
+    private static function leftMenu(): ?string
+    {
+        global $user;
+
+        if (defined('IN_INSTALL') || (defined('LOGIN') && LOGIN) || empty($user['id'])) {
+            return null;
+        }
+        if (!defined('IN_ADMIN')) {
+            return LeftMenu::game($user);
+        }
+        return (int) $user['authlevel'] > LEVEL_PLAYER ? LeftMenu::admin($user) : null;
+    }
+
+    private static function header(string $template, string $title, string $bodyClass): string
     {
         global $user, $langInfos;
 
         $data = (array) $langInfos;
         $data['title'] = $title;
+        $data['body_class'] = $bodyClass;
         $data['page_language'] = Language::resolve($user['lang'] ?? null);
         $data['defined_login'] = defined('LOGIN') && LOGIN;
         $data['-meta-'] = '';

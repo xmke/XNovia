@@ -14,4 +14,3 @@
     {{#language_saved}}<tr><th colspan="2" role="status">{{options_language_success}}</th></tr>{{/language_saved}}
 </table>
 </form>
-{{#language_saved}}<script src="scripts/options-language.js" defer></script>{{/language_saved}}

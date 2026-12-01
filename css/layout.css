@@ -1,0 +1,80 @@
+/* Page layout: navigation column fixed on the left, page content on the right. */
+body.xn-shell {
+    /* The offset sits on body so that stray closing tags in page fragments cannot pull content under the menu. */
+    padding-left: 190px;
+    /* Centre the background on the content area, as the former content frame did. */
+    background-position: calc(50% + 95px) top;
+}
+
+.xn-menu {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 190px;
+    padding-left: 1px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    text-align: center;
+    background-color: inherit;
+    background-image: inherit;
+    background-repeat: no-repeat;
+    background-position: center top;
+}
+
+/* Pages opened in a popup window (buddy list, notes, phalanx...) are shown without the menu. */
+html.xn-popup .xn-menu {
+    display: none;
+}
+
+html.xn-popup body.xn-shell {
+    padding-left: 0;
+    background-position: top;
+}
+
+/* Menu content */
+.xn-menu-table {
+    width: 130px;
+    margin: 0 auto;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.xn-menu-table td {
+    padding: 0;
+}
+
+.xn-menu-table td.xn-menu-server {
+    border-top: 1px #545454 solid;
+    text-align: center;
+}
+
+.xn-menu-table td.xn-menu-title {
+    background-image: url(../skins/epicblue/img/bg1.gif);
+    text-align: center;
+}
+
+.xn-menu-table td.xn-menu-separator {
+    height: 1px;
+    background-color: #fff;
+}
+
+.xn-menu-table .xn-menu-info td:first-child {
+    padding-left: 3px;
+}
+
+.xn-menu-table .xn-menu-info td:last-child {
+    padding-right: 3px;
+    text-align: right;
+}
+
+#leftmenu a.xn-menu-release,
+#leftmenu a.xn-menu-logout {
+    color: red;
+}
+
+#leftmenu a.xn-menu-admin {
+    color: lime;
+}

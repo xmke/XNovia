@@ -78,7 +78,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         Authentication::removeToken('remember', $_COOKIE[Authentication::REMEMBER_COOKIE]);
         Authentication::setRememberCookie('', time() - 3600);
     }
-    header('Location: frames.php');
+    header('Location: overview.php');
     exit;
 } else {
     $parse = $lang + ['csrf_token' => csrfToken()];

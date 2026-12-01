@@ -138,7 +138,6 @@ $lang['sys_destruc_echec'] = ". Des tremblements secouent la surface de la lune.
 $lang['sys_destruc_reussi'] = ", provoquant un tremblement puis un déchirement total de celle-ci. Tous les bàtiments sont détruits - Mission accomplie !La lune est détruite! La flotte rentre à la planète de départ.";
 $lang['sys_destruc_null'] = ", visiblement la flotte ne développe pas la puissance nécessaire - Echec de la mission! La flotte rentre à la planète de départ.";
 
-$lang['frames_error'] = "Votre navigateur internet ne supporte pas les frames.";
 
 
 // Strings moved out of the PHP code

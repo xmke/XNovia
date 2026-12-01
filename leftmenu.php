@@ -28,49 +28,6 @@
  *
  */
 
-define('INSIDE' , true);
-define('INSTALL' , false);
-define('QRYLESS', true);
-require_once dirname(__FILE__) .'/common.php';
-
-function ShowLeftMenu ( $Level , $Template = 'left_menu') {
-	global $lang, $user, $game_config, $MustacheEngine;
-
-	includeLang('leftmenu');
-
-	$MenuTPL                  = gettemplate( $Template );
-	$parse                    = $lang;
-	$parse['lm_tx_serv']      = $game_config['resource_multiplier'];
-	$parse['lm_tx_game']      = $game_config['game_speed'] / 2500;
-	$parse['lm_tx_fleet']     = $game_config['fleet_speed'] / 2500;
-	$parse['lm_tx_queue']     = MAX_FLEET_OR_DEFS_PER_ROW;
-
-	$parse['XNovaRelease']    = VERSION;
-	$parse['forum_url']       = $game_config['forum_url'];
-	$parse['mf']              = "Mainframe";
-	$parse['userIsAdmin'] = $Level > 0;
-	
-	//Additional link configured in the administration panel.
-	$parse['link_enable'] = $game_config['link_enable'] == 1;
-	if($parse['link_enable']){
-		$parse["link_url"] = $game_config['link_url'];
-		$parse["link_name"] = $game_config['link_name'];
-	}else{
-		$parse["link_url"] = "";
-		$parse["link_name"] = "";
-	}
-
-	//Check whether announcements are enabled.
-	$parse["enable_announces"] = $game_config['enable_announces'] == 1;
-	// Merchant link
-	$parse["enable_marchand"] = $game_config['enable_marchand'] == 1;
-	//Check whether notes are enabled.
-	$parse["enable_notes"] = $game_config['enable_notes'] == 1;
-	
-	$parse['servername']   = $game_config['game_name'];
-	$Menu                  = $MustacheEngine->render( $MenuTPL, $parse);
-
-	return $Menu;
-}
-	$Menu = ShowLeftMenu ( $user['authlevel'] );
-	display ( $Menu, "Menu", '', false );
+// The menu is now part of every page.
+header('Location: overview.php');
+exit;

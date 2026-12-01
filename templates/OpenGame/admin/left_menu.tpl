@@ -1,102 +1,46 @@
-<div id='leftmenu'>
-<script language="JavaScript">
-function f(target_url,win_name) {{
-  var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');
-  new_win.focus();
-}}
-parent.frames['Mainframe'].location.replace("overview.php");
-</script>
-<body  class="style" topmargin="0" leftmargin="0" marginwidth="0" marginheight="0">
-<center>
-<div id='menu'>
+<div id="leftmenu" class="style">
+<div id="menu">
 <br>
-<table width="130" cellspacing="0" cellpadding="0">
-<tr>
-	<td style="border-top: 1px #545454 solid"><div><center>{{servername}}<br>(<a href="changelog.php" target={{mf}}><font color=red>{{XNovaRelease}}</font></a>)<center></div></td>
-</tr><tr>
-	<td background="../skins/epicblue/img/bg1.gif"><center>{{admin}}</center></td>
-</tr><tr>
-	<td><div><a href="overview.php" accesskey="v" target="{{mf}}">{{adm_over}}</a></div></td>
-</tr><tr>
-	<td background="../skins/epicblue/img/bg1.gif"><center>{{player}}</center></td>
-</tr><tr>
-	<td><div><a href="userlist.php" accesskey="a" target="{{mf}}">{{adm_plrlst}}</a></div></td>
-</tr><tr>
-    <td><div><a href="multi.php" accesskey="a" target="{{mf}}">{{adm_multi}}</a></div></td>
-</tr><tr>
-	<td><div><a href="add_money.php" accesskey="k" target="{{mf}}">{{adm_addres}}</a></div></td>
-</tr><tr>
-	<td style="background-color:#FFFFFF" height="1px"></td>
-</tr><tr>
-	<td><div><a href="planetlist.php" accesskey="1" target="{{mf}}">{{adm_pltlst}}</a></div></td>
-</tr><tr>
-	<td><div><a href="active_planets.php" accesskey="k" target="{{mf}}">{{adm_actplt}}</a></div></td>
-</tr><tr>
-	<td style="background-color:#FFFFFF" height="1px"></td>
-</tr><tr>
-	<td><div><a href="moonlist.php" accesskey="k" target="{{mf}}">{{adm_moonlst}}</a></div></td>
-</tr><tr>
-	<td><div><a href="declare_list.php" accesskey="k" target="{{mf}}">{{multis_declared}}</a></div></td>
-</tr><tr>
-	<td><div><a href="add_moon.php" accesskey="k" target="{{mf}}">{{adm_addmoon}}</a></div></td>
-</tr><tr>
-	<td style="background-color:#FFFFFF" height="1px"></td>
-</tr><tr>
-	<td><div><a href="ShowFlyingFleets.php" accesskey="k" target="{{mf}}">{{adm_fleet}}</a></div></td>
-</tr><tr>
-	<td style="background-color:#FFFFFF" height="1px"></td>
-</tr><tr>
-	<td><div><a href="banned.php" accesskey="k" target="{{mf}}">{{adm_ban}}</a></div></td>
-</tr><tr>
-	<td><div><a href="change_password.php" accesskey="k" target="{{mf}}">{{change_pass}}</a></div></td>
-</tr><tr>
-	<td><div><a href="unbanned.php" accesskey="k" target="{{mf}}">{{adm_unban}}</a></div></td>
-</tr><tr>
-	<td background="../skins/epicblue/img/bg1.gif"><center>{{tool}}</center></td>
-</tr><tr>
-	<td><div><a href="statbuilder.php" accesskey="p" target="{{mf}}">{{adm_updpt}}</a></div></td>
-</tr><tr>
-	<td><div><a href="messagelist.php" accesskey="k" target="{{mf}}">{{adm_msg}}</a></div></td>
-</tr><tr>
-	<td><div><a href="mass_message.php" target="{{mf}}">{{adm_mass_message}}</a></div></td>
-</tr><tr>
-	<td><div><a href="ElementQueueFixer.php" accesskey="p" target="{{mf}}">{{adm_build}}</a></div></td>
-</tr><tr>
-	<td style="background-color:#FFFFFF" height="1px"></td>
-</tr><tr>
-	<td><div><a href="http://www.xnova-ng.org/forum/index.php" accesskey="3" target="{{mf}}">{{adm_help}}</a></div></td>
-</tr>
-<tr>
-	<td><div><a href="panel.php" accesskey="k" target="{{mf}}">{{adm_plrsch}}</a></div></td>
-</tr>
+<table class="xn-menu-table">
+<tr><td class="xn-menu-server">{{servername}}<br>(<a href="changelog.php" class="xn-menu-release">{{XNovaRelease}}</a>)</td></tr>
+<tr><td class="xn-menu-title">{{admin}}</td></tr>
+<tr><td><a href="overview.php" accesskey="v">{{adm_over}}</a></td></tr>
+<tr><td class="xn-menu-title">{{player}}</td></tr>
+<tr><td><a href="userlist.php" accesskey="a">{{adm_plrlst}}</a></td></tr>
+<tr><td><a href="multi.php" accesskey="a">{{adm_multi}}</a></td></tr>
+<tr><td><a href="add_money.php" accesskey="k">{{adm_addres}}</a></td></tr>
+<tr><td class="xn-menu-separator"></td></tr>
+<tr><td><a href="planetlist.php" accesskey="1">{{adm_pltlst}}</a></td></tr>
+<tr><td><a href="active_planets.php" accesskey="k">{{adm_actplt}}</a></td></tr>
+<tr><td class="xn-menu-separator"></td></tr>
+<tr><td><a href="moonlist.php" accesskey="k">{{adm_moonlst}}</a></td></tr>
+<tr><td><a href="declare_list.php" accesskey="k">{{multis_declared}}</a></td></tr>
+<tr><td><a href="add_moon.php" accesskey="k">{{adm_addmoon}}</a></td></tr>
+<tr><td class="xn-menu-separator"></td></tr>
+<tr><td><a href="ShowFlyingFleets.php" accesskey="k">{{adm_fleet}}</a></td></tr>
+<tr><td class="xn-menu-separator"></td></tr>
+<tr><td><a href="banned.php" accesskey="k">{{adm_ban}}</a></td></tr>
+<tr><td><a href="change_password.php" accesskey="k">{{change_pass}}</a></td></tr>
+<tr><td><a href="unbanned.php" accesskey="k">{{adm_unban}}</a></td></tr>
+<tr><td class="xn-menu-title">{{tool}}</td></tr>
+<tr><td><a href="statbuilder.php" accesskey="p">{{adm_updpt}}</a></td></tr>
+<tr><td><a href="messagelist.php" accesskey="k">{{adm_msg}}</a></td></tr>
+<tr><td><a href="mass_message.php">{{adm_mass_message}}</a></td></tr>
+<tr><td><a href="ElementQueueFixer.php" accesskey="p">{{adm_build}}</a></td></tr>
+<tr><td class="xn-menu-separator"></td></tr>
+<tr><td><a href="http://www.xnova-ng.org/forum/index.php" accesskey="3">{{adm_help}}</a></td></tr>
+<tr><td><a href="panel.php" accesskey="k">{{adm_plrsch}}</a></td></tr>
 {{#isAdminLevel}}
-<!-- Admin Tools -->
-<tr>
-	<td><div><a href="settings.php" accesskey="e" target="{{mf}}">{{adm_conf}}</a></div></td>
-</tr>
-<tr>
-	<td background="../skins/epicblue/img/bg1.gif"><center>Admin Tools</center></td>
-</tr>
-<tr>
-	<td><div><a href="variables.php" accesskey="k" target="{{mf}}">PhpInfo</a></div></td>
-</tr><tr>
-	<td><div><a href="random_players.php" accesskey="e" target="{{mf}}">{{adm_randplayers}}</a></div></td>
-</tr><tr>
-	<td><div><a href="reset_universe.php" accesskey="e" target="{{mf}}">{{adm_reset}}</a></div></td>
-</tr><tr>
-	<td><div><a href="errors.php" accesskey="e" target="{{mf}}">{{adm_error}}</a></div></td>
-</tr><tr>
-	<td><div><a href="ClearTplCache.php" accesskey="e" target="{{mf}}">Clear TPL Cache</a></div></td>
-</tr>
+<tr><td><a href="settings.php" accesskey="e">{{adm_conf}}</a></td></tr>
+<tr><td class="xn-menu-title">Admin Tools</td></tr>
+<tr><td><a href="variables.php" accesskey="k">PhpInfo</a></td></tr>
+<tr><td><a href="random_players.php" accesskey="e">{{adm_randplayers}}</a></td></tr>
+<tr><td><a href="reset_universe.php" accesskey="e">{{adm_reset}}</a></td></tr>
+<tr><td><a href="errors.php" accesskey="e">{{adm_error}}</a></td></tr>
+<tr><td><a href="ClearTplCache.php" accesskey="e">Clear TPL Cache</a></td></tr>
 {{/isAdminLevel}}
-
-<tr>
-	<td><div><a href="../frames.php" accesskey="i" target="_top" style="color:red">{{adm_back}}</a></div></td>
-</tr><tr>
-	<td background="../skins/epicblue/img/bg1.gif"><center>{{infog}}</center></td>
-</tr>
+<tr><td><a href="../overview.php" accesskey="i" class="xn-menu-logout">{{adm_back}}</a></td></tr>
+<tr><td class="xn-menu-title">{{infog}}</td></tr>
 </table>
 </div>
-</center>
-</body>
 </div>

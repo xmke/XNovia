@@ -28,27 +28,6 @@
  *
  */
 
-define('INSIDE' , true);
-define('INSTALL' , false);
-define('FRAMES_PAGE', true);
-
-$XNova_Host    = $_SERVER['HTTP_HOST'];
-$XNova_Script  = $_SERVER['SCRIPT_NAME'];
-$Uri_Array     = explode ('/', $XNova_Script);
-// Stop here
-array_pop($Uri_Array);
-$XNova_URI     = implode ('/', $Uri_Array);
-
-$XNovaRootURL  = "http://". $XNova_Host ."/". $XNova_URI ."/";
-
-require_once dirname(__FILE__) .'/common.php';
-
-$parse['game_name'] = $game_config['game_name'];
-$parse['encoding'] = $langInfos['ENCODING'];
-$parse['page_language'] = \Xmke\Xnova\Common\Language::resolve($user['lang'] ?? null);
-$parse['frames_error'] = $lang['frames_error'];
-
-$Page                  = $MustacheEngine->render( gettemplate( 'frames_template' ), $parse);
-
-display ( $Page, $game_config['game_name'], '', false );
-
+// The game no longer uses frames: old bookmarks land on the overview.
+header('Location: overview.php');
+exit;

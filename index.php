@@ -34,4 +34,4 @@ if (!is_file($configFile) || filesize($configFile) === 0) {
 	exit();
 }
 
-header('location: frames.php');
+header('Location: overview.php');
