@@ -5,6 +5,6 @@
 	</tr>
 	<tr>
 	  <th>{{{Search}}}</th>
-	  <th><form action="" method="POST"><input type="text" name="searchtext" value="{{{searchtext}}}"><input type="submit" value="{{{Search}}}"></th>
-	</tr></form>
+	  <th><form action="" method="POST"><input type="text" name="searchtext" value="{{{searchtext}}}"><input type="submit" value="{{{Search}}}"></form></th>
+	</tr>
 </table>

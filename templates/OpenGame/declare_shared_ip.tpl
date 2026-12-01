@@ -21,7 +21,7 @@
 	<th><input name="reason" type="text" value="" /></th>
 </tr><tr>
 	<th colspan="2"><input type="Submit" value="{{adm_am_add}}" /></th>
-</tbody>
 </tr>
+</tbody>
 </table>
 </form>

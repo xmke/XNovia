@@ -37,12 +37,12 @@
 <div style="text-align: left;"><strong>{{servername}}</strong> {{{log_desc}}} {{servername}}.
 </div>
 </div>
-<div id="register" class="bigbutton" onclick="document.location.href='reg.php';"><font color="#cc0000">{{log_toreg}}</font></div>
+<div id="register" class="bigbutton" onclick="document.location.href='reg.php';"><span style="color:#cc0000">{{log_toreg}}</span></div>
 <div id="text2">
 <div id="text3">
-<center><b><font color="#00cc00">{{log_online}}: </font>
-<font color="#c6c7c6">{{online_users}}</font> - <font color="#00cc00">{{log_lastreg}}: </font>
-<font color="#c6c7c6">{{last_user}}</font> - <font color="#00cc00">{{log_numbreg}}:</font> <font color="#c6c7c6">{{users_amount}}</font>
+<center><b><span style="color:#00cc00">{{log_online}}: </span>
+<span style="color:#c6c7c6">{{online_users}}</span> - <span style="color:#00cc00">{{log_lastreg}}: </span>
+<span style="color:#c6c7c6">{{last_user}}</span> - <span style="color:#00cc00">{{log_numbreg}}:</span> <span style="color:#c6c7c6">{{users_amount}}</span>
 </b></center>
 </div>
 </div>

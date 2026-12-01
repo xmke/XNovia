@@ -1,7 +1,7 @@
 <br>
-<table width=519>
+<table width="519">
 	<tr>
-	  <td class=c colspan=8>{{{Members_list}}} ({{{Ammount}}}: {{{i}}})</td>
+	  <td class="c" colspan="8">{{{Members_list}}} ({{{Ammount}}}: {{{i}}})</td>
 	</tr>
 	<tr>
 	  <th>{{{Number}}}</th>

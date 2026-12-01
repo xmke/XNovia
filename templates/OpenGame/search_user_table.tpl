@@ -6,7 +6,7 @@
 	  <td class="c">{{Alliance}}</td>
 	  <td class="c">{{Planet}}</td>
 	  <td class="c">{{Coordinated}}</td>
-	  <td class="c">{{Position}}</td></tr>
+	  <td class="c">{{Position}}</td>
 	</tr>
 {{{result_list}}}
 </table>

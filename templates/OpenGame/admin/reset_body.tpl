@@ -11,7 +11,7 @@
 <th colspan="2">{{adm_rz_text}}</th>
 </tr><tr>
 <th colspan="2"><input type="Submit" value="{{adm_rz_doit}}" /></th>
-</tbody>
 </tr>
+</tbody>
 </table>
 </form>

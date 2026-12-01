@@ -1,6 +1,6 @@
 <center>
 <br/><br/>
-<h2><font size="+3">{{registry}}</font><br>{{{servername}}}</h2>
+<h2><span style="font-size:xx-large">{{registry}}</span><br>{{{servername}}}</h2>
 <form action="" method="post" accept-charset="UTF-8">
 <table width="438">
 <tbody>

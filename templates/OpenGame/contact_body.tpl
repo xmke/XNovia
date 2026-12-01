@@ -6,12 +6,12 @@
 	<td colspan="3" class="c"><b>{{ctc_title}}</b></td>
 </tr><tr>
 	<th colspan="3">
-		<font color="orange">{{ctc_intro}}</font>
+		<span style="color:orange">{{ctc_intro}}</span>
 	</th>
 </tr><tr>
-	<th><font color="lime">{{ctc_name}}</font></th>
-	<th><font color="lime">{{ctc_rank}}</font></th>
-	<th><font color="lime">{{ctc_mail}}</font></th>
+	<th><span style="color:lime">{{ctc_name}}</span></th>
+	<th><span style="color:lime">{{ctc_rank}}</span></th>
+	<th><span style="color:lime">{{ctc_mail}}</span></th>
 </tr>
 	{{{ctc_admin_list}}}
 <tr>

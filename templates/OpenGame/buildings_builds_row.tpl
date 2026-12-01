@@ -21,7 +21,7 @@
         </form>
 	{{/BuildStartOK}}
 	{{^BuildStartOK}}
-		<font color=#FF0000>{{BuildClickLabel}}</font>
+		<span style="color:#FF0000">{{BuildClickLabel}}</span>
 	{{/BuildStartOK}}
 	</td>
 </tr>

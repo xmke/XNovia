@@ -4,7 +4,7 @@
 <tr>
   <td class="c"><b>{{rules}} {{servername}}</b></td>
 </tr>
-<tr><th><font color="#FF0000">{{respectrules}}</font></th></tr>
+<tr><th><span style="color:#FF0000">{{respectrules}}</span></th></tr>
 <tr><th><div align="left"><a href="#1">{{Account}}</a><br>
 <a href="#2">{{MultiAccount}}</a><br>
 <a href="#3">{{Sitting}}</a><br>

@@ -1,10 +1,10 @@
 <center>
-<font color="#ff0000">{{noresearch}}</font>
+<span style="color:#ff0000">{{noresearch}}</span>
 <br />
-<table align=top>
+<table align="top">
 <tr>
 	<td>
-	<table width=530>
+	<table width="530">
 	<tr>
 	{{{technolist}}}
 	</tr>

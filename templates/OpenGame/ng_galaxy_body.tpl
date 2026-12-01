@@ -1,10 +1,4 @@
-<script type="text/javascript">
-
-</script>
-
 <div style="top: 10px;" id="content">
-
-<body>
 <br><br>
 <center>
 
@@ -30,9 +24,9 @@
          <td class="c" colspan="3">{{Solar_system}}</td>
         </tr>
          <tr>
-         <td class="l"><input name="systemLeft" value="&lt;-" onClick="galaxy_submit('systemLeft')" type="button"></td>
+         <td class="l"><input name="systemLeft" value="&lt;-" onclick="galaxy_submit('systemLeft')" type="button"></td>
           <td class="l"><input name="system" value="{{ViewSystem}}" size="5" maxlength="3" tabindex="2" type="text">
-          </td><td class="l"><input name="systemRight" value="-&gt;" onClick="galaxy_submit('systemRight')" type="button"></td>
+          </td><td class="l"><input name="systemRight" value="-&gt;" onclick="galaxy_submit('systemRight')" type="button"></td>
          </tr>
         </tbody></table>
        </td>
@@ -40,7 +34,7 @@
       <tr>
         <td colspan="2" align="center"> <input value="{{Show}}" type="submit"></td>
       </tr>
-     </tbody></table>
+     </table>
 </form>
    <table width="569">
 <tbody><tr>
@@ -105,12 +99,12 @@
               <th></th>
             {{/hasMoon}}
             {{#hasDebrisField}}
-            <th style="background-image: none;" width=30>
+            <th style="background-image: none;" width="30">
               <a style="cursor: pointer;" 
                  onmouseover='return overlib("<table width=240><tr><td class=c colspan=2>{{Debris}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src=skins/epicblue/planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>{{gl_resource}}</td></tr><tr><th>{{Metal}} </th><th>{{metal_debris}}</th></tr><tr><th>{{Crystal}} </th><th>{{crystal_debris}}</th></tr><tr><td class=c colspan=2>{{gl_action}}</td></tr><tr><th colspan=2 align=left><a href= # onclick=&#039javascript:doit (8, 1, 1, 1, 2, 1);&#039 >{{gl_recycle}}</a></tr></table></th></tr></table>",
                  STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );' 
                  onmouseout='return nd();'>
-                  <img src=skins/epicblue/planeten/debris.jpg height=22 width=22>
+                  <img src="skins/epicblue/planeten/debris.jpg" height="22" width="22">
               </a>
             </th>
             {{/hasDebrisField}}
@@ -130,9 +124,9 @@
             
             {{/isMySelf}}
             {{^isMySelf}}
-            <th style="white-space: nowrap;" width=125>
+            <th style="white-space: nowrap;" width="125">
               <a href="#"
-                 onClick="javascript:doit(6, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 1, 1);" >
+                 onclick="doit(6, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 1, 1);" >
                  <img src="skins/epicblue/img/e.gif" alt="Espionner" title="Espionner" />
               </a>
               <a href="messages.php?mode=write&id={{id_owner}}">
@@ -171,14 +165,13 @@
       </a>
     </td>
 	</tr>
-	<tr>
-	</tr>
-	<tr style="display: none; align:left" id="fleetstatusrow">
-	  <th colspan="8"><div style="align:left" id="fleetstatus"></div>
-		<table style="font-weight: bold; align:left" id="fleetstatustable" width="100%">
+	<tr style="display: none;" id="fleetstatusrow">
+	  <th colspan="8"><div id="fleetstatus"></div>
+		<table style="font-weight: bold;" id="fleetstatustable" width="100%">
 		</table>
 	  </th>
 	</tr>
 </table>
 
 </center>
+</div>

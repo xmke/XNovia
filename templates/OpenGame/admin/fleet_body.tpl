@@ -16,7 +16,6 @@
 	<td class="c" >{{flt_time_en}}</td>
 	<td class="c" >{{flt_action}}</td>
 </tr>{{{flt_table}}}
-</tr>
 </tbody>
 </table>
 </center>

@@ -13,14 +13,14 @@
 	<th>{{Metal}}</th>
 	<th><input name="metal" type="text" value="0" /></th>
 </tr><tr>
-	<th>{{Crystal}}</td>
+	<th>{{Crystal}}</th>
 	<th><input name="crystal_amount" type="text" value="0" /></th>
 </tr><tr>
-	<th>{{Deuterium}}</td>
+	<th>{{Deuterium}}</th>
 	<th><input name="deut" type="text" value="0" /></th>
 </tr><tr>
 	<th colspan="2"><input type="Submit" value="{{adm_am_add}}" /></th>
-</tbody>
 </tr>
+</tbody>
 </table>
 </form>

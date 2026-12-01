@@ -1,11 +1,11 @@
 <script src="scripts/cntchar.js" type="text/javascript"></script>
 <!-- err -->
 {{#error_occured}}
-	<center><br><font color=#FF0000>{{error_label}}<br></font></center>
+	<center><br><span style="color:#FF0000">{{error_label}}<br></span></center>
 {{/error_occured}}
 <!-- ok -->
 {{#message_sent}}
-	<center><br><font color=#00FF00>{{message_sent_label}}<br></font></center>
+	<center><br><span style="color:#00FF00">{{message_sent_label}}<br></span></center>
 {{/message_sent}}
 <br />
 <center>

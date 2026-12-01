@@ -33,11 +33,11 @@
 			<td class="header" align="center" width="140"><img src="skins/epicblue/images/message.gif" border="0" height="22" width="42"></td>
 		</tr>
 		<tr class="header">
-			<td class="header" align="center" width="140"><i><b><font color="#ffffff">{{Metal}}</font></b></i></td>
-			<td class="header" align="center" width="140"><i><b><font color="#ffffff">{{Crystal}}</font></b></i></td>
-			<td class="header" align="center" width="140"><i><b><font color="#ffffff">{{Deuterium}}</font></b></i></td>
-			<td class="header" align="center" width="140"><i><b><font color="#ffffff">{{Energy}}</font></b></i></td>
-			<td class="header" align="center" width="140"><i><b><font color="#ffffff">{{Message}}</font></b></i></td>
+			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Metal}}</span></b></i></td>
+			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Crystal}}</span></b></i></td>
+			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Deuterium}}</span></b></i></td>
+			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Energy}}</span></b></i></td>
+			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Message}}</span></b></i></td>
 		</tr>
 		<tr class="header">
 			<td class="header" align="center" width="140">{{{metal}}}</td>

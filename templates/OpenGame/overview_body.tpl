@@ -1,11 +1,11 @@
-<script language="JavaScript" type="text/javascript" src="scripts/time.js"></script>
+<script src="scripts/time.js"></script>
 <br>
 <table width="519">
 	<tr><td class="c" colspan="4"><a href="overview.php?mode=renameplanet" title="{{Planet_menu}}">{{Planet}} "{{planet_name}}"</a> ({{user_username}})</td></tr>
 
 {{#user_unreadMails}}
 	<tr>
-		<th colspan=4><a href=messages.php>{{user_unreadMails_label}}</a></th></tr>
+		<th colspan="4"><a href="messages.php">{{user_unreadMails_label}}</a></th></tr>
 {{/user_unreadMails}}
 
 
@@ -28,16 +28,16 @@
 	<th class="s"><table class="s" align="top" border="0"><tr>{{{anothers_planets}}}</tr></table></th></tr>
 	<tr><th>{{Diameter}}</th>
 	<th colspan="3">{{planet_diameter}} km (<a title="{{Developed_fields}}">{{planet_field_current}}</a> / <a title="{{max_eveloped_fields}}">{{planet_field_max}}</a> {{fields}})</th></tr>
-	<th>{{Developed_fields}}</th>
-	<th colspan="3" align="center"><div  style="border: 1px solid rgb(153, 153, 255); width: 400px;"><div  id="CaseBarre" style="background-color: {{case_barre_barcolor}}; width: {{case_barre}}px;"><font color="#CCF19F">{{case_pourcentage}}</font></div></th>
-	<tr><tr><th>{{ov_off_level}}</th><th colspan="3" align="center"><table border="0" width="100%"><tbody><tr>
+	<tr><th>{{Developed_fields}}</th>
+	<th colspan="3" align="center"><div  style="border: 1px solid rgb(153, 153, 255); width: 400px;"><div  id="CaseBarre" style="background-color: {{case_barre_barcolor}}; width: {{case_barre}}px;"><span style="color:#CCF19F">{{case_pourcentage}}</span></div></div></th></tr>
+	<tr><th>{{ov_off_level}}</th><th colspan="3" align="center"><table border="0" width="100%"><tbody><tr>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{lvl_miner}}</b></td>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_raids}} : {{lvl_raid}}</b></td></tr></tbody></table></th></tr>
 	<tr><th>{{ov_off_expe}}</th>
 	<th colspan="3" align="center"><table border="0" width="100%"><tbody><tr>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{xp_miner}} / {{lvl_up_miner}}</b></td>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_raids}} : {{xp_raid}} / {{lvl_up_raid}}</b></td></tr></tbody></table></th></tr>
-	<th>{{Temperature}}</th>
+	<tr><th>{{Temperature}}</th>
 	<th colspan="3">{{ov_temp_from}} {{planet_temp_min}}{{ov_temp_unit}} {{ov_temp_to}} {{planet_temp_max}}{{ov_temp_unit}}</th></tr>
 	<tr><th>{{Position}}</th>
 	<th colspan="3"><a href="galaxy.php?mode=0&galaxy={{galaxy_galaxy}}&system={{galaxy_system}}">[{{galaxy_galaxy}}:{{galaxy_system}}:{{galaxy_planet}}]</a></th></tr>
@@ -68,12 +68,12 @@
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{ov_pts_total}} :</b></td>
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{total_points}}</b></td></tr>
 		<tr><td colspan="2" align="center" width="100%" style="background-color: transparent;"><b>({{Rank}} <a href="stat.php?range={{u_user_rank}}">{{user_rank}}</a> {{of}} {{max_users}})</b></td></tr></tbody></table></th></tr>
-	<th>{{Raids}}</th>
+	<tr><th>{{Raids}}</th>
 	<th colspan="3"><table border="0" width="100%"><tbody><tr>
 		<td align="right" width="50%" style="background-color: transparent;"><b>{{NumberOfRaids}} :</b></td>
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids}}</b></td></tr>
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{RaidsWin}} :</b></td>
-		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_won}}</b></td></tr></tr>
+		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_won}}</b></td></tr>
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{RaidsLoose}} :</b></td>
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_lost}}</b></td></tr></tbody></table></th></tr>
 	{{{bannerframe}}}

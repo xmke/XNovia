@@ -46,3 +46,4 @@ function calcul() {
 </tr>
 </table>
 </form>
+</center>

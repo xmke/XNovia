@@ -1,14 +1,14 @@
 
-<form action="{{PHP_SELF}}" method=post>
+<form action="{{PHP_SELF}}" method="post">
   {{{inputs}}}
-  <table width=519>
+  <table width="519">
 	<tr>
-	  <td class=c colspan=2>{{TITLE}}</td>
+	  <td class="c" colspan="2">{{TITLE}}</td>
 	</tr>
 	<tr>
 	  <th>{{Priority}}</th>
 	  <th>
-		<select name=u>
+		<select name="u">
 		  {{{c_Options}}}
 		</select>
 	  </th>

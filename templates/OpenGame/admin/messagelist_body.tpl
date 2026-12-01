@@ -8,7 +8,7 @@
 <input type="hidden" name="selected_type" value="{{mlst_data_sele}}">
 <table width="700" border="0" cellspacing="1" cellpadding="1">
 <tr>
-	<td class="c"><div align="center"><input type="submit" name="prev"value="{{{mlst_hdr_prev}}}" /></div></div></td>
+	<td class="c"><div align="center"><input type="submit" name="prev" value="{{{mlst_hdr_prev}}}" /></div></td>
 	<td class="c"><div align="center">{{{mlst_hdr_page}}}</div></td>
 	<td class="c"><div align="center">
 		<select name="page" onchange="submit();">

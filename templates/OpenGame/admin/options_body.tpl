@@ -9,7 +9,7 @@
 	<td class="c" colspan="2">{{{adm_opt_game_settings}}}</td>
 </tr><tr>
 	<th>{{{adm_opt_game_name}}}</th>
-	<th><input name=game_name size=20 value={{{game_name}}} type=text></th>
+	<th><input name="game_name" size="20" value="{{{game_name}}}" type="text"></th>
 </tr>
 <tr>
 	<th>{{{adm_opt_menu_link_enable}}}</th>
@@ -41,7 +41,7 @@
 	<th><input name="closed"{{{closed}}} type="checkbox" /></th>
 </tr><tr>
 	<th>{{{adm_opt_game_offreaso}}}<br /></th>
-	<th><textarea name="close_reason" cols="80" rows="5" size="80" >{{{close_reason}}}</textarea></th>
+	<th><textarea name="close_reason" cols="80" rows="5">{{{close_reason}}}</textarea></th>
 </tr><tr>
 	<td class="c" colspan="2">{{{messages_settings}}}</td>
 </tr>
@@ -52,10 +52,10 @@
 	<th><input name="bot_enable" size="1" value="{{{enable_bot}}}" type="text"></th>
 </tr><tr>
 	<th>{{{bot_name_multi}}}</th>
-<th><textarea name="name_bot" cols="1" rows="1" size="80" >{{{bot_name}}}</textarea></th>
+<th><textarea name="name_bot" cols="1" rows="1">{{{bot_name}}}</textarea></th>
 </tr><tr>
 	<th>{{{bot_adress_multi}}}</th>
-<th><textarea name="adress_bot" cols="80" rows="1" size="80" >{{{bot_address}}}</textarea></th>
+<th><textarea name="adress_bot" cols="80" rows="1">{{{bot_address}}}</textarea></th>
 </tr><tr>
 	<th>{{{bot_ban_duration}}}</th>
 	<th><input name="duration_ban" size="20" value="{{{ban_duration}}}" type="text"></th>
@@ -80,7 +80,7 @@
 	<td class="c" colspan="2">{{{adm_opt_control_pages}}}</td>
 </tr><tr>
 	<th>{{{enable_the_anounces}}}</th>
-	<th><input name="enable_announces_" size=1" value="{{{enable_announces}}}" type="text"></th>
+	<th><input name="enable_announces_" size="1" value="{{{enable_announces}}}" type="text"></th>
 </tr>
 <tr>
 	<th>{{{enable_the_marchand}}}</th>
@@ -98,29 +98,24 @@
 	<th>{{{adm_opt_game_oth_news}}}<br /></th>
 	<th><input name="newsframe"{{{newsframe}}} type="checkbox" /></th>
 </tr><tr>
-	<th colspan="2"><textarea name="NewsText" cols="80" rows="5" size="80" >{{{NewsTextVal}}}</textarea></th>
+	<th colspan="2"><textarea name="NewsText" cols="80" rows="5">{{{NewsTextVal}}}</textarea></th>
 </tr><tr>
 	<th>{{{adm_opt_game_oth_adds}}}</th>
 	<th><input name="googlead"{{{googlead}}} type="checkbox" /></th>
 </tr><tr>
-	<th colspan="2"><textarea name="GoogleAds" cols="80" rows="5" size="80" >{{{GoogleAdVal}}}</textarea></th>
+	<th colspan="2"><textarea name="GoogleAds" cols="80" rows="5">{{{GoogleAdVal}}}</textarea></th>
 </tr><tr>
-	<th>{{{adm_opt_game_debugmod}}}</a></th>
+	<th>{{{adm_opt_game_debugmod}}}</th>
 	<th><input name="debug"{{{debug}}} type="checkbox" /></th>
 </tr>	
 <tr>
 	<th>{{{banner}}}</th>
-	<th><textarea name="banner_source_post" cols="80" rows="1" size="80" >{{{banner_source_post}}}</textarea></th>
-
-	
+	<th><textarea name="banner_source_post" cols="80" rows="1">{{{banner_source_post}}}</textarea></th>
 </tr>
 <tr>
 	<th colspan="2"><img src="{{{banner_source_post}}}" alt="{{{banner_source_post}}}" title="{{{banner_source_post}}}"></th>
 </tr>
-
-
-</tr>
-
+<tr>
 	<th colspan="3"><input value="{{{adm_opt_btn_save}}}" type="submit"></th>
 </tr>
 </tbody>

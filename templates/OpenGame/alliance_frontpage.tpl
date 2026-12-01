@@ -1,7 +1,7 @@
 <br>
-<table width=519>
+<table width="519">
 	<tr>
-	  <td class=c colspan=2>{{{your_alliance}}}</td>
+	  <td class="c" colspan="2">{{{your_alliance}}}</td>
 	</tr>
 	
 	{{{ally_image}}}
@@ -28,17 +28,17 @@
 	{{{send_circular_mail}}}
 
 	<tr>
-	  <th colspan=2 height=100>{{{ally_description}}}</th>
+	  <th colspan="2" height="100">{{{ally_description}}}</th>
 	</tr>
 	<tr>
 	  <th>{{{Main_Page}}}</th>
 	  <th><a href="{{{ally_web}}}">{{{ally_web}}}</a></th>
 	</tr>
 	<tr>
-	  <td class=c colspan=2>{{{Inner_section}}}</th>
+	  <td class="c" colspan="2">{{{Inner_section}}}</td>
 	</tr>
 	<tr>
-	  <th colspan=2 height=100>{{{ally_text}}}</th>
+	  <th colspan="2" height="100">{{{ally_text}}}</th>
 	</tr>
 </table>
 	

@@ -375,12 +375,14 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$u['i'] = $i;
 
 			if ($u["onlinetime"] + 60 * 10 >= time() && $user_can_watch_memberlist_status) {
-				$u["onlinetime"] = "lime>{$lang['On']}<";
+				[$u['online_color'], $u['online_text']] = ['lime', $lang['On']];
 			} elseif ($u["onlinetime"] + 60 * 20 >= time() && $user_can_watch_memberlist_status) {
-				$u["onlinetime"] = "yellow>{$lang['15_min']}<";
+				[$u['online_color'], $u['online_text']] = ['yellow', $lang['15_min']];
 			} elseif ($user_can_watch_memberlist_status) {
-				$u["onlinetime"] = "red>{$lang['Off']}<";
-			} else $u["onlinetime"] = "orange>-<";
+				[$u['online_color'], $u['online_text']] = ['red', $lang['Off']];
+			} else {
+				[$u['online_color'], $u['online_text']] = ['orange', '-'];
+			}
 			// Rank name.
 			if ($ally['ally_owner'] == $u['id']) {
 				$u["ally_range"] = ($ally['ally_owner_range'] == '')?"Leader":$ally['ally_owner_range'];

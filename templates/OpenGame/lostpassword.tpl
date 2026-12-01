@@ -1,6 +1,6 @@
 <center>
 <br><br>
-<h2><font size="5">{{ResetPass}}</font><br>{{servername}}</h2>
+<h2><span style="font-size:x-large">{{ResetPass}}</span><br>{{servername}}</h2>
 {{#notice}}<p>{{notice}}</p>{{/notice}}
 <form action="?action=1" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">

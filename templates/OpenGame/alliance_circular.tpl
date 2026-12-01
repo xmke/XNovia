@@ -1,8 +1,8 @@
 <br>
 <form action="?mode=circular&sendmail=1" method="post">
-  <table width=519>
+  <table width="519">
 	<tr>
-	  <td class="c" colspan=2>{{{Send_circular_mail}}}</td>
+	  <td class="c" colspan="2">{{{Send_circular_mail}}}</td>
 	</tr>
 	<tr>
 	  <th>{{{Destiny}}}</th>

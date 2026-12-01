@@ -17,7 +17,7 @@
 	<th align="center" class=""><a href""></a>{{answer4}}</th>
 </tr><tr>
 	<th align="center" class="">{{adm_frm1_acc}}</th>
-	<th align="center" class=""><font color="red"><a href""></a>{{answer5}}</font></th>
+	<th align="center" class=""><span style="color:red"><a href""></a>{{answer5}}</span></th>
 </tr><tr>
 	<th align="center" class="">{{adm_frm1_main}}</th>
 	<th align="center" class=""><a href""></a>{{answer6}}</th>

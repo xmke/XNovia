@@ -1,7 +1,7 @@
 <br>
-<table width=519>
+<table width="519">
 	<tr>
-	  <td class=c colspan=2>{{{alliance}}}</td>
+	  <td class="c" colspan="2">{{{alliance}}}</td>
 	</tr>
 	<tr>
 	  <th><a href="?mode=make">{{{make_alliance_owner}}}</a></th>

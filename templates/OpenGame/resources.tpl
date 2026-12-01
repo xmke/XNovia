@@ -23,7 +23,7 @@
 	<td class="k">{{{metal_max}}}</td>
 	<td class="k">{{{crystal_max}}}</td>
 	<td class="k">{{{deuterium_max}}}</td>
-	<td class="k"><font color="#00ff00">-</font></td>
+	<td class="k"><span style="color:#00ff00">-</span></td>
 	<td class="k"><input name="action" value="{{Calcule}}" type="submit"></td>
 </tr><tr>
 	<th height="22">Total:</th>

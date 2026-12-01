@@ -44,6 +44,6 @@ function calcul() {
 </tr><tr>
 	<th colspan="3"><input type="submit" value="{{mod_ma_exchange}}" /></th>
 </tr>
-</form>
 </table>
+</form>
 </center>
