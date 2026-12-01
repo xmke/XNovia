@@ -17,6 +17,7 @@ final class EspionageReport
         global $lang, $resource;
 
         $LookAtLoop = true;
+        $Count = 0; // number of units listed (the resources section lists none)
         if       ($Mode == 0) {
             $String  = "<table width=\"440\"><tr><td class=\"c\" colspan=\"5\">";
             $String .= $TitleString ." ". Html::escape($TargetPlanet['name']);

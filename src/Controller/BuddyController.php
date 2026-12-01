@@ -98,7 +98,7 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
 		</body>
 		</html>";
         		Page::display( $page, 'buddy' );
-        	} elseif ( $u["id"] == $user["id"] ) {
+        	} elseif ( $u !== null && $u["id"] == $user["id"] ) {
         		Page::message($lang['You_cannot_ask_yourself_for_a_request'], $lang['Buddy_request']);
         	}
         }
