@@ -54,4 +54,13 @@ final class ResearchLabRuleTest extends TestCase
         self::assertStringContainsString('if ((int) $Element === 31 && !ResearchQueue::canUpgradeLab($CurrentUser)) {', (string) file_get_contents("{$root}/src/Game/Queue/BuildingQueue.php"));
         self::assertStringContainsString("if ( \$bContinue && \\Xmke\\Xnova\\Game\\TechTree::isAvailable(", (string) file_get_contents("{$root}/src/View/ConstructionPages.php"));
     }
+
+    public function testCancelButtonDisappearsWhenTheResearchEnds(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $template = (string) file_get_contents("{$root}/templates/OpenGame/buildings_research_script.tpl");
+        self::assertStringContainsString('<form id="brp-cancel"', $template);
+        self::assertStringContainsString("{{continue}}</a>', 'brp-cancel');", $template);
+        self::assertStringContainsString('hidden.hidden = true;', (string) file_get_contents("{$root}/scripts/countdown.js"));
+    }
 }

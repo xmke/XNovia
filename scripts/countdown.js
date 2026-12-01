@@ -1,8 +1,9 @@
 /*
  * Countdowns of the game pages (constructions, research, fleets, jump gate).
  *
- * xnCountdown(id, seconds[, doneHtml]) shows the time left as h:mm:ss in the element
- * and, once it has elapsed, "-" or the given HTML.
+ * xnCountdown(id, seconds[, doneHtml[, hideId]]) shows the time left as h:mm:ss in the element
+ * and, once it has elapsed, "-" or the given HTML; the element hideId (e.g. a cancel button that
+ * no longer applies) is hidden at that moment.
  */
 (() => {
     'use strict';
@@ -12,7 +13,7 @@
         return `${Math.floor(seconds / 3600)}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
     };
 
-    const run = (element, seconds, doneHtml) => {
+    const run = (element, seconds, doneHtml, hideId) => {
         const end = Date.now() + Number(seconds) * 1000;
         const tick = () => {
             const left = Math.round((end - Date.now()) / 1000);
@@ -22,6 +23,10 @@
                 } else {
                     element.innerHTML = doneHtml;
                 }
+                const hidden = hideId ? document.getElementById(hideId) : null;
+                if (hidden !== null) {
+                    hidden.hidden = true;
+                }
                 return;
             }
             element.textContent = format(left);
@@ -30,12 +35,12 @@
         tick();
     };
 
-    window.xnCountdown = (id, seconds, doneHtml) => {
+    window.xnCountdown = (id, seconds, doneHtml, hideId) => {
         const element = document.getElementById(id);
         if (element !== null) {
-            run(element, seconds, doneHtml);
+            run(element, seconds, doneHtml, hideId);
         } else if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => window.xnCountdown(id, seconds, doneHtml), { once: true });
+            document.addEventListener('DOMContentLoaded', () => window.xnCountdown(id, seconds, doneHtml, hideId), { once: true });
         }
     };
 })();
