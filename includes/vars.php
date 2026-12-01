@@ -47,14 +47,10 @@ $messfields = array (
     100 => "new_message"
     );
 
-$resource = include ROOT_PATH . 'includes/data/fields-alias.php';
-
-$requirements = include ROOT_PATH . 'includes/data/requirements.php';
-
-$pricelist = include ROOT_PATH . 'includes/data/prices.php';
-
-$CombatCaps = include ROOT_PATH . 'includes/data/combat.php';
-
-$ProdGrid = include ROOT_PATH . 'includes/data/production.php';
-
-$reslist = include ROOT_PATH . 'includes/data/types.php';
+// Global names kept for the procedural scripts; Game\GameData loads each table once.
+$resource     = \Xmke\Xnova\Game\GameData::columns();
+$requirements = \Xmke\Xnova\Game\GameData::requirements();
+$pricelist    = \Xmke\Xnova\Game\GameData::prices();
+$CombatCaps   = \Xmke\Xnova\Game\GameData::combat();
+$ProdGrid     = \Xmke\Xnova\Game\GameData::production();
+$reslist      = \Xmke\Xnova\Game\GameData::types();

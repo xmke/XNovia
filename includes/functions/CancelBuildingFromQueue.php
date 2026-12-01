@@ -66,7 +66,7 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 				if ( $nb_item == $ListIDArray[0])
 				{
 					$ListIDArray[1]		  = (int) $ListIDArray[1] + $LevelShift;
-					$ListIDArray[2]		  = GetBuildingTimeLevel($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
+					$ListIDArray[2]		  = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
 				}
 				$BuildEndTime        += $ListIDArray[2];
 				$ListIDArray[3]       = $BuildEndTime;
@@ -90,7 +90,7 @@ function CancelBuildingFromQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		}
 
 		if ( $Element != false ) {
-			$Needed                        = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+			$Needed                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 			$CurrentPlanet['metal']       += $Needed['metal'];
 			$CurrentPlanet['crystal']     += $Needed['crystal'];
 			$CurrentPlanet['deuterium']   += $Needed['deuterium'];

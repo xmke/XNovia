@@ -61,7 +61,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 				switch($TheCommand){
 					case 'cancel':
 						if ($ThePlanet['b_tech_id'] == $Techno) {
-							$costs                        = GetBuildingPrice($CurrentUser, $WorkingPlanet, $Techno);
+							$costs                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $WorkingPlanet, $Techno);
 							$WorkingPlanet['metal']      += $costs['metal'];
 							$WorkingPlanet['crystal']    += $costs['crystal'];
 							$WorkingPlanet['deuterium']  += $costs['deuterium'];
@@ -73,14 +73,14 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 						}
 						break;
 					case 'search':
-						if ( IsTechnologyAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
-							 IsElementBuyable($CurrentUser, $WorkingPlanet, $Techno) ) {
-							$costs                        = GetBuildingPrice($CurrentUser, $WorkingPlanet, $Techno);
+						if ( \Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
+							 \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $WorkingPlanet, $Techno) ) {
+							$costs                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $WorkingPlanet, $Techno);
 							$WorkingPlanet['metal']      -= $costs['metal'];
 							$WorkingPlanet['crystal']    -= $costs['crystal'];
 							$WorkingPlanet['deuterium']  -= $costs['deuterium'];
 							$WorkingPlanet["b_tech_id"]   = $Techno;
-							$WorkingPlanet["b_tech"]      = time() + GetBuildingTime($CurrentUser, $WorkingPlanet, $Techno);
+							$WorkingPlanet["b_tech"]      = time() + \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $WorkingPlanet, $Techno);
 							$CurrentUser["b_tech_planet"] = $WorkingPlanet["id"];
 							$UpdateData                   = true;
 							$InResearch                   = true;
@@ -126,18 +126,18 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 	$TechnoList = "";
 	foreach($lang['tech'] as $Tech => $TechName) {
 		if ($Tech > 105 && $Tech <= 199) {
-			if ( IsTechnologyAvailable($CurrentUser, $CurrentPlanet, $Tech)) {
+			if ( \Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $CurrentPlanet, $Tech)) {
 				$RowParse                = $lang;
 				$RowParse['tech_id']     = $Tech;
 				$building_level          = $CurrentUser[$resource[$Tech]];
 				$RowParse['tech_level']  = ($building_level == 0) ? "" : "( ". $lang['level']. " ".$building_level." )";
 				$RowParse['tech_name']   = $TechName;
 				$RowParse['tech_descr']  = $lang['res']['descriptions'][$Tech];
-				$RowParse['tech_price']  = GetElementPrice($CurrentUser, $CurrentPlanet, $Tech);
-				$SearchTime              = GetBuildingTime($CurrentUser, $CurrentPlanet, $Tech);
+				$RowParse['tech_price']  = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Tech);
+				$SearchTime              = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Tech);
 				$RowParse['search_time'] = ShowBuildTime($SearchTime);
-				$RowParse['tech_restp']  = $lang['Rest_ress'] ." ". GetRestPrice ($CurrentUser, $CurrentPlanet, $Tech, true);
-				$CanBeDone               = IsElementBuyable($CurrentUser, $CurrentPlanet, $Tech);
+				$RowParse['tech_restp']  = $lang['Rest_ress'] ." ". \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Tech, true);
+				$CanBeDone               = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Tech);
 
 				// Choose the contents of the last cell in the row.
 				if (!$InResearch) {

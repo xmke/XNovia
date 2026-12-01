@@ -65,7 +65,7 @@ require_once dirname(__FILE__) .'/common.php';
             http_response_code(404);
             exit;
         }
-        $PhalanxRange = GetPhalanxRange((int) $PhalanxMoon[$resource[42]]);
+        $PhalanxRange = \Xmke\Xnova\Game\Range::phalanx((int) $PhalanxMoon[$resource[42]]);
         if ($PhalanxRange < 1 || $Galaxy != $PhalanxMoon['galaxy'] || abs($System - $PhalanxMoon['system']) > $PhalanxRange
             || $TargetInfo['id_owner'] == $user['id']) {
             http_response_code(403);

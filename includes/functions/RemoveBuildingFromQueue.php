@@ -49,7 +49,7 @@ function RemoveBuildingFromQueue ( &$CurrentPlanet, $CurrentUser, $QueueID ) {
 				if ($Element == $ListIDArray[0])
 				{
 					$ListIDArray[1]		  = (int) $ListIDArray[1] + $LevelShift;
-					$ListIDArray[2]		  = GetBuildingTimeLevel($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
+					$ListIDArray[2]		  = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
 				}
 				$BuildEndTime        += $ListIDArray[2];
 				$ListIDArray[3]       = $BuildEndTime;

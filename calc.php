@@ -149,8 +149,8 @@ function LoadCostTable($f) {
     }
 
     require_once __DIR__ . '/vendor/autoload.php';
-    $types = require __DIR__ . '/includes/data/types.php';
-    $prices = require __DIR__ . '/includes/data/prices.php';
+    $types = \Xmke\Xnova\Game\GameData::types();
+    $prices = \Xmke\Xnova\Game\GameData::prices();
     require __DIR__ . '/language/en/tech.mo';
 
     $groups = ['edf.txt' => 'build', 'inv.txt' => 'tech', 'han.txt' => 'fleet', 'def.txt' => 'defense'];

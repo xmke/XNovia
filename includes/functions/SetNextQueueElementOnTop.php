@@ -52,7 +52,7 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 				} else {
 					$ForDestroy = false;
 				}
-				$HaveResources = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+				$HaveResources = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 				if ($ForDestroy) {
 					if ($CurrentPlanet[$resource[$Element]] == 0) {
 						$HaveResources  = false;
@@ -60,7 +60,7 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 					}
 				}
 				if ( $HaveResources == true ) {
-					$Needed                        = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+					$Needed                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 					$CurrentPlanet['metal']       -= $Needed['metal'];
 					$CurrentPlanet['crystal']     -= $Needed['crystal'];
 					$CurrentPlanet['deuterium']   -= $Needed['deuterium'];
@@ -76,7 +76,7 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 					if ($HaveNoMoreLevel == true) {
 						$Message     = sprintf ($lang['sys_nomore_level'], $ElementName );
 					} else {
-						$Needed      = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+						$Needed      = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 						$Message     = sprintf ($lang['sys_notenough_money'], $ElementName,
 												pretty_number ($CurrentPlanet['metal']), $lang['Metal'],
 												pretty_number ($CurrentPlanet['crystal']), $lang['Crystal'],

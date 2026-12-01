@@ -49,7 +49,7 @@ if (in_array(false, $coordinates, true) || $count === false || $primary === fals
 $user = MergeUserTechnology($user);
 $speed = (int) ($game_config['game_speed'] ?? 0);
 $distance = abs($system - (int) $planetrow['system']);
-if ($speed <= 0 || $galaxy !== (int) $planetrow['galaxy'] || $distance > GetMissileRange()
+if ($speed <= 0 || $galaxy !== (int) $planetrow['galaxy'] || $distance > \Xmke\Xnova\Game\Range::missile($user)
     || (int) $user['impulse_motor_tech'] < 1 || (int) $user['vacation_mode'] !== 0) {
     http_response_code(403);
     exit;

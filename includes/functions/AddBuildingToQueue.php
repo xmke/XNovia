@@ -69,22 +69,22 @@ function AddBuildingToQueue ( &$CurrentPlanet, $CurrentUser, $Element, $AddMode 
 			if ($AddMode == true) {
 				$BuildLevel   = $ActualLevel + 1 + $InArray;
 				$CurrentPlanet[$resource[$Element]] += $InArray;
-				$BuildTime    = GetBuildingTime($CurrentUser, $CurrentPlanet, $Element);
+				$BuildTime    = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element);
 				$CurrentPlanet[$resource[$Element]] -= $InArray;
 			} else {
 				$BuildLevel   = $ActualLevel - 1 + $InArray;
 				$CurrentPlanet[$resource[$Element]] -= $InArray;
-				$BuildTime    = GetBuildingTime($CurrentUser, $CurrentPlanet, $Element) / 2;
+				$BuildTime    = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element) / 2;
 				$CurrentPlanet[$resource[$Element]] += $InArray;
 			}
 		} else {
 			$ActualLevel  = $CurrentPlanet[$resource[$Element]];
 			if ($AddMode == true) {
 				$BuildLevel   = $ActualLevel + 1;
-				$BuildTime    = GetBuildingTime($CurrentUser, $CurrentPlanet, $Element);
+				$BuildTime    = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element);
 			} else {
 				$BuildLevel   = $ActualLevel - 1;
-				$BuildTime    = GetBuildingTime($CurrentUser, $CurrentPlanet, $Element) / 2;
+				$BuildTime    = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element) / 2;
 			}
 		}
 

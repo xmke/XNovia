@@ -323,8 +323,8 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	if ($DestroyTPL != '') {
 		if ($CurrentPlanet[$resource[$BuildID]] > 0) {
 			// ---- Destruction
-			$NeededResources     = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $BuildID, true, true);
-			$DestroyTime          = GetBuildingTime  ($CurrentUser, $CurrentPlanet, $BuildID) / 2;
+			$NeededResources     = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $BuildID, true, true);
+			$DestroyTime          = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $BuildID) / 2;
             $parse['destroy_id'] = (int) $BuildID;
             $parse['csrf_token'] = csrfToken();
 			$parse['levelvalue']  = $CurrentPlanet[$resource[$BuildID]]; // Level of the building to tear down

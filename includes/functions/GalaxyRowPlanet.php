@@ -39,7 +39,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			if ($HavePhalanx <> 0) {
 				if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
 					if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
-						$Range = GetPhalanxRange ( $HavePhalanx );
+						$Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
 						$SystemLimitMin = max(1, $CurrentSystem - $Range);
 						$SystemLimitMax = $CurrentSystem + $Range;
 						if ($System <= $SystemLimitMax) {

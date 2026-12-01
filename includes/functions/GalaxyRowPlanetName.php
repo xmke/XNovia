@@ -56,7 +56,7 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 	if ($GalaxyRowPlanet && $GalaxyRowPlanet["destroyed"] == 0) {
 		if ($HavePhalanx <> 0) {
 			if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
-				$Range = GetPhalanxRange ( $HavePhalanx );
+				$Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
 				if ($CurrentGalaxy + $Range <= $CurrentSystem AND
 					$CurrentSystem >= $CurrentGalaxy - $Range) {
 					$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."')  title=\"".$lang['gl_phalanx']."\">".e($GalaxyRowPlanet['name'])."</a><br />";

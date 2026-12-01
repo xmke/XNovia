@@ -56,7 +56,7 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 
 		if ($BuildEndTime <= time()) {
 			// Update points.
-			$Needed                        = GetBuildingPrice ($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+			$Needed                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 			$Units                         = $Needed['metal'] + $Needed['crystal'] + $Needed['deuterium'];
 			if ($ForDestroy == false) {
 				// Update mining experience.

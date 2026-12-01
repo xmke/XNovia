@@ -66,13 +66,13 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
     // -------------------------------------------------------------------------------------------------------
     // Build the shipyard page.
     $tableIndex = 0;
-    $types = include ROOT_PATH . 'includes/data/types.php';
+    $types = \Xmke\Xnova\Game\GameData::types();
     $PageTable = "";
     foreach ($types[Element::TYPE_SHIP] as $shipId) {
         if ($shipyard->checkAvailability($shipId)) {
             // Available to build.
             // Check that at least one unit can be bought
-            $CanBuildOne         = IsElementBuyable($currentUser, $currentPlanet, $shipId, false);
+            $CanBuildOne         = \Xmke\Xnova\Game\ElementCost::isBuyable($currentUser, $currentPlanet, $shipId, false);
             // Calculate the build time.
             $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
             // Current availability.
@@ -95,7 +95,7 @@ function FleetBuildingPage(&$currentPlanet, &$currentUser)
             $PageTable .= "<a href=infos.php?gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br />";
             $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br />";
             // Show the price and any missing resources.
-            $PageTable .= GetElementPrice($currentUser, $currentPlanet, $shipId, false);
+            $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);
             // Construction time
             $PageTable .= ShowBuildTime($BuildOneElementTime);
             $PageTable .= "</td>";

@@ -125,8 +125,8 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 				$RoomIsOk = false;
 			}
 
-			if (IsTechnologyAvailable($CurrentUser, $CurrentPlanet, $Element)) {
-				$HaveResources        = IsElementBuyable ($CurrentUser, $CurrentPlanet, $Element, true, false);
+			if (\Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $CurrentPlanet, $Element)) {
+				$HaveResources        = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Element, true, false);
 				$parse                 = array();
 				$parse['i'] = $Element;
                 $parse['csrf_token'] = csrfToken();
@@ -134,10 +134,10 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 				$parse['nivel']        = ($BuildingLevel == 0) ? "" : " (". $lang['level'] ." ". $BuildingLevel .")";
 				$parse['n']            = $ElementName;
 				$parse['descriptions'] = $lang['res']['descriptions'][$Element];
-				$ElementBuildTime      = GetBuildingTime($CurrentUser, $CurrentPlanet, $Element);
+				$ElementBuildTime      = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element);
 				$parse['time']         = ShowBuildTime($ElementBuildTime);
-				$parse['price']        = GetElementPrice($CurrentUser, $CurrentPlanet, $Element);
-				$parse['rest_price']   = GetRestPrice($CurrentUser, $CurrentPlanet, $Element);
+				$parse['price']        = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Element);
+				$parse['rest_price']   = \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Element);
 				$NextBuildLevel        = $CurrentPlanet[$resource[$Element]] + 1;
 
 				$parse["BuildClickLabel"] = $lang['BuildFirstLevel'];

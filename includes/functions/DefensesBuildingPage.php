@@ -59,7 +59,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
     // Build the shipyard page.
     $TabIndex  = 0;
     $PageTable = "";
-    $types = include ROOT_PATH . 'includes/data/types.php';
+    $types = \Xmke\Xnova\Game\GameData::types();
     foreach ($types[Element::TYPE_DEFENSE] as $shipId) {
         if ($shipyard->checkAvailability($shipId)) {
             // Available to build.
@@ -86,7 +86,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             $PageTable .= "<a href=infos.php?gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br>";
             $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br>";
             // Show the price and any missing resources.
-            $PageTable .= GetElementPrice($currentUser, $currentPlanet, $shipId, false);
+            $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);
             // Construction time
             $PageTable .= ShowBuildTime($BuildOneElementTime);
             $PageTable .= "</td>";

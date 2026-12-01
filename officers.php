@@ -48,7 +48,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 		if ($CurrentUser['rpg_points'] > 0) {
 			$Selected    = (int) ($_GET['offi'] ?? 0);
 			if ( in_array($Selected, $reslist['officer']) ) {
-				$Result = IsOfficerAvailable ( $CurrentUser, $Selected );
+				$Result = \Xmke\Xnova\Game\TechTree::officerStatus($CurrentUser, $Selected );
 				if ( $Result == 1 ) {
 					$CurrentUser[$resource[$Selected]] += 1;
 					$CurrentUser['rpg_points']         -= 1;
@@ -94,7 +94,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 		$parse['alv_points']   = $CurrentUser['rpg_points'];
 		$parse['disp_off_tbl'] = "";
 		for ( $Officer = 601; $Officer <= 615; $Officer++ ) {
-			$Result = IsOfficerAvailable ( $CurrentUser, $Officer );
+			$Result = \Xmke\Xnova\Game\TechTree::officerStatus($CurrentUser, $Officer );
 			if ( $Result != 0 ) {
 				$bloc['off_id']       = $Officer;
 				$bloc['off_tx_lvl']   = $lang['off_tx_lvl'];

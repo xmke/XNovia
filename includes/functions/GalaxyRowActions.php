@@ -37,7 +37,7 @@ function GalaxyRowActions ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Gal
 		if ($CurrentMIP <> 0) {
 			if (isset($GalaxyRowPlayer["id"]) && $GalaxyRowPlayer["id"] != $user['id']) {
 				if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
-					$Range = GetMissileRange();
+					$Range = \Xmke\Xnova\Game\Range::missile($user);
 					$SystemLimitMin = $CurrentSystem - $Range;
 					if ($SystemLimitMin < 1) {
 						$SystemLimitMin = 1;
