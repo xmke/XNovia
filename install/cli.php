@@ -149,7 +149,7 @@ if (!AdminAccount::exists()) {
 $open = $setting('XNOVIA_OPEN_GAME');
 if ($open === '0' || $open === '1') {
     Database::query(
-        "UPDATE {{table}} SET config_value = ? WHERE config_name = 'game_disable'",
+        "UPDATE {{table}} SET config_value = ? WHERE universe_id = 1 AND config_name = 'game_disable'",
         'config',
         [$open === '1' ? '0' : '1']
     );

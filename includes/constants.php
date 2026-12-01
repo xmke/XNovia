@@ -31,10 +31,8 @@
 define('ADMINEMAIL', "admin@xnova-ng.org");
 define('GAMEURL', 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/');
 
-// Size of the universe
-define('MAX_GALAXY_IN_WORLD', 9);
-define('MAX_SYSTEM_IN_GALAXY', 499);
-define('MAX_PLANET_IN_SYSTEM', 15);
+// Size of the universe: MAX_GALAXY_IN_WORLD, MAX_SYSTEM_IN_GALAXY and MAX_PLANET_IN_SYSTEM are
+// settings of each universe, defined by Lobby\UniverseSettings::defineSize() at start.
 
 define('LEVEL_ADMIN', 3);
 define('LEVEL_OPERATOR', 2);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Core;
 
 use InvalidArgumentException;
+use LogicException;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -18,6 +19,9 @@ use Throwable;
  * "{{table}}" in a statement is replaced by the prefixed table name given as
  * second argument (or by the bare prefix when it is '', for joins written as
  * "{{table}}users").
+ *
+ * "{{universe}}" is replaced by the id of the current universe (Core\Universe): every
+ * statement on a game table filters on it ("WHERE universe_id = {{universe}}").
  */
 final class Database
 {
@@ -80,6 +84,11 @@ final class Database
             if (!preg_match('/^[A-Za-z0-9_]*$/D', $identifier)) {
                 throw new InvalidArgumentException('Invalid database table name.');
             }
+            self::requireUniverseFilter($sql, $table);
+            if (str_contains($sql, '{{universe}}')) {
+                // An integer from the session, never from the request: safe to inline.
+                $sql = str_replace('{{universe}}', (string) Universe::id(), $sql);
+            }
             $statement = $connection->prepare(str_replace('{{table}}', $identifier, $sql));
             foreach ($parameters as $position => $value) {
                 $type = match (true) {
@@ -102,6 +111,33 @@ final class Database
             self::$queryLog[] = ['sql' => preg_replace('/\s+/', ' ', $statement->queryString), 'ms' => (hrtime(true) - $start) / 1e6];
         }
         return $statement;
+    }
+
+    /**
+     * Tables of the game: their rows belong to one universe (universe_id).
+     */
+    public const array UNIVERSE_TABLES = [
+        'alliance', 'announcements', 'banned', 'buddy', 'combat_reports', 'declared', 'fleet_groups',
+        'fleets', 'galaxy', 'messages', 'missile_attacks', 'moons', 'multi', 'notes', 'planets',
+        'statpoints', 'users', 'users_tech',
+    ];
+
+    /**
+     * A statement on a game table that does not name universe_id would read or change the
+     * rows of every universe: it is refused before reaching the database.
+     */
+    public static function requireUniverseFilter(string $sql, string $table): void
+    {
+        if (str_contains($sql, 'universe_id')) {
+            return;
+        }
+        $tables = $table !== '' ? [$table] : [];
+        if (preg_match_all('/\{\{table\}\}(\w+)/', $sql, $matches)) {
+            $tables = [...$tables, ...$matches[1]];
+        }
+        if (array_intersect($tables, self::UNIVERSE_TABLES) !== []) {
+            throw new LogicException('Statement on a game table without universe_id: ' . preg_replace('/\s+/', ' ', substr($sql, 0, 200)));
+        }
     }
 
     /**

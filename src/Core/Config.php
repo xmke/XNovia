@@ -4,37 +4,72 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Core;
 
+use RuntimeException;
+
 /**
  * Game settings stored in the config table, loaded once per request.
+ *
+ * Rows with universe_id 0 are the lobby settings, shared by every universe (LOBBY_SETTINGS);
+ * the other rows belong to one universe, which gets a copy of the defaults when it is created.
  */
 final class Config
 {
-    /** @var array<string, string>|null */
-    private static ?array $values = null;
+    /** Settings shared by every universe. */
+    public const array LOBBY_SETTINGS = [
+        'schema_version', 'game_version', 'debug', 'game_name', 'COOKIE_NAME', 'registration_captcha',
+        'bot_name', 'bot_address', 'forum_url',
+    ];
+
+    /** @var array<int, array<string, string>> settings by universe id (0: lobby only) */
+    private static array $values = [];
 
     /**
+     * Settings of the current universe merged over the lobby settings (only the lobby
+     * settings when no universe is selected). They are read from a JSON cache file
+     * (cache/config-<universe>.json) instead of the database on every request; any write
+     * to the config table through Database::query() deletes the files.
+     *
      * @return array<string, string>
-     */
-    /**
-     * Game settings. They are read from a JSON cache file (cache/config.json)
-     * instead of the database on every request; any write to the config table
-     * through Database::query() deletes the file.
      */
     public static function all(): array
     {
-        if (self::$values === null) {
-            $cached = is_file(self::cacheFile()) ? json_decode((string) @file_get_contents(self::cacheFile()), true) : null;
+        return self::forUniverse(Universe::isSet() ? Universe::id() : 0);
+    }
+
+    /** @return array<string, string> */
+    public static function forUniverse(int $universe): array
+    {
+        if (!isset(self::$values[$universe])) {
+            $file = self::cacheFile($universe);
+            $cached = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
             if (is_array($cached)) {
-                self::$values = $cached;
+                self::$values[$universe] = $cached;
             } else {
-                self::$values = [];
-                foreach (Database::fetchAll('SELECT config_name, config_value FROM {{table}}', 'config') as $row) {
-                    self::$values[$row['config_name']] = $row['config_value'];
-                }
-                self::writeCache(self::$values);
+                self::$values[$universe] = self::load($universe);
+                self::writeCache($file, self::$values[$universe]);
             }
         }
-        return self::$values;
+        return self::$values[$universe];
+    }
+
+    /** @return array<string, string> */
+    private static function load(int $universe): array
+    {
+        try {
+            $rows = Database::fetchAll(
+                'SELECT config_name, config_value FROM {{table}} WHERE universe_id IN (0, ?) ORDER BY universe_id',
+                'config', [$universe]
+            );
+        } catch (RuntimeException) {
+            // Database older than the lobby (no universe_id yet): the front controller shows
+            // the "update pending" page until install/cli.php applies the migrations.
+            $rows = Database::fetchAll('SELECT config_name, config_value FROM {{table}}', 'config');
+        }
+        $values = [];
+        foreach ($rows as $row) {
+            $values[$row['config_name']] = $row['config_value'];
+        }
+        return $values;
     }
 
     /**
@@ -42,9 +77,9 @@ final class Config
      */
     public static function forgetCache(): void
     {
-        self::$values = null;
-        if (is_file(self::cacheFile())) {
-            @unlink(self::cacheFile());
+        self::$values = [];
+        foreach (glob(dirname(__DIR__, 2) . '/cache/config*.json') ?: [] as $file) {
+            @unlink($file);
         }
     }
 
@@ -72,16 +107,16 @@ final class Config
         return require self::path();
     }
 
-    private static function cacheFile(): string
+    private static function cacheFile(int $universe): string
     {
-        return dirname(__DIR__, 2) . '/cache/config.json';
+        return dirname(__DIR__, 2) . "/cache/config-{$universe}.json";
     }
 
-    private static function writeCache(array $values): void
+    private static function writeCache(string $file, array $values): void
     {
-        $temporary = self::cacheFile() . '.' . bin2hex(random_bytes(4));
+        $temporary = $file . '.' . bin2hex(random_bytes(4));
         if (@file_put_contents($temporary, json_encode($values, JSON_THROW_ON_ERROR)) !== false) {
-            @rename($temporary, self::cacheFile()); // atomic: readers never see a partial file
+            @rename($temporary, $file); // atomic: readers never see a partial file
         }
     }
 
@@ -91,10 +126,16 @@ final class Config
     }
 
     /**
-     * Persist one setting and keep the in-memory copy in sync.
+     * Persist one setting: a lobby setting for every universe, any other one for the current
+     * universe (or for $universe).
      */
-    public static function set(string $name, string|int|float $value): void
+    public static function set(string $name, string|int|float $value, ?int $universe = null): void
     {
-        Database::query('UPDATE {{table}} SET config_value = ? WHERE config_name = ?', 'config', [(string) $value, $name]);
+        $universe = in_array($name, self::LOBBY_SETTINGS, true) ? 0 : ($universe ?? Universe::id());
+        Database::query(
+            'INSERT INTO {{table}} (universe_id, config_name, config_value) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)',
+            'config', [$universe, $name, (string) $value]
+        );
     }
 }
