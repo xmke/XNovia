@@ -7,7 +7,6 @@ namespace Xmke\Xnova\Game\Planet;
 
 use Xmke\Xnova\Core\Database;
 
-use Xmke\Xnova\Game\Planet\PlanetFactory;
 
 /**
  * Creation of planets and moons.

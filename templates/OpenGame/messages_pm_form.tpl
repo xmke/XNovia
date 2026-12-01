@@ -1,4 +1,4 @@
-<script src="scripts/cntchar.js" type="text/javascript"></script>
+<script src="scripts/cntchar.js?v={{asset_v}}"></script>
 <!-- err -->
 {{#error_occured}}
 	<center><br><span style="color:#FF0000">{{error_label}}<br></span></center>

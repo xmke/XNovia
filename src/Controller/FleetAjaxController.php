@@ -63,7 +63,7 @@ final class FleetAjaxController implements \Xmke\Xnova\Http\Controller
         		}
         	}
 
-        	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Nbre` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
+        	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Quantity` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
         	$CurrentFlyingFleets = $CurrentFlyingFleets["Quantity"];
 
         	if ($PartialFleet == true) {

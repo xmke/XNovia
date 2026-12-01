@@ -1,4 +1,4 @@
-<script type="text/javascript" >
+<script>
 function calcul() {
 	var Metal   = document.forms['marchand'].elements['metal'].value;
 	var Cristal = document.forms['marchand'].elements['cristal'].value;

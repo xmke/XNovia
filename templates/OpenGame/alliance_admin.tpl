@@ -1,4 +1,4 @@
-<script src="scripts/cntchar.js" type="text/javascript"></script>
+<script src="scripts/cntchar.js?v={{asset_v}}"></script>
 <br>
 <table width="519">
 	<tr>

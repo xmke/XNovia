@@ -72,8 +72,8 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
         	$u = Database::fetch('SELECT id, username FROM {{table}} WHERE id=?', "users", [$u]);
         	if ( isset( $u ) && $u["id"] != $user["id"] ) {
         		$page .= "
-		<script src=\"scripts/cntchar.js\" type=\"text/javascript\"></script>
-		<script src=\"scripts/win.js\" type=\"text/javascript\"></script>
+		<script src=\"scripts/cntchar.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>
+		<script src=\"scripts/win.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>
 		<center>
 			<form action=index.php?page=buddy method=post>
 			<input type=hidden name=a value=1>

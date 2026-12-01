@@ -52,5 +52,4 @@
 	{{{defense_row}}}
 </tbody>
 </table>
-<script type="text/javascript" src="scripts/wz_tooltip.js"></script>
 </center>

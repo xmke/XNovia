@@ -10,7 +10,6 @@ use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
-use Xmke\Xnova\Common\CurrentUser;
 
 /**
  * The signed-in player: session or remember-me cookie, ban and maintenance checks.

@@ -3,9 +3,10 @@
 <meta charset="{{ENCODING}}">
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-<link rel="stylesheet" type="text/css" href="skins/epicblue/formate.css" />
-<link rel="stylesheet" type="text/css" href="css/layout.css" />
-<script type="text/javascript" src="scripts/overlib.js"></script>
+<link rel="stylesheet" type="text/css" href="skins/epicblue/formate.css?v={{asset_v}}" />
+<link rel="stylesheet" type="text/css" href="css/layout.css?v={{asset_v}}" />
+<script src="scripts/countdown.js?v={{asset_v}}"></script>
+<script src="scripts/tooltip.js?v={{asset_v}}" defer></script>
 <script>if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
 </head>
 <body{{#body_class}} class="{{body_class}}"{{/body_class}}>

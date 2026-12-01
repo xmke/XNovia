@@ -160,7 +160,7 @@
     </td>
 	  <td class="c" colspan="2">
       <a href="#" 
-        onmouseover="this.T_WIDTH=150;return escape('<table><tr><td class=\'c\' colspan=\'2\'>{{Legend}}</td></tr><tr><td width=\'125\'>{{Strong_player}}</td><td><span class=\'strong\'>f</span></td></tr><tr><td>{{Weak_player}}</td><td><span class=\'noob\'>d</span></td></tr><tr><td>{{Way_vacation}}</td><td><span class=\'vacation\'>v</span></td></tr><tr><td>{{Pendent_user}}</td><td><span class=\'banned\'>s</span></td></tr><tr><td>{{Inactive_7_days}}</td><td><span class=\'inactive\'>i</span></td></tr><tr><td>{{Inactive_28_days}}</td><td><span class=\'longinactive\'>I</span></td></tr><tr><td>Admin</td><td><span class=\'espionagereport\'>A</span></td></tr></table>')">
+        onmouseover="return overlib('<table><tr><td class=\'c\' colspan=\'2\'>{{Legend}}</td></tr><tr><td width=\'125\'>{{Strong_player}}</td><td><span class=\'strong\'>f</span></td></tr><tr><td>{{Weak_player}}</td><td><span class=\'noob\'>d</span></td></tr><tr><td>{{Way_vacation}}</td><td><span class=\'vacation\'>v</span></td></tr><tr><td>{{Pendent_user}}</td><td><span class=\'banned\'>s</span></td></tr><tr><td>{{Inactive_7_days}}</td><td><span class=\'inactive\'>i</span></td></tr><tr><td>{{Inactive_28_days}}</td><td><span class=\'longinactive\'>I</span></td></tr><tr><td>Admin</td><td><span class=\'espionagereport\'>A</span></td></tr></table>', WIDTH, 150);" onmouseout="return nd();">
         {{Legend}}
       </a>
     </td>

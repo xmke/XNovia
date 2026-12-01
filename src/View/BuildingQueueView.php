@@ -7,7 +7,6 @@ namespace Xmke\Xnova\View;
 
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\Game\Format;
-use Xmke\Xnova\View\BuildingQueueView;
 
 /**
  * Building queue table and its countdown script.
@@ -62,7 +61,7 @@ final class BuildingQueueView
                         if ($ListID == 1) {
                             $ListIDRow .= "        <div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($BuildTime) . "</span><br>";
                             $ListIDRow .= BuildingQueueView::actionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
-                            $ListIDRow .= "        <script type=\"text/javascript\">startBuildCountdown(" . (int) $BuildTime . ");</script>";
+                            $ListIDRow .= "        <script>startBuildCountdown(" . (int) $BuildTime . ");</script>";
                             $ListIDRow .= "        <strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";
                         } else {
                             $ListIDRow .= "        <font color=\"red\">";
@@ -99,13 +98,13 @@ final class BuildingQueueView
      */
     public static function script($CallProgram, $languageStrings): string
     {
-        $page = json_encode($CallProgram . '.php', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        $page = json_encode('index.php?page=' . $CallProgram, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $done = json_encode(
-            htmlspecialchars($languageStrings['completed'] ?? '') . '<br><a href="' . htmlspecialchars($CallProgram) . '.php">' . htmlspecialchars($languageStrings['continue'] ?? '') . '</a>',
+            htmlspecialchars($languageStrings['completed'] ?? '') . '<br><a href="index.php?page=' . htmlspecialchars($CallProgram) . '">' . htmlspecialchars($languageStrings['continue'] ?? '') . '</a>',
             JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
         );
         return <<<HTML
-    <script type="text/javascript">
+    <script>
     function startBuildCountdown(seconds) {
         var end = Date.now() + seconds * 1000;
         function pad(value) { return value < 10 ? '0' + value : '' + value; }

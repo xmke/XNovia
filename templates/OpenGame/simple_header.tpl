@@ -5,19 +5,20 @@
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
 {{#defined_login}}
-    <link rel="stylesheet" type="text/css" href="css/styles.css">
-    <link rel="stylesheet" type="text/css" href="css/about.css">
+    <link rel="stylesheet" type="text/css" href="css/styles.css?v={{asset_v}}">
+    <link rel="stylesheet" type="text/css" href="css/about.css?v={{asset_v}}">
 {{/defined_login}}
 {{^defined_login}}
-	<link rel="stylesheet" type="text/css" href="skins/epicblue/formate.css" />
-	<link rel="stylesheet" type="text/css" href="css/layout.css" />
+	<link rel="stylesheet" type="text/css" href="skins/epicblue/formate.css?v={{asset_v}}" />
+	<link rel="stylesheet" type="text/css" href="css/layout.css?v={{asset_v}}" />
 {{/defined_login}}
 
 
 
 
 <meta http-equiv="content-type" content="text/html; charset={{ENCODING}}" />
-<script type="text/javascript" src="scripts/overlib.js"></script>
+<script src="scripts/countdown.js?v={{asset_v}}"></script>
+<script src="scripts/tooltip.js?v={{asset_v}}" defer></script>
 <script>if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
 </head>
 <body{{#body_class}} class="{{body_class}}"{{/body_class}}>

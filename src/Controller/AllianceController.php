@@ -35,7 +35,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
 
         if(empty($user['id'])){
-        echo '<script language="javascript">';
+        echo '<script>';
         echo 'parent.location="../";';
         echo '</script>';
         exit;

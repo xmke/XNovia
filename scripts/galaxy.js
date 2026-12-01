@@ -1,92 +1,91 @@
-function galaxy_submit(value) {
-    document.getElementById('auto').name = value;
-    document.getElementById('galaxy_form').submit();
-}
+/*
+ * Galaxy view: system navigation and the quick fleet actions (espionage, recycling,
+ * missiles) sent without leaving the page.
+ *
+ * The <script> tag carries the origin planet (data-origin, JSON) and the CSRF token
+ * (data-token); a <meta name="fleet-csrf"> tag is read when the token is missing.
+ */
+(() => {
+    'use strict';
 
-function fenster(target_url,win_name) {
-    var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=640,height=480,top=0,left=0');
-    new_win.focus();
-}
+    const script = document.currentScript;
+    const token = script?.dataset.token || document.querySelector('meta[name="fleet-csrf"]')?.content || '';
+    const origin = { galaxy: 1, system: 1, planet: 1, type: 1, ...JSON.parse(script?.dataset.origin || '{}') };
 
-var ajax = new sack();
-    var strInfo = "";
-    function whenResponse () {
-        retVals   = this.response.split("|");
-        Message   = retVals[0];
-        Infos     = retVals[1];
-        retVals   = Infos.split(" ");
-        UsedSlots = retVals[0];
-        SpyProbes = retVals[1];
-        Recyclers = retVals[2];
-        Missiles  = retVals[3];
-        retVals   = Message.split(";");
-        CmdCode   = retVals[0];
-        strInfo   = retVals[1];
-        addToTable("done", "success");
-        changeSlots( UsedSlots );
-        setShips("probes", SpyProbes );
-        setShips("recyclers", Recyclers );
-        setShips("missiles", Missiles );
-    }
-    
-    function doit (order, galaxy, system, planet, planettype, shipcount) {
-        ajax.requestFile = "index.php?page=fleet_ajax&action=send";
-        ajax.runResponse = whenResponse;
-        ajax.execute = true;
-        
-        ajax.setVar("thisgalaxy", 1);
-        ajax.setVar("thissystem", 1);
-        ajax.setVar("thisplanet", 1);
-        ajax.setVar("thisplanettype", 1);
-        ajax.setVar("mission", order);
-        ajax.setVar("csrf_token", document.querySelector('meta[name="fleet-csrf"]').content);
-        ajax.setVar("galaxy", galaxy);
-        ajax.setVar("system", system);
-        ajax.setVar("planet", planet);
-        ajax.setVar("planettype", planettype);
-        if (order == 6)
-        ajax.setVar("ship210", shipcount);
-        if (order == 7) {
-            ajax.setVar("ship208", 1);
-            
-            ajax.setVar("ship203", 2);
-            
+    window.galaxy_submit = (value) => {
+        document.getElementById('auto').name = value;
+        document.getElementById('galaxy_form').submit();
+    };
+
+    window.fenster ??= (url, name) => {
+        window.open(url, name, 'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=640,height=480,top=0,left=0')?.focus();
+    };
+
+    const setText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element !== null && value !== undefined) {
+            element.textContent = value;
         }
-        if (order == 8)
-        ajax.setVar("ship209", shipcount);
-        
-        ajax.runAJAX();
-    }
-    
-    function addToTable(strDataResult, strClass) {
-        var e = document.getElementById('fleetstatusrow');
-        var e2 = document.getElementById('fleetstatustable');
-        e.style.display = '';
-        if(e2.rows.length > 2) {
-            e2.deleteRow(2);
+    };
+
+    // Latest results first, at most three lines.
+    const addToTable = (info, result, cssClass) => {
+        const row = document.getElementById('fleetstatusrow');
+        const table = document.getElementById('fleetstatustable');
+        if (row === null || table === null) {
+            return;
         }
-        var row = e2.insertRow(0);
-        var td1 = document.createElement("td");
-        var td1text = document.createTextNode(strInfo);
-        td1.appendChild(td1text);
-        var td2 = document.createElement("td");
-        var span = document.createElement("span");
-        var spantext = document.createTextNode(strDataResult);
-        var spanclass = document.createAttribute("class");
-        spanclass.nodeValue = strClass;
-        span.setAttributeNode(spanclass);
-        span.appendChild(spantext);
-        td2.appendChild(span);
-        row.appendChild(td1);
-        row.appendChild(td2);
-    }
-    
-    function changeSlots(slotsInUse) {
-        var e = document.getElementById('slots');
-        e.innerHTML = slotsInUse;
-    }
-    
-    function setShips(ship, count) {
-        var e = document.getElementById(ship);
-        e.innerHTML = count;
-    }
+        row.style.display = '';
+        if (table.rows.length > 2) {
+            table.deleteRow(2);
+        }
+        const line = table.insertRow(0);
+        line.insertCell().textContent = info;
+        const status = document.createElement('span');
+        status.className = cssClass;
+        status.textContent = result;
+        line.insertCell().append(status);
+    };
+
+    // Answer of fleet_ajax: "code;message|usedSlots probes recyclers missiles"
+    const showResponse = (text) => {
+        const [message = '', counters = ''] = text.split('|');
+        const [, info = message] = message.split(';');
+        const [slots, probes, recyclers, missiles] = counters.split(' ');
+        addToTable(info, 'done', 'success');
+        setText('slots', slots);
+        setText('probes', probes);
+        setText('recyclers', recyclers);
+        setText('missiles', missiles);
+    };
+
+    window.doit = async (order, galaxy, system, planet, planettype, shipcount) => {
+        const body = new URLSearchParams({
+            thisgalaxy: origin.galaxy,
+            thissystem: origin.system,
+            thisplanet: origin.planet,
+            thisplanettype: origin.type,
+            mission: order,
+            csrf_token: token,
+            galaxy,
+            system,
+            planet,
+            planettype,
+        });
+        if (Number(order) === 6) {
+            body.set('ship210', shipcount);
+        } else if (Number(order) === 7) {
+            body.set('ship208', 1);
+            body.set('ship203', 2);
+        } else if (Number(order) === 8) {
+            body.set('ship209', shipcount);
+        }
+        try {
+            const response = await fetch('index.php?page=fleet_ajax&action=send', { method: 'POST', body, credentials: 'same-origin' });
+            showResponse(await response.text());
+        } catch (error) {
+            addToTable(String(error), 'error', 'error');
+        }
+        return false;
+    };
+})();

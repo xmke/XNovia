@@ -78,3 +78,13 @@ html.xn-popup body.xn-shell {
 #leftmenu a.xn-menu-admin {
     color: lime;
 }
+
+/* Tooltips (scripts/tooltip.js sets the box itself). */
+.xn-tooltip[hidden] {
+    display: none;
+}
+
+.xn-tooltip-caption {
+    padding: 1px 3px;
+    font-weight: bold;
+}

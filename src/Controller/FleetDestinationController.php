@@ -83,8 +83,8 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         		$speedallsmin = min($speedalls);
         	}
         	$target_mission = isset($_POST['target_mission']) ? intval($_POST['target_mission']) : 0;
-        	$page .= "<script type=\"text/javascript\" src=\"scripts/fleets.js\"></script>";
-        	$page .= "<script type=\"text/javascript\">\n";
+        	$page .= "<script src=\"scripts/fleets.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>";
+        	$page .= "<script>\n";
         	$page .= "function getStorageFaktor() {\n";
         	$page .= "	return 1\n";
         	$page .= "}\n";

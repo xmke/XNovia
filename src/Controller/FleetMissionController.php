@@ -161,8 +161,8 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         		$TableTitle = "". $_POST['thisgalaxy'] .":". $_POST['thissystem'] .":". $_POST['thisplanet'] ." - ". $lang['fl_moon'] ."";
         	}
 
-        	$page  = "<script type=\"text/javascript\" src=\"scripts/fleets.js\">\n</script>";
-        	$page .= "<script type=\"text/javascript\">\n";
+        	$page  = "<script src=\"scripts/fleets.js?v=" . \Xmke\Xnova\View\Asset::version() . "\">\n</script>";
+        	$page .= "<script>\n";
         	$page .= "function getStorageFaktor() {\n";
         	$page .= "    return 1;\n";
         	$page .= "}\n";

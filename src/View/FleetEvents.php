@@ -11,7 +11,6 @@ use PDOStatement;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\FleetPopup;
 use Xmke\Xnova\View\Links;
-use Xmke\Xnova\View\FleetEvents;
 use Xmke\Xnova\View\Countdown;
 
 /**

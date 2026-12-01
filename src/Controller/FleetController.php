@@ -74,8 +74,7 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         	$planettype     = isset($_GET['planettype']) ? intval($_GET['planettype']) : $planetrow['planet_type'];
         	$target_mission = isset($_GET['target_mission']) ? intval($_GET['target_mission']) : 0; //@todo check if OK
 
-        	$page  = "<script language=\"JavaScript\" src=\"scripts/fleets.js\"></script>\n";
-        	$page .= "<script language=\"JavaScript\" src=\"scripts/ocnt.js\"></script>\n";
+        	$page  = "<script src=\"scripts/fleets.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>\n";
         	$page .= "<br><center>";
         	$page .= "<table width='519' border='0' cellpadding='0' cellspacing='1'>";
         	$page .= "<tr height='20'>";

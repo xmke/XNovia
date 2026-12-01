@@ -1,7 +1,7 @@
 <div>Production Actuelle:
   <select id="buildList" size="10"></select>
 </div>
-<script type="text/javascript">
+<script>
 //<![CDATA[
 var date = new Date();
 var data = {data};

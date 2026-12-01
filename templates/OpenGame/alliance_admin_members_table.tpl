@@ -19,4 +19,3 @@
 	  <td class="c" colspan="9"><a href="index.php?page=alliance&mode=admin&edit=ally">{{{Return_to_overview}}}</a></td>
 	</tr>
 </table>
-<script src="scripts/wz_tooltip.js" type="text/javascript"></script>

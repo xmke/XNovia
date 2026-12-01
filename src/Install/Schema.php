@@ -12,7 +12,6 @@ use Xmke\Xnova\Install\EnglishSchema;
 use Xmke\Xnova\Install\QueryIndexes;
 use Xmke\Xnova\Install\AuthenticationSchema;
 use Xmke\Xnova\Install\PointsSchema;
-use Xmke\Xnova\Install\Schema;
 
 /**
  * Database schema of a new installation and its upgrades.

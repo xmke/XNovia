@@ -9,7 +9,6 @@ use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Mailbox;
-use Xmke\Xnova\Game\Queue\BuildingQueue;
 
 /**
  * Building queue of a planet: adding, cancelling, removing, starting and completing levels.

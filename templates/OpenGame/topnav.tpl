@@ -10,7 +10,7 @@
 		<tr class="header">
 			<td class="header"><img src="skins/epicblue/planeten/small/s_{{image}}.jpg" height="50" width="50"></td>
 			<td  class="header" valign="middle">
-				<select size="1" onChange="eval('location=\''+this.options[this.selectedIndex].value+'\'');">
+				<select size="1" onchange="location.href = this.value;">
 				{{#planetlist}}
 					<option {{#currentSelectedPlanet}}selected="selected"{{/currentSelectedPlanet}} value="index.php?page={{current_page}}&amp;cp={{id}}&amp;re=0">{{name}} [{{galaxy}}:{{system}}:{{planet}}]</option>
 				{{/planetlist}}

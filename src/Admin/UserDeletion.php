@@ -9,7 +9,6 @@ use Xmke\Xnova\Core\Database;
 use PDO;
 
 use Xmke\Xnova\Security\Csrf;
-use Xmke\Xnova\Admin\UserDeletion;
 
 /**
  * Deletion of a player and everything they own.

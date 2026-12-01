@@ -102,8 +102,7 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
         		$planettype = $planetrow['planet_type'];
         	}
         	$activeFleetCount = '' . ++$user[$resource[108]] . '';
-        	$page = '<script language="JavaScript" src="scripts/fleets.js"></script>
-<script language="JavaScript" src="scripts/ocnt.js"></script>
+        	$page = '<script src="scripts/fleets.js?v=' . \Xmke\Xnova\View\Asset::version() . '"></script>
   <center>
     <table width="519" border="0" cellpadding="0" cellspacing="1">
       <tr height="20">

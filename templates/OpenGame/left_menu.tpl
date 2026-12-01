@@ -57,4 +57,4 @@
 </table>
 </div>
 </div>
-<script src="scripts/leftmenu.js" defer></script>
+<script src="scripts/leftmenu.js?v={{asset_v}}" defer></script>

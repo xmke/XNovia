@@ -8,7 +8,6 @@ namespace Xmke\Xnova\Install;
 use PDO;
 use InvalidArgumentException;
 
-use Xmke\Xnova\Install\EnglishSchema;
 
 /**
  * Renaming of the former French/German tables, columns and settings to English.
