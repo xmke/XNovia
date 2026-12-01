@@ -17,6 +17,21 @@
 | Staff privileges | Each administration page checks the staff level; staff cannot act on accounts of their level or above. |
 | Banned accounts | Refused with HTTP 403 on every request; bans with an end date expire by themselves. |
 
+## Keeping PHP patched
+Security fixes of the PHP engine ship as patch releases of each branch. The game requires PHP 8.5
+(`~8.5.13` in `composer.json`; Composer refuses to start the game on an older release).
+
+* **Docker**: images are built from `php:8.5-*`, whose tags always point to the newest 8.5 patch
+  release; the release workflow pulls the base images again at every build (`pull: true`). Update
+  the containers after each release ([docker.md](docker.md#updating)).
+* **Classic server**: install PHP from a source that publishes security updates (distribution
+  packages, the `ondrej/php` or Remi repositories, windows.php.net) and apply them promptly. Check
+  the version with `php -v` and the [PHP security advisories](https://www.php.net/ChangeLog-8.php).
+* **Windows (XAMPP)**: run PHP as an Apache module or PHP-FPM, never as CGI reachable from the web.
+  PHP-CGI on Windows was exposed to unauthenticated remote code execution (CVE-2024-4577, argument
+  injection); remove any `ScriptAlias /php-cgi/` or `Action application/x-httpd-php` rule pointing
+  at `php-cgi.exe`.
+
 ## Deployment checklist
 
 * HTTPS only, with HSTS at the web server.

@@ -107,6 +107,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
           push: true
+          # Always start from the newest PHP patch release of the base image.
+          pull: true
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
             ${{ env.IMAGE }}:${{ steps.version.outputs.minor }}
@@ -122,6 +124,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
           push: true
+          # Always start from the newest PHP patch release of the base image.
+          pull: true
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-fpm
             ${{ env.IMAGE }}:latest-fpm
@@ -136,6 +140,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
           push: true
+          # Always start from the newest PHP patch release of the base image.
+          pull: true
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-nginx
             ${{ env.IMAGE }}:latest-nginx
