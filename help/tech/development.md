@@ -91,9 +91,11 @@ Useful for testing:
 
 ## Checking a change
 
-There is no automated test suite yet. Before committing:
+Unit tests are in `tests/` (PHPUnit, installed by `composer install`); the release workflow runs
+them before building the images. Before committing:
 
 ```
+composer test                           # unit tests (vendor/bin/phpunit)
 php -l path/to/File.php                 # syntax
 php index.php page=admin/statbuilder    # points still consistent
 ```

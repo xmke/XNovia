@@ -29,7 +29,16 @@
         "mustache/mustache": "^3.0",
         "pfaciana/tiny-html-minifier": "^3.0"
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Xmke\\Xnova\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
-        "serve": "php -S 127.0.0.1:8000 -t ."
+        "serve": "php -S 127.0.0.1:8000 -t .",
+        "test": "phpunit"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12"
     }
 }

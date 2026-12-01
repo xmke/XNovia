@@ -1,0 +1,8 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+// Constants the game defines at start (Http\Kernel::boot()).
+\Xmke\Xnova\Http\Kernel::defineConstants();
