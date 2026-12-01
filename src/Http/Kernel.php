@@ -133,6 +133,12 @@ final class Kernel
             exit;
         }
 
+        // Administration pages: staff only, whatever the page checks itself (higher levels).
+        if ($route->admin && PHP_SAPI !== 'cli' && !self::isStaff($user)) {
+            http_response_code(404);
+            exit;
+        }
+
         // Code newer than the database: players wait, administrators reach the administration
         // (admin/migrations applies the update; the Docker images apply it at start).
         if (PHP_SAPI !== 'cli' && $route->identity !== Identity::None && \Xmke\Xnova\Install\Migrator::isPending($game_config)
@@ -180,6 +186,12 @@ final class Kernel
             exit;
         }
         PlanetFields::refresh($planetrow);
+    }
+
+    /** Moderator, operator or administrator. */
+    public static function isStaff(array $user): bool
+    {
+        return isset($user['authlevel']) && (int) $user['authlevel'] >= LEVEL_MODERATOR && (int) $user['authlevel'] <= LEVEL_ADMIN;
     }
 
     /** Constants of the game code (paths, version, template set). */

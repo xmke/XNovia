@@ -17,7 +17,7 @@
 | Clickjacking, MIME sniffing | `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`. |
 | Access to internal files | `.htaccess` (or the equivalent nginx rules) denies `config/`, `src/`, `includes/`, `templates/`, `language/`, `cache/`, `vendor/`, `backups/`, `logs/`, `tests/`, `docker/`, `help/`, every path segment starting with a dot (`.env`, `.git`, `.github`; `.well-known` stays open), and `VERSION`, `Dockerfile`, `compose*.yaml`, `phpunit.xml*`, `*.md`, `*.sql`, `*.gz`, `*.log`, `*.bak`, `*.ini`, `*.sh`, backup copies ending in `~`. |
 | Installer abuse | `install/` answers only requests from `127.0.0.1`/`::1`, only while the configuration file does not exist (except to finish creating the administrator), and checks its own CSRF token. |
-| Staff privileges | Each administration page checks the staff level; staff cannot act on accounts of their level or above. |
+| Staff privileges | The front controller answers 404 to anyone but staff on every `admin/` page (`Kernel::isStaff()`), and each page checks the staff level it needs; staff cannot act on accounts of their level or above. |
 | Banned accounts | Refused with HTTP 403 on every request; bans with an end date expire by themselves. |
 
 ## Keeping PHP patched
