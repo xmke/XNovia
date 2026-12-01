@@ -44,7 +44,7 @@ final class Template
 
         $source = is_readable($file) ? file_get_contents($file) : false;
         if ($source === false) {
-            error_log('XNova template could not be read: ' . $name);
+            xnovia_log('XNova template could not be read: ' . $name);
             return '';
         }
         if ($useCache) {

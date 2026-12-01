@@ -34,7 +34,7 @@ final class CspReportController implements Controller
             exit;
         }
         $field = static fn (string $name): string => substr(preg_replace('/[^\x20-\x7E]/', '?', (string) ($report[$name] ?? '')), 0, 200);
-        error_log(sprintf(
+        xnovia_log(sprintf(
             'CSP violation: %s blocked %s on %s (%s:%s) sample "%s"',
             $field('effective-directive') ?: $field('violated-directive'),
             $field('blocked-uri'),

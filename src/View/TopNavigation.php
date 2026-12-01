@@ -18,7 +18,6 @@ final class TopNavigation
     public static function render( $CurrentUser, $CurrentPlanet ) { 
         global $lang, $_GET, $MustacheEngine;
 
-    //    debug_print_backtrace();
 
         if ($CurrentUser) {
             // Update the planet's resources.

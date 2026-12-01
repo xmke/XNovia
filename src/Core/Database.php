@@ -95,7 +95,7 @@ final class Database
                 Config::forgetCache();
             }
         } catch (PDOException $exception) {
-            error_log('Database operation failed: ' . $exception->getMessage());
+            xnovia_log('Database operation failed: ' . $exception->getMessage());
             throw new RuntimeException('Database operation failed.');
         }
         if (self::$queryLog !== null) {
