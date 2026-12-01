@@ -80,6 +80,7 @@ $lang['infog']        = 'Informations';
 $lang['adm_over']     = 'Vue générale';
 $lang['adm_conf']     = 'Configuration';
 $lang['adm_reset']    = 'Remise à zéro';
+$lang['adm_randplayers'] = 'Joueurs aléatoires';
 $lang['adm_extcopy']  = 'Copyright étendus';
 
 $lang['adm_multi']    = 'Liste multi-comptes';

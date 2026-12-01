@@ -81,6 +81,7 @@ $lang['infog']        = 'Information';
 $lang['adm_over']     = 'Overview';
 $lang['adm_conf']     = 'Configuration';
 $lang['adm_reset']    = 'Reset';
+$lang['adm_randplayers'] = 'Random players';
 $lang['adm_extcopy']  = 'Copyright extensive';
 
 $lang['adm_multi']    = 'Multi-accounts List';

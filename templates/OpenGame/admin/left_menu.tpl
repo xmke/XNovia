@@ -80,6 +80,8 @@ parent.frames['Mainframe'].location.replace("overview.php");
 <tr>
 	<td><div><a href="variables.php" accesskey="k" target="{{mf}}">PhpInfo</a></div></td>
 </tr><tr>
+	<td><div><a href="random_players.php" accesskey="e" target="{{mf}}">{{adm_randplayers}}</a></div></td>
+</tr><tr>
 	<td><div><a href="reset_universe.php" accesskey="e" target="{{mf}}">{{adm_reset}}</a></div></td>
 </tr><tr>
 	<td><div><a href="errors.php" accesskey="e" target="{{mf}}">{{adm_error}}</a></div></td>

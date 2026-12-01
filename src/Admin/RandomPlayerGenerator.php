@@ -1,0 +1,332 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Admin;
+
+use Database;
+use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Game\Element;
+use Xmke\Xnova\Game\GameData;
+use Xmke\Xnova\Game\TechTree;
+
+/**
+ * Creates players with random planets, buildings, research, fleets and defenses
+ * (for testing and populating a universe). Every level respects the tech tree.
+ */
+final class RandomPlayerGenerator
+{
+    public const MAX_PER_RUN = 500;
+
+    /** Generated accounts use this e-mail domain, which never receives mail. */
+    public const EMAIL_DOMAIN = 'generated.invalid';
+
+    /** Building levels reached at progress 1. */
+    private const BUILDING_LEVELS = [
+        Element::ID_BUILDING_METAL_MINE => 35,
+        Element::ID_BUILDING_CRYSTAL_MINE => 32,
+        Element::ID_BUILDING_DEUTERIUM_SYNTHESIZER => 30,
+        Element::ID_BUILDING_SOLAR_PLANT => 30,
+        Element::ID_BUILDING_FUSION_REACTOR => 18,
+        Element::ID_BUILDING_ROBOTIC_FACTORY => 12,
+        Element::ID_BUILDING_NANITE_FACTORY => 7,
+        Element::ID_BUILDING_SHIPYARD => 14,
+        Element::ID_BUILDING_METAL_STORAGE => 12,
+        Element::ID_BUILDING_CRYSTAL_STORAGE => 12,
+        Element::ID_BUILDING_DEUTERIUM_TANK => 11,
+        Element::ID_BUILDING_RESEARCH_LAB => 14,
+        Element::ID_BUILDING_TERRAFORMER => 6,
+        Element::ID_BUILDING_ALLIANCE_DEPOT => 4,
+        Element::ID_BUILDING_MISSILE_SILO => 8,
+    ];
+
+    /** Research levels reached at progress 1. */
+    private const RESEARCH_LEVELS = [
+        Element::ID_RESEARCH_ESPIONAGE_TECHNOLOGY => 16,
+        Element::ID_RESEARCH_COMPUTER_TECHNOLOGY => 16,
+        Element::ID_RESEARCH_WEAPON_TECHNOLOGY => 18,
+        Element::ID_RESEARCH_SHIELDING_TECHNOLOGY => 16,
+        Element::ID_RESEARCH_ARMOUR_TECHNOLOGY => 18,
+        Element::ID_RESEARCH_ENERGY_TECHNOLOGY => 16,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 10,
+        Element::ID_RESEARCH_COMBUSTION_DRIVE => 18,
+        Element::ID_RESEARCH_IMPULSE_DRIVE => 16,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE => 12,
+        Element::ID_RESEARCH_LASER_TECHNOLOGY => 14,
+        Element::ID_RESEARCH_ION_TECHNOLOGY => 10,
+        Element::ID_RESEARCH_PLASMA_TECHNOLOGY => 10,
+        Element::ID_RESEARCH_INTERGALACTIC_RESEARCH_NETWORK => 8,
+        Element::ID_RESEARCH_EXPEDITION_TECHNOLOGY => 10,
+        Element::ID_RESEARCH_GRAVITON_TECHNOLOGY => 1,
+    ];
+
+    /** Unit counts on one planet at progress 1. */
+    private const UNIT_COUNTS = [
+        Element::ID_SHIP_LIGHT_TRANSPORT => 3000,
+        Element::ID_SHIP_LARGE_TRANSPORT => 2000,
+        Element::ID_SHIP_LIGHT_FIGHTER => 10000,
+        Element::ID_SHIP_HEAVY_FIGHTER => 3000,
+        Element::ID_SHIP_CRUISER => 2000,
+        Element::ID_SHIP_BATTLESHIP => 1500,
+        Element::ID_SHIP_COLONY_SHIP => 2,
+        Element::ID_SHIP_RECYCLER => 1000,
+        Element::ID_SHIP_SPY_DRONE => 500,
+        Element::ID_SHIP_BOMBER => 300,
+        Element::ID_SHIP_SOLAR_SATELLITE => 200,
+        Element::ID_SHIP_DESTROYER => 300,
+        Element::ID_SHIP_DEATH_STAR => 5,
+        Element::ID_SHIP_BATTLECRUISER => 800,
+        Element::ID_DEFENSE_ROCKET_LAUNCHER => 5000,
+        Element::ID_DEFENSE_LIGHT_LASER => 3000,
+        Element::ID_DEFENSE_HEAVY_LASER => 800,
+        Element::ID_DEFENSE_GAUSS_CANNON => 200,
+        Element::ID_DEFENSE_ION_CANNON => 300,
+        Element::ID_DEFENSE_PLASMA_TURRET => 50,
+        Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
+        Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1,
+        Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => 20,
+        Element::ID_SPECIAL_INTERPLANETARY_MISSILE => 10,
+    ];
+
+    /** Progress below which an element is never built (its prerequisites are too deep). */
+    private const UNLOCKED_AT = [
+        Element::ID_BUILDING_FUSION_REACTOR => 0.25,
+        Element::ID_BUILDING_NANITE_FACTORY => 0.5,
+        Element::ID_BUILDING_TERRAFORMER => 0.55,
+        Element::ID_BUILDING_ALLIANCE_DEPOT => 0.3,
+        Element::ID_BUILDING_MISSILE_SILO => 0.3,
+        Element::ID_RESEARCH_HYPERSPACE_TECHNOLOGY => 0.3,
+        Element::ID_RESEARCH_HYPERSPACE_DRIVE => 0.35,
+        Element::ID_RESEARCH_ION_TECHNOLOGY => 0.3,
+        Element::ID_RESEARCH_PLASMA_TECHNOLOGY => 0.45,
+        Element::ID_RESEARCH_INTERGALACTIC_RESEARCH_NETWORK => 0.55,
+        Element::ID_RESEARCH_EXPEDITION_TECHNOLOGY => 0.25,
+        Element::ID_RESEARCH_GRAVITON_TECHNOLOGY => 0.9,
+    ];
+
+    private const RESOURCES_AT_FULL_PROGRESS = 10_000_000;
+    private const MOON_CHANCE_AT_FULL_PROGRESS = 0.4;
+    private const POSITION_ATTEMPTS = 200;
+
+    private ?string $passwordHash = null;
+
+    /**
+     * @return int number of players created
+     */
+    public function generate(int $count, PlayerProfile $profile): int
+    {
+        $count = max(0, min($count, self::MAX_PER_RUN));
+        // Nobody knows this password: the accounts cannot be used to sign in.
+        $this->passwordHash ??= Authentication::hash(bin2hex(random_bytes(32)));
+
+        $created = 0;
+        for ($i = 0; $i < $count; $i++) {
+            try {
+                Database::transaction(fn (): bool => $this->createPlayer($profile->resolve()));
+            } catch (UniverseFullException) {
+                break; // the universe is full
+            }
+            $created++;
+        }
+        if ($created > 0) {
+            Database::query("UPDATE {{table}} SET `config_value` = `config_value` + ? WHERE `config_name` = 'users_amount' LIMIT 1;", 'config', [$created]);
+        }
+        return $created;
+    }
+
+    private function createPlayer(PlayerProfile $profile): bool
+    {
+        $progress = self::between(...$profile->progress());
+        $activity = $profile->activity();
+        $now = time();
+        $registered = $now - random_int(...$activity['age']) * 86400 - random_int(0, 86399);
+        $online = max($registered, $now - random_int(...$activity['idle']) * 86400 - random_int(0, 86399));
+
+        $username = $this->uniqueUsername();
+        Database::query(
+            'INSERT INTO {{table}} SET `username` = ?, `email` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?, `password` = ?;',
+            'users',
+            [$username, strtolower($username) . '@' . self::EMAIL_DOMAIN, '127.0.0.1', $registered, $online, $this->passwordHash],
+        );
+        $userId = Database::lastInsertId();
+
+        $research = self::scaledLevels(self::RESEARCH_LEVELS, $progress);
+        $planetCount = min(random_int(...$profile->planets()), (int) MAX_PLAYER_PLANETS);
+        $planets = [];
+        for ($i = 0; $i < $planetCount; $i++) {
+            // Colonies trail behind the home planet.
+            $planets[] = self::scaledLevels(self::BUILDING_LEVELS, $i === 0 ? $progress : $progress * self::between(0.5, 0.9));
+        }
+        self::satisfyRequirements($research, $planets);
+
+        $user = ['id' => $userId] + self::toColumns($research);
+        $home = null;
+        foreach ($planets as $index => $buildings) {
+            $planet = $this->createPlanet($userId, $index === 0, $user, $buildings, $progress);
+            if ($planet === null) {
+                if ($index === 0) {
+                    throw new UniverseFullException('No free planet slot left in the universe.');
+                }
+                break;
+            }
+            $home ??= $planet;
+        }
+
+        $this->updateColumns('users_tech', 'uid', $userId, self::toColumns($research));
+        Database::query(
+            'UPDATE {{table}} SET `id_planet` = ?, `current_planet` = ?, `galaxy` = ?, `system` = ?, `planet` = ? WHERE `id` = ? LIMIT 1;',
+            'users',
+            [$home['id'], $home['id'], $home['galaxy'], $home['system'], $home['planet'], $userId],
+        );
+        return true;
+    }
+
+    /**
+     * @param array<int, int> $buildings
+     * @return array{id: int, galaxy: int, system: int, planet: int}|null
+     */
+    private function createPlanet(int $userId, bool $homeWorld, array $user, array $buildings, float $progress): ?array
+    {
+        for ($attempt = 0; $attempt < self::POSITION_ATTEMPTS; $attempt++) {
+            $galaxy = random_int(1, (int) MAX_GALAXY_IN_WORLD);
+            $system = random_int(1, (int) MAX_SYSTEM_IN_GALAXY);
+            $position = $homeWorld ? random_int(4, 12) : random_int(1, (int) MAX_PLANET_IN_SYSTEM);
+            if (CreateOnePlanetRecord($galaxy, $system, $position, $userId, RandomName::planet(), $homeWorld)) {
+                break;
+            }
+        }
+        if (!isset($position) || $attempt === self::POSITION_ATTEMPTS) {
+            return null;
+        }
+
+        $row = Database::fetch(
+            'SELECT `id`, `field_max` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = 1 AND `id_owner` = ? LIMIT 1;',
+            'planets',
+            [$galaxy, $system, $position, $userId],
+        );
+        $columns = self::toColumns($buildings);
+        $planet = $columns;
+        foreach (self::UNIT_COUNTS as $unit => $max) {
+            $amount = 0;
+            if (TechTree::isAvailable($user, $planet, $unit)) {
+                // Shield domes are unique: built or not.
+                $amount = $max === 1 ? (int) (self::between(0, 1) < $progress * 1.5) : (int) floor($max * $progress ** 3 * self::between(0, 1));
+            }
+            // Shield domes are ENUM('0', '1') columns: bind the label, not the index.
+            $columns[(string) GameData::column($unit)] = $max === 1 ? (string) $amount : $amount;
+        }
+        $usedFields = array_sum($buildings);
+        $resources = self::RESOURCES_AT_FULL_PROGRESS * $progress ** 2;
+        $columns += [
+            'field_current' => $usedFields,
+            'field_max' => max((int) $row['field_max'], $usedFields),
+            'metal' => round(500 + $resources * self::between(0.2, 1)),
+            'crystal' => round(500 + $resources * self::between(0.1, 0.6)),
+            'deuterium' => round($resources * self::between(0.05, 0.4)),
+        ];
+        $this->updateColumns('planets', 'id', (int) $row['id'], $columns);
+
+        if (self::between(0, 1) < self::MOON_CHANCE_AT_FULL_PROGRESS * $progress ** 2) {
+            CreateOneMoonRecord($galaxy, $system, $position, $userId, time(), '', random_int(1, 20));
+        }
+        return ['id' => (int) $row['id'], 'galaxy' => $galaxy, 'system' => $system, 'planet' => $position];
+    }
+
+    /**
+     * Raise prerequisites until every research and building level is reachable.
+     * Research requirements on the laboratory are met on the home planet.
+     *
+     * @param array<int, int> $research
+     * @param list<array<int, int>> $planets
+     */
+    private static function satisfyRequirements(array &$research, array &$planets): void
+    {
+        $requirements = GameData::requirements();
+        do {
+            $changed = false;
+            foreach ($research as $tech => $level) {
+                if ($level > 0) {
+                    $changed = self::raise($requirements[$tech] ?? [], $research, $planets[0]) || $changed;
+                }
+            }
+            foreach ($planets as &$buildings) {
+                foreach ($buildings as $building => $level) {
+                    if ($level > 0) {
+                        $changed = self::raise($requirements[$building] ?? [], $research, $buildings) || $changed;
+                    }
+                }
+            }
+            unset($buildings);
+        } while ($changed);
+    }
+
+    /**
+     * @param array<int, int> $needed
+     * @param array<int, int> $research
+     * @param array<int, int> $buildings
+     */
+    private static function raise(array $needed, array &$research, array &$buildings): bool
+    {
+        $changed = false;
+        foreach ($needed as $element => $level) {
+            $target = &$research;
+            if (!GameData::isOfType((int) $element, Element::TYPE_RESEARCH)) {
+                $target = &$buildings;
+            }
+            if (($target[$element] ?? 0) < $level) {
+                $target[$element] = $level;
+                $changed = true;
+            }
+            unset($target);
+        }
+        return $changed;
+    }
+
+    /**
+     * @param array<int, int> $maximums element => level at progress 1
+     * @return array<int, int>
+     */
+    private static function scaledLevels(array $maximums, float $progress): array
+    {
+        $levels = [];
+        foreach ($maximums as $element => $max) {
+            $unlockedAt = self::UNLOCKED_AT[$element] ?? 0.0;
+            $share = $progress <= $unlockedAt ? 0.0 : ($progress - $unlockedAt) / (1 - $unlockedAt);
+            $levels[$element] = max(0, (int) round($max * $share * self::between(0.6, 1.15)));
+        }
+        return $levels;
+    }
+
+    /**
+     * @param array<int, int> $levels element => level
+     * @return array<string, int> column => level
+     */
+    private static function toColumns(array $levels): array
+    {
+        $columns = [];
+        foreach ($levels as $element => $level) {
+            $columns[(string) GameData::column($element)] = $level;
+        }
+        return $columns;
+    }
+
+    /** @param array<string, int|float|string> $columns */
+    private function updateColumns(string $table, string $key, int $id, array $columns): void
+    {
+        $assignments = implode(', ', array_map(static fn (string $column): string => Database::identifier($column) . ' = ?', array_keys($columns)));
+        Database::query("UPDATE {{table}} SET {$assignments} WHERE " . Database::identifier($key) . ' = ? LIMIT 1;', $table, [...array_values($columns), $id]);
+    }
+
+    private function uniqueUsername(): string
+    {
+        do {
+            $name = RandomName::player();
+        } while (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$name]) !== null);
+        return $name;
+    }
+
+    private static function between(float $min, float $max): float
+    {
+        return $min + ($max - $min) * mt_rand() / mt_getrandmax();
+    }
+}
