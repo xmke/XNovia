@@ -66,6 +66,9 @@ final class GameData
 
     private static function load(string $name): array
     {
+        if (!in_array($name, ['fields-alias', 'prices', 'requirements', 'combat', 'production', 'types'], true)) {
+            throw new \InvalidArgumentException('Unknown game data table.');
+        }
         return self::$tables[$name] ??= require dirname(__DIR__, 2) . '/includes/data/' . $name . '.php';
     }
 }

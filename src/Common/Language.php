@@ -37,6 +37,10 @@ class Language
     {
         global $lang, $user;
 
+        // Only names of the language folder ("overview", "admin/interface"): no "..", no absolute path.
+        if (!preg_match('~^[a-z0-9_]+(?:/[a-z0-9_]+)?$~D', $file) || !in_array($extension, ['.mo', '.cfg'], true)) {
+            throw new \InvalidArgumentException('Invalid language file name.');
+        }
         $directory = dirname(__DIR__, 2) . '/language/';
         $fallback = $directory . self::DEFAULT_LANGUAGE . '/' . $file . $extension;
         if (is_readable($fallback)) {
