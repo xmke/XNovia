@@ -38,8 +38,10 @@ earlier). Differences between the two servers are described in
 
 Installed by `composer install` in `vendor/`:
 
-* `mustache/mustache` 3: template engine;
-* `pfaciana/tiny-html-minifier` 3: minifies the cached templates.
+* `mustache/mustache` 3.2: template engine;
+* `phpunit/phpunit` (development only): unit tests.
+
+`composer audit` must report no vulnerable or abandoned package; the release workflow checks it.
 
 ## Browser
 

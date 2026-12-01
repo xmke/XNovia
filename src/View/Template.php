@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\View;
 
-use Minifier\TinyMinify;
 use Mustache\Engine;
 
 /**
- * Loads (and caches minified copies of) the Mustache templates of the theme.
+ * Loads (and caches) the Mustache templates of the theme.
  */
 final class Template
 {
@@ -48,7 +47,6 @@ final class Template
             return '';
         }
         if ($useCache) {
-            $source = TinyMinify::html($source);
             $directory = dirname($cacheFile);
             if (is_dir($directory) && is_writable($directory) && (!is_file($cacheFile) || is_writable($cacheFile))) {
                 file_put_contents($cacheFile, $source, LOCK_EX);

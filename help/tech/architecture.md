@@ -96,7 +96,7 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
 
 ### Views
 
-* Templates are Mustache files read by `View\Template::get()`, which stores a minified copy in
+* Templates are Mustache files read by `View\Template::get()`, which stores a copy in
   `cache/<name>.tpl.cache` and rebuilds it when the source file is newer. Define
   `NO_TEMPLATE_CACHE` to bypass the cache for a page (used by the work-in-progress `galaxy2` page).
 * `View\Page::display()` wraps the page body with the layout (top bar, left menu) and adds the CSRF

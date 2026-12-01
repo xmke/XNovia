@@ -100,7 +100,6 @@ XNovia is a work in progress, and AI assistance doesn't change that: it simply m
 ## Used projects
 
 - [Mustache Template Engine](https://github.com/bobthecow/mustache.php) by [bobthecow](https://github.com/bobthecow)
-- [jenstornell](https://github.com/jenstornell)'s [Tiny HTML Minifier](https://github.com/jenstornell/tiny-html-minifier)
 - OGame [classic skin](https://github.com/Caffe1neAdd1ct/ogame-origin-epic-blue) hosted by [Caffe1neAdd1ct](https://github.com/Caffe1neAdd1ct/)
 
 **Thank you guys !**
