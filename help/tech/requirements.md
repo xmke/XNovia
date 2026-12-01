@@ -1,0 +1,50 @@
+# Requirements
+
+## Server
+
+| Component | Version / setting |
+|---|---|
+| Operating system | Linux or Windows |
+| PHP | 8.5.13 or a later 8.5 patch release (`composer.json` requires `~8.5.13`) |
+| PHP extensions | `pdo`, `pdo_mysql`, `mbstring`, `json`, `bcmath`, `gd` (banner image) |
+| Password hashing | PHP built with Argon2id support (`password_hash(..., PASSWORD_ARGON2ID)`) |
+| Database | MySQL 8 or MariaDB 10.5+, `utf8mb4` |
+| Web server | Apache 2.4 with `mod_rewrite`, or nginx with PHP-FPM |
+| Composer | 2.x, to install the PHP dependencies |
+| Mail | A working `mail()` setup if password recovery must work |
+
+Check the PHP side with:
+
+```
+php -v
+php -m
+php -r "var_dump(defined('PASSWORD_ARGON2ID'));"
+```
+
+## Database account
+
+The installer creates the tables, five triggers on the users table and one foreign key. The account
+used by the game therefore needs, on its database: `SELECT`, `INSERT`, `UPDATE`, `DELETE`,
+`CREATE`, `ALTER`, `INDEX`, `DROP` (needed by `TRUNCATE` in the error log tool), `TRIGGER` and `REFERENCES`.
+
+On a MySQL server with binary logging enabled, creating triggers without the `SUPER` privilege
+may require `log_bin_trust_function_creators = 1`.
+
+## PHP dependencies
+
+Installed by `composer install` in `vendor/`:
+
+* `mustache/mustache` 3: template engine;
+* `pfaciana/tiny-html-minifier` 3: minifies the cached templates.
+
+## Browser
+
+Any current browser with JavaScript enabled. The client scripts are plain ES2017+ JavaScript
+(`fetch`, `const`/`let`, arrow functions) without a build step or external library.
+
+## Writable directories
+
+| Path | Why |
+|---|---|
+| `cache/` | Minified templates (`*.tpl.cache`) and the game settings cache `config.json`. |
+| `config/` | Written once by the installer (`config/config.php`). Can be made read-only afterwards. |

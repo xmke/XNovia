@@ -1,0 +1,125 @@
+# Architecture
+
+XNovia is a classic server-rendered PHP application: no JavaScript framework, no API layer, one
+MySQL database. Every request goes through a single entry point.
+
+## Request life cycle
+
+```
+browser ──► index.php ──► Http\Kernel::run()
+                              │
+                              ├─ Routes::find(?page=…)          404 when the page is unknown
+                              ├─ sendHeaders()                  nosniff, SAMEORIGIN, same-origin referrer
+                              ├─ boot(route)
+                              │    ├─ session, constants, config/config.php (installer when missing)
+                              │    ├─ Csrf::requirePost()       every POST must carry the session token
+                              │    ├─ Config::all()             game settings (cached in cache/config.json)
+                              │    ├─ CurrentUser::check()      signed-in player, bans, language
+                              │    ├─ DueEvents → FleetProcessor / MissileImpacts   fleets and missiles that arrived
+                              │    ├─ Scoreboard::refreshRanks() ranks every few minutes
+                              │    └─ PlanetSelection           current planet / moon, resource update
+                              └─ new <Controller>()->handle()   builds the page with Mustache
+```
+
+* `index.php` is the only PHP script reachable at the root. A page is `index.php?page=<name>`;
+  administration pages are `index.php?page=admin/<name>`.
+* `Xmke\Xnova\Http\Routes` lists every page with a `Route`:
+  * `controller`: class implementing `Http\Controller::handle(): void`;
+  * `identity`: `Identity::Required` (signed-in player), `Optional` or `None`;
+  * `admin`: administration layout, access restricted to staff levels;
+  * `light`: skip fleet processing and planet loading (logout, small tools);
+  * `loginPage`: sign-in layout without the side menu;
+  * `cli`: the page may also run as `php index.php page=<name>` (used by `admin/statbuilder`).
+* Addresses of the former one-script-per-page layout (`overview.php`, `admin/userlist.php`) are
+  rewritten to `index.php?page=…` by `.htaccess`, so old bookmarks keep working.
+
+## Game state is resolved on demand
+
+There is no daemon and no mandatory cron job. Time-based events are processed when someone loads
+a page:
+
+* resources of a planet are produced up to "now" when the planet is loaded
+  (`Game\Planet\ResourceUpdate`);
+* the building and research queues finish their elements when their end time is passed
+  (`Game\Queue\BuildingQueue`, `Game\Queue\ResearchQueue`);
+* fleets whose arrival, stay or return time is passed are resolved by any request, whatever the
+  player (`Game\DueEvents`, `Game\Fleet\FleetProcessor`, the mission classes in
+  `Game\Fleet\Mission`); one indexed query finds the due events, so a quiet request costs a
+  single query;
+* interplanetary missiles hit in the same way (`Game\Missile\MissileImpacts`);
+* points are updated with each game event (`Game\Score\ScoreChange`), ranks are recomputed every
+  five minutes and a daily snapshot keeps the previous ranks (`Game\Score\Scoreboard`).
+
+## Directory layout
+
+| Path | Content |
+|---|---|
+| `index.php` | Front controller. |
+| `src/` | PHP classes, PSR-4 namespace `Xmke\Xnova\` (Composer autoload). |
+| `src/Http` | `Kernel`, `Routes`, `Route`, `Identity`, `Request`, `Controller` interface. |
+| `src/Controller` | One controller per page; `src/Controller/Admin` for the administration. |
+| `src/Core` | `Config` (installation settings, game settings cache) and `Database` (PDO wrapper). |
+| `src/Common` | Authentication, current player, language loading, planet selection. |
+| `src/Game` | Game rules: element data and costs, queues, planets, fleets and missions, combat, missiles, scores, vacation mode. |
+| `src/View` | HTML helpers: page layout, templates, menus, countdowns, tooltips, galaxy view. |
+| `src/Security` | `Csrf` tokens. |
+| `src/Admin` | Administration services (user deletion, random players, flying fleet table). |
+| `src/Install` | Schema creation and upgrade steps used by the installer and the CLI migrations. |
+| `includes/constants.php` | Universe size, staff levels, storage and queue limits. |
+| `includes/data/*.php` | Game data: prices, production formulas, requirements, combat values, element types, column names. |
+| `includes/vars.php` | Builds the legacy globals (`$resource`, `$pricelist`, `$reslist`, `$requeriments`, `$CombatCaps`, `$ProdGrid`) from the data files. |
+| `includes/databaseinfos.php` | `CREATE TABLE` statements and default settings used by the installer. |
+| `install/` | Web installer (loopback only) and command-line migrations. |
+| `templates/OpenGame` | Mustache templates (`*.tpl`), `admin/` for the administration. |
+| `language/{en,fr,it}` | Texts as PHP arrays (`*.mo` files despite the extension). |
+| `scripts/` | Browser scripts (vanilla JavaScript, no build step). |
+| `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; `skins/epicblue` is the default skin. |
+| `cache/` | Minified template cache and `config.json`; must be writable by the web server. |
+| `config/config.php` | Database settings written by the installer (denied to web clients). |
+| `db/mysql.php` | Loads the autoloader for the standalone scripts (installer tools, banner). |
+
+## Main building blocks
+
+### Data and rules
+
+* `Game\GameData` loads the files of `includes/data` once (prices, production closures,
+  requirements, combat capabilities, element types, database column of each element).
+* `Game\Element` holds the element and resource identifiers (`TYPE_BUILDING`, `RESOURCE_METAL`...).
+* `Game\ElementCost` computes the cost of the next level of an element, `Game\TechTree` checks
+  requirements, `Game\PlanetFields` computes the usable fields.
+* `Game\Fleet\Navigation` computes distances, durations, speeds and fuel.
+* `Game\Combat\BattleEngine` resolves battles and `Game\Combat\CombatReport` renders the report.
+
+See [../game/README.md](../game/README.md) for the rules these classes implement.
+
+### Views
+
+* Templates are Mustache files read by `View\Template::get()`, which stores a minified copy in
+  `cache/<name>.tpl.cache` and rebuilds it when the source file is newer. Define
+  `NO_TEMPLATE_CACHE` to bypass the cache for a page (used by the work-in-progress `galaxy2` page).
+* `View\Page::display()` wraps the page body with the layout (top bar, left menu) and adds the CSRF
+  token to every rendered `<form>`.
+* The `{{asset_v}}` Mustache helper appends a version derived from the file modification time to
+  scripts and style sheets, so browsers reload them after an update.
+* Texts come from `$lang`, filled by `Common\Language::load('<file>')` from
+  `language/<code>/<file>.mo`.
+
+### Legacy globals
+
+Controllers still read the state prepared by the kernel from globals: `$user`, `$planetrow`,
+`$lang`, `$game_config`, `$resource`, `$pricelist`, `$reslist`, `$MustacheEngine`. New code should
+receive what it needs as parameters; the globals are kept to avoid rewriting every page at once.
+
+Files migrated from the legacy code base keep PHP's coercive typing (no `strict_types`) because
+they rely on numeric strings coming from the database; each such file says so in its header.
+New classes use `declare(strict_types=1)`.
+
+### Browser scripts
+
+| Script | Role |
+|---|---|
+| `scripts/tooltip.js` | Tooltips (`data-tooltip` attribute and the legacy `overlib()`/`nd()` calls). |
+| `scripts/countdown.js` | `xnCountdown(id, seconds, doneHtml)` for queue and fleet timers. |
+| `scripts/galaxy.js` | Galaxy actions (probes, missiles) with `fetch`, token read from `data-token`. |
+| `scripts/fleets.js` | Fleet pages: ship selection, speed, duration and fuel preview. |
+| `scripts/cntchar.js`, `win.js`, `time.js`, `leftmenu.js` | Character counter, pop-up windows, clock, menu. |

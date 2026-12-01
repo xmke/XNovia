@@ -15,13 +15,18 @@ The project stays open, transparent and community-driven. AI is used here as a t
 - **Consistency and quality checks** — automated review support helps catch regressions, dead code and inconsistencies.
 - **Human-in-the-loop** — AI-generated changes are supervised, reviewed and validated by maintainers before merge.
 
+## Documentation
+The [`help/`](help/README.md) folder documents the project:
+- [`help/game/`](help/game/README.md): the rules of the game for players (resources, buildings, research, ships, fleets, combat, alliances, officers, statistics, account, every page, with the formulas used by the code).
+- [`help/tech/`](help/tech/README.md): the application for administrators and developers ([architecture](help/tech/architecture.md), [requirements](help/tech/requirements.md), [installation](help/tech/installation.md), [hosting](help/tech/hosting.md), [maintenance](help/tech/maintenance.md), [development](help/tech/development.md), [security](help/tech/security.md), [database](help/tech/database.md)).
+
 ## Prerequisites
 
 - A server running Linux or Windows
 - PHP 8.5.13 or a later PHP 8.5 patch release (with `bcmath`, `gd`, `mbstring` and `pdo_mysql` enabled)
-- MySQL or MariaDB
+- MySQL 8 or MariaDB 10.5+
 - Apache2 or nginx webserver
-... and that's all!
+... and that's all! See [help/tech/requirements.md](help/tech/requirements.md) for the details.
 
 ## Local development/setup
 
@@ -33,6 +38,8 @@ To setup a local development environment follow the next steps:
 4. Open a webbrowser and visit `127.0.0.1:8000`
 5. Follow the game installation steps
 6. Login and enjoy
+
+Production hosting (Apache, nginx, HTTPS, backups) is described in [help/tech/hosting.md](help/tech/hosting.md) and [help/tech/maintenance.md](help/tech/maintenance.md).
 
 ## Code structure
 - `index.php` is the only script at the root: every page is `index.php?page=<name>`. `Xmke\Xnova\Http\Kernel` prepares the request (settings, session, player, due fleets, current planet) and runs the controller listed in `Xmke\Xnova\Http\Routes`.

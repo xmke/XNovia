@@ -1,0 +1,76 @@
+# Database
+
+MySQL/MariaDB, `utf8mb4` / `utf8mb4_unicode_ci`, InnoDB. Every table name starts with the prefix
+chosen at installation (`game_` by default). In queries, `{{table}}` stands for the prefixed name
+of the table passed to `Database::query($sql, '<table>', $parameters)`.
+
+New installations get their structure from `includes/databaseinfos.php` plus the upgrade classes of
+`src/Install` (`AuthenticationSchema`, `PointsSchema`, `BannedSchema`, `QueryIndexes`), all run by
+`Install\Schema::install()`.
+
+## Tables
+
+| Table | Content |
+|---|---|
+| `users` | Accounts: name, password hash, email, staff level, current planet, options, vacation mode, ban flag, officers (`rpg_*`), officer experience (`xp_miner`, `xp_raid`, `lvl_miner`, `lvl_raid`, `rpg_points`), alliance and rank. |
+| `users_tech` | One row per player (`uid`): the research levels. Created and deleted by triggers on `users`. |
+| `planets` | Planets **and** moon bodies (`planet_type` 1 = planet, 3 = moon): owner, coordinates, size, temperatures, resources, production levels, building levels, ships, defenses, building queue (`b_building_id`), shipyard queue (`b_hangar_id`), jump gate cooldown. |
+| `moons` | Moon records shown in the galaxy (name, coordinates, diameter, temperatures, destroyed flag), linked to the planet row of type 3. |
+| `galaxy` | One row per occupied position: planet id, moon id, debris field (`metal`, `crystal`). |
+| `fleets` | Fleets in flight: owner, mission, ships (`fleet_array`), start and end coordinates, start/stay/end times, cargo, state (`fleet_mess` 0 outbound, 1 returning), grouped attack id. |
+| `acs` | Grouped attacks (members, target, arrival time). |
+| `iraks` | Interplanetary missiles in flight. |
+| `messages` | Private messages and reports (type 0 espionage, 1 player, 2 alliance, 3 combat, 4 operations, 5 transport, 15 expedition, 97 staff, 99 construction queue). |
+| `combat_reports` | Battle reports referenced by the combat messages. |
+| `alliance` | Alliances: tag, name, owner, texts, ranks (serialized array), applications setting, member count, points. |
+| `buddy` | Buddy requests and buddies. |
+| `notes` | Personal notes. |
+| `statpoints` | Points and ranks per player (`stat_type` 1) and per alliance (`stat_type` 2), current and previous ranks by category. Created and deleted by triggers on `users`. |
+| `announcements` | Trade announcements (announcements page). |
+| `banned` | Ban history: player, reason, author, start, end, email. |
+| `multi`, `declared` | Shared IP declarations. |
+| `config` | Game settings (key/value), cached in `cache/config.json`. |
+| `errors` | Legacy error records, viewable in *Administration → Errors*. |
+| `auth_tokens` | Remember-me, password reset and email verification tokens (SHA-256 hashes). |
+| `auth_attempts` | Sign-in throttling buckets. |
+
+## Triggers and keys
+
+On `users`:
+
+| Trigger | Effect |
+|---|---|
+| `planets_rem_record` | Before a user is deleted, delete their planets. |
+| `stats_add_record` / `stats_rem_record` | Create / delete the user's `statpoints` row. |
+| `tech_add_record` / `tech_rem_record` | Create / delete the user's `users_tech` row. |
+
+`users_tech.uid` references `users.id`.
+
+Backups must include the triggers (`mysqldump --triggers`, the default), otherwise new players get
+no research or statistics row.
+
+## Element columns
+
+Each building, research, ship and defense is a column. `includes/data/fields-alias.php` maps the
+element identifier to its column (`1` → `metal_mine`, `202` → `small_ship_cargo`, `401` →
+`missile_launcher`...). Code reaches it with `Game\GameData::columns()` or the legacy `$resource`
+array and builds dynamic SQL only through `Database::identifier()`.
+
+## Indexes
+
+`install/query-indexes.php` (also run by the installer) adds the indexes the pages rely on:
+fleets by owner and mission, by target owner and by origin, planets by owner and by coordinates,
+messages by owner and type or time, statistics by owner and by alliance, plus keys on buddies,
+galaxy positions, missiles, moons, notes and users. Run it again after restoring an old dump.
+
+## Migrations
+
+| Script | What it does |
+|---|---|
+| `install/migrate-utf8.php [--apply]` | Converts the tables to `utf8mb4` with the right source encoding per column. |
+| `install/migrate-authentication.php` | Adds the token and throttling tables, widens the password column. |
+| `install/migrate-english-schema.php [--apply]` | Renames the legacy French/German identifiers to English. |
+| `install/query-indexes.php` | Adds the query indexes. |
+| Installer *Upgrade* mode | All of the above plus the points columns and the ban list column lengths. |
+
+Every migration reads the current schema first and only applies what is missing.

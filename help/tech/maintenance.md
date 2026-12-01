@@ -1,0 +1,104 @@
+# Maintenance
+
+## Administration panel
+
+Staff accounts have an `authlevel` above 0 and see the administration menu
+(`index.php?page=admin/panel`). Each page checks the minimum level itself:
+
+| Level | Constant | Pages |
+|---|---|---|
+| 3 | `LEVEL_ADMIN` | settings, variables, change password, mass message, random players, reset universe, errors, template cache |
+| 2 | `LEVEL_OPERATOR` | user list, planet list, moon list, active planets, add resources, add moon, message list, declared shared IPs, unban |
+| 1 | `LEVEL_MODERATOR` | overview, ban, multi-accounts, flying fleets, queue fixer, statistics rebuild |
+| 0 | `LEVEL_PLAYER` | none |
+
+A staff member can only act on accounts of a lower level. Change a level in *User list*, or in the
+`users.authlevel` column.
+
+## Game settings
+
+*Administration → Settings* edits the `config` table. Values are cached in `cache/config.json`;
+the cache is cleared whenever the application writes to the table. After editing the table by hand,
+delete `cache/config.json`.
+
+| Key | Default | Effect |
+|---|---|---|
+| `game_name` | XNova Legacies | Name shown in titles and messages. |
+| `game_disable` / `close_reason` | 1 / text | Closes the game to players (staff can still play). |
+| `game_speed` | 2500 | Build and research speed; 2500 is speed ×1, 5000 is ×2. |
+| `fleet_speed` | 2500 | Fleet speed; same scale. |
+| `resource_multiplier` | 1 | Mine production multiplier. |
+| `metal_basic_income`, `crystal_basic_income`, `deuterium_basic_income`, `energy_basic_income` | 20, 10, 0, 0 | Free production of every planet, per hour. |
+| `initial_fields` | 163 | Fields of a home planet; also scales colony sizes. |
+| `fleet_debris_percentage` / `defense_debris_percentage` | 30 / 0 | Share of destroyed ships / defenses turned into debris. |
+| `noobprotection`, `noobprotectiontime`, `noobprotectionmulti` | 1, 5000, 5 | Newbie protection on/off, points threshold (×1000 resources), ratio. |
+| `stat_settings` | 1000 | Resources per point. |
+| `registration_captcha` | 0 | Captcha on the registration form. |
+| `enable_marchand`, `enable_notes`, `enable_announces` | | Shows the merchant, notes and announcements pages. |
+| `forum_url`, `link_enable` / `link_name` / `link_url` | | Links in the left menu. |
+| `ban_duration` | | Default ban length proposed by the ban tool. |
+| `debug` | 0 | Shows the query count to administrators. |
+| `stats_ranked_at`, `points_version`, `users_amount` | | Internal bookkeeping, do not edit. |
+
+The full game rules that depend on these values are described in [../game/README.md](../game/README.md).
+
+## Statistics
+
+Points are updated with every game event and ranks are recomputed every five minutes when pages
+are loaded. If points look wrong (after a manual database edit, a restored backup or a rule change),
+rebuild them from the game state:
+
+```
+php index.php page=admin/statbuilder
+```
+
+or use *Administration → Statistics* in the browser.
+
+## Caches
+
+| Cache | Clear it when | How |
+|---|---|---|
+| `cache/*.tpl.cache` | A template was edited and the change does not show | Rebuilt automatically when the template is newer; otherwise delete the files or use the template cache tool |
+| `cache/config.json` | The `config` table was edited by hand | Delete the file |
+| Browser cache of scripts and styles | Never needed | `{{asset_v}}` adds the file modification time to every URL |
+
+## Backups
+
+Back up the database **with its triggers** and the configuration file:
+
+```
+mysqldump --single-transaction --triggers --routines -u xnovia -p xnovia > xnovia-$(date +%F).sql
+cp config/config.php /backup/
+```
+
+Restore with `mysql -u xnovia -p xnovia < xnovia-DATE.sql`, then rebuild the points.
+
+## Updating the code
+
+1. Back up the database and `config/`.
+2. Put the game in maintenance (*Settings*, close the game).
+3. `git pull`, then `composer install --no-dev`.
+4. Run the migrations listed in the release notes, or the installer's *Upgrade* mode from the server
+   itself (see [installation.md](installation.md#upgrading-an-existing-xnova-database)). Every
+   migration checks the current schema and can safely run twice.
+5. Delete `cache/*.tpl.cache` and `cache/config.json`.
+6. Reopen the game.
+
+## Common administration tasks
+
+| Task | Where |
+|---|---|
+| Ban / unban a player | *Ban* / *Unban*. Bans with an end date are lifted automatically at the player's next request. |
+| Give resources | *Add resources* (planet id and amounts). |
+| Create a moon | *Add moon* (planet id, name, size). |
+| Find multi-accounts | *Multi-accounts* lists accounts sharing an IP; *Declared IPs* lists players who declared a shared connection. |
+| Fix a stuck building queue | *Queue fixer*. |
+| See fleets in flight | *Flying fleets*. |
+| Send a message to everybody | *Mass message*. |
+| Fill a test universe | *Random players* (development only). |
+| Start a new round | *Reset universe*: deletes every player, planet, fleet, message and alliance, keeps staff accounts. Back up first. |
+
+## Logs
+
+PHP errors are not shown to visitors (`includes/error-reporting.php`); they go to the PHP error log
+(`error_log` in `php.ini`, `apache/logs/error.log` with XAMPP).

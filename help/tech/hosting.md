@@ -1,0 +1,108 @@
+# Hosting
+
+## What must be reachable
+
+Only these paths are meant for browsers:
+
+* `index.php` (every page);
+* `css/`, `scripts/`, `skins/`, `images/`, `emoticones/`, `favicon.ico`, `robots.txt`;
+* `install/` from the server itself during installation.
+
+Everything else (`config/`, `src/`, `includes/`, `templates/`, `language/`, `cache/`, `db/`,
+`vendor/`, `.git/`, `composer.*`, `README.md`, `LICENCE`) must be denied.
+
+## Apache
+
+The repository ships a `.htaccess` that:
+
+* disables directory listings, SSI and CGI;
+* answers 404 for the internal directories listed above;
+* denies dot files, `config.php`, `composer.json/lock`, `README.md` and `LICENCE`;
+* rewrites the former addresses `name.php` and `admin/name.php` to `index.php?page=name`.
+
+Allow it in the virtual host (`AllowOverride Options FileInfo AuthConfig`) and enable
+`mod_rewrite`, or copy the same rules into the virtual host:
+
+```apache
+<VirtualHost *:443>
+    ServerName game.example.org
+    DocumentRoot /var/www/xnovia
+    <Directory /var/www/xnovia>
+        AllowOverride Options FileInfo AuthConfig
+        Require all granted
+    </Directory>
+    # TLS settings...
+</VirtualHost>
+```
+
+## nginx + PHP-FPM
+
+nginx ignores `.htaccess`; translate the rules:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name game.example.org;
+    root /var/www/xnovia;
+    index index.php;
+
+    location ~* ^/(\.git|cache|config|db|includes|language|src|templates|vendor)(/|$) { return 404; }
+    location ~* (^|/)\.|(^|/)(composer\.(json|lock)|readme\.md|licence|config\.php)$  { deny all; }
+    location ^~ /install/ { allow 127.0.0.1; allow ::1; deny all;
+                            location ~ \.php$ { include fastcgi_params;
+                                                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+                                                fastcgi_pass unix:/run/php/php8.5-fpm.sock; } }
+
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+    }
+    # former one-script-per-page addresses (overview.php, admin/userlist.php...)
+    location ~ \.php$ {
+        rewrite ^/(admin/)?([A-Za-z_-]+)\.php$ /index.php?page=$1$2 last;
+        return 404;
+    }
+}
+```
+
+The exact `location = /index.php` wins over the regular expression locations, so `index.php`
+itself is never rewritten.
+
+## PHP settings
+
+| Setting | Recommended value |
+|---|---|
+| `error_log` | A file writable by PHP: `includes/error-reporting.php` turns `display_errors` off and logs every error |
+| `session.use_strict_mode` | set by the application |
+| `memory_limit` | 128M is enough; the statistics rebuild of a large universe may need 256M |
+| `max_execution_time` | 30 s for web requests; the CLI has no limit |
+| `opcache.enable` | `1` |
+
+## HTTPS and cookies
+
+Serve the game over HTTPS. The session cookie is `HttpOnly`, `SameSite=Lax` and becomes `Secure`
+automatically when the request comes over HTTPS. Behind a reverse proxy that terminates TLS, pass
+`HTTPS=on` to PHP (for example `fastcgi_param HTTPS on;` or `SetEnvIf X-Forwarded-Proto https HTTPS=on`),
+otherwise the cookie is not marked `Secure`.
+
+## Mail
+
+Password recovery and email verification use PHP's `mail()`. Configure `sendmail_path` (Linux) or
+`SMTP`/`smtp_port` (Windows), or a local relay such as msmtp or Postfix.
+
+## Scheduled tasks
+
+None is required: fleets, queues and production are resolved by page requests. Optional:
+
+* rebuild the points from scratch after manual database edits:
+  `php /var/www/xnovia/index.php page=admin/statbuilder`;
+* a nightly database backup (see [maintenance.md](maintenance.md#backups)).
+
+## Scaling notes
+
+* Every request processes the fleets that are due, inside a transaction with row locks, so two
+  web servers can share the same database safely.
+* `cache/` holds per-server files (template cache, settings cache); each web server can keep its
+  own copy. After changing settings by hand in the database, delete `cache/config.json` on every
+  server.
