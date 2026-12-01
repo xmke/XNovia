@@ -12,6 +12,7 @@
 | Passwords | Argon2id (`password_hash`); legacy MD5 hashes are replaced at the next sign-in. |
 | Session fixation and theft | Strict session mode, new session id at sign-in, `HttpOnly`, `SameSite=Lax`, `Secure` over HTTPS. Remember-me tokens (30 days) are random, stored as SHA-256 hashes and invalidated by a password change. |
 | Password guessing | At most 15 failed sign-ins per account and 100 per IP address within 15 minutes (`auth_attempts` table). |
+| Script injection (CSP) | Every PHP response sends a Content-Security-Policy (`Security\ContentSecurityPolicy`): scripts and style blocks only from the game or carrying the per-response nonce (`{{csp_nonce}}` in templates, `ContentSecurityPolicy::nonce()` in PHP), no inline event handlers, no plugins, forms and frames limited to the game. Static files get `default-src 'none'`. Violations are logged by `index.php?page=csp_report` (`CSP violation:` lines in the PHP error log). |
 | Clickjacking, MIME sniffing | `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`. |
 | Access to internal files | `.htaccess` (or the equivalent nginx rules) denies `config/`, `src/`, `includes/`, `templates/`, `language/`, `cache/`, `vendor/`, dot files. |
 | Installer abuse | `install/` answers only requests from `127.0.0.1`/`::1`, only while the configuration file does not exist (except to finish creating the administrator), and checks its own CSRF token. |

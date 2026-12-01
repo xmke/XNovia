@@ -6,6 +6,13 @@ RedirectMatch 404 "(?i)/(?:\.git|backups|cache|config|db|includes|language|src|t
     Require all denied
 </FilesMatch>
 
+# Static files get a strict Content-Security-Policy; PHP pages send their own policy with a nonce.
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)\.(?:css|js|png|gif|jpe?g|ico|svg|webp|txt|html?)$">
+        Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self'; frame-ancestors 'self'"
+    </FilesMatch>
+</IfModule>
+
 # Former one-script-per-page addresses (overview.php, admin/userlist.php...) go to the front controller.
 <IfModule mod_rewrite.c>
     RewriteEngine On

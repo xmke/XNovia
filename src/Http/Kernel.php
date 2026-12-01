@@ -73,6 +73,7 @@ final class Kernel
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: same-origin');
+        \Xmke\Xnova\Security\ContentSecurityPolicy::send();
     }
 
     /**
@@ -109,7 +110,7 @@ final class Kernel
         include ROOT_PATH . 'includes/vars.php';
 
         // Every state-changing form must carry the session CSRF token (added to all rendered forms by Page::display()).
-        if (Request::isPost()) {
+        if (Request::isPost() && $route->csrf) {
             Csrf::requirePost();
         }
 

@@ -23,6 +23,8 @@ final readonly class Route
         public bool $light = false,
         public bool $loginPage = false,
         public bool $cli = false,
+   // false only for endpoints browsers post to by themselves (CSP reports): they change nothing.
+   public bool $csrf = true,
     ) {
     }
 }

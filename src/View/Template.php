@@ -19,7 +19,8 @@ final class Template
         return self::$engine ??= new Engine([
             'escape' => static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
             // {{asset_v}}: appended to script and stylesheet addresses (see Asset).
-            'helpers' => ['asset_v' => Asset::version()],
+            // {{csp_nonce}}: nonce="" of the inline scripts and style blocks (see Security\ContentSecurityPolicy).
+            'helpers' => ['asset_v' => Asset::version(), 'csp_nonce' => \Xmke\Xnova\Security\ContentSecurityPolicy::nonce()],
         ]);
     }
 

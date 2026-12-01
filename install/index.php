@@ -32,6 +32,7 @@ require_once dirname(__DIR__) . '/includes/error-reporting.php';
 header('Content-Type: text/html; charset=UTF-8');
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
+\Xmke\Xnova\Security\ContentSecurityPolicy::send();
 $configPath = \Xmke\Xnova\Core\Config::path();
 $mode = is_string($_GET['mode'] ?? null) ? $_GET['mode'] : 'intro';
 $page = (int) ($_GET['page'] ?? 1);

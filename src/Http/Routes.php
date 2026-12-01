@@ -50,6 +50,7 @@ final class Routes
             'buddy' => new Route(Pages\BuddyController::class),
             'buildings' => new Route(Pages\BuildingsController::class),
             'calc' => new Route(Pages\CalcController::class, identity: Identity::None),
+            'csp_report' => new Route(Pages\CspReportController::class, identity: Identity::None, light: true, csrf: false),
             'changelog' => new Route(Pages\ChangelogController::class),
             'combat_report' => new Route(Pages\CombatReportController::class),
             'contact' => new Route(Pages\ContactController::class, identity: Identity::Optional),
