@@ -25,6 +25,8 @@ final class Authentication
     public static function startSession(array $user): void
     {
         session_regenerate_id(true);
+        // A signed-in session starts its own lifetime (Security\Session).
+        $_SESSION['started_at'] = $_SESSION['last_seen'] = time();
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['password_version'] = hash('sha256', $user['password']);
         unset($_SESSION['csrf_token']);

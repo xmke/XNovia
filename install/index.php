@@ -41,7 +41,8 @@ if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
     exit;
 }
 
-session_start(['use_strict_mode' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
+session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict',
+    'cookie_secure' => \Xmke\Xnova\Security\Session::https()]);
 $configured = is_file($configPath) && filesize($configPath) > 0;
 $creatingAdmin = $mode === 'ins' && in_array($page, [3, 4], true);
 if ($configured ? (!$creatingAdmin || empty($_SESSION['installer_pending_admin'])) : $creatingAdmin) {

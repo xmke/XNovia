@@ -85,13 +85,7 @@ final class Kernel
         global $langInfos, $messfields, $resource, $requirements, $pricelist, $CombatCaps, $ProdGrid, $reslist;
 
         $StartPageGeneration = microtime(true);
-        session_start([
-            'use_strict_mode' => 1,
-            'use_only_cookies' => 1,
-            'cookie_httponly' => 1,
-            'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-            'cookie_samesite' => 'Lax',
-        ]);
+        \Xmke\Xnova\Security\Session::start();
         self::defineConstants();
         $MustacheEngine = Template::engine();
 
