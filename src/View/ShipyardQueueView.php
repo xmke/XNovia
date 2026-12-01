@@ -47,7 +47,7 @@ final class ShipyardQueueView
             'rows' => $rows,
             'total' => Format::duration((int) ceil($state['total'])),
             'total_end' => date('j/m H:i:s', $now + (int) ceil($state['total'])),
-            // Escaped for the <script> block of the template.
+            // Escaped for the script block of the template.
             'data' => json_encode($items, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR),
             'elapsed' => $elapsed,
             'completed_json' => json_encode((string) ($lang['completed'] ?? 'Completed'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
