@@ -135,38 +135,47 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		/* Alliance creation */
         		if ($yes == 1 && $_POST) {
         			/* Check that the name and tag are free, then create the alliance. */
-        			if (!$_POST['atag']) {
+        			$newTag = self::allianceText($_POST['atag'] ?? null, self::TAG_LENGTH);
+        			$newName = self::allianceText($_POST['aname'] ?? null, self::NAME_LENGTH);
+        			if ($newTag === '') {
         				Page::message($lang['have_not_tag'], $lang['make_alliance']);
         			}
-        			if (!$_POST['aname']) {
+        			if ($newName === '') {
         				Page::message($lang['have_not_name'], $lang['make_alliance']);
         			}
 
-        			$tagquery = Database::fetch('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND ally_tag=?', 'alliance', [$_POST['atag']]);
-
-        			if ($tagquery) {
-        				Page::message(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['always_exist']), $lang['make_alliance']);
+        			if (self::tagTaken($newTag)) {
+        				Page::message(str_replace('%s', htmlspecialchars($newTag), $lang['always_exist']), $lang['make_alliance']);
         			}
 
-        			Database::query('INSERT INTO {{table}} SET
+        			// The founder must still be without alliance (a second request may have created one).
+        			$created = Database::transaction(static function () use ($newName, $newTag, $user): bool {
+        				Database::query('INSERT INTO {{table}} SET
 			universe_id = {{universe}}, `ally_name`=?,
 			`ally_tag`=? ,
 			`ally_owner`=?,
 			`ally_owner_range`=\'Leader\',
 			`ally_members`=\'1\',
-			`ally_register_time`=?', "alliance", [$_POST['aname'], $_POST['atag'], $user['id'], time()]);
-
-        			$allyquery = Database::fetch('SELECT id, ally_name FROM {{table}} WHERE universe_id = {{universe}} AND ally_tag=?', 'alliance', [$_POST['atag']]);
-
-        			Database::query('UPDATE {{table}} SET
+			`ally_register_time`=?', "alliance", [$newName, $newTag, $user['id'], time()]);
+        				$allianceId = Database::lastInsertId();
+        				$joined = Database::query('UPDATE {{table}} SET
 			`ally_id`=?,
 			`ally_name`=?,
 			`ally_register_time`=?
-			WHERE universe_id = {{universe}} AND `id`=?', "users", [$allyquery['id'], $allyquery['ally_name'], (time()), $user['id']]);
+			WHERE universe_id = {{universe}} AND `id`=? AND ally_id = 0 AND ally_request = 0', "users", [$allianceId, $newName, (time()), $user['id']]);
+        				if ($joined->rowCount() !== 1) {
+        					Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'alliance', [$allianceId]);
+        					return false;
+        				}
+        				return true;
+        			});
+        			if (!$created) {
+        				Page::message($lang['it_is_not_posible_to_apply'], $lang['make_alliance']);
+        			}
 
-        			$page = MessageBox::form(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['ally_maked']),
+        			$page = MessageBox::form(str_replace('%s', htmlspecialchars($newTag), $lang['ally_maked']),
 
-        				str_replace('%s', htmlspecialchars($_POST['atag']), $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
+        				str_replace('%s', htmlspecialchars($newTag), $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
         		} else {
         			$page .= $MustacheEngine->render(Template::get('alliance_make'), $lang);
         		}
@@ -209,16 +218,21 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
         		}
         		// Fetch the alliance details.
-        		$allyrow = Database::fetch('SELECT ally_tag,ally_request FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "alliance", [(intval($_GET['allyid']))]);
+        		$allyrow = Database::fetch('SELECT ally_tag,ally_request,ally_request_notallow FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "alliance", [(intval($_GET['allyid']))]);
 
         		if (!$allyrow) {
         			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
+        		}
+        		// Alliance closed to applications by its administrators.
+        		if ((int) $allyrow['ally_request_notallow'] === 1) {
+        			Page::message($lang['No_allow_request'], $lang['it_is_not_posible_to_apply']);
         		}
 
         		extract($allyrow);
 
         		if (($_POST['further'] ?? '') == $lang['Send']) { // Same search as index.php?page=search
-        			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE universe_id = {{universe}} AND `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
+        			$applicationText = is_string($_POST['text'] ?? null) ? mb_substr(strip_tags($_POST['text']), 0, 5000) : '';
+        			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE universe_id = {{universe}} AND `id`=? AND ally_id = 0 AND ally_request = 0', "users", [(intval($allyid)), $applicationText, (time()), $user['id']]);
         			// Show the success message.
         			Page::message($lang['apply_registered'], $lang['your_apply']);
         			// Show the failure message.
@@ -964,9 +978,10 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['Denied_access'], $lang['Members_list']);
         		}
 
-        		if ($_POST['newname']) {
+        		$newName = self::allianceText($_POST['newname'] ?? null, self::NAME_LENGTH);
+        		if ($newName !== '') {
         			// A new name was submitted.
-        			$ally['ally_name'] = strip_tags($_POST['newname']);
+        			$ally['ally_name'] = $newName;
         			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'alliance', [$ally['ally_name'], $user['ally_id']]);
         			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE universe_id = {{universe}} AND `ally_id` = ?;', 'users', [$ally['ally_name'], $ally['id']]);
         		}
@@ -989,9 +1004,13 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['Denied_access'], $lang['Members_list']);
         		}
 
-        		if ($_POST['newtag']) {
+        		$newTag = self::allianceText($_POST['newtag'] ?? null, self::TAG_LENGTH);
+        		if ($newTag !== '' && $newTag !== $ally['ally_tag'] && self::tagTaken($newTag, (int) $ally['id'])) {
+        			Page::message(str_replace('%s', htmlspecialchars($newTag), $lang['always_exist']), $lang['Alliance_admin']);
+        		}
+        		if ($newTag !== '') {
         			// A new tag was submitted.
-        			$ally['ally_tag'] = strip_tags($_POST['newtag']);
+        			$ally['ally_tag'] = $newTag;
         			Database::query('UPDATE {{table}} SET `ally_tag` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'alliance', [$ally['ally_tag'], $user['ally_id']]);
         		}
 
@@ -1081,5 +1100,28 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         	}
         }
         
+    }
+
+    /** Sizes of alliance.ally_name and alliance.ally_tag. */
+    private const int NAME_LENGTH = 32;
+    private const int TAG_LENGTH = 8;
+
+    /** Alliance name or tag typed by a player, or '' when missing, not text or too long. */
+    private static function allianceText(mixed $value, int $maxLength): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+        $text = trim(strip_tags($value));
+        return mb_strlen($text, 'UTF-8') <= $maxLength ? $text : '';
+    }
+
+    /** Whether another alliance of the universe uses this tag. */
+    private static function tagTaken(string $tag, int $exceptAlliance = 0): bool
+    {
+        return Database::fetchColumn(
+            'SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND ally_tag = ? AND id <> ? LIMIT 1',
+            'alliance', [$tag, $exceptAlliance]
+        ) !== null;
     }
 }

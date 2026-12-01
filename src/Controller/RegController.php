@@ -36,7 +36,10 @@ final class RegController implements \Xmke\Xnova\Http\Controller
             $field = static fn (string $name): string => is_string($_POST[$name] ?? null) ? trim($_POST[$name]) : '';
             [$name, $email, $password] = [$field('character'), $field('email'), $_POST['passwrd'] ?? ''];
             $errors = [];
-            if ($captcha && ($field('registration_captcha') === '' || $field('registration_captcha') != ($_SESSION['registration_captcha'] ?? null))) {
+            // One answer per question: a solved captcha cannot be replayed for further accounts.
+            $expectedCaptcha = $_SESSION['registration_captcha'] ?? null;
+            unset($_SESSION['registration_captcha'], $_SESSION['captcha_first'], $_SESSION['captcha_second']);
+            if ($captcha && ($expectedCaptcha === null || $field('registration_captcha') === '' || $field('registration_captcha') != $expectedCaptcha)) {
                 $errors[] = $lang['error_captcha'];
             }
             if (strlen($email) > 64 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {

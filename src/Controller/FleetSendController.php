@@ -28,7 +28,8 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
             Csrf::requirePost();
 
             foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'speed', 'mission'] as $field) {
-                if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
+                // Whole numbers only: "1.5" or "1e1" would pass is_numeric() but not intval().
+                if (!isset($_POST[$field]) || filter_var($_POST[$field], FILTER_VALIDATE_INT) === false) {
                     header('Location: index.php?page=fleet');
                     exit;
                 }
@@ -287,7 +288,8 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		$errorlist .= $lang['fl_limit_planet'];
         	}
 
-        	if ($fleetmission === 15 && $planet !== MAX_PLANET_IN_SYSTEM + 1) {
+        	// Position MAX+1 is the expedition slot: nothing else may go there (no colony).
+        	if (($fleetmission === 15) !== ($planet === MAX_PLANET_IN_SYSTEM + 1)) {
                 http_response_code(400);
                 exit;
             }

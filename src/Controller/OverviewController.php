@@ -48,8 +48,13 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                 // -----------------------------------------------------------------------------------------------
                 if ($action === $lang['namer']) {
                     // Planet rename
-                    $UserPlanet = UserText::sanitize($_POST['newname']);
-                    $newname = trim($UserPlanet);
+                    $newname = is_string($_POST['newname'] ?? null) ? trim($_POST['newname']) : '';
+                    // Same names as the home planet chosen when joining a universe.
+                    if (preg_match(\Xmke\Xnova\Lobby\PlayerFactory::PLANET_PATTERN, $newname) !== 1) {
+                        Language::load('lobby');
+                        Page::message($lang['lobby_error_planet'], $lang['rename_and_abandon_planet']);
+                    }
+                    $newname = UserText::sanitize($newname);
                     if ($newname != "") {
                         // Update the name on the in-memory planet first.
                         $planetrow['name'] = $newname;
@@ -58,7 +63,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                         // Check whether this is a moon.
                         if ($planetrow['planet_type'] == 3) {
                             // Also update the name in the moons table.
-                            Database::query('UPDATE {{table}} SET `name` = ? WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', "moons", [$newname, $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+                            Database::query('UPDATE {{table}} SET `name` = ? WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', "moons", [mb_substr($newname, 0, 11), $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
                         }
                     }
                 } elseif ($action === $lang['colony_abandon']) {
@@ -145,8 +150,9 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $QryUpdateUser .= "`lvl_miner` = ?, ";
                             $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
                             $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-                            $QryUpdateUser .= "`id` = ?;";
-                            Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id']]);
+                            // Concurrent requests award the point once.
+                            $QryUpdateUser .= "`id` = ? AND `lvl_miner` = ?;";
+                            Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id'], $user['lvl_miner']]);
                             $HaveNewLevelMiner .= "<tr>";
                             $HaveNewLevelMiner .= "<th colspan=\"4\"><a href=\"index.php?page=officers\">" . $lang['Have_new_level_miner'] . "</a></th>";
                         }
@@ -155,8 +161,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $QryUpdateUser .= "`lvl_raid` = ?, ";
                             $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
                             $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-                            $QryUpdateUser .= "`id` = ?;";
-                            Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id']]);
+                            $QryUpdateUser .= "`id` = ? AND `lvl_raid` = ?;";
+                            Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id'], $user['lvl_raid']]);
                             $HaveNewLevelRaid  .= "<tr>";
                             $HaveNewLevelRaid  .= "<th colspan=\"4\"><a href=\"index.php?page=officers\">" . $lang['Have_new_level_raid'] . "</a></th>";
                         }
