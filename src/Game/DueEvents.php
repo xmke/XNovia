@@ -26,7 +26,7 @@ final class DueEvents
                  OR (fleet_mess <> 0 AND fleet_end_time <= ?)
               LIMIT ' . self::LIMIT . ')
              UNION ALL
-             (SELECT 1, id FROM {{table}}iraks WHERE impact_time <= ? ORDER BY impact_time, id LIMIT ' . self::LIMIT . ')',
+             (SELECT 1, id FROM {{table}}missile_attacks WHERE impact_time <= ? ORDER BY impact_time, id LIMIT ' . self::LIMIT . ')',
             '', [$now, $now, $now, $now]
         );
         $events = ['fleets' => [], 'missiles' => []];

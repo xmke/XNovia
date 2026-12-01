@@ -21,6 +21,7 @@ final class EnglishSchema
     {
         return [
             // Tables are renamed first; column maps use the new table names.
+            // Names of XNovia 1.0.0: TableRenames gives acs and iraks their current names afterwards.
             'tables' => ['lunas' => 'moons', 'annonce' => 'announcements', 'aks' => 'acs', 'rw' => 'combat_reports'],
             'columns' => [
                 'planets' => [

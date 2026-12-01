@@ -13,7 +13,7 @@ use Xmke\Xnova\Core\Database;
 final class MissileImpacts
 {
     /**
-     * @param list<int|string> $ids iraks rows due (from DueEvents::find())
+     * @param list<int|string> $ids missile_attacks rows due (from DueEvents::find())
      */
     public static function process(array $ids, int $dueAt): void
     {
@@ -24,7 +24,7 @@ final class MissileImpacts
                 $missile = Database::fetch(
                     'SELECT id, galaxy, `system`, planet, owner, target_id, missile_count, primary_target
                      FROM {{table}} WHERE id = ? AND impact_time <= ? FOR UPDATE',
-                    'iraks', [$id, $dueAt]
+                    'missile_attacks', [$id, $dueAt]
                 );
                 if ($missile === null) {
                     return;
@@ -77,7 +77,7 @@ final class MissileImpacts
                     );
                     Database::query('UPDATE {{table}} SET new_message = new_message + 1 WHERE id = ?', 'users', [$missile['target_id']]);
                 }
-                Database::query('DELETE FROM {{table}} WHERE id = ?', 'iraks', [$id]);
+                Database::query('DELETE FROM {{table}} WHERE id = ?', 'missile_attacks', [$id]);
             });
         }
     }

@@ -56,7 +56,7 @@ final class ResetUniverseController implements \Xmke\Xnova\Http\Controller
 
     	// Deleting the accounts fires the triggers that remove their planets, statistics and technologies.
     	Database::query('DELETE FROM {{table}}', 'users');
-    	foreach (['acs', 'alliance', 'announcements', 'banned', 'buddy', 'galaxy', 'errors', 'fleets', 'iraks', 'moons', 'messages', 'notes', 'combat_reports', 'statpoints', 'planets', 'multi', 'declared'] as $table) {
+    	foreach (['fleet_groups', 'alliance', 'announcements', 'banned', 'buddy', 'galaxy', 'errors', 'fleets', 'missile_attacks', 'moons', 'messages', 'notes', 'combat_reports', 'statpoints', 'planets', 'multi', 'declared'] as $table) {
     		Database::query('DELETE FROM {{table}}', $table);
     	}
 

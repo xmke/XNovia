@@ -18,8 +18,8 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 | `moons` | Moon records shown in the galaxy (name, coordinates, diameter, temperatures, destroyed flag), linked to the planet row of type 3. |
 | `galaxy` | One row per occupied position: planet id, moon id, debris field (`metal`, `crystal`). |
 | `fleets` | Fleets in flight: owner, mission, ships (`fleet_array`), start and end coordinates, start/stay/end times, cargo, state (`fleet_mess` 0 outbound, 1 returning), grouped attack id. |
-| `acs` | Grouped attacks (members, target, arrival time). |
-| `iraks` | Interplanetary missiles in flight. |
+| `fleet_groups` | Grouped attacks (members, target, arrival time); called `acs` before migration `0002_english_table_names`. |
+| `missile_attacks` | Interplanetary missiles in flight; called `iraks` before migration `0002_english_table_names`. |
 | `messages` | Private messages and reports (type 0 espionage, 1 player, 2 alliance, 3 combat, 4 operations, 5 transport, 15 expedition, 97 staff, 99 construction queue). |
 | `combat_reports` | Battle reports referenced by the combat messages. |
 | `alliance` | Alliances: tag, name, owner, texts, ranks (serialized array), applications setting, member count, points. |

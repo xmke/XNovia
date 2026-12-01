@@ -38,7 +38,7 @@ final class QueryIndexes
                 'galaxy_coordinates' => '`galaxy`, `system`, planet',
                 'galaxy_planet' => 'id_planet',
             ],
-            'iraks' => [
+            'missile_attacks' => [
                 'missile_owner_time' => 'owner, impact_time',
                 // Due missiles are looked up on every request together with the fleets.
                 'missile_impact_time' => 'impact_time',

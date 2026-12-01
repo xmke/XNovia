@@ -41,13 +41,13 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
                     return null;
                 }
                 if ((int) $fleet['fleet_group'] !== 0) {
-                    return Database::fetch('SELECT id, name FROM {{table}} WHERE id = ?', 'acs', [$fleet['fleet_group']]);
+                    return Database::fetch('SELECT id, name FROM {{table}} WHERE id = ?', 'fleet_groups', [$fleet['fleet_group']]);
                 }
                 $name = 'KV' . random_int(100000, 999999999);
                 Database::query(
                     'INSERT INTO {{table}} (name, participants, fleets, arrival_time, galaxy, `system`, planet, invited)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                    'acs', [$name, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'],
+                    'fleet_groups', [$name, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'],
                         $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]
                 );
                 $id = Database::fetch('SELECT LAST_INSERT_ID() AS id', '')['id'];

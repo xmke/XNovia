@@ -68,7 +68,7 @@ final class FleetEvents
                      (SELECT p.name FROM {{table}}planets AS p
                       WHERE p.galaxy = i.galaxy AND p.system = i.system AND p.planet = i.planet AND p.planet_type = 1 LIMIT 1),
                      NULL
-              FROM {{table}}iraks AS i WHERE i.owner = ? AND i.impact_time > ?)
+              FROM {{table}}missile_attacks AS i WHERE i.owner = ? AND i.impact_time > ?)
              ORDER BY is_missile, (fleet_owner = ?) DESC, event_id',
             '', [$userId, $now, $now, $now, $userId, $userId, $now, $now, $userId, $now, $userId]
         );

@@ -32,6 +32,11 @@ Each change of the database (new column, new table, data conversion) is a **migr
 and applies the upgrade steps that existed before migrations (English identifiers, authentication
 tables, points and ban list columns). It is safe on new, current and old databases.
 
+`0002_english_table_names` renames `acs` to `fleet_groups` and `iraks` to `missile_attacks`
+(`Install\TableRenames`, also run by the installation before tables are created, so new and old
+databases never get both). When both tables exist, an empty new one is dropped and the old one
+renamed; if both hold rows, the migration stops and asks to merge them by hand.
+
 ### Applying migrations
 
 | Where | How |

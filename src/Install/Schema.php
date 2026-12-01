@@ -24,7 +24,7 @@ final class Schema
 
         return [
             'tables' => [
-                'acs' => $QryTableAks,
+                'fleet_groups' => $QryTableFleetGroups,
                 'announcements' => $QryTableAnnonce,
                 'alliance' => $QryTableAlliance,
                 'banned' => $QryTableBanned,
@@ -34,7 +34,7 @@ final class Schema
                 'errors' => $QryTableErrors,
                 'fleets' => $QryTableFleets,
                 'galaxy' => $QryTableGalaxy,
-                'iraks' => $QryTableIraks,
+                'missile_attacks' => $QryTableMissileAttacks,
                 'moons' => $QryTableLunas,
                 'messages' => $QryTableMessages,
                 'notes' => $QryTableNotes,
@@ -59,6 +59,7 @@ final class Schema
         }
         // Existing installations keep their data: legacy identifiers are renamed before tables are created.
         EnglishSchema::migrate($connection, $prefix);
+        TableRenames::apply($connection, $prefix);
 
         // PDO executes static schema definitions. Only the validated prefix is substituted.
         foreach ($tables as $table => $definition) {

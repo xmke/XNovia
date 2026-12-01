@@ -30,18 +30,18 @@
 
 use Xmke\Xnova\Common\Language;
 
-$QryTableAks         = "CREATE TABLE `{{table}}` ( ";
-	$QryTableAks        .= "`id` bigint(20) unsigned NOT NULL auto_increment, ";
-	$QryTableAks        .= "`name` varchar(50) default NULL, ";
-	$QryTableAks        .= "`participants` mediumtext, ";
-	$QryTableAks        .= "`fleets` mediumtext, ";
-	$QryTableAks        .= "`arrival_time` int(32) default NULL, ";
-	$QryTableAks        .= "`galaxy` int(2) default NULL, ";
-	$QryTableAks        .= "`system` int(4) default NULL, ";
-	$QryTableAks        .= "`planet` int(2) default NULL, ";
-	$QryTableAks        .= "`invited` int(11) default NULL, ";
-	$QryTableAks        .= "PRIMARY KEY  (`id`) ";
-	$QryTableAks        .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+$QryTableFleetGroups         = "CREATE TABLE `{{table}}` ( ";
+	$QryTableFleetGroups        .= "`id` bigint(20) unsigned NOT NULL auto_increment, ";
+	$QryTableFleetGroups        .= "`name` varchar(50) default NULL, ";
+	$QryTableFleetGroups        .= "`participants` mediumtext, ";
+	$QryTableFleetGroups        .= "`fleets` mediumtext, ";
+	$QryTableFleetGroups        .= "`arrival_time` int(32) default NULL, ";
+	$QryTableFleetGroups        .= "`galaxy` int(2) default NULL, ";
+	$QryTableFleetGroups        .= "`system` int(4) default NULL, ";
+	$QryTableFleetGroups        .= "`planet` int(2) default NULL, ";
+	$QryTableFleetGroups        .= "`invited` int(11) default NULL, ";
+	$QryTableFleetGroups        .= "PRIMARY KEY  (`id`) ";
+	$QryTableFleetGroups        .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table annonce
 	$QryTableAnnonce     = "CREATE TABLE `{{table}}` ( ";
@@ -228,22 +228,22 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableGalaxy     .= "KEY `planet` (`planet`) ";
 	$QryTableGalaxy     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
-	// Table iraks
-	$QryTableIraks       = "CREATE TABLE `{{table}}` ( ";
-	$QryTableIraks      .= "`id` bigint(20) unsigned NOT NULL auto_increment, ";
-	$QryTableIraks      .= "`impact_time` int(32) default NULL, ";
-	$QryTableIraks      .= "`galaxy` int(2) default NULL, ";
-	$QryTableIraks      .= "`system` int(4) default NULL, ";
-	$QryTableIraks      .= "`planet` int(2) default NULL, ";
-	$QryTableIraks      .= "`attacker_galaxy` int(2) default NULL, ";
-	$QryTableIraks      .= "`attacker_system` int(4) default NULL, ";
-	$QryTableIraks      .= "`attacker_planet` int(2) default NULL, ";
-	$QryTableIraks      .= "`owner` int(32) default NULL, ";
-	$QryTableIraks      .= "`target_id` int(32) default NULL, ";
-	$QryTableIraks      .= "`missile_count` int(32) default NULL, ";
-	$QryTableIraks      .= "`primary_target` int(32) default NULL, ";
-	$QryTableIraks      .= "PRIMARY KEY  (`id`) ";
-	$QryTableIraks      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+	// Table missile_attacks (interplanetary missiles in flight)
+	$QryTableMissileAttacks       = "CREATE TABLE `{{table}}` ( ";
+	$QryTableMissileAttacks      .= "`id` bigint(20) unsigned NOT NULL auto_increment, ";
+	$QryTableMissileAttacks      .= "`impact_time` int(32) default NULL, ";
+	$QryTableMissileAttacks      .= "`galaxy` int(2) default NULL, ";
+	$QryTableMissileAttacks      .= "`system` int(4) default NULL, ";
+	$QryTableMissileAttacks      .= "`planet` int(2) default NULL, ";
+	$QryTableMissileAttacks      .= "`attacker_galaxy` int(2) default NULL, ";
+	$QryTableMissileAttacks      .= "`attacker_system` int(4) default NULL, ";
+	$QryTableMissileAttacks      .= "`attacker_planet` int(2) default NULL, ";
+	$QryTableMissileAttacks      .= "`owner` int(32) default NULL, ";
+	$QryTableMissileAttacks      .= "`target_id` int(32) default NULL, ";
+	$QryTableMissileAttacks      .= "`missile_count` int(32) default NULL, ";
+	$QryTableMissileAttacks      .= "`primary_target` int(32) default NULL, ";
+	$QryTableMissileAttacks      .= "PRIMARY KEY  (`id`) ";
+	$QryTableMissileAttacks      .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 
 	// Table lunas
 	$QryTableLunas       = "CREATE TABLE `{{table}}` ( ";

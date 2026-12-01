@@ -64,7 +64,7 @@ final class MissileAttackController implements \Xmke\Xnova\Http\Controller
             Database::query(
                 'INSERT INTO {{table}} (impact_time, galaxy, `system`, planet, attacker_galaxy, attacker_system,
          attacker_planet, owner, target_id, missile_count, primary_target) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                'iraks', [time() + $flightTime, ...$coordinates, $planetrow['galaxy'], $planetrow['system'],
+                'missile_attacks', [time() + $flightTime, ...$coordinates, $planetrow['galaxy'], $planetrow['system'],
                     $planetrow['planet'], $user['id'], $target['id_owner'], $count, $primary]
             );
             return true;
