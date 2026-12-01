@@ -65,4 +65,16 @@ final class ResearchLabRuleTest extends TestCase
         // Hidden as soon as 0:00:00 is shown, not one second later.
         self::assertMatchesRegularExpression('~if \(left <= 0\) \{\s*const hidden~', $script);
     }
+
+    public function testBuildingCancelButtonDisappearsAtZero(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $view = (string) file_get_contents("{$root}/src/View/BuildingQueueView.php");
+        self::assertStringContainsString("\$lang['DelFirstQueue'], 'blc-cancel')", $view);
+        // Hidden as soon as 0:00:00 is shown, not one second later.
+        self::assertMatchesRegularExpression("~if \\(left <= 0\\) \\{\\s*var cancel = document\\.getElementById\\('blc-cancel'\\);~", $view);
+        self::assertStringContainsString("\$lang['DelFirstQueue'], 'blc-cancel')", (string) file_get_contents("{$root}/src/Controller/OverviewController.php"));
+        self::assertStringContainsString('<form id="blc-cancel" action=', \Xmke\Xnova\View\BuildingQueueView::actionForm('cancel', 1, 'x', 'blc-cancel'));
+        self::assertStringStartsWith('<form action=', \Xmke\Xnova\View\BuildingQueueView::actionForm('remove', 2, 'x'));
+    }
 }

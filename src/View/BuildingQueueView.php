@@ -60,7 +60,7 @@ final class BuildingQueueView
                         $ListIDRow .= "    <td class=\"k\">";
                         if ($ListID == 1) {
                             $ListIDRow .= "        <div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($BuildTime) . "</span><br>";
-                            $ListIDRow .= BuildingQueueView::actionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
+                            $ListIDRow .= BuildingQueueView::actionForm('cancel', (int) $ListID, $lang['DelFirstQueue'], 'blc-cancel') . "</div>";
                             $ListIDRow .= "        <script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">startBuildCountdown(" . (int) $BuildTime . ");</script>";
                             $ListIDRow .= "        <strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";
                         } else {
@@ -80,9 +80,9 @@ final class BuildingQueueView
         return $RetValue;
     }
 
-    public static function actionForm(string $command, int $listId, string $label): string
+    public static function actionForm(string $command, int $listId, string $label, ?string $id = null): string
     {
-        return '<form action="index.php?page=buildings" method="post">'
+        return '<form' . ($id !== null ? ' id="' . htmlspecialchars($id) . '"' : '') . ' action="index.php?page=buildings" method="post">'
             . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
             . '<input type="hidden" name="listid" value="' . $listId . '">'
             . '<button type="submit" name="cmd" value="' . htmlspecialchars($command) . '">'
@@ -94,7 +94,8 @@ final class BuildingQueueView
      * every second: the "Interrupt" form next to it is static HTML. (The script
      * used to rebuild the form with innerHTML every second, so a click on the
      * button was usually lost because the button was replaced under the cursor.)
-     * When the countdown ends, the page shows a link and reloads itself.
+     * The cancel form (#blc-cancel) disappears as soon as 0:00:00 is shown; when the countdown
+     * ends, the page shows a link and reloads itself.
      */
     public static function script($CallProgram, $languageStrings): string
     {
@@ -113,6 +114,10 @@ final class BuildingQueueView
             var label = document.getElementById('blc-time');
             if (!label) { return; }
             var left = Math.round((end - Date.now()) / 1000);
+            if (left <= 0) {
+                var cancel = document.getElementById('blc-cancel');
+                if (cancel) { cancel.hidden = true; }
+            }
             if (left < 0) {
                 label.innerHTML = {$done};
                 window.setTimeout(function () { document.location.href = {$page}; }, 2000);
