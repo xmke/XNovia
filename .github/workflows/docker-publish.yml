@@ -62,7 +62,9 @@ jobs:
           docker run --rm -v "$PWD:/app" -w /app composer:2             install --no-interaction --no-progress --ignore-platform-reqs
           # Vulnerable or abandoned dependencies stop the release.
           docker run --rm -v "$PWD:/app" -w /app -e COMPOSER_AUDIT_ABANDONED=fail composer:2 audit --locked
-          docker run --rm -v "$PWD:/app" -w /app php:8.5-cli php vendor/bin/phpunit
+          # The bare php image lacks bcmath, which the game code needs (see docker/php-extensions.sh).
+          docker run --rm -v "$PWD:/app" -w /app php:8.5-cli sh -c \
+            'docker-php-ext-install bcmath > /dev/null && php vendor/bin/phpunit'
 
       - name: Increment the version
         id: version
