@@ -10,6 +10,10 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\PlanetSelection;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Core\Universe;
+use Xmke\Xnova\Lobby\Account;
+use Xmke\Xnova\Lobby\Universes;
+use Xmke\Xnova\Lobby\UniverseSettings;
 use Xmke\Xnova\Game\DueEvents;
 use Xmke\Xnova\Game\Fleet\FleetProcessor;
 use Xmke\Xnova\Game\Missile\MissileImpacts;
@@ -64,7 +68,7 @@ final class Kernel
     /** URL of a page of the game, e.g. Kernel::url('buildings', ['mode' => 'research']). */
     public static function url(string $page, array $query = []): string
     {
-        return 'index.php?' . http_build_query(['page' => $page] + $query);
+        return 'index.php?' . str_replace('%2F', '/', http_build_query(['page' => $page] + $query));
     }
 
     private static function sendHeaders(): void
@@ -108,23 +112,62 @@ final class Kernel
             Csrf::requirePost();
         }
 
+        // Lobby settings; the settings of the universe are merged in once it is known.
         $game_config = Config::all();
         if (($game_config['debug'] ?? '0') === '1') {
             Database::enableQueryLog();
         }
+        $migrationsPending = \Xmke\Xnova\Install\Migrator::isPending($game_config);
+        if ($migrationsPending && $route->identity === Identity::None && !$route->light && PHP_SAPI !== 'cli') {
+            // Sign-in and registration read the new schema: wait for the update.
+            http_response_code(503);
+            header('Retry-After: 120');
+            Language::load('system');
+            Page::message($lang['sys_update_pending'], $game_config['game_name'] ?? 'XNovia');
+        }
 
         if ($route->identity !== Identity::None && PHP_SAPI !== 'cli') {
-            $result = CurrentUser::check($IsUserChecked);
-            $IsUserChecked = $result['state'];
-            $user = $result['record'];
+            try {
+                Account::set(Account::fromSession());
+            } catch (\RuntimeException $exception) {
+                // Database older than the lobby: no account can be read before the update.
+                if (!$migrationsPending) {
+                    throw $exception;
+                }
+                http_response_code(503);
+                header('Retry-After: 120');
+                Language::load('system');
+                Page::message($lang['sys_update_pending'], $game_config['game_name'] ?? 'XNovia');
+            }
+            $account = Account::current();
+            if ($account !== null && Account::isBanned($account)) {
+                CurrentUser::bannedPage((int) $account['banned_until']);
+            }
+            if ($account !== null && $route->identity !== Identity::Account) {
+                $user = self::enterUniverse();
+                $IsUserChecked = $user !== [];
+                $game_config = Config::all();
+            }
         }
+        UniverseSettings::defineSize($game_config);
 
         Language::load('system');
         Language::load('tech');
 
-        if (empty($user) && $route->identity === Identity::Required && PHP_SAPI !== 'cli') {
-            header('Location: ' . self::url('login'));
-            exit;
+        if (PHP_SAPI !== 'cli') {
+            if (Account::current() === null && in_array($route->identity, [Identity::Required, Identity::Account], true)) {
+                header('Location: ' . self::url('login'));
+                exit;
+            }
+            // Signed in, but no universe chosen (or no longer allowed): back to the lobby.
+            if (empty($user) && $route->identity === Identity::Required) {
+                header('Location: ' . self::url('lobby'));
+                exit;
+            }
+            if ($route->lobbyAdmin && !Account::isLobbyAdmin()) {
+                http_response_code(404);
+                exit;
+            }
         }
 
         // Administration pages: staff only, whatever the page checks itself (higher levels).
@@ -135,7 +178,6 @@ final class Kernel
 
         // Code newer than the database: players wait, administrators reach the administration
         // (admin/migrations applies the update; the Docker images apply it at start).
-        $migrationsPending = \Xmke\Xnova\Install\Migrator::isPending($game_config);
         if (PHP_SAPI !== 'cli' && $route->identity !== Identity::None && $migrationsPending
             && (empty($user) || (int) $user['authlevel'] < LEVEL_ADMIN || !$route->admin)) {
             http_response_code(503);
@@ -166,6 +208,7 @@ final class Kernel
         }
         // Ranks and alliance totals follow the points every few minutes (no query in between).
         Scoreboard::refreshRanks($dueAt);
+        \Xmke\Xnova\Game\PlayerCleanup::run($dueAt);
 
         // All planets and moons of the player in one query (current planet, planet selector,
         // overview); loaded after the fleets so arrivals are included.
@@ -175,7 +218,7 @@ final class Kernel
             $planetrow = PlayerPlanets::find((int) $user['id'], (int) $user['id_planet']);
             if ($planetrow !== null) {
                 $user['current_planet'] = $planetrow['id'];
-                Database::query('UPDATE {{table}} SET current_planet = ? WHERE id = ?', 'users', [$planetrow['id'], $user['id']]);
+                Database::query('UPDATE {{table}} SET current_planet = ? WHERE universe_id = {{universe}} AND id = ?', 'users', [$planetrow['id'], $user['id']]);
             }
         }
         if ($planetrow === null) {
@@ -183,6 +226,30 @@ final class Kernel
             exit;
         }
         PlanetFields::refresh($planetrow);
+    }
+
+    /**
+     * Select the universe of the session for the request and return the account's player
+     * there, or [] (and forget the universe) when it cannot be entered any more.
+     *
+     * @return array<string, mixed>
+     */
+    private static function enterUniverse(): array
+    {
+        $id = (int) ($_SESSION['universe_id'] ?? 0);
+        $universe = $id > 0 ? Universes::find($id) : null;
+        if ($universe === null) {
+            unset($_SESSION['universe_id']);
+            return [];
+        }
+        Universe::set($id);
+        $player = CurrentUser::check();
+        if ($player === [] || !Universes::canEnter($universe, $player, Account::isLobbyAdmin(), time())) {
+            Universe::set(null);
+            unset($_SESSION['universe_id']);
+            return [];
+        }
+        return $player;
     }
 
     /** Moderator, operator or administrator. */

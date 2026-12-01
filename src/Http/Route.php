@@ -15,6 +15,7 @@ final readonly class Route
      * @param bool $light skip the fleet processing and the planet loading (logout, cache tool)
      * @param bool $loginPage the sign-in page (no side menu)
      * @param bool $cli may also run from the command line: php index.php page=<name>
+     * @param bool $lobbyAdmin lobby administration (accounts flagged lobby_admin only)
      */
     public function __construct(
         public string $controller,
@@ -25,6 +26,7 @@ final readonly class Route
         public bool $cli = false,
    // false only for endpoints browsers post to by themselves (CSP reports): they change nothing.
    public bool $csrf = true,
+        public bool $lobbyAdmin = false,
     ) {
     }
 }

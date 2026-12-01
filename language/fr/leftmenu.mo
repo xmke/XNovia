@@ -123,5 +123,5 @@ $lang['lm_ifo_fleet'] = "Flotte";
 $lang['lm_ifo_queue'] = "Queues";
 
 $lang['adm_migrations'] = "Migrations de la base";
-
+$lang['lm_lobby'] = 'Lobby (changer d\'univers)';
 ?>

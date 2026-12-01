@@ -22,28 +22,30 @@ final class Authentication
         return password_verify($password, $hash);
     }
 
-    public static function startSession(array $user): void
+    /** Sign the lobby account in (accounts row); the universe is chosen afterwards in the lobby. */
+    public static function startSession(array $account): void
     {
         session_regenerate_id(true);
         // A signed-in session starts its own lifetime (Security\Session).
         $_SESSION['started_at'] = $_SESSION['last_seen'] = time();
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['password_version'] = hash('sha256', $user['password']);
-        unset($_SESSION['csrf_token']);
+        $_SESSION['account_id'] = $account['id'];
+        $_SESSION['password_version'] = hash('sha256', $account['password']);
+        unset($_SESSION['csrf_token'], $_SESSION['universe_id']);
     }
 
-    public static function newToken(array $user, string $purpose, int $seconds): string
+    /** One-time code of an account (accounts row): remember-me, email check, password reset. */
+    public static function newToken(array $account, string $purpose, int $seconds): string
     {
         $token = bin2hex(random_bytes(32));
-        $version = $user['password'];
+        $version = $account['password'];
         if ($purpose === 'email' || $purpose === 'reset') {
-            $version .= "\0" . ($purpose === 'email' ? $user['email'] : $user['verified_email']);
+            $version .= "\0" . ($purpose === 'email' ? $account['email'] : $account['verified_email']);
         }
         $values = [hash('sha256', $token), hash('sha256', $version), time() + $seconds];
         Database::query(
-            'INSERT INTO {{table}} (user_id, purpose, token_hash, password_version, expires_at)
+            'INSERT INTO {{table}} (account_id, purpose, token_hash, password_version, expires_at)
              VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE token_hash = ?, password_version = ?, expires_at = ?',
-            'auth_tokens', [$user['id'], $purpose, ...$values, ...$values]
+            'auth_tokens', [$account['id'], $purpose, ...$values, ...$values]
         );
         return $token;
     }

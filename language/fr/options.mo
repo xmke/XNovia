@@ -95,8 +95,8 @@ $lang['show_report'] = "Voir rapport";
 $lang['delete_vacations'] = "Mode vacances / Effacer le compte";
 $lang['mode_vacations'] = "Activer le mode vacances";
 $lang['vacations_tip'] = "Le mode vacances est là pour vous protéger pendant votre absence.";
-$lang['deleteaccount'] = "Effacer le compte";
-$lang['deleteaccount_tip'] = "Ton compte sera complètement effacé dans 7 jours.";
+$lang['deleteaccount'] = "Quitter cet univers";
+$lang['deleteaccount_tip'] = "Ton joueur sera effacé de cet univers dans 7 jours. Ton compte du lobby et tes autres univers sont conservés.";
 $lang['save_settings'] = "Sauvegarder les changements";
 
 $lang['options_language_label'] = 'Langue de l’interface';
@@ -114,5 +114,5 @@ $lang['options_invalid_settings'] = 'Vérifiez les options saisies et réessayez
 $lang['options_current_password_required'] = 'Saisissez votre mot de passe actuel pour modifier votre adresse e-mail ou votre mot de passe.';
 $lang['options_username_taken'] = 'Ce nom de joueur est déjà utilisé.';
 $lang['options_vacation_blocked'] = 'Le mode vacances est indisponible tant que des flottes, constructions ou recherches sont en cours.';
-
+$lang['options_account_in_lobby'] = 'Identifiant, mot de passe et e-mail : page Mon compte du lobby';
 ?>

@@ -27,7 +27,17 @@ final class StatbuilderController implements \Xmke\Xnova\Http\Controller
         		Csrf::requirePost();
         	}
         	set_time_limit(0);
-        	$players = \Xmke\Xnova\Game\Score\Scoreboard::recalculateAll();
+        	if (PHP_SAPI === 'cli') {
+        		// Command line: every universe that is not archived.
+        		$players = 0;
+        		foreach (\Xmke\Xnova\Lobby\Universes::all() as $universe) {
+        			if (!\Xmke\Xnova\Lobby\Universes::isArchived($universe)) {
+        				$players += \Xmke\Xnova\Core\Universe::within((int) $universe['id'], static fn (): int => \Xmke\Xnova\Game\Score\Scoreboard::recalculateAll());
+        			}
+        		}
+        	} else {
+        		$players = \Xmke\Xnova\Game\Score\Scoreboard::recalculateAll();
+        	}
 
         	Page::adminMessage(sprintf($lang['adm_stat_done'], $players), $lang['adm_stat_title']);
         } else {

@@ -7,7 +7,6 @@ namespace Xmke\Xnova\Controller;
 
 use Xmke\Xnova\Core\Database;
 
-use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\UserText;
 use Xmke\Xnova\Security\Csrf;
@@ -34,7 +33,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
             Csrf::requirePost();
             $requested = $_POST['language'] ?? null;
             if (is_string($requested) && isset($languages[$requested])) {
-                Database::query('UPDATE {{table}} SET lang = ? WHERE id = ?', 'users', [$requested, $user['id']]);
+                \Xmke\Xnova\Lobby\AccountSettings::setLanguage((int) $user['account_id'], $requested);
                 $_SESSION['options_language_saved'] = true;
                 header('Location: index.php?page=options', true, 303);
                 exit;
@@ -48,10 +47,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         } elseif ($mode === 'change') {
             Csrf::requirePost();
             $result = self::savePlayerOptions($user, $_POST, $game_config);
-            $passwordChanged = $result === 'succeful_changepass';
-            if ($passwordChanged) {
-                Authentication::setRememberCookie('', time() - 3600);
-            } elseif ($result !== 'succeful_save') {
+            if ($result !== 'succeful_save') {
                 http_response_code(400);
             }
             Page::message($lang[$result], $lang['Options']);
@@ -68,7 +64,6 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         $parse['language_form'] = $MustacheEngine->render(Template::get('options_language'), $parse);
 
         $parse['opt_usern_data'] = $user['username'];
-        $parse['opt_mail1_data'] = $user['email'];
         $parse['opt_probe_data'] = $user['spy_probe_count'];
         $parse['opt_toolt_data'] = $user['settings_tooltiptime'];
         $parse['opt_fleet_data'] = $user['settings_fleetactions'];
@@ -95,7 +90,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         return Database::transaction(static function () use ($userId): bool {
             $changed = Database::query(
                 'UPDATE {{table}} SET vacation_mode = 0, vacation_until = 0
-             WHERE id = ? AND vacation_mode = 1 AND vacation_until <= ?',
+             WHERE universe_id = {{universe}} AND id = ? AND vacation_mode = 1 AND vacation_until <= ?',
                 'users', [$userId, time()]
             );
             if ($changed->rowCount() !== 1) {
@@ -105,7 +100,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
             Database::query(
                 'UPDATE {{table}} SET energy_used = 10, energy_max = 10, metal_mine_percent = 10,
              crystal_mine_percent = 10, deuterium_synthesizer_percent = 10, solar_plant_percent = 10,
-             fusion_plant_percent = 10, solar_satellite_percent = 10 WHERE id_owner = ? AND planet_type = 1',
+             fusion_plant_percent = 10, solar_satellite_percent = 10 WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
                 'planets', [$userId]
             );
             return true;
@@ -114,33 +109,15 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
 
     private static function savePlayerOptions(array $user, array $input, array $config): string
     {
-        $email = $input['db_email'] ?? '';
+        // Sign-in name, password and email belong to the lobby account (page lobby/account).
         $username = $input['db_character'] ?? '';
-        $password = $input['newpass1'] ?? '';
-        $confirmation = $input['newpass2'] ?? '';
-        if (!is_string($email) || !is_string($username) || !is_string($password) || !is_string($confirmation)) {
+        if (!is_string($username)) {
             return 'options_invalid_settings';
         }
-
         $username = $username === '' || $username === $user['username'] ? $user['username'] : UserText::sanitize($username);
-        $email = $email === '' ? $user['email'] : $email;
-        $emailChanged = $email !== $user['email'];
-        $passwordChanged = $password !== '' || $confirmation !== '';
-        if (mb_strlen($username) > 64 || ($emailChanged && (strlen($email) > 64 || !filter_var($email, FILTER_VALIDATE_EMAIL)))
-            || ($passwordChanged && ($password !== $confirmation || mb_strlen($password) < 8 || mb_strlen($password) > 40))) {
+        if ($username !== $user['username'] && preg_match(\Xmke\Xnova\Lobby\PlayerFactory::NAME_PATTERN, $username) !== 1) {
             return 'options_invalid_settings';
         }
-
-        $checkPassword = $emailChanged || $passwordChanged;
-        $currentPassword = $input['db_password'] ?? null;
-        // A stolen session must not allow guessing the password it does not know.
-        if ($checkPassword && !\Xmke\Xnova\Security\RateLimit::hit(['password-check:' . (int) $user['id'] => 10], 900)) {
-            \Xmke\Xnova\Security\RateLimit::refuse();
-        }
-        if ($checkPassword && (!is_string($currentPassword) || !Authentication::verify($currentPassword, $user['password']))) {
-            return 'options_current_password_required';
-        }
-        $passwordHash = $passwordChanged ? Authentication::hash($password) : null;
         $userId = (int) $user['id'];
         $enabled = static fn(string $key): int => (int) (($input[$key] ?? null) === 'on');
         $number = static function (string $key) use ($input, $user): int {
@@ -156,27 +133,26 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         $vacation = $enabled('vacation_mode');
 
         return Database::transaction(static function () use (
-            $user, $userId, $config, $username, $email, $checkPassword, $passwordHash, $vacation, $sort, $order, $number, $enabled
+            $user, $userId, $config, $username, $vacation, $sort, $order, $number, $enabled
         ): string {
-            $current = Database::fetch('SELECT username, email, password, vacation_mode FROM {{table}} WHERE id = ? FOR UPDATE', 'users', [$userId]);
+            $current = Database::fetch('SELECT username, vacation_mode, delete_at FROM {{table}} WHERE universe_id = {{universe}} AND id = ? FOR UPDATE', 'users', [$userId]);
             if ($current === null || (int) $current['vacation_mode'] === 1) {
                 return 'You_cant_exit_vmode';
             }
-            if ($current['username'] !== $user['username'] || $current['email'] !== $user['email']
-                || ($checkPassword && !hash_equals($current['password'], $user['password']))) {
+            if ($current['username'] !== $user['username']) {
                 return 'options_invalid_settings';
             }
             if ($username !== $current['username'] && Database::fetch(
-                'SELECT 1 FROM {{table}} WHERE username = ? AND id <> ? LIMIT 1', 'users', [$username, $userId]
+                'SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND username = ? AND id <> ? LIMIT 1', 'users', [$username, $userId]
             ) !== null) {
                 return 'options_username_taken';
             }
 
             if ($vacation) {
                 $activity = Database::fetch(
-                    'SELECT EXISTS(SELECT 1 FROM {{table}}fleets WHERE fleet_owner = ? OR fleet_target_owner = ? OR fleet_taget_owner = ?)
-                     OR EXISTS(SELECT 1 FROM {{table}}planets WHERE id_owner = ? AND b_building <> 0)
-                     OR EXISTS(SELECT 1 FROM {{table}}users WHERE id = ? AND b_tech_planet <> 0) AS active',
+                    'SELECT EXISTS(SELECT 1 FROM {{table}}fleets WHERE universe_id = {{universe}} AND (fleet_owner = ? OR fleet_target_owner = ? OR fleet_taget_owner = ?))
+                     OR EXISTS(SELECT 1 FROM {{table}}planets WHERE universe_id = {{universe}} AND id_owner = ? AND b_building <> 0)
+                     OR EXISTS(SELECT 1 FROM {{table}}users WHERE universe_id = {{universe}} AND id = ? AND b_tech_planet <> 0) AS active',
                     '', array_fill(0, 5, $userId)
                 );
                 if ($activity['active']) {
@@ -188,26 +164,26 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
                     'UPDATE {{table}} SET metal_perhour = ?, crystal_perhour = ?, deuterium_perhour = ?,
                  energy_used = 0, energy_max = 0, metal_mine_percent = 0, crystal_mine_percent = 0,
                  deuterium_synthesizer_percent = 0, solar_plant_percent = 0, fusion_plant_percent = 0,
-                 solar_satellite_percent = 0 WHERE id_owner = ? AND planet_type = 1',
+                 solar_satellite_percent = 0 WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
                     'planets', [$income, $income, $income, $userId]
                 );
             }
 
+            $leaving = $enabled('delete_account');
+            $deleteAt = $leaving ? ((int) $current['delete_at'] ?: time() + \Xmke\Xnova\Game\PlayerCleanup::DELAY) : 0;
             Database::query(
-                'UPDATE {{table}} SET username = ?, password = COALESCE(?, password),
-             verified_email = CASE WHEN BINARY email = BINARY ? THEN verified_email ELSE NULL END,
-             email = ?, planet_sort = ?, planet_sort_order = ?, spy_probe_count = ?,
+                'UPDATE {{table}} SET username = ?, planet_sort = ?, planet_sort_order = ?, spy_probe_count = ?,
              settings_tooltiptime = ?, settings_fleetactions = ?, settings_allylogo = ?,
              settings_esp = ?, settings_wri = ?, settings_bud = ?, settings_mis = ?,
-             vacation_mode = ?, vacation_until = ?, delete_account = ?
-             WHERE id = ?',
-                'users', [$username, $passwordHash, $email, $email, $sort, $order, $number('spy_probe_count'),
+             vacation_mode = ?, vacation_until = ?, delete_account = ?, delete_at = ?
+             WHERE universe_id = {{universe}} AND id = ?',
+                'users', [$username, $sort, $order, $number('spy_probe_count'),
                     $number('settings_tooltiptime'), $number('settings_fleetactions'), $enabled('settings_allylogo'),
                     $enabled('settings_esp'), $enabled('settings_wri'), $enabled('settings_bud'), $enabled('settings_mis'),
-                    $vacation, $vacation ? time() + 172800 : 0, $enabled('delete_account'), $userId]
+                    $vacation, $vacation ? time() + 172800 : 0, $leaving, $deleteAt, $userId]
             );
 
-            return $passwordHash !== null ? 'succeful_changepass' : 'succeful_save';
+            return 'succeful_save';
         });
     }
 }

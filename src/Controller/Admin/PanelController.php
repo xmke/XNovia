@@ -43,7 +43,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                 $changed = Database::query(
                     'UPDATE {{table}} AS target JOIN {{table}} AS actor ON actor.id = ?
              SET target.authlevel = ?
-             WHERE target.username = ? AND target.id <> actor.id
+             WHERE target.universe_id = {{universe}} AND actor.universe_id = {{universe}} AND target.username = ? AND target.id <> actor.id
              AND actor.authlevel >= ? AND target.authlevel < actor.authlevel AND ? < actor.authlevel',
                     'users', [$user['id'], $level, $player, LEVEL_MODERATOR, $level]
                 );
@@ -59,11 +59,11 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                 switch ($_GET['result']){
                     case 'usr_search':
                         $pattern = (string) ($_GET['player'] ?? '');
-                        $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', [Database::containsPattern($pattern)]);
+                        $SelUser = Database::fetch('SELECT u.*, a.email FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`username` LIKE ? LIMIT 1;', '', [Database::containsPattern($pattern)]);
                         if ($SelUser === null) {
                             Page::adminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
                         }
-                        $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$SelUser['id_planet']]);
+                        $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$SelUser['id_planet']]);
 
                         $bloc                   = $lang;
                         $bloc['answer1']        = $SelUser['id'];
@@ -79,11 +79,11 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
 
                     case 'usr_data':
                         $pattern = (string) ($_GET['player'] ?? '');
-                        $SelUser = Database::fetch('SELECT * FROM {{table}} WHERE `username` LIKE ? LIMIT 1;', 'users', [Database::containsPattern($pattern)]);
+                        $SelUser = Database::fetch('SELECT u.*, a.email FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`username` LIKE ? LIMIT 1;', '', [Database::containsPattern($pattern)]);
                         if ($SelUser === null) {
                             Page::adminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
                         }
-                        $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$SelUser['id_planet']]);
+                        $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$SelUser['id_planet']]);
 
                         $bloc                    = $lang;
                         $bloc['answer1']         = $SelUser['id'];
@@ -98,7 +98,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
 
                         $parse['adm_sub_form2']  = "<table><tbody>";
                         $parse['adm_sub_form2'] .= "<tr><td colspan=\"4\" class=\"c\">".$lang['adm_colony']."</td></tr>";
-                        $MatchedUserColony = Database::query('SELECT * FROM {{table}} WHERE `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
+                        $MatchedUserColony = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
                         while ( $Colony = $MatchedUserColony->fetch(PDO::FETCH_ASSOC) ) {
                             if ($Colony['id'] != $SelUser['id_planet']) {
                                 $parse['adm_sub_form2'] .= "<tr><th>".$Colony['id']."</th>";
@@ -127,12 +127,12 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
 
                     case 'ip_search':
                         $pattern = isset($_GET['ip']) ? $_GET['ip'] : '';
-                        $SelUser    = Database::query('SELECT * FROM {{table}} WHERE `user_lastip` = ? LIMIT 10;', 'users', [$pattern]);
+                        $SelUser    = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `user_lastip` = ? LIMIT 10;', 'users', [$pattern]);
                         $bloc                   = $lang;
                         $bloc['adm_this_ip']    = $pattern;
                         $bloc['adm_plyer_lst'] = "";
                         while ( $MatchedUser = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
-                            $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE `id` = ?;', 'planets', [$MatchedUser['id_planet']]);
+                            $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$MatchedUser['id_planet']]);
                             $bloc['adm_plyer_lst'] .= "<tr><th>".Html::escape($MatchedUser['username'])."</th><th>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".Html::escape($MatchedUserHome['name'])."</th></tr>";
                         }
                         $SubPanelTPL            = Template::get('admin/admin_panel_asw2');

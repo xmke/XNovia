@@ -97,8 +97,8 @@ $lang['show_report'] = "Show report";
 $lang['delete_vacations'] = "Vacation Mode/Delete Account";
 $lang['mode_vacations'] = "Activate Vaction Mode";
 $lang['vacations_tip'] = "The vacation mode is there to protect you during your absence.";
-$lang['deleteaccount'] = "Delete Account";
-$lang['deleteaccount_tip'] = "Your account will be completely erased in 7 days.";
+$lang['deleteaccount'] = "Leave this universe";
+$lang['deleteaccount_tip'] = "Your player will be erased from this universe in 7 days. Your lobby account and your other universes are kept.";
 $lang['save_settings'] = "Save change's";
 
 $lang['options_language_label'] = 'Interface language';
@@ -116,5 +116,5 @@ $lang['options_invalid_settings'] = 'Check the submitted settings and try again.
 $lang['options_current_password_required'] = 'Enter your current password to change your email address or password.';
 $lang['options_username_taken'] = 'This player name is already in use.';
 $lang['options_vacation_blocked'] = 'Vacation mode is unavailable while fleets, construction or research are active.';
-
+$lang['options_account_in_lobby'] = 'Sign-in name, password and email: My account page of the lobby';
 ?>

@@ -165,58 +165,58 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     			}
 
     			// Game activation
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_disable\';', 'config', [$game_config['game_disable']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'close_reason\';', 'config', [$game_config['close_reason']]);
+    			self::save('game_disable', $game_config['game_disable']);
+    			self::save('close_reason', $game_config['close_reason']);
 
     		//Stats
 
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'stat_settings\';', 'config', [$game_config['stat_settings']]);
+    			self::save('stat_settings', $game_config['stat_settings']);
     			// Stored points are worth the new number of resources from now on.
     			\Xmke\Xnova\Game\Score\Scoreboard::rescale($previousResourcesPerPoint, (float) $game_config['stat_settings']);
 
 
     				// Game configuration
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'forum_url\';', 'config', [$game_config['forum_url']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_name\';', 'config', [$game_config['game_name']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'game_speed\';', 'config', [$game_config['game_speed']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'fleet_speed\';', 'config', [$game_config['fleet_speed']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'resource_multiplier\';', 'config', [$game_config['resource_multiplier']]);
+    			self::save('forum_url', $game_config['forum_url']);
+    			self::save('game_name', $game_config['game_name']);
+    			self::save('game_speed', $game_config['game_speed']);
+    			self::save('fleet_speed', $game_config['fleet_speed']);
+    			self::save('resource_multiplier', $game_config['resource_multiplier']);
 
     			// Page Generale
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewNewsFrame\';', 'config', [$game_config['OverviewNewsFrame']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewNewsText\';', 'config', [$game_config['OverviewNewsText']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewBanner\';', 'config', [$game_config['OverviewBanner']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'OverviewClickBanner\';', 'config', [$game_config['OverviewClickBanner']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'ForumBannerFrame\';', 'config', [$game_config['ForumBannerFrame']]);
+    			self::save('OverviewNewsFrame', $game_config['OverviewNewsFrame']);
+    			self::save('OverviewNewsText', $game_config['OverviewNewsText']);
+    			self::save('OverviewBanner', $game_config['OverviewBanner']);
+    			self::save('OverviewClickBanner', $game_config['OverviewClickBanner']);
+    			self::save('ForumBannerFrame', $game_config['ForumBannerFrame']);
 
     			//Banner.
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'banner_source_post\';', 'config', [$game_config['banner_source_post']]);
+    			self::save('banner_source_post', $game_config['banner_source_post']);
 
     			// Additional menu link.
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_enable\';', 'config', [$game_config['link_enable']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_name\';', 'config', [$game_config['link_name']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'link_url\';', 'config', [$game_config['link_url']]);
+    			self::save('link_enable', $game_config['link_enable']);
+    			self::save('link_name', $game_config['link_name']);
+    			self::save('link_url', $game_config['link_url']);
 
     			// Planet options
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'initial_fields\';', 'config', [$game_config['initial_fields']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'metal_basic_income\';', 'config', [$game_config['metal_basic_income']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'crystal_basic_income\';', 'config', [$game_config['crystal_basic_income']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'deuterium_basic_income\';', 'config', [$game_config['deuterium_basic_income']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'energy_basic_income\';', 'config', [$game_config['energy_basic_income']]);
+    			self::save('initial_fields', $game_config['initial_fields']);
+    			self::save('metal_basic_income', $game_config['metal_basic_income']);
+    			self::save('crystal_basic_income', $game_config['crystal_basic_income']);
+    			self::save('deuterium_basic_income', $game_config['deuterium_basic_income']);
+    			self::save('energy_basic_income', $game_config['energy_basic_income']);
 
     			//Bot antimulti
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_name\';', 'config', [$game_config['bot_name']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'bot_address\';', 'config', [$game_config['bot_address']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'ban_duration\';', 'config', [$game_config['ban_duration']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_bot\';', 'config', [$game_config['enable_bot']]);
+    			self::save('bot_name', $game_config['bot_name']);
+    			self::save('bot_address', $game_config['bot_address']);
+    			self::save('ban_duration', $game_config['ban_duration']);
+    			self::save('enable_bot', $game_config['enable_bot']);
 
     			//Check enabled pages.
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_announces\';', 'config', [$game_config['enable_announces']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_marchand\';', 'config', [$game_config['enable_marchand']]);
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'enable_notes\';', 'config', [$game_config['enable_notes']]);
+    			self::save('enable_announces', $game_config['enable_announces']);
+    			self::save('enable_marchand', $game_config['enable_marchand']);
+    			self::save('enable_notes', $game_config['enable_notes']);
 
     			// Mode Debug
-    			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` =\'debug\'', 'config', [$game_config['debug']]);
+    			self::save('debug', $game_config['debug']);
     			Page::adminMessage('Options changees avec succes !', 'Succes');
     		} else {
 
@@ -269,5 +269,17 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
     	}
     	die;
+    }
+
+    /**
+     * Settings of this universe; the lobby settings (Core\Config::LOBBY_SETTINGS, shared by every
+     * universe) change only for lobby administrators.
+     */
+    private static function save(string $name, mixed $value): void
+    {
+        if (in_array($name, \Xmke\Xnova\Core\Config::LOBBY_SETTINGS, true) && !\Xmke\Xnova\Lobby\Account::isLobbyAdmin()) {
+            return;
+        }
+        \Xmke\Xnova\Core\Config::set($name, (string) $value);
     }
 }

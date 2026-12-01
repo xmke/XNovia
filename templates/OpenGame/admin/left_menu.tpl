@@ -3,6 +3,7 @@
 <br>
 <table class="xn-menu-table">
 <tr><td class="xn-menu-server">{{servername}}<br>(<a href="index.php?page=changelog" class="xn-menu-release">{{XNovaRelease}}</a>)</td></tr>
+<tr><td><a href="index.php?page=lobby">{{lm_lobby}}</a></td></tr>
 <tr><td class="xn-menu-title">{{admin}}</td></tr>
 <tr><td><a href="index.php?page=admin/overview" accesskey="v">{{adm_over}}</a></td></tr>
 <tr><td class="xn-menu-title">{{player}}</td></tr>

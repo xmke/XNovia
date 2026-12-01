@@ -3,6 +3,7 @@
 <br>
 <table class="xn-menu-table">
 <tr><td colspan="2" class="xn-menu-server">{{servername}}<br>(<a href="index.php?page=changelog" class="xn-menu-release">{{XNovaRelease}}</a>)</td></tr>
+<tr><td colspan="2"><a href="index.php?page=lobby" class="xn-menu-lobby">{{lm_lobby}}</a></td></tr>
 <tr><td colspan="2" class="xn-menu-title">{{devlp}}</td></tr>
 <tr><td colspan="2"><a href="index.php?page=overview" accesskey="g">{{Overview}}</a></td></tr>
 <tr><td colspan="2" class="xn-menu-separator"></td></tr>
@@ -10,7 +11,9 @@
 <tr><td colspan="2"><a href="index.php?page=buildings&mode=research" accesskey="r">{{Research}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=buildings&mode=fleet" accesskey="f">{{Shipyard}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=buildings&mode=defense" accesskey="d">{{Defense}}</a></td></tr>
+{{#enable_officers}}
 <tr><td colspan="2"><a href="index.php?page=officers" accesskey="o">{{Officers}}</a></td></tr>
+{{/enable_officers}}
 {{#enable_marchand}}
 <tr><td colspan="2"><a href="index.php?page=merchant">{{Merchant}}</a></td></tr>
 {{/enable_marchand}}

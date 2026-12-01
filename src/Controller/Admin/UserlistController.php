@@ -34,7 +34,7 @@ final class UserlistController implements \Xmke\Xnova\Http\Controller
         		$PageTPL = Template::get('admin/userlist_body');
         		$RowsTPL = Template::get('admin/userlist_rows');
 
-        		$query   = Database::query("SELECT `id`, `username`, `email`, `user_lastip`, `register_time`, `onlinetime`, `banned_until`, `banned`, authlevel FROM {{table}} ORDER BY `". $TypeSort ."` ASC", 'users');
+        		$query   = Database::query("SELECT u.`id`, u.`username`, a.`email`, u.`user_lastip`, u.`register_time`, u.`onlinetime`, u.`banned_until`, u.`banned`, u.authlevel FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} ORDER BY " . ($TypeSort === 'email' ? 'a' : 'u') . ".`". $TypeSort ."` ASC", '');
 
         		$parse                 = $lang;
         		$parse['adm_ul_table'] = "";
