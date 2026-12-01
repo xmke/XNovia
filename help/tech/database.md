@@ -12,7 +12,9 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 
 | Table | Content |
 |---|---|
-| `users` | Accounts: name, password hash, email, staff level, current planet, options, vacation mode, ban flag, officers (`rpg_*`), officer experience (`xp_miner`, `xp_raid`, `lvl_miner`, `lvl_raid`, `rpg_points`), alliance and rank. |
+| `accounts` | Lobby accounts: sign-in name, password hash, email and verified email, language, lobby administrator flag, lobby ban (`banned`, `banned_until`, `ban_reason`). |
+| `universes` | Universes of the lobby: name, creation and opening dates, registration open, archive date. Their settings are `config` rows with their `universe_id`. |
+| `users` | Players: one per account (`account_id`) and universe; name in the universe, staff level of the universe, current planet, options, vacation mode, ban flag, officers (`rpg_*`), officer experience (`xp_miner`, `xp_raid`, `lvl_miner`, `lvl_raid`, `rpg_points`), alliance and rank. |
 | `users_tech` | One row per player (`uid`): the research levels. Created and deleted by triggers on `users`. |
 | `planets` | Planets **and** moon bodies (`planet_type` 1 = planet, 3 = moon): owner, coordinates, size, temperatures, resources, production levels, building levels, ships, defenses, building queue (`b_building_id`), shipyard queue (`b_hangar_id`), jump gate cooldown. |
 | `moons` | Moon records shown in the galaxy (name, coordinates, diameter, temperatures, destroyed flag), linked to the planet row of type 3. |
@@ -29,11 +31,21 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 | `announcements` | Trade announcements (announcements page). |
 | `banned` | Ban history: player, reason, author, start, end, email. |
 | `multi`, `declared` | Shared IP declarations. |
-| `config` | Game settings (key/value), cached in `cache/config.json`. |
+| `config` | Settings (key/value) by `universe_id`: 0 for the lobby settings shared by every universe (`Core\Config::LOBBY_SETTINGS`), the universe id for the others; cached in `cache/config-<universe>.json`. |
 | `errors` | Legacy error records, viewable in *Administration → Errors*. |
 | `auth_tokens` | Remember-me, password reset and email verification tokens (SHA-256 hashes). |
 | `auth_attempts` | Sign-in throttling buckets. |
 | `migrations` | Applied database migrations (id, date, game version). |
+
+## Universes
+
+Every game table (`Core\Database::UNIVERSE_TABLES`: every table above but `accounts`, `universes`,
+`config`, `errors`, `auth_*` and `migrations`) has a `universe_id` column without default value.
+Statements write `universe_id = {{universe}}`, which `Core\Database::query()` replaces by the
+universe of the request (`Core\Universe`, chosen in the lobby and kept in the session). A statement
+on a game table that does not name `universe_id` is refused before it reaches the database, and an
+insert that forgets it fails (no default value), so a universe never reads or changes the rows of
+another. Indexes on coordinates, times and names start with `universe_id`.
 
 ## Triggers and keys
 

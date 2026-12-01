@@ -15,7 +15,8 @@ browser ──► index.php ──► Http\Kernel::run()
                               │    ├─ Csrf::requirePost()       every POST must carry the session token
                               │    ├─ Config::all()             game settings (cached in cache/config.json)
                               │    ├─ Migrator::isPending()     database older than the code: 503 page
-                              │    ├─ CurrentUser::check()      signed-in player, bans, language
+                              │    ├─ Lobby\Account             signed-in lobby account, lobby ban
+                              │    ├─ Universe of the session   Core\Universe, its settings, CurrentUser::check() (player, ban)
                               │    ├─ DueEvents → FleetProcessor / MissileImpacts   fleets and missiles that arrived
                               │    ├─ Scoreboard::refreshRanks() ranks every few minutes
                               │    └─ PlanetSelection           current planet / moon, resource update
@@ -26,7 +27,10 @@ browser ──► index.php ──► Http\Kernel::run()
   administration pages are `index.php?page=admin/<name>`.
 * `Xmke\Xnova\Http\Routes` lists every page with a `Route`:
   * `controller`: class implementing `Http\Controller::handle(): void`;
-  * `identity`: `Identity::Required` (signed-in player), `Optional` or `None`;
+  * `identity`: `Identity::Required` (player of the universe of the session: visitors go to the
+    login page, accounts without a universe to the lobby), `Account` (lobby pages: signed-in
+    account, no universe), `Optional` or `None`;
+  * `lobbyAdmin`: lobby administration (accounts flagged `lobby_admin`);
   * `admin`: administration layout, access restricted to staff levels;
   * `light`: skip fleet processing and planet loading (logout, small tools);
   * `loginPage`: sign-in layout without the side menu;

@@ -139,6 +139,15 @@ In the GitHub repository settings (*Secrets and variables → Actions*):
 
 Under *Settings → Actions → General → Workflow permissions*, allow read and write permissions.
 
+## Updating to the lobby (migration 0004_lobby)
+
+Migration `0004_lobby` turns the installation into universe 1 of the lobby: every player gets a
+lobby account with the same id, name, password and email (a later duplicate name gets `-<id>`
+appended), administrators (staff level 3) become lobby administrators, and every game table gets
+`universe_id = 1`. The sign-in pages read the new tables, so apply it with `php install/cli.php`
+(the Docker images do it at start) rather than from the administration page. Back up first: the
+migration moves the password and email columns out of `users`.
+
 ## Updating an installation
 
 | Installation | Steps |
