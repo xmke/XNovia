@@ -17,13 +17,13 @@ final class RecordsController implements \Xmke\Xnova\Http\Controller
     {
         global $lang, $MustacheEngine, $resource;
 
-        $cacheFile = ROOT_PATH . 'cache/' . 'records.cache';
+        $cacheFile = ROOT_PATH . 'cache/' . 'records.json';
         $timeDelay = 21600; // 21600s = 6h
         Language::load('records');
 
         $parse = [];
         if (is_file($cacheFile) && is_readable($cacheFile) && time() - filemtime($cacheFile) <= $timeDelay) {
-            $parse = \Xmke\Xnova\Common\SerializedArray::decode((is_readable($cacheFile) ? file_get_contents($cacheFile) : false));
+            $parse = \Xmke\Xnova\Common\JsonArray::decode((string) file_get_contents($cacheFile));
         }
         if ($parse === [])
         {
@@ -136,7 +136,7 @@ SQL;
             }
 
             if (is_writable(dirname($cacheFile)) && (!is_file($cacheFile) || is_writable($cacheFile))) {
-                file_put_contents($cacheFile, serialize($parse), LOCK_EX);
+                file_put_contents($cacheFile, \Xmke\Xnova\Common\JsonArray::encode($parse), LOCK_EX);
             }
         }
 

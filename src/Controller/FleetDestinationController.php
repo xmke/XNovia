@@ -92,7 +92,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         	$page .= "<form action=\"index.php?page=fleet_mission\" method=\"post\">";
         	$page .= $FleetHiddenBlock;
         	$page .= "<input type=\"hidden\" name=\"speedallsmin\"   value=\"". $speedallsmin ."\" />";
-        	$page .= "<input type=\"hidden\" name=\"usedfleet\"      value=\"". str_rot13(base64_encode(serialize($fleet['fleetarray']))) ."\" />";
+        	$page .= "<input type=\"hidden\" name=\"usedfleet\"      value=\"". \Xmke\Xnova\View\Html::escape(\Xmke\Xnova\Common\JsonArray::encode($fleet['fleetarray'])) ."\" />";
         	$page .= "<input type=\"hidden\" name=\"thisgalaxy\"     value=\"". $planetrow['galaxy'] ."\" />";
         	$page .= "<input type=\"hidden\" name=\"thissystem\"     value=\"". $planetrow['system'] ."\" />";
         	$page .= "<input type=\"hidden\" name=\"thisplanet\"     value=\"". $planetrow['planet'] ."\" />";

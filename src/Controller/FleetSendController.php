@@ -58,7 +58,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
 
         	$encodedFleet = $_POST['usedfleet'] ?? '';
         	$fleetarray = is_string($encodedFleet)
-                ? \Xmke\Xnova\Common\SerializedArray::decode(base64_decode(str_rot13($encodedFleet), true))
+                ? \Xmke\Xnova\Common\JsonArray::decode($encodedFleet)
                 : [];
 
         	if ($fleetarray === []) {

@@ -44,10 +44,10 @@ final class CalcController implements \Xmke\Xnova\Http\Controller
         }
 
         if (!empty($_POST['suma'])) {
-            if (!empty($_POST['edf'])) self::setCalculatorCookie('edf', serialize($_POST['edf']), time()+60*60*24*30);
-            if (!empty($_POST['inv'])) self::setCalculatorCookie('inv', serialize($_POST['inv']), time()+60*60*24*30);
-            if (!empty($_POST['han'])) self::setCalculatorCookie('han', serialize($_POST['han']), time()+60*60*24*30);
-            if (!empty($_POST['def'])) self::setCalculatorCookie('def', serialize($_POST['def']), time()+60*60*24*30);
+            if (!empty($_POST['edf'])) self::setCalculatorCookie('edf', \Xmke\Xnova\Common\JsonArray::encode((array) $_POST['edf']), time()+60*60*24*30);
+            if (!empty($_POST['inv'])) self::setCalculatorCookie('inv', \Xmke\Xnova\Common\JsonArray::encode((array) $_POST['inv']), time()+60*60*24*30);
+            if (!empty($_POST['han'])) self::setCalculatorCookie('han', \Xmke\Xnova\Common\JsonArray::encode((array) $_POST['han']), time()+60*60*24*30);
+            if (!empty($_POST['def'])) self::setCalculatorCookie('def', \Xmke\Xnova\Common\JsonArray::encode((array) $_POST['def']), time()+60*60*24*30);
 
             self::LoadCookies();
 
@@ -282,7 +282,7 @@ final class CalcController implements \Xmke\Xnova\Http\Controller
             if (isset($_POST[$name]) && is_array($_POST[$name])) {
                 return $_POST[$name];
             }
-            return \Xmke\Xnova\Common\SerializedArray::decode($_COOKIE[$name] ?? null);
+            return \Xmke\Xnova\Common\JsonArray::decode($_COOKIE[$name] ?? null);
         };
         $buildingLevels = $load('edf');
         $researchLevels = $load('inv');
