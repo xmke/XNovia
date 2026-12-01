@@ -39,7 +39,7 @@ final class MoonDestructionMission implements FleetMission
              }
 
              $QryTargetPlanet  = "SELECT * FROM {{table}} ";
-             $QryTargetPlanet .= "WHERE ";
+             $QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
              $QryTargetPlanet .= "`galaxy` = ? AND ";
              $QryTargetPlanet .= "`system` = ? AND ";
              $QryTargetPlanet .= "`planet` = ? AND ";
@@ -48,7 +48,7 @@ final class MoonDestructionMission implements FleetMission
 
              $TargetUserID     = $TargetPlanet['id_owner'];
              $QryDepPlanet  = "SELECT * FROM {{table}} ";
-             $QryDepPlanet .= "WHERE ";
+             $QryDepPlanet .= "WHERE universe_id = {{universe}} AND ";
              $QryDepPlanet .= "`galaxy` = ? AND ";
              $QryDepPlanet .= "`system` = ? AND ";
              $QryDepPlanet .= "`planet` = ? AND ";
@@ -57,20 +57,20 @@ final class MoonDestructionMission implements FleetMission
              $DepName     = Html::escape($DepPlanet['name']);
 
              $QryCurrentUser   = "SELECT * FROM {{table}} ";
-             $QryCurrentUser  .= "WHERE ";
+             $QryCurrentUser  .= "WHERE universe_id = {{universe}} AND ";
              $QryCurrentUser  .= "`id` = ?;";
              $CurrentUser      = Database::fetch($QryCurrentUser, 'users', [$FleetRow['fleet_owner']]);
              $CurrentUserID    = $CurrentUser['id'];
 
              $QryTargetUser    = "SELECT * FROM {{table}} ";
-             $QryTargetUser   .= "WHERE ";
+             $QryTargetUser   .= "WHERE universe_id = {{universe}} AND ";
              $QryTargetUser   .= "`id` = ?;";
              $TargetUser       = Database::fetch($QryTargetUser, 'users', [$TargetUserID]);
 
              $QryTargetTech    = "SELECT ";
              $QryTargetTech   .= "`military_tech`, `defence_tech`, `shield_tech` ";
              $QryTargetTech   .= "FROM {{table}} ";
-             $QryTargetTech   .= "WHERE ";
+             $QryTargetTech   .= "WHERE universe_id = {{universe}} AND ";
              $QryTargetTech   .= "`uid` = ?;";
 
              $TargetTechno     = Database::fetch($QryTargetTech, 'users_tech', [$TargetUserID]);
@@ -78,7 +78,7 @@ final class MoonDestructionMission implements FleetMission
              $QryCurrentTech   = "SELECT ";
              $QryCurrentTech  .= "`military_tech`, `defence_tech`, `shield_tech` ";
              $QryCurrentTech  .= "FROM {{table}} ";
-             $QryCurrentTech  .= "WHERE ";
+             $QryCurrentTech  .= "WHERE universe_id = {{universe}} AND ";
              $QryCurrentTech  .= "`uid` = ?;";
              $CurrentTechno    = Database::fetch($QryCurrentTech, 'users_tech', [$CurrentUserID]);
 
@@ -144,7 +144,7 @@ final class MoonDestructionMission implements FleetMission
                     $finalMessage = $lang['sys_destruc_reussi'];
 
                     //Remove the moon from the planet, moon and galaxy tables in that order.
-                    Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'planets', [$TargetPlanet['id']]);
+                    Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$TargetPlanet['id']]);
                     // The defender loses the moon's buildings and whatever survived the battle on it.
                     $remainingMoon = $TargetPlanet;
                     foreach ($TargetSet as $unit => $count) {
@@ -153,7 +153,7 @@ final class MoonDestructionMission implements FleetMission
                     (new ScoreChange())->planet($remainingMoon, -1)->apply((int) $TargetUserID);
                     $QryDeleteMoonRecord  = "UPDATE {{table}} SET ";
                     $QryDeleteMoonRecord .= "`destroyed` = '1' ";
-                    $QryDeleteMoonRecord .= "WHERE ";
+                    $QryDeleteMoonRecord .= "WHERE universe_id = {{universe}} AND ";
                     $QryDeleteMoonRecord .= "`galaxy` = ? AND ";
                     $QryDeleteMoonRecord .= "`system` = ? AND ";
                     $QryDeleteMoonRecord .= "`planet` = ? ";
@@ -162,7 +162,7 @@ final class MoonDestructionMission implements FleetMission
 
                     $QryResetGalaxyMoon  = "UPDATE {{table}} SET ";
                     $QryResetGalaxyMoon .= "`id_moon` = '0' ";
-                    $QryResetGalaxyMoon .= "WHERE ";
+                    $QryResetGalaxyMoon .= "WHERE universe_id = {{universe}} AND ";
                     $QryResetGalaxyMoon .= "`galaxy` = ? AND ";
                     $QryResetGalaxyMoon .= "`system` = ? AND ";
                     $QryResetGalaxyMoon .= "`planet` = ? ";
@@ -173,7 +173,7 @@ final class MoonDestructionMission implements FleetMission
                     //Redirect incoming fleets to the planet after the moon is destroyed.
                     $QryDetFleets1  = "UPDATE {{table}} SET ";
                     $QryDetFleets1 .= "`fleet_start_type` = '1' ";
-                    $QryDetFleets1 .= "WHERE ";
+                    $QryDetFleets1 .= "WHERE universe_id = {{universe}} AND ";
                     $QryDetFleets1 .= "`fleet_start_galaxy` = ? AND ";
                     $QryDetFleets1 .= "`fleet_start_system` = ? AND ";
                     $QryDetFleets1 .= "`fleet_start_planet` = ? ";
@@ -182,7 +182,7 @@ final class MoonDestructionMission implements FleetMission
 
                     $QryDetFleets2  = "UPDATE {{table}} SET ";
                     $QryDetFleets2 .= "`fleet_end_type` = '1' ";
-                    $QryDetFleets2 .= "WHERE ";
+                    $QryDetFleets2 .= "WHERE universe_id = {{universe}} AND ";
                     $QryDetFleets2 .= "`fleet_end_galaxy` = ? AND ";
                     $QryDetFleets2 .= "`fleet_end_system` = ? AND ";
                     $QryDetFleets2 .= "`fleet_end_planet` = ? ";
@@ -193,7 +193,7 @@ final class MoonDestructionMission implements FleetMission
                     if ($TargetUser['current_planet'] == $TargetPlanet['id']){
                     $QryPlanet  = "SELECT * FROM {{table}} ";
 
-                    $QryPlanet .= "WHERE ";
+                    $QryPlanet .= "WHERE universe_id = {{universe}} AND ";
                     $QryPlanet .= "`galaxy` = ? AND ";
                     $QryPlanet .= "`system` = ? AND ";
                     $QryPlanet .= "`planet` = ? AND ";
@@ -203,7 +203,7 @@ final class MoonDestructionMission implements FleetMission
 
                     $QryResetCurrentPlanet  = "UPDATE {{table}} SET ";
                     $QryResetCurrentPlanet .= "`current_planet` = ? ";
-                    $QryResetCurrentPlanet .= "WHERE ";
+                    $QryResetCurrentPlanet .= "WHERE universe_id = {{universe}} AND ";
                     $QryResetCurrentPlanet .= "`id` = ? ";
                     $QryResetCurrentPlanet .= ";";
 
@@ -223,7 +223,7 @@ final class MoonDestructionMission implements FleetMission
                     $outcome2 = ' detruite 1'; // RIP detruite
                     (new ScoreChange())->unitSet($CurrentSet, -1)->apply((int) $CurrentUserID);
                     $finalMessage = $lang['sys_destruc_echec'];
-                    Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
+                    Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                 }
              else          {
                           $outcome2 = 'sauvees 0'; // The death stars survived
@@ -246,7 +246,7 @@ final class MoonDestructionMission implements FleetMission
 
              $QryUpdateTarget .= "`deuterium` = GREATEST(`deuterium` - ?, 0) ";
 
-             $QryUpdateTarget .= "WHERE ";
+             $QryUpdateTarget .= "WHERE universe_id = {{universe}} AND ";
 
              $QryUpdateTarget .= "`galaxy` = ? AND ";
 
@@ -268,7 +268,7 @@ final class MoonDestructionMission implements FleetMission
 
              $QryUpdateGalaxy .= "`crystal` = `crystal` + ? ";
 
-             $QryUpdateGalaxy .= "WHERE ";
+             $QryUpdateGalaxy .= "WHERE universe_id = {{universe}} AND ";
 
              $QryUpdateGalaxy .= "`galaxy` = ? AND ";
 
@@ -357,7 +357,7 @@ final class MoonDestructionMission implements FleetMission
                    $report           .= $DebrisField ."<br />";
                    $report           .= $destructionIntro ."<br />";
                    $report           .= $lang['sys_destruc_stop'] ."<br />";
-                   Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
+                   Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                    break;
 
                 default:
@@ -368,7 +368,7 @@ final class MoonDestructionMission implements FleetMission
              $report           .= $SimMessage ."</table>";
 
              $rid = md5($report);
-             $QryInsertRapport  = "INSERT INTO {{table}} SET ";
+             $QryInsertRapport  = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
              $QryInsertRapport .= "`time` = UNIX_TIMESTAMP(), ";
              $QryInsertRapport .= "`id_owner1` = ?, ";
              $QryInsertRapport .= "`id_owner2` = ?, ";
@@ -398,7 +398,7 @@ final class MoonDestructionMission implements FleetMission
              $QryUpdateFleet .= "`fleet_amount` = ?, ";
              $QryUpdateFleet .= "`fleet_array` = ?, ";
              $QryUpdateFleet .= "`fleet_mess` = '1' ";
-             $QryUpdateFleet .= "WHERE fleet_id = ? ";
+             $QryUpdateFleet .= "WHERE universe_id = {{universe}} AND fleet_id = ? ";
              $QryUpdateFleet .= "LIMIT 1 ;";
 
              Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $FleetRow['fleet_id']]);
@@ -421,7 +421,7 @@ final class MoonDestructionMission implements FleetMission
 
     			// Fleet return (whatever survived)
     			if ($FleetRow['fleet_end_time'] <= time()) {
-    				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    				Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				if (!($FleetResult == "w")) {
     					if (!is_null($CurrentSet)) {
     						$FleetRow['fleet_array'] = FleetArray::encode($CurrentSet);

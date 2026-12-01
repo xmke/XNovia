@@ -39,7 +39,7 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
         				$rankLabel = 'Moderator';
         			}
         			if ($game_config['message_text'] != '' and $game_config['message_subject']) {
-        				$sq      = Database::query("SELECT `id` FROM {{table}}", "users");
+        				$sq      = Database::query("SELECT `id` FROM {{table}} WHERE universe_id = {{universe}}", "users");
         				$Time    = time();
         				// Sender and subject are shown as text (48 characters at most); the text is escaped so
         				// that a moderator cannot put markup into every mailbox, administrators' included.

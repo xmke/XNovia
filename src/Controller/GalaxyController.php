@@ -33,8 +33,8 @@ final class GalaxyController implements \Xmke\Xnova\Http\Controller
 
             // Fleet slots in use and the player's points (noob protection) in one query.
             $ownStatus = Database::fetch(
-                'SELECT (SELECT COUNT(*) FROM {{table}}fleets WHERE fleet_owner = ?) AS fleets,
-                (SELECT total_points FROM {{table}}statpoints WHERE stat_type = 1 AND stat_code = 1 AND id_owner = ? LIMIT 1) AS points',
+                'SELECT (SELECT COUNT(*) FROM {{table}}fleets WHERE universe_id = {{universe}} AND fleet_owner = ?) AS fleets,
+                (SELECT total_points FROM {{table}}statpoints WHERE universe_id = {{universe}} AND stat_type = 1 AND stat_code = 1 AND id_owner = ? LIMIT 1) AS points',
                 '', [$user['id'], $user['id']]
             );
             $maxfleet_count = (int) $ownStatus['fleets'];

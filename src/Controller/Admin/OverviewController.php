@@ -37,7 +37,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         		$parse['mf']                = "Mainframe";
         		$parse['adm_ov_data_yourv'] = VERSION;
 
-        		$Last15Mins = Database::query("SELECT `id`, `user_lastip`, `username`, `galaxy`, `system`, `planet`, `user_agent`, `current_page`, `ally_name`,`email`, `xp_raid`, `xp_miner`, `vacation_mode`, `banned`, `onlinetime` FROM {{table}} WHERE `onlinetime` >= ? ORDER BY `". $TypeSort ."` ASC;", 'users', [time() - 15 * 60]);
+        		$Last15Mins = Database::query("SELECT u.`id`, u.`user_lastip`, u.`username`, u.`galaxy`, u.`system`, u.`planet`, u.`user_agent`, u.`current_page`, u.`ally_name`, a.`email`, u.`xp_raid`, u.`xp_miner`, u.`vacation_mode`, u.`banned`, u.`onlinetime` FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`onlinetime` >= ? ORDER BY " . ($TypeSort === 'email' ? 'a' : 'u') . ".`". $TypeSort ."` ASC;", '', [time() - 15 * 60]);
 
         		$Count      = 0;
         		$Color      = "lime";
@@ -52,7 +52,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         				}
         			}
 
-        			$UserPoints = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TheUser['id']]);
+        			$UserPoints = Database::fetch('SELECT total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TheUser['id']]);
         			$Bloc['adm_ov_altpm']        = $lang['adm_ov_altpm'];
         			$Bloc['adm_ov_wrtpm']        = $lang['adm_ov_wrtpm'];
         			$Bloc['adm_ov_data_id']      = $TheUser['id'];

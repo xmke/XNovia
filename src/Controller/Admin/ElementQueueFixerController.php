@@ -28,7 +28,7 @@ final class ElementQueueFixerController implements \Xmke\Xnova\Http\Controller
 
         		$QrySelectPlanet  = "SELECT `id`, `id_owner`, `b_hangar`, `b_hangar_id` ";
         		$QrySelectPlanet .= "FROM {{table}} ";
-        		$QrySelectPlanet .= "WHERE ";
+        		$QrySelectPlanet .= "WHERE universe_id = {{universe}} AND ";
         		$QrySelectPlanet .= "`b_hangar_id` != '0';";
         		$AffectedPlanets  = Database::query($QrySelectPlanet, 'planets');
         		$DeletedQueues    = 0;
@@ -50,7 +50,7 @@ final class ElementQueueFixerController implements \Xmke\Xnova\Http\Controller
         				$QryUpdatePlanet .= "SET ";
         				$QryUpdatePlanet .= "`b_hangar` = '0', ";
         				$QryUpdatePlanet .= "`b_hangar_id` = '0' ";
-        				$QryUpdatePlanet .= "WHERE ";
+        				$QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
         				$QryUpdatePlanet .= "`id` = ?;";
         				Database::query($QryUpdatePlanet, 'planets', [$ActualPlanet['id']]);
         				$DeletedQueues += 1;

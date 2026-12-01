@@ -26,8 +26,8 @@ final class PlayerPlanets
             $statement = Database::query(
                 'SELECT p.*, g.metal AS metal_debris, g.crystal AS crystal_debris, g.id_moon, g.moon
                  FROM {{table}}planets AS p
-                 LEFT JOIN {{table}}galaxy AS g ON g.id_planet = p.id
-                 WHERE p.id_owner = ?
+                 LEFT JOIN {{table}}galaxy AS g ON g.id_planet = p.id AND g.universe_id = {{universe}}
+                 WHERE p.universe_id = {{universe}} AND p.id_owner = ?
                  ORDER BY p.id',
                 '', [$userId]
             );

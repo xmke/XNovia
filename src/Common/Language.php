@@ -46,7 +46,7 @@ class Language
         if (is_readable($fallback)) {
             require_once $fallback;
         }
-        $localized = $directory . self::resolve($user['lang'] ?? null) . '/' . $file . $extension;
+        $localized = $directory . self::resolve($user['lang'] ?? \Xmke\Xnova\Lobby\Account::current()['lang'] ?? null) . '/' . $file . $extension;
         if ($localized !== $fallback && is_readable($localized)) {
             require_once $localized;
         }

@@ -13,4 +13,4 @@
     <button type="submit" name="action" value="confirm">{{email_verify_button}}</button>
 </form>
 {{/verified}}
-<p><a href="index.php?page=options">{{email_back_to_options}}</a></p>
+<p><a href="index.php?page=lobby/account">{{email_back_to_options}}</a></p>

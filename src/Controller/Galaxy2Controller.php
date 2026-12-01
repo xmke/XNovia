@@ -95,15 +95,15 @@ FROM
         LEFT JOIN
     {{table}}alliance a ON u.ally_id = a.id
         LEFT JOIN
-    {{table}}galaxy g ON g.`galaxy` = p.`galaxy`
+    {{table}}galaxy g ON g.universe_id = p.universe_id AND g.`galaxy` = p.`galaxy`
         AND g.`system` = p.`system`
         AND g.`planet` = p.`planet`
         LEFT JOIN
-    {{table}}moons l ON p.`galaxy` = l.`galaxy`
+    {{table}}moons l ON l.universe_id = p.universe_id AND p.`galaxy` = l.`galaxy`
         AND p.`system` = l.`system`
         AND p.`planet` = l.`planet`
 WHERE
-    p.`galaxy` = ? AND p.`system` = ?
+    p.universe_id = {{universe}} AND p.`galaxy` = ? AND p.`system` = ?
         AND p.`planet_type` = 1;
 
 SQL_EOF;

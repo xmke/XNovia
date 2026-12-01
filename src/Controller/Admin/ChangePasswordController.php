@@ -28,9 +28,13 @@ final class ChangePasswordController implements \Xmke\Xnova\Http\Controller
             Csrf::requirePost();
         }
         if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_POST['user'] ?? null)) {
+            // The password is the one of the player's lobby account (every universe of the account);
+            // lobby administrators and staff of the universe are out of reach.
             $result = Database::query(
-                'UPDATE {{table}} SET password = ? WHERE username = ? AND authlevel < ?',
-                'users', [\Xmke\Xnova\Common\Authentication::hash($_POST['md5q']), $_POST['user'], LEVEL_ADMIN]
+                'UPDATE {{table}}accounts AS a JOIN {{table}}users AS u ON u.account_id = a.id
+                 SET a.password = ?
+                 WHERE u.universe_id = {{universe}} AND u.username = ? AND u.authlevel < ? AND a.lobby_admin = 0',
+                '', [\Xmke\Xnova\Common\Authentication::hash($_POST['md5q']), $_POST['user'], LEVEL_ADMIN]
             );
             if ($result->rowCount() === 0) {
                 http_response_code(403);

@@ -26,6 +26,7 @@ final class FlyingFleetTable
              FROM {{table}}fleets AS f
              LEFT JOIN {{table}}users AS o ON o.id = f.fleet_owner
              LEFT JOIN {{table}}users AS t ON t.id = f.fleet_target_owner
+             WHERE f.universe_id = {{universe}}
              ORDER BY f.fleet_end_time ASC',
             ''
         );

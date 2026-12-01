@@ -46,7 +46,7 @@ final class Colony
            if ($planetrow["planet_type"]==1){
            //Check whether the colony being abandoned has a moon.
               $QryWithMoon  = "SELECT * FROM {{table}} ";
-              $QryWithMoon .= "WHERE ";
+              $QryWithMoon .= "WHERE universe_id = {{universe}} AND ";
               $QryWithMoon .= "`destroyed` = '0' AND ";
               $QryWithMoon .= "`galaxy` = ? AND ";
               $QryWithMoon .= "`system` = ? AND ";
@@ -62,9 +62,9 @@ final class Colony
               $QryUpdatePlanet = "UPDATE {{table}} SET ";
               $QryUpdatePlanet .= "`destroyed` = ?, ";
               $QryUpdatePlanet .= "`id_owner` = '0' ";
-              $QryUpdatePlanet .= "WHERE ";
+              $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
               $QryUpdatePlanet .= "`id` = ? LIMIT 1;";
-              $abandoned = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ? AND `id_owner` = ?', 'planets', [$user['current_planet'], $user['id']]);
+              $abandoned = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ? AND `id_owner` = ?', 'planets', [$user['current_planet'], $user['id']]);
               Database::query($QryUpdatePlanet, 'planets', [$destroyedAt, $user['current_planet']]);
               if ($abandoned !== null) {
                  (new \Xmke\Xnova\Game\Score\ScoreChange())->planet($abandoned, -1)->apply((int) $user['id']);
@@ -76,12 +76,12 @@ final class Colony
            }
 
            if ($DeleteMoon){
-              $moon = Database::fetch("SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '3' AND `id_owner` = ?", 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
+              $moon = Database::fetch("SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '3' AND `id_owner` = ?", 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
               if ($moon !== null) {
                  (new \Xmke\Xnova\Game\Score\ScoreChange())->planet($moon, -1)->apply((int) $user['id']);
               }
               $QryDeleteMoon = "DELETE FROM {{table}} ";
-              $QryDeleteMoon .= "WHERE ";
+              $QryDeleteMoon .= "WHERE universe_id = {{universe}} AND ";
               $QryDeleteMoon .= "`galaxy` = ? AND ";
               $QryDeleteMoon .= "`system` = ? AND ";
               $QryDeleteMoon .= "`planet` = ? AND ";
@@ -90,7 +90,7 @@ final class Colony
               Database::query($QryDeleteMoon, 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
 
               $QryDeleteMoonRecord  = "DELETE FROM {{table}} ";
-              $QryDeleteMoonRecord .= "WHERE ";
+              $QryDeleteMoonRecord .= "WHERE universe_id = {{universe}} AND ";
               $QryDeleteMoonRecord .= "`galaxy` = ? AND ";
               $QryDeleteMoonRecord .= "`system` = ? AND ";
               $QryDeleteMoonRecord .= "`planet` = ? AND ";
@@ -99,7 +99,7 @@ final class Colony
 
               $QryResetGalaxyMoon  = "UPDATE {{table}} SET ";
               $QryResetGalaxyMoon .= "`id_moon` = '0' ";
-              $QryResetGalaxyMoon .= "WHERE ";
+              $QryResetGalaxyMoon .= "WHERE universe_id = {{universe}} AND ";
               $QryResetGalaxyMoon .= "`galaxy` = ? AND ";
               $QryResetGalaxyMoon .= "`system` = ? AND ";
               $QryResetGalaxyMoon .= "`planet` = ? ;";
@@ -119,8 +119,8 @@ final class Colony
            $endType = $moonOnly ? ' AND `fleet_end_type` = 3' : '';
            $fleet = Database::fetch(
               "SELECT 1 FROM {{table}}
-               WHERE (`fleet_start_galaxy` = ? AND `fleet_start_system` = ? AND `fleet_start_planet` = ?{$startType})
-                  OR (`fleet_end_galaxy` = ? AND `fleet_end_system` = ? AND `fleet_end_planet` = ?{$endType} AND `fleet_mess` <> 1)
+               WHERE universe_id = {{universe}} AND ((`fleet_start_galaxy` = ? AND `fleet_start_system` = ? AND `fleet_start_planet` = ?{$startType})
+                  OR (`fleet_end_galaxy` = ? AND `fleet_end_system` = ? AND `fleet_end_planet` = ?{$endType} AND `fleet_mess` <> 1))
                LIMIT 1",
               'fleets', [...$coordinates, ...$coordinates]
            );

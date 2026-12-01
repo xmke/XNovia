@@ -33,8 +33,8 @@ final class DeclareSharedIpController implements \Xmke\Xnova\Http\Controller
         			$reason1        	  	= isset($_POST['reason']) ? $_POST['reason'] : "";
 
         			if($declared1 != "" && $declared1 != "" && $declared1 != "" && $declared1 != ""){
-        				Database::query('INSERT INTO {{table}} SET declarator=?, declarator_name=?, declared_1=?, declared_2=?, declared_3=?, reason=?', 'declared', [$declarator, $declarator_name, $declared1, $declared2, $declared3, $reason1]);
-        				Database::query('UPDATE {{table}} SET multi_validated =\'1\' WHERE username=?', "users", [$user['username']]);
+        				Database::query('INSERT INTO {{table}} SET universe_id = {{universe}}, declarator=?, declarator_name=?, declared_1=?, declared_2=?, declared_3=?, reason=?', 'declared', [$declarator, $declarator_name, $declared1, $declared2, $declared3, $reason1]);
+        				Database::query('UPDATE {{table}} SET multi_validated =\'1\' WHERE universe_id = {{universe}} AND username=?', "users", [$user['username']]);
 
         				//@todo : translate
         				Page::message($lang['declare_ip_done'], $lang['declare_ip_title']);

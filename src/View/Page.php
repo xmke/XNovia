@@ -84,7 +84,7 @@ final class Page
         $data = (array) $langInfos;
         $data['title'] = $title;
         $data['body_class'] = $bodyClass;
-        $data['page_language'] = Language::resolve($user['lang'] ?? null);
+        $data['page_language'] = Language::resolve($user['lang'] ?? \Xmke\Xnova\Lobby\Account::current()['lang'] ?? null);
         $data['defined_login'] = Kernel::route()?->loginPage ?? false;
         $data['-meta-'] = '';
         $data['-body-'] = $template === 'simple_header' ? '' : '<body>';

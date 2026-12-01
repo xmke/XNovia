@@ -15,7 +15,7 @@ final class CombatReportController implements \Xmke\Xnova\Http\Controller
 
         $open = true;
 
-        	$reportRow = Database::fetch('SELECT id_owner1, id_owner2, attacker_destroyed, report FROM {{table}} WHERE `rid` = ?;', 'combat_reports', [$_GET["report"] ?? ""]);
+        	$reportRow = Database::fetch('SELECT id_owner1, id_owner2, attacker_destroyed, report FROM {{table}} WHERE universe_id = {{universe}} AND `rid` = ?;', 'combat_reports', [$_GET["report"] ?? ""]);
         	if ($reportRow === null) {
         		http_response_code(404);
         		exit;

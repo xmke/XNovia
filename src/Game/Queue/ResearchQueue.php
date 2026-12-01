@@ -21,7 +21,7 @@ final class ResearchQueue
             // Research is underway on one of the player's colonies.
             if ($CurrentUser['b_tech_planet'] != $CurrentPlanet['id']) {
                 // and not on the current one
-                $ThePlanet = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']]);
+                $ThePlanet = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']]);
             } else {
                 $ThePlanet = $CurrentPlanet;
             }
@@ -35,7 +35,7 @@ final class ResearchQueue
                 $QryUpdatePlanet  = "UPDATE {{table}} SET ";
                 $QryUpdatePlanet .= "`b_tech` = '0', ";
                 $QryUpdatePlanet .= "`b_tech_id` = '0' ";
-                $QryUpdatePlanet .= "WHERE ";
+                $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
                 // Only the request that completes this research applies it (no double level or points).
                 $QryUpdatePlanet .= "`id` = ? AND `b_tech_id` = ?;";
                 if (Database::query($QryUpdatePlanet, 'planets', [$ThePlanet['id'], $ThePlanet['b_tech_id']])->rowCount() !== 1) {
@@ -49,13 +49,13 @@ final class ResearchQueue
                 // Update the score as well.
                 $QryUpdateUser    = "UPDATE {{table}} SET ";
                 $QryUpdateUser   .= "`b_tech_planet` = '0' ";
-                $QryUpdateUser   .= "WHERE ";
+                $QryUpdateUser   .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateUser   .= "`id` = ?;";
                 Database::query($QryUpdateUser, 'users', [$CurrentUser['id']]);
 
                 $QryUpdateUser    = "UPDATE {{table}} SET ";
                 $QryUpdateUser .= Database::identifier($resource[$ThePlanet['b_tech_id']]) . ' = ? ';
-                $QryUpdateUser   .= "WHERE ";
+                $QryUpdateUser   .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateUser   .= "`uid` = ?;";
                 Database::query($QryUpdateUser, 'users_tech', [$CurrentUser[$resource[$ThePlanet['b_tech_id']]], $CurrentUser['id']]);
                 $ThePlanet["b_tech_id"] = 0;
@@ -69,7 +69,7 @@ final class ResearchQueue
                 // No research is running although one was flagged
                 // (left over from an interrupted request): clear the flag.
                 // Update the record for the active research.
-                Database::query('UPDATE {{table}} SET `b_tech_planet` = \'0\'  WHERE `id` = ?;', 'users', [$CurrentUser['id']]);
+                Database::query('UPDATE {{table}} SET `b_tech_planet` = \'0\'  WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUser['id']]);
                 $Result['WorkOn'] = "";
                 $Result['OnWork'] = false;
 

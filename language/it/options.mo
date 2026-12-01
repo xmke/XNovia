@@ -95,8 +95,8 @@ $lang['show_report'] = "Visualizza rapporto";
 $lang['delete_vacations'] = "Modalit&agrave; vacanza / Elimina account";
 $lang['mode_vacations'] = "Attiva modalit&agrave; vacanza";
 $lang['vacations_tip'] = "La modalit&agrave; vacanza si attiva qualora l'utente non possa temporaneamente giocare.";
-$lang['deleteaccount'] = "Cancella account";
-$lang['deleteaccount_tip'] = "Il tuo account verr&agrave; definitivamente cancellato fra 7 giorni!";
+$lang['deleteaccount'] = "Lascia questo universo";
+$lang['deleteaccount_tip'] = "Il tuo giocatore verrà cancellato da questo universo fra 7 giorni. Il tuo account della lobby e gli altri universi restano.";
 $lang['save_settings'] = "Salva modifiche";
 
 $lang['options_language_label'] = 'Lingua dell’interfaccia';
@@ -114,5 +114,5 @@ $lang['options_invalid_settings'] = 'Controlla le impostazioni inserite e riprov
 $lang['options_current_password_required'] = 'Inserisci la password attuale per modificare l’indirizzo email o la password.';
 $lang['options_username_taken'] = 'Questo nome giocatore è già in uso.';
 $lang['options_vacation_blocked'] = 'La modalità vacanza non è disponibile mentre sono attive flotte, costruzioni o ricerche.';
-
+$lang['options_account_in_lobby'] = 'Nome di accesso, password ed e-mail: pagina Il mio account della lobby';
 ?>

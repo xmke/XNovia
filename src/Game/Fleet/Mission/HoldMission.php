@@ -19,7 +19,7 @@ final class HoldMission implements FleetMission
     	global $lang;
 
     	$QryStartPlanet   = "SELECT name, id_owner FROM {{table}} ";
-    	$QryStartPlanet  .= "WHERE ";
+    	$QryStartPlanet  .= "WHERE universe_id = {{universe}} AND ";
     	$QryStartPlanet  .= "`galaxy` = ? AND ";
     	$QryStartPlanet  .= "`system` = ? AND ";
     	$QryStartPlanet  .= "`planet` = ?;";
@@ -28,7 +28,7 @@ final class HoldMission implements FleetMission
     	$StartOwner       = $StartPlanet['id_owner'];
 
     	$QryTargetPlanet  = "SELECT name, id_owner FROM {{table}} ";
-    	$QryTargetPlanet .= "WHERE ";
+    	$QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
     	$QryTargetPlanet .= "`galaxy` = ? AND ";
     	$QryTargetPlanet .= "`system` = ? AND ";
     	$QryTargetPlanet .= "`planet` = ?;";
@@ -54,7 +54,7 @@ final class HoldMission implements FleetMission
     									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
     									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
     			Mailbox::send( $TargetOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
-                Database::query('UPDATE {{table}} SET fleet_mess = 2 WHERE fleet_id = ?', 'fleets', [$FleetRow['fleet_id']]);
+                Database::query('UPDATE {{table}} SET fleet_mess = 2 WHERE universe_id = {{universe}} AND fleet_id = ?', 'fleets', [$FleetRow['fleet_id']]);
     		}
     	} else {
     		if ($FleetRow['fleet_end_time'] < time()) {
@@ -62,7 +62,7 @@ final class HoldMission implements FleetMission
     									$StartName, Links::fleetStart($FleetRow, ''));
     			Mailbox::send( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
     			FleetArrival::restore( $FleetRow, true );
-    			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}
     }

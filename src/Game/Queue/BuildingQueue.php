@@ -380,7 +380,7 @@ final class BuildingQueue
             $QryUpdatePlanet .= "`deuterium` = ? , ";
             $QryUpdatePlanet .= "`b_building` = ? , ";
             $QryUpdatePlanet .= "`b_building_id` = ? ";
-            $QryUpdatePlanet .= "WHERE ";
+            $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
             $QryUpdatePlanet .= "`id` = ?;";
             Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['metal'], $CurrentPlanet['crystal'], $CurrentPlanet['deuterium'], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['id']]);
 
@@ -506,7 +506,7 @@ final class BuildingQueue
                 $QryUpdatePlanet .= "`b_building_id` = ? , ";
                 $QryUpdatePlanet .= "`field_current` = ?, ";
                 $QryUpdatePlanet .= "`field_max` = ? ";
-                $QryUpdatePlanet .= "WHERE ";
+                $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
                 // Only the request that completes this queue entry applies it (no double level or points).
                 $QryUpdatePlanet .= "`id` = ? AND `b_building_id` = ?;";
                 $completed = Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id'], $CurrentQueue])->rowCount() === 1;
@@ -519,7 +519,7 @@ final class BuildingQueue
 
                 $QryUpdateUser    = "UPDATE {{table}} SET ";
                 $QryUpdateUser   .= "`xp_miner` = ? ";
-                $QryUpdateUser   .= "WHERE ";
+                $QryUpdateUser   .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateUser   .= "`id` = ?;";
                 Database::query($QryUpdateUser, 'users', [$CurrentUser['xp_miner'], $CurrentUser['id']]);
 
@@ -534,7 +534,7 @@ final class BuildingQueue
             $QryUpdatePlanet  = "UPDATE {{table}} SET ";
             $QryUpdatePlanet .= "`b_building` = ? , ";
             $QryUpdatePlanet .= "`b_building_id` = ? ";
-            $QryUpdatePlanet .= "WHERE ";
+            $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
             $QryUpdatePlanet .= "`id` = ?;";
             Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['id']]);
 
@@ -625,7 +625,7 @@ final class BuildingQueue
         $QryUpdatePlanet  = "UPDATE {{table}} SET ";
         $QryUpdatePlanet .= "`b_building_id` = ?, ";
         $QryUpdatePlanet .= "`b_building` = ? ";
-        $QryUpdatePlanet .= "WHERE ";
+        $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
         $QryUpdatePlanet .= "`id` = ?;";
         Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['b_building_id'], $CurrentPlanet['b_building'], $CurrentPlanet['id']]);
 
@@ -664,7 +664,7 @@ final class BuildingQueue
 
         $QryUpdateUser  = "UPDATE {{table}} SET ";
         $QryUpdateUser .= "`xp_miner` = ? ";
-        $QryUpdateUser .= "WHERE ";
+        $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
         $QryUpdateUser .= "`id` = ?;";
         Database::query($QryUpdateUser, 'users', [$CurrentUser['xp_miner'], $CurrentUser["id"]]);
 

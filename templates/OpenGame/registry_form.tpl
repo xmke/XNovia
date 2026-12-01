@@ -19,10 +19,6 @@
   <th><input name="email" size="20" maxlength="40" type="text" data-keypress="no-angle-brackets"></th>
 </tr>
 <tr>
-  <th>{{MainPlanet}}</th>
-  <th><input name="planet" size="20" maxlength="20" type="text" data-keypress="no-angle-brackets"></th>
-</tr>
-<tr>
 {{{captcha_code}}}
 <th>{{{affiche}}}</th>
 </tr>

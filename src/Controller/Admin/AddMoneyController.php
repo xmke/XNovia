@@ -36,9 +36,9 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         			$QryUpdatePlanet .= "`metal` = GREATEST(`metal` + ?, 0), ";
         			$QryUpdatePlanet .= "`crystal` = GREATEST(`crystal` + ?, 0), ";
         			$QryUpdatePlanet .= "`deuterium` = GREATEST(`deuterium` + ?, 0) ";
-        			$QryUpdatePlanet .= "WHERE ";
+        			$QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
         			$QryUpdatePlanet .= "`id` = ? ";
-        			if (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE id = ?', 'planets', [$id]) === null) {
+        			if (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]) === null) {
         				Page::adminMessage($lang['adm_am_ttle'] . ': #' . $id . ' ?', $lang['adm_am_ttle']);
         			}
         			Database::query($QryUpdatePlanet, "planets", [$metal, $crystalAmount, $deuteriumAmount, $id]);

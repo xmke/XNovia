@@ -19,7 +19,7 @@ final class PlanetFactory
         // First, check whether a planet already exists at these coordinates.
         $QrySelectPlanet  = "SELECT    `id` ";
         $QrySelectPlanet .= "FROM {{table}} ";
-        $QrySelectPlanet .= "WHERE ";
+        $QrySelectPlanet .= "WHERE universe_id = {{universe}} AND ";
         $QrySelectPlanet .= "`galaxy` = ? AND ";
         $QrySelectPlanet .= "`system` = ? AND ";
         $QrySelectPlanet .= "`planet` = ?;";
@@ -95,7 +95,7 @@ final class PlanetFactory
             $planet['last_update'] = time();
             $planet['name']        = ($PlanetName == '') ? $lang['sys_colo_defaultname'] : $PlanetName;
 
-            $QryInsertPlanet  = "INSERT INTO {{table}} SET ";
+            $QryInsertPlanet  = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
             $QryInsertPlanet .= "`name` = ?, ";
             $QryInsertPlanet .= "`id_owner` = ?, ";
             $QryInsertPlanet .= "`galaxy` = ?, ";
@@ -123,7 +123,7 @@ final class PlanetFactory
             // Fetch the id of the new planet
             $QrySelectPlanet  = "SELECT `id` ";
             $QrySelectPlanet .= "FROM {{table}} ";
-            $QrySelectPlanet .= "WHERE ";
+            $QrySelectPlanet .= "WHERE universe_id = {{universe}} AND ";
             $QrySelectPlanet .= "`galaxy` = ? AND ";
             $QrySelectPlanet .= "`system` = ? AND ";
             $QrySelectPlanet .= "`planet` = ? AND ";
@@ -133,7 +133,7 @@ final class PlanetFactory
             // Check whether a planet previously occupied this slot.
             $QrySelectGalaxy  = "SELECT 1 ";
             $QrySelectGalaxy .= "FROM {{table}} ";
-            $QrySelectGalaxy .= "WHERE ";
+            $QrySelectGalaxy .= "WHERE universe_id = {{universe}} AND ";
             $QrySelectGalaxy .= "`galaxy` = ? AND ";
             $QrySelectGalaxy .= "`system` = ? AND ";
             $QrySelectGalaxy .= "`planet` = ?;";
@@ -143,14 +143,14 @@ final class PlanetFactory
                 // The galaxy slot already exists: attach the planet to it
                 $QryUpdateGalaxy  = "UPDATE {{table}} SET ";
                 $QryUpdateGalaxy .= "`id_planet` = ? ";
-                $QryUpdateGalaxy .= "WHERE ";
+                $QryUpdateGalaxy .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateGalaxy .= "`galaxy` = ? AND ";
                 $QryUpdateGalaxy .= "`system` = ? AND ";
                 $QryUpdateGalaxy .= "`planet` = ?;";
                 Database::query($QryUpdateGalaxy, 'galaxy', [$GetPlanetID['id'], $planet['galaxy'], $planet['system'], $planet['planet']]);
             } else {
                 // Empty galaxy slot: create it
-                $QryInsertGalaxy  = "INSERT INTO {{table}} SET ";
+                $QryInsertGalaxy  = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
                 $QryInsertGalaxy .= "`galaxy` = ?, ";
                 $QryInsertGalaxy .= "`system` = ?, ";
                 $QryInsertGalaxy .= "`planet` = ?, ";
@@ -256,14 +256,14 @@ final class PlanetFactory
         $PlanetName            = "";
 
         $QryGetMoonPlanetData  = "SELECT id, name, temp_max, temp_min FROM {{table}} ";
-        $QryGetMoonPlanetData .= "WHERE ";
+        $QryGetMoonPlanetData .= "WHERE universe_id = {{universe}} AND ";
         $QryGetMoonPlanetData .= "`galaxy` = ? AND ";
         $QryGetMoonPlanetData .= "`system` = ? AND ";
         $QryGetMoonPlanetData .= "`planet` = ?;";
         $MoonPlanet = Database::fetch($QryGetMoonPlanetData, 'planets', [$Galaxy, $System, $Planet]);
 
         $QryGetMoonGalaxyData  = "SELECT id_moon FROM {{table}} ";
-        $QryGetMoonGalaxyData .= "WHERE ";
+        $QryGetMoonGalaxyData .= "WHERE universe_id = {{universe}} AND ";
         $QryGetMoonGalaxyData .= "`galaxy` = ? AND ";
         $QryGetMoonGalaxyData .= "`system` = ? AND ";
         $QryGetMoonGalaxyData .= "`planet` = ?;";
@@ -280,7 +280,7 @@ final class PlanetFactory
                 $mintemp                = $MoonPlanet['temp_min'] - rand(10, 45);
                 $size                   = rand ($SizeMin, $SizeMax);
 
-                $QryInsertMoonInLunas   = "INSERT INTO {{table}} SET ";
+                $QryInsertMoonInLunas   = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
                 $QryInsertMoonInLunas  .= "`name` = ?, ";
                 $QryInsertMoonInLunas  .= "`galaxy` = ?, ";
                 $QryInsertMoonInLunas  .= "`system` = ?, ";
@@ -293,7 +293,7 @@ final class PlanetFactory
                 Database::query($QryInsertMoonInLunas, 'moons', [( ($MoonName == '') ? $lang['sys_moon'] : $MoonName ), $Galaxy, $System, $Planet, $Owner, $maxtemp, $mintemp, $size, $MoonID]);
 
                 $QryGetMoonIdFromLunas  = "SELECT id FROM {{table}} ";
-                $QryGetMoonIdFromLunas .= "WHERE ";
+                $QryGetMoonIdFromLunas .= "WHERE universe_id = {{universe}} AND ";
                 $QryGetMoonIdFromLunas .= "`galaxy` = ? AND ";
                 $QryGetMoonIdFromLunas .= "`system` = ? AND ";
                 $QryGetMoonIdFromLunas .= "`planet` = ?;";
@@ -302,13 +302,13 @@ final class PlanetFactory
                 $QryUpdateMoonInGalaxy  = "UPDATE {{table}} SET ";
                 $QryUpdateMoonInGalaxy .= "`id_moon` = ?, ";
                 $QryUpdateMoonInGalaxy .= "`moon` = '0' ";
-                $QryUpdateMoonInGalaxy .= "WHERE ";
+                $QryUpdateMoonInGalaxy .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateMoonInGalaxy .= "`galaxy` = ? AND ";
                 $QryUpdateMoonInGalaxy .= "`system` = ? AND ";
                 $QryUpdateMoonInGalaxy .= "`planet` = ?;";
                 Database::query($QryUpdateMoonInGalaxy, 'galaxy', [$moonRow['id'], $Galaxy, $System, $Planet]);
 
-                $QryInsertMoonInPlanet  = "INSERT INTO {{table}} SET ";
+                $QryInsertMoonInPlanet  = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
                 $QryInsertMoonInPlanet .= "`name` = ?, ";
                 $QryInsertMoonInPlanet .= "`id_owner` = ?, ";
                 $QryInsertMoonInPlanet .= "`galaxy` = ?, ";

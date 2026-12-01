@@ -17,8 +17,12 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang;
+        global $user, $lang, $game_config;
 
+        if ((int) ($game_config['enable_officers'] ?? 1) !== 1) {
+            http_response_code(403);
+            exit;
+        }
         $user = Player::withTechnology($user);
         	$page = self::ShowOfficerPage ( $user );
         	Page::display($page, $lang['Officer']);
@@ -32,7 +36,7 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
 
     	// Check that the player has a non-negative point balance.
     	if ($CurrentUser['rpg_points'] < 0) {
-    		Database::query('UPDATE {{table}} SET `rpg_points` = \'0\' WHERE `id` = ?;', 'users', [$CurrentUser['id']]);
+    		Database::query('UPDATE {{table}} SET `rpg_points` = \'0\' WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUser['id']]);
     	}
 
     	// Officer recruitment
@@ -43,28 +47,36 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     			if ( in_array($Selected, $reslist['officer']) ) {
     				$Result = \Xmke\Xnova\Game\TechTree::officerStatus($CurrentUser, $Selected );
     				if ( $Result == 1 ) {
-    					$CurrentUser[$resource[$Selected]] += 1;
-    					$CurrentUser['rpg_points']         -= 1;
-    					if       ($Selected == 610) {
-    						$CurrentUser['spy_tech']      += 5;
-    					} elseif ($Selected == 611) {
-    						$CurrentUser['computer_tech'] += 3;
+    					// One point buys one level, even with concurrent requests: the row must
+    					// still hold the point and the level read above.
+    					$officer = Database::identifier($resource[$Selected]);
+    					$spyBonus = $Selected == 610 ? 5 : 0;
+    					$computerBonus = $Selected == 611 ? 3 : 0;
+    					$recruited = Database::transaction(static function () use ($officer, $CurrentUser, $Selected, $resource, $spyBonus, $computerBonus): bool {
+    						$updated = Database::query(
+    							"UPDATE {{table}} SET `rpg_points` = `rpg_points` - 1, {$officer} = {$officer} + 1
+    							 WHERE universe_id = {{universe}} AND `id` = ? AND `rpg_points` >= 1 AND {$officer} = ?",
+    							'users', [$CurrentUser['id'], (int) $CurrentUser[$resource[$Selected]]]
+    						);
+    						if ($updated->rowCount() !== 1) {
+    							return false;
+    						}
+    						if ($spyBonus + $computerBonus > 0) {
+    							Database::query(
+    								'UPDATE {{table}} SET `spy_tech` = `spy_tech` + ?, `computer_tech` = `computer_tech` + ?
+    								 WHERE universe_id = {{universe}} AND `uid` = ?',
+    								'users_tech', [$spyBonus, $computerBonus, $CurrentUser['id']]
+    							);
+    						}
+    						return true;
+    					});
+    					if ($recruited) {
+    						$CurrentUser[$resource[$Selected]] += 1;
+    						$CurrentUser['rpg_points']         -= 1;
+    						$CurrentUser['spy_tech']           += $spyBonus;
+    						$CurrentUser['computer_tech']      += $computerBonus;
     					}
-
-    					$QryUpdateUser  = "UPDATE {{table}} SET ";
-    					$QryUpdateUser .= "`spy_tech` = ?, ";
-    					$QryUpdateUser .= "`computer_tech` = ? ";
-    					$QryUpdateUser .= "WHERE ";
-    					$QryUpdateUser .= "`uid` = ?;";
-    					Database::query($QryUpdateUser, 'users_tech', [$CurrentUser['spy_tech'], $CurrentUser['computer_tech'], $CurrentUser['id']]);
-
-    					$QryUpdateUser  = "UPDATE {{table}} SET ";
-    					$QryUpdateUser .= "`rpg_points` = ?, ";
-    					$QryUpdateUser .= Database::identifier($resource[$Selected]) . ' = ? ';
-    					$QryUpdateUser .= "WHERE ";
-    					$QryUpdateUser .= "`id` = ?;";
-    					Database::query($QryUpdateUser, 'users', [$CurrentUser['rpg_points'], $CurrentUser[$resource[$Selected]], $CurrentUser['id']]);
-    					$Message = $lang['OffiRecrute'];
+    					$Message = $recruited ? $lang['OffiRecrute'] : $lang['Noob'];
     				} elseif ( $Result == -1 ) {
     					$Message = $lang['Maxlvl'];
     				} elseif ( $Result == 0 ) {

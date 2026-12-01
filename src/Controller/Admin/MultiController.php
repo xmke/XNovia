@@ -21,7 +21,7 @@ final class MultiController implements \Xmke\Xnova\Http\Controller
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         		Language::load('admin/multi');
 
-        		$query   = Database::query('SELECT u.username AS player, m.reason AS text FROM {{table}}multi AS m LEFT JOIN {{table}}users AS u ON u.id = m.player ORDER BY m.id DESC', '');
+        		$query   = Database::query('SELECT u.username AS player, m.reason AS text FROM {{table}}multi AS m LEFT JOIN {{table}}users AS u ON u.id = m.player WHERE m.universe_id = {{universe}} ORDER BY m.id DESC', '');
 
         		$parse                 = $lang;
         		$parse['adm_mt_table'] = "";

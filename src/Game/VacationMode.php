@@ -54,7 +54,7 @@ final class VacationMode
                        solar_plant_percent = \'0\',
                        fusion_plant_percent = \'0\',
                        solar_satellite_percent = \'0\'
-                     WHERE `id_owner` = ? AND `planet_type` = \'1\' ', 'planets', [$game_config['metal_basic_income'], $game_config['crystal_basic_income'], $game_config['deuterium_basic_income'], $CurrentUser['id']]);
+                     WHERE universe_id = {{universe}} AND `id_owner` = ? AND `planet_type` = \'1\' ', 'planets', [$game_config['metal_basic_income'], $game_config['crystal_basic_income'], $game_config['deuterium_basic_income'], $CurrentUser['id']]);
               
               return true;
            }

@@ -33,7 +33,7 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
             $group = Database::transaction(static function () use ($fleetid, $user): ?array {
                 $fleet = Database::fetch(
                     'SELECT fleet_group, fleet_start_time, fleet_start_galaxy, fleet_start_system, fleet_start_planet
-             FROM {{table}} WHERE fleet_id = ? AND fleet_owner = ? AND fleet_mission = 1
+             FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND fleet_owner = ? AND fleet_mission = 1
              AND fleet_mess = 0 AND fleet_start_time > ? AND fleet_end_time > ? FOR UPDATE',
                     'fleets', [$fleetid, $user['id'], time(), time()]
                 );
@@ -41,17 +41,17 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
                     return null;
                 }
                 if ((int) $fleet['fleet_group'] !== 0) {
-                    return Database::fetch('SELECT id, name FROM {{table}} WHERE id = ?', 'fleet_groups', [$fleet['fleet_group']]);
+                    return Database::fetch('SELECT id, name FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'fleet_groups', [$fleet['fleet_group']]);
                 }
                 $name = 'KV' . random_int(100000, 999999999);
                 Database::query(
-                    'INSERT INTO {{table}} (name, participants, fleets, arrival_time, galaxy, `system`, planet, invited)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    'INSERT INTO {{table}} (universe_id, name, participants, fleets, arrival_time, galaxy, `system`, planet, invited)
+             VALUES ({{universe}}, ?, ?, ?, ?, ?, ?, ?, ?)',
                     'fleet_groups', [$name, $user['id'], $fleetid, $fleet['fleet_start_time'], $fleet['fleet_start_galaxy'],
                         $fleet['fleet_start_system'], $fleet['fleet_start_planet'], $user['id']]
                 );
                 $id = Database::fetch('SELECT LAST_INSERT_ID() AS id', '')['id'];
-                Database::query('UPDATE {{table}} SET fleet_group = ? WHERE fleet_id = ? AND fleet_owner = ?', 'fleets', [$id, $fleetid, $user['id']]);
+                Database::query('UPDATE {{table}} SET fleet_group = ? WHERE universe_id = {{universe}} AND fleet_id = ? AND fleet_owner = ?', 'fleets', [$id, $fleetid, $user['id']]);
                 return ['id' => $id, 'name' => $name];
             });
             if ($group === null) {
@@ -59,7 +59,7 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
                 exit;
             }
             $groupName = htmlspecialchars($group['name']);
-            $maxfleet_count = Database::fetch('SELECT COUNT(*) AS total FROM {{table}} WHERE fleet_owner = ?', 'fleets', [$user['id']])['total'];
+            $maxfleet_count = Database::fetch('SELECT COUNT(*) AS total FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner = ?', 'fleets', [$user['id']])['total'];
             $fleetLimitMessage = '';
             $galaxy = $planetrow['galaxy'];
             $system = $planetrow['system'];
@@ -123,7 +123,7 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
         	  Here must show the fleet movings of owner player.
         	*/
 
-        	$fq = Database::query('SELECT * FROM {{table}} WHERE fleet_owner=?', 'fleets', [$user['id']]);
+        	$fq = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner=?', 'fleets', [$user['id']]);
 
         	$i = 0;
         	while ($f = $fq->fetch(PDO::FETCH_BOTH)) {

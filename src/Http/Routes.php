@@ -68,8 +68,12 @@ final class Routes
             'galaxy2' => new Route(Pages\Galaxy2Controller::class),
             'infos' => new Route(Pages\InfosController::class),
             'jumpgate' => new Route(Pages\JumpgateController::class),
+            'lobby' => new Route(Pages\Lobby\LobbyController::class, identity: Identity::Account),
+            'lobby/account' => new Route(Pages\Lobby\AccountController::class, identity: Identity::Account),
+            'lobby/accounts' => new Route(Pages\Lobby\AccountsController::class, identity: Identity::Account, lobbyAdmin: true),
+            'lobby/universes' => new Route(Pages\Lobby\UniversesController::class, identity: Identity::Account, lobbyAdmin: true),
             'login' => new Route(Pages\LoginController::class, identity: Identity::None, light: true, loginPage: true),
-            'logout' => new Route(Pages\LogoutController::class, light: true),
+            'logout' => new Route(Pages\LogoutController::class, identity: Identity::Account, light: true),
             'lostpassword' => new Route(Pages\LostpasswordController::class, identity: Identity::None),
             'merchant' => new Route(Pages\MerchantController::class),
             'messages' => new Route(Pages\MessagesController::class),
@@ -89,7 +93,7 @@ final class Routes
             'stat' => new Route(Pages\StatController::class),
             'techdetails' => new Route(Pages\TechdetailsController::class),
             'techtree' => new Route(Pages\TechtreeController::class),
-            'verify-email' => new Route(Pages\VerifyEmailController::class),
+            'verify-email' => new Route(Pages\VerifyEmailController::class, identity: Identity::Account),
         ];
     }
 

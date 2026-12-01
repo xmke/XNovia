@@ -42,9 +42,16 @@ SELECT
   stats.tech_points AS tech_points,
   stats.total_points AS total_points
 FROM {{table}}users AS users
-LEFT JOIN {{table}}statpoints AS stats ON stats.id_owner=users.id
-WHERE users.id=?
+LEFT JOIN {{table}}statpoints AS stats ON stats.id_owner=users.id AND stats.universe_id = {{universe}} AND stats.stat_type = 1
+WHERE users.universe_id = {{universe}} AND users.id=?
 EOF;
+        // Banners of older links (no universe) belong to the first universe.
+        $universe = \Xmke\Xnova\Lobby\Universes::find(max(1, (int) ($_GET['universe'] ?? 1)));
+        if ($universe === null) {
+            http_response_code(404);
+            exit;
+        }
+        \Xmke\Xnova\Core\Universe::set((int) $universe['id']);
 
         $data = Database::fetch($sql, '', [$id]);
         if ($data === null) {

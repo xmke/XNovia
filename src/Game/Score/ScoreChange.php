@@ -196,7 +196,7 @@ final class ScoreChange
         array_push($parameters, $totalPoints, $totalCount, $userId);
 
         Database::query(
-            'UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE id_owner = ? AND stat_type = 1',
+            'UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE universe_id = {{universe}} AND id_owner = ? AND stat_type = 1',
             'statpoints',
             $parameters
         );

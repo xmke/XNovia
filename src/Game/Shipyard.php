@@ -91,7 +91,7 @@ $sql .=<<<SQL_EOF
   b_hangar_id = ?,
   b_hangar    = ?,
   last_update    = ?
-  WHERE planet.id=? AND b_hangar_id <=> ? AND b_hangar <=> ?
+  WHERE planet.universe_id = {{universe}} AND planet.id=? AND b_hangar_id <=> ? AND b_hangar <=> ?
   /*save*/
 SQL_EOF;
         $this->_currentPlanet['b_hangar'] = $this->_start;

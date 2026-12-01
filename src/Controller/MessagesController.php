@@ -50,7 +50,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
 
         if ($MessPageMode !== 'write') {
             $counts = Database::query(
-                'SELECT message_type, COUNT(*) AS total FROM {{table}} WHERE message_owner = ? GROUP BY message_type',
+                'SELECT message_type, COUNT(*) AS total FROM {{table}} WHERE universe_id = {{universe}} AND message_owner = ? GROUP BY message_type',
                 'messages', [$user['id']]
             );
             while ($row = $counts->fetch(PDO::FETCH_ASSOC)) {
@@ -71,8 +71,8 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
                     $OwnerRecord = Database::fetch(
                         'SELECT u.username, g.id_planet, g.galaxy, g.system, g.planet
                  FROM {{table}}users AS u
-                 LEFT JOIN {{table}}galaxy AS g ON g.id_planet = u.id_planet
-                 WHERE u.id = ? LIMIT 1',
+                 LEFT JOIN {{table}}galaxy AS g ON g.id_planet = u.id_planet AND g.universe_id = {{universe}}
+                 WHERE u.universe_id = {{universe}} AND u.id = ? LIMIT 1',
                         '', [(int) $OwnerID]
                     );
                     if ($OwnerRecord === null) {
@@ -132,7 +132,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         			// Delete selected messages.
                     $DeleteWhat = $_POST['deletemessages'] ?? $DeleteWhat;
                     if ($DeleteWhat === 'deleteall') {
-                        Database::query('DELETE FROM {{table}} WHERE message_owner = ?', 'messages', [$user['id']]);
+                        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND message_owner = ?', 'messages', [$user['id']]);
                     } elseif ($DeleteWhat === 'deletemarked' || $DeleteWhat === 'deleteunmarked') {
                         $ids = [];
                         foreach ($_POST as $field => $answer) {
@@ -147,7 +147,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
                         if ($ids !== []) {
                             $placeholders = implode(', ', array_fill(0, count($ids), '?'));
                             Database::query(
-                                "DELETE FROM {{table}} WHERE message_owner = ? AND message_id IN ({$placeholders})",
+                                "DELETE FROM {{table}} WHERE universe_id = {{universe}} AND message_owner = ? AND message_id IN ({$placeholders})",
                                 'messages', [$user['id'], ...$ids]
                             );
                         }
@@ -195,7 +195,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         			$page .= "</tr>";
 
         			if ($MessCategory == 100) {
-        				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
+        				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE universe_id = {{universe}} AND `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
         				$SubUpdateQry  = "";
         				for ($MessType = 0; $MessType < 101; $MessType++) {
         					if ( in_array($MessType, $MessageType) ) {
@@ -205,7 +205,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         				$QryUpdateUser  = "UPDATE {{table}} SET ";
         				$QryUpdateUser .= $SubUpdateQry;
         				$QryUpdateUser .= "`id` = ? ";
-        				$QryUpdateUser .= "WHERE ";
+        				$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
         				$QryUpdateUser .= "`id` = ?;";
         				Database::query($QryUpdateUser, 'users', [$user['id'], $user['id']]);
 
@@ -228,12 +228,12 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         					$page .= "</tr>";
         				}
         			} else {
-        				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
+        				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE universe_id = {{universe}} AND `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
         				if ($WaitingMess[$MessCategory] <> '') {
         					$QryUpdateUser  = "UPDATE {{table}} SET ";
         					$QryUpdateUser .= Database::identifier($messfields[$MessCategory]) . " = 0, ";
         					$QryUpdateUser .= Database::identifier($messfields[100]) . ' = GREATEST(0, ' . Database::identifier($messfields[100]) . ' - ?) ';
-        					$QryUpdateUser .= "WHERE ";
+        					$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
         					$QryUpdateUser .= "`id` = ?;";
         					Database::query($QryUpdateUser, 'users', [$WaitingMess[$MessCategory], $user['id']]);
         				}

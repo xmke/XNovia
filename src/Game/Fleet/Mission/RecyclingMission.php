@@ -21,7 +21,7 @@ final class RecyclingMission implements FleetMission
     	if ($FleetRow["fleet_mess"] == "0") {
     		if ($FleetRow['fleet_start_time'] <= time()) {
     			$QrySelectGalaxy  = "SELECT metal, crystal FROM {{table}} ";
-    			$QrySelectGalaxy .= "WHERE ";
+    			$QrySelectGalaxy .= "WHERE universe_id = {{universe}} AND ";
     			$QrySelectGalaxy .= "`galaxy` = ? AND ";
     			$QrySelectGalaxy .= "`system` = ? AND ";
     			$QrySelectGalaxy .= "`planet` = ? ";
@@ -80,7 +80,7 @@ final class RecyclingMission implements FleetMission
     			$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
     			$QryUpdateGalaxy .= "`metal` = GREATEST(`metal` - ?, 0), ";
     			$QryUpdateGalaxy .= "`crystal` = GREATEST(`crystal` - ?, 0) ";
-    			$QryUpdateGalaxy .= "WHERE ";
+    			$QryUpdateGalaxy .= "WHERE universe_id = {{universe}} AND ";
     			$QryUpdateGalaxy .= "`galaxy` = ? AND ";
     			$QryUpdateGalaxy .= "`system` = ? AND ";
     			$QryUpdateGalaxy .= "`planet` = ? ";
@@ -89,14 +89,14 @@ final class RecyclingMission implements FleetMission
 
     			$Message = sprintf($lang['sys_recy_gotten'], Format::number($RecycledGoods["metal"]), $lang['Metal'], Format::number($RecycledGoods["crystal"]), $lang['Crystal']);
     			Mailbox::send( $FleetRow['fleet_owner'], '', $FleetRow['fleet_start_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_recy_report'], $Message);
-    			Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + \'1\' WHERE `id` = ?', 'users', [$FleetRow['fleet_owner']]);
+    			Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + \'1\' WHERE universe_id = {{universe}} AND `id` = ?', 'users', [$FleetRow['fleet_owner']]);
 
     			$QryUpdateFleet  = "UPDATE {{table}} SET ";
                 $QryUpdateFleet .= "`fleet_resource_metal` = ?, ";
     			$QryUpdateFleet .= "`fleet_resource_crystal` = ?, ";
     			$QryUpdateFleet .= "`fleet_resource_deuterium` = ?, ";
     			$QryUpdateFleet .= "`fleet_mess` = '1' ";
-                $QryUpdateFleet .= "WHERE ";
+                $QryUpdateFleet .= "WHERE universe_id = {{universe}} AND ";
     			$QryUpdateFleet .= "`fleet_id` = ? ";
                 $QryUpdateFleet .= "LIMIT 1;";
     			Database::query($QryUpdateFleet, 'fleets', [$NewCargo['Metal'], $NewCargo['Crystal'], $NewCargo['Deuterium'], $FleetRow['fleet_id']]);
@@ -112,7 +112,7 @@ final class RecyclingMission implements FleetMission
     			Mailbox::send( $FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_mess_fleetback'], $Message);
 
     			FleetArrival::restore( $FleetRow, true );
-    			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}
     }

@@ -36,7 +36,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         			$secs              = $_POST['secs'];
 
         			$admin             = $user['username'];
-        			$mail              = $user['email'];
+        			$mail              = (string) (\Xmke\Xnova\Lobby\Account::current()['email'] ?? '');
 
         			$Now               = time();
         			$BanTime           = $days * 86400;
@@ -45,7 +45,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         			$BanTime          += $secs;
         			$BannedUntil       = $Now + $BanTime;
 
-        			$QryInsertBan      = "INSERT INTO {{table}} SET ";
+        			$QryInsertBan      = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
         			$QryInsertBan     .= "`who` = ?, ";
         			$QryInsertBan     .= "`theme` = ?, ";
         			$QryInsertBan     .= "`who2` = ?, ";
@@ -58,7 +58,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         			$QryUpdateUser     = "UPDATE {{table}} SET ";
         			$QryUpdateUser    .= "`banned` = '1', ";
         			$QryUpdateUser    .= "`banned_until` = ? ";
-        			$QryUpdateUser    .= "WHERE ";
+        			$QryUpdateUser    .= "WHERE universe_id = {{universe}} AND ";
         			$QryUpdateUser    .= "`username` = ?;";
         			Database::query($QryUpdateUser, 'users', [$BannedUntil, $name]);
 

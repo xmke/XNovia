@@ -46,7 +46,7 @@ final class MissionDispatcher
         $handler = self::HANDLERS[(int) $fleet['fleet_mission']] ?? null;
         if ($handler === null) {
             // Unknown mission: nothing can process it.
-            Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$fleet['fleet_id']]);
+            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$fleet['fleet_id']]);
             return;
         }
         ($this->instances[$handler] ??= new $handler())->process($fleet);
@@ -62,7 +62,7 @@ final class MissionDispatcher
     {
         foreach ($pending as $id) {
             Database::transaction(function () use ($id, $now): void {
-                $fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ? FOR UPDATE', 'fleets', [$id]);
+                $fleet = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? FOR UPDATE', 'fleets', [$id]);
                 if ($fleet === null) {
                     return;
                 }

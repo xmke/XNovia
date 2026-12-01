@@ -257,7 +257,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     	// Production percentages are written only when the form changed them
     	// (this used to be an empty UPDATE on every display).
     	if ($productionParameters !== []) {
-    		Database::query('UPDATE {{table}} SET ' . ltrim($SubQry, ', ') . ' WHERE `id` = ?', 'planets', [...$productionParameters, $CurrentPlanet['id']]);
+    		Database::query('UPDATE {{table}} SET ' . ltrim($SubQry, ', ') . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$productionParameters, $CurrentPlanet['id']]);
     	}
 
     	$page = $MustacheEngine->render( $ResourceBodyTPL, $parse );

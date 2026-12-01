@@ -32,7 +32,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
          FROM {{table}}users AS u
          LEFT JOIN {{table}}planets AS p ON p.id = u.id_planet
          LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND u.ally_request = 0
-         WHERE u.username LIKE ? LIMIT 30',
+         WHERE u.universe_id = {{universe}} AND u.username LIKE ? LIMIT 30',
                 '', [$pattern]
             );
         } elseif ($type === 'planetname') {
@@ -41,7 +41,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
          FROM {{table}}planets AS p
          JOIN {{table}}users AS u ON u.id = p.id_owner
          LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND u.ally_request = 0
-         WHERE p.name LIKE ? LIMIT 30',
+         WHERE p.universe_id = {{universe}} AND p.name LIKE ? LIMIT 30',
                 '', [$pattern]
             );
         } elseif ($type === 'allytag' || $type === 'allyname') {
@@ -50,7 +50,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
                 "SELECT a.ally_tag, a.ally_name, a.ally_members,
                 COALESCE((SELECT s.total_points FROM {{table}}statpoints AS s
                           WHERE s.id_owner = a.id AND s.stat_type = 2 AND s.stat_code = 1 LIMIT 1), 0) AS ally_points
-         FROM {{table}}alliance AS a WHERE a.{$column} LIKE ? LIMIT 30",
+         FROM {{table}}alliance AS a WHERE a.universe_id = {{universe}} AND a.{$column} LIKE ? LIMIT 30",
                 '',  [$pattern]
             );
         }

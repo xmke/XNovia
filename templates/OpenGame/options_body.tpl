@@ -11,17 +11,7 @@
 	<th>{{username}}</th>
 	<th><input name="db_character" size="20" maxlength="64" value="{{opt_usern_data}}" type="text" autocomplete="username"></th>
 </tr><tr>
-	<th>{{lastpassword}}</th>
-	<th><input name="db_password" size="20" type="password" autocomplete="current-password"></th>
-</tr><tr>
-	<th>{{newpassword}}</th>
-	<th><input name="newpass1"    size="20" maxlength="40" type="password"></th>
-</tr><tr>
-	<th>{{newpasswordagain}}</th>
-	<th><input name="newpass2"    size="20" maxlength="40" type="password"></th>
-</tr><tr>
-	<th><a title="{{emaildir_tip}}">{{emaildir}}</a></th>
-	<th><input name="db_email" maxlength="64" size="20" value="{{opt_mail1_data}}" type="email"> <a href="index.php?page=verify-email">{{options_verify_email}}</a></th>
+	<th colspan="2"><a href="index.php?page=lobby/account">{{options_account_in_lobby}}</a></th>
 </tr><tr>
 	<td class="c" colspan="2">{{general_settings}}</td>
 </tr><tr>

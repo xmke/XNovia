@@ -275,13 +275,13 @@ final class ConstructionPages
                         $QryUpdatePlanet .= "`metal` = ?, ";
                         $QryUpdatePlanet .= "`crystal` = ?, ";
                         $QryUpdatePlanet .= "`deuterium` = ? ";
-                        $QryUpdatePlanet .= "WHERE ";
+                        $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
                         $QryUpdatePlanet .= "`id` = ?;";
                         Database::query($QryUpdatePlanet, 'planets', [$WorkingPlanet['b_tech_id'], $WorkingPlanet['b_tech'], $WorkingPlanet['metal'], $WorkingPlanet['crystal'], $WorkingPlanet['deuterium'], $WorkingPlanet['id']]);
 
                         $QryUpdateUser  = "UPDATE {{table}} SET ";
                         $QryUpdateUser .= "`b_tech_planet` = ? ";
-                        $QryUpdateUser .= "WHERE ";
+                        $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
                         $QryUpdateUser .= "`id` = ?;";
                         Database::query($QryUpdateUser, 'users', [$CurrentUser['b_tech_planet'], $CurrentUser['id']]);
                     }

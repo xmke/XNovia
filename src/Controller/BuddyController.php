@@ -32,24 +32,24 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
         	// Remove an entry from the buddy list.
         	$bid = isset($_GET['bid']) ? $_GET['bid'] : "";
 
-        	$buddy = Database::fetch('SELECT owner, sender, active FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
+        	$buddy = Database::fetch('SELECT owner, sender, active FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'buddy', [$bid]);
         	if ( ($buddy['owner'] ?? null) == $user['id'] ) {
         		if ( $buddy['active'] == 0 && $a == 1 ) {
-        			Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
+        			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'buddy', [$bid]);
         		} elseif ( $buddy['active'] == 1 ) {
-        			Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
+        			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'buddy', [$bid]);
         		} elseif ( $buddy['active'] == 0 ) {
-        			Database::query('UPDATE {{table}} SET `active` = \'1\' WHERE `id` = ?;', 'buddy', [$bid]);
+        			Database::query('UPDATE {{table}} SET `active` = \'1\' WHERE universe_id = {{universe}} AND `id` = ?;', 'buddy', [$bid]);
         		}
         	} elseif ( ($buddy['sender'] ?? null) == $user['id'] ) {
-        		Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'buddy', [$bid]);
+        		Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'buddy', [$bid]);
         	}
         } elseif ( isset($_POST['s']) && $_POST["s"] == 3 && $_POST["a"] == 1 && $_POST["e"] == 1 && isset( $_POST["u"] ) ) {
         	// Process the buddy request.
         	$uid = $user["id"];
         	$u = isset($_POST['u']) ? intval($_POST['u']) : 0;
 
-        	$buddy = Database::fetch('SELECT 1 FROM {{table}} WHERE sender=? AND owner=? OR sender=? AND owner=?', 'buddy', [$uid, $u, $u, $uid]);
+        	$buddy = Database::fetch('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND (sender=? AND owner=? OR sender=? AND owner=?)', 'buddy', [$uid, $u, $u, $uid]);
 
         	if ( !$buddy ) {
         		$text = $_POST['text'] ?? '';
@@ -58,7 +58,7 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['buddy_text_too_long'], $lang['sys_error_title']);
         		}
         		$text = strip_tags($text);
-        		Database::query('INSERT INTO {{table}} SET sender=?, owner=?, active=0, text=?', 'buddy', [$uid, $u, $text]);
+        		Database::query('INSERT INTO {{table}} SET universe_id = {{universe}}, sender=?, owner=?, active=0, text=?', 'buddy', [$uid, $u, $text]);
         		Page::message($lang['Request_sent'], $lang['Buddy_request']);
         	} else {
         		Page::message($lang['A_request_exists_already_for_this_user'], $lang['Buddy_request']);
@@ -69,7 +69,7 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
 
         if ( $a == 2 && $u > 0 ) {
         	// Enter a message for the buddy request.
-        	$u = Database::fetch('SELECT id, username FROM {{table}} WHERE id=?', "users", [$u]);
+        	$u = Database::fetch('SELECT id, username FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "users", [$u]);
         	if ( isset( $u ) && $u["id"] != $user["id"] ) {
         		$page .= "
 		<script src=\"scripts/cntchar.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>
@@ -131,16 +131,16 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
         }
 
         if ( $a == 1 ) {
-        	$query = ( $e == 1 ) ? "WHERE active=0 AND sender=?" : "WHERE active=0 AND owner=?";
+        	$query = ( $e == 1 ) ? "WHERE b.universe_id = {{universe}} AND active=0 AND sender=?" : "WHERE b.universe_id = {{universe}} AND active=0 AND owner=?";
         } else {
-        	$query = "WHERE active=1 AND (sender=? OR owner=?)";
+        	$query = "WHERE b.universe_id = {{universe}} AND active=1 AND (sender=? OR owner=?)";
         }
         $params = $a == 1 ? [$user['id']] : [$user['id'], $user['id']];
         $presence = $a == 1 ? 'b.text' : 'u.onlinetime';
         $buddyrow = Database::query(
             "SELECT b.id AS buddy_id, {$presence}, u.id, u.username, u.galaxy, u.system, u.planet, u.ally_id, u.ally_name
      FROM {{table}}buddy AS b
-     JOIN {{table}}users AS u ON u.id = CASE WHEN b.owner = ? THEN b.sender ELSE b.owner END
+     JOIN {{table}}users AS u ON u.id = CASE WHEN b.owner = ? THEN b.sender ELSE b.owner END AND u.universe_id = {{universe}}
      {$query}",
             '', [$user['id'], ...$params]
         );

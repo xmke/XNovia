@@ -45,7 +45,7 @@ final class MissileAttackController implements \Xmke\Xnova\Http\Controller
             $target = Database::fetch(
                 'SELECT p.id_owner, u.vacation_mode FROM {{table}}planets AS p
          JOIN {{table}}users AS u ON u.id = p.id_owner
-         WHERE p.galaxy = ? AND p.system = ? AND p.planet = ? AND p.planet_type = 1 AND p.destroyed = 0',
+         WHERE p.universe_id = {{universe}} AND p.galaxy = ? AND p.system = ? AND p.planet = ? AND p.planet_type = 1 AND p.destroyed = 0',
                 '', $coordinates
             );
             if ($target === null || $target['id_owner'] == $user['id'] || (int) $target['vacation_mode'] !== 0) {
@@ -53,7 +53,7 @@ final class MissileAttackController implements \Xmke\Xnova\Http\Controller
             }
             $debit = Database::query(
                 'UPDATE {{table}} SET interplanetary_missile = interplanetary_missile - ?
-         WHERE id = ? AND id_owner = ? AND planet_type = 1 AND destroyed = 0 AND silo >= 4 AND interplanetary_missile >= ?',
+         WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND planet_type = 1 AND destroyed = 0 AND silo >= 4 AND interplanetary_missile >= ?',
                 'planets', [$count, $planetrow['id'], $user['id'], $count]
             );
             if ($debit->rowCount() !== 1) {
@@ -62,8 +62,8 @@ final class MissileAttackController implements \Xmke\Xnova\Http\Controller
             // Launched missiles are spent: they no longer count as defense.
             (new \Xmke\Xnova\Game\Score\ScoreChange())->units(\Xmke\Xnova\Game\Element::ID_SPECIAL_INTERPLANETARY_MISSILE, -$count)->apply((int) $user['id']);
             Database::query(
-                'INSERT INTO {{table}} (impact_time, galaxy, `system`, planet, attacker_galaxy, attacker_system,
-         attacker_planet, owner, target_id, missile_count, primary_target) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO {{table}} (universe_id, impact_time, galaxy, `system`, planet, attacker_galaxy, attacker_system,
+         attacker_planet, owner, target_id, missile_count, primary_target) VALUES ({{universe}}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 'missile_attacks', [time() + $flightTime, ...$coordinates, $planetrow['galaxy'], $planetrow['system'],
                     $planetrow['planet'], $user['id'], $target['id_owner'], $count, $primary]
             );

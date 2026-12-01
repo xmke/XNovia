@@ -48,15 +48,15 @@ final class GalaxyView
      */
     public static function abandonedMoon($moonRow) {
         if (($moonRow['destroyed'] + 172800) <= time() && $moonRow['destroyed'] != 0) {
-            $query = Database::query('DELETE FROM {{table}} WHERE id = ?', "moons", [$moonRow['id']]);
+            $query = Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', "moons", [$moonRow['id']]);
         }
     }
 
     public static function abandonedPlanet(&$planet) {
         if ($planet['destroyed'] <= time()) {
             $id = $planet['id'];
-            Database::query('DELETE FROM {{table}} WHERE id=?', 'planets', [$id]);
-            Database::query('DELETE FROM {{table}} WHERE id_planet=?', 'galaxy', [$id]);
+            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id=?', 'planets', [$id]);
+            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id_planet=?', 'galaxy', [$id]);
         }
     }
 
@@ -770,7 +770,7 @@ final class GalaxyView
                     l.id AS moon_id, l.name AS moon_name, l.diameter, l.temp_min, l.destroyed AS moon_destroyed,
                     u.id AS user_id, u.username, u.ally_id, u.banned, u.vacation_mode, u.onlinetime, u.authlevel,
                     a.ally_name, a.ally_tag, a.ally_web,
-                    (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.ally_id = a.id) AS alliance_members,
+                    (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.universe_id = {{universe}} AND m.ally_id = a.id) AS alliance_members,
                     s.total_points, s.total_rank
              FROM {{table}}galaxy AS g
              LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet
@@ -778,7 +778,7 @@ final class GalaxyView
              LEFT JOIN {{table}}users AS u ON u.id = p.id_owner
              LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id
              LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.stat_type = 1 AND s.stat_code = 1
-             WHERE g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
+             WHERE g.universe_id = {{universe}} AND g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
             '', [$Galaxy, $System]
         );
 

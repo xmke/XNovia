@@ -40,7 +40,7 @@ final class PlanetFields
         }
         if ((!isset($planet['field_current']) || (int) $planet['field_current'] !== $used) && isset($planet['id'])) {
             $planet['field_current'] = $used;
-            Database::query('UPDATE {{table}} SET field_current = ? WHERE id = ?', 'planets', [$used, $planet['id']]);
+            Database::query('UPDATE {{table}} SET field_current = ? WHERE universe_id = {{universe}} AND id = ?', 'planets', [$used, $planet['id']]);
         }
     }
 }

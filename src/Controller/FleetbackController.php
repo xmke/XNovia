@@ -26,7 +26,7 @@ final class FleetbackController implements \Xmke\Xnova\Http\Controller
         	if ( is_numeric($_POST['fleetid'] ?? null) ) {
         		$fleetid  = intval($_POST['fleetid']);
 
-        		$FleetRow = Database::fetch('SELECT fleet_owner, fleet_mess, fleet_end_stay, fleet_start_time, start_time FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$fleetid]);
+        		$FleetRow = Database::fetch('SELECT fleet_owner, fleet_mess, fleet_end_stay, fleet_start_time, start_time FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$fleetid]);
         		$i = 0;
 
         		if ($FleetRow !== null && $FleetRow['fleet_owner'] == $user['id']) {
@@ -34,13 +34,13 @@ final class FleetbackController implements \Xmke\Xnova\Http\Controller
         				if ($FleetRow['fleet_end_stay'] != 0) {
         					// Compute the actual return time
         					if ($FleetRow['fleet_start_time'] < time()) {
-        						// The fleet has yet to start holding at its destination.
-        						// Calculate elapsed time since the fleet launched.
-        						$CurrentFlyingTime = time() - $FleetRow['start_time'];
-        					} else {
-        						// The fleet is already holding at the target
-        						// Calculate the duration of the outbound or return leg.
+        						// The fleet is already holding at the target:
+        						// the way back takes as long as the outbound leg.
         						$CurrentFlyingTime = $FleetRow['fleet_start_time'] - $FleetRow['start_time'];
+        					} else {
+        						// The fleet has yet to reach its destination:
+        						// calculate elapsed time since the fleet launched.
+        						$CurrentFlyingTime = time() - $FleetRow['start_time'];
         					}
         				} else {
         					// Holding duration
@@ -56,13 +56,16 @@ final class FleetbackController implements \Xmke\Xnova\Http\Controller
         				$QryUpdateFleet .= "`fleet_end_time` = ?, ";
         				$QryUpdateFleet .= "`fleet_target_owner` = ?, ";
         				$QryUpdateFleet .= "`fleet_mess` = '1' ";
-        				$QryUpdateFleet .= "WHERE ";
-        				$QryUpdateFleet .= "`fleet_id` = ?;";
-        				Database::query($QryUpdateFleet, 'fleets', [(time() - 1), ($ReturnFlyingTime + 1), $user['id'], $fleetid]);
+        				$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND ";
+        				// Only an outbound fleet of the player: the mission may have been processed meanwhile.
+        				$QryUpdateFleet .= "`fleet_id` = ? AND `fleet_owner` = ? AND `fleet_mess` = 0;";
+        				$recalled = Database::query($QryUpdateFleet, 'fleets', [(time() - 1), ($ReturnFlyingTime + 1), $user['id'], $fleetid, $user['id']]);
 
-        				$BoxTitle   = $lang['fl_sback'];
-        				$TxtColor   = "lime";
-        				$BoxMessage = $lang['fl_isback'];
+        				if ($recalled->rowCount() === 1) {
+        					$BoxTitle   = $lang['fl_sback'];
+        					$TxtColor   = "lime";
+        					$BoxMessage = $lang['fl_isback'];
+        				}
         			} elseif ($FleetRow['fleet_mess'] == 1) {
         				$BoxMessage = $lang['fl_notback'];
         			}

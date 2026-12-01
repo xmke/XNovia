@@ -105,7 +105,7 @@ final class ExpeditionMission implements FleetMission
     				if ($LostAmount >= 1) {
     					// Remove the fleet
     					Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
-    					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    					Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     					(new ScoreChange())->unitSet($FleetShips, -1)->apply((int) $FleetOwner);
     				} else {
     					$NewFleetArray = '';
@@ -118,7 +118,7 @@ final class ExpeditionMission implements FleetMission
     					$QryUpdateFleet  = "UPDATE {{table}} SET ";
     					$QryUpdateFleet .= "`fleet_array` = ?, ";
     					$QryUpdateFleet .= "`fleet_mess` = '1'  ";
-    					$QryUpdateFleet .= "WHERE ";
+    					$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND ";
     					$QryUpdateFleet .= "`fleet_id` = ?;";
     					Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
     					(new ScoreChange())->unitSet($LostShips, -1)->apply((int) $FleetOwner);
@@ -127,7 +127,7 @@ final class ExpeditionMission implements FleetMission
 
     			} elseif ($RandomRoll == 3) {
     				// The expedition found nothing.
-    				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_1'] );
     			} elseif ($RandomRoll >= 4 && $RandomRoll < 7) {
     				// Gains de ressources
@@ -144,7 +144,7 @@ final class ExpeditionMission implements FleetMission
     					$QryUpdateFleet .= "`fleet_resource_crystal` = `fleet_resource_crystal` + ?, ";
     					$QryUpdateFleet .= "`fleet_resource_deuterium` = `fleet_resource_deuterium` + ?, ";
     					$QryUpdateFleet .= "`fleet_mess` = '1'  ";
-    					$QryUpdateFleet .= "WHERE ";
+    					$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND ";
     					$QryUpdateFleet .= "`fleet_id` = ?;";
     					Database::query($QryUpdateFleet, 'fleets', [$FoundMetal, $FoundCrystal, $FoundDeuterium, $FleetRow["fleet_id"]]);
     					$Message = sprintf($lang['sys_expe_found_goods'],
@@ -155,7 +155,7 @@ final class ExpeditionMission implements FleetMission
     				}
     			} elseif ($RandomRoll == 7) {
     				// The expedition found nothing.
-    				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_2'] );
     			} elseif ($RandomRoll >= 8 && $RandomRoll < 11) {
     				// Ships found
@@ -185,7 +185,7 @@ final class ExpeditionMission implements FleetMission
     				$QryUpdateFleet  = "UPDATE {{table}} SET ";
     				$QryUpdateFleet .= "`fleet_array` = ?, ";
     				$QryUpdateFleet .= "`fleet_mess` = '1'  ";
-    				$QryUpdateFleet .= "WHERE ";
+    				$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND ";
     				$QryUpdateFleet .= "`fleet_id` = ?;";
     				Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
     				(new ScoreChange())->unitSet($FoundShip)->apply((int) $FleetOwner);
@@ -203,7 +203,7 @@ final class ExpeditionMission implements FleetMission
     			Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_time'], 15, $MessSender, $MessTitle, $lang['sys_expe_back_home'] );
 
     			// Remove the fleet record
-    			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}
     }

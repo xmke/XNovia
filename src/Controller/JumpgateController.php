@@ -45,7 +45,7 @@ final class JumpgateController implements \Xmke\Xnova\Http\Controller
             $fields = implode(', ', array_map(static fn($field) => "`{$field}`", array_keys($ships)));
             $gates = Database::query(
                 "SELECT id, jump_gate, last_jump_time, {$fields} FROM {{table}}
-         WHERE id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destroyed = 0 AND jump_gate > 0
+         WHERE universe_id = {{universe}} AND id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destroyed = 0 AND jump_gate > 0
          ORDER BY id FOR UPDATE",
                 'planets', [$origin, $target, $owner]
             )->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
@@ -72,11 +72,11 @@ final class JumpgateController implements \Xmke\Xnova\Http\Controller
             $now = time();
             foreach ([$origin => $source, $target => $destination] as $id => $changes) {
                 Database::query(
-                    'UPDATE {{table}} SET ' . implode(', ', $changes) . ', last_jump_time = ? WHERE id = ? AND id_owner = ?',
+                    'UPDATE {{table}} SET ' . implode(', ', $changes) . ', last_jump_time = ? WHERE universe_id = {{universe}} AND id = ? AND id_owner = ?',
                     'planets', [...$counts, $now, $id, $owner]
                 );
             }
-            Database::query('UPDATE {{table}} SET current_planet = ? WHERE id = ?', 'users', [$target, $owner]);
+            Database::query('UPDATE {{table}} SET current_planet = ? WHERE universe_id = {{universe}} AND id = ?', 'users', [$target, $owner]);
             return 'gate_jump_done';
         });
         Page::message($lang[$result], $lang['tech'][43]);

@@ -70,7 +70,7 @@ final class RecordsController implements \Xmke\Xnova\Http\Controller
                             'FROM {{table}}users AS u ' .
                             'LEFT JOIN {{table}}planets AS p ON (u.id=p.id_owner) ' .
                             'LEFT JOIN {{table}}users_tech AS t ON (u.id=t.uid) ' .
-                            'WHERE p.%1$s=(SELECT MAX(p2.%1$s) FROM {{table}}planets AS p2) AND p.%1$s>0 ' .
+                            'WHERE u.universe_id = {{universe}} AND p.universe_id = {{universe}} AND p.%1$s=(SELECT MAX(p2.%1$s) FROM {{table}}planets AS p2 WHERE p2.universe_id = {{universe}}) AND p.%1$s>0 ' .
                             'GROUP BY p.%1$s ORDER BY players ASC', $resource[$element]), '');
                     }
                     else if($element >= 100 && $element < 200)
@@ -89,10 +89,10 @@ final class RecordsController implements \Xmke\Xnova\Http\Controller
                         LEFT JOIN
                             {{table}}users_tech AS t ON (u.id = t.uid)
                         WHERE
-                            t.%1\$s = (SELECT 
+                            u.universe_id = {{universe}} AND t.%1\$s = (SELECT 
                                     MAX(t2.%1\$s)
                                 FROM
-                                {{table}}users_tech AS t2)
+                                {{table}}users_tech AS t2 WHERE t2.universe_id = {{universe}})
                                 AND t.%1\$s > 0
                         GROUP BY t.%1\$s
                         ORDER BY players ASC

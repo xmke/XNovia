@@ -9,8 +9,10 @@ namespace Xmke\Xnova\Http;
  */
 enum Identity
 {
-    /** Signed-in players only: visitors are sent to the login page. */
+    /** Players of the universe of the session: visitors go to the login page, accounts without a universe to the lobby. */
     case Required;
+    /** Signed-in accounts (lobby pages): no universe is selected. */
+    case Account;
     /** Public page that still recognises a signed-in player (contact). */
     case Optional;
     /** Public page that does not look at the session's player (login, registration). */

@@ -37,7 +37,7 @@ final class FleetDeparture
         }
         $values = array_values($debits);
         $debitSql = 'UPDATE {{table}} SET ' . implode(', ', $assignments)
-            . ' WHERE id = ? AND id_owner = ? AND destroyed = 0 AND ' . implode(' AND ', $minimums);
+            . ' WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0 AND ' . implode(' AND ', $minimums);
 
         return Database::transaction(static function () use (
             $owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values
@@ -45,7 +45,7 @@ final class FleetDeparture
             $player = Database::fetch(
                 'SELECT u.vacation_mode, t.computer_tech, t.expedition_tech
                  FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id
-                 WHERE u.id = ? FOR UPDATE',
+                 WHERE u.universe_id = {{universe}} AND u.id = ? FOR UPDATE',
                 '', [$owner]
             );
             if ($player === null || (int) $player['vacation_mode'] !== 0) {
@@ -53,7 +53,7 @@ final class FleetDeparture
             }
             $usage = Database::fetch(
                 'SELECT COUNT(*) AS slots, COALESCE(SUM(fleet_mission = 15), 0) AS expeditions
-                 FROM {{table}} WHERE fleet_owner = ?',
+                 FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner = ?',
                 'fleets', [$owner]
             );
             $expeditionLevel = (int) $player['expedition_tech'];
@@ -65,12 +65,12 @@ final class FleetDeparture
                 return false;
             }
             Database::query(
-                'INSERT INTO {{table}} (fleet_owner, fleet_mission, fleet_amount, fleet_array,
+                'INSERT INTO {{table}} (universe_id, fleet_owner, fleet_mission, fleet_amount, fleet_array,
                  fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_start_type,
                  fleet_end_galaxy, fleet_end_system, fleet_end_planet, fleet_end_type,
                  fleet_start_time, fleet_end_time, fleet_end_stay, start_time,
                  fleet_resource_metal, fleet_resource_crystal, fleet_resource_deuterium, fleet_target_owner)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                 VALUES ({{universe}}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 'fleets', [$owner, $mission, $amount, $manifest,
                     $origin['galaxy'], $origin['system'], $origin['planet'], $origin['planet_type'],
                     ...$destination, ...$times, ...$cargo, $targetOwner]

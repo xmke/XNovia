@@ -25,10 +25,13 @@ final class ContactController implements \Xmke\Xnova\Http\Controller
         	$RowsTPL = Template::get('contact_body_rows');
         	$parse   = $lang;
 
-        	$QrySelectUser  = "SELECT `username`, `email`, `authlevel` ";
-        	$QrySelectUser .= "FROM {{table}} ";
-        	$QrySelectUser .= "WHERE `authlevel` != '0' ORDER BY `authlevel` DESC;";
-        	$GameOps = Database::query($QrySelectUser, 'users');
+        	// Staff of the universe of the session, or the lobby administrators.
+        	$GameOps = \Xmke\Xnova\Core\Universe::isSet()
+        		? Database::query(
+        			"SELECT u.username, a.email, u.authlevel FROM {{table}}users AS u
+        			 LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id
+        			 WHERE u.universe_id = {{universe}} AND u.authlevel != 0 ORDER BY u.authlevel DESC", '')
+        		: Database::query('SELECT username, email, 3 AS authlevel FROM {{table}} WHERE lobby_admin = 1 ORDER BY id', 'accounts');
 
         	$parse['ctc_admin_list'] = "";
         	while( $Ops = $GameOps->fetch(PDO::FETCH_ASSOC) ) {

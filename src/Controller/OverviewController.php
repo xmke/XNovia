@@ -48,17 +48,22 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                 // -----------------------------------------------------------------------------------------------
                 if ($action === $lang['namer']) {
                     // Planet rename
-                    $UserPlanet = UserText::sanitize($_POST['newname']);
-                    $newname = trim($UserPlanet);
+                    $newname = is_string($_POST['newname'] ?? null) ? trim($_POST['newname']) : '';
+                    // Same names as the home planet chosen when joining a universe.
+                    if (preg_match(\Xmke\Xnova\Lobby\PlayerFactory::PLANET_PATTERN, $newname) !== 1) {
+                        Language::load('lobby');
+                        Page::message($lang['lobby_error_planet'], $lang['rename_and_abandon_planet']);
+                    }
+                    $newname = UserText::sanitize($newname);
                     if ($newname != "") {
                         // Update the name on the in-memory planet first.
                         $planetrow['name'] = $newname;
                         // Save the change to the database.
-                        Database::query('UPDATE {{table}} SET `name` = ? WHERE `id` = ? LIMIT 1;', "planets", [$newname, $user['current_planet']]);
+                        Database::query('UPDATE {{table}} SET `name` = ? WHERE universe_id = {{universe}} AND `id` = ? LIMIT 1;', "planets", [$newname, $user['current_planet']]);
                         // Check whether this is a moon.
                         if ($planetrow['planet_type'] == 3) {
                             // Also update the name in the moons table.
-                            Database::query('UPDATE {{table}} SET `name` = ? WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', "moons", [$newname, $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
+                            Database::query('UPDATE {{table}} SET `name` = ? WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', "moons", [mb_substr($newname, 0, 11), $planetrow['galaxy'], $planetrow['system'], $planetrow['planet']]);
                         }
                     }
                 } elseif ($action === $lang['colony_abandon']) {
@@ -76,7 +81,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     Page::display($page, $lang['rename_and_abandon_planet']);
                 } elseif (($_POST['kolonieloeschen'] ?? 0) == 1 && $_POST['deleteid'] == $user['current_planet']) {
                         // Verify the password before abandoning the colony.
-                        if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], $user['password']) && $user['id_planet'] != $user['current_planet']) {
+                        if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], \Xmke\Xnova\Lobby\Account::current()['password']) && $user['id_planet'] != $user['current_planet']) {
 
                         if (Colony::hasFleets($planetrow)){
                            $strMessage = $lang['colony_fleet_in_flight'];
@@ -87,7 +92,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 
                             $QryUpdateUser = "UPDATE {{table}} SET ";
                             $QryUpdateUser .= "`current_planet` = `id_planet` ";
-                            $QryUpdateUser .= "WHERE ";
+                            $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
                             $QryUpdateUser .= "`id` = ? LIMIT 1";
                             Database::query($QryUpdateUser, "users", [$user['id']]);
                             // The colony has been abandoned
@@ -144,9 +149,10 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $QryUpdateUser = "UPDATE {{table}} SET ";
                             $QryUpdateUser .= "`lvl_miner` = ?, ";
                             $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
-                            $QryUpdateUser .= "WHERE ";
-                            $QryUpdateUser .= "`id` = ?;";
-                            Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id']]);
+                            $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
+                            // Concurrent requests award the point once.
+                            $QryUpdateUser .= "`id` = ? AND `lvl_miner` = ?;";
+                            Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id'], $user['lvl_miner']]);
                             $HaveNewLevelMiner .= "<tr>";
                             $HaveNewLevelMiner .= "<th colspan=\"4\"><a href=\"index.php?page=officers\">" . $lang['Have_new_level_miner'] . "</a></th>";
                         }
@@ -154,9 +160,9 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $QryUpdateUser = "UPDATE {{table}} SET ";
                             $QryUpdateUser .= "`lvl_raid` = ?, ";
                             $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
-                            $QryUpdateUser .= "WHERE ";
-                            $QryUpdateUser .= "`id` = ?;";
-                            Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id']]);
+                            $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
+                            $QryUpdateUser .= "`id` = ? AND `lvl_raid` = ?;";
+                            Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id'], $user['lvl_raid']]);
                             $HaveNewLevelRaid  .= "<tr>";
                             $HaveNewLevelRaid  .= "<th colspan=\"4\"><a href=\"index.php?page=officers\">" . $lang['Have_new_level_raid'] . "</a></th>";
                         }
@@ -286,8 +292,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 
                         // Absolute address of the banner, for forum signatures.
                         $directory = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
-                        $BannerURL = ($_SERVER['REQUEST_SCHEME'] ?? 'http') . '://' . $_SERVER['HTTP_HOST'] . $directory . '/index.php?page=banner&id=' . (int) $user['id'];
-                        $parse['bannerframe'] = "<th colspan=\"4\"><img src=\"index.php?page=banner&amp;id=".(int) $user['id']."\"><br>".$lang['InfoBanner']."<br><input name=\"bannerlink\" type=\"text\" id=\"bannerlink\" value=\"[img]".Html::escape($BannerURL)."[/img]\" size=\"62\"></th></tr>";
+                        $BannerURL = ($_SERVER['REQUEST_SCHEME'] ?? 'http') . '://' . $_SERVER['HTTP_HOST'] . $directory . '/index.php?page=banner&universe=' . \Xmke\Xnova\Core\Universe::id() . '&id=' . (int) $user['id'];
+                        $parse['bannerframe'] = "<th colspan=\"4\"><img src=\"index.php?page=banner&amp;universe=" . \Xmke\Xnova\Core\Universe::id() . "&amp;id=".(int) $user['id']."\"><br>".$lang['InfoBanner']."<br><input name=\"bannerlink\" type=\"text\" id=\"bannerlink\" value=\"[img]".Html::escape($BannerURL)."[/img]\" size=\"62\"></th></tr>";
                     }else{
                         $parse['bannerframe'] = "";
                     }
@@ -312,9 +318,9 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     // Player statistics and number of players online in one query.
                     $StatRecord = Database::fetch(
                         'SELECT s.build_points, s.fleet_points, s.tech_points, s.total_points, s.total_rank, s.total_old_rank,
-                        (SELECT COUNT(*) FROM {{table}}users WHERE onlinetime > ?) AS online_players
+                        (SELECT COUNT(*) FROM {{table}}users WHERE universe_id = {{universe}} AND onlinetime > ?) AS online_players
                  FROM (SELECT 1) AS one
-                 LEFT JOIN {{table}}statpoints AS s ON s.stat_type = 1 AND s.stat_code = 1 AND s.id_owner = ?',
+                 LEFT JOIN {{table}}statpoints AS s ON s.universe_id = {{universe}} AND s.stat_type = 1 AND s.stat_code = 1 AND s.id_owner = ?',
                         '', [time() - 900, $user['id']]
                     );
 

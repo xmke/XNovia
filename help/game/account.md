@@ -1,32 +1,56 @@
 # Account
 
+## Lobby and universes
+
+You register once, on the **lobby**. The lobby lists the universes opened by the administrators
+(speeds, production, size, opening date, number of players). A universe is a separate game: its
+players, planets, alliances, messages and rankings are not shared with the other universes.
+
+* *Join this universe* creates your player there: you choose your name in that universe and the
+  name of your home planet (see [Getting started](getting-started.md)). You can play in several
+  universes with the same account, under different names.
+* *Enter* opens the universe; *Lobby* at the top of the left menu brings you back to the lobby
+  without signing in again, to switch to another universe.
+* For each of your universes the lobby shows your name, rank, points, unread messages and the
+  attacks heading for you.
+* A universe may open at a later date (registration opens on that date, handy for an event
+  universe), close its registration, or be archived: an archived universe can no longer be entered and the lobby shows its final ranking.
+
 ## Registration
 
-The registration page asks for a player name, an email address, a password and the acceptance of
-the rules (plus a simple captcha when the administrator enables it). Names and emails must be
-unique. You receive a home planet (see [Getting started](getting-started.md)).
+The registration page asks for a sign-in name, an email address, a password (8 characters at least)
+and the acceptance of the rules (plus a simple captcha when the administrator enables it). Names
+and emails must be unique. You then land on the lobby.
 
 ## Signing in
 
-* Sign in with your name and password; "remember me" keeps you signed in for 30 days on this
-  browser.
+* Sign in with your account name and password; you land on the lobby. "Remember me" keeps you
+  signed in for 30 days on this browser.
 * After 15 failed attempts on an account (or 100 from one address) sign-in is blocked for 15
   minutes.
 * *Lost password*: a code is sent to your **verified** email address to choose a new password.
 * *Log out* ends the session and forgets the browser.
 
+## My account (lobby)
+
+The *My account* page of the lobby changes what belongs to the account, in every universe:
+
+* email address (changing it removes its verified status) and its verification;
+* password (requires the current one; signs out the other sessions and "remember me" browsers);
+* language;
+* deletion of the account: the account and its players in every universe are deleted at once.
+
 ## Options
 
-The *Options* page lets you change:
+The *Options* page of a universe lets you change, for that universe:
 
-* player name and email address (changing the address removes its verified status);
-* password (requires the current one; signs out the other sessions and "remember me" browsers);
-* language (English, French, Italian);
+* your player name;
+* language (English, French, Italian; also changes the account language);
 * how planets are sorted in the planet selector, and in which order;
 * the number of probes sent from the galaxy view, the tooltip delay, the number of fleet actions
   shown, the alliance logo display, and which shortcut icons (espionage, message, buddy, missile)
   the galaxy view shows;
-* vacation mode and account deletion.
+* vacation mode and leaving the universe.
 
 ## Vacation mode
 
@@ -37,10 +61,12 @@ The *Options* page lets you change:
   cannot build, research or send fleets, and your mines are set to 0 % (only the basic income is
   produced). Restore the production settings on the *Resources* page after the vacation.
 
-## Account deletion
+## Leaving a universe
 
-Ticking *delete account* in the options marks the account for deletion by the staff. Deleting an
-account removes its planets, moons, fleets, research, statistics and messages.
+Ticking *leave this universe* in the options deletes your player of that universe 7 days later
+(untick it before to stay). Deleting a player removes its planets, moons, fleets, research,
+statistics and messages; the lobby account and the other universes are kept. To delete the whole
+account, use *My account* in the lobby.
 
 ## Rules and sanctions
 
