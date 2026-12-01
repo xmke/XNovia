@@ -1,5 +1,8 @@
 # Hosting
 
+This page covers a classic installation on a server. To run the game in containers, see
+[docker.md](docker.md).
+
 ## What must be reachable
 
 Only these paths are meant for browsers:

@@ -49,6 +49,12 @@ New universes start **closed** (`game_disable = 1`): staff can sign in, players 
 reason. Sign in with the administrator account, open *Administration → Settings*, review the
 settings (see [maintenance.md](maintenance.md#game-settings)) and untick the closing option.
 
+## Unattended installation
+
+`php install/cli.php` installs or upgrades the database without the web installer, from the
+`XNOVIA_DB_*` and `XNOVIA_ADMIN_*` environment variables (see [docker.md](docker.md#variables)).
+The Docker images run it at every start; it can also be used in deployment scripts.
+
 ## Upgrading an existing XNova database
 
 Back up first (structure, data **and triggers**), stop the web traffic, then from the project root:

@@ -143,21 +143,10 @@ switch ($mode) {
                 Page::adminMessage($message, $lang['ins_error']);
             }
 
-            @mkdir(dirname($configPath), 0750, true);
-            $dz = fopen($configPath, 'c');
-            if (!$dz || !flock($dz, LOCK_EX) || fstat($dz)['size'] !== 0) {
+            if (!\Xmke\Xnova\Install\ConfigFile::write($configPath, $host, $user, $pass, $db, $prefix)) {
 	            header("Location: ?mode=ins&page=1&error=2");
 	            exit();
             }
-            $fileData = '<?php return ' . var_export([
-                'global' => ['database' => [
-                    'engine' => 'mysql',
-                    'options' => ['hostname' => $host, 'username' => $user, 'password' => $pass, 'database' => $db],
-                    'table_prefix' => $prefix,
-                ]],
-            ], true) . ';' . PHP_EOL;
-            fwrite($dz, $fileData);
-            fclose($dz);
             session_regenerate_id(true);
             $_SESSION['installer_pending_admin'] = true;
 
@@ -173,24 +162,24 @@ switch ($mode) {
             $bloc   = $lang;
             $frame  = $MustacheEngine->render ( $subTpl, $bloc );
         } elseif ($page == 4) {
-            $adm_user   = $_POST['adm_user'];
-            $adm_pass   = $_POST['adm_pass'];
-            $adm_email  = $_POST['adm_email'];
-            $adm_planet = $_POST['adm_planet'];
+            $adm_user = $_POST['adm_user'] ?? '';
+            $adm_pass = $_POST['adm_pass'] ?? '';
+            $adm_email = $_POST['adm_email'] ?? '';
+            $adm_planet = $_POST['adm_planet'] ?? '';
 
-            if (!isset($_POST['adm_user'])) {
+            if (!is_string($_POST['adm_user'] ?? null) || $_POST['adm_user'] === '') {
                 header("Location: ?mode=ins&page=3&error=3");
                 exit();
             }
-            if (!isset($_POST['adm_pass'])) {
+            if (!is_string($_POST['adm_pass'] ?? null) || $_POST['adm_pass'] === '') {
                 header("Location: ?mode=ins&page=3&error=3");
                 exit();
             }
-            if (!isset($_POST['adm_email'])) {
+            if (!is_string($_POST['adm_email'] ?? null) || $_POST['adm_email'] === '') {
                 header("Location: ?mode=ins&page=3&error=3");
                 exit();
             }
-            if (!isset($_POST['adm_planet'])) {
+            if (!is_string($_POST['adm_planet'] ?? null) || $_POST['adm_planet'] === '') {
                 header("Location: ?mode=ins&page=3&error=3");
                 exit();
             }
@@ -209,56 +198,8 @@ switch ($mode) {
                 exit();
             }
 
-            $QryInsertAdm  = "INSERT INTO {{table}} SET ";
-            $QryInsertAdm .= "`id`                = '1', ";
-            $QryInsertAdm .= "`username`          = ?, ";
-            $QryInsertAdm .= "`email`             = ?, ";
-            $QryInsertAdm .= "`authlevel`         = '3', ";
-            $QryInsertAdm .= "`id_planet`         = '1', ";
-            $QryInsertAdm .= "`galaxy`            = '1', ";
-            $QryInsertAdm .= "`system`            = '1', ";
-            $QryInsertAdm .= "`planet`            = '1', ";
-            $QryInsertAdm .= "`current_planet`    = '1', ";
-            $QryInsertAdm .= "`register_time`     = '". time() ."', ";
-            $QryInsertAdm .= "`password`          = ?;";
-            Database::query($QryInsertAdm, 'users', [$adm_user, $adm_email, Authentication::hash($adm_pass)]);
+            \Xmke\Xnova\Install\AdminAccount::create($adm_user, $adm_email, $adm_pass, $adm_planet);
             unset($_SESSION['installer_pending_admin'], $_SESSION['installer_csrf']);
-
-            $QryAddAdmPlt  = "INSERT INTO {{table}} SET ";
-            $QryAddAdmPlt .= "`name`              = ?, ";
-            $QryAddAdmPlt .= "`id_owner`          = '1', ";
-            $QryAddAdmPlt .= "`galaxy`            = '1', ";
-            $QryAddAdmPlt .= "`system`            = '1', ";
-            $QryAddAdmPlt .= "`planet`            = '1', ";
-            $QryAddAdmPlt .= "`last_update`       = '". time() ."', ";
-            $QryAddAdmPlt .= "`planet_type`       = '1', ";
-            $QryAddAdmPlt .= "`image`             = 'normaltempplanet02', ";
-            $QryAddAdmPlt .= "`diameter`          = '12750', ";
-            $QryAddAdmPlt .= "`field_max`         = '163', ";
-            $QryAddAdmPlt .= "`temp_min`          = '47', ";
-            $QryAddAdmPlt .= "`temp_max`          = '87', ";
-            $QryAddAdmPlt .= "`metal`             = '500', ";
-            $QryAddAdmPlt .= "`metal_perhour`     = '0', ";
-            $QryAddAdmPlt .= "`metal_max`         = '1000000', ";
-            $QryAddAdmPlt .= "`crystal`           = '500', ";
-            $QryAddAdmPlt .= "`crystal_perhour`   = '0', ";
-            $QryAddAdmPlt .= "`crystal_max`       = '1000000', ";
-            $QryAddAdmPlt .= "`deuterium`         = '500', ";
-            $QryAddAdmPlt .= "`deuterium_perhour` = '0', ";
-            $QryAddAdmPlt .= "`deuterium_max`     = '1000000';";
-            Database::query($QryAddAdmPlt, 'planets', [$adm_planet]);
-
-            $QryAddAdmGlx  = "INSERT INTO {{table}} SET ";
-            $QryAddAdmGlx .= "`galaxy`            = '1', ";
-            $QryAddAdmGlx .= "`system`            = '1', ";
-            $QryAddAdmGlx .= "`planet`            = '1', ";
-            $QryAddAdmGlx .= "`id_planet`         = '1'; ";
-            Database::query($QryAddAdmGlx, 'galaxy');
-
-            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedGalaxyPos';", 'config');
-            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedSystemPos';", 'config');
-            Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedPlanetPos';", 'config');
-            Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
             $subTpl = Template::get('install/ins_acc_done');
             $bloc   = $lang;

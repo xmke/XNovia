@@ -1,0 +1,16 @@
+.git
+.gitignore
+.idea
+.tokenade
+.fastembed_cache
+.xfer
+.claude
+.env
+.env.*
+vendor
+config/config.php
+config.php
+cache/*
+Dockerfile
+.dockerignore
+compose*.yaml

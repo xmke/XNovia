@@ -6,6 +6,7 @@
 | [Requirements](requirements.md) | PHP version and extensions, database, web server, writable directories. |
 | [Installation](installation.md) | Getting the code, creating the database, running the installer, upgrading an old XNova database. |
 | [Hosting](hosting.md) | Apache and nginx configuration, PHP settings, HTTPS, mail, scaling. |
+| [Docker](docker.md) | Docker images and Compose: Apache or nginx + PHP-FPM, bundled or existing MySQL, reverse proxy, operations. |
 | [Maintenance](maintenance.md) | Administration panel, game settings, statistics rebuild, caches, backups, updates. |
 | [Development](development.md) | Local setup, adding a page, coding conventions, checking a change. |
 | [Security](security.md) | Built-in protections and deployment checklist. |

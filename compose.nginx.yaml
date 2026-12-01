@@ -1,0 +1,23 @@
+# nginx + PHP-FPM instead of Apache:
+#   docker compose -f compose.yaml -f compose.nginx.yaml --profile mysql up -d
+services:
+  app:
+    build:
+      target: fpm
+    image: xnovia-fpm:latest
+    ports: !reset []
+    healthcheck:
+      disable: true
+
+  web:
+    build:
+      context: .
+      target: nginx
+    image: xnovia-nginx:latest
+    restart: unless-stopped
+    ports:
+      - "${XNOVIA_HTTP_PORT:-8080}:80"
+    environment:
+      XNOVIA_FPM_HOST: app
+    depends_on:
+      - app

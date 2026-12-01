@@ -1,0 +1,61 @@
+# XNovia with Docker Compose. See help/tech/docker.md.
+#
+#   cp .env.example .env              # then edit the passwords
+#   docker compose --profile mysql up -d     # game + bundled MySQL
+#   docker compose up -d                     # game only, XNOVIA_DB_HOST points to an existing server
+#
+# nginx + PHP-FPM instead of Apache: add -f compose.yaml -f compose.nginx.yaml
+
+services:
+  app:
+    build:
+      context: .
+      target: apache
+    image: xnovia:latest
+    restart: unless-stopped
+    ports:
+      - "${XNOVIA_HTTP_PORT:-8080}:80"
+    environment:
+      TZ: ${TZ:-UTC}
+      XNOVIA_DB_HOST: ${XNOVIA_DB_HOST:-db}
+      XNOVIA_DB_PORT: ${XNOVIA_DB_PORT:-3306}
+      XNOVIA_DB_NAME: ${XNOVIA_DB_NAME:-xnovia}
+      XNOVIA_DB_USER: ${XNOVIA_DB_USER:-xnovia}
+      XNOVIA_DB_PASSWORD: ${XNOVIA_DB_PASSWORD:?set XNOVIA_DB_PASSWORD in .env}
+      XNOVIA_DB_PREFIX: ${XNOVIA_DB_PREFIX:-game_}
+      XNOVIA_DB_WAIT: ${XNOVIA_DB_WAIT:-90}
+      XNOVIA_ADMIN_NAME: ${XNOVIA_ADMIN_NAME:-}
+      XNOVIA_ADMIN_EMAIL: ${XNOVIA_ADMIN_EMAIL:-}
+      XNOVIA_ADMIN_PASSWORD: ${XNOVIA_ADMIN_PASSWORD:-}
+      XNOVIA_ADMIN_PLANET: ${XNOVIA_ADMIN_PLANET:-Homeworld}
+      XNOVIA_OPEN_GAME: ${XNOVIA_OPEN_GAME:-}
+    volumes:
+      - cache:/var/www/html/cache
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  db:
+    image: mysql:8.4
+    profiles: [mysql]
+    restart: unless-stopped
+    # Triggers are created by a non-SUPER account while binary logging is on.
+    command: ["--log-bin-trust-function-creators=1"]
+    environment:
+      TZ: ${TZ:-UTC}
+      MYSQL_DATABASE: ${XNOVIA_DB_NAME:-xnovia}
+      MYSQL_USER: ${XNOVIA_DB_USER:-xnovia}
+      MYSQL_PASSWORD: ${XNOVIA_DB_PASSWORD:?set XNOVIA_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  cache:
+  db:

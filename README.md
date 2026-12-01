@@ -41,6 +41,16 @@ To setup a local development environment follow the next steps:
 
 Production hosting (Apache, nginx, HTTPS, backups) is described in [help/tech/hosting.md](help/tech/hosting.md) and [help/tech/maintenance.md](help/tech/maintenance.md).
 
+## Docker
+The `Dockerfile` and `compose.yaml` run the game with Apache or nginx + PHP-FPM, with a bundled MySQL or an existing database server:
+
+```
+cp .env.example .env                          # set the passwords and the administrator
+docker compose --profile mysql up -d --build  # game + MySQL on http://localhost:8080/
+```
+
+See [help/tech/docker.md](help/tech/docker.md) for the other setups.
+
 ## Code structure
 - `index.php` is the only script at the root: every page is `index.php?page=<name>`. `Xmke\Xnova\Http\Kernel` prepares the request (settings, session, player, due fleets, current planet) and runs the controller listed in `Xmke\Xnova\Http\Routes`.
 - `src/Controller` holds one controller per page (`src/Controller/Admin` for the administration); the game logic lives in the other namespaces of `src/` (Game, View, Common, Admin, Install, Security).
