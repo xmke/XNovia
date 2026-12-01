@@ -333,10 +333,10 @@ final class ConstructionPages
                                     $TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
                                 }
                             } else {
-                                $TechnoLink = '<form action="index.php?page=buildings&mode=research" method="post">'
+                                $TechnoLink = '<form class="xn-link-form" action="index.php?page=buildings&mode=research" method="post">'
                                     . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
                                     . '<input type="hidden" name="tech" value="' . (int) $Tech . '">'
-                                    . '<button type="submit" name="cmd" value="search">';
+                                    . '<button class="xn-link" type="submit" name="cmd" value="search">';
                                 if ($LevelToDo == 1) {
                                     $TechnoLink .= "<font color=#00FF00>". $lang['Rechercher'] ."</font>";
                                 } else {

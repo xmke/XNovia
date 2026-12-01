@@ -3,10 +3,10 @@
 <tbody>
 <tr>
 	<td class="c" align="center">
-        <form action="index.php?page=buildings" method="post">
+        <form class="xn-link-form" action="index.php?page=buildings" method="post">
             <input type="hidden" name="csrf_token" value="{{csrf_token}}">
             <input type="hidden" name="building" value="{{destroy_id}}">
-            <button type="submit" name="cmd" value="destroy">{{nfo_destroy}}: {{name}} {{nfo_level}} {{levelvalue}} ?</button>
+            <button class="xn-link" type="submit" name="cmd" value="destroy">{{nfo_destroy}}: {{name}} {{nfo_level}} {{levelvalue}} ?</button>
         </form>
 	</td>
 </tr><tr>

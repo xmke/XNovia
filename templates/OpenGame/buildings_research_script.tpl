@@ -1,7 +1,7 @@
-<form id="brp-cancel" action="index.php?page=buildings&mode=research" method="post">
+<form id="brp-cancel" class="xn-link-form" action="index.php?page=buildings&mode=research" method="post">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     <input type="hidden" name="tech" value="{{tech_id}}">
-    <button type="submit" name="cmd" value="cancel">{{cancel}}</button>
+    <button class="xn-link" type="submit" name="cmd" value="cancel">{{cancel}}</button>
     {{tech_name}}
 </form>
 <div id="brp" class="z"></div>

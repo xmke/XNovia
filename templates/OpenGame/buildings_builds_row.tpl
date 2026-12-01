@@ -14,14 +14,14 @@
 	</td>
 	<td class="k">
 	{{#BuildStartOK}}
-		<form action="index.php?page=buildings" method="post">
+		<form class="xn-link-form" action="index.php?page=buildings" method="post">
             <input type="hidden" name="csrf_token" value="{{csrf_token}}">
             <input type="hidden" name="building" value="{{i}}">
-            <button type="submit" name="cmd" value="insert">{{BuildClickLabel}}</button>
+            <button class="xn-link" type="submit" name="cmd" value="insert"><font color="#00FF00">{{BuildClickLabel}}</font></button>
         </form>
 	{{/BuildStartOK}}
 	{{^BuildStartOK}}
-		<span style="color:#FF0000">{{BuildClickLabel}}</span>
+		<font color="#FF0000">{{BuildClickLabel}}</font>
 	{{/BuildStartOK}}
 	</td>
 </tr>

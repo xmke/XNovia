@@ -88,3 +88,25 @@ html.xn-popup body.xn-shell {
     padding: 1px 3px;
     font-weight: bold;
 }
+
+/* Construction actions: POST forms (CSRF token) drawn exactly like the links of the skin. */
+form.xn-link-form {
+    display: inline;
+    margin: 0;
+}
+button.xn-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-weight: 700;
+    color: #e6ebfb;
+    text-align: inherit;
+    cursor: pointer;
+}
+button.xn-link:hover,
+button.xn-link:focus-visible {
+    color: #cdd7f8;
+    text-decoration: underline;
+}
