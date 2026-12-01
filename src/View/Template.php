@@ -7,7 +7,7 @@ namespace Xmke\Xnova\View;
 use Mustache\Engine;
 
 /**
- * Loads (and caches) the Mustache templates of the theme.
+ * Loads (and caches minified copies of) the Mustache templates of the theme.
  */
 final class Template
 {
@@ -48,6 +48,7 @@ final class Template
             return '';
         }
         if ($useCache) {
+            $source = HtmlMinifier::minify($source);
             $directory = dirname($cacheFile);
             if (is_dir($directory) && is_writable($directory) && (!is_file($cacheFile) || is_writable($cacheFile))) {
                 file_put_contents($cacheFile, $source, LOCK_EX);
