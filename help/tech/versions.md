@@ -51,7 +51,7 @@ Back up the database before applying migrations outside Docker (`php install/bac
 
 ### Writing a migration
 
-1. Create `src/Install/Migration/M0002AddSomething.php`:
+1. Create `src/Install/Migration/M0003AddSomething.php`:
 
    ```php
    <?php
@@ -62,11 +62,11 @@ Back up the database before applying migrations outside Docker (`php install/bac
 
    use PDO;
 
-   final class M0002AddSomething implements Migration
+   final class M0003AddSomething implements Migration
    {
        public function id(): string
        {
-           return '0002_add_something';
+           return '0003_add_something';
        }
 
        public function description(): string
