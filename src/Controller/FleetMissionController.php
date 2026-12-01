@@ -162,7 +162,7 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         	}
 
         	$page  = "<script src=\"scripts/fleets.js?v=" . \Xmke\Xnova\View\Asset::version() . "\">\n</script>";
-        	$page .= "<script>\n";
+        	$page .= "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
         	$page .= "function getStorageFaktor() {\n";
         	$page .= "    return 1;\n";
         	$page .= "}\n";

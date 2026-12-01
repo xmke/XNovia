@@ -61,7 +61,7 @@ final class BuildingQueueView
                         if ($ListID == 1) {
                             $ListIDRow .= "        <div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($BuildTime) . "</span><br>";
                             $ListIDRow .= BuildingQueueView::actionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
-                            $ListIDRow .= "        <script>startBuildCountdown(" . (int) $BuildTime . ");</script>";
+                            $ListIDRow .= "        <script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">startBuildCountdown(" . (int) $BuildTime . ");</script>";
                             $ListIDRow .= "        <strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";
                         } else {
                             $ListIDRow .= "        <font color=\"red\">";
@@ -103,8 +103,9 @@ final class BuildingQueueView
             htmlspecialchars($languageStrings['completed'] ?? '') . '<br><a href="index.php?page=' . htmlspecialchars($CallProgram) . '">' . htmlspecialchars($languageStrings['continue'] ?? '') . '</a>',
             JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
         );
+        $nonce = \Xmke\Xnova\Security\ContentSecurityPolicy::nonce();
         return <<<HTML
-    <script>
+    <script nonce="{$nonce}">
     function startBuildCountdown(seconds) {
         var end = Date.now() + seconds * 1000;
         function pad(value) { return value < 10 ? '0' + value : '' + value; }

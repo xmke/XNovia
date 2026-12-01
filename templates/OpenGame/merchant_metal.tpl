@@ -1,4 +1,4 @@
-<script>
+<script nonce="{{csp_nonce}}">
 function calcul() {
 	var Cristal = document.forms['marchand'].elements['cristal'].value;
 	var Deuterium = document.forms['marchand'].elements['deut'].value;

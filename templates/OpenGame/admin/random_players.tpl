@@ -20,7 +20,7 @@
 </tr>
 </table>
 </form>
-<script>
+<script nonce="{{csp_nonce}}">
 (function () {
 	var slider = document.getElementById('rnd-profile');
 	var label = document.getElementById('rnd-profile-label');

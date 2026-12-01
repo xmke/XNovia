@@ -379,7 +379,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $Build .= $lang['tech'][$CurrBuild[0]] . ' (' . ($CurrBuild[1]) . ')';
                             $Build .= "<br /><div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($RestTime) . "</span><br>"
                                 . BuildingQueueView::actionForm('cancel', 1, $lang['DelFirstQueue']) . "</div>"
-                                . "<script>startBuildCountdown(" . (int) $RestTime . ");</script>\n";
+                                . "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">startBuildCountdown(" . (int) $RestTime . ");</script>\n";
 
                             $parse['building'] = $Build;
                         } else {

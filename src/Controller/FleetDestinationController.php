@@ -84,7 +84,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         	}
         	$target_mission = isset($_POST['target_mission']) ? intval($_POST['target_mission']) : 0;
         	$page .= "<script src=\"scripts/fleets.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>";
-        	$page .= "<script>\n";
+        	$page .= "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
         	$page .= "function getStorageFaktor() {\n";
         	$page .= "	return 1\n";
         	$page .= "}\n";
@@ -267,7 +267,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         	$page .= "</div></center>";
         	$page .= "<input type=\"hidden\" name=\"target_mission\" value=\"". $target_mission ."\" />";
         	$page .= "</form>";
-        	$page .= "<script>javascript:shortInfo(); </script>";
+        	$page .= "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">javascript:shortInfo(); </script>";
 
         	Page::display($page, $lang['fl_title']);
 

@@ -5,6 +5,6 @@
     {{tech_name}}
 </form>
 <div id="brp" class="z"></div>
-<script>
+<script nonce="{{csp_nonce}}">
 xnCountdown('brp', {{tech_time}}, '{{ready}}<br><a href="index.php?page=buildings&amp;mode=research&amp;cp={{tech_home}}">{{continue}}</a>');
 </script>

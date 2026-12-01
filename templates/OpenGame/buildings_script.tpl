@@ -1,7 +1,7 @@
 <div>Production Actuelle:
   <select id="buildList" size="10"></select>
 </div>
-<script>
+<script nonce="{{csp_nonce}}">
 //<![CDATA[
 var date = new Date();
 var data = {data};

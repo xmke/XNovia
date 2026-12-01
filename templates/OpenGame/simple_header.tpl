@@ -19,6 +19,6 @@
 <meta http-equiv="content-type" content="text/html; charset={{ENCODING}}" />
 <script src="scripts/countdown.js?v={{asset_v}}"></script>
 <script src="scripts/tooltip.js?v={{asset_v}}" defer></script>
-<script>if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
+<script nonce="{{csp_nonce}}">if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
 </head>
 <body{{#body_class}} class="{{body_class}}"{{/body_class}}>

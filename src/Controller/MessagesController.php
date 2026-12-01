@@ -154,7 +154,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         		case 'show':
         			// -------------------------------------------------------------------------------------------------------
         			// Render the messages page.
-        			$page  = "<script>\n";
+        			$page  = "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
         			$page .= "function f(target_url, win_name) {\n";
         			$page .= "var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');\n";
         			$page .= "new_win.focus();\n";
@@ -282,7 +282,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         			break;
 
         		default:
-        			$page  = "<script>\n";
+        			$page  = "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
         			$page .= "function f(target_url, win_name) {\n";
         			$page .= "var new_win = window.open(target_url, win_name, 'resizable=yes, scrollbars=yes, menubar=no, toolbar=no, width=550, height=280, top=0, left=0');\n";
         			$page .= "new_win.focus();\n";
