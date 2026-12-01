@@ -27,7 +27,6 @@ final class Routes
             'admin/banned' => new Route(Pages\Admin\BannedController::class, admin: true),
             'admin/change_password' => new Route(Pages\Admin\ChangePasswordController::class, admin: true),
             'admin/declare_list' => new Route(Pages\Admin\DeclareListController::class, admin: true),
-            'admin/delete_user' => new Route(Pages\Admin\DeleteUserController::class, admin: true),
             'admin/errors' => new Route(Pages\Admin\ErrorsController::class, admin: true),
             'admin/mass_message' => new Route(Pages\Admin\MassMessageController::class, admin: true),
             'admin/messagelist' => new Route(Pages\Admin\MessagelistController::class, admin: true),

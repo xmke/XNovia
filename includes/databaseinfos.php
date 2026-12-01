@@ -81,13 +81,13 @@ $QryTableAks         = "CREATE TABLE `{{table}}` ( ";
 	// Table banned
 	$QryTableBanned      = "CREATE TABLE `{{table}}` ( ";
 	$QryTableBanned     .= "`id` bigint(11) NOT NULL auto_increment, ";
-	$QryTableBanned     .= "`who` varchar(11) NOT NULL default '', ";
+	$QryTableBanned     .= "`who` varchar(64) NOT NULL default '', ";
 	$QryTableBanned     .= "`theme` mediumtext NOT NULL, ";
-	$QryTableBanned     .= "`who2` varchar(11) NOT NULL default '', ";
+	$QryTableBanned     .= "`who2` varchar(64) NOT NULL default '', ";
 	$QryTableBanned     .= "`time` int(11) NOT NULL default '0', ";
 	$QryTableBanned     .= "`longer` int(11) NOT NULL default '0', ";
-	$QryTableBanned     .= "`author` varchar(11) NOT NULL default '', ";
-	$QryTableBanned     .= "`email` varchar(20) NOT NULL default '', ";
+	$QryTableBanned     .= "`author` varchar(64) NOT NULL default '', ";
+	$QryTableBanned     .= "`email` varchar(64) NOT NULL default '', ";
 	$QryTableBanned     .= "KEY `ID` (`id`) ";
 	$QryTableBanned     .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
 

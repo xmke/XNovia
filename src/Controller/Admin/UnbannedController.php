@@ -28,7 +28,10 @@ final class UnbannedController implements \Xmke\Xnova\Http\Controller
         			$parse['Name'] = $lang['adm_player_name'];
         		} elseif ($mode == 'change') {
                     Csrf::requirePost();
-        			$playerName = $_POST['nam'];
+        			$playerName = is_string($_POST['nam'] ?? null) ? trim($_POST['nam']) : '';
+        			if ($playerName === '') {
+        				Page::adminMessage($lang['adm_player_name'], $lang['sys_error_title'] ?? 'Error');
+        			}
         			Database::query('DELETE FROM {{table}} WHERE who2=?', 'banned', [$playerName]);
         			Database::query('UPDATE {{table}} SET banned=0, banned_until=0 WHERE username=?', "users", [$playerName]);
         			Page::message(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information');

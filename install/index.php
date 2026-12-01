@@ -306,6 +306,7 @@ switch ($mode) {
                 Schema::applyUnicodeMigration($connection, Schema::unicodeMigrationPlan($connection, $prefix));
                 AuthenticationSchema::install($connection, $prefix);
                 PointsSchema::install($connection, $prefix);
+                \Xmke\Xnova\Install\BannedSchema::install($connection, $prefix);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (MySQL {$code}).");

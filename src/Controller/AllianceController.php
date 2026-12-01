@@ -186,6 +186,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			if ($search->rowCount() != 0) {
         				$template = Template::get('alliance_searchresult_row');
+        				$parse['result'] = '';
 
         				while ($s = $search->fetch(PDO::FETCH_BOTH)) {
         					$entry = array();
@@ -216,7 +217,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         		extract($allyrow);
 
-        		if ($_POST['further'] == $lang['Send']) { // Same search as index.php?page=search
+        		if (($_POST['further'] ?? '') == $lang['Send']) { // Same search as index.php?page=search
         			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
         			// Show the success message.
         			Page::message($lang['apply_registered'], $lang['your_apply']);
@@ -493,7 +494,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ranks, $ally['id']]);
 
-        			$goto = $_SERVER['PHP_SELF'] . "?" . $_SERVER['QUERY_STRING'];
+        			$goto = "index.php?" . ($_SERVER["QUERY_STRING"] ?? "page=alliance");
 
         			header("Location: " . $goto);
         			exit();
@@ -567,7 +568,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ranks, $ally['id']]);
 
-        			$goto = $_SERVER['PHP_SELF'] . "?" . $_SERVER['QUERY_STRING'];
+        			$goto = "index.php?" . ($_SERVER["QUERY_STRING"] ?? "page=alliance");
 
         			header("Location: " . $goto);
         			exit();

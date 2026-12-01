@@ -149,6 +149,7 @@ $lang['Change_the_ally_name'] = 'Change alliance Name';
 $lang['Options'] = "Options";
 $lang['Alliance_logo'] = "Alliance Logo";
 $lang['Requests'] = 'Application';
+$lang['XRequests'] = 'application(s)';
 $lang['Allow_request'] = 'possible (alliance open)';
 $lang['No_allow_request'] = 'impossible (alliance closed)';
 $lang['Founder_name'] = 'Name of founder';

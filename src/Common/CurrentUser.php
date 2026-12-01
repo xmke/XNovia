@@ -24,7 +24,7 @@ final class CurrentUser
         
         // Technologies are joined in so that no page needs a second query for them.
         $qryless = \Xmke\Xnova\Http\Kernel::route()?->light ?? false;
-        $fields = $qryless ? 'u.id, u.authlevel, u.banned, u.password, u.lang' : 'u.*, t.*';
+        $fields = $qryless ? 'u.id, u.authlevel, u.banned, u.banned_until, u.password, u.lang' : 'u.*, t.*';
         $techJoin = $qryless ? '' : ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id';
         $userData = null;
         if (isset($_SESSION['user_id'], $_SESSION['password_version'])) {
@@ -85,7 +85,16 @@ final class CurrentUser
 
         if ($Result['record'] != false) {
             $user = $Result['record'];
+            if ($user['banned'] == "1" && (int) ($user['banned_until'] ?? 0) > 0 && (int) $user['banned_until'] <= time()) {
+                Database::query('UPDATE {{table}} SET banned = 0, banned_until = 0 WHERE id = ?', 'users', [$user['id']]);
+                $user['banned'] = 0;
+            }
             if ($user['banned'] == "1") {
+                Language::load('system');
+                if ((int) ($user['banned_until'] ?? 0) > 0) {
+                    $lang['banned_account_text'] = sprintf($lang['banned_account_until'], date('d/m/Y H:i', (int) $user['banned_until']));
+                }
+                http_response_code(403);
                 die ($MustacheEngine->render(Template::get('usr_banned'), $lang));
             }
             $RetValue['record'] = $user;

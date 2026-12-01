@@ -106,7 +106,8 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
 
         		$cntChars = mb_strlen($note['text'] ?? '', 'UTF-8');
 
-        		$SELECTED[$note['priority']] = ' selected="selected"';
+        		$SELECTED = [0 => '', 1 => '', 2 => ''];
+        		$SELECTED[(int) $note['priority']] = ' selected="selected"';
 
         		$parse = array_merge($note,$lang);
 
@@ -118,7 +119,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         		$parse['TITLE'] = $lang['Editnote'];
         		$parse['inputs'] = '<input type=hidden name=s value=2><input type=hidden name=n value='.$note['id'].'>';
 
-        		$page .= $MustacheEngine->render(Template::get('notes_form'), $parse);
+        		$page = $MustacheEngine->render(Template::get('notes_form'), $parse);
 
         		Page::display($page,$lang['Notes'],false);
 

@@ -7,6 +7,7 @@ namespace Xmke\Xnova\Controller;
 
 use Xmke\Xnova\Core\Database;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Html;
 
@@ -15,6 +16,8 @@ final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
     public function handle(): void
     {
         global $user, $lang;
+
+        Language::load('fleet');
 
         $a = filter_var($_GET['a'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
         /* Manages the fleet shortcuts stored in $user['fleet_shortcut'] (add, edit, remove). */

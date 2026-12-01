@@ -99,6 +99,7 @@ final class Schema
             $connection->exec(str_replace('{{table}}', $prefix, $foreignKey));
         }
         PointsSchema::install($connection, $prefix);
+        BannedSchema::install($connection, $prefix);
     }
 
     public static function unicodeMigrationPlan(PDO $connection, string $prefix): array
@@ -112,7 +113,9 @@ final class Schema
             "SELECT t.TABLE_COLLATION AS table_collation,
                     EXISTS (SELECT 1 FROM information_schema.COLUMNS AS c
                             WHERE c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
-                              AND c.COLLATION_NAME IS NOT NULL AND c.COLLATION_NAME <> ?) AS columns_need_conversion
+                              AND c.COLLATION_NAME IS NOT NULL AND c.COLLATION_NAME <> ?
+                              -- ASCII columns (verified_email) are ASCII on purpose
+                              AND c.CHARACTER_SET_NAME <> 'ascii') AS columns_need_conversion
              FROM information_schema.TABLES AS t
              WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = ? AND t.TABLE_TYPE = 'BASE TABLE'"
         );

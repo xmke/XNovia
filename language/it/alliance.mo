@@ -145,6 +145,7 @@ $lang['Change_the_ally_name'] = 'Cambia il Nome dell\'alleanza';
 $lang['Options'] = "Opzioni";
 $lang['Alliance_logo'] = "Logo Alleanza";
 $lang['Requests'] = 'Richieste';
+$lang['XRequests'] = 'richiesta/e';
 $lang['Allow_request'] = 'Aperta (Alleanza aperta)';
 $lang['No_allow_request'] = 'Chiusa (Alleanza chiusa)';
 $lang['Founder_name'] = 'Nome del fondatore';

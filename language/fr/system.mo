@@ -264,4 +264,6 @@ $lang['gl_debris_tooltip_resources'] = 'Ressources';
 
 // Created by Perberos. All rights reversed (C) 2006
 // Complet by XNova Team. All rights reversed (C) 2008
+$lang['banned_account_until'] = "Votre compte est suspendu jusqu'au %s.";
+
 ?>

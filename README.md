@@ -34,11 +34,18 @@ To setup a local development environment follow the next steps:
 5. Follow the game installation steps
 6. Login and enjoy
 
+## Code structure
+- `index.php` is the only script at the root: every page is `index.php?page=<name>`. `Xmke\Xnova\Http\Kernel` prepares the request (settings, session, player, due fleets, current planet) and runs the controller listed in `Xmke\Xnova\Http\Routes`.
+- `src/Controller` holds one controller per page (`src/Controller/Admin` for the administration); the game logic lives in the other namespaces of `src/` (Game, View, Common, Admin, Install, Security).
+- `templates/OpenGame` holds the Mustache templates, `scripts` the browser scripts and `language` the texts (en, fr, it).
+- The installation settings are stored in `config/config.php`, which is not reachable from the web.
+- Addresses of the former one-script-per-page layout (`overview.php`, `admin/userlist.php`...) are redirected to the front controller by `.htaccess` (Apache `mod_rewrite`).
+
 ## Upgrade an existing database to Unicode
 
 New installations create XNovia tables with `utf8mb4` and `utf8mb4_unicode_ci`.
 For an existing installation, stop web requests and scheduled jobs, then back up the database including its triggers.
-From the project root, run `php install/migrate-utf8.php` to preview the changes for the tables configured in `config.php`.
+From the project root, run `php install/migrate-utf8.php` to preview the changes for the tables configured in `config/config.php` (or `config.php` at the root for older installations).
 Run `php install/migrate-utf8.php --apply` to convert those tables, then run the preview again to verify that nothing remains.
 
 For an existing installation, run `php install/migrate-authentication.php` before using the updated site. PHP must support Argon2id. Existing MD5 password hashes are upgraded after a successful sign-in. Existing sessions and legacy remember-me cookies require users to sign in again. Password recovery requires working PHP mail delivery and an email address verified in the account settings. Existing addresses are unverified until the account holder completes this step.
@@ -46,6 +53,8 @@ For an existing installation, run `php install/migrate-authentication.php` befor
 The database identifiers are now English (for example `urlaubs_modus` became `vacation_mode` and the `lunas` table became `moons`). For an existing installation, back up the database and run `php install/migrate-english-schema.php` to preview the renames, then `php install/migrate-english-schema.php --apply`. The web installer applies the same renames automatically.
 
 After upgrading, run `php install/query-indexes.php` to add the indexes used by the per-page queries.
+
+The installer's upgrade mode also converts the statistics columns (points updated with each game event) and lengthens the ban list columns. Points can be rebuilt from the game state with `php index.php page=admin/statbuilder`.
 
 Game settings are cached in `cache/config.json` (the web server must be able to write to `cache/`). The cache is cleared whenever the application writes to the config table; delete the file after editing the config table by hand.
 

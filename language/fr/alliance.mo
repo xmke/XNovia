@@ -145,6 +145,7 @@ $lang['Change_the_ally_name'] = 'Changer le Nom de l\'alliance';
 $lang['Options'] = "Options";
 $lang['Alliance_logo'] = "Logo Alliance";
 $lang['Requests'] = 'Candidature';
+$lang['XRequests'] = 'candidature(s)';
 $lang['Allow_request'] = 'possible (alliance ouverte)';
 $lang['No_allow_request'] = 'impossible (alliance fermée)';
 $lang['Founder_name'] = 'Nom du fondateur';
