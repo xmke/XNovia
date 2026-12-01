@@ -65,7 +65,7 @@ function englishSchemaMap(): array
 }
 
 /**
- * @return list<string> SQL statements still needed
+ * @return list<array{0: string, 1: list<string>}> SQL statements still needed, with their bound values
  */
 function englishSchemaPlan(PDO $connection, string $prefix): array
 {
@@ -78,7 +78,7 @@ function englishSchemaPlan(PDO $connection, string $prefix): array
     $plan = [];
     foreach ($map['tables'] as $old => $new) {
         if (in_array($prefix . $old, $tables, true) && !in_array($prefix . $new, $tables, true)) {
-            $plan[] = "RENAME TABLE `{$prefix}{$old}` TO `{$prefix}{$new}`";
+            $plan[] = ["RENAME TABLE `{$prefix}{$old}` TO `{$prefix}{$new}`", []];
             $tables[] = $prefix . $new;
         }
     }
@@ -97,7 +97,7 @@ function englishSchemaPlan(PDO $connection, string $prefix): array
             }
         }
         if ($renames !== []) {
-            $plan[] = "ALTER TABLE `{$prefix}{$table}` " . implode(', ', $renames);
+            $plan[] = ["ALTER TABLE `{$prefix}{$table}` " . implode(', ', $renames), []];
         }
     }
     $configTable = $prefix . 'config';
@@ -105,8 +105,7 @@ function englishSchemaPlan(PDO $connection, string $prefix): array
         $keys = $connection->query("SELECT config_name FROM `{$configTable}`")->fetchAll(PDO::FETCH_COLUMN);
         foreach ($map['config'] as $old => $new) {
             if (in_array($old, $keys, true) && !in_array($new, $keys, true)) {
-                $plan[] = "UPDATE `{$configTable}` SET config_name = " . $connection->quote($new)
-                    . ' WHERE config_name = ' . $connection->quote($old);
+                $plan[] = ["UPDATE `{$configTable}` SET config_name = ? WHERE config_name = ?", [$new, $old]];
             }
         }
     }
@@ -116,8 +115,8 @@ function englishSchemaPlan(PDO $connection, string $prefix): array
 function migrateEnglishSchema(PDO $connection, string $prefix): int
 {
     $plan = englishSchemaPlan($connection, $prefix);
-    foreach ($plan as $statement) {
-        $connection->exec($statement);
+    foreach ($plan as [$statement, $values]) {
+        $connection->prepare($statement)->execute($values);
     }
     \Xmke\Xnova\Core\Config::forgetCache();
     return count($plan) + migrateAllianceRankKeys($connection, $prefix);
@@ -163,7 +162,7 @@ if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE
     $connection = Database::connect($options['hostname'], $options['username'], $options['password'], $options['database']);
     $plan = englishSchemaPlan($connection, $database['table_prefix']);
     if (!in_array('--apply', $argv, true)) {
-        echo $plan === [] ? "Nothing to rename.\n" : implode(";\n", $plan) . ";\n\nRun again with --apply to execute.\n";
+        echo $plan === [] ? "Nothing to rename.\n" : implode(";\n", array_map(static fn (array $step): string => $step[0] . ($step[1] === [] ? '' : ' -- ' . json_encode($step[1])), $plan)) . ";\n\nRun again with --apply to execute.\n";
         exit(0);
     }
     echo migrateEnglishSchema($connection, $database['table_prefix']), " statements applied.\n";
