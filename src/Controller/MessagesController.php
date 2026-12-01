@@ -27,7 +27,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         Language::load('messages');
 
         $OwnerID       = isset($_GET['id'])            ? $_GET['id']              : '';
-        $MessCategory  = isset($_GET['messcat'])       ? $_GET['messcat']         : '';
+        $MessCategory  = isset($_GET['messcat'])       ? (string) $_GET['messcat'] : '';
         $MessPageMode  = isset($_GET['mode'])          ?  (string)$_GET['mode']   : '';
         $DeleteWhat  = '';
         if ($DeleteWhat != '') {
@@ -35,8 +35,10 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         }
 
         $MessageType   = array (100, 0, 1, 2, 3, 4, 5, 15, 99, 97 );
-        if ($MessCategory !== '' && !in_array((int) $MessCategory, $MessageType, true)) {
-            $MessCategory = 100;
+        // Message types only: the category is written back into the page and used as a column key.
+        $category = static fn (mixed $value): int => in_array((int) $value, $MessageType, true) && is_numeric($value) ? (int) $value : 100;
+        if ($MessCategory !== '') {
+            $MessCategory = $category($MessCategory);
         }
         $TitleColor    = array (0 => '#FFFF00', 1 => '#FF6699', 2 => '#FF3300', 3 => '#FF9900', 4 => '#773399', 5 => '#009933', 15 => '#030070', 99 => '#007070', 100 => '#ABABAB', 97 => '#666666');
         $BackGndColor  = array (0 => '#663366', 1 => '#336666', 2 => '#000099', 3 => '#666666', 4 => '#999999', 5 => '#999999', 15 => '#999999', 99 => '#999999', 100 => '#999999', 97 => '#999999');
@@ -147,7 +149,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
                             );
                         }
                     }
-                    $MessCategory = $_POST['category'] ?? '';
+                    $MessCategory = $category($_POST['category'] ?? 100);
 
         		case 'show':
         			// -------------------------------------------------------------------------------------------------------
