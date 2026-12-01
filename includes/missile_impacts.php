@@ -76,6 +76,13 @@ foreach ($pendingMissiles as $id) {
                 $remaining[] = (string) (int) $impact['remaining'][$index];
             }
             Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE id = ?', 'planets', [...$remaining, $target['id']]);
+            $elements = array_flip(\Xmke\Xnova\Game\GameData::columns());
+            $before = $after = [];
+            foreach ($fields as $index => $field) {
+                $before[$elements[$field]] = $defences[$index];
+                $after[$elements[$field]] = (int) $impact['remaining'][$index];
+            }
+            (new \Xmke\Xnova\Game\Score\ScoreChange())->losses($before, $after)->apply((int) $missile['target_id']);
             $destroyed = array_sum(array_slice($impact['destroyed'], 0, 9));
             $report = sprintf(
                 $lang['missile_attack_report'],

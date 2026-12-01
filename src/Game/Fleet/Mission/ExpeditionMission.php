@@ -3,6 +3,7 @@
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
+use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
 
 /**
@@ -102,7 +103,10 @@ final class ExpeditionMission implements FleetMission
     					// Remove the fleet
     					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
     					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    					(new ScoreChange())->unitSet($FleetShips, -1)->apply((int) $FleetOwner);
     				} else {
+    					$NewFleetArray = '';
+    					$LostShips = [];
     					foreach ($FleetShips as $Ship => $Count) {
     						$LostShips[$Ship] = intval($Count * $LostAmount);
     						$NewFleetArray   .= $Ship.",". ($Count - $LostShips[$Ship]) .";";
@@ -114,6 +118,7 @@ final class ExpeditionMission implements FleetMission
     					$QryUpdateFleet .= "WHERE ";
     					$QryUpdateFleet .= "`fleet_id` = ?;";
     					Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
+    					(new ScoreChange())->unitSet($LostShips, -1)->apply((int) $FleetOwner);
     					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_1'] );
     				}
 
@@ -180,6 +185,7 @@ final class ExpeditionMission implements FleetMission
     				$QryUpdateFleet .= "WHERE ";
     				$QryUpdateFleet .= "`fleet_id` = ?;";
     				Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
+    				(new ScoreChange())->unitSet($FoundShip)->apply((int) $FleetOwner);
     				$Message = $lang['sys_expe_found_ships']. $FoundShipMess . "";
     				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
     			}

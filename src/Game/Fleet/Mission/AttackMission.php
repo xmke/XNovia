@@ -3,6 +3,7 @@
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
+use Xmke\Xnova\Game\Score\ScoreChange;
 use Xmke\Xnova\Game\Combat\BattleEngine;
 use Xmke\Xnova\Game\Combat\CombatReport;
 use Xmke\Xnova\Game\Combat\CombatTechnology;
@@ -84,6 +85,9 @@ final class AttackMission implements FleetMission
                 $CurrentSet = array_filter($combatResult->attackerSurvivors);
                 $TargetSet = $combatResult->defenderSurvivors;
                 $FleetResult = $combatResult->outcome->value;
+                // Units destroyed in the battle (defenses repaired afterwards are not lost).
+                (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUserID);
+                (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
                 $debris = [
                     'metal' => $combatResult->debrisMetal,
                     'crystal' => $combatResult->debrisCrystal,

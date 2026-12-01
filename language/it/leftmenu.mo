@@ -101,7 +101,7 @@ $lang['adm_fleet']    = 'Flotte in volo';
 $lang['adm_ban']      = 'Banna';
 $lang['adm_unban']    = 'Sbanna';
 
-$lang['adm_updpt']    = 'Aggiorna punti';
+$lang['adm_updpt']    = 'Ricalcola punti';
 $lang['adm_msg']      = 'Lista messaggi';
 $lang['adm_mass_message'] = 'Messaggio a tutti i giocatori';
 $lang['adm_build']    = 'Coda di costruzione';

@@ -33,6 +33,7 @@ function RestoreFleetToPlanet ( $FleetRow, $Start = true ) {
 
     $assignments = [];
     $parameters = [];
+    $ships = [];
     foreach (explode(';', $FleetRow['fleet_array'] ?? '') as $group) {
         [$ship, $amount] = array_pad(explode(',', $group, 2), 2, null);
         $shipId = filter_var($ship, FILTER_VALIDATE_INT);
@@ -42,6 +43,7 @@ function RestoreFleetToPlanet ( $FleetRow, $Start = true ) {
         $column = $resource[$shipId];
         $assignments[] = "`{$column}` = `{$column}` + ?";
         $parameters[] = $amount;
+        $ships[$shipId] = (int) $amount;
     }
 
     foreach (['metal', 'crystal', 'deuterium'] as $material) {
@@ -50,14 +52,29 @@ function RestoreFleetToPlanet ( $FleetRow, $Start = true ) {
     }
 
     $location = $Start ? 'fleet_start_' : 'fleet_end_';
+    $coordinates = [];
     foreach (['galaxy', 'system', 'planet', 'type'] as $coordinate) {
-        $parameters[] = $FleetRow[$location . $coordinate];
+        $coordinates[] = $FleetRow[$location . $coordinate];
+    }
+    $planet = Database::fetch(
+        'SELECT id, id_owner FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1 FOR UPDATE',
+        'planets', $coordinates
+    );
+
+    // Ships that land on a planet of another player (or on none) change hands with their points.
+    $owner = (int) $FleetRow['fleet_owner'];
+    $receiver = $planet === null ? 0 : (int) $planet['id_owner'];
+    if ($receiver !== $owner) {
+        (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($ships, -1)->apply($owner);
+        (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($ships)->apply($receiver);
+    }
+    if ($planet === null) {
+        return;
     }
 
     Database::query(
-        'UPDATE {{table}} SET ' . implode(', ', $assignments)
-        . ' WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1',
-        'planets', $parameters
+        'UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE `id` = ?',
+        'planets', [...$parameters, $planet['id']]
     );
 }
 

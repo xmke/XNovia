@@ -50,8 +50,14 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$QryUpdatePlanet .= "`b_tech` = '0', ";
 			$QryUpdatePlanet .= "`b_tech_id` = '0' ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = ?;";
-			Database::query($QryUpdatePlanet, 'planets', [$ThePlanet['id']]);
+			// Only the request that completes this research applies it (no double level or points).
+			$QryUpdatePlanet .= "`id` = ? AND `b_tech_id` = ?;";
+			if (Database::query($QryUpdatePlanet, 'planets', [$ThePlanet['id'], $ThePlanet['b_tech_id']])->rowCount() !== 1) {
+				return ['WorkOn' => '', 'OnWork' => false];
+			}
+			(new \Xmke\Xnova\Game\Score\ScoreChange())
+				->levels((int) $ThePlanet['b_tech_id'], (int) $CurrentUser[$resource[$ThePlanet['b_tech_id']]] - 1, (int) $CurrentUser[$resource[$ThePlanet['b_tech_id']]])
+				->apply((int) $CurrentUser['id']);
 
 			// Store the new technology level on the player record
 			// Update the score as well.

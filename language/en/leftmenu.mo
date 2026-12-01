@@ -102,7 +102,7 @@ $lang['adm_fleet']    = 'Fleet in flight';
 $lang['adm_ban']      = 'Ban';
 $lang['adm_unban']    = 'Unban';
 
-$lang['adm_updpt']    = 'Points Update';
+$lang['adm_updpt']    = 'Recalculate points';
 $lang['adm_msg']      = 'Message List';
 $lang['adm_mass_message'] = 'Message all players';
 $lang['adm_build']    = 'Queue production';

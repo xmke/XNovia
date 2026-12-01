@@ -118,8 +118,15 @@ function CheckPlanetBuildingQueue ( &$CurrentPlanet, &$CurrentUser ) {
 			$QryUpdatePlanet .= "`field_current` = ?, ";
 			$QryUpdatePlanet .= "`field_max` = ? ";
 			$QryUpdatePlanet .= "WHERE ";
-			$QryUpdatePlanet .= "`id` = ?;";
-			Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id']]);
+			// Only the request that completes this queue entry applies it (no double level or points).
+			$QryUpdatePlanet .= "`id` = ? AND `b_building_id` = ?;";
+			$completed = Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id'], $CurrentQueue])->rowCount() === 1;
+			if (!$completed) {
+				return false;
+			}
+			$newLevel = (int) $CurrentPlanet[$resource[$Element]];
+			$oldLevel = $ForDestroy && $Element != 41 ? $newLevel + 1 : $newLevel - 1;
+			(new \Xmke\Xnova\Game\Score\ScoreChange())->levels((int) $Element, $oldLevel, $newLevel)->apply((int) $CurrentUser['id']);
 
 			$QryUpdateUser    = "UPDATE {{table}} SET ";
 			$QryUpdateUser   .= "`xp_miner` = ? ";

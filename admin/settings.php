@@ -144,7 +144,8 @@ $game_config['link_url'] = $_POST['url_link_'];
 			// Banner image.
 $game_config['banner_source_post'] = $_POST['banner_source_post'];
 			// 1 point = ??? Ressources ?
-	if (isset($_POST['stat_settings']) && is_numeric($_POST['stat_settings'])) {
+	$previousResourcesPerPoint = (float) $game_config['stat_settings'];
+	if (isset($_POST['stat_settings']) && is_numeric($_POST['stat_settings']) && $_POST['stat_settings'] >= 1) {
 				$game_config['stat_settings'] = $_POST['stat_settings'];
 			}
 						// Enable or disable announcements.
@@ -182,6 +183,8 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 		//Stats
 
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'stat_settings\';', 'config', [$game_config['stat_settings']]);
+			// Stored points are worth the new number of resources from now on.
+			\Xmke\Xnova\Game\Score\Scoreboard::rescale($previousResourcesPerPoint, (float) $game_config['stat_settings']);
 
 
 				// Game configuration

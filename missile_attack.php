@@ -74,6 +74,8 @@ $sent = Database::transaction(static function () use ($coordinates, $count, $pri
     if ($debit->rowCount() !== 1) {
         return false;
     }
+    // Launched missiles are spent: they no longer count as defense.
+    (new \Xmke\Xnova\Game\Score\ScoreChange())->units(\Xmke\Xnova\Game\Element::ID_SPECIAL_INTERPLANETARY_MISSILE, -$count)->apply((int) $user['id']);
     Database::query(
         'INSERT INTO {{table}} (impact_time, galaxy, `system`, planet, attacker_galaxy, attacker_system,
          attacker_planet, owner, target_id, missile_count, primary_target) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

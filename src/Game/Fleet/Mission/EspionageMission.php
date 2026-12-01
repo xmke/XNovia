@@ -3,6 +3,7 @@
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
+use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
 
 /**
@@ -101,6 +102,7 @@ final class EspionageMission implements FleetMission
     		// Destroyed probes leave a crystal debris field.
     		Database::query('UPDATE {{table}} SET `crystal` = `crystal` + ? WHERE `id_planet` = ?;', 'galaxy', [$LS * 300, $TargetPlanet['id']]);
     		Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+    		(new ScoreChange())->unitSet($Ships, -1)->apply((int) $FleetRow['fleet_owner']);
     	} else {
     		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     	}

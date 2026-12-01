@@ -53,6 +53,9 @@ $lang['messages_settings']               = "Réglage des messages et du contenu 
 
 $lang['adm_done']               = "Terminé";
 $lang['adm_stat_title']         = "Statistiques";
+$lang['adm_stat_explain']       = "Les points suivent en direct chaque construction, recherche, combat et perte. Ne les recalculez à partir de ce que possèdent les joueurs qu'après une modification manuelle de la base de données.";
+$lang['adm_stat_run']           = "Recalculer les points";
+$lang['adm_stat_done']          = "Points recalculés pour %d joueurs et classements mis à jour.";
 $lang['adm_cleaner_title']      = "Nettoyage de queue de construction";
 $lang['adm_cleaned']            = "Nombre de queues supprimées : ";
 $lang['Fix']                    = "Mise à jour";

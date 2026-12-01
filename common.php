@@ -123,6 +123,8 @@ if (!empty($user) && !defined('QRYLESS')) {
         $pendingMissiles = $dueEvents['missiles'];
         require ROOT_PATH . 'includes/missile_impacts.php';
     }
+    // Ranks and alliance totals follow the points every few minutes (no query in between).
+    \Xmke\Xnova\Game\Score\Scoreboard::refreshRanks($dueAt);
 }
 
 if (!empty($user) && !defined('QRYLESS')) {

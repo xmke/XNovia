@@ -3,6 +3,7 @@
 require_once __DIR__ . '/query-indexes.php';
 require_once __DIR__ . '/migrate-authentication.php';
 require_once __DIR__ . '/migrate-english-schema.php';
+require_once __DIR__ . '/migrate-points.php';
 
 function installDefinitions(): array
 {
@@ -84,6 +85,7 @@ function installSchema(PDO $connection, string $prefix, array $tables, string $s
     if ($constraint->fetchColumn() === false) {
         $connection->exec(str_replace('{{table}}', $prefix, $foreignKey));
     }
+    installPointsSchema($connection, $prefix);
 }
 
 function unicodeMigrationPlan(PDO $connection, string $prefix): array

@@ -3,6 +3,7 @@
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
+use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
 
 /**
@@ -32,6 +33,7 @@ final class ColonizationMission implements FleetMission
     					$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_allisok'];
     					SendSimpleMessage ( $FleetRow['fleet_owner'], 1, $FleetRow['fleet_start_time'], 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'], $TheMessage);
     					// Remove one colony ship (208) from the fleet
+    					(new ScoreChange())->units(208, -1)->apply((int) $FleetRow['fleet_owner']);
     					if ($FleetRow['fleet_amount'] == 1) {
     						Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
     					} else {

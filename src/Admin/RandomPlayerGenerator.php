@@ -8,6 +8,7 @@ use Database;
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
+use Xmke\Xnova\Game\Score\Scoreboard;
 use Xmke\Xnova\Game\TechTree;
 
 /**
@@ -178,6 +179,7 @@ final class RandomPlayerGenerator
             'users',
             [$home['id'], $home['id'], $home['galaxy'], $home['system'], $home['planet'], $userId],
         );
+        Scoreboard::recalculatePlayer((int) $userId);
         return true;
     }
 

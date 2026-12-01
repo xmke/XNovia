@@ -3,6 +3,7 @@
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
+use Xmke\Xnova\Game\Score\ScoreChange;
 use Xmke\Xnova\Game\Combat\BattleEngine;
 use Xmke\Xnova\Game\Combat\CombatReport;
 use Xmke\Xnova\Game\Combat\CombatTechnology;
@@ -94,6 +95,9 @@ final class MoonDestructionMission implements FleetMission
              $CurrentSet   = array_filter($combatResult->attackerSurvivors);
              $TargetSet    = $combatResult->defenderSurvivors;
              $FleetResult  = $combatResult->outcome->value;
+             // Units destroyed in the battle (defenses repaired afterwards are not lost).
+             (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUserID);
+             (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
              $debris       = [
                 'metal' => $combatResult->debrisMetal,
                 'crystal' => $combatResult->debrisCrystal,
@@ -135,6 +139,12 @@ final class MoonDestructionMission implements FleetMission
 
                     //Remove the moon from the planet, moon and galaxy tables in that order.
                     Database::query('DELETE FROM {{table}} WHERE `id` = ?;', 'planets', [$TargetPlanet['id']]);
+                    // The defender loses the moon's buildings and whatever survived the battle on it.
+                    $remainingMoon = $TargetPlanet;
+                    foreach ($TargetSet as $unit => $count) {
+                        $remainingMoon[$resource[$unit]] = $count;
+                    }
+                    (new ScoreChange())->planet($remainingMoon, -1)->apply((int) $TargetUserID);
                     $QryDeleteMoonRecord  = "UPDATE {{table}} SET ";
                     $QryDeleteMoonRecord .= "`destroyed` = '1' ";
                     $QryDeleteMoonRecord .= "WHERE ";
@@ -205,6 +215,7 @@ final class MoonDestructionMission implements FleetMission
 
                 if ($roll2 <= $chance2) {
                     $outcome2 = ' detruite 1'; // RIP detruite
+                    (new ScoreChange())->unitSet($CurrentSet, -1)->apply((int) $CurrentUserID);
                     $finalMessage = $lang['sys_destruc_echec'];
                     Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                 }

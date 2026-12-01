@@ -17,6 +17,13 @@ final class Shipyard
 
     private $_now = 0;
 
+    /** @var array<int, int> units completed since the last save, element => count */
+    private array $_built = [];
+
+    /** Queue and start time as stored, to detect a concurrent update before saving. */
+    private ?string $_storedQueue = null;
+    private mixed $_storedStart = null;
+
     protected $_resourcesTypes = array(
         Element::RESOURCE_METAL,
         Element::RESOURCE_CRYSTAL,
@@ -43,6 +50,8 @@ final class Shipyard
         $this->_currentUser = $currentUser;
 
         $this->_queue = \Xmke\Xnova\Common\SerializedArray::decode($currentPlanet['b_hangar_id'] ?? null);
+        $this->_storedQueue = isset($currentPlanet['b_hangar_id']) ? (string) $currentPlanet['b_hangar_id'] : null;
+        $this->_storedStart = $currentPlanet['b_hangar'] ?? null;
 
         $this->_now = time();
     }
@@ -77,10 +86,17 @@ $sql .=<<<SQL_EOF
   b_hangar_id = ?,
   b_hangar    = ?,
   last_update    = ?
-  WHERE planet.id=?
+  WHERE planet.id=? AND b_hangar_id <=> ? AND b_hangar <=> ?
   /*save*/
 SQL_EOF;
-        Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_now(), $this->_currentPlanet['last_update'], $this->_currentPlanet['id']]); // FIXME
+        $saved = Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_now(), $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart])->rowCount() === 1;
+        // Units completed by another request at the same time are not counted twice.
+        if ($saved && $this->_built !== []) {
+            (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($this->_built)->apply((int) $this->_currentPlanet['id_owner']);
+        }
+        $this->_built = [];
+        $this->_storedQueue = $this->_currentPlanet['b_hangar_id'];
+        $this->_storedStart = $this->_now();
 
         return $this->_currentPlanet;
     }
@@ -137,6 +153,7 @@ SQL_EOF;
 
             if ($elapsedTime >= $buildTime) {
                 $this->_currentPlanet[$resource[$element['ship_id']]] = bcadd($this->_currentPlanet[$resource[$element['ship_id']]], $element['qty']);
+                $this->_built[(int) $element['ship_id']] = ($this->_built[(int) $element['ship_id']] ?? 0) + (int) $element['qty'];
                 $elapsedTime -= $buildTime;
                 unset($this->_queue[$id]);
                 continue;
@@ -148,6 +165,7 @@ SQL_EOF;
             $element['updated_at'] = $this->_now();
             $element['qty'] = bcsub($element['qty'], $itemsBuilt);
             $this->_currentPlanet[$resource[$element['ship_id']]] = bcadd($this->_currentPlanet[$resource[$element['ship_id']]], $itemsBuilt);
+            $this->_built[(int) $element['ship_id']] = ($this->_built[(int) $element['ship_id']] ?? 0) + (int) $itemsBuilt;
             break;
         }
         unset($element);

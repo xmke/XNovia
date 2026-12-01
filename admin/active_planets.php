@@ -40,7 +40,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		$PageTPL        = gettemplate('admin/active_planets_body');
 		$ActiveTime = time() - (15 * 60);
-		$AllActivePlanets = Database::query('SELECT `name`, `galaxy`, `system`, `planet`, `points`, `last_update` FROM {{table}} WHERE `last_update` >= ? ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
+		$AllActivePlanets = Database::query('SELECT * FROM {{table}} WHERE `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
 		$Count          = 0;
 		
 		$parse['online_list'] = "";
@@ -48,7 +48,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$parse['online_list'] .= "<tr>";
 			$parse['online_list'] .= "<td class=b><center><b>". e($ActivePlanet['name']) ."</b></center></td>";
 			$parse['online_list'] .= "<td class=b><center><b>[". $ActivePlanet['galaxy'] .":". $ActivePlanet['system'] .":". $ActivePlanet['planet'] ."]</b></center></td>";
-			$parse['online_list'] .= "<td class=m><center><b>". pretty_number($ActivePlanet['points'] / 1000) ."</b></center></td>";
+			$parse['online_list'] .= "<td class=m><center><b>". pretty_number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()) ."</b></center></td>";
 			$parse['online_list'] .= "<td class=b><center><b>". pretty_time(time() - $ActivePlanet['last_update']) . "</b></center></td>";
 			$parse['online_list'] .= "</tr>";
 			$Count++;

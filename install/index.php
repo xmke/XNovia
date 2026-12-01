@@ -306,6 +306,7 @@ switch ($mode) {
                 }
                 applyUnicodeMigration($connection, unicodeMigrationPlan($connection, $prefix));
                 installAuthenticationSchema($connection, $prefix);
+                installPointsSchema($connection, $prefix);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (MySQL {$code}).");

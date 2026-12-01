@@ -52,7 +52,11 @@
           $QryUpdatePlanet .= "`id_owner` = '0' ";
           $QryUpdatePlanet .= "WHERE ";
           $QryUpdatePlanet .= "`id` = ? LIMIT 1;";
+          $abandoned = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ? AND `id_owner` = ?', 'planets', [$user['current_planet'], $user['id']]);
           Database::query($QryUpdatePlanet, 'planets', [$destroyedAt, $user['current_planet']]);
+          if ($abandoned !== null) {
+             (new \Xmke\Xnova\Game\Score\ScoreChange())->planet($abandoned, -1)->apply((int) $user['id']);
+          }
 
           //When removing a moon.
        }elseif($planetrow["planet_type"]==3){
@@ -60,6 +64,10 @@
        }
 
        if ($DeleteMoon){
+          $moon = Database::fetch("SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '3' AND `id_owner` = ?", 'planets', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
+          if ($moon !== null) {
+             (new \Xmke\Xnova\Game\Score\ScoreChange())->planet($moon, -1)->apply((int) $user['id']);
+          }
           $QryDeleteMoon = "DELETE FROM {{table}} ";
           $QryDeleteMoon .= "WHERE ";
           $QryDeleteMoon .= "`galaxy` = ? AND ";
