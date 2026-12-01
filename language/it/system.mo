@@ -270,4 +270,6 @@ $lang['sys_update_pending_admin'] = "Il database deve essere aggiornato per ques
 
 $lang['sys_too_many_requests'] = "Troppi tentativi. Attendi qualche minuto e riprova.";
 $lang['sys_too_many_requests_title'] = "Troppi tentativi";
+
+$lang['sale_badge'] = "Saldi -%d %%";
 ?>

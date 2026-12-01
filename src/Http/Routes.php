@@ -38,6 +38,7 @@ final class Routes
             'admin/random_players' => new Route(Pages\Admin\RandomPlayersController::class, admin: true),
             'admin/reset_universe' => new Route(Pages\Admin\ResetUniverseController::class, admin: true),
             'admin/settings' => new Route(Pages\Admin\SettingsController::class, admin: true),
+            'admin/sales' => new Route(Pages\Admin\SalesController::class, admin: true),
             'admin/migrations' => new Route(Pages\Admin\MigrationsController::class, admin: true),
             'admin/statbuilder' => new Route(Pages\Admin\StatbuilderController::class, admin: true, cli: true),
             'admin/unbanned' => new Route(Pages\Admin\UnbannedController::class, admin: true),

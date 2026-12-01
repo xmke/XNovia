@@ -125,4 +125,6 @@ $lang['lm_ifo_queue'] = "Queues";
 
 $lang['adm_migrations'] = "Database migrations";
 $lang['lm_lobby'] = 'Lobby (change universe)';
+
+$lang['adm_sales']    = 'Sales';
 ?>

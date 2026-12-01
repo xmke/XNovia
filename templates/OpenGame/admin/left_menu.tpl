@@ -33,6 +33,7 @@
 <tr><td><a href="index.php?page=admin/panel" accesskey="k">{{adm_plrsch}}</a></td></tr>
 {{#isAdminLevel}}
 <tr><td><a href="index.php?page=admin/settings" accesskey="e">{{adm_conf}}</a></td></tr>
+<tr><td><a href="index.php?page=admin/sales">{{adm_sales}}</a></td></tr>
 <tr><td><a href="index.php?page=admin/migrations">{{adm_migrations}}</a></td></tr>
 <tr><td class="xn-menu-title">Admin Tools</td></tr>
 <tr><td><a href="index.php?page=admin/variables" accesskey="k">PhpInfo</a></td></tr>

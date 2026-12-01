@@ -60,6 +60,8 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
                 $counts[] = $count;
                 $cost += $count * $rate;
             }
+            // Sale of the universe on the merchant: the payment is discounted.
+            $cost = \Xmke\Xnova\Game\Sales::apply((float) $cost, \Xmke\Xnova\Game\Sales::discount(\Xmke\Xnova\Game\Sales::MERCHANT));
             if ($cost <= 0) {
                 http_response_code(400);
                 exit;
@@ -99,6 +101,14 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
                     default:
                         http_response_code(400);
                         exit;
+    			}
+    			// Rates shown and used by the page script include the sale.
+    			$discount = \Xmke\Xnova\Game\Sales::discount(\Xmke\Xnova\Game\Sales::MERCHANT);
+    			if ($discount > 0) {
+    				foreach (['mod_ma_res', 'mod_ma_res_a', 'mod_ma_res_b'] as $rateKey) {
+    					$parse[$rateKey] = (string) round((float) $parse[$rateKey] * (100 - $discount) / 100, 4);
+    				}
+    				$parse['mod_ma_exchange_rate'] .= ' ' . sprintf($lang['sale_badge'], $discount);
     			}
     		}
     	}

@@ -56,10 +56,29 @@ final class ElementCost
     }
 
     /**
-     * Whether the planet holds enough resources (exact arithmetic for very high levels).
+     * What the player pays: cost() with the sale of the universe on metal, crystal and deuterium
+     * (Sales). Demolitions are not on sale. $discount: a discount already paid (refunds).
+     *
+     * cost() stays the value of the element (points, experience).
+     *
+     * @return array{metal: float, crystal: float, deuterium: float, energy_max: float}
+     */
+    public static function price(?array $user, ?array $planet, int $element, bool $incremental = true, bool $forDestroy = false, ?int $discount = null): array
+    {
+        $cost = self::cost($user, $planet, $element, $incremental, $forDestroy);
+        $discount = $forDestroy ? 0 : ($discount ?? Sales::discount($element));
+        foreach ([Element::RESOURCE_METAL, Element::RESOURCE_CRYSTAL, Element::RESOURCE_DEUTERIUM] as $resource) {
+            $cost[$resource] = Sales::apply($cost[$resource], $discount);
+        }
+        return $cost;
+    }
+
+    /**
+     * Whether the planet holds enough resources to pay price() (exact arithmetic for very high levels).
      */
     public static function isBuyable(array $user, array $planet, int $element, bool $incremental = true, bool $forDestroy = false): bool
     {
+        $discount = $forDestroy ? 0 : Sales::discount($element);
         if (VacationMode::isActive($user)) {
             return false;
         }
@@ -75,6 +94,9 @@ final class ElementCost
                 : $base;
             if ($forDestroy) {
                 $cost = bcdiv($cost, '2', 0);
+            }
+            if ($resource !== 'energy_max') {
+                $cost = Sales::applyExact($cost, $discount);
             }
             if (bccomp($cost, number_format((float) ($planet[$resource] ?? 0), 0, '.', '')) > 0) {
                 return false;

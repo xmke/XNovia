@@ -1,7 +1,7 @@
 <script nonce="{{csp_nonce}}">
 function calcul() {
 	var Metal   = document.forms['marchand'].elements['metal'].value;
-	var Cristal = document.forms['marchand'].elements['cristal'].value;
+	var Cristal = document.forms['marchand'].elements['crystal_amount'].value;
 
 	Metal   = Metal * {{mod_ma_res_a}};
 	Cristal = Cristal * {{mod_ma_res_b}};
@@ -12,7 +12,7 @@ function calcul() {
 	if (isNaN(document.forms['marchand'].elements['metal'].value)) {
 		document.getElementById("deut").innerHTML="{{mod_ma_quantity}}";
 	}
-	if (isNaN(document.forms['marchand'].elements['cristal'].value)) {
+	if (isNaN(document.forms['marchand'].elements['crystal_amount'].value)) {
 		document.getElementById("deut").innerHTML="{{mod_ma_quantity}}";
 	}
 }

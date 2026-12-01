@@ -6,6 +6,7 @@ namespace Xmke\Xnova\View;
 
 use Xmke\Xnova\Game\ElementCost;
 use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\Sales;
 
 /**
  * HTML snippets listing what an element costs and what would remain afterwards.
@@ -29,6 +30,10 @@ final class CostText
             } else {
                 $text .= '<b style="color:lime;"> <span class="noresources">' . Format::number($cost) . '</span></b> ';
             }
+        }
+        $discount = Sales::discount($element);
+        if ($discount > 0) {
+            $text .= '<b style="color:#ffd700;">' . sprintf($lang['sale_badge'], $discount) . '</b> ';
         }
         return $text;
     }
@@ -92,7 +97,8 @@ final class CostText
 
     private static function nonZeroCosts(array $user, array $planet, int $element, bool $incremental): array
     {
-        return array_filter(ElementCost::cost($user, $planet, $element, $incremental), static fn (float $cost): bool => $cost != 0);
+        // What the player pays: the sale of the universe included.
+        return array_filter(ElementCost::price($user, $planet, $element, $incremental), static fn (float $cost): bool => $cost != 0);
     }
 
     private static function label(string $resource): string

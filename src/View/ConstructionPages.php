@@ -241,12 +241,15 @@ final class ConstructionPages
                     switch($TheCommand){
                         case 'cancel':
                             if ($ThePlanet['b_tech_id'] == $Techno) {
-                                $costs                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $WorkingPlanet, $Techno);
+                                // Refund what was paid: the discount of the sale when the research started.
+                                $paidDiscount                 = \Xmke\Xnova\Game\Sales::clamp($WorkingPlanet['b_tech_discount'] ?? 0);
+                                $costs                        = \Xmke\Xnova\Game\ElementCost::price($CurrentUser, $WorkingPlanet, (int) $Techno, true, false, $paidDiscount);
                                 $WorkingPlanet['metal']      += $costs['metal'];
                                 $WorkingPlanet['crystal']    += $costs['crystal'];
                                 $WorkingPlanet['deuterium']  += $costs['deuterium'];
                                 $WorkingPlanet['b_tech_id']   = 0;
                                 $WorkingPlanet["b_tech"]      = 0;
+                                $WorkingPlanet['b_tech_discount'] = 0;
                                 $CurrentUser['b_tech_planet'] = 0;
                                 $UpdateData                   = true;
                                 $InResearch                   = false;
@@ -256,7 +259,8 @@ final class ConstructionPages
                             // $bContinue is false while the research lab of this planet is in the building queue.
                             if ( $bContinue && \Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
                                  \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $WorkingPlanet, $Techno) ) {
-                                $costs                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $WorkingPlanet, $Techno);
+                                $WorkingPlanet['b_tech_discount'] = \Xmke\Xnova\Game\Sales::discount((int) $Techno);
+                                $costs                        = \Xmke\Xnova\Game\ElementCost::price($CurrentUser, $WorkingPlanet, (int) $Techno, true, false, $WorkingPlanet['b_tech_discount']);
                                 $WorkingPlanet['metal']       = max(0, $WorkingPlanet['metal'] - $costs['metal']);
                                 $WorkingPlanet['crystal']     = max(0, $WorkingPlanet['crystal'] - $costs['crystal']);
                                 $WorkingPlanet['deuterium']   = max(0, $WorkingPlanet['deuterium'] - $costs['deuterium']);
@@ -272,12 +276,13 @@ final class ConstructionPages
                         $QryUpdatePlanet  = "UPDATE {{table}} SET ";
                         $QryUpdatePlanet .= "`b_tech_id` = ?, ";
                         $QryUpdatePlanet .= "`b_tech` = ?, ";
+                        $QryUpdatePlanet .= "`b_tech_discount` = ?, ";
                         $QryUpdatePlanet .= "`metal` = ?, ";
                         $QryUpdatePlanet .= "`crystal` = ?, ";
                         $QryUpdatePlanet .= "`deuterium` = ? ";
                         $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
                         $QryUpdatePlanet .= "`id` = ?;";
-                        Database::query($QryUpdatePlanet, 'planets', [$WorkingPlanet['b_tech_id'], $WorkingPlanet['b_tech'], $WorkingPlanet['metal'], $WorkingPlanet['crystal'], $WorkingPlanet['deuterium'], $WorkingPlanet['id']]);
+                        Database::query($QryUpdatePlanet, 'planets', [$WorkingPlanet['b_tech_id'], $WorkingPlanet['b_tech'], (int) ($WorkingPlanet['b_tech_discount'] ?? 0), $WorkingPlanet['metal'], $WorkingPlanet['crystal'], $WorkingPlanet['deuterium'], $WorkingPlanet['id']]);
 
                         $QryUpdateUser  = "UPDATE {{table}} SET ";
                         $QryUpdateUser .= "`b_tech_planet` = ? ";

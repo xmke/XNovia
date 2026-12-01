@@ -237,7 +237,7 @@ SQL_EOF;
         // As many units as the scarcest resource pays for (energy is not a stock and costs nothing here).
         $qty = null;
         foreach ($this->_resourcesTypes as $resourceId) {
-            $price = (float) ($pricelist[$shipId][$resourceId] ?? 0);
+            $price = $this->_unitPrice($shipId, $resourceId);
             if ($price > 0) {
                 $affordable = (int) floor(max(0.0, (float) ($this->_currentPlanet[$resourceId] ?? 0)) / $price);
                 $qty = $qty === null ? $affordable : min($qty, $affordable);
@@ -286,12 +286,21 @@ SQL_EOF;
 
         $resourcesUsed = array();
         foreach ($this->_resourcesTypes as $resourceId) {
-            if (isset($pricelist[$shipId]) && isset($pricelist[$shipId][$resourceId]) && $pricelist[$shipId][$resourceId] > 0) {
-                $resourcesUsed[$resourceId] = (float) $pricelist[$shipId][$resourceId] * (int) $qty;
+            $price = $this->_unitPrice($shipId, $resourceId);
+            if ($price > 0) {
+                $resourcesUsed[$resourceId] = $price * (int) $qty;
             }
         }
 
         return $resourcesUsed;
+    }
+
+    /** Price of one unit in one resource, with the sale of the universe (Sales). */
+    protected function _unitPrice($shipId, string $resourceId): float
+    {
+        global $pricelist;
+
+        return Sales::apply((float) ($pricelist[$shipId][$resourceId] ?? 0), Sales::discount((int) $shipId));
     }
 
     public function getBuildTime($shipId, $qty)

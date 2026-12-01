@@ -164,4 +164,16 @@ $lang['adm_mig_uptodate'] = "La base de données est à jour.";
 $lang['adm_mig_done'] = "%d migration(s) appliquée(s). La base est en version %s.";
 $lang['adm_mig_failed'] = "La migration a échoué : %s. Consultez le journal PHP, corrigez la cause et relancez.";
 
+$lang['adm_sales_title'] = "Soldes de l'univers";
+$lang['adm_sales_explain'] = "Remise accordée sur le prix d'achat, en %%, de 0 à %d. Elle s'applique tout de suite et uniquement à cet univers ; les points et l'expérience restent calculés sur le prix normal. Les démolitions ne sont pas soldées.";
+$lang['adm_sales_merchant'] = "Marchand";
+$lang['adm_sales_discount'] = "Remise (%)";
+$lang['adm_sales_save'] = "Enregistrer les soldes";
+$lang['adm_sales_reset'] = "Tout remettre à 0";
+$lang['adm_sales_saved'] = "Soldes enregistrés.";
+$lang['adm_sales_type_build'] = "Bâtiments";
+$lang['adm_sales_type_tech'] = "Technologies";
+$lang['adm_sales_type_fleet'] = "Vaisseaux";
+$lang['adm_sales_type_defense'] = "Défenses";
+$lang['adm_sales_type_other'] = "Autres";
 ?>

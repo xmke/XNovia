@@ -212,7 +212,9 @@ final class BuildingQueue
             }
 
             if ( $Element != false ) {
-                $Needed                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+                // Discount paid when the construction started (entries older than the sales: none).
+                $paidDiscount                  = \Xmke\Xnova\Game\Sales::clamp($CanceledIDArray[5] ?? 0);
+                $Needed                        = \Xmke\Xnova\Game\ElementCost::price($CurrentUser, $CurrentPlanet, (int) $Element, true, $ForDestroy, $paidDiscount);
                 $CurrentPlanet['metal']       += $Needed['metal'];
                 $CurrentPlanet['crystal']     += $Needed['crystal'];
                 $CurrentPlanet['deuterium']   += $Needed['deuterium'];
@@ -327,7 +329,11 @@ final class BuildingQueue
                         }
                     }
                     if ( $HaveResources == true ) {
-                        $Needed                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
+                        // The discount paid goes with the entry (6th field): a cancellation refunds what was paid.
+                        $paidDiscount                  = $ForDestroy ? 0 : \Xmke\Xnova\Game\Sales::discount((int) $Element);
+                        $ListIDArray[5]                = $paidDiscount;
+                        $QueueArray[0]                 = implode(",", array_slice($ListIDArray, 0, 6));
+                        $Needed                        = \Xmke\Xnova\Game\ElementCost::price($CurrentUser, $CurrentPlanet, (int) $Element, true, $ForDestroy, $paidDiscount);
                         // Affordable (isBuyable above); the floor guards against rounding.
                         $CurrentPlanet['metal']        = max(0, $CurrentPlanet['metal'] - $Needed['metal']);
                         $CurrentPlanet['crystal']      = max(0, $CurrentPlanet['crystal'] - $Needed['crystal']);
