@@ -37,6 +37,10 @@ tables, points and ban list columns). It is safe on new, current and old databas
 databases never get both). When both tables exist, an empty new one is dropped and the old one
 renamed; if both hold rows, the migration stops and asks to merge them by hand.
 
+`0003_resource_floor` sets negative metal, crystal and deuterium back to 0 (planets and moons,
+debris fields, fleet cargo) and adds `BEFORE INSERT/UPDATE` triggers that raise any negative value
+to 0 (`Install\ResourceFloor`); the game code also stops every debit at zero.
+
 ### Applying migrations
 
 | Where | How |

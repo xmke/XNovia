@@ -328,9 +328,10 @@ final class BuildingQueue
                     }
                     if ( $HaveResources == true ) {
                         $Needed                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
-                        $CurrentPlanet['metal']       -= $Needed['metal'];
-                        $CurrentPlanet['crystal']     -= $Needed['crystal'];
-                        $CurrentPlanet['deuterium']   -= $Needed['deuterium'];
+                        // Affordable (isBuyable above); the floor guards against rounding.
+                        $CurrentPlanet['metal']        = max(0, $CurrentPlanet['metal'] - $Needed['metal']);
+                        $CurrentPlanet['crystal']      = max(0, $CurrentPlanet['crystal'] - $Needed['crystal']);
+                        $CurrentPlanet['deuterium']    = max(0, $CurrentPlanet['deuterium'] - $Needed['deuterium']);
                         $CurrentTime                   = time();
                         $BuildEndTime                  = $BuildEndTime;
                         $NewQueue                      = implode ( ";", $QueueArray );

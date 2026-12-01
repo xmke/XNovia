@@ -163,9 +163,9 @@ final class AttackMission implements FleetMission
                 // Update the attacked planet.
                 $QryUpdateTarget = "UPDATE {{table}} SET ";
                 $QryUpdateTarget .= $TargetPlanetUpd;
-                $QryUpdateTarget .= "`metal` = `metal` - ?, ";
-                $QryUpdateTarget .= "`crystal` = `crystal` - ?, ";
-                $QryUpdateTarget .= "`deuterium` = `deuterium` - ? ";
+                $QryUpdateTarget .= "`metal` = GREATEST(`metal` - ?, 0), ";
+                $QryUpdateTarget .= "`crystal` = GREATEST(`crystal` - ?, 0), ";
+                $QryUpdateTarget .= "`deuterium` = GREATEST(`deuterium` - ?, 0) ";
                 $QryUpdateTarget .= "WHERE ";
                 $QryUpdateTarget .= "`galaxy` = ? AND ";
                 $QryUpdateTarget .= "`system` = ? AND ";

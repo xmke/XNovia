@@ -33,9 +33,9 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         			$deuteriumAmount = Request::int('deut', 0, 'post');
 
         			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-        			$QryUpdatePlanet .= "`metal` = `metal` + ?, ";
-        			$QryUpdatePlanet .= "`crystal` = `crystal` + ?, ";
-        			$QryUpdatePlanet .= "`deuterium` = `deuterium` + ? ";
+        			$QryUpdatePlanet .= "`metal` = GREATEST(`metal` + ?, 0), ";
+        			$QryUpdatePlanet .= "`crystal` = GREATEST(`crystal` + ?, 0), ";
+        			$QryUpdatePlanet .= "`deuterium` = GREATEST(`deuterium` + ?, 0) ";
         			$QryUpdatePlanet .= "WHERE ";
         			$QryUpdatePlanet .= "`id` = ? ";
         			if (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE id = ?', 'planets', [$id]) === null) {

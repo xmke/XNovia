@@ -78,8 +78,8 @@ final class RecyclingMission implements FleetMission
     			$NewCargo['Deuterium'] = $FleetRow["fleet_resource_deuterium"];
 
     			$QryUpdateGalaxy  = "UPDATE {{table}} SET ";
-    			$QryUpdateGalaxy .= "`metal` = `metal` - ?, ";
-    			$QryUpdateGalaxy .= "`crystal` = `crystal` - ? ";
+    			$QryUpdateGalaxy .= "`metal` = GREATEST(`metal` - ?, 0), ";
+    			$QryUpdateGalaxy .= "`crystal` = GREATEST(`crystal` - ?, 0) ";
     			$QryUpdateGalaxy .= "WHERE ";
     			$QryUpdateGalaxy .= "`galaxy` = ? AND ";
     			$QryUpdateGalaxy .= "`system` = ? AND ";

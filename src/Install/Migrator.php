@@ -10,6 +10,7 @@ use RuntimeException;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Install\Migration\M0001Baseline;
 use Xmke\Xnova\Install\Migration\M0002EnglishTableNames;
+use Xmke\Xnova\Install\Migration\M0003ResourceFloor;
 use Xmke\Xnova\Install\Migration\Migration;
 use Xmke\Xnova\Version;
 
@@ -47,6 +48,7 @@ final class Migrator
         return [
             new M0001Baseline(),
             new M0002EnglishTableNames(),
+            new M0003ResourceFloor(),
         ];
     }
 

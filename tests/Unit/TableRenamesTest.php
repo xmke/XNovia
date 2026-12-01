@@ -15,7 +15,7 @@ final class TableRenamesTest extends TestCase
     public function testMigrationIsRegisteredAfterTheBaseline(): void
     {
         $ids = array_map(static fn ($migration): string => $migration->id(), Migrator::all());
-        self::assertSame(['0001_baseline', '0002_english_table_names'], array_slice($ids, 0, 2));
+        self::assertSame(['0001_baseline', '0002_english_table_names', '0003_resource_floor'], array_slice($ids, 0, 3));
         $sorted = $ids;
         sort($sorted);
         self::assertSame($sorted, $ids);

@@ -256,9 +256,9 @@ final class ConstructionPages
                             if ( $bContinue && \Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
                                  \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $WorkingPlanet, $Techno) ) {
                                 $costs                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $WorkingPlanet, $Techno);
-                                $WorkingPlanet['metal']      -= $costs['metal'];
-                                $WorkingPlanet['crystal']    -= $costs['crystal'];
-                                $WorkingPlanet['deuterium']  -= $costs['deuterium'];
+                                $WorkingPlanet['metal']       = max(0, $WorkingPlanet['metal'] - $costs['metal']);
+                                $WorkingPlanet['crystal']     = max(0, $WorkingPlanet['crystal'] - $costs['crystal']);
+                                $WorkingPlanet['deuterium']   = max(0, $WorkingPlanet['deuterium'] - $costs['deuterium']);
                                 $WorkingPlanet["b_tech_id"]   = $Techno;
                                 $WorkingPlanet["b_tech"]      = time() + \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $WorkingPlanet, $Techno);
                                 $CurrentUser["b_tech_planet"] = $WorkingPlanet["id"];

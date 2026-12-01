@@ -240,11 +240,11 @@ final class MoonDestructionMission implements FleetMission
 
              $QryUpdateTarget .= $TargetPlanetUpd;
 
-             $QryUpdateTarget .= "`metal` = `metal` - ?, ";
+             $QryUpdateTarget .= "`metal` = GREATEST(`metal` - ?, 0), ";
 
-             $QryUpdateTarget .= "`crystal` = `crystal` - ?, ";
+             $QryUpdateTarget .= "`crystal` = GREATEST(`crystal` - ?, 0), ";
 
-             $QryUpdateTarget .= "`deuterium` = `deuterium` - ? ";
+             $QryUpdateTarget .= "`deuterium` = GREATEST(`deuterium` - ?, 0) ";
 
              $QryUpdateTarget .= "WHERE ";
 

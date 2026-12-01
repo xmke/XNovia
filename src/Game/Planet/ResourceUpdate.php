@@ -87,7 +87,7 @@ final class ResourceUpdate
         if ( $CurrentPlanet['metal'] <= $MaxMetalStorage ) {
             $MetalProduction = $ProductionTime * ($CurrentPlanet['metal_perhour'] / 3600) * (0.01 * $production_level);
             $MetalBaseProduction = (($ProductionTime * ($game_config['metal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
-            $MetalTheoretical  = $CurrentPlanet['metal'] + $MetalProduction  +  $MetalBaseProduction;
+            $MetalTheoretical  = max(0, $CurrentPlanet['metal'] + $MetalProduction  +  $MetalBaseProduction);
             if ( $MetalTheoretical <= $MaxMetalStorage ) {
                 $CurrentPlanet['metal']  = $MetalTheoretical;
             } else {
@@ -98,7 +98,7 @@ final class ResourceUpdate
         if ( $CurrentPlanet['crystal'] <= $MaxCristalStorage ) {
             $CrystalProduction = $ProductionTime * ($CurrentPlanet['crystal_perhour'] / 3600) * (0.01 * $production_level);
             $CrystalBaseProduction = (($ProductionTime * ($game_config['crystal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
-            $CrystalTheoretical  = $CurrentPlanet['crystal'] + $CrystalProduction  +  $CrystalBaseProduction;
+            $CrystalTheoretical  = max(0, $CurrentPlanet['crystal'] + $CrystalProduction  +  $CrystalBaseProduction);
             if ( $CrystalTheoretical <= $MaxCristalStorage ) {
                 $CurrentPlanet['crystal']  = $CrystalTheoretical;
             } else {
@@ -109,7 +109,8 @@ final class ResourceUpdate
         if ( $CurrentPlanet['deuterium'] <= $MaxDeuteriumStorage ) {
             $DeuteriumProduction = $ProductionTime * ($CurrentPlanet['deuterium_perhour'] / 3600) * (0.01 * $production_level);
             $DeuteriumBaseProduction = (($ProductionTime * ($game_config['deuterium_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
-            $DeuteriumTheoretical  = $CurrentPlanet['deuterium'] + $DeuteriumProduction  +  $DeuteriumBaseProduction;
+            // The fusion reactor consumes deuterium: never below zero.
+            $DeuteriumTheoretical  = max(0, $CurrentPlanet['deuterium'] + $DeuteriumProduction  +  $DeuteriumBaseProduction);
             if ( $DeuteriumTheoretical <= $MaxDeuteriumStorage ) {
                 $CurrentPlanet['deuterium']  = $DeuteriumTheoretical;
             } else {
