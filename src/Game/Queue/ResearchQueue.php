@@ -114,29 +114,40 @@ final class ResearchQueue
      * documentation for further information about customizing XNova.
      *
      */
-    public static function labAvailable( $CurrentPlanet ) {
-        global $lang, $game_config;
+    /**
+     * OGame rule, unless the setting BuildLabWhileRun is 1: the research lab cannot be upgraded
+     * (or demolished) while a research is running on any planet, and no research can start on a
+     * planet whose research lab is in the building queue.
+     */
+    public static function labRuleApplies(): bool
+    {
+        global $game_config;
+        return (string) ($game_config['BuildLabWhileRun'] ?? '0') !== '1';
+    }
 
-        if ($CurrentPlanet['b_building_id'] != "0") {
-            $BuildQueue = $CurrentPlanet['b_building_id'];
-            if (strpos ($BuildQueue, ";")) {
-                $Queue = explode (";", $BuildQueue);
-                $CurrentBuilding = $Queue[0];
-            } else {
-                // The queue has a single entry
-                $CurrentBuilding = $BuildQueue;
-            }
-
-            if ($CurrentBuilding == 31 && $game_config['BuildLabWhileRun'] != 1) {
-                $return = false;
-            } else {
-                $return = true;
-            }
-
-        } else {
-            $return = true;
+    /** Whether the research lab (31) is anywhere in the building queue of the planet. */
+    public static function labInQueue(array $planet): bool
+    {
+        $queue = (string) ($planet['b_building_id'] ?? '0');
+        if ($queue === '' || $queue === '0') {
+            return false;
         }
+        foreach (explode(';', $queue) as $entry) {
+            if ((int) explode(',', $entry)[0] === 31) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-        return $return;
+    /** Whether the player may put the research lab in a building queue. */
+    public static function canUpgradeLab(array $user): bool
+    {
+        return !self::labRuleApplies() || (int) ($user['b_tech_planet'] ?? 0) === 0;
+    }
+
+    /** Whether a research may start on this planet. */
+    public static function labAvailable( $CurrentPlanet ) {
+        return !self::labRuleApplies() || !self::labInQueue($CurrentPlanet);
     }
 }

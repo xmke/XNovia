@@ -141,15 +141,6 @@ final class ConstructionPages
                     $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
                     $parse["BuildStartOK"]    = false;
 
-                    if ($Element == 31) {
-                        // Research lab special case
-                        if ($CurrentUser["b_tech_planet"] != 0 &&     // Non-zero while a research is running
-                            $game_config['BuildLabWhileRun'] != 1) {  // Holds the parameter
-                            // Check whether the configuration allows building during research.
-                            $parse["BuildClickLabel"] = $lang['in_working'];
-                            $parse["BuildStartOK"]    = false;
-                        }
-                    }
                     if ($RoomIsOk && $CanBuildElement) {
                         if ($Queue['lenght'] == 0) {
                             if ($NextBuildLevel == 1) {
@@ -181,6 +172,11 @@ final class ConstructionPages
                         }
                     } else {
                         $parse["BuildClickLabel"] = $lang['NoMoreSpace'];
+                        $parse["BuildStartOK"]    = false;
+                    }
+                    // Research lab: not while a research is running (checked last, it wins).
+                    if ($Element == 31 && !ResearchQueue::canUpgradeLab($CurrentUser)) {
+                        $parse["BuildClickLabel"] = $lang['in_working'];
                         $parse["BuildStartOK"]    = false;
                     }
 
@@ -256,7 +252,8 @@ final class ConstructionPages
                             }
                             break;
                         case 'search':
-                            if ( \Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
+                            // $bContinue is false while the research lab of this planet is in the building queue.
+                            if ( $bContinue && \Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $WorkingPlanet, $Techno) &&
                                  \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $WorkingPlanet, $Techno) ) {
                                 $costs                        = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $WorkingPlanet, $Techno);
                                 $WorkingPlanet['metal']      -= $costs['metal'];

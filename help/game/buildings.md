@@ -25,7 +25,9 @@ factory 1.
 * Resources are paid when a construction starts, not when it is queued; if they are missing at that
   moment the entry is dropped and a construction queue message explains why. Cancelling the running construction refunds it.
 * A construction needs a free field (demolishing frees one).
-* The research lab cannot be upgraded while a research is running (unless the administrator allows it).
+* As in OGame, the research lab cannot be upgraded or demolished, on any planet, while a research is
+  running, and no research can start on a planet whose research lab is in the building queue (even
+  behind other buildings). The administrator can lift both rules with the `BuildLabWhileRun` setting.
 
 ## Fields
 

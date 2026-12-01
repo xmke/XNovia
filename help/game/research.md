@@ -5,8 +5,9 @@ Technologies belong to the player: a level researched on one planet applies to a
 ## Rules
 
 * Only one research can run at a time, for the whole account, on the planet where it was started.
-* Research requires a research lab on that planet, and the lab cannot be upgraded while the
-  research runs.
+* Research requires a research lab on that planet. No research can start while that lab is in the
+  building queue, and no research lab can be upgraded while a research runs (OGame rule; see
+  [buildings.md](buildings.md)).
 * Cost of level `L + 1`: `base cost × 2^L` (factor 3 for graviton technology).
 * Graviton technology costs no resources but requires the planet to **produce** at least
   `300,000 × 3^L` energy; energy is not consumed.

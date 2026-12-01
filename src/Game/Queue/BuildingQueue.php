@@ -46,6 +46,11 @@ final class BuildingQueue
     public static function add( &$CurrentPlanet, $CurrentUser, $Element, $AddMode = true) {
         global $lang, $resource;
 
+        // No work on the research lab while a research is running (ResearchQueue::labRuleApplies()).
+        if ((int) $Element === 31 && !ResearchQueue::canUpgradeLab($CurrentUser)) {
+            return false;
+        }
+
         $CurrentQueue  = $CurrentPlanet['b_building_id'];
         $QueueArray = array();
         $ActualCount = 0;
