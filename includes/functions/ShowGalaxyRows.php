@@ -29,7 +29,7 @@
  */
 
 function ShowGalaxyRows ($Galaxy, $System) {
-	global $lang, $planetcount, $CurrentRC, $user;
+	global $lang, $planetcount, $CurrentRC, $user, $currentUserPoints;
 
     $rows = Database::query(
         'SELECT g.planet AS slot, g.id_planet, g.id_moon, g.metal, g.crystal,
@@ -37,42 +37,31 @@ function ShowGalaxyRows ($Galaxy, $System) {
                 l.id AS moon_id, l.name AS moon_name, l.diameter, l.temp_min, l.destroyed AS moon_destroyed,
                 u.id AS user_id, u.username, u.ally_id, u.banned, u.vacation_mode, u.onlinetime, u.authlevel,
                 a.ally_name, a.ally_tag, a.ally_web,
-                (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.ally_id = a.id) AS alliance_members
+                (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.ally_id = a.id) AS alliance_members,
+                s.total_points, s.total_rank
          FROM {{table}}galaxy AS g
          LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet
          LEFT JOIN {{table}}moons AS l ON l.id = g.id_moon
          LEFT JOIN {{table}}users AS u ON u.id = p.id_owner
          LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id
+         LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.stat_type = 1 AND s.stat_code = 1
          WHERE g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
         '', [$Galaxy, $System]
     );
 
+    // Player statistics come with the rows (no second query).
     $slots = [];
-    $playerIds = [];
+    $statistics = [];
     while ($row = $rows->fetch(PDO::FETCH_ASSOC)) {
         if (isset($slots[$row['slot']])) {
             continue;
         }
         $slots[$row['slot']] = $row;
-        if ($row['user_id'] !== null && !$row['planet_destroyed']) {
-            $playerIds[$row['user_id']] = $row['user_id'];
+        if ($row['user_id'] !== null && $row['total_points'] !== null) {
+            $statistics[$row['user_id']] = ['id_owner' => $row['user_id'], 'total_points' => $row['total_points'], 'total_rank' => $row['total_rank']];
         }
     }
-
-    $statistics = [];
-    if ($playerIds !== []) {
-        $playerIds[$user['id']] = $user['id'];
-        $placeholders = implode(', ', array_fill(0, count($playerIds), '?'));
-        $stats = Database::query(
-            "SELECT id_owner, total_points, total_rank FROM {{table}}
-             WHERE stat_type = 1 AND stat_code = 1 AND id_owner IN ({$placeholders})",
-            'statpoints', array_values($playerIds)
-        );
-        while ($row = $stats->fetch(PDO::FETCH_ASSOC)) {
-            $statistics[$row['id_owner']] ??= $row;
-        }
-    }
-    $currentPoints = $statistics[$user['id']]['total_points'] ?? 0;
+    $currentPoints = $currentUserPoints ?? 0;
 
     $Result = '';
     for ($Planet = 1; $Planet <= 15; $Planet++) {

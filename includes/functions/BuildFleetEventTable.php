@@ -28,10 +28,13 @@
  *
  */
 
-function QueryFleetEvents(string $condition, array $parameters): PDOStatement
+/**
+ * Columns of a fleet event row: the fleet with its origin and target planet
+ * names and its owner's name (subqueries use the planet coordinates index).
+ */
+function FleetEventSelect(): string
 {
-    return Database::query(
-        "SELECT f.fleet_owner, f.fleet_mission, f.fleet_array,
+    return "SELECT 0 AS is_missile, f.fleet_id AS event_id, f.fleet_owner, f.fleet_mission, f.fleet_array,
                 f.fleet_start_galaxy, f.fleet_start_system, f.fleet_start_planet, f.fleet_start_type,
                 f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet, f.fleet_end_type,
                 f.fleet_start_time, f.fleet_end_stay, f.fleet_end_time,
@@ -43,9 +46,41 @@ function QueryFleetEvents(string $condition, array $parameters): PDOStatement
                  WHERE p.galaxy = f.fleet_end_galaxy AND p.system = f.fleet_end_system
                    AND p.planet = f.fleet_end_planet AND p.planet_type = f.fleet_end_type LIMIT 1) AS target_name,
                 u.username AS owner_name
-         FROM {{table}}fleets AS f LEFT JOIN {{table}}users AS u ON u.id = f.fleet_owner
-         WHERE {$condition}",
-        '', $parameters
+         FROM {{table}}fleets AS f LEFT JOIN {{table}}users AS u ON u.id = f.fleet_owner";
+}
+
+function QueryFleetEvents(string $condition, array $parameters): PDOStatement
+{
+    return Database::query(FleetEventSelect() . " WHERE {$condition}", '', $parameters);
+}
+
+/**
+ * Everything the overview lists in one query: the player's fleets, the fleets
+ * heading for the player and the player's missiles in flight (is_missile = 1,
+ * mapped onto the fleet columns: fleet_array = missile count, start = launch
+ * coordinates, end = target, fleet_start_time = impact time).
+ */
+function QueryOverviewEvents(int $userId, int $now): PDOStatement
+{
+    return Database::query(
+        '(' . FleetEventSelect() . '
+          WHERE (f.fleet_owner = ? AND (f.fleet_start_time > ? OR f.fleet_end_stay > ? OR f.fleet_end_time > ?))
+             OR (f.fleet_target_owner = ? AND f.fleet_owner <> ? AND f.fleet_mission <> 8
+                 AND (f.fleet_start_time > ? OR (f.fleet_mission = 5 AND f.fleet_end_stay > ?))))
+         UNION ALL
+         (SELECT 1, i.id, i.owner, 10, i.missile_count,
+                 i.attacker_galaxy, i.attacker_system, i.attacker_planet, 1,
+                 i.galaxy, i.system, i.planet, 1,
+                 i.impact_time, 0, 0, 0, 0, 0,
+                 (SELECT p.name FROM {{table}}planets AS p
+                  WHERE p.galaxy = i.attacker_galaxy AND p.system = i.attacker_system
+                    AND p.planet = i.attacker_planet AND p.planet_type = 1 LIMIT 1),
+                 (SELECT p.name FROM {{table}}planets AS p
+                  WHERE p.galaxy = i.galaxy AND p.system = i.system AND p.planet = i.planet AND p.planet_type = 1 LIMIT 1),
+                 NULL
+          FROM {{table}}iraks AS i WHERE i.owner = ? AND i.impact_time > ?)
+         ORDER BY is_missile, (fleet_owner = ?) DESC, event_id',
+        '', [$userId, $now, $now, $now, $userId, $userId, $now, $now, $userId, $now, $userId]
     );
 }
 

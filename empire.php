@@ -35,25 +35,11 @@ require_once dirname(__FILE__) . '/common.php';
 
 includeLang('imperium');
 
-$Order = ($user['planet_sort_order'] == 1) ? "DESC" : "ASC";
-$Sort  = $user['planet_sort'];
 $user = MergeUserTechnology($user);
-$QryPlanets  = "SELECT * FROM {{table}} WHERE `id_owner` = ? ORDER BY ";
-if ($Sort == 0) {
-	$QryPlanets .= "`id` " . $Order;
-} elseif ($Sort == 1) {
-	$QryPlanets .= "`galaxy`, `system`, `planet`, `planet_type` " . $Order;
-} elseif ($Sort == 2) {
-	$QryPlanets .= "`name` " . $Order;
-}
-$planetsrow = Database::query($QryPlanets, 'planets', [$user['id']]);
-
-$planet = array();
+// Planets already loaded by common.php, in the order chosen in the options
+// (name and coordinates sorting used to be swapped here).
+$planet = \Xmke\Xnova\Game\PlayerPlanets::sorted($user);
 $parse  = $lang;
-
-while ($p = $planetsrow->fetch(PDO::FETCH_BOTH)) {
-	$planet[] = $p;
-}
 
 $parse['mount'] = count($planet ?? []) + 1;
 // First table: images and coordinates

@@ -119,6 +119,7 @@ function migrateEnglishSchema(PDO $connection, string $prefix): int
     foreach ($plan as $statement) {
         $connection->exec($statement);
     }
+    \Xmke\Xnova\Core\Config::forgetCache();
     return count($plan) + migrateAllianceRankKeys($connection, $prefix);
 }
 

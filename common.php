@@ -39,6 +39,8 @@ require realpath(dirname(__FILE__)) . '/vendor/autoload.php';
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\DueEvents;
+use Xmke\Xnova\Game\PlayerPlanets;
 use Xmke\Xnova\View\Template;
 
 $StartPageGeneration = microtime(true);
@@ -113,20 +115,24 @@ if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authle
 }
 
 if (!empty($user) && !defined('QRYLESS')) {
-    ProcessDueFleets();
-    require ROOT_PATH . 'includes/missile_impacts.php';
+    // One query finds the due fleets and missiles; nothing else runs when none are due.
+    $dueAt = time();
+    $dueEvents = DueEvents::find($dueAt);
+    ProcessDueFleets($dueEvents['fleets'], $dueAt);
+    if ($dueEvents['missiles'] !== []) {
+        $pendingMissiles = $dueEvents['missiles'];
+        require ROOT_PATH . 'includes/missile_impacts.php';
+    }
 }
 
 if (!empty($user) && !defined('QRYLESS')) {
+    // All planets and moons of the player in one query (current planet, planet
+    // selector, overview); loaded after the fleets so arrivals are included.
     SetSelectedPlanet($user);
-    
-    $planetSql = 'SELECT p.*, g.metal AS metal_debris, g.crystal AS crystal_debris, g.id_moon, g.moon
-         FROM {{table}}planets AS p
-         LEFT JOIN {{table}}galaxy AS g ON p.id = g.id_planet
-         WHERE p.id = ? AND p.id_owner = ?';
-    $planetrow = Database::fetch($planetSql, '', [$user['current_planet'], $user['id']]);
+
+    $planetrow = PlayerPlanets::find((int) $user['id'], (int) $user['current_planet']);
     if ($planetrow === null && $user['id_planet'] != $user['current_planet']) {
-        $planetrow = Database::fetch($planetSql, '', [$user['id_planet'], $user['id']]);
+        $planetrow = PlayerPlanets::find((int) $user['id'], (int) $user['id_planet']);
         if ($planetrow !== null) {
             $user['current_planet'] = $planetrow['id'];
             Database::query('UPDATE {{table}} SET current_planet = ? WHERE id = ?', 'users', [$planetrow['id'], $user['id']]);

@@ -262,12 +262,11 @@ function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$parse['production_level']     = "{$parse['production_level']}%";
 	$parse['production_level_barcolor'] = '#00ff00';
 
-	$QryUpdatePlanet  = "UPDATE {{table}} SET ";
-	$QryUpdatePlanet .= "`id` = ? ";
-	$QryUpdatePlanet .= $SubQry;
-	$QryUpdatePlanet .= " WHERE ";
-	$QryUpdatePlanet .= "`id` = ?;";
-	Database::query($QryUpdatePlanet, 'planets', [$CurrentPlanet['id'], ...$productionParameters, $CurrentPlanet['id']]);
+	// Production percentages are written only when the form changed them
+	// (this used to be an empty UPDATE on every display).
+	if ($productionParameters !== []) {
+		Database::query('UPDATE {{table}} SET ' . ltrim($SubQry, ', ') . ' WHERE `id` = ?', 'planets', [...$productionParameters, $CurrentPlanet['id']]);
+	}
 
 	$page = $MustacheEngine->render( $ResourceBodyTPL, $parse );
 

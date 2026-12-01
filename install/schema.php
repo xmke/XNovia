@@ -39,6 +39,7 @@ function installDefinitions(): array
 
 function installSchema(PDO $connection, string $prefix, array $tables, string $seedConfig, array $triggers, string $foreignKey): void
 {
+    \Xmke\Xnova\Core\Config::forgetCache();
     if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
         throw new InvalidArgumentException('Invalid database table prefix.');
     }

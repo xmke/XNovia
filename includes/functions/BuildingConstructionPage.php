@@ -32,6 +32,9 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 	global $lang, $resource, $reslist, $game_config, $MustacheEngine;
 
 	CheckPlanetUsedFields ( $CurrentPlanet );
+	// The queue and the player are saved only when this page changed them.
+	$QueueBefore = [(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']];
+	$XpBefore    = $CurrentUser['xp_miner'];
 
 	// Available buildings by planet type.
 	$Allowed['1'] = array(  1,  2,  3,  4, 12, 14, 15, 21, 22, 23, 24, 31, 33, 34, 44);
@@ -98,10 +101,12 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 
 	$Queue = ShowBuildingQueue ( $CurrentPlanet, $CurrentUser );
 
-	// Save changes to the planet.
-	BuildingSavePlanetRecord ( $CurrentPlanet );
-	// Save any changes to the player.
-	BuildingSaveUserRecord ( $CurrentUser );
+	if ([(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']] !== $QueueBefore) {
+		BuildingSavePlanetRecord ( $CurrentPlanet );
+	}
+	if ($CurrentUser['xp_miner'] != $XpBefore) {
+		BuildingSaveUserRecord ( $CurrentUser );
+	}
 
 	if ($Queue['lenght'] < MAX_BUILDING_QUEUE_SIZE) {
 		$CanBuildElement = true;

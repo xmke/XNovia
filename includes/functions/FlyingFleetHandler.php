@@ -30,9 +30,14 @@
 
 use Xmke\Xnova\Game\Fleet\Mission\MissionDispatcher;
 
-function ProcessDueFleets(): void
+/**
+ * @param list<int> $fleetIds due fleets found by \Xmke\Xnova\Game\DueEvents::find()
+ */
+function ProcessDueFleets(array $fleetIds, ?int $now = null): void
 {
-    (new MissionDispatcher())->processDueFleets(time());
+    if ($fleetIds !== []) {
+        (new MissionDispatcher())->processDueFleets($now ?? time(), $fleetIds);
+    }
 }
 
 function FlyingFleetHandler(array $CurrentFleet): void

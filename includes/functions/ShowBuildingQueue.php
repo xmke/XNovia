@@ -83,15 +83,9 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 					}
 					$ListIDRow .= "	<td class=\"k\">";
 					if ($ListID == 1) {
-						$ListIDRow .= "		<div id=\"blc\" class=\"z\">". $BuildTime ."<br>";
-                        $ListIDRow .= queueActionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
-						$ListIDRow .= "		<script language=\"JavaScript\">";
-						$ListIDRow .= "			pp = \"". $BuildTime ."\";\n";      // remaining time (from now, without time())
-						$ListIDRow .= "			pk = \"". $ListID ."\";\n";         // queue index
-						$ListIDRow .= "			pm = \"cancel\";\n";                // mot de controle
-						$ListIDRow .= "			pl = \"". $PlanetID ."\";\n";       // planet id
-						$ListIDRow .= "			t();\n";
-						$ListIDRow .= "		</script>";
+						$ListIDRow .= "		<div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . pretty_time($BuildTime) . "</span><br>";
+						$ListIDRow .= queueActionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
+						$ListIDRow .= "		<script type=\"text/javascript\">startBuildCountdown(" . (int) $BuildTime . ");</script>";
 						$ListIDRow .= "		<strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";
 					} else {
 						$ListIDRow .= "		<font color=\"red\">";

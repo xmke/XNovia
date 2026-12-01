@@ -216,6 +216,7 @@ $lang['email_code_received'] = 'Code reçu par e-mail';
 $lang['email_back_to_options'] = 'Retour aux options';
 $lang['colony_fleet_in_flight'] = 'Vous ne pouvez pas abandonner la colonie, il y a de la flotte en vol !';
 $lang['ov_missiles_arrive'] = ' arrivent sur la planète ';
+$lang['ov_missile_attack'] = 'Attaque de missiles (%d) de %s';
 $lang['missile_attack_report'] = 'Attaque de %d missile(s) sur %s. Interceptés : %d. Unités de défense détruites : %d.';
 $lang['adm_player_name'] = 'Nom du joueur';
 $lang['adm_unban_done'] = 'Le joueur %s a bien été débanni !';

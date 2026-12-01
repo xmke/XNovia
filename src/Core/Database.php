@@ -89,6 +89,9 @@ final class Database
                 $statement->bindValue(is_int($position) ? $position + 1 : $position, $value, $type);
             }
             $statement->execute();
+            if ($table === 'config' && !preg_match('/^\s*SELECT\b/i', $sql)) {
+                Config::forgetCache();
+            }
         } catch (PDOException $exception) {
             error_log('Database operation failed: ' . $exception->getMessage());
             throw new RuntimeException('Database operation failed.');

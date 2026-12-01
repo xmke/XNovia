@@ -30,20 +30,25 @@
 
 function RemoveBuildingFromQueue ( &$CurrentPlanet, $CurrentUser, $QueueID ) {
 
-	if ($QueueID > 1) {
-		$CurrentQueue  = $CurrentPlanet['b_building_id'];
-		if ($CurrentQueue != 0) {
-			$QueueArray    = explode ( ";", $CurrentQueue );
+	$QueueID = (int) $QueueID;
+	$CurrentQueue = (string) $CurrentPlanet['b_building_id'];
+	$QueueArray = $CurrentQueue !== '0' && $CurrentQueue !== '' ? explode(";", $CurrentQueue) : [];
+	// Entry 1 is the building in progress (cancelled with CancelBuildingFromQueue).
+	if ($QueueID > 1 && $QueueID <= count($QueueArray)) {
+		{
 			$ActualCount   = count ( $QueueArray );
 			$ListIDArray   = explode ( ",", $QueueArray[$QueueID - 2] );
-			$BuildEndTime  = $ListIDArray[3];
+			$BuildEndTime  = (int) $ListIDArray[3];
 			$ListIDArray   = explode ( ",", $QueueArray[$QueueID - 1] );
 			$Element = $ListIDArray[0];
+			// Later entries of the same element move one level down (removed
+			// construction) or up (removed demolition).
+			$LevelShift = ($ListIDArray[4] ?? 'build') === 'destroy' ? 1 : -1;
 			for ($ID = $QueueID; $ID < $ActualCount; $ID++ ) {
 				$ListIDArray          = explode ( ",", $QueueArray[$ID] );
 				if ($Element == $ListIDArray[0])
 				{
-					$ListIDArray[1]		  = (int) $ListIDArray[1] - 1;
+					$ListIDArray[1]		  = (int) $ListIDArray[1] + $LevelShift;
 					$ListIDArray[2]		  = GetBuildingTimeLevel($CurrentUser, $CurrentPlanet, $ListIDArray[0], $ListIDArray[1]);
 				}
 				$BuildEndTime        += $ListIDArray[2];

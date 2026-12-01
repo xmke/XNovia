@@ -28,20 +28,13 @@
  *
  */
 
-function SortUserPlanets ( $CurrentUser ) {
-	$Order = ( $CurrentUser['planet_sort_order'] == 1 ) ? "DESC" : "ASC" ;
-	$Sort  = $CurrentUser['planet_sort'];
-
-	$QryPlanets  = "SELECT `id`, `name`, `galaxy`, `system`, `planet`, `planet_type`, `destroyed`, `image`, `b_building`, `b_building_id` FROM {{table}} WHERE `id_owner` = ? ORDER BY ";
-	if       ( $Sort == 0 ) {
-		$QryPlanets .= "`id` ". $Order;
-	} elseif ( $Sort == 1 ) {
-		$QryPlanets .= "`name` ". $Order;
-	} elseif ( $Sort == 2 ) {
-		$QryPlanets .= "`galaxy`, `system`, `planet`, `planet_type` ". $Order;
-	} 
-	$Planets = Database::query($QryPlanets, 'planets', [$CurrentUser['id']]);
-
-	return $Planets;
+/**
+ * Planets and moons of the player in the order chosen in the options
+ * (served from the per-request planet cache, no extra query).
+ *
+ * @return list<array<int|string, mixed>>
+ */
+function SortUserPlanets($CurrentUser): array
+{
+	return \Xmke\Xnova\Game\PlayerPlanets::sorted($CurrentUser);
 }
-?>

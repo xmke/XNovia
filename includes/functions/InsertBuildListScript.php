@@ -28,65 +28,39 @@
  *
  */
 
-function InsertBuildListScript ( $CallProgram, $languageStrings) {
-
-	$BuildListScript  = "<script type=\"text/javascript\">\n";
-	$BuildListScript .= "<!--\n";
-	$BuildListScript .= "function t() {\n";
-	$BuildListScript .= "	v           = new Date();\n";
-	$BuildListScript .= "	var blc     = document.getElementById('blc');\n";
-	$BuildListScript .= "	var timeout = 1;\n";
-	$BuildListScript .= "	n           = new Date();\n";
-	$BuildListScript .= "	ss          = pp;\n";
-	$BuildListScript .= "	aa          = Math.round( (n.getTime() - v.getTime() ) / 1000. );\n";
-	$BuildListScript .= "	s           = ss - aa;\n";
-	$BuildListScript .= "	m           = 0;\n";
-	$BuildListScript .= "	h           = 0;\n\n";
-	$BuildListScript .= "	if ( (ss + 3) < aa ) {\n";
-	$BuildListScript .= "		blc.innerHTML = \"". $languageStrings['completed'] ."<br>\" + \"<a href=". $CallProgram .".php?planet=\" + pl + \">". $languageStrings['continue'] ."</a>\";\n";
-	$BuildListScript .= "		if ((ss + 6) >= aa) {\n";
-	$BuildListScript .= "			window.setTimeout('document.location.href=\"". $CallProgram .".php?planet=' + pl + '\";', 3500);\n";
-	$BuildListScript .= "		}\n";
-	$BuildListScript .= "	} else {\n";
-	$BuildListScript .= "		if ( s < 0 ) {\n";
-	$BuildListScript .= "			if (1) {\n";
-	$BuildListScript .= "				blc.innerHTML = \"". $languageStrings['completed'] ."<br>\" + \"<a href=". $CallProgram .".php?planet=\" + pl + \">". $languageStrings['continue'] ."</a>\";\n";
-	$BuildListScript .= "				window.setTimeout('document.location.href=\"". $CallProgram .".php?planet=' + pl + '\";', 2000);\n";
-	$BuildListScript .= "			} else {\n";
-	$BuildListScript .= "				timeout = 0;\n";
-	$BuildListScript .= "				blc.innerHTML = \"". $languageStrings['completed'] ."<br>\" + \"<a href=". $CallProgram .".php?planet=\" + pl + \">". $languageStrings['continue'] ."</a>\";\n";
-	$BuildListScript .= "			}\n";
-	$BuildListScript .= "		} else {\n";
-	$BuildListScript .= "			if ( s > 59) {\n";
-	$BuildListScript .= "				m = Math.floor( s / 60);\n";
-	$BuildListScript .= "				s = s - m * 60;\n";
-	$BuildListScript .= "			}\n";
-	$BuildListScript .= "			if ( m > 59) {\n";
-	$BuildListScript .= "				h = Math.floor( m / 60);\n";
-	$BuildListScript .= "				m = m - h * 60;\n";
-	$BuildListScript .= "			}\n";
-	$BuildListScript .= "			if ( s < 10 ) {\n";
-	$BuildListScript .= "				s = \"0\" + s;\n";
-	$BuildListScript .= "			}\n";
-	$BuildListScript .= "			if ( m < 10 ) {\n";
-	$BuildListScript .= "				m = \"0\" + m;\n";
-	$BuildListScript .= "			}\n";
-	$BuildListScript .= "			if (1) {\n";
-	$BuildListScript .= "				blc.innerHTML = h + \":\" + m + \":\" + s + \"<br><f\" + \"orm action=buildings.php method=post style=display:inline><input type=hidden name=csrf_token value=". csrfToken() ."><input type=hidden name=listid value=\" + pk + \"><button type=submit name=cmd value=\" + pm + \">". htmlspecialchars($languageStrings['DelFirstQueue']) ."</button></f\" + \"orm>\";\n";
-	$BuildListScript .= "			} else {\n";
-	$BuildListScript .= "				blc.innerHTML = h + \":\" + m + \":\" + s + \"<br><f\" + \"orm action=buildings.php method=post style=display:inline><input type=hidden name=csrf_token value=". csrfToken() ."><input type=hidden name=listid value=\" + pk + \"><button type=submit name=cmd value=\" + pm + \">". htmlspecialchars($languageStrings['DelFirstQueue']) ."</button></f\" + \"orm>\";\n";
-	$BuildListScript .= "			}\n";
-	$BuildListScript .= "		}\n";
-	$BuildListScript .= "		pp = pp - 1;\n";
-	$BuildListScript .= "		if (timeout == 1) {\n";
-	$BuildListScript .= "			window.setTimeout(\"t();\", 999);\n";
-	$BuildListScript .= "		}\n";
-	$BuildListScript .= "	}\n";
-	$BuildListScript .= "}\n";
-	$BuildListScript .= "//-->\n";
-	$BuildListScript .= "</script>\n";
-
-	return $BuildListScript;
+/**
+ * Countdown of the building in progress. Only the text of #blc-time changes
+ * every second: the "Interrupt" form next to it is static HTML. (The script
+ * used to rebuild the form with innerHTML every second, so a click on the
+ * button was usually lost because the button was replaced under the cursor.)
+ * When the countdown ends, the page shows a link and reloads itself.
+ */
+function InsertBuildListScript($CallProgram, $languageStrings): string
+{
+    $page = json_encode($CallProgram . '.php', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    $done = json_encode(
+        htmlspecialchars($languageStrings['completed'] ?? '') . '<br><a href="' . htmlspecialchars($CallProgram) . '.php">' . htmlspecialchars($languageStrings['continue'] ?? '') . '</a>',
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+    );
+    return <<<HTML
+<script type="text/javascript">
+function startBuildCountdown(seconds) {
+    var end = Date.now() + seconds * 1000;
+    function pad(value) { return value < 10 ? '0' + value : '' + value; }
+    function tick() {
+        var label = document.getElementById('blc-time');
+        if (!label) { return; }
+        var left = Math.round((end - Date.now()) / 1000);
+        if (left < 0) {
+            label.innerHTML = {$done};
+            window.setTimeout(function () { document.location.href = {$page}; }, 2000);
+            return;
+        }
+        label.textContent = Math.floor(left / 3600) + ':' + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60);
+        window.setTimeout(tick, 1000);
+    }
+    tick();
 }
-
-?>
+</script>
+HTML;
+}

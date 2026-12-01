@@ -45,6 +45,10 @@ For an existing installation, run `php install/migrate-authentication.php` befor
 
 The database identifiers are now English (for example `urlaubs_modus` became `vacation_mode` and the `lunas` table became `moons`). For an existing installation, back up the database and run `php install/migrate-english-schema.php` to preview the renames, then `php install/migrate-english-schema.php --apply`. The web installer applies the same renames automatically.
 
+After upgrading, run `php install/query-indexes.php` to add the indexes used by the per-page queries.
+
+Game settings are cached in `cache/config.json` (the web server must be able to write to `cache/`). The cache is cleared whenever the application writes to the config table; delete the file after editing the config table by hand.
+
 For Apache deployment, enable the project's `.htaccess` rules (Options, FileInfo and AuthConfig) or apply the same rules to the virtual host. Run the PHP development server on loopback only. Deploy HTTPS for public hosting and keep the web installer inaccessible from the internet.
 
 The conversion uses each column's declared source encoding and may widen `TEXT` columns to preserve capacity. Review any text that was already stored with corrupted characters separately.

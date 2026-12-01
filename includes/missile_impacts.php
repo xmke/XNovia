@@ -34,11 +34,9 @@ if (!defined('INSIDE')) {
 
 require_once ROOT_PATH . 'includes/ResolveMissileAttack.php';
 
-$dueAt = time();
-$pendingMissiles = Database::query(
-    'SELECT id FROM {{table}} WHERE impact_time <= ? ORDER BY impact_time, id LIMIT 100',
-    'iraks', [$dueAt]
-)->fetchAll(PDO::FETCH_COLUMN);
+// $pendingMissiles and $dueAt come from \Xmke\Xnova\Game\DueEvents::find() (common.php).
+$dueAt ??= time();
+$pendingMissiles ??= [];
 foreach ($pendingMissiles as $id) {
     Database::transaction(static function () use ($id, $dueAt, $lang): void {
         $missile = Database::fetch(

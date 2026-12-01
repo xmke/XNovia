@@ -55,16 +55,11 @@ final class MissionDispatcher
     /**
      * Process every fleet event that is due, oldest first (100 per request).
      */
-    public function processDueFleets(int $now): void
+    /**
+     * @param list<int> $pending ids of the due fleets (see \Xmke\Xnova\Game\DueEvents)
+     */
+    public function processDueFleets(int $now, array $pending): void
     {
-        $pending = Database::query(
-            'SELECT fleet_id FROM {{table}} WHERE (
-             (fleet_mess = 0 AND ((fleet_mission = 15 AND fleet_end_stay <= ?)
-                                OR (fleet_mission <> 15 AND fleet_start_time <= ?)))
-             OR (fleet_mess <> 0 AND fleet_end_time <= ?))
-             ORDER BY fleet_id LIMIT 100',
-            'fleets', [$now, $now, $now]
-        )->fetchAll(\PDO::FETCH_COLUMN);
         foreach ($pending as $id) {
             Database::transaction(function () use ($id, $now): void {
                 $fleet = Database::fetch('SELECT * FROM {{table}} WHERE fleet_id = ? FOR UPDATE', 'fleets', [$id]);

@@ -31,8 +31,9 @@
 function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 	global $lang, $resource;
 
-	// Nothing to do while a construction is running
-	if ($CurrentPlanet['b_building'] == 0) {
+	// Nothing to do while a construction is running, or when the queue is empty
+	// (this used to write the planet on every page).
+	if ($CurrentPlanet['b_building'] == 0 && (string) $CurrentPlanet['b_building_id'] !== '0' && (string) $CurrentPlanet['b_building_id'] !== '') {
 		$CurrentQueue  = $CurrentPlanet['b_building_id'];
 		if ($CurrentQueue != 0) {
 			$QueueArray = explode ( ";", $CurrentQueue );

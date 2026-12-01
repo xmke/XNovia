@@ -273,7 +273,12 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 // Alliance member actions.
 elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance member view
 
-	$ally = Database::fetch('SELECT * FROM {{table}} WHERE id=?', "alliance", [$user['ally_id']]);
+	// The number of pending applications comes with the alliance row.
+	$ally = Database::fetch(
+		'SELECT a.*, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.ally_request = a.id) AS request_count
+		 FROM {{table}}alliance AS a WHERE a.id = ?',
+		'', [$user['ally_id']]
+	);
 	if ($ally === null) {
 		// The alliance no longer exists: detach the player.
 		Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0, `ally_request` = 0 WHERE `id` = ?', 'users', [$user['id']]);
@@ -1053,8 +1058,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		}
 		// Membership applications link.
 		$lang['requests'] = '';
-		$request = Database::query('SELECT id FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
-		$request_count = $request->rowCount();
+		$request_count = (int) $ally['request_count'];
 		if ($request_count != 0) {
 			if ($user_can_view_applications)
 				$lang['requests'] = "<tr><th>{$lang['Requests']}</th><th><a href=\"alliance.php?mode=admin&edit=requests\">{$request_count} {$lang['XRequests']}</a></th></tr>";

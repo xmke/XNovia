@@ -67,3 +67,6 @@ define('BASE_STORAGE_SIZE'        , 10000000);
 define('BUILD_METAL'              , 500);
 define('BUILD_CRYSTAL'            , 500);
 define('BUILD_DEUTERIUM'          , 0);
+
+// Seconds between two writes of a player's online status (onlinetime, current page).
+define('ONLINE_STATUS_INTERVAL', 60);

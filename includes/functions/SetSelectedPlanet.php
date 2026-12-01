@@ -40,8 +40,9 @@ function SetSelectedPlanet ( &$CurrentUser )
 		is_numeric($SelectPlanet) &&
 		isset($RestorePlanet)     &&
 		$RestorePlanet == 0) {
-		$IsPlanetMine   = Database::fetch('SELECT `id` FROM {{table}} WHERE `id` = ? AND `id_owner` = ?;', 'planets', [$SelectPlanet, $CurrentUser['id']]);
-		if ($IsPlanetMine) {
+		// Ownership check against the planets already loaded for this request.
+		if (\Xmke\Xnova\Game\PlayerPlanets::find((int) $CurrentUser['id'], (int) $SelectPlanet) !== null
+			&& $CurrentUser['current_planet'] != $SelectPlanet) {
 			// The planet belongs to the player: make it the current planet
 			$CurrentUser['current_planet'] = $SelectPlanet;
 			// Persist the selected planet as well.
