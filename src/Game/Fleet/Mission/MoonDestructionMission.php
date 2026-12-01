@@ -3,8 +3,12 @@
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
-use PDO;
+use Xmke\Xnova\Game\Combat\BattleEngine;
+use Xmke\Xnova\Game\Combat\CombatReport;
+use Xmke\Xnova\Game\Combat\CombatTechnology;
 use Xmke\Xnova\Game\Element;
+use Xmke\Xnova\Game\Fleet\FleetArray;
+use Xmke\Xnova\Game\GameData;
 
 /**
  * Try to destroy a moon with death stars.
@@ -13,7 +17,10 @@ final class MoonDestructionMission implements FleetMission
 {
     public function process(array $FleetRow): void
     {
-       global $user, $pricelist, $lang, $resource, $CombatCaps, $game_config;
+       global $pricelist, $lang, $resource, $CombatCaps, $game_config;
+
+       $FleetResult = null;
+       $CurrentSet = null;
 
        includeLang('system');
 
@@ -68,77 +75,61 @@ final class MoonDestructionMission implements FleetMission
              $QryCurrentTech  .= "`uid` = ?;";
              $CurrentTechno    = Database::fetch($QryCurrentTech, 'users_tech', [$CurrentUserID]);
 
+             $defenderUnits = [];
              for ($SetItem = 200; $SetItem < 500; $SetItem++) {
-                if ($TargetPlanet[$resource[$SetItem]] > 0) {
-                   $TargetSet[$SetItem]['count'] = $TargetPlanet[$resource[$SetItem]];
+                if (isset($resource[$SetItem]) && ($TargetPlanet[$resource[$SetItem]] ?? 0) > 0) {
+                   $defenderUnits[$SetItem] = (int) $TargetPlanet[$resource[$SetItem]];
                 }
              }
+             $attackerUnits = FleetArray::decode($FleetRow['fleet_array'], GameData::elementsOfType(Element::TYPE_SHIP));
 
-             $TheFleet = explode(";", $FleetRow['fleet_array']);
-             foreach($TheFleet as $a => $b) {
-                if ($b != '') {
-                   $a = explode(",", $b);
-                   $CurrentSet[$a[0]]['count'] = $a[1];
-                }
-             }
-
-             require_once(ROOT_PATH . 'includes/ResolveFleetCombat.php');
-
-             // Start measuring combat processing time.
              $starttime = microtime(true);
-             $combatResult        = ResolveFleetCombat($CurrentSet, $TargetSet, $CurrentTechno, $TargetTechno, $CurrentUser, $TargetUser);
+             $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
+                $attackerUnits,
+                CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser),
+                $defenderUnits,
+                CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
+             );
              $totaltime    = (microtime(true) - $starttime);
-
-             // Surviving attacker units
-             $CurrentSet   = $combatResult["attacker"];
-             // Surviving defender units
-             $TargetSet    = $combatResult["defender"];
-             // Battle result
-             $FleetResult  = $combatResult["winner"];
-             // Detailed combat report
-             $combatRounds   = $combatResult["rounds"];
-             // Short report (debris and lost units)
-             $debris         = $combatResult["debris"];
+             $CurrentSet   = array_filter($combatResult->attackerSurvivors);
+             $TargetSet    = $combatResult->defenderSurvivors;
+             $FleetResult  = $combatResult->outcome->value;
+             $debris       = [
+                'metal' => $combatResult->debrisMetal,
+                'crystal' => $combatResult->debrisCrystal,
+                'attacker' => $combatResult->attackerLosses,
+                'defender' => $combatResult->defenderLosses,
+             ];
+             // Moon destruction missions do not plunder.
+             $Mining = ['metal' => 0, 'crystal' => 0, 'deuterium_amount' => 0];
+             $moonDestructionChance = $deathStarLossChance = $finalMessage = '';
 
              $FleetArray   = "";
              $FleetAmount  = 0;
              $FleetStorage = 0;
 
              foreach ($CurrentSet as $Ship => $Count) {
-                $FleetStorage += $pricelist[$Ship]["capacity"] * $Count['count'];
-                $FleetArray   .= $Ship.",".$Count['count'].";";
-                $FleetAmount  += $Count['count'];
+                $FleetStorage += $pricelist[$Ship]["capacity"] * $Count;
+                $FleetArray   .= $Ship.",".$Count.";";
+                $FleetAmount  += $Count;
              }
 
              $TargetPlanetUpd = "";
              $TargetPlanetParams = [];
-             foreach ($TargetSet ?? [] as $Ship => $Count) {
-             	$TargetPlanetUpd .= Database::identifier($resource[$Ship]) . " = ?, ";
-             	$TargetPlanetParams[] = $Count['count'];
+             foreach ($TargetSet as $Ship => $Count) {
+                $TargetPlanetUpd .= Database::identifier($resource[$Ship]) . " = ?, ";
+                // Shield domes are ENUM('0', '1') columns.
+                $TargetPlanetParams[] = (string) $Count;
              }
 
             if ($FleetResult == "a") {
-                $ripCount = 0.;
-                $supernovaCount = 0.;
-                $gravitonLevel = 0.;
-                if (isset($CurrentSet['214']) && isset($CurrentSet['214']['count'])) {
-                    $ripCount = floatval($CurrentSet['214']['count']);
-                }
-                if (isset($CurrentSet['216']) && isset($CurrentSet['216']['count'])) {
-                    $supernovaCount = floatval($CurrentSet['216']['count']);
-                }
-                if (isset($user[$resource[Element::ID_RESEARCH_GRAVITON_TECHNOLOGY]])) {
-                    $gravitonLevel = floatval($user[$resource[Element::ID_RESEARCH_GRAVITON_TECHNOLOGY]]);
-                }
-                $destructionPower = $ripCount + ($supernovaCount * 4);
-                $gravitonPower = 1 + pow(1 - $gravitonLevel, 2);
-
-                $rawChances = pow(sqrt(1 / floatval($TargetPlanet['diameter'])) * $destructionPower * $gravitonPower, 2);
-                $chances = (1 - (1 / ((2500 / floatval($game_config['game_speed'])) * pow(1 + $rawChances, 2)))) * .5;
-
-                $roll = mt_rand(0, 100000000);
-                $moonDestructionChance = sprintf($lang['sys_destruc_lune'], (int) ($chances * 100));
-                if ($roll <= ($chance * 1000000)) {
+                // A supernova counts as four death stars.
+                $destructionPower = ($CurrentSet[Element::ID_SHIP_DEATH_STAR] ?? 0) + 4 * ($CurrentSet[Element::ID_SHIP_SUPERNOVA] ?? 0);
+                $diameter = max(1.0, (float) $TargetPlanet['diameter']);
+                $chances = max(0.0, min(100.0, (100 - sqrt($diameter)) * sqrt($destructionPower)));
+                $moonDestructionChance = sprintf($lang['sys_destruc_lune'], (int) $chances);
+                $roll = mt_rand(1, 10000) / 100;
+                if ($roll <= $chances) {
                     $outcome = '1';
                     $finalMessage = $lang['sys_destruc_reussi'];
 
@@ -207,10 +198,7 @@ final class MoonDestructionMission implements FleetMission
             }// The moon survived
 
             // If the moon survives, calculate the chance that the Deathstars are destroyed.
-            $destructionrip = (1 - (1 / pow($TargetPlanet['diameter'], 1 / 4))) * .5;
-
-            // Roll for the moon destruction
-            $chance2 = round($destructionrip * 100); // In percent
+            $chance2 = (int) round(min(100.0, sqrt($diameter) / 2)); // In percent
             if ($outcome == 0) {
                 $roll2 = mt_rand(0, 100);
                 $deathStarLossChance = sprintf($lang['sys_destruc_rip'], $chance2);
@@ -322,164 +310,12 @@ final class MoonDestructionMission implements FleetMission
              }
 
              $AttackDate        = date("r", $FleetRow["fleet_start_time"]);
-
              $title             = sprintf ($lang['sys_destruc_title'], $AttackDate);
-
              $report            = "<center><table><tr><td>". $title ."<br />";
-
-             $defenderDestroyed        = false;
-
-             $attackerDestroyed     = 0;
-
-             $AttackTechnology['A'] = $CurrentTechno["military_tech"] * 10;
-
-             $AttackTechnology['B'] = $CurrentTechno["defence_tech"] * 10;
-
-             $AttackTechnology['C'] = $CurrentTechno["shield_tech"] * 10;
-
+             $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
              $AttackerData      = sprintf ($lang['sys_attack_attacker_pos'], $CurrentUser["username"], $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'] );
-
-             $AttackerTech      = sprintf ($lang['sys_attack_techologies'], $AttackTechnology['A'], $AttackTechnology['B'], $AttackTechnology['C']);
-
-             $DefendTechnology['A'] = $TargetTechno["military_tech"] * 10;
-
-             $DefendTechnology['B'] = $TargetTechno["defence_tech"] * 10;
-
-             $DefendTechnology['C'] = $TargetTechno["shield_tech"] * 10;
-
              $DefenderData      = sprintf ($lang['sys_attack_defender_pos'], $TargetUser["username"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'] );
-
-             $DefenderTech      = sprintf ($lang['sys_attack_techologies'], $DefendTechnology['A'], $DefendTechnology['B'], $DefendTechnology['C']);
-
-             foreach ($combatRounds as $a => $b) {
-
-                $report .= "<table border=1 width=100%><tr><th><br /><center>".$AttackerData."<br />".$AttackerTech."<table border=1>";
-
-                if ($b["attacker"]['count'] > 0) {
-
-                   $report1 = "<tr><th>".$lang['sys_ship_type']."</th>";
-
-                   $report2 = "<tr><th>".$lang['sys_ship_count']."</th>";
-
-                   $report3 = "<tr><th>".$lang['sys_ship_weapon']."</th>";
-
-                   $report4 = "<tr><th>".$lang['sys_ship_shield']."</th>";
-
-                   $report5 = "<tr><th>".$lang['sys_ship_armour']."</th>";
-
-                   foreach ($b["attacker"] as $Ship => $Data) {
-
-                      if (is_numeric($Ship)) {
-
-                         if ($Data['count'] > 0) {
-
-                            $report1 .= "<th>". $lang["tech_rc"][$Ship] ."</th>";
-
-                            $report2 .= "<th>". $Data['count'] ."</th>";
-
-                            $report3 .= "<th>". round($Data["attack"]   / $Data['count']) ."</th>";
-
-                            $report4 .= "<th>". round($Data["shield"] / $Data['count']) ."</th>";
-
-                            $report5 .= "<th>". round($Data["armor"] / $Data['count']) ."</th>";
-
-                         }
-
-                      }
-
-                   }
-
-                   $report1 .= "</tr>";
-
-                   $report2 .= "</tr>";
-
-                   $report3 .= "</tr>";
-
-                   $report4 .= "</tr>";
-
-                   $report5 .= "</tr>";
-
-                   $report .= $report1 . $report2 . $report3 . $report4 . $report5;
-
-                } else {
-
-                   if ($a == 2) {
-
-                      $attackerDestroyed = 1;
-
-                   }
-
-                   $defenderDestroyed = true;
-
-                   $report .= "<br />". $lang['sys_destroyed'];
-
-                }
-
-                $report .= "</table></center></th></tr></table>";
-
-                $report .= "<table border=1 width=100%><tr><th><br /><center>".$DefenderData."<br />".$DefenderTech."<table border=1>";
-
-                if ($b["defender"]['count'] > 0) {
-
-                   $report1 = "<tr><th>".$lang['sys_ship_type']."</th>";
-
-                   $report2 = "<tr><th>".$lang['sys_ship_count']."</th>";
-
-                   $report3 = "<tr><th>".$lang['sys_ship_weapon']."</th>";
-
-                   $report4 = "<tr><th>".$lang['sys_ship_shield']."</th>";
-
-                   $report5 = "<tr><th>".$lang['sys_ship_armour']."</th>";
-
-                   foreach ($b["defender"] as $Ship => $Data) {
-
-                      if (is_numeric($Ship)) {
-
-                         if ($Data['count'] > 0) {
-
-                            $report1 .= "<th>". $lang["tech_rc"][$Ship] ."</th>";
-
-                            $report2 .= "<th>". $Data['count'] ."</th>";
-
-                            $report3 .= "<th>". round($Data["attack"]   / $Data['count']) ."</th>";
-
-                            $report4 .= "<th>". round($Data["shield"] / $Data['count']) ."</th>";
-
-                            $report5 .= "<th>". round($Data["armor"] / $Data['count']) ."</th>";
-
-                         }
-
-                      }
-
-                   }
-
-                   $report1 .= "</tr>";
-
-                   $report2 .= "</tr>";
-
-                   $report3 .= "</tr>";
-
-                   $report4 .= "</tr>";
-
-                   $report5 .= "</tr>";
-
-                   $report .= $report1 . $report2 . $report3 . $report4 . $report5;
-
-                } else {
-
-                   $defenderDestroyed = true;
-
-                   $report .= "<br />". $lang['sys_destroyed'];
-
-                }
-                $report .= "</table></center></th></tr></table>";
-
-                if (($defenderDestroyed == false) and !($a == 8)) {
-                   $AttackWaveStat    = sprintf ($lang['sys_attack_attack_wave'], floor($b["attacker"]["attack"]), floor($b["defender"]["shield"]));
-                   $DefendWaveStat    = sprintf ($lang['sys_attack_defend_wave'], floor($b["defender"]["attack"]), floor($b["attacker"]["shield"]));
-                   $report           .= "<br /><center>".$AttackWaveStat."<br />".$DefendWaveStat."</center>";
-                }
-             }
+             $report           .= (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds();
 
              switch ($FleetResult) {
                 case "a":
@@ -571,7 +407,7 @@ final class MoonDestructionMission implements FleetMission
     				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				if (!($FleetResult == "w")) {
     					if (!is_null($CurrentSet)) {
-    						$FleetRow['fleet_array'] = BuildFleetArray(array_map(static fn ($unit) => $unit['count'], $CurrentSet));
+    						$FleetRow['fleet_array'] = BuildFleetArray($CurrentSet);
     					}
     					RestoreFleetToPlanet($FleetRow, true);
     				}
