@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use PDO;
 use Xmke\Xnova\Core\Config;
+use Xmke\Xnova\Game\VacationMode;
 
 /**
  * Prices and construction times of buildings, research, ships and defenses.
@@ -59,7 +60,7 @@ final class ElementCost
      */
     public static function isBuyable(array $user, array $planet, int $element, bool $incremental = true, bool $forDestroy = false): bool
     {
-        if (IsVacationMode($user)) {
+        if (VacationMode::isActive($user)) {
             return false;
         }
         $price = GameData::prices()[$element] ?? [];

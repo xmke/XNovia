@@ -76,12 +76,8 @@ define('TEMPLATE_NAME', 'OpenGame');
 
 $MustacheEngine = new Engine();
 
-include(ROOT_PATH . 'includes/debug.class.php');
 
 include(ROOT_PATH . 'includes/constants.php');
-foreach (glob(ROOT_PATH . 'includes/functions/*.php') as $functionFile) {
-    require_once $functionFile;
-}
 include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
 

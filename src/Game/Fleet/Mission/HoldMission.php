@@ -2,10 +2,12 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use PDO;
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Links;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\Game\Fleet\FleetArrival;
 
 /**
  * Hold position at an allied planet.
@@ -43,7 +45,7 @@ final class HoldMission implements FleetMission
     									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
     									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
 
-    			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
+    			Mailbox::send( $StartOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
 
     			$Message         = sprintf( $lang['sys_tran_mess_user'],
     									$StartName, Links::fleetStart($FleetRow, ''),
@@ -51,15 +53,15 @@ final class HoldMission implements FleetMission
     									$FleetRow['fleet_resource_metal'], $lang['Metal'],
     									$FleetRow['fleet_resource_crystal'], $lang['Crystal'],
     									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
-    			SendSimpleMessage ( $TargetOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
+    			Mailbox::send( $TargetOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
                 Database::query('UPDATE {{table}} SET fleet_mess = 2 WHERE fleet_id = ?', 'fleets', [$FleetRow['fleet_id']]);
     		}
     	} else {
     		if ($FleetRow['fleet_end_time'] < time()) {
     			$Message         = sprintf ($lang['sys_tran_mess_back'],
     									$StartName, Links::fleetStart($FleetRow, ''));
-    			SendSimpleMessage ( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
-    			RestoreFleetToPlanet ( $FleetRow, true );
+    			Mailbox::send( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
+    			FleetArrival::restore( $FleetRow, true );
     			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}

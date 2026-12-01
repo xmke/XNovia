@@ -2,9 +2,11 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use PDO;
 use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\Game\Fleet\FleetArrival;
 
 /**
  * Station the fleet on one of the owner's planets.
@@ -35,8 +37,8 @@ final class DeployMission implements FleetMission
     			$TargetMessage        = $lang['sys_stay_mess_start'] ."<a href=\"galaxy.php?mode=3&galaxy=". $FleetRow['fleet_end_galaxy'] ."&system=". $FleetRow['fleet_end_system'] ."\">";
     			$TargetMessage       .= $TargetAdress. "</a>". $lang['sys_stay_mess_end'] ."<br />". $TargetAddedGoods;
 
-    			SendSimpleMessage ( $TargetUserID, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_qg'], $lang['sys_stay_mess_stay'], $TargetMessage);
-    			RestoreFleetToPlanet ( $FleetRow, false );
+    			Mailbox::send( $TargetUserID, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_qg'], $lang['sys_stay_mess_stay'], $TargetMessage);
+    			FleetArrival::restore( $FleetRow, false );
     			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	} else {
@@ -50,8 +52,8 @@ final class DeployMission implements FleetMission
     			$TargetMessage        = $lang['sys_stay_mess_back'] ."<a href=\"galaxy.php?mode=3&galaxy=". $FleetRow['fleet_start_galaxy'] ."&system=". $FleetRow['fleet_start_system'] ."\">";
     			$TargetMessage       .= $TargetAdress. "</a>". $lang['sys_stay_mess_bend'] ."<br />". $TargetAddedGoods;
 
-    			SendSimpleMessage ( $FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_qg'], $lang['sys_mess_fleetback'], $TargetMessage);
-    			RestoreFleetToPlanet ( $FleetRow, true );
+    			Mailbox::send( $FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_qg'], $lang['sys_mess_fleetback'], $TargetMessage);
+    			FleetArrival::restore( $FleetRow, true );
     			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}

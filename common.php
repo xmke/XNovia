@@ -46,6 +46,9 @@ use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Common\CurrentUser;
+use Xmke\Xnova\Game\Fleet\FleetProcessor;
+use Xmke\Xnova\Common\PlanetSelection;
 
 $StartPageGeneration = microtime(true);
 session_start([
@@ -77,10 +80,6 @@ define('TEMPLATE_DIR', realpath(ROOT_PATH . '/templates/'));
 define('TEMPLATE_NAME', 'OpenGame');
 
 include(ROOT_PATH . 'includes/constants.php');
-// Game functions (one function or a small group of related functions per file).
-foreach (glob(ROOT_PATH . 'includes/functions/*.php') as $functionFile) {
-    require_once $functionFile;
-}
 include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
 
@@ -96,7 +95,7 @@ if (($game_config['debug'] ?? '0') === '1') {
 }
 
 if (!defined('DISABLE_IDENTITY_CHECK')) {
-    $Result        = CheckTheUser ( $IsUserChecked );
+    $Result        = CurrentUser::check( $IsUserChecked );
     $IsUserChecked = $Result['state'];
     $user          = $Result['record'];
 }
@@ -120,7 +119,7 @@ if (!empty($user) && !defined('QRYLESS')) {
     // One query finds the due fleets and missiles; nothing else runs when none are due.
     $dueAt = time();
     $dueEvents = DueEvents::find($dueAt);
-    ProcessDueFleets($dueEvents['fleets'], $dueAt);
+    FleetProcessor::processDue($dueEvents['fleets'], $dueAt);
     if ($dueEvents['missiles'] !== []) {
         $pendingMissiles = $dueEvents['missiles'];
         require ROOT_PATH . 'includes/missile_impacts.php';
@@ -132,7 +131,7 @@ if (!empty($user) && !defined('QRYLESS')) {
 if (!empty($user) && !defined('QRYLESS')) {
     // All planets and moons of the player in one query (current planet, planet
     // selector, overview); loaded after the fleets so arrivals are included.
-    SetSelectedPlanet($user);
+    PlanetSelection::select($user);
 
     $planetrow = PlayerPlanets::find((int) $user['id'], (int) $user['current_planet']);
     if ($planetrow === null && $user['id_planet'] != $user['current_planet']) {

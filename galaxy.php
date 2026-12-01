@@ -31,6 +31,7 @@
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Galaxy\GalaxyView;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -138,20 +139,20 @@ require_once dirname(__FILE__) .'/common.php';
     $planetcount = 0;
     $moonCount   = 0;
 
-    $page = InsertGalaxyScripts($planetrow);
+    $page = GalaxyView::scripts($planetrow);
 
     $page .= "<body style=\"overflow: hidden;\" onUnload=\"\"><br><br>";
-    $page .= ShowGalaxySelector ( $galaxy, $system );
+    $page .= GalaxyView::selector( $galaxy, $system );
 
     if ($mode == 2) {
-        $page .= ShowGalaxyMISelector($galaxy, $system, $planet, $planetrow['id'], $CurrentMIP);
+        $page .= GalaxyView::missileSelector($galaxy, $system, $planet, $planetrow['id'], $CurrentMIP);
     }
 
     $page .= "<table width=569><tbody>";
 
-    $page .= ShowGalaxyTitles($galaxy, $system);
-    $page .= ShowGalaxyRows($galaxy, $system);
-    $page .= ShowGalaxyFooter($galaxy, $system,  $CurrentMIP, $CurrentRC, $CurrentSP);
+    $page .= GalaxyView::titles($galaxy, $system);
+    $page .= GalaxyView::rows($galaxy, $system);
+    $page .= GalaxyView::footer($galaxy, $system,  $CurrentMIP, $CurrentRC, $CurrentSP);
 
     $page .= "</tbody></table></div>";
 

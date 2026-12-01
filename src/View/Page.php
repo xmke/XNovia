@@ -7,6 +7,7 @@ namespace Xmke\Xnova\View;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\TopNavigation;
 
 /**
  * Assembles and sends a complete page (header, navigation bar, content,
@@ -25,7 +26,7 @@ final class Page
         } else {
             $page = self::header($adminPage ? 'admin/simple_header' : 'simple_header', $title, $menu === null ? '' : 'xn-shell');
         }
-        $main = $topNavigation ? ShowTopNavigationBar($user, $planetrow) : '';
+        $main = $topNavigation ? TopNavigation::render($user, $planetrow) : '';
         $main .= "<center>\n" . $content . "\n</center>\n";
         if (!defined('IN_INSTALL')) {
             $seconds = round(microtime(true) - (float) $StartPageGeneration, 3);

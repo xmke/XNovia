@@ -31,6 +31,7 @@
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Mailbox;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -63,7 +64,7 @@ if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERA
 				$Subject = "<font color=\"". $senderColor ."\">". $game_config['message_subject'] ."</font>";
 				$Message = "<font color=\"". $senderColor ."\"><b>". $game_config['message_text'] ."</b></font>";
 				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
-					SendSimpleMessage ( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
+					Mailbox::send( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
 				}
 				Page::message("OK !", "Complete");
 			}

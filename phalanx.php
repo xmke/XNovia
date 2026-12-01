@@ -32,6 +32,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\FleetEvents;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -86,7 +87,7 @@ require_once dirname(__FILE__) .'/common.php';
            if ($debited) {
             $parse['phl_er_deuter'] = '';
 
-            $FleetToTarget = QueryFleetEvents(
+            $FleetToTarget = FleetEvents::query(
                 '(f.fleet_start_galaxy = ? AND f.fleet_start_system = ? AND f.fleet_start_planet = ? AND f.fleet_start_type = ?)
                  OR (f.fleet_end_galaxy = ? AND f.fleet_end_system = ? AND f.fleet_end_planet = ? AND f.fleet_end_type = ?)
                  ORDER BY f.fleet_start_time',
@@ -116,20 +117,20 @@ require_once dirname(__FILE__) .'/common.php';
 
 					$Label = "fs";
 					if ($StartTime > time()) {
-						$fpage[$StartTime] = BuildFleetEventTable ( $FleetRow, 0, $FleetType, $Label, $Record );
+						$fpage[$StartTime] = FleetEvents::row( $FleetRow, 0, $FleetType, $Label, $Record );
 					}
 
 					if ($FleetRow['fleet_mission'] <> 4) {
 						$Label = "ft";
 						if ($StayTime > time()) {
-							$fpage[$StayTime] = BuildFleetEventTable ( $FleetRow, 1, $FleetType, $Label, $Record );
+							$fpage[$StayTime] = FleetEvents::row( $FleetRow, 1, $FleetType, $Label, $Record );
 						}
 
 						if ($FleetType == true) {
 							// Show returning fleets only to the planet owner.
 							$Label = "fe";
 							if ($EndTime > time()) {
-								$fpage[$EndTime]  = BuildFleetEventTable ( $FleetRow, 2, $FleetType, $Label, $Record );
+								$fpage[$EndTime]  = FleetEvents::row( $FleetRow, 2, $FleetType, $Label, $Record );
 							}
 						}
 					}

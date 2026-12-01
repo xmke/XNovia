@@ -36,6 +36,8 @@ use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\MessageBox;
+use Xmke\Xnova\Game\Mailbox;
 
 define('INSTALL' , false);
 
@@ -180,7 +182,7 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 			`ally_register_time`=?
 			WHERE `id`=?', "users", [$allyquery['id'], $allyquery['ally_name'], (time()), $user['id']]);
 
-			$page = MessageForm(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['ally_maked']),
+			$page = MessageBox::form(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['ally_maked']),
 
 				str_replace('%s', htmlspecialchars($_POST['atag']), $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
 		} else {
@@ -323,11 +325,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 				Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE `id` = ?', 'alliance', [$ally['id']]);
 			});
 			$lang['Go_out_welldone'] = str_replace("%s", $allianceName, $lang['Go_out_welldone']);
-			$page = MessageForm($lang['Go_out_welldone'], "<br>", 'alliance.php', $lang['Ok']);
+			$page = MessageBox::form($lang['Go_out_welldone'], "<br>", 'alliance.php', $lang['Ok']);
 		} else {
 			// Ask the player to confirm leaving.
 			$lang['Want_go_out'] = str_replace("%s", $allianceName, $lang['Want_go_out']);
-			$page = MessageForm($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", $lang['sys_yes']);
+			$page = MessageBox::form($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", $lang['sys_yes']);
 		}
 		Page::display($page);
 	}
@@ -469,7 +471,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			/* Confirmation listing the recipients. */
-			$page = MessageForm($lang['Circular_sended'], $lang['ally_circular_recipients'] . $list, "alliance.php", $lang['Ok'], true);
+			$page = MessageBox::form($lang['Circular_sended'], $lang['ally_circular_recipients'] . $list, "alliance.php", $lang['Ok'], true);
 			Page::display($page, $lang['Send_circular_mail']);
 		}
 
@@ -725,8 +727,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$lang['ally_request_notallow_1'] = (($ally['ally_request_notallow'] == 0) ? ' SELECTED' : '');
 		$lang['csrf_token'] = Csrf::token();
         $lang['ally_owner_range'] = htmlspecialchars($ally['ally_owner_range'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
-		$lang['Transfer_alliance'] = MessageForm($lang['ally_transfer_title'], "", "?mode=admin&edit=give", $lang['Continue']);
-		$lang['Disolve_alliance'] = MessageForm("Dissoudre L'alliance", "", "?mode=admin&edit=exit", $lang['Continue']);
+		$lang['Transfer_alliance'] = MessageBox::form($lang['ally_transfer_title'], "", "?mode=admin&edit=give", $lang['Continue']);
+		$lang['Disolve_alliance'] = MessageBox::form("Dissoudre L'alliance", "", "?mode=admin&edit=exit", $lang['Continue']);
 
 		$page .= $MustacheEngine->render(Template::get('alliance_admin'), $lang);
 		Page::display($page, $lang['Alliance_admin']);
@@ -924,7 +926,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             }
             $subject = $accept ? 'vous a acceptee!' : 'vous a refuse!';
             $reason = is_string($_POST['text'] ?? null) ? strip_tags($_POST['text']) : '';
-            SendSimpleMessage(
+            Mailbox::send(
                 $show, $user['id'], time(), 2, $ally['ally_tag'], '[' . $ally['ally_name'] . '] ' . $subject,
                 "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> ' . $subject . '<br>' . $reason
             );
@@ -1077,7 +1079,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		}
 		$lang['ally_owner'] = '';
 		if ($ally['ally_owner'] != $user['id']) {
-			$lang['ally_owner'] .= MessageForm($lang['Exit_of_this_alliance'], "", "?mode=exit", $lang['Continue']);
+			$lang['ally_owner'] .= MessageBox::form($lang['Exit_of_this_alliance'], "", "?mode=exit", $lang['Continue']);
 		}
 		// Alliance logo.
 		$imageUrl = UserText::url($ally['ally_image'] ?? '');

@@ -31,6 +31,7 @@
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Admin\FlyingFleetTable;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -42,7 +43,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$PageTPL            = Template::get('admin/fleet_body');
 
 		$parse              = $lang;
-		$parse['flt_table'] = BuildFlyingFleetTable ();
+		$parse['flt_table'] = FlyingFleetTable::render();
 
 		$page               = $MustacheEngine->render( $PageTPL, $parse );
 		Page::display( $page, $lang['flt_title'], false, true);

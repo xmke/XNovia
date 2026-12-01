@@ -36,6 +36,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Links;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Countdown;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -315,9 +316,9 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 			$RestString               = JumpGate::nextJumpWait( $CurrentPlanet );
 			$parse['gate_start_link'] = Links::planet( $CurrentPlanet );
 			if ($RestString['value'] != 0) {
-				$parse['gate_time_script'] = InsertJavaScriptChronoApplet ( "Gate", "1", $RestString['value'], true );
+				$parse['gate_time_script'] = Countdown::script( "Gate", "1", $RestString['value'], true );
 				$parse['gate_wait_time']   = "<div id=\"bxx". "Gate" . "1" ."\"></div>";
-				$parse['gate_script_go']   = InsertJavaScriptChronoApplet ( "Gate", "1", $RestString['value'], false );
+				$parse['gate_script_go']   = Countdown::script( "Gate", "1", $RestString['value'], false );
 			} else {
 				$parse['gate_time_script'] = "";
 				$parse['gate_wait_time']   = "";

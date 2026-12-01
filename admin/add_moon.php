@@ -31,6 +31,7 @@
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Planet\PlanetFactory;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -61,7 +62,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
             $Owner     = $PlanetSelected['id_owner'];
 			$MoonID    = time();
 
-			CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $MoonName, 20 );
+			PlanetFactory::createMoon( $Galaxy, $System, $Planet, $Owner, $MoonID, $MoonName, 20 );
 
 			Page::adminMessage($lang['addm_done'], $lang['addm_title']);
 		}

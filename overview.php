@@ -41,6 +41,11 @@ use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Game\PlanetFields;
 use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Planet\Colony;
+use Xmke\Xnova\View\FleetEvents;
+use Xmke\Xnova\View\Countdown;
+use Xmke\Xnova\Game\Queue\BuildingQueue;
+use Xmke\Xnova\View\BuildingQueueView;
 
 // Moon of the current planet, from the planets loaded by common.php.
 $moonRecord = (int) $planetrow['planet_type'] === 1 ? PlayerPlanets::moonOf($planetrow) : null;
@@ -90,12 +95,12 @@ switch ($mode) {
                 if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], $user['password']) && $user['id_planet'] != $user['current_planet']) {
 
                 include_once(ROOT_PATH . 'includes/functions/AbandonColony.php');
-                if (CheckFleets($planetrow)){
+                if (Colony::hasFleets($planetrow)){
                    $strMessage = $lang['colony_fleet_in_flight'];
                    Page::message($strMessage, $lang['colony_abandon']);
                 }
 
-                AbandonColony($user,$planetrow);
+                Colony::abandon($user,$planetrow);
 
                     $QryUpdateUser = "UPDATE {{table}} SET ";
                     $QryUpdateUser .= "`current_planet` = `id_planet` ";
@@ -178,7 +183,7 @@ switch ($mode) {
             // Toutes de vert vetues
             $now = time();
             // Fleets and missiles in one query.
-            $fleetEvents = QueryOverviewEvents((int) $user['id'], $now);
+            $fleetEvents = FleetEvents::overview((int) $user['id'], $now);
 
             $Record = 0;
             $hostileRecord = 2000;
@@ -190,13 +195,13 @@ switch ($mode) {
                     $time = $impactTime - $now;
                     $target = '[' . $FleetRow['fleet_end_galaxy'] . ':' . $FleetRow['fleet_end_system'] . ':' . $FleetRow['fleet_end_planet'] . ']';
                     $origin = '[' . $FleetRow['fleet_start_galaxy'] . ':' . $FleetRow['fleet_start_system'] . ':' . $FleetRow['fleet_start_planet'] . ']';
-                    $fpage[$impactTime] = InsertJavaScriptChronoApplet("fm", $missileRecord, $time, true)
+                    $fpage[$impactTime] = Countdown::script("fm", $missileRecord, $time, true)
                         . "<tr><th><div id=\"bxxfm{$missileRecord}\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $impactTime + 3600) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">"
                         . sprintf($lang['ov_missile_attack'], (int) $FleetRow['fleet_array'], Html::escape($FleetRow['origin_name'] ?? '')) . ' '
                         . '<a href="galaxy.php?mode=3&galaxy=' . $FleetRow['fleet_start_galaxy'] . '&system=' . $FleetRow['fleet_start_system'] . '&planet=' . $FleetRow['fleet_start_planet'] . '">' . $origin . '</a>'
                         . $lang['ov_missiles_arrive'] . Html::escape($FleetRow['target_name'] ?? '') . ' '
                         . '<a href="galaxy.php?mode=3&galaxy=' . $FleetRow['fleet_end_galaxy'] . '&system=' . $FleetRow['fleet_end_system'] . '&planet=' . $FleetRow['fleet_end_planet'] . '">' . $target . '</a>'
-                        . '</font>' . InsertJavaScriptChronoApplet("fm", $missileRecord, $time, false) . "</th>";
+                        . '</font>' . Countdown::script("fm", $missileRecord, $time, false) . "</th>";
                     continue;
                 }
                 if ($FleetRow['fleet_owner'] != $user['id']) {
@@ -204,10 +209,10 @@ switch ($mode) {
                     $StartTime = $FleetRow['fleet_start_time'];
                     $StayTime = $FleetRow['fleet_end_stay'];
                     if ($StartTime > $now) {
-                        $fpage[$StartTime] = BuildFleetEventTable($FleetRow, 0, false, 'ofs', $hostileRecord);
+                        $fpage[$StartTime] = FleetEvents::row($FleetRow, 0, false, 'ofs', $hostileRecord);
                     }
                     if ($FleetRow['fleet_mission'] == 5 && $StayTime > $now) {
-                        $fpage[$StayTime] = BuildFleetEventTable($FleetRow, 1, false, 'oft', $hostileRecord);
+                        $fpage[$StayTime] = FleetEvents::row($FleetRow, 1, false, 'oft', $hostileRecord);
                     }
                     continue;
                 }
@@ -219,19 +224,19 @@ switch ($mode) {
                 // Outbound fleet
                 $Label = "fs";
                 if ($StartTime > time()) {
-                    $fpage[$StartTime] = BuildFleetEventTable ($FleetRow, 0, true, $Label, $Record);
+                    $fpage[$StartTime] = FleetEvents::row($FleetRow, 0, true, $Label, $Record);
                 }
 
                 if ($FleetRow['fleet_mission'] <> 4) {
                     // Holding fleet
                     $Label = "ft";
                     if ($StayTime > time()) {
-                        $fpage[$StayTime] = BuildFleetEventTable ($FleetRow, 1, true, $Label, $Record);
+                        $fpage[$StayTime] = FleetEvents::row($FleetRow, 1, true, $Label, $Record);
                     }
                     // Returning fleet
                     $Label = "fe";
                     if ($EndTime > time() && $FleetRow['fleet_mission'] <> 7) {
-                        $fpage[$EndTime] = BuildFleetEventTable ($FleetRow, 2, true, $Label, $Record);
+                        $fpage[$EndTime] = FleetEvents::row($FleetRow, 2, true, $Label, $Record);
                     }
                 }
             } // End While
@@ -250,7 +255,7 @@ switch ($mode) {
                     $AllPlanets .= "<center>";
 
                     if ($UserPlanet['b_building'] != 0) {
-                        UpdatePlanetBuildingQueue ($UserPlanet, $user);
+                        BuildingQueue::update($UserPlanet, $user);
                         if ($UserPlanet['b_building'] != 0) {
                             $BuildQueue = $UserPlanet['b_building_id'];
                             $QueueArray = explode (";", $BuildQueue);
@@ -386,16 +391,16 @@ switch ($mode) {
 
 
             if ($planetrow['b_building'] != 0) {
-                UpdatePlanetBuildingQueue ($planetrow, $user);
+                BuildingQueue::update($planetrow, $user);
                 if ($planetrow['b_building'] != 0) {
                     $BuildQueue = explode (";", $planetrow['b_building_id']);
                     $CurrBuild = explode (",", $BuildQueue[0]);
                     $RestTime = $planetrow['b_building'] - time();
                     $PlanetID = $planetrow['id'];
-                    $Build = InsertBuildListScript ("overview", $lang);
+                    $Build = BuildingQueueView::script("overview", $lang);
                     $Build .= $lang['tech'][$CurrBuild[0]] . ' (' . ($CurrBuild[1]) . ')';
                     $Build .= "<br /><div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($RestTime) . "</span><br>"
-                        . queueActionForm('cancel', 1, $lang['DelFirstQueue']) . "</div>"
+                        . BuildingQueueView::actionForm('cancel', 1, $lang['DelFirstQueue']) . "</div>"
                         . "<script type=\"text/javascript\">startBuildCountdown(" . (int) $RestTime . ");</script>\n";
 
                     $parse['building'] = $Build;

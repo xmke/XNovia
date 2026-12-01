@@ -2,10 +2,12 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
 use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\Game\Fleet\FleetArrival;
 
 /**
  * Explore the outer space (position 16).
@@ -102,7 +104,7 @@ final class ExpeditionMission implements FleetMission
     				// Notify the player of the loss.
     				if ($LostAmount >= 1) {
     					// Remove the fleet
-    					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
+    					Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_2'] );
     					Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     					(new ScoreChange())->unitSet($FleetShips, -1)->apply((int) $FleetOwner);
     				} else {
@@ -120,13 +122,13 @@ final class ExpeditionMission implements FleetMission
     					$QryUpdateFleet .= "`fleet_id` = ?;";
     					Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
     					(new ScoreChange())->unitSet($LostShips, -1)->apply((int) $FleetOwner);
-    					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_1'] );
+    					Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_blackholl_1'] );
     				}
 
     			} elseif ($RandomRoll == 3) {
     				// The expedition found nothing.
     				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
-    				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_1'] );
+    				Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_1'] );
     			} elseif ($RandomRoll >= 4 && $RandomRoll < 7) {
     				// Gains de ressources
     				if ($FleetCapacity > 5000) {
@@ -149,12 +151,12 @@ final class ExpeditionMission implements FleetMission
     						Format::number($FoundMetal), $lang['Metal'],
     						Format::number($FoundCrystal), $lang['Crystal'],
     						Format::number($FoundDeuterium), $lang['Deuterium']);
-    					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
+    					Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
     				}
     			} elseif ($RandomRoll == 7) {
     				// The expedition found nothing.
     				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
-    				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_2'] );
+    				Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $lang['sys_expe_nothing_2'] );
     			} elseif ($RandomRoll >= 8 && $RandomRoll < 11) {
     				// Ships found
     				$FoundChance = $FleetPoints / $FleetCount;
@@ -188,17 +190,17 @@ final class ExpeditionMission implements FleetMission
     				Database::query($QryUpdateFleet, 'fleets', [$NewFleetArray, $FleetRow["fleet_id"]]);
     				(new ScoreChange())->unitSet($FoundShip)->apply((int) $FleetOwner);
     				$Message = $lang['sys_expe_found_ships']. $FoundShipMess . "";
-    				SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
+    				Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
     			}
 
     		}
     	} else {
     		// The fleet is back home
     		if ($FleetRow['fleet_end_time'] < time()) {
-    			RestoreFleetToPlanet($FleetRow, true);
+    			FleetArrival::restore($FleetRow, true);
 
     			// Notify the player that the fleet returned.
-    			SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_time'], 15, $MessSender, $MessTitle, $lang['sys_expe_back_home'] );
+    			Mailbox::send( $FleetOwner, '', $FleetRow['fleet_end_time'], 15, $MessSender, $MessTitle, $lang['sys_expe_back_home'] );
 
     			// Remove the fleet record
     			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);

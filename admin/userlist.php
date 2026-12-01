@@ -33,6 +33,7 @@ use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Admin\UserDeletion;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -41,7 +42,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
     if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
 		Language::load('admin/interface');
-        handleAdminUserDeletion($user);
+        UserDeletion::handleRequest($user);
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
 			$requestedSort = $_GET['type'] ?? '';
 			$TypeSort = in_array($requestedSort, ['id', 'username', 'email', 'user_lastip', 'register_time', 'onlinetime', 'banned_until', 'banned'], true) ? $requestedSort : 'id';

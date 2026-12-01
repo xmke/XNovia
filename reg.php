@@ -32,6 +32,8 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\UserText;
 use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Planet\PlanetFactory;
+use Xmke\Xnova\Game\Mailbox;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -171,7 +173,7 @@ if (!$_POST['registration_captcha'] || $_POST['registration_captcha'] != $_SESSI
             $GalaxyRow = Database::fetch($QrySelectGalaxy, 'planets', [$Galaxy, $System, $Planet]);
             
             if (!$GalaxyRow) {
-                CreateOnePlanetRecord ($Galaxy, $System, $Planet, $NewUser['id'], $UserPlanet, true);
+                PlanetFactory::createPlanet($Galaxy, $System, $Planet, $NewUser['id'], $UserPlanet, true);
                 Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastAssignedGalaxyPos\';', 'config', [$LastSettedGalaxyPos]);
                 Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastAssignedSystemPos\';', 'config', [$LastSettedSystemPos]);
                 Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'LastAssignedPlanetPos\';', 'config', [$LastSettedPlanetPos]);
@@ -198,7 +200,7 @@ if (!$_POST['registration_captcha'] || $_POST['registration_captcha'] != $_SESSI
         $sender = 1;
         $Subject = $lang['subject_message_ig'];
         $message = $lang['text_message_ig'];
-        SendSimpleMessage($userId, $sender, time(), 1, $from, $Subject, $message);
+        Mailbox::send($userId, $sender, time(), 1, $from, $Subject, $message);
 
         // Update the registered player count.
         Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');

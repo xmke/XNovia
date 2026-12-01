@@ -32,6 +32,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\UserText;
+use Xmke\Xnova\Game\Mailbox;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -117,7 +118,7 @@ if ($MessPageMode !== 'write') {
 					
 					$Message = trim($_POST['text']);
 					
-					SendSimpleMessage ( $Owner, $Sender, '', 1, $From, $Subject, $Message);
+					Mailbox::send( $Owner, $Sender, '', 1, $From, $Subject, $Message);
 					$messageSent = true;
 						
 				}

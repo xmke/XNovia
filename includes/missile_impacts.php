@@ -28,11 +28,12 @@
  *
  */
 
+use Xmke\Xnova\Game\Missile\MissileAttack;
+
 if (!defined('INSIDE')) {
 	die("Hacking attempt");
 }
 
-require_once ROOT_PATH . 'includes/ResolveMissileAttack.php';
 
 // $pendingMissiles and $dueAt come from \Xmke\Xnova\Game\DueEvents::find() (common.php).
 $dueAt ??= time();
@@ -64,7 +65,7 @@ foreach ($pendingMissiles as $id) {
             $attacker = Database::fetch('SELECT military_tech FROM {{table}} WHERE uid = ?', 'users_tech', [$missile['owner']]);
             $defences = array_map(static fn($field) => (int) $target[$field], $fields);
             $primary = (int) $missile['primary_target'];
-            $impact = ResolveMissileAttack(
+            $impact = MissileAttack::resolve(
                 (int) ($defender['defence_tech'] ?? 0), (int) ($attacker['military_tech'] ?? 0),
                 (int) $missile['missile_count'], $defences, $primary >= 0 && $primary <= 7 ? $primary : 0
             );

@@ -2,7 +2,7 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Score\ScoreChange;
 use Xmke\Xnova\Game\Combat\BattleEngine;
 use Xmke\Xnova\Game\Combat\CombatReport;
@@ -13,6 +13,9 @@ use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Game\Planet\PlanetFactory;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\Game\Fleet\FleetArrival;
 
 /**
  * Attack a planet or moon; also used for each fleet of a group attack.
@@ -196,7 +199,7 @@ final class AttackMission implements FleetMission
                 }
 
                 if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
-                    $TargetPlanetName = CreateOneMoonRecord ($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
+                    $TargetPlanetName = PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
                     $GottenMoon = sprintf ($lang['sys_moonbuilt'], $TargetPlanetName, $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
                 } elseif ($UserChance = 0 or $UserChance > $MoonChance) {
                     $GottenMoon = "";
@@ -276,7 +279,7 @@ final class AttackMission implements FleetMission
                 $QryUpdateFleet .= "LIMIT 1 ;";
                 Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_id']]);
 
-                SendSimpleMessage ($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
+                Mailbox::send($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
                 // Raider experience point
                 $AddPoint = $CurrentUser['xp_raid'] + 1;
 
@@ -316,7 +319,7 @@ final class AttackMission implements FleetMission
                 }
                 $report2 .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
 
-                SendSimpleMessage ($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
+                Mailbox::send($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
             }
     			// Fleet return (whatever survived)
     			if ($FleetRow['fleet_end_time'] <= time()) {
@@ -325,7 +328,7 @@ final class AttackMission implements FleetMission
     					if (!is_null($CurrentSet)) {
     						$FleetRow['fleet_array'] = FleetArray::encode($CurrentSet);
     					}
-    					RestoreFleetToPlanet($FleetRow, true);
+    					FleetArrival::restore($FleetRow, true);
     				}
     			}
         }

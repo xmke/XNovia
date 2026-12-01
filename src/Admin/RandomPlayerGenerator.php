@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Admin;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Score\Scoreboard;
 use Xmke\Xnova\Game\TechTree;
+use Xmke\Xnova\Game\Planet\PlanetFactory;
 
 /**
  * Creates players with random planets, buildings, research, fleets and defenses
@@ -193,7 +194,7 @@ final class RandomPlayerGenerator
             $galaxy = random_int(1, (int) MAX_GALAXY_IN_WORLD);
             $system = random_int(1, (int) MAX_SYSTEM_IN_GALAXY);
             $position = $homeWorld ? random_int(4, 12) : random_int(1, (int) MAX_PLANET_IN_SYSTEM);
-            if (CreateOnePlanetRecord($galaxy, $system, $position, $userId, RandomName::planet(), $homeWorld)) {
+            if (PlanetFactory::createPlanet($galaxy, $system, $position, $userId, RandomName::planet(), $homeWorld)) {
                 break;
             }
         }
@@ -229,7 +230,7 @@ final class RandomPlayerGenerator
         $this->updateColumns('planets', 'id', (int) $row['id'], $columns);
 
         if (self::between(0, 1) < self::MOON_CHANCE_AT_FULL_PROGRESS * $progress ** 2) {
-            CreateOneMoonRecord($galaxy, $system, $position, $userId, time(), '', random_int(1, 20));
+            PlanetFactory::createMoon($galaxy, $system, $position, $userId, time(), '', random_int(1, 20));
         }
         return ['id' => (int) $row['id'], 'galaxy' => $galaxy, 'system' => $system, 'planet' => $position];
     }

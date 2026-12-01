@@ -32,6 +32,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Planet\ResourceUpdate;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -72,7 +73,7 @@ function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 				$productionParameters[] = $Value;
 			}
 		}
-		PlanetResourceUpdate ( $CurrentUser, $CurrentPlanet, time() );
+		ResourceUpdate::update( $CurrentUser, $CurrentPlanet, time() );
 	}
 
 	$parse  = $lang;

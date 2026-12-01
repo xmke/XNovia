@@ -33,6 +33,7 @@ use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\PlayerPlanets;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -230,7 +231,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</tr>";
 
 	// Handle shortcuts to the player's own colonies or planets.
-	$colonies      = SortUserPlanets ( $user );
+	$colonies      = PlayerPlanets::sorted( $user );
 	$currentplanet = $planetrow;
 	if (count($colonies) > 1) {
 		$i = 0;

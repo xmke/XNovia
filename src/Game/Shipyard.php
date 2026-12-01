@@ -2,7 +2,7 @@
 
 namespace Xmke\Xnova\Game;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use PDO;
 
 /**

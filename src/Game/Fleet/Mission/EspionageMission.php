@@ -2,12 +2,16 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
-use Database;
+use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
 use Xmke\Xnova\Game\Fleet\FleetArray;
 use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\View\Links;
+use Xmke\Xnova\Game\Fleet\FleetArrival;
+use Xmke\Xnova\Game\Planet\ResourceUpdate;
+use Xmke\Xnova\Game\Fleet\Mission\EspionageReport;
+use Xmke\Xnova\Game\Mailbox;
 
 /**
  * Spy on a planet with espionage probes.
@@ -21,7 +25,7 @@ final class EspionageMission implements FleetMission
     	if ($FleetRow['fleet_mess'] == 1) {
     		// Probes on their way back home.
     		if ($FleetRow['fleet_end_time'] <= time()) {
-    			RestoreFleetToPlanet($FleetRow, true);
+    			FleetArrival::restore($FleetRow, true);
     			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
     		}
     		return;
@@ -50,13 +54,13 @@ final class EspionageMission implements FleetMission
     	$TargetUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]));
 
     	// Bring the target's resources up to date before reporting them.
-    	PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
+    	ResourceUpdate::update($TargetUser, $TargetPlanet, time());
 
-    	$MaterialsInfo   = SpyTarget($TargetPlanet, 0, $lang['sys_spy_maretials']);
-    	$PlanetFleetInfo = SpyTarget($TargetPlanet, 1, $lang['sys_spy_fleet']);
-    	$PlanetDefenInfo = SpyTarget($TargetPlanet, 2, $lang['sys_spy_defenses']);
-    	$PlanetBuildInfo = SpyTarget($TargetPlanet, 3, $lang['tech'][0]);
-    	$TargetTechnInfo = SpyTarget($TargetUser, 4, $lang['tech'][100]);
+    	$MaterialsInfo   = EspionageReport::section($TargetPlanet, 0, $lang['sys_spy_maretials']);
+    	$PlanetFleetInfo = EspionageReport::section($TargetPlanet, 1, $lang['sys_spy_fleet']);
+    	$PlanetDefenInfo = EspionageReport::section($TargetPlanet, 2, $lang['sys_spy_defenses']);
+    	$PlanetBuildInfo = EspionageReport::section($TargetPlanet, 3, $lang['tech'][0]);
+    	$TargetTechnInfo = EspionageReport::section($TargetUser, 4, $lang['tech'][100]);
 
     	$Materials       = $MaterialsInfo['String'];
     	$PlanetFleet     = $Materials . $PlanetFleetInfo['String'];
@@ -94,12 +98,12 @@ final class EspionageMission implements FleetMission
     		$ST <= 6 => $PlanetBuildings,
     		default  => $TargetTechnos,
     	};
-    	SendSimpleMessage($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . "<br />" . $AttackLink . $MessageEnd);
+    	Mailbox::send($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . "<br />" . $AttackLink . $MessageEnd);
 
     	$TargetMessage  = $lang['sys_mess_spy_ennemyfleet'] . " " . htmlspecialchars($CurrentPlanet['name'] ?? '');
     	$TargetMessage .= " " . Links::planet($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";
     	$TargetMessage .= $lang['sys_mess_spy_seen_at'] . " " . htmlspecialchars($TargetPlanet['name']) . " " . Links::planet($TargetPlanet) . ".";
-    	SendSimpleMessage($TargetUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_spy_control'], $lang['sys_mess_spy_activity'], $TargetMessage);
+    	Mailbox::send($TargetUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_spy_control'], $lang['sys_mess_spy_activity'], $TargetMessage);
 
     	if ($ProbesLost) {
     		// Destroyed probes leave a crystal debris field.

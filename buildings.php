@@ -30,6 +30,9 @@
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Queue\BuildingQueue;
+use Xmke\Xnova\Game\Queue\ResearchQueue;
+use Xmke\Xnova\View\ConstructionPages;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -46,27 +49,27 @@ require_once dirname(__FILE__) .'/common.php';
     }
 
 	// Update the construction queue when needed.
-	UpdatePlanetBuildingQueue ( $planetrow, $user );
-	$IsWorking = HandleResearchQueue ( $planetrow, $user );
+	BuildingQueue::update( $planetrow, $user );
+	$IsWorking = ResearchQueue::handle( $planetrow, $user );
 	$PageMode = isset($_GET["mode"]) ? $_GET["mode"] : "";
 	switch ($PageMode) {
 		case 'fleet':
 			// --------------------------------------------------------------------------------------------------
-			FleetBuildingPage ( $planetrow, $user );
+			ConstructionPages::shipyard( $planetrow, $user );
 			break;
 
 		case 'research':
 			// --------------------------------------------------------------------------------------------------
-			ResearchBuildingPage ( $planetrow, $user, $IsWorking['OnWork'], $IsWorking['WorkOn'] );
+			ConstructionPages::research( $planetrow, $user, $IsWorking['OnWork'], $IsWorking['WorkOn'] );
 			break;
 
 		case 'defense':
 			// --------------------------------------------------------------------------------------------------
-			DefensesBuildingPage ( $planetrow, $user );
+			ConstructionPages::defenses( $planetrow, $user );
 			break;
 
 		default:
 			// --------------------------------------------------------------------------------------------------
-			BuildingConstructionPage ( $planetrow, $user );
+			ConstructionPages::buildings( $planetrow, $user );
 			break;
 	}

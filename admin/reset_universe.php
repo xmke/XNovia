@@ -32,6 +32,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Planet\PlanetFactory;
 
 define('INSIDE' , true);
 define('INSTALL' , false);
@@ -69,7 +70,7 @@ function ResetUniverse ( $CurrentUser ) {
 			[$keptUser['username'], $keptUser['email'], $keptUser['authlevel'], $keptUser['galaxy'], $keptUser['system'], $keptUser['planet'], $keptUser['register_time'], $keptUser['password']]
 		);
 		$newUserId = Database::lastInsertId();
-		CreateOnePlanetRecord($keptUser['galaxy'], $keptUser['system'], $keptUser['planet'], $newUserId, $keptUser['planet_name'], true);
+		PlanetFactory::createPlanet($keptUser['galaxy'], $keptUser['system'], $keptUser['planet'], $newUserId, $keptUser['planet_name'], true);
 		$planet = Database::fetch('SELECT `id` FROM {{table}} WHERE `id_owner` = ? LIMIT 1;', 'planets', [$newUserId]);
 		Database::query('UPDATE {{table}} SET `id_planet` = ?, `current_planet` = ? WHERE `id` = ?;', 'users', [$planet['id'], $planet['id'], $newUserId]);
 	}
