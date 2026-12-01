@@ -6,6 +6,7 @@
 namespace Xmke\Xnova\Controller\Admin;
 
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Http\Request;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
@@ -26,10 +27,10 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         		$parse     = $lang;
 
         		if ($mode == 'addit') {
-        			$id          = $_POST['id'];
-        			$metal       = $_POST['metal'];
-        			$crystalAmount     = $_POST['crystal_amount'];
-        			$deuteriumAmount        = $_POST['deut'];
+        			$id              = Request::int('id', 0, 'post');
+        			$metal           = Request::int('metal', 0, 'post');
+        			$crystalAmount   = Request::int('crystal_amount', 0, 'post');
+        			$deuteriumAmount = Request::int('deut', 0, 'post');
 
         			$QryUpdatePlanet  = "UPDATE {{table}} SET ";
         			$QryUpdatePlanet .= "`metal` = `metal` + ?, ";
@@ -37,6 +38,9 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         			$QryUpdatePlanet .= "`deuterium` = `deuterium` + ? ";
         			$QryUpdatePlanet .= "WHERE ";
         			$QryUpdatePlanet .= "`id` = ? ";
+        			if (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE id = ?', 'planets', [$id]) === null) {
+        				Page::adminMessage($lang['adm_am_ttle'] . ': #' . $id . ' ?', $lang['adm_am_ttle']);
+        			}
         			Database::query($QryUpdatePlanet, "planets", [$metal, $crystalAmount, $deuteriumAmount, $id]);
 
         			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle']);

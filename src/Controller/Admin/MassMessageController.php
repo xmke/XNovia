@@ -41,9 +41,11 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
         			if ($game_config['message_text'] != '' and $game_config['message_subject']) {
         				$sq      = Database::query("SELECT `id` FROM {{table}}", "users");
         				$Time    = time();
-        				$From    = "<font color=\"". $senderColor ."\">". $rankLabel ." ".Html::escape($user['username'])."</font>";
-        				$Subject = "<font color=\"". $senderColor ."\">". $game_config['message_subject'] ."</font>";
-        				$Message = "<font color=\"". $senderColor ."\"><b>". $game_config['message_text'] ."</b></font>";
+        				// Sender and subject are shown as text (48 characters at most); the text is escaped so
+        				// that a moderator cannot put markup into every mailbox, administrators' included.
+        				$From    = mb_substr($rankLabel . ' ' . $user['username'], 0, 48);
+        				$Subject = mb_substr((string) $game_config['message_subject'], 0, 48);
+        				$Message = "<font color=\"". $senderColor ."\"><b>". nl2br(Html::escape($game_config['message_text'])) ."</b></font>";
         				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
         					Mailbox::send( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
         				}

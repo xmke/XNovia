@@ -32,9 +32,10 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         if($s == 1 || $s == 2){//Edicion y agregar notas
 
         	$time = time();
-        	$priority = ($_POST["u"]) ? strip_tags($_POST["u"]) : $lang['NoTitle'];
-        	$title = ($_POST["title"]) ? strip_tags($_POST["title"]) : $lang['NoTitle'];
-        	$text = ($_POST["text"]) ? strip_tags($_POST["text"]) : $lang['NoText'];
+        	// Priority 0 (unimportant) to 2 (important); the title column holds 32 characters.
+        	$priority = min(2, max(0, \Xmke\Xnova\Http\Request::int('u', 1, 'post')));
+        	$title = is_string($_POST['title'] ?? null) && trim($_POST['title']) !== '' ? mb_substr(strip_tags($_POST['title']), 0, 32) : $lang['NoTitle'];
+        	$text = is_string($_POST['text'] ?? null) && trim($_POST['text']) !== '' ? strip_tags($_POST['text']) : $lang['NoText'];
 
         	if($s ==1){
         		Database::query('INSERT INTO {{table}} SET owner=?, time=?, priority=?, title=?, text=?', "notes", [$user['id'], $time, $priority, $title, $text]);
