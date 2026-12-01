@@ -38,6 +38,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         $page = '';
         $action = (string) ($_POST['action'] ?? '');
 
+        // Texts of the shipyard queue first: the overview texts keep priority.
+        Language::load('buildings');
         Language::load('resources');
         Language::load('overview');
 
@@ -428,6 +430,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     $parse['raids_won'] = isset($user['raids_won']) ? $user['raids_won'] : 0;
                     $parse['raids_lost'] = isset($user['raids_lost']) ? $user['raids_lost'] : 0;
 
+                    // Shipyard and defense production of the planet, as on the shipyard page.
+                    $parse['shipyard_queue_block'] = \Xmke\Xnova\View\ShipyardQueueView::render(\Xmke\Xnova\Game\Shipyard::factory($planetrow, $user), $planetrow, $lang, 519);
                     $page = $MustacheEngine->render(Template::get('overview_body'), $parse);
 
                     Page::display($page, $lang['Planet_menu']);

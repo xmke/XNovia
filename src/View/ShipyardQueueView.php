@@ -14,7 +14,7 @@ use Xmke\Xnova\Game\Shipyard;
  */
 final class ShipyardQueueView
 {
-    public static function render(Shipyard $shipyard, array $planet, array $lang): string
+    public static function render(Shipyard $shipyard, array $planet, array $lang, int $width = 530): string
     {
         global $MustacheEngine;
 
@@ -46,6 +46,7 @@ final class ShipyardQueueView
 
         return $MustacheEngine->render(Template::get('buildings_script'), [
             'rows' => $rows,
+            'queue_width' => $width,
             'total' => Format::duration((int) ceil($state['total'])),
             'total_end' => date('j/m H:i:s', $now + (int) ceil($state['total'])),
             // Escaped for the script block of the template.

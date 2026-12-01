@@ -78,6 +78,7 @@
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_lost}}</b></td></tr></tbody></table></th></tr>
 	{{{bannerframe}}}
 </table>
+{{{shipyard_queue_block}}}
 <br>
 {{ClickBanner}}
 <br>

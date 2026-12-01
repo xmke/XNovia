@@ -49,7 +49,7 @@ final class ShipyardQueueViewTest extends TestCase
     public function testTemplateKeepsTheQueueInATableUpdatedWithoutInlineHandlers(): void
     {
         $template = (string) file_get_contents(TEMPLATE_DIR . '/' . TEMPLATE_NAME . '/buildings_script.tpl');
-        self::assertStringContainsString('<table width="530" id="xn-yard-queue">', $template);
+        self::assertStringContainsString('<table width="{{queue_width}}" id="xn-yard-queue">', $template);
         self::assertStringContainsString('<script nonce="{{csp_nonce}}">', $template);
         self::assertStringContainsString('var items = {{{data}}};', $template);
         self::assertStringNotContainsString('<select', $template);

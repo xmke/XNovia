@@ -1,5 +1,5 @@
 <br>
-<table width="530" id="xn-yard-queue">
+<table width="{{queue_width}}" id="xn-yard-queue">
 <tr>
 	<td class="c" colspan="5">{{shipyard_queue}}</td>
 </tr>
