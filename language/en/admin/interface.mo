@@ -151,4 +151,17 @@ $lang['adm_cache_done']         = "Cache files deleted: %d.";
 $lang['adm_cleaner_explain']    = "Cancel the shipyard queues that hold more units per order than the game allows.";
 $lang['adm_cleaner_run']        = "Clean the queues";
 
+$lang['adm_mig_title'] = "Database migrations";
+$lang['adm_mig_code'] = "Code version";
+$lang['adm_mig_database'] = "Database version";
+$lang['adm_mig_id'] = "Migration";
+$lang['adm_mig_description'] = "Change";
+$lang['adm_mig_status'] = "Applied";
+$lang['adm_mig_pending'] = "pending";
+$lang['adm_mig_explain'] = "Back up the database before applying the pending migrations. Players cannot play until the database is up to date.";
+$lang['adm_mig_run'] = "Apply the pending migrations";
+$lang['adm_mig_uptodate'] = "The database is up to date.";
+$lang['adm_mig_done'] = "%d migration(s) applied. The database is at version %s.";
+$lang['adm_mig_failed'] = "The migration failed: %s. See the PHP log, fix the cause and apply again.";
+
 ?>

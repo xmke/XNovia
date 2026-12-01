@@ -1,8 +1,9 @@
 #!/bin/sh
-# Installs the PHP extensions XNovia needs into an official php image (Debian based).
+# Installs the PHP extensions XNovia needs into an official php image (Debian based), and the
+# mariadb-dump client used by install/backup.php (works with MySQL and MariaDB servers).
 set -eu
 apt-get update
-apt-get install -y --no-install-recommends libfreetype6-dev libjpeg62-turbo-dev libpng-dev
+apt-get install -y --no-install-recommends libfreetype6-dev libjpeg62-turbo-dev libpng-dev mariadb-client
 docker-php-ext-configure gd --with-freetype --with-jpeg
 docker-php-ext-install -j"$(nproc)" pdo_mysql gd bcmath && { php -m | grep -q "Zend OPcache" || docker-php-ext-install opcache; }
 rm -rf /var/lib/apt/lists/*

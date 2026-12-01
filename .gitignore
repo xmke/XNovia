@@ -16,3 +16,6 @@ cache/*
 
 # Docker Compose settings (passwords)
 .env
+
+# Database backups (install/backup.php)
+/backups

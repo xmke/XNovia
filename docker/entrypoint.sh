@@ -1,12 +1,34 @@
 #!/bin/sh
-# Prepares the database (install or upgrade, first administrator) and starts the server.
-# XNOVIA_SKIP_INSTALL=1 starts the server without touching the database.
+# Starts a container of XNovia: empties the caches left by the previous image, backs up the
+# database when migrations are pending (XNOVIA_BACKUP_DIR), installs or migrates the database,
+# then starts the server. Updating a container (new image, same volumes) therefore updates
+# both the game code and the database.
+#   XNOVIA_SKIP_INSTALL=1   start the server without touching the database
+#   XNOVIA_BACKUP_DIR=dir   back up the database there before applying migrations ("" disables)
 set -eu
 
 export TZ="${TZ:-UTC}"
+cd /var/www/html
+as_www() { su -s /bin/sh www-data -c "$1"; }
+
+echo "[xnovia] XNovia $(cat VERSION 2>/dev/null || echo unknown)"
+
+# The cache volume outlives the image: templates of the previous version must not be reused.
+find cache -type f \( -name '*.cache' -o -name 'config.json' \) -delete 2>/dev/null || true
 
 if [ "${XNOVIA_SKIP_INSTALL:-0}" != "1" ]; then
-    su -s /bin/sh www-data -c 'php /var/www/html/install/cli.php' || {
+    if [ -n "${XNOVIA_BACKUP_DIR:-}" ]; then
+        status=0
+        as_www 'php install/cli.php --status >/dev/null 2>&1' || status=$?
+        if [ "$status" = "2" ]; then
+            echo "[xnovia] Migrations are pending: backing up the database first."
+            as_www "php install/backup.php '${XNOVIA_BACKUP_DIR}'" || {
+                echo "[xnovia] Backup failed: the database was not migrated. Fix the backup or set XNOVIA_BACKUP_DIR= to skip it." >&2
+                exit 1
+            }
+        fi
+    fi
+    as_www 'php install/cli.php' || {
         echo "[xnovia] Installation failed, see the messages above." >&2
         exit 1
     }

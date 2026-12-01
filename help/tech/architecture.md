@@ -14,6 +14,7 @@ browser ──► index.php ──► Http\Kernel::run()
                               │    ├─ session, constants, config/config.php (installer when missing)
                               │    ├─ Csrf::requirePost()       every POST must carry the session token
                               │    ├─ Config::all()             game settings (cached in cache/config.json)
+                              │    ├─ Migrator::isPending()     database older than the code: 503 page
                               │    ├─ CurrentUser::check()      signed-in player, bans, language
                               │    ├─ DueEvents → FleetProcessor / MissileImpacts   fleets and missiles that arrived
                               │    ├─ Scoreboard::refreshRanks() ranks every few minutes
@@ -64,12 +65,13 @@ a page:
 | `src/View` | HTML helpers: page layout, templates, menus, countdowns, tooltips, galaxy view. |
 | `src/Security` | `Csrf` tokens. |
 | `src/Admin` | Administration services (user deletion, random players, flying fleet table). |
-| `src/Install` | Schema creation and upgrade steps used by the installer and the CLI migrations. |
+| `src/Install` | Schema creation, versioned migrations (`Migrator`, `Migration/`), server check, settings file, first administrator. |
+| `src/Version.php`, `VERSION` | Version of the code. |
 | `includes/constants.php` | Universe size, staff levels, storage and queue limits. |
 | `includes/data/*.php` | Game data: prices, production formulas, requirements, combat values, element types, column names. |
 | `includes/vars.php` | Builds the legacy globals (`$resource`, `$pricelist`, `$reslist`, `$requeriments`, `$CombatCaps`, `$ProdGrid`) from the data files. |
 | `includes/databaseinfos.php` | `CREATE TABLE` statements and default settings used by the installer. |
-| `install/` | Web installer (loopback only) and command-line migrations. |
+| `install/` | Web installer (loopback only), `cli.php` (unattended install and migrations), `backup.php`, older migration scripts. |
 | `templates/OpenGame` | Mustache templates (`*.tpl`), `admin/` for the administration. |
 | `language/{en,fr,it}` | Texts as PHP arrays (`*.mo` files despite the extension). |
 | `scripts/` | Browser scripts (vanilla JavaScript, no build step). |

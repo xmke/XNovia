@@ -1,6 +1,6 @@
 Options -Indexes -Includes -ExecCGI
 
-RedirectMatch 404 "(?i)/(?:\.git|cache|config|db|includes|language|src|templates|vendor)(?:/|$)"
+RedirectMatch 404 "(?i)/(?:\.git|backups|cache|config|db|includes|language|src|templates|vendor)(?:/|$)"
 
 <FilesMatch "(?i)^(?:\..*|config\.php|composer\.(?:json|lock)|readme\.md|licence|agents\.md)$">
     Require all denied

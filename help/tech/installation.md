@@ -59,6 +59,9 @@ The Docker images run it at every start; it can also be used in deployment scrip
 
 ## Upgrading an existing XNova database
 
+For an XNovia installation, updating is described in [versions.md](versions.md#updating-an-installation).
+The steps below are for databases of the original XNova.
+
 Back up first (structure, data **and triggers**), stop the web traffic, then from the project root:
 
 | Step | Command |

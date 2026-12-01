@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Install;
+
+use InvalidArgumentException;
+use PDO;
+use RuntimeException;
+use Xmke\Xnova\Core\Config;
+use Xmke\Xnova\Install\Migration\M0001Baseline;
+use Xmke\Xnova\Install\Migration\Migration;
+use Xmke\Xnova\Version;
+
+/**
+ * Versioned database migrations.
+ *
+ * Applied migrations are listed in the "migrations" table. The id of the last one and the code
+ * version are copied to the settings (schema_version, game_version), which the front controller
+ * compares with the code at no extra cost to detect a database that needs updating.
+ *
+ * To change the schema: add a class in src/Install/Migration (next number), append it to
+ * self::all(), update includes/databaseinfos.php only if the change is not done by the
+ * migration itself, and increment VERSION.
+ */
+final class Migrator
+{
+    private const string LOCK_TIMEOUT = '120';
+
+    public function __construct(
+        private readonly PDO $connection,
+        private readonly string $prefix,
+    ) {
+        if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+            throw new InvalidArgumentException('Invalid database table prefix.');
+        }
+    }
+
+    /**
+     * Every migration, oldest first.
+     *
+     * @return list<Migration>
+     */
+    public static function all(): array
+    {
+        return [
+            new M0001Baseline(),
+        ];
+    }
+
+    /** Id of the newest migration known to this code. */
+    public static function latest(): string
+    {
+        $all = self::all();
+        return end($all)->id();
+    }
+
+    /** True when the settings show a database older than the code (one array lookup). */
+    public static function isPending(array $settings): bool
+    {
+        return ($settings['schema_version'] ?? '') !== self::latest();
+    }
+
+    /**
+     * Applied migrations: id => time applied.
+     *
+     * @return array<string, int>
+     */
+    public function applied(): array
+    {
+        if (!$this->tableExists()) {
+            return [];
+        }
+        return array_map('intval', $this->connection
+            ->query("SELECT id, applied_at FROM `{$this->prefix}migrations` ORDER BY id")
+            ->fetchAll(PDO::FETCH_KEY_PAIR));
+    }
+
+    /** @return list<Migration> */
+    public function pending(): array
+    {
+        $applied = $this->applied();
+        return array_values(array_filter(self::all(), static fn (Migration $m): bool => !isset($applied[$m->id()])));
+    }
+
+    /**
+     * Apply the pending migrations in order, one process at a time (database lock).
+     *
+     * @param callable(string): void|null $log receives one line per migration
+     * @return list<string> ids applied by this call
+     */
+    public function migrate(?callable $log = null): array
+    {
+        $lock = $this->prefix . 'xnovia_migrations';
+        $statement = $this->connection->prepare('SELECT GET_LOCK(?, ' . self::LOCK_TIMEOUT . ')');
+        $statement->execute([$lock]);
+        if ((int) $statement->fetchColumn() !== 1) {
+            throw new RuntimeException('Another process is migrating the database.');
+        }
+        try {
+            $this->connection->exec(
+                "CREATE TABLE IF NOT EXISTS `{$this->prefix}migrations` (
+                    `id` VARCHAR(64) NOT NULL,
+                    `applied_at` INT UNSIGNED NOT NULL,
+                    `game_version` VARCHAR(32) NOT NULL DEFAULT '',
+                    PRIMARY KEY (`id`)
+                ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            );
+            $done = [];
+            $record = $this->connection->prepare(
+                "INSERT INTO `{$this->prefix}migrations` (id, applied_at, game_version) VALUES (?, ?, ?)"
+            );
+            foreach ($this->pending() as $migration) {
+                if ($log !== null) {
+                    $log("Migration {$migration->id()}: {$migration->description()}");
+                }
+                $migration->up($this->connection, $this->prefix);
+                $record->execute([$migration->id(), time(), Version::current()]);
+                $done[] = $migration->id();
+            }
+            $this->saveSetting('schema_version', self::latest());
+            $this->saveSetting('game_version', Version::current());
+            Config::forgetCache();
+            return $done;
+        } finally {
+            $this->connection->prepare('SELECT RELEASE_LOCK(?)')->execute([$lock]);
+        }
+    }
+
+    private function tableExists(): bool
+    {
+        $statement = $this->connection->prepare(
+            'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
+        );
+        $statement->execute([$this->prefix . 'migrations']);
+        return $statement->fetchColumn() !== false;
+    }
+
+    private function saveSetting(string $name, string $value): void
+    {
+        $table = "`{$this->prefix}config`";
+        $exists = $this->connection->prepare("SELECT 1 FROM {$table} WHERE config_name = ?");
+        $exists->execute([$name]);
+        $this->connection
+            ->prepare($exists->fetchColumn() !== false
+                ? "UPDATE {$table} SET config_value = ? WHERE config_name = ?"
+                : "INSERT INTO {$table} (config_value, config_name) VALUES (?, ?)")
+            ->execute([$value, $name]);
+    }
+}

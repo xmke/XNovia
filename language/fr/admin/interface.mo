@@ -151,4 +151,17 @@ $lang['adm_cache_done']         = "Fichiers de cache supprimés : %d.";
 $lang['adm_cleaner_explain']    = "Annule les files du chantier spatial qui contiennent plus d'unités par commande que le jeu ne le permet.";
 $lang['adm_cleaner_run']        = "Nettoyer les files";
 
+$lang['adm_mig_title'] = "Migrations de la base de données";
+$lang['adm_mig_code'] = "Version du code";
+$lang['adm_mig_database'] = "Version de la base";
+$lang['adm_mig_id'] = "Migration";
+$lang['adm_mig_description'] = "Modification";
+$lang['adm_mig_status'] = "Appliquée";
+$lang['adm_mig_pending'] = "en attente";
+$lang['adm_mig_explain'] = "Sauvegardez la base de données avant d'appliquer les migrations en attente. Les joueurs ne peuvent pas jouer tant que la base n'est pas à jour.";
+$lang['adm_mig_run'] = "Appliquer les migrations en attente";
+$lang['adm_mig_uptodate'] = "La base de données est à jour.";
+$lang['adm_mig_done'] = "%d migration(s) appliquée(s). La base est en version %s.";
+$lang['adm_mig_failed'] = "La migration a échoué : %s. Consultez le journal PHP, corrigez la cause et relancez.";
+
 ?>

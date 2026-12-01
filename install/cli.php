@@ -5,7 +5,9 @@ declare(strict_types=1);
 /**
  * Unattended installation and upgrade (MySQL 8.0+ or MariaDB 10.6+), for containers and scripted deployments:
  *
- *   php install/cli.php
+ *   php install/cli.php            install or upgrade (pending migrations), first administrator
+ *   php install/cli.php --status   versions and migrations; exit code 0 up to date, 2 migrations
+ *                                  pending, 3 empty database
  *
  * Settings come from environment variables (a *_FILE variant reads the value from a file,
  * for Docker secrets):
@@ -17,7 +19,7 @@ declare(strict_types=1);
  *                                 first administrator, created only when the universe has no account.
  *   XNOVIA_OPEN_GAME              1 opens the game to players, 0 closes it; unset leaves it as is.
  *
- * The schema steps are the web installer's and skip what already exists, so running the
+ * Migrations already applied are skipped (Install\Migrator, database lock), so running the
  * script at every start is safe.
  */
 
@@ -26,7 +28,8 @@ use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Install\AdminAccount;
 use Xmke\Xnova\Install\ConfigFile;
 use Xmke\Xnova\Install\DatabaseServer;
-use Xmke\Xnova\Install\Schema;
+use Xmke\Xnova\Install\Migrator;
+use Xmke\Xnova\Version;
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -97,9 +100,24 @@ if (!$server->isSupported()) {
 }
 $say('Database server: ' . $server->label() . '.');
 
+$migrator = new Migrator($connection, (string) $database['table_prefix']);
+if (in_array('--status', $argv, true)) {
+    $applied = $migrator->applied();
+    $installed = $connection->prepare('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?');
+    $installed->execute([$database['table_prefix'] . 'config']);
+    if ($installed->fetchColumn() === false) {
+        $say('Code version ' . Version::current() . ', no game installed in this database yet.');
+        exit(3);
+    }
+    $say('Code version ' . Version::current() . ', database version ' . (Config::all()['game_version'] ?? 'unknown') . '.');
+    foreach (Migrator::all() as $migration) {
+        $say(sprintf('%-9s %s  %s', isset($applied[$migration->id()]) ? date('Y-m-d', $applied[$migration->id()]) : 'pending', $migration->id(), $migration->description()));
+    }
+    exit($migrator->pending() === [] ? 0 : 2);
+}
+
 try {
-    $definitions = Schema::definitions();
-    Schema::install($connection, (string) $database['table_prefix'], $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
+    $applied = $migrator->migrate($say);
 } catch (PDOException $exception) {
     $code = (int) ($exception->errorInfo[1] ?? 0);
     $fail(match ($code) {
@@ -107,8 +125,12 @@ try {
         1142, 1227 => 'The database account lacks a privilege (CREATE, ALTER, INDEX, TRIGGER, REFERENCES...).',
         default => "Schema installation failed (database error {$code}).",
     });
+} catch (RuntimeException $exception) {
+    $fail($exception->getMessage());
 }
-$say('Database schema is up to date.');
+$say($applied === []
+    ? 'Database is up to date (version ' . Version::current() . ').'
+    : count($applied) . ' migration(s) applied, database at version ' . Version::current() . '.');
 
 if (!AdminAccount::exists()) {
     $adminName = $setting('XNOVIA_ADMIN_NAME');

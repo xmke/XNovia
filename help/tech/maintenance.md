@@ -7,7 +7,7 @@ Staff accounts have an `authlevel` above 0 and see the administration menu
 
 | Level | Constant | Pages |
 |---|---|---|
-| 3 | `LEVEL_ADMIN` | settings, variables, change password, mass message, random players, reset universe, errors, template cache |
+| 3 | `LEVEL_ADMIN` | settings, database migrations, variables, change password, mass message, random players, reset universe, errors, template cache |
 | 2 | `LEVEL_OPERATOR` | user list, planet list, moon list, active planets, add resources, add moon, message list, declared shared IPs, unban |
 | 1 | `LEVEL_MODERATOR` | overview, ban, multi-accounts, flying fleets, queue fixer, statistics rebuild |
 | 0 | `LEVEL_PLAYER` | none |
@@ -64,7 +64,14 @@ or use *Administration → Statistics* in the browser.
 
 ## Backups
 
-Back up the database **with its triggers** and the configuration file:
+Back up the database **with its triggers** and the configuration file. The simplest way uses the
+game's settings and writes a gzip file:
+
+```
+php install/backup.php /var/backups/xnovia     # default folder: backups/ (denied to web clients)
+```
+
+It needs `mariadb-dump` or `mysqldump` on the server (both work with MySQL and MariaDB). By hand:
 
 ```
 mysqldump --single-transaction --triggers --routines -u xnovia -p xnovia > xnovia-$(date +%F).sql
@@ -77,14 +84,15 @@ To restore on another server, read [database.md](database.md#moving-a-database-t
 
 ## Updating the code
 
-1. Back up the database and `config/`.
-2. Put the game in maintenance (*Settings*, close the game).
-3. `git pull`, then `composer install --no-dev`.
-4. Run the migrations listed in the release notes, or the installer's *Upgrade* mode from the server
-   itself (see [installation.md](installation.md#upgrading-an-existing-xnova-database)). Every
-   migration checks the current schema and can safely run twice.
-5. Delete `cache/*.tpl.cache` and `cache/config.json`.
-6. Reopen the game.
+1. Back up the database and `config/` (`php install/backup.php`).
+2. `git pull` (or extract the release), then `composer install --no-dev`.
+3. Delete `cache/*.tpl.cache` and `cache/config.json`.
+4. Apply the database migrations: `php install/cli.php`, or *Administration → Database migrations*.
+   Until then players see a "game being updated" page. `php install/cli.php --status` lists the
+   applied and pending migrations.
+
+Versions and migrations are explained in [versions.md](versions.md); Docker installations update
+with `docker/update.sh` ([docker.md](docker.md#updating)).
 
 ## Common administration tasks
 

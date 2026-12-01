@@ -81,9 +81,9 @@ Useful for testing:
   not in the controllers. A new element needs an identifier, a database column (installer and
   migration), entries in the data files, texts in `tech.mo` and `infos.mo` in every language and
   images in `skins/*/gebaeude/`.
-* **Database changes**: update `includes/databaseinfos.php` for new installations **and** add an
-  idempotent upgrade step in `src/Install` called from `Schema::install()` and the installer's
-  upgrade mode, like `BannedSchema` or `PointsSchema`.
+* **Database changes**: write a migration in `src/Install/Migration` and register it in
+  `Install\Migrator::all()` ([versions.md](versions.md#writing-a-migration)). New installations
+  run every migration, so `includes/databaseinfos.php` stays as it is.
 * **Points**: anything that creates or destroys buildings, research, ships or defenses must update
   the points with `Game\Score\ScoreChange` so that they stay equal to a full rebuild.
 * **Scripts**: plain JavaScript in `scripts/`, no global dependency; reference them in templates with
@@ -103,6 +103,7 @@ few players before and after a rebuild when the change touches costs or combat.
 
 ## Repository
 
-* Main branch: `main`.
+* Main branch: `main`. Every push to `main` publishes a release (incremented `VERSION`, Docker Hub
+  images, tag, GitHub release): see [versions.md](versions.md#releases-and-docker-hub).
 * Commit one subject per commit, with a message that says what changed and why.
 * Licence: GPL-3.0-or-later (see `LICENCE`).

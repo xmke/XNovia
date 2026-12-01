@@ -149,4 +149,17 @@ $lang['adm_cache_done']         = "File di cache cancellati: %d.";
 $lang['adm_cleaner_explain']    = "Annulla le code del cantiere che contengono più unità per ordine di quanto il gioco consenta.";
 $lang['adm_cleaner_run']        = "Pulisci le code";
 
+$lang['adm_mig_title'] = "Migrazioni del database";
+$lang['adm_mig_code'] = "Versione del codice";
+$lang['adm_mig_database'] = "Versione del database";
+$lang['adm_mig_id'] = "Migrazione";
+$lang['adm_mig_description'] = "Modifica";
+$lang['adm_mig_status'] = "Applicata";
+$lang['adm_mig_pending'] = "in attesa";
+$lang['adm_mig_explain'] = "Esegui un backup del database prima di applicare le migrazioni in attesa. I giocatori non possono giocare finché il database non è aggiornato.";
+$lang['adm_mig_run'] = "Applica le migrazioni in attesa";
+$lang['adm_mig_uptodate'] = "Il database è aggiornato.";
+$lang['adm_mig_done'] = "%d migrazione/i applicata/e. Il database è alla versione %s.";
+$lang['adm_mig_failed'] = "La migrazione non è riuscita: %s. Controlla il log PHP, correggi la causa e riprova.";
+
 ?>

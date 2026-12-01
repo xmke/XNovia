@@ -14,3 +14,4 @@ cache/*
 Dockerfile
 .dockerignore
 compose*.yaml
+backups

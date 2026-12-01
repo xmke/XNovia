@@ -33,6 +33,7 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 | `errors` | Legacy error records, viewable in *Administration → Errors*. |
 | `auth_tokens` | Remember-me, password reset and email verification tokens (SHA-256 hashes). |
 | `auth_attempts` | Sign-in throttling buckets. |
+| `migrations` | Applied database migrations (id, date, game version). |
 
 ## Triggers and keys
 
@@ -65,15 +66,20 @@ galaxy positions, missiles, moons, notes and users. Run it again after restoring
 
 ## Migrations
 
+Schema changes are versioned migrations applied by `Install\Migrator` and recorded in the
+`migrations` table; see [versions.md](versions.md#database-migrations). The older standalone
+scripts remain for special cases:
+
 | Script | What it does |
 |---|---|
 | `install/migrate-utf8.php [--apply]` | Converts the tables to `utf8mb4` with the right source encoding per column. |
 | `install/migrate-authentication.php` | Adds the token and throttling tables, widens the password column. |
 | `install/migrate-english-schema.php [--apply]` | Renames the legacy French/German identifiers to English. |
 | `install/query-indexes.php` | Adds the query indexes. |
-| Installer *Upgrade* mode | All of the above plus the points columns and the ban list column lengths. |
+| `install/cli.php` | Applies the pending migrations (the baseline covers all of the above except the Unicode conversion). |
+| Installer *Upgrade* mode | Converts an old UGamela database, then applies the migrations. |
 
-Every migration reads the current schema first and only applies what is missing.
+Every step reads the current schema first and only applies what is missing.
 
 ## MySQL and MariaDB
 

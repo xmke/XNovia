@@ -50,7 +50,10 @@ docker compose --profile db up -d --build     # game + MySQL 8.4 on http://local
 # MariaDB instead: set XNOVIA_DB_IMAGE=mariadb:11.4 in .env before the first start
 ```
 
-See [help/tech/docker.md](help/tech/docker.md) for the other setups.
+Published images: `maxkeb/xnovia` on Docker Hub (`XNOVIA_IMAGE=maxkeb/xnovia` in `.env`). Update a container, code and database, with `docker/update.sh`. See [help/tech/docker.md](help/tech/docker.md) for the other setups.
+
+## Versions
+The version is in `VERSION`; database changes are versioned migrations applied by `php install/cli.php`, the administration page *Database migrations* or the Docker containers at start. Every push to `main` publishes a release to Docker Hub with an incremented version. See [help/tech/versions.md](help/tech/versions.md).
 
 ## Code structure
 - `index.php` is the only script at the root: every page is `index.php?page=<name>`. `Xmke\Xnova\Http\Kernel` prepares the request (settings, session, player, due fleets, current planet) and runs the controller listed in `Xmke\Xnova\Http\Routes`.

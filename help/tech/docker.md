@@ -20,10 +20,12 @@ Requirements: Docker Engine 24+ with Compose v2.24+ (Docker Desktop on Windows/m
 The web installer only answers requests from the server itself, which a browser outside the
 container is not. The image therefore installs itself at every start with `php install/cli.php`:
 
-1. writes `config/config.php` from the `XNOVIA_DB_*` variables;
+1. empties the template and settings cache left by the previous image, writes `config/config.php`
+   from the `XNOVIA_DB_*` variables;
 2. waits for the database (`XNOVIA_DB_WAIT` seconds, 60 by default, 90 in `compose.yaml`);
-3. creates the missing tables, indexes, triggers and settings, and applies the upgrade steps
-   (nothing is changed when the schema is already current);
+3. backs the database up into `XNOVIA_BACKUP_DIR` when migrations are pending, then applies them
+   (see [versions.md](versions.md#database-migrations)); nothing is changed when the database is
+   current;
 4. creates the administrator from `XNOVIA_ADMIN_*` when the universe has no account yet;
 5. opens (`XNOVIA_OPEN_GAME=1`) or closes (`0`) the game when asked.
 
@@ -41,6 +43,9 @@ Set `XNOVIA_SKIP_INSTALL=1` to start the server without touching the database.
 | `XNOVIA_ADMIN_PLANET` | `Homeworld` | Name of the administrator's planet. |
 | `XNOVIA_OPEN_GAME` | empty | `1` opens the game, `0` closes it, empty leaves it alone. New universes start closed. |
 | `XNOVIA_HTTP_PORT` | `8080` | Port published on the host (Compose). |
+| `XNOVIA_IMAGE` | empty (images built from the folder, `xnovia`) | Published images to use instead: `maxkeb/xnovia`. |
+| `XNOVIA_VERSION` | `latest` | Tag of the images: a version (`1.2.0`) or `latest`. |
+| `XNOVIA_BACKUP_DIR` | `/var/backups/xnovia` | Database backup taken at start when migrations are pending (volume `backups`); empty disables it. |
 | `XNOVIA_DB_IMAGE` | `mysql:8.4` | Image of the bundled database: `mysql:8.4`, `mysql:8.0`, `mariadb:11.4`, `mariadb:10.11`, `mariadb:10.6`... |
 | `XNOVIA_DB_ROOT_PASSWORD` | required with `--profile db` | Root password of the bundled database. |
 | `TZ` | `UTC` | Time zone of PHP and the database. |
@@ -141,6 +146,51 @@ Same `.env` as in setup 2, without the profile:
 docker compose -f compose.yaml -f compose.nginx.yaml up -d --build
 ```
 
+## Using the published images
+
+Release images are on Docker Hub (`maxkeb/xnovia`, see [versions.md](versions.md#releases-and-docker-hub)).
+To use them instead of building, set in `.env`:
+
+```
+XNOVIA_IMAGE=maxkeb/xnovia
+XNOVIA_VERSION=latest        # or a version: 1.2.0
+```
+
+and start with `docker compose --profile db up -d` (no `--build`). The nginx setup uses the
+`-fpm` and `-nginx` tags of the same version.
+
+## Updating
+
+Updating a container replaces the game code (new image) and updates the database (the new
+container backs it up and applies the pending migrations at start). Run from the project folder:
+
+```
+docker/update.sh                       # newest published version, or git pull + rebuild
+docker/update.sh 1.2.0                 # a given published version (written to .env)
+docker/update.sh latest -f compose.yaml -f compose.nginx.yaml --profile db
+```
+
+The script (POSIX shell: Linux, macOS, Git Bash on Windows):
+
+1. with `XNOVIA_IMAGE` set, pulls the images of `XNOVIA_VERSION` (or the version given);
+   otherwise runs `git pull --ff-only` and rebuilds the images from the folder;
+2. recreates the containers (`docker compose up -d`);
+3. waits until the game answers, stops with the logs if the container fails, then prints the
+   versions and migrations (`php install/cli.php --status`).
+
+Without the script:
+
+```
+docker compose pull --ignore-buildable && docker compose --profile db up -d    # published images
+git pull && docker compose --profile db up -d --build                          # built images
+```
+
+Backups taken before migrations are in the `backups` volume:
+`docker compose exec app ls /var/backups/xnovia`. To restore one, see
+[Operations](#operations). If a migration fails, the container stops and the database stays
+as the migration left it: restore the backup or fix the cause, then start again. Going back to an
+older image after migrations is not supported without restoring the backup taken before them.
+
 ## Using the host's own Apache or nginx
 
 To keep the web server already installed on the host (for TLS, other sites):
@@ -190,11 +240,13 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Clear the caches | `docker compose exec app sh -c 'rm -f /var/www/html/cache/*.cache /var/www/html/cache/config.json'` |
 | Back up the bundled database (MySQL or MariaDB) | `docker compose exec db sh -c '$(command -v mariadb-dump \|\| command -v mysqldump) --single-transaction --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > xnovia.sql` |
 | Restore it | `docker compose exec -T db sh -c '$(command -v mariadb \|\| command -v mysql) -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
-| Update | `git pull`, then `docker compose ... up -d --build` (the entrypoint applies schema upgrades), then clear the caches. |
+| Update | `docker/update.sh` (see [Updating](#updating)) |
+| Versions and migrations | `docker compose exec -u www-data app php install/cli.php --status` |
+| Back up now | `docker compose exec -u www-data app php install/backup.php /var/backups/xnovia` |
 | Stop / remove | `docker compose down` (add `-v` to **delete** the database and cache volumes). |
 
-Volumes: `db` holds the bundled database files, `cache` the template and settings cache (safe to
-delete). The configuration file is rewritten from the environment at every start, so it needs no
+Volumes: `db` holds the bundled database files, `backups` the automatic backups, `cache` the
+template and settings cache (emptied at each start). The configuration file is rewritten from the environment at every start, so it needs no
 volume.
 
 ## Notes

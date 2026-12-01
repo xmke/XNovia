@@ -4,7 +4,7 @@ services:
   app:
     build:
       target: fpm
-    image: xnovia-fpm:latest
+    image: ${XNOVIA_IMAGE:-xnovia}:${XNOVIA_VERSION:-latest}-fpm
     ports: !reset []
     healthcheck:
       disable: true
@@ -13,7 +13,7 @@ services:
     build:
       context: .
       target: nginx
-    image: xnovia-nginx:latest
+    image: ${XNOVIA_IMAGE:-xnovia}:${XNOVIA_VERSION:-latest}-nginx
     restart: unless-stopped
     ports:
       - "${XNOVIA_HTTP_PORT:-8080}:80"

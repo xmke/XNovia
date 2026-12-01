@@ -3,6 +3,10 @@
 #   cp .env.example .env               # then edit the passwords
 #   docker compose --profile db up -d  # game + bundled database (MySQL 8.4, or MariaDB with XNOVIA_DB_IMAGE)
 #   docker compose up -d               # game only, XNOVIA_DB_HOST points to an existing MySQL/MariaDB server
+#   docker/update.sh                   # update the game code and the database (see help/tech/docker.md)
+#
+# Images: built from this folder (xnovia:latest), or published ones with XNOVIA_IMAGE=maxkeb/xnovia
+# and XNOVIA_VERSION=<version> (or latest).
 #
 # nginx + PHP-FPM instead of Apache: add -f compose.yaml -f compose.nginx.yaml
 
@@ -11,7 +15,7 @@ services:
     build:
       context: .
       target: apache
-    image: xnovia:latest
+    image: ${XNOVIA_IMAGE:-xnovia}:${XNOVIA_VERSION:-latest}
     restart: unless-stopped
     ports:
       - "${XNOVIA_HTTP_PORT:-8080}:80"
@@ -29,8 +33,11 @@ services:
       XNOVIA_ADMIN_PASSWORD: ${XNOVIA_ADMIN_PASSWORD:-}
       XNOVIA_ADMIN_PLANET: ${XNOVIA_ADMIN_PLANET:-Homeworld}
       XNOVIA_OPEN_GAME: ${XNOVIA_OPEN_GAME:-}
+      # Backup taken at start when the new image brings database migrations ("" disables it).
+      XNOVIA_BACKUP_DIR: ${XNOVIA_BACKUP_DIR-/var/backups/xnovia}
     volumes:
       - cache:/var/www/html/cache
+      - backups:/var/backups/xnovia
     depends_on:
       db:
         condition: service_healthy
@@ -62,3 +69,4 @@ services:
 volumes:
   cache:
   db:
+  backups:

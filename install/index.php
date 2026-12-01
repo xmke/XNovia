@@ -135,8 +135,7 @@ switch ($mode) {
             }
 
             try {
-                $definitions = Schema::definitions();
-                Schema::install($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
+                (new \Xmke\Xnova\Install\Migrator($connection, $prefix))->migrate();
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova installer schema failed (database error {$code}).");
@@ -257,9 +256,7 @@ switch ($mode) {
                     $connection->exec(str_replace('{{prefix}}', $prefix, $query));
                 }
                 Schema::applyUnicodeMigration($connection, Schema::unicodeMigrationPlan($connection, $prefix));
-                AuthenticationSchema::install($connection, $prefix);
-                PointsSchema::install($connection, $prefix);
-                \Xmke\Xnova\Install\BannedSchema::install($connection, $prefix);
+                (new \Xmke\Xnova\Install\Migrator($connection, $prefix))->migrate();
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (database error {$code}).");

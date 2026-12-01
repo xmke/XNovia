@@ -122,4 +122,6 @@ $lang['lm_ifo_game']  = "Gioco";
 $lang['lm_ifo_fleet'] = "Flotta";
 $lang['lm_ifo_queue'] = "Code";
 
+$lang['adm_migrations'] = "Migrazioni del database";
+
 ?>

@@ -132,6 +132,16 @@ final class Kernel
             exit;
         }
 
+        // Code newer than the database: players wait, administrators reach the administration
+        // (admin/migrations applies the update; the Docker images apply it at start).
+        if (PHP_SAPI !== 'cli' && $route->identity !== Identity::None && \Xmke\Xnova\Install\Migrator::isPending($game_config)
+            && (empty($user) || (int) $user['authlevel'] < LEVEL_ADMIN || !$route->admin)) {
+            http_response_code(503);
+            header('Retry-After: 120');
+            $isAdmin = !empty($user) && (int) $user['authlevel'] >= LEVEL_ADMIN;
+            Page::message($lang[$isAdmin ? 'sys_update_pending_admin' : 'sys_update_pending'], $game_config['game_name'] ?? 'XNovia');
+        }
+
         if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authlevel'] === LEVEL_PLAYER) {
             http_response_code(503);
             header('Retry-After: 300');

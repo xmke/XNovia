@@ -12,6 +12,8 @@
 # See help/tech/docker.md.
 
 ARG PHP_VERSION=8.5
+# Version label of the images (the release workflow passes the content of VERSION).
+ARG XNOVIA_VERSION=dev
 
 # --- PHP dependencies --------------------------------------------------------
 FROM composer:2 AS vendor
@@ -42,10 +44,15 @@ RUN xnovia-php-extensions
 
 # --- fpm -----------------------------------------------------------------------
 FROM fpm-php AS fpm
+ARG XNOVIA_VERSION
+LABEL org.opencontainers.image.title="XNovia" \
+      org.opencontainers.image.version="${XNOVIA_VERSION}" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
 WORKDIR /var/www/html
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-xnovia.ini
 COPY --from=source --chown=root:www-data /app /var/www/html
-RUN chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config
+RUN chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
+ && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 ENTRYPOINT ["xnovia-entrypoint"]
 CMD ["php-fpm"]
@@ -53,17 +60,25 @@ EXPOSE 9000
 
 # --- nginx -----------------------------------------------------------------------
 FROM nginx:stable-alpine AS nginx
+ARG XNOVIA_VERSION
+LABEL org.opencontainers.image.title="XNovia" \
+      org.opencontainers.image.version="${XNOVIA_VERSION}" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
 # Host name of the fpm container, substituted into the configuration at start.
 ENV XNOVIA_FPM_HOST=app
 COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=source /app /var/www/html
 # nginx only serves static files; PHP code and settings stay in the fpm container.
-RUN cd /var/www/html && rm -rf vendor src includes templates language config cache db install help \
+RUN cd /var/www/html && rm -rf vendor src includes templates language config cache db install help backups \
         composer.json composer.lock Dockerfile compose*.yaml docker
 EXPOSE 80
 
 # --- apache (default) ----------------------------------------------------------
 FROM apache-php AS apache
+ARG XNOVIA_VERSION
+LABEL org.opencontainers.image.title="XNovia" \
+      org.opencontainers.image.version="${XNOVIA_VERSION}" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
 WORKDIR /var/www/html
 # Allow the project's .htaccess (denied directories, legacy address rewriting).
 RUN a2enmod rewrite headers \
@@ -74,7 +89,8 @@ RUN a2enmod rewrite headers \
  && a2enconf xnovia
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-xnovia.ini
 COPY --from=source --chown=root:www-data /app /var/www/html
-RUN chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config
+RUN chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
+ && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
     CMD php -r 'exit(@file_get_contents("http://127.0.0.1/index.php?page=login") === false ? 1 : 0);'
