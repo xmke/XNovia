@@ -35,7 +35,7 @@ final class AttackMission implements FleetMission
                     Page::message("<font color=\"red\">" . $lang['sys_no_vars'] . "</font>", $lang['sys_error']);
                 }
                 $QryTargetPlanet = "SELECT * FROM {{table}} ";
-                $QryTargetPlanet .= "WHERE ";
+                $QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
                 $QryTargetPlanet .= "`galaxy` = ? AND ";
                 $QryTargetPlanet .= "`system` = ? AND ";
                 $QryTargetPlanet .= "`planet` = ? AND ";
@@ -44,13 +44,13 @@ final class AttackMission implements FleetMission
                 $TargetUserID = $TargetPlanet['id_owner'];
 
                 $QryCurrentUser = "SELECT * FROM {{table}} ";
-                $QryCurrentUser .= "WHERE ";
+                $QryCurrentUser .= "WHERE universe_id = {{universe}} AND ";
                 $QryCurrentUser .= "`id` = ?;";
                 $CurrentUser = Database::fetch($QryCurrentUser, 'users', [$FleetRow['fleet_owner']]);
                 $CurrentUserID = $CurrentUser['id'];
 
                 $QryTargetUser = "SELECT * FROM {{table}} ";
-                $QryTargetUser .= "WHERE ";
+                $QryTargetUser .= "WHERE universe_id = {{universe}} AND ";
                 $QryTargetUser .= "`id` = ?;";
                 $TargetUser = Database::fetch($QryTargetUser, 'users', [$TargetUserID]);
 
@@ -60,7 +60,7 @@ final class AttackMission implements FleetMission
                 $QryTargetTech = "SELECT ";
                 $QryTargetTech .= "`military_tech`, `defence_tech`, `shield_tech` ";
                 $QryTargetTech .= "FROM {{table}} ";
-                $QryTargetTech .= "WHERE ";
+                $QryTargetTech .= "WHERE universe_id = {{universe}} AND ";
                 $QryTargetTech .= "`uid` = ?;";
 
                 $TargetTechno = Database::fetch($QryTargetTech, 'users_tech', [$TargetUserID]);
@@ -68,7 +68,7 @@ final class AttackMission implements FleetMission
                 $QryCurrentTech = "SELECT ";
                 $QryCurrentTech .= "`military_tech`, `defence_tech`, `shield_tech` ";
                 $QryCurrentTech .= "FROM {{table}} ";
-                $QryCurrentTech .= "WHERE ";
+                $QryCurrentTech .= "WHERE universe_id = {{universe}} AND ";
                 $QryCurrentTech .= "`uid` = ?;";
                 $CurrentTechno = Database::fetch($QryCurrentTech, 'users_tech', [$CurrentUserID]);
 
@@ -166,7 +166,7 @@ final class AttackMission implements FleetMission
                 $QryUpdateTarget .= "`metal` = GREATEST(`metal` - ?, 0), ";
                 $QryUpdateTarget .= "`crystal` = GREATEST(`crystal` - ?, 0), ";
                 $QryUpdateTarget .= "`deuterium` = GREATEST(`deuterium` - ?, 0) ";
-                $QryUpdateTarget .= "WHERE ";
+                $QryUpdateTarget .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateTarget .= "`galaxy` = ? AND ";
                 $QryUpdateTarget .= "`system` = ? AND ";
                 $QryUpdateTarget .= "`planet` = ? AND ";
@@ -177,7 +177,7 @@ final class AttackMission implements FleetMission
                 $QryUpdateGalaxy = "UPDATE {{table}} SET ";
                 $QryUpdateGalaxy .= "`metal` = `metal` + ?, ";
                 $QryUpdateGalaxy .= "`crystal` = `crystal` + ? ";
-                $QryUpdateGalaxy .= "WHERE ";
+                $QryUpdateGalaxy .= "WHERE universe_id = {{universe}} AND ";
                 $QryUpdateGalaxy .= "`galaxy` = ? AND ";
                 $QryUpdateGalaxy .= "`system` = ? AND ";
                 $QryUpdateGalaxy .= "`planet` = ? ";
@@ -231,7 +231,7 @@ final class AttackMission implements FleetMission
                         $report .= $DebrisField . "<br />";
                         $report .= $ChanceMoon . "<br />";
                         $report .= $GottenMoon . "<br />";
-                        Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
+                        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                         break;
                     default:
                         break;
@@ -240,7 +240,7 @@ final class AttackMission implements FleetMission
                 $report .= $SimMessage . "</table>";
 
                 $rid = md5($report);
-                $QryInsertRapport = "INSERT INTO {{table}} SET ";
+                $QryInsertRapport = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
                 $QryInsertRapport .= "`time` = UNIX_TIMESTAMP(), ";
                 $QryInsertRapport .= "`id_owner1` = ?, ";
                 $QryInsertRapport .= "`id_owner2` = ?, ";
@@ -275,7 +275,7 @@ final class AttackMission implements FleetMission
                 $QryUpdateFleet .= "`fleet_resource_metal` = ?, ";
                 $QryUpdateFleet .= "`fleet_resource_crystal` = ?, ";
                 $QryUpdateFleet .= "`fleet_resource_deuterium` = ? ";
-                $QryUpdateFleet .= "WHERE fleet_id = ? ";
+                $QryUpdateFleet .= "WHERE universe_id = {{universe}} AND fleet_id = ? ";
                 $QryUpdateFleet .= "LIMIT 1 ;";
                 Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_id']]);
 
@@ -285,7 +285,7 @@ final class AttackMission implements FleetMission
 
                 $QryUpdateOfficer = "UPDATE {{table}} SET ";
                 $QryUpdateOfficer .= "`xp_raid` = ? ";
-                $QryUpdateOfficer .= "WHERE id = ? ";
+                $QryUpdateOfficer .= "WHERE universe_id = {{universe}} AND id = ? ";
                 $QryUpdateOfficer .= "LIMIT 1 ;";
                 Database::query($QryUpdateOfficer, 'users', [$AddPoint, $CurrentUserID]);
                 // Raid counter
@@ -295,7 +295,7 @@ final class AttackMission implements FleetMission
                     $QryUpdateRaidCounter = "UPDATE {{table}} SET ";
                     $QryUpdateRaidCounter .= "`raids_won` =?, ";
                     $QryUpdateRaidCounter .= "`raids` =? ";
-                    $QryUpdateRaidCounter .= "WHERE id = ? ";
+                    $QryUpdateRaidCounter .= "WHERE universe_id = {{universe}} AND id = ? ";
                     $QryUpdateRaidCounter .= "LIMIT 1 ;";
                     Database::query($QryUpdateRaidCounter, 'users', [$RaidsWin, $RaidsTotal, $CurrentUserID]);
                 } elseif ($FleetResult == "r" || $FleetResult == "w") {
@@ -303,7 +303,7 @@ final class AttackMission implements FleetMission
                     $QryUpdateRaidCounter = "UPDATE {{table}} SET ";
                     $QryUpdateRaidCounter .= "`raids_won` =?, ";
                     $QryUpdateRaidCounter .= "`raids` =? ";
-                    $QryUpdateRaidCounter .= "WHERE id = ? ";
+                    $QryUpdateRaidCounter .= "WHERE universe_id = {{universe}} AND id = ? ";
                     $QryUpdateRaidCounter .= "LIMIT 1 ;";
                     Database::query($QryUpdateRaidCounter, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
                 }
@@ -323,7 +323,7 @@ final class AttackMission implements FleetMission
             }
     			// Fleet return (whatever survived)
     			if ($FleetRow['fleet_end_time'] <= time()) {
-    				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    				Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				if (!($FleetResult == "w")) {
     					if (!is_null($CurrentSet)) {
     						$FleetRow['fleet_array'] = FleetArray::encode($CurrentSet);

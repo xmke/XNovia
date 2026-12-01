@@ -27,7 +27,7 @@ final class ActivePlanetsController implements \Xmke\Xnova\Http\Controller
 
         		$PageTPL        = Template::get('admin/active_planets_body');
         		$ActiveTime = time() - (15 * 60);
-        		$AllActivePlanets = Database::query('SELECT * FROM {{table}} WHERE `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
+        		$AllActivePlanets = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
         		$Count          = 0;
 
         		$parse['online_list'] = "";

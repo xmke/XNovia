@@ -41,7 +41,7 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         	$planettype = intval($_POST['planettype']);
 
             $destination = Database::fetch(
-                'SELECT id_owner FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ? AND planet_type = ? LIMIT 1',
+                'SELECT id_owner FROM {{table}} WHERE universe_id = {{universe}} AND galaxy = ? AND `system` = ? AND planet = ? AND planet_type = ? LIMIT 1',
                 'planets', [$galaxy, $system, $planet, $planettype]
             );
             $UsedPlanet = $destination !== null;

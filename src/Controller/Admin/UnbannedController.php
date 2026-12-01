@@ -32,8 +32,8 @@ final class UnbannedController implements \Xmke\Xnova\Http\Controller
         			if ($playerName === '') {
         				Page::adminMessage($lang['adm_player_name'], $lang['sys_error_title'] ?? 'Error');
         			}
-        			Database::query('DELETE FROM {{table}} WHERE who2=?', 'banned', [$playerName]);
-        			Database::query('UPDATE {{table}} SET banned=0, banned_until=0 WHERE username=?', "users", [$playerName]);
+        			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND who2=?', 'banned', [$playerName]);
+        			Database::query('UPDATE {{table}} SET banned=0, banned_until=0 WHERE universe_id = {{universe}} AND username=?', "users", [$playerName]);
         			Page::message(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information');
         		}
 

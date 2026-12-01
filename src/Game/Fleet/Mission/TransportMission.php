@@ -19,7 +19,7 @@ final class TransportMission implements FleetMission
     	global $lang;
 
     	$QryStartPlanet   = "SELECT name, id_owner FROM {{table}} ";
-    	$QryStartPlanet  .= "WHERE ";
+    	$QryStartPlanet  .= "WHERE universe_id = {{universe}} AND ";
     	$QryStartPlanet  .= "`galaxy` = ? AND ";
     	$QryStartPlanet  .= "`system` = ? AND ";
     	$QryStartPlanet  .= "`planet` = ? AND ";
@@ -29,7 +29,7 @@ final class TransportMission implements FleetMission
     	$StartOwner       = $StartPlanet['id_owner'];
 
     	$QryTargetPlanet  = "SELECT name, id_owner FROM {{table}} ";
-    	$QryTargetPlanet .= "WHERE ";
+    	$QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
     	$QryTargetPlanet .= "`galaxy` = ? AND ";
     	$QryTargetPlanet .= "`system` = ? AND ";
     	$QryTargetPlanet .= "`planet` = ? AND ";
@@ -63,7 +63,7 @@ final class TransportMission implements FleetMission
     			$QryUpdateFleet .= "`fleet_resource_crystal` = '0' , ";
     			$QryUpdateFleet .= "`fleet_resource_deuterium` = '0' , ";
     			$QryUpdateFleet .= "`fleet_mess` = '1' ";
-    			$QryUpdateFleet .= "WHERE `fleet_id` = ? ";
+    			$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND `fleet_id` = ? ";
     			$QryUpdateFleet .= "LIMIT 1 ;";
     			Database::query($QryUpdateFleet, 'fleets', [$FleetRow['fleet_id']]);
     		}
@@ -72,7 +72,7 @@ final class TransportMission implements FleetMission
     			$Message             = sprintf ($lang['sys_tran_mess_back'], $StartName, Links::fleetStart($FleetRow, ''));
     			Mailbox::send( $StartOwner, '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_fleetback'], $Message);
     			FleetArrival::restore( $FleetRow, true );
-    			Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}
     }

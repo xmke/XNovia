@@ -40,7 +40,7 @@ final class MultiController implements \Xmke\Xnova\Http\Controller
             }
             $PlayerName = $user['username'];
 
-            Database::query('INSERT INTO {{table}} SET player=?, sharer=0, reason=?', 'multi', [$user['id'], $MessageText]);
+            Database::query('INSERT INTO {{table}} SET universe_id = {{universe}}, player=?, sharer=0, reason=?', 'multi', [$user['id'], $MessageText]);
 
             Page::message($lang['sys_request_ok'], $lang['sys_ok']);
 

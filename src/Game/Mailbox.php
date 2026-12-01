@@ -26,11 +26,11 @@ final class Mailbox
         }
         $time = (int) $Time > 0 ? (int) $Time : time();
         Database::query(
-            'INSERT INTO {{table}} SET message_owner = ?, message_sender = ?, message_time = ?, message_type = ?, message_from = ?, message_subject = ?, message_text = ?',
+            'INSERT INTO {{table}} SET universe_id = {{universe}}, message_owner = ?, message_sender = ?, message_time = ?, message_type = ?, message_from = ?, message_subject = ?, message_text = ?',
             'messages', [(int) $Owner, (int) $Sender, $time, $type, (string) $From, (string) $Subject, (string) $Message]
         );
         $counter = Database::identifier($messfields[$type]);
         $total = Database::identifier($messfields[100]);
-        Database::query("UPDATE {{table}} SET {$counter} = {$counter} + 1, {$total} = {$total} + 1 WHERE `id` = ?", 'users', [(int) $Owner]);
+        Database::query("UPDATE {{table}} SET {$counter} = {$counter} + 1, {$total} = {$total} + 1 WHERE universe_id = {{universe}} AND `id` = ?", 'users', [(int) $Owner]);
     }
 }

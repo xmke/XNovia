@@ -32,7 +32,7 @@ final class AddMoonController implements \Xmke\Xnova\Http\Controller
         			$MoonName  = $_POST['name'];
 
         			$QrySelectPlanet  = "SELECT galaxy, `system`, planet, id_owner FROM {{table}} ";
-        			$QrySelectPlanet .= "WHERE ";
+        			$QrySelectPlanet .= "WHERE universe_id = {{universe}} AND ";
         			$QrySelectPlanet .= "`id` = ?;";
         			$PlanetSelected = Database::fetch($QrySelectPlanet, 'planets', [$PlanetID]);
 

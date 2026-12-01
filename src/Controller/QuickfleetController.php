@@ -51,7 +51,7 @@ final class QuickfleetController implements \Xmke\Xnova\Http\Controller
 
         	if ($Mode == 8) {
         		$QrySelectGalaxy  = "SELECT metal, crystal FROM {{table}} ";
-        		$QrySelectGalaxy .= "WHERE ";
+        		$QrySelectGalaxy .= "WHERE universe_id = {{universe}} AND ";
         		$QrySelectGalaxy .= "`galaxy` = ? AND ";
         		$QrySelectGalaxy .= "`system` = ? AND ";
         		$QrySelectGalaxy .= "`planet` = ? ";

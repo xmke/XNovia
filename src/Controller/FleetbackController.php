@@ -26,7 +26,7 @@ final class FleetbackController implements \Xmke\Xnova\Http\Controller
         	if ( is_numeric($_POST['fleetid'] ?? null) ) {
         		$fleetid  = intval($_POST['fleetid']);
 
-        		$FleetRow = Database::fetch('SELECT fleet_owner, fleet_mess, fleet_end_stay, fleet_start_time, start_time FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$fleetid]);
+        		$FleetRow = Database::fetch('SELECT fleet_owner, fleet_mess, fleet_end_stay, fleet_start_time, start_time FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$fleetid]);
         		$i = 0;
 
         		if ($FleetRow !== null && $FleetRow['fleet_owner'] == $user['id']) {
@@ -56,7 +56,7 @@ final class FleetbackController implements \Xmke\Xnova\Http\Controller
         				$QryUpdateFleet .= "`fleet_end_time` = ?, ";
         				$QryUpdateFleet .= "`fleet_target_owner` = ?, ";
         				$QryUpdateFleet .= "`fleet_mess` = '1' ";
-        				$QryUpdateFleet .= "WHERE ";
+        				$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND ";
         				$QryUpdateFleet .= "`fleet_id` = ?;";
         				Database::query($QryUpdateFleet, 'fleets', [(time() - 1), ($ReturnFlyingTime + 1), $user['id'], $fleetid]);
 

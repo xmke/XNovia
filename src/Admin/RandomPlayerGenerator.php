@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Admin;
 
 use Xmke\Xnova\Core\Database;
-use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Score\Scoreboard;
@@ -21,7 +20,6 @@ final class RandomPlayerGenerator
     public const MAX_PER_RUN = 2000;
 
     /** Generated accounts use this e-mail domain, which never receives mail. */
-    public const EMAIL_DOMAIN = 'generated.invalid';
 
     /** Building levels reached at progress 1. */
     private const BUILDING_LEVELS = [
@@ -110,7 +108,6 @@ final class RandomPlayerGenerator
     private const MOON_CHANCE_AT_FULL_PROGRESS = 0.4;
     private const POSITION_ATTEMPTS = 200;
 
-    private ?string $passwordHash = null;
 
     /**
      * @return int number of players created
@@ -118,8 +115,6 @@ final class RandomPlayerGenerator
     public function generate(int $count, PlayerProfile $profile): int
     {
         $count = max(0, min($count, self::MAX_PER_RUN));
-        // Nobody knows this password: the accounts cannot be used to sign in.
-        $this->passwordHash ??= Authentication::hash(bin2hex(random_bytes(32)));
 
         $created = 0;
         for ($i = 0; $i < $count; $i++) {
@@ -131,7 +126,7 @@ final class RandomPlayerGenerator
             $created++;
         }
         if ($created > 0) {
-            Database::query("UPDATE {{table}} SET `config_value` = `config_value` + ? WHERE `config_name` = 'users_amount' LIMIT 1;", 'config', [$created]);
+            Database::query("UPDATE {{table}} SET `config_value` = `config_value` + ? WHERE universe_id = {{universe}} AND `config_name` = 'users_amount' LIMIT 1;", 'config', [$created]);
         }
         return $created;
     }
@@ -146,9 +141,9 @@ final class RandomPlayerGenerator
 
         $username = $this->uniqueUsername();
         Database::query(
-            'INSERT INTO {{table}} SET `username` = ?, `email` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?, `password` = ?;',
+            'INSERT INTO {{table}} SET universe_id = {{universe}}, `username` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?;',
             'users',
-            [$username, strtolower($username) . '@' . self::EMAIL_DOMAIN, '127.0.0.1', $registered, $online, $this->passwordHash],
+            [$username, '127.0.0.1', $registered, $online],
         );
         $userId = Database::lastInsertId();
 
@@ -176,7 +171,7 @@ final class RandomPlayerGenerator
 
         $this->updateColumns('users_tech', 'uid', $userId, self::toColumns($research));
         Database::query(
-            'UPDATE {{table}} SET `id_planet` = ?, `current_planet` = ?, `galaxy` = ?, `system` = ?, `planet` = ? WHERE `id` = ? LIMIT 1;',
+            'UPDATE {{table}} SET `id_planet` = ?, `current_planet` = ?, `galaxy` = ?, `system` = ?, `planet` = ? WHERE universe_id = {{universe}} AND `id` = ? LIMIT 1;',
             'users',
             [$home['id'], $home['id'], $home['galaxy'], $home['system'], $home['planet'], $userId],
         );
@@ -203,7 +198,7 @@ final class RandomPlayerGenerator
         }
 
         $row = Database::fetch(
-            'SELECT `id`, `field_max` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = 1 AND `id_owner` = ? LIMIT 1;',
+            'SELECT `id`, `field_max` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = 1 AND `id_owner` = ? LIMIT 1;',
             'planets',
             [$galaxy, $system, $position, $userId],
         );
@@ -317,14 +312,14 @@ final class RandomPlayerGenerator
     private function updateColumns(string $table, string $key, int $id, array $columns): void
     {
         $assignments = implode(', ', array_map(static fn (string $column): string => Database::identifier($column) . ' = ?', array_keys($columns)));
-        Database::query("UPDATE {{table}} SET {$assignments} WHERE " . Database::identifier($key) . ' = ? LIMIT 1;', $table, [...array_values($columns), $id]);
+        Database::query("UPDATE {{table}} SET {$assignments} WHERE universe_id = {{universe}} AND " . Database::identifier($key) . ' = ? LIMIT 1;', $table, [...array_values($columns), $id]);
     }
 
     private function uniqueUsername(): string
     {
         do {
             $name = RandomName::player();
-        } while (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE `username` = ? LIMIT 1;', 'users', [$name]) !== null);
+        } while (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND `username` = ? LIMIT 1;', 'users', [$name]) !== null);
         return $name;
     }
 

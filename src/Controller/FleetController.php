@@ -27,7 +27,7 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
                 'SELECT fleet_id, fleet_mission, fleet_amount, fleet_array, fleet_start_time, fleet_end_time,
                 fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_end_galaxy,
                 fleet_end_system, fleet_end_planet, fleet_mess
-         FROM {{table}} WHERE fleet_owner = ?',
+         FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner = ?',
                 'fleets', [$user['id']]
             )->fetchAll(PDO::FETCH_ASSOC);
             $MaxFlyingFleets = count($fleets);

@@ -58,7 +58,7 @@ final class PlanetSelection
                 // The planet belongs to the player: make it the current planet
                 $CurrentUser['current_planet'] = $SelectPlanet;
                 // Persist the selected planet as well.
-                Database::query('UPDATE {{table}} SET `current_planet` = ? WHERE `id` = ?;', 'users', [$SelectPlanet, $CurrentUser['id']]);
+                Database::query('UPDATE {{table}} SET `current_planet` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$SelectPlanet, $CurrentUser['id']]);
             }
         }
     }

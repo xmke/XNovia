@@ -23,7 +23,7 @@ final class MissileImpacts
             Database::transaction(static function () use ($id, $dueAt, $lang): void {
                 $missile = Database::fetch(
                     'SELECT id, galaxy, `system`, planet, owner, target_id, missile_count, primary_target
-                     FROM {{table}} WHERE id = ? AND impact_time <= ? FOR UPDATE',
+                     FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND impact_time <= ? FOR UPDATE',
                     'missile_attacks', [$id, $dueAt]
                 );
                 if ($missile === null) {
@@ -37,13 +37,13 @@ final class MissileImpacts
                 $columns = implode(', ', $fields);
                 $target = Database::fetch(
                     "SELECT id, name, {$columns} FROM {{table}}
-                     WHERE id_owner = ? AND galaxy = ? AND `system` = ? AND planet = ? AND planet_type = 1 AND destroyed = 0
+                     WHERE universe_id = {{universe}} AND id_owner = ? AND galaxy = ? AND `system` = ? AND planet = ? AND planet_type = 1 AND destroyed = 0
                      ORDER BY id LIMIT 1 FOR UPDATE",
                     'planets', [$missile['target_id'], $missile['galaxy'], $missile['system'], $missile['planet']]
                 );
                 if ($target !== null && (int) $missile['missile_count'] > 0) {
-                    $defender = Database::fetch('SELECT defence_tech FROM {{table}} WHERE uid = ?', 'users_tech', [$missile['target_id']]);
-                    $attacker = Database::fetch('SELECT military_tech FROM {{table}} WHERE uid = ?', 'users_tech', [$missile['owner']]);
+                    $defender = Database::fetch('SELECT defence_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$missile['target_id']]);
+                    $attacker = Database::fetch('SELECT military_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$missile['owner']]);
                     $defences = array_map(static fn($field) => (int) $target[$field], $fields);
                     $primary = (int) $missile['primary_target'];
                     $impact = MissileAttack::resolve(
@@ -57,7 +57,7 @@ final class MissileImpacts
                         // MySQL interprets an integer bound to an ENUM as its ordinal.
                         $remaining[] = (string) (int) $impact['remaining'][$index];
                     }
-                    Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE id = ?', 'planets', [...$remaining, $target['id']]);
+                    Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE universe_id = {{universe}} AND id = ?', 'planets', [...$remaining, $target['id']]);
                     $elements = array_flip(\Xmke\Xnova\Game\GameData::columns());
                     $before = $after = [];
                     foreach ($fields as $index => $field) {
@@ -71,13 +71,13 @@ final class MissileImpacts
                         $missile['missile_count'], htmlspecialchars($target['name'] ?? ''), $impact['destroyed'][9], $destroyed
                     );
                     Database::query(
-                        "INSERT INTO {{table}} (message_owner, message_sender, message_time, message_type, message_from, message_subject, message_text)
-                         VALUES (?, 0, ?, 0, 'QG', 'Attaque de MIP', ?)",
+                        "INSERT INTO {{table}} (universe_id, message_owner, message_sender, message_time, message_type, message_from, message_subject, message_text)
+                         VALUES ({{universe}}, ?, 0, ?, 0, 'QG', 'Attaque de MIP', ?)",
                         'messages', [$missile['target_id'], time(), $report]
                     );
-                    Database::query('UPDATE {{table}} SET new_message = new_message + 1 WHERE id = ?', 'users', [$missile['target_id']]);
+                    Database::query('UPDATE {{table}} SET new_message = new_message + 1 WHERE universe_id = {{universe}} AND id = ?', 'users', [$missile['target_id']]);
                 }
-                Database::query('DELETE FROM {{table}} WHERE id = ?', 'missile_attacks', [$id]);
+                Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'missile_attacks', [$id]);
             });
         }
     }

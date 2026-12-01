@@ -39,7 +39,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
             }
 
         	$CurrentPlanet = $planetrow;
-        	$TargetPlanet  = Database::fetch('SELECT id_owner, ally_deposit FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
+        	$TargetPlanet  = Database::fetch('SELECT id_owner, ally_deposit FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
             if ($CurrentPlanet === null) {
                 header('Location: index.php?page=fleet');
@@ -90,7 +90,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	if ($fleetmission == 8) {
         		$YourPlanet = false;
         		$UsedPlanet = false;
-        		$select     = Database::fetch('SELECT id_owner FROM {{table}} WHERE galaxy = ? AND `system` = ? AND planet = ?', "planets", [$galaxy, $system, $planet]);
+        		$select     = Database::fetch('SELECT id_owner FROM {{table}} WHERE universe_id = {{universe}} AND galaxy = ? AND `system` = ? AND planet = ?', "planets", [$galaxy, $system, $planet]);
         	} else {
         		$YourPlanet = false;
         		$UsedPlanet = false;
@@ -195,10 +195,10 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	// Newbie protection and vacation mode apply to every occupied target.
         	$HeDBRec = null;
         	if ($UsedPlanet) {
-        		$HeDBRec = $YourPlanet ? $user : Database::fetch('SELECT id, vacation_mode, ally_id FROM {{table}} WHERE `id` = ?;', 'users', [$targetOwner]);
+        		$HeDBRec = $YourPlanet ? $user : Database::fetch('SELECT id, vacation_mode, ally_id FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$targetOwner]);
         	}
         	if ($HeDBRec !== null && !$YourPlanet) {
-        		$points = Database::query('SELECT id_owner, total_points FROM {{table}} WHERE `stat_type` = 1 AND `stat_code` = 1 AND `id_owner` IN (?, ?);', 'statpoints', [$user['id'], $HeDBRec['id']])->fetchAll(PDO::FETCH_KEY_PAIR);
+        		$points = Database::query('SELECT id_owner, total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = 1 AND `stat_code` = 1 AND `id_owner` IN (?, ?);', 'statpoints', [$user['id'], $HeDBRec['id']])->fetchAll(PDO::FETCH_KEY_PAIR);
         		$MyGameLevel = (float) ($points[$user['id']] ?? 0);
         		$HeGameLevel = (float) ($points[$HeDBRec['id']] ?? 0);
         		$protectedLimit = $protectiontime * 1000;
@@ -418,7 +418,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	}
         	$page .= "</tr></table></div></center>";
 
-        	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentPlanet['id']]);
+        	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentPlanet['id']]);
 
         	Page::display($page, $lang['fl_title']);
 

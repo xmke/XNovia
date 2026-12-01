@@ -98,7 +98,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
 
     private static function BuildJumpableMoonCombo( $CurrentUser, $CurrentPlanet ) {
     	global $resource;
-    	$QrySelectMoons  = "SELECT id, `galaxy`, `system`, planet, name, jump_gate, last_jump_time FROM {{table}} WHERE `planet_type` = '3' AND `id_owner` = ?;";
+    	$QrySelectMoons  = "SELECT id, `galaxy`, `system`, planet, name, jump_gate, last_jump_time FROM {{table}} WHERE universe_id = {{universe}} AND `planet_type` = '3' AND `id_owner` = ?;";
     	$MoonList        = Database::query($QrySelectMoons, 'planets', [$CurrentUser['id']]);
     	$Combo           = "";
     	while ( $CurMoon = $MoonList->fetch(PDO::FETCH_ASSOC) ) {

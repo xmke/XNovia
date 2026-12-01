@@ -17,8 +17,12 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang;
+        global $user, $lang, $game_config;
 
+        if ((int) ($game_config['enable_officers'] ?? 1) !== 1) {
+            http_response_code(403);
+            exit;
+        }
         $user = Player::withTechnology($user);
         	$page = self::ShowOfficerPage ( $user );
         	Page::display($page, $lang['Officer']);
@@ -32,7 +36,7 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
 
     	// Check that the player has a non-negative point balance.
     	if ($CurrentUser['rpg_points'] < 0) {
-    		Database::query('UPDATE {{table}} SET `rpg_points` = \'0\' WHERE `id` = ?;', 'users', [$CurrentUser['id']]);
+    		Database::query('UPDATE {{table}} SET `rpg_points` = \'0\' WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUser['id']]);
     	}
 
     	// Officer recruitment
@@ -54,14 +58,14 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     					$QryUpdateUser  = "UPDATE {{table}} SET ";
     					$QryUpdateUser .= "`spy_tech` = ?, ";
     					$QryUpdateUser .= "`computer_tech` = ? ";
-    					$QryUpdateUser .= "WHERE ";
+    					$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
     					$QryUpdateUser .= "`uid` = ?;";
     					Database::query($QryUpdateUser, 'users_tech', [$CurrentUser['spy_tech'], $CurrentUser['computer_tech'], $CurrentUser['id']]);
 
     					$QryUpdateUser  = "UPDATE {{table}} SET ";
     					$QryUpdateUser .= "`rpg_points` = ?, ";
     					$QryUpdateUser .= Database::identifier($resource[$Selected]) . ' = ? ';
-    					$QryUpdateUser .= "WHERE ";
+    					$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
     					$QryUpdateUser .= "`id` = ?;";
     					Database::query($QryUpdateUser, 'users', [$CurrentUser['rpg_points'], $CurrentUser[$resource[$Selected]], $CurrentUser['id']]);
     					$Message = $lang['OffiRecrute'];

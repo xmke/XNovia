@@ -68,7 +68,7 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
             $assignments[] = "`{$debit}` = `{$debit}` - ?";
             $trade = Database::query(
                 'UPDATE {{table}} SET ' . implode(', ', $assignments)
-                . " WHERE id = ? AND id_owner = ? AND destroyed = 0 AND `{$debit}` >= ?",
+                . " WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0 AND `{$debit}` >= ?",
                 'planets', [...$counts, $cost, $CurrentPlanet['id'], $user['id'], $cost]
             );
             $success = $trade->rowCount() === 1;

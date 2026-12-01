@@ -63,7 +63,7 @@ final class FleetAjaxController implements \Xmke\Xnova\Http\Controller
         		}
         	}
 
-        	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Quantity` FROM {{table}} WHERE `fleet_owner` = ?;', 'fleets', [$user['id']]);
+        	$CurrentFlyingFleets = Database::fetch('SELECT COUNT(fleet_id) AS `Quantity` FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_owner` = ?;', 'fleets', [$user['id']]);
         	$CurrentFlyingFleets = $CurrentFlyingFleets["Quantity"];
 
         	if ($PartialFleet == true) {
@@ -106,15 +106,15 @@ final class FleetAjaxController implements \Xmke\Xnova\Http\Controller
         	}
 
 
-        	$TargetRow = Database::fetch('SELECT id_owner FROM {{table}} WHERE galaxy=? AND `system`=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
+        	$TargetRow = Database::fetch('SELECT id_owner FROM {{table}} WHERE universe_id = {{universe}} AND galaxy=? AND `system`=? AND planet=? AND planet_type=?', 'planets', [$_POST['galaxy'], $_POST['system'], $_POST['planet'], $_POST['planettype']]);
 
             $targetOwner = $TargetRow['id_owner'] ?? '';
             $TargetUser = $targetOwner === ''
                 ? $user
-                : (Database::fetch('SELECT id, vacation_mode FROM {{table}} WHERE id = ?', 'users', [$targetOwner]) ?? $user);
+                : (Database::fetch('SELECT id, vacation_mode FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$targetOwner]) ?? $user);
 
-        	$UserPoints    = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
-        	$User2Points   = Database::fetch('SELECT total_points FROM {{table}} WHERE `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TargetUser['id']]);
+        	$UserPoints    = Database::fetch('SELECT total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$user['id']]);
+        	$User2Points   = Database::fetch('SELECT total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TargetUser['id']]);
 
         	$CurrentPoints = $UserPoints['total_points'] ?? 0;
         	$TargetPoints  = $User2Points['total_points'] ?? 0;

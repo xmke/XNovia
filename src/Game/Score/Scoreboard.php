@@ -64,20 +64,20 @@ final class Scoreboard
         if (self::claim('stats_snapshot_at', $now, self::SNAPSHOT_INTERVAL)) {
             Database::query(
                 'UPDATE {{table}} SET tech_old_rank = tech_rank, build_old_rank = build_rank, defs_old_rank = defs_rank,
-                    fleet_old_rank = fleet_rank, total_old_rank = total_rank',
+                    fleet_old_rank = fleet_rank, total_old_rank = total_rank WHERE universe_id = {{universe}}',
                 'statpoints'
             );
         }
         Database::query(
             'UPDATE {{table}}statpoints AS s JOIN {{table}}users AS u ON u.id = s.id_owner
-             SET s.id_ally = u.ally_id, s.stat_date = ? WHERE s.stat_type = 1',
+             SET s.id_ally = u.ally_id, s.stat_date = ? WHERE s.universe_id = {{universe}} AND u.universe_id = {{universe}} AND s.stat_type = 1',
             '',
             [$now]
         );
         self::refreshAlliances($now);
         self::rank(1);
         self::rank(2);
-        Database::query("UPDATE {{table}} SET config_value = ? WHERE config_name = 'stats'", 'config', [date('d M Y - H:i:s', $now)]);
+        Database::query("UPDATE {{table}} SET config_value = ? WHERE universe_id = {{universe}} AND config_name = 'stats'", 'config', [date('d M Y - H:i:s', $now)]);
     }
 
     /**
@@ -94,7 +94,7 @@ final class Scoreboard
             $name = ($category instanceof ScoreCategory ? $category->value : $category) . '_points';
             $columns[] = "`{$name}` = `{$name}` * ?";
         }
-        Database::query('UPDATE {{table}} SET ' . implode(', ', $columns), 'statpoints', array_fill(0, count($columns), $ratio));
+        Database::query('UPDATE {{table}} SET ' . implode(', ', $columns) . ' WHERE universe_id = {{universe}}', 'statpoints', array_fill(0, count($columns), $ratio));
     }
 
     /**
@@ -102,7 +102,7 @@ final class Scoreboard
      */
     private static function recalculate(?int $userId): array
     {
-        $filter = $userId === null ? '' : ' WHERE u.id = ?';
+        $filter = ' WHERE u.universe_id = {{universe}}' . ($userId === null ? '' : ' AND u.id = ?');
         $parameters = $userId === null ? [] : [$userId];
 
         $scores = [];
@@ -116,7 +116,7 @@ final class Scoreboard
         }
 
         $planets = Database::query(
-            'SELECT * FROM {{table}} WHERE id_owner ' . ($userId === null ? '> 0' : '= ?'),
+            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id_owner ' . ($userId === null ? '> 0' : '= ?'),
             'planets',
             $parameters
         );
@@ -127,7 +127,7 @@ final class Scoreboard
         // Ships in flight still belong to their owner.
         $ships = GameData::elementsOfType(Element::TYPE_SHIP);
         $fleets = Database::query(
-            'SELECT fleet_owner, fleet_array FROM {{table}}' . ($userId === null ? '' : ' WHERE fleet_owner = ?'),
+            'SELECT fleet_owner, fleet_array FROM {{table}} WHERE universe_id = {{universe}}' . ($userId === null ? '' : ' AND fleet_owner = ?'),
             'fleets',
             $parameters
         );
@@ -158,20 +158,22 @@ final class Scoreboard
         }
         $totals = 'SELECT a.id, ' . implode(', ', $sums) . '
             FROM {{table}}alliance AS a
-            LEFT JOIN {{table}}statpoints AS p ON p.stat_type = 1 AND p.id_ally = a.id
+            LEFT JOIN {{table}}statpoints AS p ON p.universe_id = {{universe}} AND p.stat_type = 1 AND p.id_ally = a.id
+            WHERE a.universe_id = {{universe}}
             GROUP BY a.id';
 
         Database::query(
             'DELETE s FROM {{table}}statpoints AS s LEFT JOIN {{table}}alliance AS a ON a.id = s.id_owner
-             WHERE s.stat_type = 2 AND a.id IS NULL',
+             WHERE s.universe_id = {{universe}} AND s.stat_type = 2 AND a.id IS NULL',
             ''
         );
         Database::query(
-            "INSERT INTO {{table}}statpoints (id_owner, id_ally, stat_type, stat_code, tech_points, tech_count, build_points, build_count,
+            "INSERT INTO {{table}}statpoints (universe_id, id_owner, id_ally, stat_type, stat_code, tech_points, tech_count, build_points, build_count,
                 defs_points, defs_count, fleet_points, fleet_count, total_points, total_count, stat_date)
-             SELECT a.id, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ?
+             SELECT {{universe}}, a.id, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ?
              FROM {{table}}alliance AS a
-             WHERE NOT EXISTS (SELECT 1 FROM {{table}}statpoints AS s WHERE s.stat_type = 2 AND s.id_owner = a.id)",
+             WHERE a.universe_id = {{universe}}
+             AND NOT EXISTS (SELECT 1 FROM {{table}}statpoints AS s WHERE s.universe_id = {{universe}} AND s.stat_type = 2 AND s.id_owner = a.id)",
             '',
             [$now]
         );
@@ -183,7 +185,7 @@ final class Scoreboard
         Database::query(
             "UPDATE {{table}}statpoints AS s JOIN ({$totals}) AS t ON t.id = s.id_owner
              SET " . implode(', ', $assignments) . ', s.stat_code = 1, s.stat_date = ?
-             WHERE s.stat_type = 2',
+             WHERE s.universe_id = {{universe}} AND s.stat_type = 2',
             '',
             [$now]
         );
@@ -200,11 +202,11 @@ final class Scoreboard
                     RANK() OVER (ORDER BY defs_points DESC) AS defs_rank,
                     RANK() OVER (ORDER BY fleet_points DESC) AS fleet_rank,
                     RANK() OVER (ORDER BY total_points DESC) AS total_rank
-                FROM {{table}}statpoints WHERE stat_type = ? AND stat_code = 1
+                FROM {{table}}statpoints WHERE universe_id = {{universe}} AND stat_type = ? AND stat_code = 1
              ) AS r ON r.id_owner = s.id_owner
              SET s.tech_rank = r.tech_rank, s.build_rank = r.build_rank, s.defs_rank = r.defs_rank,
                  s.fleet_rank = r.fleet_rank, s.total_rank = r.total_rank
-             WHERE s.stat_type = ? AND s.stat_code = 1',
+             WHERE s.universe_id = {{universe}} AND s.stat_type = ? AND s.stat_code = 1',
             '',
             [$statType, $statType]
         );
@@ -214,12 +216,12 @@ final class Scoreboard
     private static function claimVersion(): bool
     {
         $updated = Database::query(
-            "UPDATE {{table}} SET config_value = ? WHERE config_name = 'points_version' AND config_value <> ?",
+            "UPDATE {{table}} SET config_value = ? WHERE universe_id = {{universe}} AND config_name = 'points_version' AND config_value <> ?",
             'config',
             [self::POINTS_VERSION, self::POINTS_VERSION]
         )->rowCount() === 1;
-        if (!$updated && Database::fetchColumn("SELECT 1 FROM {{table}} WHERE config_name = 'points_version'", 'config') === null) {
-            Database::query("INSERT INTO {{table}} (config_name, config_value) VALUES ('points_version', ?)", 'config', [self::POINTS_VERSION]);
+        if (!$updated && Database::fetchColumn("SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND config_name = 'points_version'", 'config') === null) {
+            Database::query("INSERT INTO {{table}} (universe_id, config_name, config_value) VALUES ({{universe}}, 'points_version', ?)", 'config', [self::POINTS_VERSION]);
             return true;
         }
         return $updated;
@@ -232,12 +234,12 @@ final class Scoreboard
     private static function claim(string $name, int $now, int $interval): bool
     {
         $claimed = Database::query(
-            'UPDATE {{table}} SET config_value = ? WHERE config_name = ? AND CAST(config_value AS UNSIGNED) <= ?',
+            'UPDATE {{table}} SET config_value = ? WHERE universe_id = {{universe}} AND config_name = ? AND CAST(config_value AS UNSIGNED) <= ?',
             'config',
             [(string) $now, $name, $now - $interval]
         )->rowCount() === 1;
-        if (!$claimed && Database::fetchColumn('SELECT 1 FROM {{table}} WHERE config_name = ?', 'config', [$name]) === null) {
-            Database::query('INSERT INTO {{table}} (config_name, config_value) VALUES (?, ?)', 'config', [$name, (string) $now]);
+        if (!$claimed && Database::fetchColumn('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND config_name = ?', 'config', [$name]) === null) {
+            Database::query('INSERT INTO {{table}} (universe_id, config_name, config_value) VALUES ({{universe}}, ?, ?)', 'config', [$name, (string) $now]);
             return true;
         }
         return $claimed;

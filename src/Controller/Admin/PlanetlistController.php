@@ -21,7 +21,7 @@ final class PlanetlistController implements \Xmke\Xnova\Http\Controller
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
 
         		$parse = $lang;
-        		$query = Database::query("SELECT `id`,`name`,`galaxy`,`system`,`planet`,`last_update` FROM {{table}} WHERE planet_type='1'", "planets");
+        		$query = Database::query("SELECT `id`,`name`,`galaxy`,`system`,`planet`,`last_update` FROM {{table}} WHERE universe_id = {{universe}} AND planet_type='1'", "planets");
         		$i = 0;
         		$parse['planets'] = "";
         		while ($u = $query->fetch(PDO::FETCH_BOTH)) {

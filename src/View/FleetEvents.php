@@ -30,10 +30,10 @@ final class FleetEvents
                     f.fleet_start_time, f.fleet_end_stay, f.fleet_end_time,
                     f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium,
                     (SELECT p.name FROM {{table}}planets AS p
-                     WHERE p.galaxy = f.fleet_start_galaxy AND p.system = f.fleet_start_system
+                     WHERE p.universe_id = {{universe}} AND p.galaxy = f.fleet_start_galaxy AND p.system = f.fleet_start_system
                        AND p.planet = f.fleet_start_planet AND p.planet_type = f.fleet_start_type LIMIT 1) AS origin_name,
                     (SELECT p.name FROM {{table}}planets AS p
-                     WHERE p.galaxy = f.fleet_end_galaxy AND p.system = f.fleet_end_system
+                     WHERE p.universe_id = {{universe}} AND p.galaxy = f.fleet_end_galaxy AND p.system = f.fleet_end_system
                        AND p.planet = f.fleet_end_planet AND p.planet_type = f.fleet_end_type LIMIT 1) AS target_name,
                     u.username AS owner_name
              FROM {{table}}fleets AS f LEFT JOIN {{table}}users AS u ON u.id = f.fleet_owner";
@@ -41,7 +41,7 @@ final class FleetEvents
 
     public static function query(string $condition, array $parameters): PDOStatement
     {
-        return Database::query(FleetEvents::select() . " WHERE {$condition}", '', $parameters);
+        return Database::query(FleetEvents::select() . " WHERE f.universe_id = {{universe}} AND ({$condition})", '', $parameters);
     }
 
     /**
@@ -54,21 +54,21 @@ final class FleetEvents
     {
         return Database::query(
             '(' . FleetEvents::select() . '
-              WHERE (f.fleet_owner = ? AND (f.fleet_start_time > ? OR f.fleet_end_stay > ? OR f.fleet_end_time > ?))
+              WHERE f.universe_id = {{universe}} AND ((f.fleet_owner = ? AND (f.fleet_start_time > ? OR f.fleet_end_stay > ? OR f.fleet_end_time > ?))
                  OR (f.fleet_target_owner = ? AND f.fleet_owner <> ? AND f.fleet_mission <> 8
-                     AND (f.fleet_start_time > ? OR (f.fleet_mission = 5 AND f.fleet_end_stay > ?))))
+                     AND (f.fleet_start_time > ? OR (f.fleet_mission = 5 AND f.fleet_end_stay > ?)))))
              UNION ALL
              (SELECT 1, i.id, i.owner, 10, i.missile_count,
                      i.attacker_galaxy, i.attacker_system, i.attacker_planet, 1,
                      i.galaxy, i.system, i.planet, 1,
                      i.impact_time, 0, 0, 0, 0, 0,
                      (SELECT p.name FROM {{table}}planets AS p
-                      WHERE p.galaxy = i.attacker_galaxy AND p.system = i.attacker_system
+                      WHERE p.universe_id = {{universe}} AND p.galaxy = i.attacker_galaxy AND p.system = i.attacker_system
                         AND p.planet = i.attacker_planet AND p.planet_type = 1 LIMIT 1),
                      (SELECT p.name FROM {{table}}planets AS p
-                      WHERE p.galaxy = i.galaxy AND p.system = i.system AND p.planet = i.planet AND p.planet_type = 1 LIMIT 1),
+                      WHERE p.universe_id = {{universe}} AND p.galaxy = i.galaxy AND p.system = i.system AND p.planet = i.planet AND p.planet_type = 1 LIMIT 1),
                      NULL
-              FROM {{table}}missile_attacks AS i WHERE i.owner = ? AND i.impact_time > ?)
+              FROM {{table}}missile_attacks AS i WHERE i.universe_id = {{universe}} AND i.owner = ? AND i.impact_time > ?)
              ORDER BY is_missile, (fleet_owner = ?) DESC, event_id',
             '', [$userId, $now, $now, $now, $userId, $userId, $now, $now, $userId, $now, $userId]
         );

@@ -78,9 +78,9 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         	$lang['Alliance_information'] = $lang['ally_info_title'];
 
         	if (isset($_GET['tag'])) {
-        		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE ally_tag=?', "alliance", [$tag]);
+        		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE universe_id = {{universe}} AND ally_tag=?', "alliance", [$tag]);
         	} elseif (is_numeric($a) && $a != 0) {
-        		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE id=?', "alliance", [$a]);
+        		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "alliance", [$a]);
         	} else {
               Page::message($lang['ally_not_found'], $lang['ally_info_title']);
         	}
@@ -142,27 +142,27 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				Page::message($lang['have_not_name'], $lang['make_alliance']);
         			}
 
-        			$tagquery = Database::fetch('SELECT 1 FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
+        			$tagquery = Database::fetch('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND ally_tag=?', 'alliance', [$_POST['atag']]);
 
         			if ($tagquery) {
         				Page::message(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['always_exist']), $lang['make_alliance']);
         			}
 
         			Database::query('INSERT INTO {{table}} SET
-			`ally_name`=?,
+			universe_id = {{universe}}, `ally_name`=?,
 			`ally_tag`=? ,
 			`ally_owner`=?,
 			`ally_owner_range`=\'Leader\',
 			`ally_members`=\'1\',
 			`ally_register_time`=?', "alliance", [$_POST['aname'], $_POST['atag'], $user['id'], time()]);
 
-        			$allyquery = Database::fetch('SELECT id, ally_name FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
+        			$allyquery = Database::fetch('SELECT id, ally_name FROM {{table}} WHERE universe_id = {{universe}} AND ally_tag=?', 'alliance', [$_POST['atag']]);
 
         			Database::query('UPDATE {{table}} SET
 			`ally_id`=?,
 			`ally_name`=?,
 			`ally_register_time`=?
-			WHERE `id`=?', "users", [$allyquery['id'], $allyquery['ally_name'], (time()), $user['id']]);
+			WHERE universe_id = {{universe}} AND `id`=?', "users", [$allyquery['id'], $allyquery['ally_name'], (time()), $user['id']]);
 
         			$page = MessageBox::form(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['ally_maked']),
 
@@ -182,7 +182,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         		if ($_POST) { // Same search as index.php?page=search
         			// searchtext
-        			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", [Database::containsPattern((string) ($_POST['searchtext'] ?? '')), Database::containsPattern((string) ($_POST['searchtext'] ?? ''))]);
+        			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE universe_id = {{universe}} AND (ally_name LIKE ? or ally_tag LIKE ?) LIMIT 30', "alliance", [Database::containsPattern((string) ($_POST['searchtext'] ?? '')), Database::containsPattern((string) ($_POST['searchtext'] ?? ''))]);
 
         			if ($search->rowCount() != 0) {
         				$template = Template::get('alliance_searchresult_row');
@@ -209,7 +209,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
         		}
         		// Fetch the alliance details.
-        		$allyrow = Database::fetch('SELECT ally_tag,ally_request FROM {{table}} WHERE id=?', "alliance", [(intval($_GET['allyid']))]);
+        		$allyrow = Database::fetch('SELECT ally_tag,ally_request FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "alliance", [(intval($_GET['allyid']))]);
 
         		if (!$allyrow) {
         			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
@@ -218,7 +218,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		extract($allyrow);
 
         		if (($_POST['further'] ?? '') == $lang['Send']) { // Same search as index.php?page=search
-        			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE universe_id = {{universe}} AND `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
         			// Show the success message.
         			Page::message($lang['apply_registered'], $lang['your_apply']);
         			// Show the failure message.
@@ -240,11 +240,11 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         	if ($user['ally_request'] != 0) { // Waiting for an answer to the application
         		// Look up the alliance tag.
-        		$allyquery = Database::fetch('SELECT ally_tag FROM {{table}} WHERE id=? ORDER BY `id`', "alliance", [(intval($user['ally_request']))]);
+        		$allyquery = Database::fetch('SELECT ally_tag FROM {{table}} WHERE universe_id = {{universe}} AND id=? ORDER BY `id`', "alliance", [(intval($user['ally_request']))]);
 
         		extract($allyquery);
         		if ($_POST['bcancel']) {
-        			Database::query('UPDATE {{table}} SET `ally_request`=0 WHERE `id`=?', "users", [$user['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_request`=0 WHERE universe_id = {{universe}} AND `id`=?', "users", [$user['id']]);
 
         			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Canceled_a_request_text']);
         			$lang['button_text'] = $lang['Ok'];
@@ -269,13 +269,13 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         	// The number of pending applications comes with the alliance row.
         	$ally = Database::fetch(
-        		'SELECT a.*, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.ally_request = a.id) AS request_count
-		 FROM {{table}}alliance AS a WHERE a.id = ?',
+        		'SELECT a.*, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.universe_id = {{universe}} AND r.ally_request = a.id) AS request_count
+		 FROM {{table}}alliance AS a WHERE a.universe_id = {{universe}} AND a.id = ?',
         		'', [$user['ally_id']]
         	);
         	if ($ally === null) {
         		// The alliance no longer exists: detach the player.
-        		Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0, `ally_request` = 0 WHERE `id` = ?', 'users', [$user['id']]);
+        		Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0, `ally_request` = 0 WHERE universe_id = {{universe}} AND `id` = ?', 'users', [$user['id']]);
         		Page::message($lang['ally_notexist'], $lang['your_alliance']);
         	}
 
@@ -304,8 +304,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		// Leave the alliance (the member count used to stay unchanged).
         		if ($yes == 1 && Request::isPost()) {
         			Database::transaction(static function () use ($user, $ally): void {
-        				Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0 WHERE `id` = ?', 'users', [$user['id']]);
-        				Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE `id` = ?', 'alliance', [$ally['id']]);
+        				Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0 WHERE universe_id = {{universe}} AND `id` = ?', 'users', [$user['id']]);
+        				Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE universe_id = {{universe}} AND `id` = ?', 'alliance', [$ally['id']]);
         			});
         			$lang['Go_out_welldone'] = str_replace("%s", $allianceName, $lang['Go_out_welldone']);
         			$page = MessageBox::form($lang['Go_out_welldone'], "<br>", 'index.php?page=alliance', $lang['Ok']);
@@ -355,7 +355,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     "SELECT u.id, u.username, u.galaxy, u.system, u.planet, u.ally_rank_id, u.ally_register_time, u.onlinetime,
                     (SELECT s.total_points FROM {{table}}statpoints AS s
                      WHERE s.stat_type = 1 AND s.stat_code = 1 AND s.id_owner = u.id LIMIT 1) AS total_points
-             FROM {{table}}users AS u WHERE u.ally_id = ?{$sortSql}",
+             FROM {{table}}users AS u WHERE u.universe_id = {{universe}} AND u.ally_id = ?{$sortSql}",
                     '', [$user['ally_id']]
                 );
         		// Count the members.
@@ -405,7 +405,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		}
 
         		if ($i != $ally['ally_members']) {
-        			Database::query('UPDATE {{table}} SET `ally_members`=? WHERE `id`=?', 'alliance', [$i, $ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_members`=? WHERE universe_id = {{universe}} AND `id`=?', 'alliance', [$i, $ally['id']]);
         		}
 
         		$parse = $lang;
@@ -432,15 +432,15 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			$_POST['text'] = strip_tags($_POST['text']);
 
         			if ($_POST['r'] == 0) {
-        				$sq = Database::query('SELECT id,username FROM {{table}} WHERE ally_id=?', "users", [$user['ally_id']]);
+        				$sq = Database::query('SELECT id,username FROM {{table}} WHERE universe_id = {{universe}} AND ally_id=?', "users", [$user['ally_id']]);
         			} else {
-        				$sq = Database::query('SELECT id,username FROM {{table}} WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
+        				$sq = Database::query('SELECT id,username FROM {{table}} WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
         			}
         			// Loop through the recipients.
         			$list = '';
         			while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
         				Database::query('INSERT INTO {{table}} SET
-				`message_owner`=?,
+				universe_id = {{universe}}, `message_owner`=?,
 				`message_sender`=? ,
 				`message_time`=?,
 				`message_type`=\'2\',
@@ -451,8 +451,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				$list .= "<br>" . Html::escape($u['username']) . " ";
         			}
 
-        			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
-        			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
+        			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
+        			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
         			/* Confirmation listing the recipients. */
         			$page = MessageBox::form($lang['Circular_sended'], $lang['ally_circular_recipients'] . $list, "index.php?page=alliance", $lang['Ok'], true);
         			Page::display($page, $lang['Send_circular_mail']);
@@ -492,7 +492,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			$ranks = serialize($allianceRanks);
 
-        			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ranks, $ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ranks, $ally['id']]);
 
         			$goto = "index.php?" . ($_SERVER["QUERY_STRING"] ?? "page=alliance");
 
@@ -566,7 +566,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			$ranks = serialize($ally_ranks_new);
 
-        			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ranks, $ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ranks, $ally['id']]);
 
         			$goto = "index.php?" . ($_SERVER["QUERY_STRING"] ?? "page=alliance");
 
@@ -579,7 +579,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			unset($ally_ranks[$d]);
         			$ally['ally_rank'] = serialize($ally_ranks);
 
-        			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE `id`=?', "alliance", [$ally['ally_rank'], $ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ally['ally_rank'], $ally['id']]);
         		}
 
         		if (empty($ally_ranks)) { // No ranks defined
@@ -666,25 +666,25 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 			`ally_image`=?,
 			`ally_web`=?,
 			`ally_request_notallow`=?
-			WHERE `id`=?', "alliance", [$ally['ally_owner_range'], $ally['ally_image'], $ally['ally_web'], $ally['ally_request_notallow'], $ally['id']]);
+			WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ally['ally_owner_range'], $ally['ally_image'], $ally['ally_web'], $ally['ally_request_notallow'], $ally['id']]);
         		} elseif (!empty($_POST['t'])) {
         			if ($t == 3) {
         				$ally['ally_request'] = strip_tags($_POST['text']);
 
         				Database::query('UPDATE {{table}} SET
 				`ally_request`=?
-				WHERE `id`=?', "alliance", [$ally['ally_request'], $ally['id']]);
+				WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ally['ally_request'], $ally['id']]);
         			} elseif ($t == 2) {
         				$ally['ally_text'] = strip_tags($_POST['text']);
         				Database::query('UPDATE {{table}} SET
 				`ally_text`=?
-				WHERE `id`=?', "alliance", [$ally['ally_text'], $ally['id']]);
+				WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ally['ally_text'], $ally['id']]);
         			} else {
         				$ally['ally_description'] = strip_tags($_POST['text']);
 
         				Database::query('UPDATE {{table}} SET
 				`ally_description`=?
-				WHERE `id`=?', "alliance", [$ally['ally_description'], $ally['id']]);
+				WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ally['ally_description'], $ally['id']]);
         			}
         		}
         		/* Show the form of the text selected by $t. */
@@ -726,7 +726,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     $successor = filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
                     $transfer = Database::query(
                         'UPDATE {{table}}alliance AS a JOIN {{table}}users AS u ON u.ally_id = a.id
-                 SET a.ally_owner = u.id WHERE a.id = ? AND a.ally_owner = ? AND u.id = ? AND u.ally_request = 0',
+                 SET a.ally_owner = u.id WHERE a.universe_id = {{universe}} AND u.universe_id = {{universe}} AND a.id = ? AND a.ally_owner = ? AND u.id = ? AND u.ally_request = 0',
                         '', [$ally['id'], $user['id'], $successor ?: 0]
                     );
                     if ($transfer->rowCount() === 0) {
@@ -736,7 +736,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     header('Location: index.php?page=alliance');
                     exit;
                 }
-                $selection = Database::query('SELECT id, username FROM {{table}} WHERE ally_id = ? AND ally_request = 0 AND id <> ?', 'users', [$ally['id'], $user['id']]);
+                $selection = Database::query('SELECT id, username FROM {{table}} WHERE universe_id = {{universe}} AND ally_id = ? AND ally_request = 0 AND id <> ?', 'users', [$ally['id'], $user['id']]);
                 $select = '';
                 while ($member = $selection->fetch(PDO::FETCH_ASSOC)) {
                     $select .= '<option value="' . (int) $member['id'] . '">' . htmlspecialchars($member['username']) . '</option>';
@@ -758,7 +758,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 if ($kick !== 0) {
                     Database::query(
                         "UPDATE {{table}} SET ally_id = 0, ally_name = '', ally_rank_id = 0
-                 WHERE id = ? AND ally_id = ? AND id <> ?",
+                 WHERE universe_id = {{universe}} AND id = ? AND ally_id = ? AND id <> ?",
                         'users', [$kick, $ally['id'], $ally['ally_owner']]
                     );
                 } elseif (isset($_POST['newrang'])) {
@@ -768,7 +768,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                         Page::message($lang['Denied_access'], $lang['Members_list']);
                     }
                     Database::query(
-                        'UPDATE {{table}} SET ally_rank_id = ? WHERE id = ? AND ally_id = ? AND id <> ?',
+                        'UPDATE {{table}} SET ally_rank_id = ? WHERE universe_id = {{universe}} AND id = ? AND ally_id = ? AND id <> ?',
                         'users', [$rank, $id, $ally['id'], $ally['ally_owner']]
                     );
                 }
@@ -802,7 +802,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     "SELECT u.id, u.username, u.galaxy, u.system, u.planet, u.ally_rank_id, u.ally_register_time, u.onlinetime,
                     (SELECT s.total_points FROM {{table}}statpoints AS s
                      WHERE s.stat_type = 1 AND s.stat_code = 1 AND s.id_owner = u.id LIMIT 1) AS total_points
-             FROM {{table}}users AS u WHERE u.ally_id = ?{$sortSql}",
+             FROM {{table}}users AS u WHERE u.universe_id = {{universe}} AND u.ally_id = ?{$sortSql}",
                     '', [$user['ally_id']]
                 );
         		// Count the members.
@@ -875,7 +875,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		}
 
         		if ($i != $ally['ally_members']) {
-        			Database::query('UPDATE {{table}} SET `ally_members`=? WHERE `id`=?', 'alliance', [$i, $ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_members`=? WHERE universe_id = {{universe}} AND `id`=?', 'alliance', [$i, $ally['id']]);
         		}
 
         		$lang['memberslist'] = $page_list;
@@ -897,7 +897,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     $accept = $action === 'Accepter';
                     $application = Database::query(
                         "UPDATE {{table}} SET ally_name = ?, ally_id = ?, ally_rank_id = 0, ally_request = 0, ally_request_text = ''
-                 WHERE id = ? AND ally_request = ? AND ally_id = 0",
+                 WHERE universe_id = {{universe}} AND id = ? AND ally_request = ? AND ally_id = 0",
                         'users', [$accept ? $ally['ally_name'] : '', $accept ? $ally['id'] : 0, $show, $ally['id']]
                     );
                     if ($application->rowCount() !== 1) {
@@ -905,7 +905,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                         Page::message($lang['Denied_access'], $lang['Check_the_requests']);
                     }
                     if ($accept) {
-                        Database::query('UPDATE {{table}} SET ally_members = ally_members + 1 WHERE id = ?', 'alliance', [$ally['id']]);
+                        Database::query('UPDATE {{table}} SET ally_members = ally_members + 1 WHERE universe_id = {{universe}} AND id = ?', 'alliance', [$ally['id']]);
                     }
                     $subject = $accept ? 'vous a acceptee!' : 'vous a refuse!';
                     $reason = is_string($_POST['text'] ?? null) ? strip_tags($_POST['text']) : '';
@@ -920,7 +920,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		$row = Template::get('alliance_admin_request_row');
         		$i = 0;
         		$parse = $lang;
-        		$query = Database::query('SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
+        		$query = Database::query('SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE universe_id = {{universe}} AND ally_request=?', 'users', [$ally['id']]);
         		while ($r = $query->fetch(PDO::FETCH_BOTH)) {
         			// Collect the selected applicant's details.
         			if ($show !== 0 && $r['id'] == $show) {
@@ -967,8 +967,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		if ($_POST['newname']) {
         			// A new name was submitted.
         			$ally['ally_name'] = strip_tags($_POST['newname']);
-        			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE `id` = ?;', 'alliance', [$ally['ally_name'], $user['ally_id']]);
-        			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE `ally_id` = ?;', 'users', [$ally['ally_name'], $ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'alliance', [$ally['ally_name'], $user['ally_id']]);
+        			Database::query('UPDATE {{table}} SET `ally_name` = ? WHERE universe_id = {{universe}} AND `ally_id` = ?;', 'users', [$ally['ally_name'], $ally['id']]);
         		}
 
         		$parse['question']           = str_replace('%s', htmlspecialchars($ally['ally_name']), $lang['How_you_will_call_the_alliance_in_the_future']);
@@ -992,7 +992,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		if ($_POST['newtag']) {
         			// A new tag was submitted.
         			$ally['ally_tag'] = strip_tags($_POST['newtag']);
-        			Database::query('UPDATE {{table}} SET `ally_tag` = ? WHERE `id` = ?;', 'alliance', [$ally['ally_tag'], $user['ally_id']]);
+        			Database::query('UPDATE {{table}} SET `ally_tag` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'alliance', [$ally['ally_tag'], $user['ally_id']]);
         		}
 
         		$parse['question']           = str_replace('%s', htmlspecialchars($ally['ally_tag']), $lang['How_you_will_call_the_alliance_in_the_future']);
@@ -1016,10 +1016,10 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			exit;
         		}
         		Database::transaction(static function () use ($ally): void {
-        			Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0 WHERE `ally_id` = ?', 'users', [$ally['id']]);
-        			Database::query('UPDATE {{table}} SET `ally_request` = 0, `ally_request_text` = \'\' WHERE `ally_request` = ?', 'users', [$ally['id']]);
-        			Database::query('DELETE FROM {{table}} WHERE `stat_type` = 2 AND `id_owner` = ?', 'statpoints', [$ally['id']]);
-        			Database::query('DELETE FROM {{table}} WHERE id = ?', 'alliance', [$ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0 WHERE universe_id = {{universe}} AND `ally_id` = ?', 'users', [$ally['id']]);
+        			Database::query('UPDATE {{table}} SET `ally_request` = 0, `ally_request_text` = \'\' WHERE universe_id = {{universe}} AND `ally_request` = ?', 'users', [$ally['id']]);
+        			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = 2 AND `id_owner` = ?', 'statpoints', [$ally['id']]);
+        			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'alliance', [$ally['id']]);
         		});
         		header('Location: index.php?page=alliance');
         		exit;

@@ -69,7 +69,7 @@ final class FleetArrival
             $coordinates[] = $FleetRow[$location . $coordinate];
         }
         $planet = Database::fetch(
-            'SELECT id, id_owner FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1 FOR UPDATE',
+            'SELECT id, id_owner FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1 FOR UPDATE',
             'planets', $coordinates
         );
 
@@ -85,7 +85,7 @@ final class FleetArrival
         }
 
         Database::query(
-            'UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE `id` = ?',
+            'UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE universe_id = {{universe}} AND `id` = ?',
             'planets', [...$parameters, $planet['id']]
         );
     }
@@ -122,7 +122,7 @@ final class FleetArrival
         $location = $Start ? 'fleet_start_' : 'fleet_end_';
         Database::query(
             'UPDATE {{table}} SET `metal` = `metal` + ?, `crystal` = `crystal` + ?, `deuterium` = `deuterium` + ?
-             WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1;',
+             WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? LIMIT 1;',
             'planets',
             [
                 $FleetRow['fleet_resource_metal'], $FleetRow['fleet_resource_crystal'], $FleetRow['fleet_resource_deuterium'],

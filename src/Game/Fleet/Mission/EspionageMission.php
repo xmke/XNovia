@@ -26,7 +26,7 @@ final class EspionageMission implements FleetMission
     		// Probes on their way back home.
     		if ($FleetRow['fleet_end_time'] <= time()) {
     			FleetArrival::restore($FleetRow, true);
-    			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
     		}
     		return;
     	}
@@ -38,20 +38,20 @@ final class EspionageMission implements FleetMission
     	$LS    = $Ships[210] ?? 0;
     	if ($LS < 1) {
     		// Nothing able to spy: just send the fleet back.
-    		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+    		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     		return;
     	}
 
     	$CurrentUserID = $FleetRow['fleet_owner'];
-    	$CurrentUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentUserID]));
-    	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
-    	$CurrentPlanet = Database::fetch('SELECT `name`, `galaxy`, `system`, `planet` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
+    	$CurrentUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUserID]));
+    	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+    	$CurrentPlanet = Database::fetch('SELECT `name`, `galaxy`, `system`, `planet` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
     	if ($TargetPlanet === null || $CurrentUser === null || empty($TargetPlanet['id_owner'])) {
-    		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+    		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     		return;
     	}
     	$TargetUserID = $TargetPlanet['id_owner'];
-    	$TargetUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]));
+    	$TargetUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$TargetUserID]));
 
     	// Bring the target's resources up to date before reporting them.
     	ResourceUpdate::update($TargetUser, $TargetPlanet, time());
@@ -107,11 +107,11 @@ final class EspionageMission implements FleetMission
 
     	if ($ProbesLost) {
     		// Destroyed probes leave a crystal debris field.
-    		Database::query('UPDATE {{table}} SET `crystal` = `crystal` + ? WHERE `id_planet` = ?;', 'galaxy', [$LS * 300, $TargetPlanet['id']]);
-    		Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+    		Database::query('UPDATE {{table}} SET `crystal` = `crystal` + ? WHERE universe_id = {{universe}} AND `id_planet` = ?;', 'galaxy', [$LS * 300, $TargetPlanet['id']]);
+    		Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     		(new ScoreChange())->unitSet($Ships, -1)->apply((int) $FleetRow['fleet_owner']);
     	} else {
-    		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+    		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     	}
     }
 }

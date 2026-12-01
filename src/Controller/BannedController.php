@@ -23,7 +23,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
 
         $parse = $lang;
 
-        $query = Database::query("SELECT who, theme, `time`, longer, author FROM {{table}} ORDER BY `id`;", 'banned');
+        $query = Database::query("SELECT who, theme, `time`, longer, author FROM {{table}} WHERE universe_id = {{universe}} ORDER BY `id`;", 'banned');
         $i=0;
         //@todo template dynamique Mustache
         $parse['banned'] = "";

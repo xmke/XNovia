@@ -22,6 +22,6 @@ final class Player
         if (!is_array($player) || !isset($player['id']) || array_key_exists('spy_tech', $player)) {
             return $player;
         }
-        return $player + (Database::fetch('SELECT * FROM {{table}} WHERE `uid` = ? LIMIT 1;', 'users_tech', [$player['id']]) ?? []);
+        return $player + (Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `uid` = ? LIMIT 1;', 'users_tech', [$player['id']]) ?? []);
     }
 }

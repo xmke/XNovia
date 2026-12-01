@@ -24,7 +24,7 @@ final class AnnouncementsController implements \Xmke\Xnova\Http\Controller
         $action = (string) ($_GET['action'] ?? '');
 
         if ($action === 'delete' && Request::isPost()) {
-            Database::query('DELETE FROM {{table}} WHERE id = ? AND user = ?', 'announcements', [(int) ($_POST['id'] ?? 0), $user['username']]);
+            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user = ?', 'announcements', [(int) ($_POST['id'] ?? 0), $user['username']]);
             header('Location: index.php?page=announcements', true, 303);
             exit;
         }
@@ -38,7 +38,7 @@ final class AnnouncementsController implements \Xmke\Xnova\Http\Controller
                 Page::message($lang['ann_invalid'] . '<br><br><a href="index.php?page=announcements">' . $lang['ann_back'] . '</a>', $lang['ann_title']);
             }
             Database::query(
-                'INSERT INTO {{table}} SET user = ?, galaxy = ?, `system` = ?, metal_offered = ?, crystal_offered = ?, deuterium_offered = ?,
+                'INSERT INTO {{table}} SET universe_id = {{universe}}, user = ?, galaxy = ?, `system` = ?, metal_offered = ?, crystal_offered = ?, deuterium_offered = ?,
          metal_wanted = ?, crystal_wanted = ?, deuterium_wanted = ?',
                 'announcements', [$user['username'], $planetrow['galaxy'], $planetrow['system'], ...$amounts]
             );
@@ -61,7 +61,7 @@ final class AnnouncementsController implements \Xmke\Xnova\Http\Controller
 
         $announcements = Database::query(
             'SELECT id, user, galaxy, `system`, metal_offered, crystal_offered, deuterium_offered, metal_wanted, crystal_wanted, deuterium_wanted
-     FROM {{table}} ORDER BY id DESC LIMIT 200',
+     FROM {{table}} WHERE universe_id = {{universe}} ORDER BY id DESC LIMIT 200',
             'announcements'
         );
         $page = '<br><table width="600">'

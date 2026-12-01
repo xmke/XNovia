@@ -46,7 +46,7 @@ final class PhalanxController implements \Xmke\Xnova\Http\Controller
                 }
                 [$Galaxy, $System, $Planet, $PlType] = $coordinates;
                 $TargetInfo = Database::fetch(
-                    'SELECT id_owner FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?',
+                    'SELECT id_owner FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?',
                     'planets', $coordinates
                 );
                 if ($TargetInfo === null) {
@@ -65,7 +65,7 @@ final class PhalanxController implements \Xmke\Xnova\Http\Controller
                 $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
                 // Each scan costs deuterium: only a link from the galaxy view (with the token) may trigger it.
                 Csrf::requireToken();
-                $debited = Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ? AND deuterium >= 10000', 'planets', [$PhalanxMoon['id']])->rowCount() === 1;
+                $debited = Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE universe_id = {{universe}} AND id = ? AND deuterium >= 10000', 'planets', [$PhalanxMoon['id']])->rowCount() === 1;
                    if ($debited) {
                     $parse['phl_er_deuter'] = '';
 

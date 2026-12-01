@@ -53,7 +53,7 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
                         $ViewPage = 1;
                     }
                 } elseif ($Next   == true) {
-                    $Mess      = Database::fetch('SELECT COUNT(*) AS `max` FROM {{table}} WHERE `message_type` = ?;', 'messages', [$Selected]);
+                    $Mess      = Database::fetch('SELECT COUNT(*) AS `max` FROM {{table}} WHERE universe_id = {{universe}} AND `message_type` = ?;', 'messages', [$Selected]);
                     $MaxPage   = ceil ( ($Mess['max'] / 25) );
                     $CurrPage += 1;
                     if ($CurrPage <= $MaxPage) {
@@ -64,7 +64,7 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
                 } elseif ($DelSel == true) {
                     foreach ((array) ($_POST['sele'] ?? []) as $MessId => $Value) {
                         if ($Value === "on" && filter_var($MessId, FILTER_VALIDATE_INT)) {
-                            Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$MessId]);
+                            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_id` = ?;', 'messages', [$MessId]);
                         }
                     }
                 } elseif ($DelDat == true) {
@@ -73,12 +73,12 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
                     $SelYear   = $_POST['selyear'];
                     $LimitDate = mktime (0,0,0, $SelMonth, $SelDay, $SelYear );
                     if ($LimitDate != false) {
-                        Database::query('DELETE FROM {{table}} WHERE `message_time` <= ?;', 'messages', [$LimitDate]);
-                        Database::query('DELETE FROM {{table}} WHERE `time` <= ?;', 'combat_reports', [$LimitDate]);
+                        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_time` <= ?;', 'messages', [$LimitDate]);
+                        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `time` <= ?;', 'combat_reports', [$LimitDate]);
                     }
                 }
 
-                $Mess     = Database::fetch('SELECT COUNT(*) AS `max` FROM {{table}} WHERE `message_type` = ?;', 'messages', [$Selected]);
+                $Mess     = Database::fetch('SELECT COUNT(*) AS `max` FROM {{table}} WHERE universe_id = {{universe}} AND `message_type` = ?;', 'messages', [$Selected]);
                 $MaxPage  = ceil ( ($Mess['max'] / 25) );
 
         		$parse = $lang + ['csrf_token' => Csrf::token()];
@@ -111,7 +111,7 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
         		$parse['mlst_title'] = $lang['mlst_title'];
 
         		$StartRec           = max(0, ($ViewPage - 1) * 25);
-        		$Messages           = Database::query('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_type`, m.`message_text`, m.`message_time`, u.`username` AS owner_name FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` WHERE m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$Selected, $StartRec]);
+        		$Messages           = Database::query('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_type`, m.`message_text`, m.`message_time`, u.`username` AS owner_name FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` WHERE m.universe_id = {{universe}} AND m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$Selected, $StartRec]);
         		while ($row = $Messages->fetch(PDO::FETCH_ASSOC)) {
         			$bloc['mlst_id']      = $row['message_id'];
         			$bloc['mlst_from']    = $row['message_from'];
@@ -126,7 +126,7 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
         		$display            = $MustacheEngine->render($BodyTpl , $parse);
 
         		if (isset($_POST['delit'])) {
-        			Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$_POST['delit']]);
+        			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_id` = ?;', 'messages', [$_POST['delit']]);
         			Page::adminMessage($lang['mlst_mess_del'] ." ( ". (int) $_POST['delit'] ." )", $lang['mlst_title']);
         		}
         		Page::display($display, $lang['mlst_title'], false, true);

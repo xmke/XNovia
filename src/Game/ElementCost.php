@@ -128,7 +128,7 @@ final class ElementCost
         }
         $column = Database::identifier((string) GameData::column(Element::ID_BUILDING_RESEARCH_LAB));
         $labs = Database::query(
-            "SELECT {$column} FROM {{table}} WHERE id_owner = ? AND id <> ? ORDER BY {$column} DESC LIMIT ?;",
+            "SELECT {$column} FROM {{table}} WHERE universe_id = {{universe}} AND id_owner = ? AND id <> ? ORDER BY {$column} DESC LIMIT ?;",
             'planets',
             [$user['id'], $planet['id'], $network],
         );

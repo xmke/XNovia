@@ -31,7 +31,7 @@ final class DeclareListController implements \Xmke\Xnova\Http\Controller
         		$PageTPL = Template::get('admin/declarelist_body');
         		$RowsTPL = Template::get('admin/declarelist_rows');
 
-        		$query   = Database::query("SELECT declarator_name, declarator, declared_1, declared_2, declared_3, reason FROM {{table}} ORDER BY `declarator` DESC", 'declared');
+        		$query   = Database::query("SELECT declarator_name, declarator, declared_1, declared_2, declared_3, reason FROM {{table}} WHERE universe_id = {{universe}} ORDER BY `declarator` DESC", 'declared');
 
         		$parse                 = $lang;
         		$parse['adm_ul_table'] = "";

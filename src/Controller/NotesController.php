@@ -38,14 +38,14 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         	$text = is_string($_POST['text'] ?? null) && trim($_POST['text']) !== '' ? strip_tags($_POST['text']) : $lang['NoText'];
 
         	if($s ==1){
-        		Database::query('INSERT INTO {{table}} SET owner=?, time=?, priority=?, title=?, text=?', "notes", [$user['id'], $time, $priority, $title, $text]);
+        		Database::query('INSERT INTO {{table}} SET universe_id = {{universe}}, owner=?, time=?, priority=?, title=?, text=?', "notes", [$user['id'], $time, $priority, $title, $text]);
         		Page::message($lang['NoteAdded'], $lang['Please_Wait']);
         	}elseif($s == 2){
         		/* The edited note must belong to the player */
         		$id = isset($_POST['n']) ? intval($_POST['n']) : 0;
 
                 $updated = Database::query(
-                    'UPDATE {{table}} SET time=?, priority=?, title=?, text=? WHERE id=? AND owner=?',
+                    'UPDATE {{table}} SET time=?, priority=?, title=?, text=? WHERE universe_id = {{universe}} AND id=? AND owner=?',
                     'notes', [$time, $priority, $title, $text, $id, $user['id']]
                 );
                 if ($updated->rowCount() === 0) {
@@ -67,7 +67,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
             if ($ids !== []) {
                 $placeholders = implode(', ', array_fill(0, count($ids), '?'));
                 $deleted = Database::query(
-                    "DELETE FROM {{table}} WHERE owner = ? AND id IN ({$placeholders})",
+                    "DELETE FROM {{table}} WHERE universe_id = {{universe}} AND owner = ? AND id IN ({$placeholders})",
                     'notes', [$user['id'], ...$ids]
                 )->rowCount();
             }
@@ -101,7 +101,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         	}
         	elseif($a == 2){//editar
         		/* Note display and edit form */
-        		$note = Database::fetch('SELECT id, title, text, priority FROM {{table}} WHERE owner=? AND id=?', 'notes', [$user['id'], $n]);
+        		$note = Database::fetch('SELECT id, title, text, priority FROM {{table}} WHERE universe_id = {{universe}} AND owner=? AND id=?', 'notes', [$user['id'], $n]);
 
         		if(!$note){ Page::message($lang['notpossiblethisway'], $lang['Error']); }
 
@@ -127,7 +127,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         	}
         	else{//default
 
-        		$notes_query = Database::query("SELECT id, time, priority, title, CHAR_LENGTH(COALESCE(text, '')) AS text_length FROM {{table}} WHERE owner=? ORDER BY time DESC", 'notes', [$user['id']]);
+        		$notes_query = Database::query("SELECT id, time, priority, title, CHAR_LENGTH(COALESCE(text, '')) AS text_length FROM {{table}} WHERE universe_id = {{universe}} AND owner=? ORDER BY time DESC", 'notes', [$user['id']]);
         		// List of the player's notes
         		$count = 0;
         		$parse=$lang;

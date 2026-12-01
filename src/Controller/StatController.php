@@ -76,7 +76,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
 
         	$LastPage = 0;
         	if ($who == 2) {
-        		$MaxAllys = Database::fetch("SELECT COUNT(*) AS `count` FROM {{table}} WHERE 1;", 'alliance');
+        		$MaxAllys = Database::fetch("SELECT COUNT(*) AS `count` FROM {{table}} WHERE universe_id = {{universe}} AND 1;", 'alliance');
         		if ($MaxAllys['count'] > 100) {
         			$LastPage = floor($MaxAllys['count'] / 100);
         		}
@@ -94,7 +94,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
                     a.ally_tag, a.ally_name, a.ally_members
              FROM {{table}}statpoints AS s
              LEFT JOIN {{table}}alliance AS a ON a.id = s.id_owner
-             WHERE s.stat_type = 2 AND s.stat_code = 1
+             WHERE s.universe_id = {{universe}} AND s.stat_type = 2 AND s.stat_code = 1
              ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
                     '', [$offset]
                 );
@@ -133,7 +133,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
                     u.username, u.id, u.ally_name
              FROM {{table}}statpoints AS s
              LEFT JOIN {{table}}users AS u ON s.id_owner = u.id
-             WHERE s.stat_type = 1 AND s.stat_code = 1
+             WHERE s.universe_id = {{universe}} AND s.stat_type = 1 AND s.stat_code = 1
              ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
                     '', [$offset]
                 );

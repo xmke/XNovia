@@ -18,10 +18,10 @@ final class ColonizationMission implements FleetMission
     {
     	global $lang, $resource;
 
-    	$iPlanetCount = Database::fetch('SELECT count(*) AS PlanetCount FROM {{table}} WHERE `id_owner` = ? AND `planet_type` = \'1\'', 'planets', [$FleetRow['fleet_owner']]);
+    	$iPlanetCount = Database::fetch('SELECT count(*) AS PlanetCount FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? AND `planet_type` = \'1\'', 'planets', [$FleetRow['fleet_owner']]);
     	if ($FleetRow['fleet_mess'] == 0) {
     		// Check whether the fleet is on its outbound leg.
-    		$iGalaxyPlace = Database::fetch('SELECT count(*) FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
+    		$iGalaxyPlace = Database::fetch('SELECT count(*) FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
     		$TargetAdress = sprintf ($lang['sys_adress_planet'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
     		if ($iGalaxyPlace[0] == 0) {
     			// The planet slot is still available.
@@ -29,7 +29,7 @@ final class ColonizationMission implements FleetMission
     			if ($iPlanetCount[0] >= MAX_PLAYER_PLANETS) {
     				$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_maxcolo'] . MAX_PLAYER_PLANETS . $lang['sys_colo_planet'];
     				Mailbox::send( $FleetRow['fleet_owner'], 1, $FleetRow['fleet_start_time'], 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'], $TheMessage);
-    				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    				Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     			} else {
     				$NewOwnerPlanet = PlanetFactory::createPlanet($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_owner'], $lang['sys_colo_defaultname'], false);
     				if ( $NewOwnerPlanet == true ) {
@@ -38,7 +38,7 @@ final class ColonizationMission implements FleetMission
     					// Remove one colony ship (208) from the fleet
     					(new ScoreChange())->units(208, -1)->apply((int) $FleetRow['fleet_owner']);
     					if ($FleetRow['fleet_amount'] == 1) {
-    						Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
+    						Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
     					} else {
     						$CurrentFleet = explode(";", $FleetRow['fleet_array']);
     						$NewFleet     = "";
@@ -60,13 +60,13 @@ final class ColonizationMission implements FleetMission
     						$QryUpdateFleet .= "`fleet_array` = ?, ";
     						$QryUpdateFleet .= "`fleet_amount` = `fleet_amount` - 1, ";
     						$QryUpdateFleet .= "`fleet_mess` = '1' ";
-    						$QryUpdateFleet .= "WHERE `fleet_id` = ?;";
+    						$QryUpdateFleet .= "WHERE universe_id = {{universe}} AND `fleet_id` = ?;";
     						Database::query($QryUpdateFleet, 'fleets', [$NewFleet, $FleetRow["fleet_id"]]);
     					}
     				} else {
     					$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_badpos'];
     					Mailbox::send( $FleetRow['fleet_owner'], 1, $FleetRow['fleet_start_time'], 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'], $TheMessage);
-    					Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    					Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				}
     			}
     		} else {
@@ -74,14 +74,14 @@ final class ColonizationMission implements FleetMission
     			$TheMessage = $lang['sys_colo_arrival'] . $TargetAdress . $lang['sys_colo_notfree'];
     			Mailbox::send( $FleetRow['fleet_owner'], 1, $FleetRow['fleet_end_time'], 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'], $TheMessage);
     			// Update the fleet so it returns home.
-    			Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
 
     		}
     	} else {
     		if ($FleetRow['fleet_end_time'] <= time()) {
     		// Fleet return
     		FleetArrival::restore( $FleetRow, true );
-    		Database::query('DELETE FROM {{table}} WHERE fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
+    		Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id=?', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}
     }

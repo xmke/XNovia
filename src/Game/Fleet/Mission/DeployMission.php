@@ -20,7 +20,7 @@ final class DeployMission implements FleetMission
     	if ($FleetRow['fleet_mess'] == 0) {
     		if ($FleetRow['fleet_start_time'] <= time()) {
     			$QryGetTargetPlanet   = "SELECT id_owner FROM {{table}} ";
-    			$QryGetTargetPlanet  .= "WHERE ";
+    			$QryGetTargetPlanet  .= "WHERE universe_id = {{universe}} AND ";
     			$QryGetTargetPlanet  .= "`galaxy` = ? AND ";
     			$QryGetTargetPlanet  .= "`system` = ? AND ";
     			$QryGetTargetPlanet  .= "`planet` = ? AND ";
@@ -39,7 +39,7 @@ final class DeployMission implements FleetMission
 
     			Mailbox::send( $TargetUserID, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_qg'], $lang['sys_stay_mess_stay'], $TargetMessage);
     			FleetArrival::restore( $FleetRow, false );
-    			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	} else {
     		if ($FleetRow['fleet_end_time'] <= time()) {
@@ -54,7 +54,7 @@ final class DeployMission implements FleetMission
 
     			Mailbox::send( $FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 5, $lang['sys_mess_qg'], $lang['sys_mess_fleetback'], $TargetMessage);
     			FleetArrival::restore( $FleetRow, true );
-    			Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
+    			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
     		}
     	}
     }

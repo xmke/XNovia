@@ -29,7 +29,7 @@ final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
 
         		$r = strip_tags($_POST['n']).",".intval($_POST['g'] ?? 0).",".intval($_POST['s'] ?? 0).",".intval($_POST['p'] ?? 0).",".intval($_POST['t'] ?? 0)."\r\n";
         		$user['fleet_shortcut'] .= $r;
-        		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
+        		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE universe_id = {{universe}} AND id=?', "users", [$user['fleet_shortcut'], $user['id']]);
         		Page::message($lang['shortcut_saved'], $lang['shortcut_save']);
         	}
         	$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
@@ -63,7 +63,7 @@ final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
         		if(!empty($_POST["delete"])){
         			unset($shortcuts[$a]);
         			$user['fleet_shortcut'] =  implode("\r\n",$shortcuts);
-        			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
+        			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE universe_id = {{universe}} AND id=?', "users", [$user['fleet_shortcut'], $user['id']]);
         			Page::message($lang['shortcut_deleted'], $lang['shortcut_delete']);
         		}
         		else{
@@ -75,7 +75,7 @@ final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
         			$r[4] = intval($_POST['t'] ?? 0);
         			$shortcuts[$a] = implode(",",$r);
         			$user['fleet_shortcut'] =  implode("\r\n",$shortcuts);
-        			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
+        			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE universe_id = {{universe}} AND id=?', "users", [$user['fleet_shortcut'], $user['id']]);
         			Page::message($lang['shortcut_edited'], $lang['shortcut_edit']);
         		}
         	}
