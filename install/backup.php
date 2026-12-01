@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 use Xmke\Xnova\Core\Config;
+use Xmke\Xnova\Install\Executable;
 use Xmke\Xnova\Version;
 
 if (PHP_SAPI !== 'cli') {
@@ -30,8 +31,8 @@ if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)
 
 $dump = null;
 foreach (['mariadb-dump', 'mysqldump'] as $candidate) {
-    $path = trim((string) shell_exec('command -v ' . $candidate . ' 2>/dev/null'));
-    if ($path !== '') {
+    $path = Executable::find($candidate);
+    if ($path !== null) {
         $dump = $path;
         break;
     }

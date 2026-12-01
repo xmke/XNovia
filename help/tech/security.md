@@ -7,7 +7,7 @@
 | SQL injection | Every query uses PDO prepared statements with bound parameters (`Core\Database`); identifiers are checked by `Database::identifier()`; prepares are not emulated and a call cannot carry several statements. Tests refuse SQL built from request data and the old `mysql_*`/`mysqli` functions. |
 | Cross-site scripting | Mustache escapes by default; PHP output goes through `View\Html::escape()`; player text (messages, alliance texts, notes) through `View\UserText`, which escapes before applying the allowed formatting. |
 | Cross-site request forgery | Every POST is refused without the session token (`Security\Csrf::requirePost()` in the kernel); state-changing links (logout, phalanx, buddy requests, officers, alliance rank deletion) carry a token checked by `Csrf::requireToken()`. |
-| Command injection | The application runs no external command. |
+| Command injection | The game runs no external command. Only `install/backup.php` (command line only) starts `mariadb-dump`/`mysqldump`, found in the PATH by PHP and given an argument list (no shell); the password goes through the environment. A test refuses `system`, `exec`, `shell_exec`, `passthru`, `popen` and backticks. |
 | Passwords | Argon2id (`password_hash`); legacy MD5 hashes are replaced at the next sign-in. |
 | Session fixation and theft | Strict session mode, new session id at sign-in, `HttpOnly`, `SameSite=Lax`, `Secure` over HTTPS. Remember-me tokens (30 days) are random, stored as SHA-256 hashes and invalidated by a password change. |
 | Password guessing | At most 15 failed sign-ins per account and 100 per IP address within 15 minutes (`auth_attempts` table). |
