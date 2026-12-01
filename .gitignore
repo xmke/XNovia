@@ -13,3 +13,6 @@ cache/*
 /vendor
 .xfer/vendor.tgz
 .xfer/repo.tgz
+
+# Docker Compose settings (passwords)
+.env

@@ -138,6 +138,15 @@ final class EnglishSchema
             'rechtehand' => 'edit_rights', 'bewerbungenbearbeiten' => 'manage_applications',
             'bewerbungen' => 'view_applications', 'administrieren' => 'administer', 'delete' => 'disband',
         ];
+        $exists = $connection->prepare(
+            "SELECT 1 FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'ally_ranks'"
+        );
+        $exists->execute([$prefix . 'alliance']);
+        if ($exists->fetchColumn() === false) {
+            // New installation: the alliance table is created afterwards.
+            return 0;
+        }
         $update = $connection->prepare("UPDATE `{$prefix}alliance` SET ally_ranks = ? WHERE id = ?");
         $updated = 0;
         foreach ($connection->query("SELECT id, ally_ranks FROM `{$prefix}alliance` WHERE ally_ranks <> ''") as $row) {
