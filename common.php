@@ -103,7 +103,8 @@ if (!defined('DISABLE_IDENTITY_CHECK')) {
 includeLang('system');
 includeLang('tech');
 
-if (empty($user) && !defined('DISABLE_IDENTITY_CHECK')) {
+// Pages with OPTIONAL_IDENTITY_CHECK (contact) are public but still recognise a logged-in player.
+if (empty($user) && !defined('DISABLE_IDENTITY_CHECK') && !defined('OPTIONAL_IDENTITY_CHECK')) {
     header('Location: login.php');
     exit(0);
 }
