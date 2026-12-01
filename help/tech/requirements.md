@@ -8,7 +8,7 @@
 | PHP | 8.5.13 or a later 8.5 patch release (`composer.json` requires `~8.5.13`) |
 | PHP extensions | `pdo`, `pdo_mysql`, `mbstring`, `json`, `bcmath`, `gd` (banner image) |
 | Password hashing | PHP built with Argon2id support (`password_hash(..., PASSWORD_ARGON2ID)`) |
-| Database | MySQL 8 or MariaDB 10.5+, `utf8mb4` |
+| Database | MySQL 8.0+ or MariaDB 10.6+ (tested: MySQL 8.0, 8.4; MariaDB 10.6, 11.4), `utf8mb4` |
 | Web server | Apache 2.4 with `mod_rewrite`, or nginx with PHP-FPM |
 | Composer | 2.x, to install the PHP dependencies |
 | Mail | A working `mail()` setup if password recovery must work |
@@ -27,8 +27,12 @@ The installer creates the tables, five triggers on the users table and one forei
 used by the game therefore needs, on its database: `SELECT`, `INSERT`, `UPDATE`, `DELETE`,
 `CREATE`, `ALTER`, `INDEX`, `DROP` (needed by `TRUNCATE` in the error log tool), `TRIGGER` and `REFERENCES`.
 
-On a MySQL server with binary logging enabled, creating triggers without the `SUPER` privilege
-may require `log_bin_trust_function_creators = 1`.
+When binary logging is enabled (the default on MySQL 8, optional on MariaDB), creating triggers
+without the `SUPER` privilege requires `log_bin_trust_function_creators = 1` on the server.
+
+The installers check the server version and refuse older servers (MySQL 5.7, MariaDB 10.5 and
+earlier). Differences between the two servers are described in
+[database.md](database.md#mysql-and-mariadb).
 
 ## PHP dependencies
 

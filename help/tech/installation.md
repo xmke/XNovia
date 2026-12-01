@@ -10,6 +10,8 @@ composer install --no-dev
 
 ## 2. Create the database
 
+The same statements work on MySQL 8.0+ and MariaDB 10.6+ (`mysql` or `mariadb` client):
+
 ```sql
 CREATE DATABASE xnovia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'xnovia'@'localhost' IDENTIFIED BY '<a strong password>';

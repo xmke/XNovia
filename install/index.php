@@ -128,12 +128,18 @@ switch ($mode) {
                 exit();
             }
 
+            $server = \Xmke\Xnova\Install\DatabaseServer::detect($connection);
+            if (!$server->isSupported()) {
+                http_response_code(500);
+                Page::adminMessage(sprintf($lang['ins_error_server_version'], $server->label(), \Xmke\Xnova\Install\DatabaseServer::requirements()), $lang['ins_error']);
+            }
+
             try {
                 $definitions = Schema::definitions();
                 Schema::install($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
-                error_log("XNova installer schema failed (MySQL {$code}).");
+                error_log("XNova installer schema failed (database error {$code}).");
                 http_response_code(500);
                 $message = match ($code) {
                     1419 => $lang['ins_error_trigger_binlog'],
@@ -240,6 +246,12 @@ switch ($mode) {
                 exit();
             }
 
+            $server = \Xmke\Xnova\Install\DatabaseServer::detect($connection);
+            if (!$server->isSupported()) {
+                http_response_code(500);
+                Page::adminMessage(sprintf($lang['ins_error_server_version'], $server->label(), \Xmke\Xnova\Install\DatabaseServer::requirements()), $lang['ins_error']);
+            }
+
             try {
                 foreach ($QryMigrate as $query) {
                     $connection->exec(str_replace('{{prefix}}', $prefix, $query));
@@ -250,27 +262,15 @@ switch ($mode) {
                 \Xmke\Xnova\Install\BannedSchema::install($connection, $prefix);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
-                error_log("XNova legacy migration failed (MySQL {$code}).");
+                error_log("XNova legacy migration failed (database error {$code}).");
                 http_response_code(500);
                 Page::adminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
             }
 
-            @mkdir(dirname($configPath), 0750, true);
-            $dz = fopen($configPath, 'c');
-            if (!$dz || !flock($dz, LOCK_EX) || fstat($dz)['size'] !== 0) {
+            if (!\Xmke\Xnova\Install\ConfigFile::write($configPath, $host, $user, $pass, $db, $prefix)) {
                 header("Location: ?mode=ins&page=1&error=2");
                 exit();
             }
-
-            $fileData = '<?php return ' . var_export([
-                'global' => ['database' => [
-                    'engine' => 'mysql',
-                    'options' => ['hostname' => $host, 'username' => $user, 'password' => $pass, 'database' => $db],
-                    'table_prefix' => $prefix,
-                ]],
-            ], true) . ';' . PHP_EOL;
-            fwrite($dz, $fileData);
-            fclose($dz);
 
             $subTpl = Template::get('install/ins_goto_done');
             $bloc   = $lang;

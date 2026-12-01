@@ -1,12 +1,13 @@
 # Hosting with Docker
 
 The repository ships a `Dockerfile` and Compose files that run XNovia with **Apache** or
-**nginx + PHP-FPM**, against a **bundled MySQL** container or an **existing MySQL/MariaDB** server.
+**nginx + PHP-FPM**, against a **bundled MySQL or MariaDB** container or an **existing MySQL/MariaDB**
+server (MySQL 8.0+, MariaDB 10.6+).
 
 | File | Role |
 |---|---|
 | `Dockerfile` | Three image targets: `apache` (default, PHP + Apache), `fpm` (PHP-FPM) and `nginx` (static files, passes PHP to `fpm`). |
-| `compose.yaml` | The game (`app`, Apache) and an optional MySQL 8.4 (`db`, profile `mysql`). |
+| `compose.yaml` | The game (`app`, Apache) and an optional database (`db`, profile `db`): MySQL 8.4 by default, MariaDB with `XNOVIA_DB_IMAGE`. |
 | `compose.nginx.yaml` | Override: `app` becomes PHP-FPM and a `web` nginx container serves the game. |
 | `.env.example` | Settings to copy into `.env`. |
 | `docker/entrypoint.sh` | Runs `install/cli.php` (install or upgrade the database, first administrator) then starts the server. |
@@ -32,7 +33,7 @@ Set `XNOVIA_SKIP_INSTALL=1` to start the server without touching the database.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `XNOVIA_DB_HOST` | `db` | Database host (`db` for the bundled MySQL). |
+| `XNOVIA_DB_HOST` | `db` | Database host (`db` for the bundled database). |
 | `XNOVIA_DB_PORT` | `3306` | Database port. |
 | `XNOVIA_DB_NAME`, `XNOVIA_DB_USER`, `XNOVIA_DB_PASSWORD` | `xnovia`, `xnovia`, required | Database and account. |
 | `XNOVIA_DB_PREFIX` | `game_` | Table prefix. |
@@ -40,32 +41,41 @@ Set `XNOVIA_SKIP_INSTALL=1` to start the server without touching the database.
 | `XNOVIA_ADMIN_PLANET` | `Homeworld` | Name of the administrator's planet. |
 | `XNOVIA_OPEN_GAME` | empty | `1` opens the game, `0` closes it, empty leaves it alone. New universes start closed. |
 | `XNOVIA_HTTP_PORT` | `8080` | Port published on the host (Compose). |
-| `MYSQL_ROOT_PASSWORD` | required with `db` | Root password of the bundled MySQL. |
-| `TZ` | `UTC` | Time zone of PHP and MySQL. |
+| `XNOVIA_DB_IMAGE` | `mysql:8.4` | Image of the bundled database: `mysql:8.4`, `mysql:8.0`, `mariadb:11.4`, `mariadb:10.11`, `mariadb:10.6`... |
+| `XNOVIA_DB_ROOT_PASSWORD` | required with `--profile db` | Root password of the bundled database. |
+| `TZ` | `UTC` | Time zone of PHP and the database. |
 
 Every `XNOVIA_*` value can also be read from a file with the `_FILE` suffix
 (`XNOVIA_DB_PASSWORD_FILE=/run/secrets/db_password`), for Docker secrets.
 
-## 1. Apache + bundled MySQL
+## 1. Apache + bundled MySQL or MariaDB
 
 The simplest setup: two containers, data in Docker volumes.
 
 ```
 cp .env.example .env          # edit the passwords, the administrator and TZ
-docker compose --profile mysql up -d --build
+                              # MariaDB: XNOVIA_DB_IMAGE=mariadb:11.4
+docker compose --profile db up -d --build
 docker compose logs -f app    # "[xnovia] Database schema is up to date."
 ```
 
 Open `http://localhost:8080/`, sign in with the administrator, check the settings in the
 administration panel and open the game (or set `XNOVIA_OPEN_GAME=1` and run
-`docker compose --profile mysql up -d` again).
+`docker compose --profile db up -d` again).
 
-The bundled MySQL runs with `--log-bin-trust-function-creators=1` so that the game account can
-create its triggers.
+The bundled database runs with `--log-bin-trust-function-creators=1` so that the game account can
+create its triggers while binary logging is on (MySQL default). Both images read the same
+`MYSQL_*` variables, which `compose.yaml` fills from `.env`.
 
-## 2. Apache + existing MySQL/MariaDB
+Choose the image **before the first start**: MySQL and MariaDB data directories are not
+interchangeable, so changing `XNOVIA_DB_IMAGE` later on the same `db` volume fails. To switch, back
+up the database, `docker compose --profile db down -v`, change the image, start again and restore
+(see [database.md](database.md#moving-a-database-to-another-server)).
 
-Prepare the database on your server (see [installation.md](installation.md#2-create-the-database)):
+## 2. Apache + existing MySQL or MariaDB server
+
+Prepare the database on your MySQL 8.0+ or MariaDB 10.6+ server (see
+[installation.md](installation.md#2-create-the-database)):
 
 ```sql
 CREATE DATABASE xnovia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -77,13 +87,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, TRIGGER, REFER
 If binary logging is on and the account has no `SUPER` privilege, also set
 `log_bin_trust_function_creators = 1` on the server (needed once, to create the triggers).
 
-In `.env`, point to the server and start **without** the `mysql` profile:
+In `.env`, point to the server and start **without** the `db` profile:
 
 ```
 XNOVIA_DB_HOST=192.168.1.20          # or a DNS name
 # XNOVIA_DB_HOST=host.docker.internal  for a server running on the Docker host
 #   (on Linux add to the app service: extra_hosts: ["host.docker.internal:host-gateway"],
-#    and make MySQL listen on an address the container can reach)
+#    and make the server listen on an address the container can reach)
 XNOVIA_DB_PORT=3306
 XNOVIA_DB_NAME=xnovia
 XNOVIA_DB_USER=xnovia
@@ -113,17 +123,17 @@ docker run -d --name xnovia -p 8080:80 \
   -v xnovia-cache:/var/www/html/cache xnovia
 ```
 
-## 3. nginx + PHP-FPM + bundled MySQL
+## 3. nginx + PHP-FPM + bundled MySQL or MariaDB
 
 ```
-docker compose -f compose.yaml -f compose.nginx.yaml --profile mysql up -d --build
+docker compose -f compose.yaml -f compose.nginx.yaml --profile db up -d --build
 ```
 
 * `web` (nginx) publishes `XNOVIA_HTTP_PORT`, serves images, styles and scripts, denies the
   internal directories and rewrites the former `name.php` addresses.
 * `app` (PHP-FPM) runs only PHP, on port 9000 of the internal network; it is not published.
 
-## 4. nginx + PHP-FPM + existing MySQL/MariaDB
+## 4. nginx + PHP-FPM + existing MySQL or MariaDB server
 
 Same `.env` as in setup 2, without the profile:
 
@@ -178,12 +188,12 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Shell in the game container | `docker compose exec -u www-data app sh` |
 | Rebuild the points | `docker compose exec -u www-data app php index.php page=admin/statbuilder` |
 | Clear the caches | `docker compose exec app sh -c 'rm -f /var/www/html/cache/*.cache /var/www/html/cache/config.json'` |
-| Back up the bundled database | `docker compose exec db sh -c 'mysqldump --single-transaction --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > xnovia.sql` |
-| Restore it | `docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
+| Back up the bundled database (MySQL or MariaDB) | `docker compose exec db sh -c '$(command -v mariadb-dump \|\| command -v mysqldump) --single-transaction --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > xnovia.sql` |
+| Restore it | `docker compose exec -T db sh -c '$(command -v mariadb \|\| command -v mysql) -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
 | Update | `git pull`, then `docker compose ... up -d --build` (the entrypoint applies schema upgrades), then clear the caches. |
 | Stop / remove | `docker compose down` (add `-v` to **delete** the database and cache volumes). |
 
-Volumes: `db` holds the bundled MySQL data, `cache` the template and settings cache (safe to
+Volumes: `db` holds the bundled database files, `cache` the template and settings cache (safe to
 delete). The configuration file is rewritten from the environment at every start, so it needs no
 volume.
 

@@ -1,6 +1,6 @@
 # Database
 
-MySQL/MariaDB, `utf8mb4` / `utf8mb4_unicode_ci`, InnoDB. Every table name starts with the prefix
+MySQL 8.0+ or MariaDB 10.6+, `utf8mb4` / `utf8mb4_unicode_ci`, InnoDB. Every table name starts with the prefix
 chosen at installation (`game_` by default). In queries, `{{table}}` stands for the prefixed name
 of the table passed to `Database::query($sql, '<table>', $parameters)`.
 
@@ -46,8 +46,8 @@ On `users`:
 
 `users_tech.uid` references `users.id`.
 
-Backups must include the triggers (`mysqldump --triggers`, the default), otherwise new players get
-no research or statistics row.
+Backups must include the triggers (`mysqldump --triggers` or `mariadb-dump --triggers`, the
+default), otherwise new players get no research or statistics row.
 
 ## Element columns
 
@@ -74,3 +74,46 @@ galaxy positions, missiles, moons, notes and users. Run it again after restoring
 | Installer *Upgrade* mode | All of the above plus the points columns and the ban list column lengths. |
 
 Every migration reads the current schema first and only applies what is missing.
+
+## MySQL and MariaDB
+
+The game runs unchanged on both servers; the same schema, queries and installers are used.
+
+| | MySQL | MariaDB |
+|---|---|---|
+| Supported | 8.0 and later | 10.6 and later |
+| Tested | 8.0, 8.4 | 10.6, 11.4 |
+| Why this minimum | window functions (`RANK() OVER`) and `RENAME COLUMN` | `RENAME COLUMN` (10.5) and window functions; 10.5 is no longer maintained |
+| Binary logging | on by default: set `log_bin_trust_function_creators = 1` or install with a `SUPER` account | off by default; same setting when it is on |
+| Command-line tools | `mysql`, `mysqldump`, `mysqladmin` | `mariadb`, `mariadb-dump`, `mariadb-admin` (the `mysql*` names are missing from recent Docker images) |
+| Reserved words | `system` is reserved: the code always quotes it (`` `system` ``) | not reserved |
+
+`Install\DatabaseServer` reads `SELECT VERSION()`, tells the product apart and is used by the web
+installer and `install/cli.php` to refuse unsupported servers with a clear message. When writing
+SQL, stay within what both servers accept:
+
+* no JSON path operators (`->`, `->>`), `ANY_VALUE()`, `REGEXP_LIKE()`, `INSERT ... AS alias`
+  (MySQL only), nor `RETURNING`, sequences or `ADD COLUMN IF NOT EXISTS` (MariaDB only): check
+  `information_schema` instead, as the `src/Install` classes do;
+* always name the collation `utf8mb4_unicode_ci`: MySQL's default `utf8mb4_0900_ai_ci` does not
+  exist on MariaDB before 11.4.5, and MariaDB's `utf8mb4_uca1400_ai_ci` does not exist on MySQL;
+* quote identifiers that are reserved on either server (`system`, `rank`, `groups`...).
+
+## Moving a database to another server
+
+A dump made on MySQL can be restored on MariaDB and the other way round:
+
+1. Dump with the triggers: `mysqldump --single-transaction --triggers --no-tablespaces -u USER -p xnovia > xnovia.sql`.
+2. Triggers keep the account that created them (`DEFINER=`xnovia`@`localhost``). If that account
+   does not exist on the new server, restoring works but every account creation then fails with
+   "The user specified as a definer does not exist". Either create the same account, or strip the
+   definers before restoring:
+
+   ```
+   sed -E 's/DEFINER=`[^`]+`@`[^`]+`//g' xnovia.sql > xnovia-portable.sql
+   ```
+
+3. If the dump mentions `utf8mb4_0900_ai_ci` (a database created with MySQL's default collation)
+   and the target is MariaDB older than 11.4.5, replace it: `sed -i 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' xnovia-portable.sql`.
+4. Restore, then run `php install/cli.php` (or the web installer's upgrade mode) and
+   `php index.php page=admin/statbuilder`.

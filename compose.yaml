@@ -1,8 +1,8 @@
 # XNovia with Docker Compose. See help/tech/docker.md.
 #
-#   cp .env.example .env              # then edit the passwords
-#   docker compose --profile mysql up -d     # game + bundled MySQL
-#   docker compose up -d                     # game only, XNOVIA_DB_HOST points to an existing server
+#   cp .env.example .env               # then edit the passwords
+#   docker compose --profile db up -d  # game + bundled database (MySQL 8.4, or MariaDB with XNOVIA_DB_IMAGE)
+#   docker compose up -d               # game only, XNOVIA_DB_HOST points to an existing MySQL/MariaDB server
 #
 # nginx + PHP-FPM instead of Apache: add -f compose.yaml -f compose.nginx.yaml
 
@@ -36,22 +36,25 @@ services:
         condition: service_healthy
         required: false
 
+  # Bundled database: MySQL 8.4 by default, or MariaDB (XNOVIA_DB_IMAGE=mariadb:11.4).
+  # Both images read the MYSQL_* variables. Do not switch images on an existing volume.
   db:
-    image: mysql:8.4
-    profiles: [mysql]
+    image: ${XNOVIA_DB_IMAGE:-mysql:8.4}
+    profiles: [db]
     restart: unless-stopped
-    # Triggers are created by a non-SUPER account while binary logging is on.
+    # Lets the game account create its triggers while binary logging is on (MySQL default).
     command: ["--log-bin-trust-function-creators=1"]
     environment:
       TZ: ${TZ:-UTC}
       MYSQL_DATABASE: ${XNOVIA_DB_NAME:-xnovia}
       MYSQL_USER: ${XNOVIA_DB_USER:-xnovia}
       MYSQL_PASSWORD: ${XNOVIA_DB_PASSWORD:?set XNOVIA_DB_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${XNOVIA_DB_ROOT_PASSWORD:?set XNOVIA_DB_ROOT_PASSWORD in .env}
     volumes:
       - db:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      # mariadb-admin in MariaDB images, mysqladmin in MySQL images.
+      test: ["CMD-SHELL", "$$(command -v mariadb-admin || command -v mysqladmin) ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 30

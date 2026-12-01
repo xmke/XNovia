@@ -24,7 +24,7 @@ The [`help/`](help/README.md) folder documents the project:
 
 - A server running Linux or Windows
 - PHP 8.5.13 or a later PHP 8.5 patch release (with `bcmath`, `gd`, `mbstring` and `pdo_mysql` enabled)
-- MySQL 8 or MariaDB 10.5+
+- MySQL 8.0+ or MariaDB 10.6+ (both are supported and tested: MySQL 8.0 and 8.4, MariaDB 10.6 and 11.4)
 - Apache2 or nginx webserver
 ... and that's all! See [help/tech/requirements.md](help/tech/requirements.md) for the details.
 
@@ -42,11 +42,12 @@ To setup a local development environment follow the next steps:
 Production hosting (Apache, nginx, HTTPS, backups) is described in [help/tech/hosting.md](help/tech/hosting.md) and [help/tech/maintenance.md](help/tech/maintenance.md).
 
 ## Docker
-The `Dockerfile` and `compose.yaml` run the game with Apache or nginx + PHP-FPM, with a bundled MySQL or an existing database server:
+The `Dockerfile` and `compose.yaml` run the game with Apache or nginx + PHP-FPM, with a bundled MySQL or MariaDB, or an existing database server:
 
 ```
 cp .env.example .env                          # set the passwords and the administrator
-docker compose --profile mysql up -d --build  # game + MySQL on http://localhost:8080/
+docker compose --profile db up -d --build     # game + MySQL 8.4 on http://localhost:8080/
+# MariaDB instead: set XNOVIA_DB_IMAGE=mariadb:11.4 in .env before the first start
 ```
 
 See [help/tech/docker.md](help/tech/docker.md) for the other setups.

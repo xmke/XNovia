@@ -1,7 +1,7 @@
 # Architecture
 
 XNovia is a classic server-rendered PHP application: no JavaScript framework, no API layer, one
-MySQL database. Every request goes through a single entry point.
+MySQL or MariaDB database. Every request goes through a single entry point.
 
 ## Request life cycle
 

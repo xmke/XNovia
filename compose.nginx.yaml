@@ -1,5 +1,5 @@
 # nginx + PHP-FPM instead of Apache:
-#   docker compose -f compose.yaml -f compose.nginx.yaml --profile mysql up -d
+#   docker compose -f compose.yaml -f compose.nginx.yaml --profile db up -d
 services:
   app:
     build:

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Unattended installation and upgrade, for containers and scripted deployments:
+ * Unattended installation and upgrade (MySQL 8.0+ or MariaDB 10.6+), for containers and scripted deployments:
  *
  *   php install/cli.php
  *
@@ -25,6 +25,7 @@ use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Install\AdminAccount;
 use Xmke\Xnova\Install\ConfigFile;
+use Xmke\Xnova\Install\DatabaseServer;
 use Xmke\Xnova\Install\Schema;
 
 if (PHP_SAPI !== 'cli') {
@@ -90,6 +91,12 @@ while (true) {
     }
 }
 
+$server = DatabaseServer::detect($connection);
+if (!$server->isSupported()) {
+    $fail($server->label() . ' is not supported: the game needs ' . DatabaseServer::requirements() . ' or later.');
+}
+$say('Database server: ' . $server->label() . '.');
+
 try {
     $definitions = Schema::definitions();
     Schema::install($connection, (string) $database['table_prefix'], $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
@@ -98,7 +105,7 @@ try {
     $fail(match ($code) {
         1419 => 'Creating triggers needs log_bin_trust_function_creators=1 or the SUPER privilege.',
         1142, 1227 => 'The database account lacks a privilege (CREATE, ALTER, INDEX, TRIGGER, REFERENCES...).',
-        default => "Schema installation failed (MySQL {$code}).",
+        default => "Schema installation failed (database error {$code}).",
     });
 }
 $say('Database schema is up to date.');

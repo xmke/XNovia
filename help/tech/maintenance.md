@@ -68,10 +68,12 @@ Back up the database **with its triggers** and the configuration file:
 
 ```
 mysqldump --single-transaction --triggers --routines -u xnovia -p xnovia > xnovia-$(date +%F).sql
+# MariaDB 11+: the same options with mariadb-dump
 cp config/config.php /backup/
 ```
 
-Restore with `mysql -u xnovia -p xnovia < xnovia-DATE.sql`, then rebuild the points.
+Restore with `mysql -u xnovia -p xnovia < xnovia-DATE.sql` (or `mariadb`), then rebuild the points.
+To restore on another server, read [database.md](database.md#moving-a-database-to-another-server) first.
 
 ## Updating the code
 

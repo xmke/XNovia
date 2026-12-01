@@ -34,6 +34,6 @@ try {
         echo "Preview only. Back up the database before running with --apply.\n";
     }
 } catch (PDOException $exception) {
-    fwrite(STDERR, 'Unicode migration failed (MySQL ' . ($exception->errorInfo[1] ?? $exception->getCode()) . ").\n");
+    fwrite(STDERR, 'Unicode migration failed (database error ' . ($exception->errorInfo[1] ?? $exception->getCode()) . ").\n");
     exit(1);
 }
