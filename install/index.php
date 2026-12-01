@@ -58,11 +58,15 @@ if ($writes && (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
 
 require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
+use Xmke\Xnova\Core\Database;
 use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Install\Schema;
+use Xmke\Xnova\Install\AuthenticationSchema;
+use Xmke\Xnova\Install\PointsSchema;
 
 define('INSIDE' , true);
 define('INSTALL', false);
@@ -124,10 +128,9 @@ switch ($mode) {
                 exit();
             }
 
-            require_once __DIR__ . '/schema.php';
             try {
-                $definitions = installDefinitions();
-                installSchema($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
+                $definitions = Schema::definitions();
+                Schema::install($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova installer schema failed (MySQL {$code}).");
@@ -296,14 +299,13 @@ switch ($mode) {
                 exit();
             }
 
-            require_once __DIR__ . '/schema.php';
             try {
                 foreach ($QryMigrate as $query) {
                     $connection->exec(str_replace('{{prefix}}', $prefix, $query));
                 }
-                applyUnicodeMigration($connection, unicodeMigrationPlan($connection, $prefix));
-                installAuthenticationSchema($connection, $prefix);
-                installPointsSchema($connection, $prefix);
+                Schema::applyUnicodeMigration($connection, Schema::unicodeMigrationPlan($connection, $prefix));
+                AuthenticationSchema::install($connection, $prefix);
+                PointsSchema::install($connection, $prefix);
             } catch (PDOException $exception) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (MySQL {$code}).");
