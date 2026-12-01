@@ -28,15 +28,20 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('OPTIONAL_IDENTITY_CHECK', true);
 require_once dirname(__FILE__) .'/common.php';
 
-	includeLang('contact');
+	Language::load('contact');
 
-	$BodyTPL = gettemplate('contact_body');
-	$RowsTPL = gettemplate('contact_body_rows');
+	$BodyTPL = Template::get('contact_body');
+	$RowsTPL = Template::get('contact_body_rows');
 	$parse   = $lang;
 
 	$QrySelectUser  = "SELECT `username`, `email`, `authlevel` ";
@@ -48,9 +53,9 @@ require_once dirname(__FILE__) .'/common.php';
 	while( $Ops = $GameOps->fetch(PDO::FETCH_ASSOC) ) {
 		$bloc['ctc_data_name']    = $Ops['username'];
 		$bloc['ctc_data_auth']    = $lang['user_level'][$Ops['authlevel']];
-		$bloc['ctc_data_mail']    = "<a href=mailto:".e($Ops['email']).">".e($Ops['email'])."</a>";
+		$bloc['ctc_data_mail']    = "<a href=mailto:".Html::escape($Ops['email']).">".Html::escape($Ops['email'])."</a>";
 		$parse['ctc_admin_list'] .= $MustacheEngine->render($RowsTPL, $bloc);
 	}
 
 	$page = $MustacheEngine->render($BodyTPL, $parse);
-	display($page, $lang['ctc_title'], false);
+	Page::display($page, $lang['ctc_title'], false);

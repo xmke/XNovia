@@ -28,11 +28,16 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Html;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-	includeLang('buddy');
+	Language::load('buddy');
 
 $a = isset($_GET['a']) ? $_GET['a'] : "";
 $e = isset($_GET['e']) ? $_GET['e'] : "";
@@ -41,7 +46,7 @@ $u = isset($_GET['u']) ? intval($_GET['u']) : 0;
 
 
 if ( $s == 1 && isset( $_GET['bid'] ) ) {
-	requireCsrfToken();
+	Csrf::requireToken();
 	// Remove an entry from the buddy list.
 	$bid = isset($_GET['bid']) ? $_GET['bid'] : "";
 
@@ -68,13 +73,13 @@ if ( $s == 1 && isset( $_GET['bid'] ) ) {
 		$text = $_POST['text'] ?? '';
 		$text = is_string($text) ? $text : '';
 		if ( mb_strlen($text, 'UTF-8') > 5000 ) {
-			message($lang['buddy_text_too_long'], $lang['sys_error_title']);
+			Page::message($lang['buddy_text_too_long'], $lang['sys_error_title']);
 		}
 		$text = strip_tags($text);
 		Database::query('INSERT INTO {{table}} SET sender=?, owner=?, active=0, text=?', 'buddy', [$uid, $u, $text]);
-		message( $lang['Request_sent'], $lang['Buddy_request'], 'buddy.php' );
+		Page::message($lang['Request_sent'], $lang['Buddy_request']);
 	} else {
-		message( $lang['A_request_exists_already_for_this_user'], $lang['Buddy_request'] );
+		Page::message($lang['A_request_exists_already_for_this_user'], $lang['Buddy_request']);
 	}
 }
 
@@ -98,7 +103,7 @@ if ( $a == 2 && $u > 0 ) {
 				<td class=c colspan=2>{$lang['Buddy_request']}</td>
 			</tr><tr>
 				<th>{$lang['Player']}</th>
-				<th>" . e($u["username"]) . "</th>
+				<th>" . Html::escape($u["username"]) . "</th>
 			</tr><tr>
 				<th>{$lang['Request_text']} (<span id=\"cntChars\">0</span> / 5000 {$lang['characters']})</th>
 				<th><textarea name=text cols=60 rows=10 onKeyUp=\"javascript:cntchar(5000)\"></textarea></th>
@@ -110,9 +115,9 @@ if ( $a == 2 && $u > 0 ) {
 		</center>
 		</body>
 		</html>";
-		display( $page, 'buddy' );
+		Page::display( $page, 'buddy' );
 	} elseif ( $u["id"] == $user["id"] ) {
-		message( $lang['You_cannot_ask_yourself_for_a_request'], $lang['Buddy_request'] );
+		Page::message($lang['You_cannot_ask_yourself_for_a_request'], $lang['Buddy_request']);
 	}
 }
 // $a selects the requests, $e tells own requests from received ones
@@ -183,7 +188,7 @@ while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 	}
 
 	if ( $a == 1 ) {
-		$LastOnline = nl2br(e($u["text"]));
+		$LastOnline = nl2br(Html::escape($u["text"]));
 	} else {
 		$LastOnline = "<font color=";
 		if ( $u["onlinetime"] + 60 * 10 >= time() ) {
@@ -197,18 +202,18 @@ while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 	}
 
 	if ( $a == 1 && $e == 1 ) {
-		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Delete_request']}</a>";
+		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Delete_request']}</a>";
 	} elseif ( $a == 1 ) {
-		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Ok']}</a><br/>";
-		$UserCommand .= "<a href=\"?a=1&amp;s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Reject']}</a></a>";
+		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Ok']}</a><br/>";
+		$UserCommand .= "<a href=\"?a=1&amp;s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Reject']}</a></a>";
 	} else {
-		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . csrfQuery() . "\">{$lang['Delete']}</a>";
+		$UserCommand = "<a href=\"?s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Delete']}</a>";
 	}
 
 	$page .= "
 	<tr>
 		<th width=20>" . $i . "</th>
-		<th><a href=messages.php?mode=write&id=" . $u["id"] . ">" . e($u["username"]) . "</a></th>
+		<th><a href=messages.php?mode=write&id=" . $u["id"] . ">" . Html::escape($u["username"]) . "</a></th>
 		<th>{$UserAlly}</th>
 		<th><a href=\"galaxy.php?mode=3&galaxy=" . $u["galaxy"] . "&system=" . $u["system"] . "\">" . $u["galaxy"] . ":" . $u["system"] . ":" . $u["planet"] . "</a></th>
 		<th>{$LastOnline}</th>
@@ -234,5 +239,5 @@ $page .= "
 	</table>
 	</center>";
 
-display ( $page, $lang['Buddy_list'], false );
+Page::display( $page, $lang['Buddy_list'], false );
 // Created by Perberos. All rights reversed (C) 2006

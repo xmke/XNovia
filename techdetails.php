@@ -28,6 +28,10 @@
  *
  */
 
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -63,14 +67,14 @@ foreach($a as $node) {
     $dbName = $resource[$node['name']];
     
     if((isset($user[$dbName]) && $user[$dbName] >= $node['qty']) || (isset($planetrow[$dbName]) && $planetrow[$dbName] >= $node['qty'])){
-        $requirementsRaw .= colorGreen($rawText);
+        $requirementsRaw .= Format::green($rawText);
     }else{
-        $requirementsRaw .= colorRed($rawText);
+        $requirementsRaw .= Format::red($rawText);
     }
     $requirementsRaw .= "<br />";
 }
 
-$PageTPL             = gettemplate('techtree_details');
+$PageTPL             = Template::get('techtree_details');
 
 $parse               = $lang;
 $parse['te_dt_id']   = $Id;
@@ -88,4 +92,4 @@ if ($Id == 12) {
 $parse['Liste'] = $ListItems;
 $page = $MustacheEngine->render($PageTPL, $parse);
 
-display ($page, $lang['Tech'], false);
+Page::display($page, $lang['Tech'], false);

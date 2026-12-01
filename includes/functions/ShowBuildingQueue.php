@@ -28,10 +28,13 @@
  *
  */
 
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Format;
+
 function queueActionForm(string $command, int $listId, string $label): string
 {
     return '<form action="buildings.php" method="post">'
-        . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
+        . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
         . '<input type="hidden" name="listid" value="' . $listId . '">'
         . '<button type="submit" name="cmd" value="' . htmlspecialchars($command) . '">'
         . htmlspecialchars($label) . '</button></form>';
@@ -83,7 +86,7 @@ function ShowBuildingQueue ( $CurrentPlanet, $CurrentUser ) {
 					}
 					$ListIDRow .= "	<td class=\"k\">";
 					if ($ListID == 1) {
-						$ListIDRow .= "		<div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . pretty_time($BuildTime) . "</span><br>";
+						$ListIDRow .= "		<div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($BuildTime) . "</span><br>";
 						$ListIDRow .= queueActionForm('cancel', (int) $ListID, $lang['DelFirstQueue']) . "</div>";
 						$ListIDRow .= "		<script type=\"text/javascript\">startBuildCountdown(" . (int) $BuildTime . ");</script>";
 						$ListIDRow .= "		<strong color=\"lime\"><br><font color=\"lime\">". date("j/m H:i:s" ,$BuildEndTime) ."</font></strong>";

@@ -42,6 +42,10 @@ use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\DueEvents;
 use Xmke\Xnova\Game\PlayerPlanets;
 use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Http\Request;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\PlanetFields;
 
 $StartPageGeneration = microtime(true);
 session_start([
@@ -73,20 +77,17 @@ define('TEMPLATE_DIR', realpath(ROOT_PATH . '/templates/'));
 define('TEMPLATE_NAME', 'OpenGame');
 
 include(ROOT_PATH . 'includes/constants.php');
-include(ROOT_PATH . 'includes/functions.php');
-include(ROOT_PATH . 'includes/unlocalised.php');
 // Game functions (one function or a small group of related functions per file).
 foreach (glob(ROOT_PATH . 'includes/functions/*.php') as $functionFile) {
     require_once $functionFile;
 }
 include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
-include(ROOT_PATH . 'includes/strings.php');
 
 // Every state-changing form must carry the session CSRF token (added to all
 // rendered forms by display()); a few scripts check it themselves.
-if (isPostRequest() && !defined('CSRF_CHECKED_BY_PAGE')) {
-    requireCsrfPost();
+if (Request::isPost() && !defined('CSRF_CHECKED_BY_PAGE')) {
+    Csrf::requirePost();
 }
 
 $game_config = Config::all();
@@ -100,8 +101,8 @@ if (!defined('DISABLE_IDENTITY_CHECK')) {
     $user          = $Result['record'];
 }
 
-includeLang('system');
-includeLang('tech');
+Language::load('system');
+Language::load('tech');
 
 // Pages with OPTIONAL_IDENTITY_CHECK (contact) are public but still recognise a logged-in player.
 if (empty($user) && !defined('DISABLE_IDENTITY_CHECK') && !defined('OPTIONAL_IDENTITY_CHECK')) {
@@ -112,7 +113,7 @@ if (empty($user) && !defined('DISABLE_IDENTITY_CHECK') && !defined('OPTIONAL_IDE
 if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authlevel'] === LEVEL_PLAYER) {
     http_response_code(503);
     header('Retry-After: 300');
-    message(nl2br(htmlspecialchars(stripslashes($game_config['close_reason'] ?? 'Maintenance'))), $game_config['game_name']);
+    Page::message(nl2br(htmlspecialchars(stripslashes($game_config['close_reason'] ?? 'Maintenance'))), $game_config['game_name']);
 }
 
 if (!empty($user) && !defined('QRYLESS')) {
@@ -146,7 +147,7 @@ if (!empty($user) && !defined('QRYLESS')) {
         exit;
     }
 
-    CheckPlanetUsedFields($planetrow);
+    PlanetFields::refresh($planetrow);
     
 } else {
     $planetrow = array();

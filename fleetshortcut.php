@@ -28,6 +28,9 @@
  *
  */
 
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Html;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -43,7 +46,7 @@ if(isset($_GET['mode'])){
 		$r = strip_tags($_POST['n']).",".intval($_POST['g'] ?? 0).",".intval($_POST['s'] ?? 0).",".intval($_POST['p'] ?? 0).",".intval($_POST['t'] ?? 0)."\r\n";
 		$user['fleet_shortcut'] .= $r;
 		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
-		message($lang['shortcut_saved'], $lang['shortcut_save'], 'fleetshortcut.php');
+		Page::message($lang['shortcut_saved'], $lang['shortcut_save']);
 	}
 	$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
 	<tr height=20>
@@ -77,7 +80,7 @@ elseif(isset($_GET['a'])){
 			unset($shortcuts[$a]);
 			$user['fleet_shortcut'] =  implode("\r\n",$shortcuts);
 			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
-			message($lang['shortcut_deleted'], $lang['shortcut_delete'], 'fleetshortcut.php');
+			Page::message($lang['shortcut_deleted'], $lang['shortcut_delete']);
 		}
 		else{
 			$r = explode(",",$shortcuts[$a]);
@@ -89,7 +92,7 @@ elseif(isset($_GET['a'])){
 			$shortcuts[$a] = implode(",",$r);
 			$user['fleet_shortcut'] =  implode("\r\n",$shortcuts);
 			Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE id=?', "users", [$user['fleet_shortcut'], $user['id']]);
-			message($lang['shortcut_edited'], $lang['shortcut_edit'], 'fleetshortcut.php');
+			Page::message($lang['shortcut_edited'], $lang['shortcut_edit']);
 		}
 	}
 	if($user['fleet_shortcut']){
@@ -99,12 +102,12 @@ elseif(isset($_GET['a'])){
 
 		$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
 	<tr height=20>
-	<td colspan=2 class=c>Editer: " . e($c[0]) . " [" . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3] . "]</td>
+	<td colspan=2 class=c>Editer: " . Html::escape($c[0]) . " [" . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3] . "]</td>
 	</tr>";
 		//if($i==0){$page .= "";}
 		$page .= "<tr height=\"20\"><th>
 		<input type=hidden name=a value=" . (int) $a . ">
-		<input type=text name=n value=\"" . e($c[0]) . "\" size=32 maxlength=32>
+		<input type=text name=n value=\"" . Html::escape($c[0]) . "\" size=32 maxlength=32>
 		<input type=text name=g value=\"" . (int) $c[1] . "\" size=3 maxlength=1>
 		<input type=text name=s value=\"" . (int) $c[2] . "\" size=3 maxlength=3>
 		<input type=text name=p value=\"" . (int) $c[3] . "\" size=3 maxlength=3>
@@ -117,7 +120,7 @@ elseif(isset($_GET['a'])){
 		<th><input type=reset value=\"{$lang['sys_reset']}\"> <input type=submit value=\"{$lang['sys_save']}\"> <input type=submit name=delete value=\"{$lang['sys_delete']}\">";
 		$page .= "</th></tr>";
 
-	}else{message($lang['shortcut_saved'], $lang['shortcut_save'], 'fleetshortcut.php');}
+	}else{Page::message($lang['shortcut_saved'], $lang['shortcut_save']);}
 
 	$page .= '<tr><td colspan=2 class=c><a href=fleetshortcut.php>' . $lang['sys_back'] . '</a></td></tr></tr></table></form>';
 
@@ -139,7 +142,7 @@ else{
 			if (count($c) < 5) { continue; }
 			if($i==0){$page .= "<tr height=\"20\">";}
 			$page .= "<th><a href=\"?a=".$e++."\">";
-			$page .= e($c[0]) . " " . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3];
+			$page .= Html::escape($c[0]) . " " . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3];
 			//Mark moon and debris field destinations.
 			if($c[4]==2){$page .= " (E)";}elseif($c[4]==3){$page .= " (L)";}
 			$page .= "</a></th>";
@@ -154,6 +157,6 @@ else{
 
 	$page .= '<tr><td colspan=2 class=c><a href=fleet.php>' . $lang['sys_back'] . '</a></td></tr></tr></table>';
 }
-display($page,"Shortcutmanager");
+Page::display($page,"Shortcutmanager");
 
 // Created by Perberos. All rights reversed (C) 2006

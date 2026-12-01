@@ -28,14 +28,18 @@
  *
  */
 
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-	$HeadTpl = gettemplate('techtree_head');
-	$RowTpl  = gettemplate('techtree_row');
+	$HeadTpl = Template::get('techtree_head');
+	$RowTpl  = Template::get('techtree_row');
 	$page = "";
 
-	$user = MergeUserTechnology($user);
+	$user = Player::withTechnology($user);
 
 	foreach($lang['tech'] as $Element => $ElementName) {
 		$parse            = array();
@@ -70,6 +74,6 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	$parse['techtree_list'] = $page;
-	$page                   = $MustacheEngine->render(gettemplate('techtree_body'), $parse);
+	$page                   = $MustacheEngine->render(Template::get('techtree_body'), $parse);
 
-	display($page, $lang['Tech']);
+	Page::display($page, $lang['Tech']);

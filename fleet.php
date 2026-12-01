@@ -28,11 +28,19 @@
  *
  */
 
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Fleet\Navigation;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-	$user = MergeUserTechnology($user);
+	$user = Player::withTechnology($user);
     $fleets = Database::query(
         'SELECT fleet_id, fleet_mission, fleet_amount, fleet_array, fleet_start_time, fleet_end_time,
                 fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_end_galaxy,
@@ -60,9 +68,9 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$maxFleetSlots         = 1 + $user[$resource[108]];
 
-	CheckPlanetUsedFields($planetrow);
+	PlanetFields::refresh($planetrow);
 
-	includeLang('fleet');
+	Language::load('fleet');
 
 	$missiontype = array(
 		1 => $lang['type_mission'][1],
@@ -143,7 +151,7 @@ require_once dirname(__FILE__) .'/common.php';
 				}
 			}
 		}
-		$page .= "\">". pretty_number($f['fleet_amount']) ."</a></th>";
+		$page .= "\">". Format::number($f['fleet_amount']) ."</a></th>";
 		// (04) Fleet origin
 		$page .= "<th>[".$f['fleet_start_galaxy'].":".$f['fleet_start_system'].":".$f['fleet_start_planet']."]</th>";
 		// (05) Fleet Start Time
@@ -155,18 +163,18 @@ require_once dirname(__FILE__) .'/common.php';
 		// (08) Fleet Back Time
 
 		// (09) Fleet Back In
-		$page .= "<th><font color=\"lime\"><div id=\"time_0\"><font>". pretty_time(floor($f['fleet_end_time'] + 1 - time())) ."</font></th>";
+		$page .= "<th><font color=\"lime\"><div id=\"time_0\"><font>". Format::duration(floor($f['fleet_end_time'] + 1 - time())) ."</font></th>";
 		// (10) Orders
 		$page .= "<th>";
 		if ($f['fleet_mess'] == 0) {
 				$page .= "<form action=\"fleetback.php\" method=\"post\">";
-                $page .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
+                $page .= '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">';
 				$page .= "<input name=\"fleetid\" value=\"". $f['fleet_id'] ."\" type=\"hidden\">";
 				$page .= "<input value=\" ".$lang['fl_back_to_ttl']." \" type=\"submit\" name=\"send\">";
 				$page .= "</form>";
 			if ($f['fleet_mission'] == 1) {
 				$page .= "<form action=\"fleet_group.php\" method=\"post\">";
-                $page .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
+                $page .= '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">';
 				$page .= "<input name=\"fleetid\" value=\"". $f['fleet_id'] ."\" type=\"hidden\">";
 				$page .= "<input value=\" ".$lang['fl_associate']." \" type=\"submit\">";
 				$page .= "</form>";
@@ -217,7 +225,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</tr>";
 
 	if (!$planetrow) {
-		message($lang['fl_noplanetrow'], $lang['fl_error']);
+		Page::message($lang['fl_noplanetrow'], $lang['fl_error']);
 	}
 	
 	$ShipData       = "";
@@ -225,12 +233,12 @@ require_once dirname(__FILE__) .'/common.php';
 	$CurrentShipSpeed = '-';
 	foreach ($reslist['fleet'] as $n => $i) {
 		if ($planetrow[$resource[$i]] > 0) {
-			$CurrentShipSpeed = GetFleetMaxSpeed (array(), $i, $user);
+			$CurrentShipSpeed = Navigation::shipSpeed($i, $user);
 			$page .= "<tr height=\"20\">";
 			$page .= "<th><a title=\"". $lang['fl_fleetspeed'] . $CurrentShipSpeed ."\">" . $lang['tech'][$i] . "</a></th>";
-			$page .= "<th>". pretty_number ($planetrow[$resource[$i]]);
+			$page .= "<th>". Format::number($planetrow[$resource[$i]]);
 			$ShipData .= "<input type=\"hidden\" name=\"maxship". $i ."\" value=\"". $planetrow[$resource[$i]] ."\" />";
-			$ShipData .= "<input type=\"hidden\" name=\"consumption". $i ."\" value=\"". GetShipConsumption ( $i, $user ) ."\" />";
+			$ShipData .= "<input type=\"hidden\" name=\"consumption". $i ."\" value=\"". Navigation::shipConsumption( $i, $user ) ."\" />";
 			$ShipData .= "<input type=\"hidden\" name=\"speed" .$i ."\" value=\"" . $CurrentShipSpeed . "\" />";
 			$ShipData .= "<input type=\"hidden\" name=\"capacity". $i ."\" value=\"". $pricelist[$i]['capacity'] ."\" />";
 			$page .= "</th>";
@@ -274,7 +282,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</form>";
 	$page .= "</center>";
 
-	display($page, $lang['fl_title']);
+	Page::display($page, $lang['fl_title']);
 
 // Updated by Chlorel. 16 Jan 2008 (String extraction, bug corrections, code uniformisation
 // Created by Perberos. All rights reversed (C) 2006

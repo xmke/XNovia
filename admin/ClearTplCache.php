@@ -28,6 +28,11 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Http\Request;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false); 
 define('IN_ADMIN', true);
@@ -35,9 +40,9 @@ define('QRYLESS', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 
-		if (isPostRequest()) { // the token is checked by common.php
+		if (Request::isPost()) { // the token is checked by common.php
 			//wipe cache
 			$baseGameDir = dirname(dirname(__FILE__));
 			$cacheDir = $baseGameDir."/cache";
@@ -56,18 +61,18 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			  }
 			}
 
-			AdminMessage (sprintf($lang['adm_cache_done'], $i), $lang['adm_done']);
+			Page::adminMessage(sprintf($lang['adm_cache_done'], $i), $lang['adm_done']);
 			
 		}else{
 			$parse = $lang;
-			$PageTPL  = gettemplate('admin/clearTplCache');
+			$PageTPL  = Template::get('admin/clearTplCache');
 			$Page = $MustacheEngine->render($PageTPL, $parse);
 	
-			display ( $Page, $lang['adm_cache_title'], false, true);
+			Page::display( $Page, $lang['adm_cache_title'], false, true);
 		}
 
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

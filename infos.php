@@ -28,6 +28,15 @@
  *
  */
 
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\JumpGate;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Links;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -38,7 +47,7 @@ require_once dirname(__FILE__) .'/common.php';
 function BuildFleetListRows ( $CurrentPlanet ) {
 	global $resource, $lang, $MustacheEngine;
 
-	$RowsTPL  = gettemplate('gate_fleet_rows');
+	$RowsTPL  = Template::get('gate_fleet_rows');
 	$CurrIdx  = 1;
 	$Result   = "";
 	for ($Ship = 300; $Ship > 200; $Ship-- ) {
@@ -47,7 +56,7 @@ function BuildFleetListRows ( $CurrentPlanet ) {
 				$bloc['idx']             = $CurrIdx;
 				$bloc['fleet_id']        = $Ship;
 				$bloc['fleet_name']      = $lang['tech'][$Ship];
-				$bloc['fleet_max']       = pretty_number ( $CurrentPlanet[$resource[$Ship]] );
+				$bloc['fleet_max']       = Format::number( $CurrentPlanet[$resource[$Ship]] );
 				$bloc['gate_ship_dispo'] = $lang['gate_ship_dispo'];
 				$Result                 .= $MustacheEngine->render( $RowsTPL, $bloc );
 				$CurrIdx++;
@@ -67,9 +76,9 @@ function BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet ) {
 	$Combo           = "";
 	while ( $CurMoon = $MoonList->fetch(PDO::FETCH_ASSOC) ) {
 		if ( $CurMoon['id'] != $CurrentPlanet['id'] ) {
-			$RestString = GetNextJumpWaitTime ( $CurMoon );
+			$RestString = JumpGate::nextJumpWait( $CurMoon );
 			if ( $CurMoon[$resource[43]] >= 1) {
-				$Combo .= "<option value=\"". $CurMoon['id'] ."\">[". $CurMoon['galaxy'] .":". $CurMoon['system'] .":". $CurMoon['planet'] ."] ". e($CurMoon['name']) . $RestString['string'] ."</option>\n";
+				$Combo .= "<option value=\"". $CurMoon['id'] ."\">[". $CurMoon['galaxy'] .":". $CurMoon['system'] .":". $CurMoon['planet'] ."] ". Html::escape($CurMoon['name']) . $RestString['string'] ."</option>\n";
 			}
 		}
 	}
@@ -118,23 +127,23 @@ function ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $Template)
 			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
 			if ($ProdFirst > 0) {
 				if ($BuildID != 12) {
-					$bloc['build_gain']      = "<font color=\"lime\">(". pretty_number(floor($Prod[$BuildID] - $ProdFirst)) .")</font>";
+					$bloc['build_gain']      = "<font color=\"lime\">(". Format::number(floor($Prod[$BuildID] - $ProdFirst)) .")</font>";
 				} else {
-					$bloc['build_gain']      = "<font color=\"lime\">(". pretty_number(floor($Prod[4] - $ProdFirst)) .")</font>";
+					$bloc['build_gain']      = "<font color=\"lime\">(". Format::number(floor($Prod[4] - $ProdFirst)) .")</font>";
 				}
 			} else {
 				$bloc['build_gain']      = "";
 			}
 			if ($BuildID != 12) {
-				$bloc['build_prod']      = pretty_number(floor($Prod[$BuildID] ?? 0));
-				$bloc['build_prod_diff'] = colorNumber( pretty_number(floor($Prod[$BuildID] - $ActualProd)) );
-				$bloc['build_need']      = colorNumber( pretty_number(floor($Prod[4])) );
-				$bloc['build_need_diff'] = colorNumber( pretty_number(floor($Prod[4] - $ActualNeed)) );
+				$bloc['build_prod']      = Format::number(floor($Prod[$BuildID] ?? 0));
+				$bloc['build_prod_diff'] = Format::signed( Format::number(floor($Prod[$BuildID] - $ActualProd)) );
+				$bloc['build_need']      = Format::signed( Format::number(floor($Prod[4])) );
+				$bloc['build_need_diff'] = Format::signed( Format::number(floor($Prod[4] - $ActualNeed)) );
 			} else {
-				$bloc['build_prod']      = pretty_number(floor($Prod[4]));
-				$bloc['build_prod_diff'] = colorNumber( pretty_number(floor($Prod[4] - $ActualProd)) );
-				$bloc['build_need']      = colorNumber( pretty_number(floor($Prod[3])) );
-				$bloc['build_need_diff'] = colorNumber( pretty_number(floor($Prod[3] - $ActualNeed)) );
+				$bloc['build_prod']      = Format::number(floor($Prod[4]));
+				$bloc['build_prod_diff'] = Format::signed( Format::number(floor($Prod[4] - $ActualProd)) );
+				$bloc['build_need']      = Format::signed( Format::number(floor($Prod[3])) );
+				$bloc['build_need_diff'] = Format::signed( Format::number(floor($Prod[3] - $ActualNeed)) );
 			}
 			if ($ProdFirst == 0) {
 				if ($BuildID != 12) {
@@ -190,9 +199,9 @@ function ShowRapidFireFrom ($BuildID) {
 function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	global $lang, $resource, $pricelist, $CombatCaps, $MustacheEngine;
 
-	includeLang('infos');
+	Language::load('infos');
 
-	$PageTPL              = gettemplate('info_buildings_general');
+	$PageTPL              = Template::get('info_buildings_general');
 	$GateTPL              = '';
 	$DestroyTPL           = '';
 	$TableHeadTPL         = '';
@@ -205,92 +214,92 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 
 	if       ($BuildID >=   1 && $BuildID <=   3) {
 		// Mines.
-		$PageTPL              = gettemplate('info_buildings_table');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_table');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_p_hour}}}</td><td class=\"c\">{{{nfo_difference}}}</td><td class=\"c\">{{{nfo_used_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
 		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_prod}}} {{{build_gain}}}</th><th>{{{build_prod_diff}}}</th><th>{{{build_need}}}</th><th>{{{build_need_diff}}}</th></tr>";
 	} elseif ($BuildID ==   4) {
 		// Centrale Solaire
-		$PageTPL              = gettemplate('info_buildings_table');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_table');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
 		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_prod}}} {{{build_gain}}}</th><th>{{{build_prod_diff}}}</th></tr>";
 	} elseif ($BuildID ==  12) {
 		// Centrale Fusion
-		$PageTPL              = gettemplate('info_buildings_table');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_table');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td><td class=\"c\">{{{nfo_used_deuter}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
 		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_prod}}} {{{build_gain}}}</th><th>{{{build_prod_diff}}}</th><th>{{{build_need}}}</th><th>{{{build_need_diff}}}</th></tr>";
 	} elseif ($BuildID >=  14 && $BuildID <=  32) {
 		// Batiments Generaux
-		$PageTPL              = gettemplate('info_buildings_general');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_general');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 	} elseif ($BuildID ==  33) {
 		// Batiments Terraformer
-		$PageTPL              = gettemplate('info_buildings_general');
+		$PageTPL              = Template::get('info_buildings_general');
 	} elseif ($BuildID ==  34) {
 		// Alliance depot.
-		$PageTPL              = gettemplate('info_buildings_general');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_general');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 	} elseif ($BuildID ==  44) {
 		// Missile silo
-		$PageTPL              = gettemplate('info_buildings_general');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_general');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 	} elseif ($BuildID ==  41) {
 		// Batiments lunaires
-		$PageTPL              = gettemplate('info_buildings_general');
+		$PageTPL              = Template::get('info_buildings_general');
 	} elseif ($BuildID ==  42) {
 		// Phalange
-		$PageTPL              = gettemplate('info_buildings_table');
+		$PageTPL              = Template::get('info_buildings_table');
 		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_range}}}</td></tr>";
 		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_range}}}</th></tr>";
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 	} elseif ($BuildID ==  43) {
 		// Porte de Saut
-		$PageTPL              = gettemplate('info_buildings_general');
-		$GateTPL              = gettemplate('gate_fleet_table');
-		$DestroyTPL           = gettemplate('info_buildings_destroy');
+		$PageTPL              = Template::get('info_buildings_general');
+		$GateTPL              = Template::get('gate_fleet_table');
+		$DestroyTPL           = Template::get('info_buildings_destroy');
 	} elseif ($BuildID >= 106 && $BuildID <= 199) {
 		// Laboratoire
-		$PageTPL              = gettemplate('info_buildings_general');
+		$PageTPL              = Template::get('info_buildings_general');
 	} elseif ($BuildID >= 202 && $BuildID <= 216) {
 		// Fleet
-		$PageTPL              = gettemplate('info_buildings_fleet');
+		$PageTPL              = Template::get('info_buildings_fleet');
 		$parse['element_typ'] = $lang['tech'][200];
 		$parse['rf_info_to']  = ShowRapidFireTo ($BuildID);   // Rapid Fire vers
 		$parse['rf_info_fr']  = ShowRapidFireFrom ($BuildID); // Rapid Fire de
-		$parse['hull_pt']     = pretty_number ($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
-		$parse['shield_pt']   = pretty_number ($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
-		$parse['attack_pt']   = pretty_number ($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
-		$parse['capacity_pt'] = pretty_number ($pricelist[$BuildID]['capacity']); // Cargo capacity
-		$parse['base_speed']  = pretty_number ($pricelist[$BuildID]['speed']);    // Vitesse de base
-		$parse['base_conso']  = pretty_number ($pricelist[$BuildID]['consumption']);  // Consommation de base
+		$parse['hull_pt']     = Format::number($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
+		$parse['shield_pt']   = Format::number($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
+		$parse['attack_pt']   = Format::number($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
+		$parse['capacity_pt'] = Format::number($pricelist[$BuildID]['capacity']); // Cargo capacity
+		$parse['base_speed']  = Format::number($pricelist[$BuildID]['speed']);    // Vitesse de base
+		$parse['base_conso']  = Format::number($pricelist[$BuildID]['consumption']);  // Consommation de base
 		if ($BuildID == 202) {
-			$parse['upd_speed']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
-			$parse['upd_conso']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['consumption2']) .")</font>"; // Consumption with upgraded drive
+			$parse['upd_speed']   = "<font color=\"yellow\">(". Format::number($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
+			$parse['upd_conso']   = "<font color=\"yellow\">(". Format::number($pricelist[$BuildID]['consumption2']) .")</font>"; // Consumption with upgraded drive
 		} elseif ($BuildID == 211) {
-			$parse['upd_speed']   = "<font color=\"yellow\">(". pretty_number ($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
+			$parse['upd_speed']   = "<font color=\"yellow\">(". Format::number($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
 		}
 	} elseif ($BuildID >= 401 && $BuildID <= 408) {
 		// Defenses
-		$PageTPL              = gettemplate('info_buildings_defense');
+		$PageTPL              = Template::get('info_buildings_defense');
 		$parse['element_typ'] = $lang['tech'][400];
 
 		$parse['rf_info_to']  = ShowRapidFireTo ($BuildID);   // Rapid Fire vers
 		$parse['rf_info_fr']  = ShowRapidFireFrom ($BuildID); // Rapid Fire de
-		$parse['hull_pt']     = pretty_number ($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
-		$parse['shield_pt']   = pretty_number ($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
-		$parse['attack_pt']   = pretty_number ($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
+		$parse['hull_pt']     = Format::number($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
+		$parse['shield_pt']   = Format::number($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
+		$parse['attack_pt']   = Format::number($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
 	} elseif ($BuildID >= 502 && $BuildID <= 503) {
 		// Misilles
-		$PageTPL              = gettemplate('info_buildings_defense');
+		$PageTPL              = Template::get('info_buildings_defense');
 		$parse['element_typ'] = $lang['tech'][400];
-		$parse['hull_pt']     = pretty_number ($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
-		$parse['shield_pt']   = pretty_number ($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
-		$parse['attack_pt']   = pretty_number ($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
+		$parse['hull_pt']     = Format::number($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
+		$parse['shield_pt']   = Format::number($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
+		$parse['attack_pt']   = Format::number($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
 	} elseif ($BuildID >= 601 && $BuildID <= 615) {
 		// Officiers
-		$PageTPL              = gettemplate('info_officers_general');
+		$PageTPL              = Template::get('info_officers_general');
 	}
 
 	// ---- Tableau d'evolution
@@ -303,8 +312,8 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 	$page  = $MustacheEngine->render($PageTPL, $parse);
 	if ($GateTPL != '') {
 		if ($CurrentPlanet[$resource[$BuildID]] > 0) {
-			$RestString               = GetNextJumpWaitTime ( $CurrentPlanet );
-			$parse['gate_start_link'] = BuildPlanetAddressLink ( $CurrentPlanet );
+			$RestString               = JumpGate::nextJumpWait( $CurrentPlanet );
+			$parse['gate_start_link'] = Links::planet( $CurrentPlanet );
 			if ($RestString['value'] != 0) {
 				$parse['gate_time_script'] = InsertJavaScriptChronoApplet ( "Gate", "1", $RestString['value'], true );
 				$parse['gate_wait_time']   = "<div id=\"bxx". "Gate" . "1" ."\"></div>";
@@ -316,7 +325,7 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 			}
 			$parse['gate_dest_moons'] = BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet );
 			$parse['gate_fleet_rows'] = BuildFleetListRows ( $CurrentPlanet );
-			$page .= $MustacheEngine->render($GateTPL, $parse + ['csrf_token' => csrfToken()]);
+			$page .= $MustacheEngine->render($GateTPL, $parse + ['csrf_token' => Csrf::token()]);
 		}
 	}
 
@@ -326,15 +335,15 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 			$NeededResources     = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $BuildID, true, true);
 			$DestroyTime          = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $BuildID) / 2;
             $parse['destroy_id'] = (int) $BuildID;
-            $parse['csrf_token'] = csrfToken();
+            $parse['csrf_token'] = Csrf::token();
 			$parse['levelvalue']  = $CurrentPlanet[$resource[$BuildID]]; // Level of the building to tear down
 			$parse['nfo_metal']   = $lang['Metal'];
 			$parse['nfo_crysta']  = $lang['Crystal'];
 			$parse['nfo_deuter']  = $lang['Deuterium'];
-			$parse['metal']       = pretty_number ($NeededResources['metal']);     // Metal cost of the teardown
-			$parse['crystal']     = pretty_number ($NeededResources['crystal']);   // Crystal cost of the teardown
-			$parse['deuterium']   = pretty_number ($NeededResources['deuterium']); // Deuterium cost of the teardown
-			$parse['destroytime'] = pretty_time   ($DestroyTime);                   // Teardown duration
+			$parse['metal']       = Format::number($NeededResources['metal']);     // Metal cost of the teardown
+			$parse['crystal']     = Format::number($NeededResources['crystal']);   // Crystal cost of the teardown
+			$parse['deuterium']   = Format::number($NeededResources['deuterium']); // Deuterium cost of the teardown
+			$parse['destroytime'] = Format::duration($DestroyTime);                   // Teardown duration
 			// L'insert de destruction
 			$page .= $MustacheEngine->render($DestroyTPL, $parse);
 		}
@@ -349,11 +358,11 @@ function ShowBuildingInfoPage ($CurrentUser, $CurrentPlanet, $BuildID) {
 //
 
 	$gid = (int) ($_GET['gid'] ?? 0);
-	includeLang('infos');
+	Language::load('infos');
 	if (!isset($lang['info'][$gid])) {
 		http_response_code(404);
 		exit;
 	}
 	$page = ShowBuildingInfoPage ($user, $planetrow, $gid);
 
-	display ($page, $lang['nfo_page_title']);
+	Page::display($page, $lang['nfo_page_title']);

@@ -28,6 +28,15 @@
  *
  */
 
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\UserText;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Http\Request;
+use Xmke\Xnova\Game\Format;
+
 define('INSTALL' , false);
 
 // Request parameters (0 / '' when absent).
@@ -66,13 +75,13 @@ if ($mode === 'admin' && in_array($edit, ['ally', 'give', 'members', 'requests']
         exit;
     }
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-        requireCsrfPost();
+        Csrf::requirePost();
     }
 }
 
 $page = '';
 
-includeLang('alliance');
+Language::load('alliance');
 
 /* The alliance page has three parts: the common part (no membership check), the part for players without an alliance and the part for members. */
 // Initial request handling.
@@ -89,17 +98,17 @@ if ($mode === 'ainfo') {
 	} elseif (is_numeric($a) && $a != 0) {
 		$allyrow = Database::fetch('SELECT id, ally_name, ally_tag, ally_members, ally_image, ally_description, ally_web FROM {{table}} WHERE id=?', "alliance", [$a]);
 	} else {
-      message($lang['ally_not_found'], $lang['ally_info_title']);
+      Page::message($lang['ally_not_found'], $lang['ally_info_title']);
 	}
 	// Handle a missing alliance.
 	if (!$allyrow) {
-      message($lang['ally_not_found'], $lang['ally_info_title']);
+      Page::message($lang['ally_not_found'], $lang['ally_info_title']);
 	}
     extract($allyrow, EXTR_SKIP);
     $id = $allyrow['id'];
-    $ally_image = escapeAllianceUrl($ally_image ?? '');
-    $ally_web = escapeAllianceUrl($ally_web ?? '');
-    $ally_description = renderAllianceText($ally_description ?? '');
+    $ally_image = UserText::url($ally_image ?? '');
+    $ally_web = UserText::url($ally_web ?? '');
+    $ally_description = UserText::alliance($ally_description ?? '');
 
 	if ($ally_image !== "") {
 		$ally_image = "<tr><th colspan=2><img src=\"{$ally_image}\"></td></tr>";
@@ -133,8 +142,8 @@ if ($mode === 'ainfo') {
 	} else
 		$lang['bewerbung'] = "Candidature";
 
-	$page .= $MustacheEngine->render(gettemplate('alliance_ainfo'), $lang);
-	display($page, str_replace('%s', htmlspecialchars((string) $ally_name), $lang['Info_of_Alliance']));
+	$page .= $MustacheEngine->render(Template::get('alliance_ainfo'), $lang);
+	Page::display($page, str_replace('%s', htmlspecialchars((string) $ally_name), $lang['Info_of_Alliance']));
 }
 // --[Alliance checks]-------------------------
 if ($user['ally_id'] == 0) { // Player without an alliance
@@ -143,16 +152,16 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 		if ($yes == 1 && $_POST) {
 			/* Check that the name and tag are free, then create the alliance. */
 			if (!$_POST['atag']) {
-				message($lang['have_not_tag'], $lang['make_alliance']);
+				Page::message($lang['have_not_tag'], $lang['make_alliance']);
 			}
 			if (!$_POST['aname']) {
-				message($lang['have_not_name'], $lang['make_alliance']);
+				Page::message($lang['have_not_name'], $lang['make_alliance']);
 			}
 
 			$tagquery = Database::fetch('SELECT 1 FROM {{table}} WHERE ally_tag=?', 'alliance', [$_POST['atag']]);
 
 			if ($tagquery) {
-				message(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['always_exist']), $lang['make_alliance']);
+				Page::message(str_replace('%s', htmlspecialchars($_POST['atag']), $lang['always_exist']), $lang['make_alliance']);
 			}
 
 			Database::query('INSERT INTO {{table}} SET
@@ -175,24 +184,24 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 
 				str_replace('%s', htmlspecialchars($_POST['atag']), $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
 		} else {
-			$page .= $MustacheEngine->render(gettemplate('alliance_make'), $lang);
+			$page .= $MustacheEngine->render(Template::get('alliance_make'), $lang);
 		}
 
-		display($page, $lang['make_alliance']);
+		Page::display($page, $lang['make_alliance']);
 	}
 
 	if ($mode == 'search' && $user['ally_request'] == 0) { // search one
 
 		$parse = $lang;
-		$lang['searchtext'] = e($_POST['searchtext'] ?? '');
-		$page = $MustacheEngine->render(gettemplate('alliance_searchform'), $lang);
+		$lang['searchtext'] = Html::escape($_POST['searchtext'] ?? '');
+		$page = $MustacheEngine->render(Template::get('alliance_searchform'), $lang);
 
 		if ($_POST) { // Same search as search.php
 			// searchtext
 			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE ally_name LIKE ? or ally_tag LIKE ? LIMIT 30', "alliance", [Database::containsPattern((string) ($_POST['searchtext'] ?? '')), Database::containsPattern((string) ($_POST['searchtext'] ?? ''))]);
 
 			if ($search->rowCount() != 0) {
-				$template = gettemplate('alliance_searchresult_row');
+				$template = Template::get('alliance_searchresult_row');
 
 				while ($s = $search->fetch(PDO::FETCH_BOTH)) {
 					$entry = array();
@@ -203,22 +212,22 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 					$parse['result'] .= $MustacheEngine->render($template, $entry);
 				}
 
-				$page .= $MustacheEngine->render(gettemplate('alliance_searchresult_table'), $parse);
+				$page .= $MustacheEngine->render(Template::get('alliance_searchresult_table'), $parse);
 			}
 		}
 
-		display($page, $lang['search_alliance']);
+		Page::display($page, $lang['search_alliance']);
 	}
 
 	if ($mode == 'apply' && $user['ally_request'] == 0) { // solicitudes
 		if (!is_numeric($_GET['allyid']) || !$_GET['allyid'] || $user['ally_request'] != 0 || $user['ally_id'] != 0) {
-			message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
+			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
 		}
 		// Fetch the alliance details.
 		$allyrow = Database::fetch('SELECT ally_tag,ally_request FROM {{table}} WHERE id=?', "alliance", [(intval($_GET['allyid']))]);
 
 		if (!$allyrow) {
-			message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
+			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
 		}
 
 		extract($allyrow);
@@ -226,7 +235,7 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 		if ($_POST['further'] == $lang['Send']) { // Same search as search.php
 			Database::query('UPDATE {{table}} SET `ally_request`=?, ally_request_text=?, ally_register_time=? WHERE `id`=?', "users", [(intval($allyid)), (strip_tags($_POST['text'])), (time()), $user['id']]);
 			// Show the success message.
-			message($lang['apply_registered'], $lang['your_apply']);
+			Page::message($lang['apply_registered'], $lang['your_apply']);
 			// Show the failure message.
 			// message($lang['apply_cantbeadded'], $lang['your_apply']);
 		} else {
@@ -236,12 +245,12 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 		$parse = $lang;
 		$parse['allyid'] = intval($_GET['allyid']);
 		$parse['chars_count'] = mb_strlen($text_apply, 'UTF-8');
-		$parse['text_apply'] = e($text_apply);
+		$parse['text_apply'] = Html::escape($text_apply);
 		$parse['Write_to_alliance'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Write_to_alliance']);
 
-		$page = $MustacheEngine->render(gettemplate('alliance_applyform'), $parse);
+		$page = $MustacheEngine->render(Template::get('alliance_applyform'), $parse);
 
-		display($page, $lang['Write_to_alliance']);
+		Page::display($page, $lang['Write_to_alliance']);
 	}
 
 	if ($user['ally_request'] != 0) { // Waiting for an answer to the application
@@ -254,18 +263,18 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 
 			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Canceled_a_request_text']);
 			$lang['button_text'] = $lang['Ok'];
-			$page = $MustacheEngine->render(gettemplate('alliance_apply_waitform'), $lang);
+			$page = $MustacheEngine->render(Template::get('alliance_apply_waitform'), $lang);
 		} else {
 			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Waiting_a_request_text']);
 			$lang['button_text'] = $lang['Delete_apply'];
-			$page = $MustacheEngine->render(gettemplate('alliance_apply_waitform'), $lang);
+			$page = $MustacheEngine->render(Template::get('alliance_apply_waitform'), $lang);
 		}
 
-		display($page, $lang['Your_request']);
+		Page::display($page, $lang['Your_request']);
 	} else { // View for players without an alliance
 		// Default view: no application and no alliance
-		$page .= $MustacheEngine->render(gettemplate('alliance_defaultmenu'), $lang);
-		display($page, $lang['alliance']);
+		$page .= $MustacheEngine->render(Template::get('alliance_defaultmenu'), $lang);
+		Page::display($page, $lang['alliance']);
 	}
 }
 
@@ -282,7 +291,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 	if ($ally === null) {
 		// The alliance no longer exists: detach the player.
 		Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0, `ally_request` = 0 WHERE `id` = ?', 'users', [$user['id']]);
-		message($lang['ally_notexist'], $lang['your_alliance'], 'alliance.php');
+		Page::message($lang['ally_notexist'], $lang['your_alliance']);
 	}
 
 	$ally_ranks = \Xmke\Xnova\Common\SerializedArray::decode($ally['ally_ranks'] ?? null);
@@ -304,11 +313,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 
 	if ($mode == 'exit') {
 		if ($ally['ally_owner'] == $user['id']) {
-			message($lang['Owner_cant_go_out'], $lang['Alliance']);
+			Page::message($lang['Owner_cant_go_out'], $lang['Alliance']);
 		}
 		$allianceName = htmlspecialchars($ally['ally_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 		// Leave the alliance (the member count used to stay unchanged).
-		if ($yes == 1 && isPostRequest()) {
+		if ($yes == 1 && Request::isPost()) {
 			Database::transaction(static function () use ($user, $ally): void {
 				Database::query('UPDATE {{table}} SET `ally_id` = 0, `ally_name` = \'\', `ally_rank_id` = 0 WHERE `id` = ?', 'users', [$user['id']]);
 				Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE `id` = ?', 'alliance', [$ally['id']]);
@@ -320,7 +329,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$lang['Want_go_out'] = str_replace("%s", $allianceName, $lang['Want_go_out']);
 			$page = MessageForm($lang['Want_go_out'], "<br>", "?mode=exit&yes=1", $lang['sys_yes']);
 		}
-		display($page);
+		Page::display($page);
 	}
 
 	if ($mode == 'memberslist') {
@@ -330,7 +339,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		// $user_can_watch_memberlist
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_watch_memberlist) {
-			message($lang['Denied_access'], $lang['Members_list']);
+			Page::message($lang['Denied_access'], $lang['Members_list']);
 		}
 		// Display order.
 		$sortSql = '';
@@ -367,7 +376,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		// Count the members.
 		$i = 0;
 		// Use the table row template.
-		$template = gettemplate('alliance_memberslist_row');
+		$template = Template::get('alliance_memberslist_row');
 		$page_list = '';
 		while ($u = $listuser->fetch(PDO::FETCH_BOTH)) {
 
@@ -392,7 +401,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 				$u["ally_range"] = $lang['Novate'];
 			}
 
-			$u['points'] = "" . pretty_number($u['total_points'] ?? 0) . "";
+			$u['points'] = "" . Format::number($u['total_points'] ?? 0) . "";
 
 			if ($u['ally_register_time'] > 0)
 				$u['ally_register_time'] = date("Y-m-d h:i:s", $u['ally_register_time']);
@@ -419,9 +428,9 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$parse['s'] = $s;
 		$parse['list'] = $page_list;
 
-		$page .= $MustacheEngine->render(gettemplate('alliance_memberslist_table'), $parse);
+		$page .= $MustacheEngine->render(Template::get('alliance_memberslist_table'), $parse);
 
-		display($page, $lang['Members_list']);
+		Page::display($page, $lang['Members_list']);
 	}
 
 	if ($mode == 'circular') { // Correo circular
@@ -430,7 +439,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$allianceRanks = $ally_ranks;
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_send_mails) {
-			message($lang['Denied_access'], $lang['Send_circular_mail']);
+			Page::message($lang['Denied_access'], $lang['Send_circular_mail']);
 		}
 
 		if ($sendmail == 1) {
@@ -454,33 +463,33 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 				`message_subject`=?,
 				`message_text`=?
 				', "messages", [$u['id'], $user['id'], (time()), $ally['ally_tag'], $user['username'], $_POST['text']]);
-				$list .= "<br>" . e($u['username']) . " ";
+				$list .= "<br>" . Html::escape($u['username']) . " ";
 			}
 
 			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
 			/* Confirmation listing the recipients. */
 			$page = MessageForm($lang['Circular_sended'], $lang['ally_circular_recipients'] . $list, "alliance.php", $lang['Ok'], true);
-			display($page, $lang['Send_circular_mail']);
+			Page::display($page, $lang['Send_circular_mail']);
 		}
 
 		$lang['r_list'] = "<option value=\"0\">{$lang['All_players']}</option>";
 		if ($allianceRanks) {
 			foreach($allianceRanks as $id => $array) {
-				$lang['r_list'] .= "<option value=\"" . ($id + 1) . "\">" . e($array['name']) . "</option>";
+				$lang['r_list'] .= "<option value=\"" . ($id + 1) . "\">" . Html::escape($array['name']) . "</option>";
 			}
 		}
 
-		$page .= $MustacheEngine->render(gettemplate('alliance_circular'), $lang);
+		$page .= $MustacheEngine->render(Template::get('alliance_circular'), $lang);
 
-		display($page, $lang['Send_circular_mail']);
+		Page::display($page, $lang['Send_circular_mail']);
 	}
 
 	if ($mode == 'admin' && $edit == 'rights') { // Manage alliance rank permissions.
 		$allianceRanks = $ally_ranks;
 
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_edit_rights) {
-			message($lang['Denied_access'], $lang['Members_list']);
+			Page::message($lang['Denied_access'], $lang['Members_list']);
 		} elseif (!empty($_POST['newrangname'])) {
 			$name = strip_tags($_POST['newrangname']);
 
@@ -581,7 +590,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		}
 		// Delete an entry.
 		elseif (isset($d) && isset($ally_ranks[$d])) {
-			requireCsrfToken();
+			Csrf::requireToken();
 			unset($ally_ranks[$d]);
 			$ally['ally_rank'] = serialize($ally_ranks);
 
@@ -592,8 +601,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$list = "<th>{$lang['There_is_not_range']}</th>";
 		} else { // Ranks defined
 			// Load the table template.
-			$list = $MustacheEngine->render(gettemplate('alliance_admin_laws_head'), $lang);
-			$template = gettemplate('alliance_admin_laws_row');
+			$list = $MustacheEngine->render(Template::get('alliance_admin_laws_head'), $lang);
+			$template = Template::get('alliance_admin_laws_row');
 			// Build the rank list.
 			$i = 0;
 
@@ -601,8 +610,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 				if ($ally['ally_owner'] == $user['id']) {
 					// $i++;u2r5
 					$lang['id'] = $a;
-					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . e(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
-					$lang['r0'] = e($b['name']);
+					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
+					$lang['r0'] = Html::escape($b['name']);
 					$lang['a'] = $a;
 					$lang['r1'] = "<input type=checkbox name=\"u{$a}r0\"" . (($b['disband'] == 1)?' checked="checked"':'') . ">"; //{$b[1]}
 					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
@@ -617,8 +626,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 					$list .= $MustacheEngine->render($template, $lang);
 				} else {
 					$lang['id'] = $a;
-					$lang['r0'] = e($b['name']);
-					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . e(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
+					$lang['r0'] = Html::escape($b['name']);
+					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
 					$lang['a'] = $a;
 					$lang['r1'] = "<b>-</b>";
 					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
@@ -635,20 +644,20 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			}
 
 			if (count($ally_ranks) != 0) {
-				$list .= $MustacheEngine->render(gettemplate('alliance_admin_laws_feet'), $lang);
+				$list .= $MustacheEngine->render(Template::get('alliance_admin_laws_feet'), $lang);
 			}
 		}
 
 		$lang['list'] = $list;
-		$page .= $MustacheEngine->render(gettemplate('alliance_admin_laws'), $lang);
+		$page .= $MustacheEngine->render(Template::get('alliance_admin_laws'), $lang);
 
-		display($page, $lang['Law_settings']);
+		Page::display($page, $lang['Law_settings']);
 	}
 
 	if ($mode == 'admin' && $edit == 'ally') {
         if (!$user_admin) {
             http_response_code(403);
-            message($lang['Denied_access'], $lang['Alliance_admin']);
+            Page::message($lang['Denied_access'], $lang['Alliance_admin']);
         }
 		if ($t != 1 && $t != 2 && $t != 3) {
 			$t = 1;
@@ -663,7 +672,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$ally['ally_request_notallow'] = intval($_POST['request_notallow']);
 
 			if ($ally['ally_request_notallow'] != 0 && $ally['ally_request_notallow'] != 1) {
-            message($lang['ally_choose_application_option'], $lang['sys_error_title']);
+            Page::message($lang['ally_choose_application_option'], $lang['sys_error_title']);
 				exit;
 			}
 
@@ -710,23 +719,23 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		});
 		$lang['t'] = $t;
 
-		$lang['ally_web'] = escapeAllianceUrl($ally['ally_web'] ?? '');
-		$lang['ally_image'] = escapeAllianceUrl($ally['ally_image'] ?? '');
+		$lang['ally_web'] = UserText::url($ally['ally_web'] ?? '');
+		$lang['ally_image'] = UserText::url($ally['ally_image'] ?? '');
 		$lang['ally_request_notallow_0'] = (($ally['ally_request_notallow'] == 1) ? ' SELECTED' : '');
 		$lang['ally_request_notallow_1'] = (($ally['ally_request_notallow'] == 0) ? ' SELECTED' : '');
-		$lang['csrf_token'] = csrfToken();
+		$lang['csrf_token'] = Csrf::token();
         $lang['ally_owner_range'] = htmlspecialchars($ally['ally_owner_range'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 		$lang['Transfer_alliance'] = MessageForm($lang['ally_transfer_title'], "", "?mode=admin&edit=give", $lang['Continue']);
 		$lang['Disolve_alliance'] = MessageForm("Dissoudre L'alliance", "", "?mode=admin&edit=exit", $lang['Continue']);
 
-		$page .= $MustacheEngine->render(gettemplate('alliance_admin'), $lang);
-		display($page, $lang['Alliance_admin']);
+		$page .= $MustacheEngine->render(Template::get('alliance_admin'), $lang);
+		Page::display($page, $lang['Alliance_admin']);
 	}
 
     if ($mode == 'admin' && $edit == 'give') {
         if ($ally['ally_owner'] != $user['id']) {
             http_response_code(403);
-            message($lang['Denied_access'], $lang['Alliance_admin']);
+            Page::message($lang['Denied_access'], $lang['Alliance_admin']);
         }
         if (isset($_POST['id'])) {
             $successor = filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -737,7 +746,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             );
             if ($transfer->rowCount() === 0) {
                 http_response_code(403);
-                message($lang['Denied_access'], $lang['Alliance_admin']);
+                Page::message($lang['Denied_access'], $lang['Alliance_admin']);
             }
             header('Location: alliance.php');
             exit;
@@ -748,16 +757,16 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             $select .= '<option value="' . (int) $member['id'] . '">' . htmlspecialchars($member['username']) . '</option>';
         }
         $page .= '<form method="post" action="alliance.php?mode=admin&amp;edit=give">'
-            . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
+            . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
             . '<select name="id">' . $select . '</select><button type="submit">Donner</button></form>';
-        display($page, $lang['Alliance_admin']);
+        Page::display($page, $lang['Alliance_admin']);
     }
 
 	if ($mode == 'admin' && $edit == 'members') { // Manage alliance members.
 		/* Member management: assign the ranks that grant permissions. */
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_kick) {
-			message($lang['Denied_access'], $lang['Members_list']);
+			Page::message($lang['Denied_access'], $lang['Members_list']);
 		}
 
 		/* Kicking members requires permission number 1. */
@@ -771,7 +780,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             $rank = filter_var($_POST['newrang'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
             if ($ally['ally_owner'] != $user['id'] || $rank === false || ($rank !== 0 && !isset($ally_ranks[$rank - 1]))) {
                 http_response_code(403);
-                message($lang['Denied_access'], $lang['Members_list']);
+                Page::message($lang['Denied_access'], $lang['Members_list']);
             }
             Database::query(
                 'UPDATE {{table}} SET ally_rank_id = ? WHERE id = ? AND ally_id = ? AND id <> ?',
@@ -779,8 +788,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             );
         }
 		// Load the row templates.
-		$template = gettemplate('alliance_admin_members_row');
-		$f_template = gettemplate('alliance_admin_members_function');
+		$template = Template::get('alliance_admin_members_row');
+		$f_template = Template::get('alliance_admin_members_function');
 		// Display order.
 		$sortSql = '';
 		if ($sort2) {
@@ -822,7 +831,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$i++;
 			$u['i'] = $i;
 			// Days inactive.
-			$u['points'] = "" . pretty_number($u['total_points'] ?? 0) . "";
+			$u['points'] = "" . Format::number($u['total_points'] ?? 0) . "";
 			$days = intdiv(time() - (int) $u['onlinetime'], 3600) % 24;
 			$u["onlinetime"] = str_replace("%s", $days, "%s d");
 			// Rank name.
@@ -840,9 +849,9 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			} elseif ($user_can_kick) {
 				$f['Expel_user'] = $lang['Expel_user'];
 				$f['Set_range'] = $lang['Set_range'];
-				$f['You_are_sure_want_kick_to'] = str_replace("%s", e($u['username']), $lang['You_are_sure_want_kick_to']);
+				$f['You_are_sure_want_kick_to'] = str_replace("%s", Html::escape($u['username']), $lang['You_are_sure_want_kick_to']);
 				$f['id'] = $u['id'];
-                $f['csrf_token'] = csrfToken();
+                $f['csrf_token'] = Csrf::token();
 				$u["functions"] = $MustacheEngine->render($f_template, $f);
 			} else {
 				$u["functions"] = '';
@@ -864,11 +873,11 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 					if ($u['ally_rank_id']-1 == $a) {
 						$r['options'] .= ' selected=selected';
 					}
-					$r['options'] .= ">" . e($b['name']) . "</option>";
+					$r['options'] .= ">" . Html::escape($b['name']) . "</option>";
 				}
 				$r['id'] = $u['id'];
 				$r['Save'] = $lang['Save'];
-				$page_list .= $MustacheEngine->render(gettemplate('alliance_admin_members_row_edit'), $r + ['csrf_token' => csrfToken()]);
+				$page_list .= $MustacheEngine->render(Template::get('alliance_admin_members_row_edit'), $r + ['csrf_token' => Csrf::token()]);
 			}
 		}
 		// Update the sort link.
@@ -886,16 +895,16 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 
 		$lang['memberslist'] = $page_list;
 		$lang['s'] = $s;
-		$page .= $MustacheEngine->render(gettemplate('alliance_admin_members_table'), $lang);
+		$page .= $MustacheEngine->render(Template::get('alliance_admin_members_table'), $lang);
 
-		display($page, $lang['Members_administrate']);
+		Page::display($page, $lang['Members_administrate']);
 		// Action 9 changes the alliance tag.
 		// Action 10 changes the alliance name.
 	}
 
 	if ($mode == 'admin' && $edit == 'requests') { // Manage membership applications.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_manage_applications) {
-			message($lang['Denied_access'], $lang['Check_the_requests']);
+			Page::message($lang['Denied_access'], $lang['Check_the_requests']);
 		}
 
         $action = $_POST['action'] ?? '';
@@ -908,7 +917,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             );
             if ($application->rowCount() !== 1) {
                 http_response_code(403);
-                message($lang['Denied_access'], $lang['Check_the_requests']);
+                Page::message($lang['Denied_access'], $lang['Check_the_requests']);
             }
             if ($accept) {
                 Database::query('UPDATE {{table}} SET ally_members = ally_members + 1 WHERE id = ?', 'alliance', [$ally['id']]);
@@ -923,20 +932,20 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
             exit;
         }
 
-		$row = gettemplate('alliance_admin_request_row');
+		$row = Template::get('alliance_admin_request_row');
 		$i = 0;
 		$parse = $lang;
 		$query = Database::query('SELECT id,username,ally_request_text,ally_register_time FROM {{table}} WHERE ally_request=?', 'users', [$ally['id']]);
 		while ($r = $query->fetch(PDO::FETCH_BOTH)) {
 			// Collect the selected applicant's details.
 			if ($show !== 0 && $r['id'] == $show) {
-				$s['username'] = e($r['username']);
+				$s['username'] = Html::escape($r['username']);
 				$s['ally_request_text'] = nl2br(htmlspecialchars($r['ally_request_text']));
 				$s['id'] = $r['id'];
 			}
 			// Application submission date.
 			$r['time'] = date("Y-m-d h:i:s", $r['ally_register_time']);
-			$r['username'] = e($r['username']);
+			$r['username'] = Html::escape($r['username']);
 			$parse['list'] .= $MustacheEngine->render($row, $r);
 			$i++;
 		}
@@ -948,7 +957,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			// Application details.
 			$s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
 			// Application form.
-			$parse['request'] = $MustacheEngine->render(gettemplate('alliance_admin_request_form'), $s + ['csrf_token' => csrfToken()] + $lang);
+			$parse['request'] = $MustacheEngine->render(Template::get('alliance_admin_request_form'), $s + ['csrf_token' => Csrf::token()] + $lang);
 		} else {
 			$parse['request'] = '';
 		}
@@ -958,8 +967,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 
 		$parse['There_is_hanging_request'] = str_replace('%n', $i, $lang['There_is_hanging_request']);
 
-		$page = $MustacheEngine->render(gettemplate('alliance_admin_request_table'), $parse);
-		display($page, $lang['Check_the_requests']);
+		$page = $MustacheEngine->render(Template::get('alliance_admin_request_table'), $parse);
+		Page::display($page, $lang['Check_the_requests']);
 	}
 
 	if ($mode == 'admin' && $edit == 'name') {
@@ -967,7 +976,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_admin) {
-			message($lang['Denied_access'], $lang['Members_list']);
+			Page::message($lang['Denied_access'], $lang['Members_list']);
 		}
 
 		if ($_POST['newname']) {
@@ -982,8 +991,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$parse['Change']             = $lang['Change'];
 		$parse['name']               = 'newname';
 		$parse['Return_to_overview'] = $lang['Return_to_overview'];
-		$page .= $MustacheEngine->render(gettemplate('alliance_admin_rename'), $parse);
-		display($page, $lang['Alliance_admin']);
+		$page .= $MustacheEngine->render(Template::get('alliance_admin_rename'), $parse);
+		Page::display($page, $lang['Alliance_admin']);
 
 	}
 
@@ -992,7 +1001,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_admin) {
-			message($lang['Denied_access'], $lang['Members_list']);
+			Page::message($lang['Denied_access'], $lang['Members_list']);
 		}
 
 		if ($_POST['newtag']) {
@@ -1006,18 +1015,18 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$parse['Change']             = $lang['Change'];
 		$parse['name']               = 'newtag';
 		$parse['Return_to_overview'] = $lang['Return_to_overview'];
-		$page .= $MustacheEngine->render(gettemplate('alliance_admin_rename'), $parse);
-		display($page, $lang['Alliance_admin']);
+		$page .= $MustacheEngine->render(Template::get('alliance_admin_rename'), $parse);
+		Page::display($page, $lang['Alliance_admin']);
 	}
 
 	if ($mode == 'admin' && $edit == 'exit') { // Disband the alliance.
 		// Load the alliance ranks.
 		// Check permissions.
 		if ($ally['ally_owner'] != $user['id'] && !$user_can_exit_alliance) {
-			message($lang['Denied_access'], $lang['Members_list']);
+			Page::message($lang['Denied_access'], $lang['Members_list']);
 		}
 		/* Disbanding is confirmed by the POST form. */
-		if (!isPostRequest()) {
+		if (!Request::isPost()) {
 			header('Location: alliance.php?mode=admin&edit=ally');
 			exit;
 		}
@@ -1071,18 +1080,18 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			$lang['ally_owner'] .= MessageForm($lang['Exit_of_this_alliance'], "", "?mode=exit", $lang['Continue']);
 		}
 		// Alliance logo.
-		$imageUrl = escapeAllianceUrl($ally['ally_image'] ?? '');
+		$imageUrl = UserText::url($ally['ally_image'] ?? '');
         $lang['ally_image'] = $imageUrl === '' ? '' : '<tr><th colspan="2"><img src="' . $imageUrl . '"></th></tr>';
 
-		$lang['range'] = e($range);
-        $lang['ally_description'] = renderAllianceText($ally['ally_description'] ?? '');
-        $lang['ally_text'] = renderAllianceText($ally['ally_text'] ?? '');
-        $lang['ally_web'] = escapeAllianceUrl($ally['ally_web'] ?? '');
+		$lang['range'] = Html::escape($range);
+        $lang['ally_description'] = UserText::alliance($ally['ally_description'] ?? '');
+        $lang['ally_text'] = UserText::alliance($ally['ally_text'] ?? '');
+        $lang['ally_web'] = UserText::url($ally['ally_web'] ?? '');
         $lang['ally_tag'] = htmlspecialchars($ally['ally_tag']);
 		$lang['ally_members'] = $ally['ally_members'];
 		$lang['ally_name'] = htmlspecialchars($ally['ally_name']);
 
-		$page .= $MustacheEngine->render(gettemplate('alliance_frontpage'), $lang);
-		display($page, $lang['your_alliance']);
+		$page .= $MustacheEngine->render(Template::get('alliance_frontpage'), $lang);
+		Page::display($page, $lang['your_alliance']);
 	}
 }

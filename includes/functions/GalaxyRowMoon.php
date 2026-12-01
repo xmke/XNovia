@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\Html;
+
 function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy, $CanDestroy;
 
@@ -81,7 +83,7 @@ function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 		$Tip .= "<table width=240>";
 		$Tip .= "<tr>";
 		$Tip .= "<td class=c colspan=2>";
-		$Tip .= $lang['Moon'].": ".e($GalaxyRowPlanet["name"])." [".$Galaxy.":".$System.":".$Planet."]";
+		$Tip .= $lang['Moon'].": ".Html::escape($GalaxyRowPlanet["name"])." [".$Galaxy.":".$System.":".$Planet."]";
 		$Tip .= "</td>";
 		$Tip .= "</tr><tr>";
 		$Tip .= "<th width=80>";
@@ -111,7 +113,7 @@ function GalaxyRowMoon ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, 
 		$Tip .= "</th>";
 		$Tip .= "</tr>";
 		$Tip .= "</table>";
-		$Result .= ' onmouseover="' . overlibHandler($Tip) . '" onmouseout="return nd();">';
+		$Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
 		$Result .= "<img src=skins/epicblue/planeten/small/s_mond.jpg height=22 width=22>";
 		$Result .= "</a>";
 	}

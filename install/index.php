@@ -60,6 +60,8 @@ require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
 
 define('INSIDE' , true);
 define('INSTALL', false);
@@ -77,24 +79,21 @@ $MustacheEngine = new Engine();
 include(ROOT_PATH . 'includes/debug.class.php');
 
 include(ROOT_PATH . 'includes/constants.php');
-include(ROOT_PATH . 'includes/functions.php');
-include(ROOT_PATH . 'includes/unlocalised.php');
 foreach (glob(ROOT_PATH . 'includes/functions/*.php') as $functionFile) {
     require_once $functionFile;
 }
 include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
-include(ROOT_PATH . 'includes/strings.php');
 
 include(ROOT_PATH . 'includes/migrateinfo.php');
 
 $nextPage = $page + 1;
 
-$mainTpl = gettemplate('install/ins_body');
-includeLang('install/install');
+$mainTpl = Template::get('install/ins_body');
+Language::load('install/install');
 switch ($mode) {
     case 'intro':
-            $subTpl = gettemplate('install/ins_intro');
+            $subTpl = Template::get('install/ins_intro');
             $bloc = $lang;
             $frame  = $MustacheEngine->render($subTpl, $bloc);
          break;
@@ -102,13 +101,13 @@ switch ($mode) {
     case 'ins':
         if ($page == 1) {
             if (isset($_GET['error']) && intval($_GET['error']) == 1) {
-	            adminMessage ($lang['ins_error1'], $lang['ins_error']);
+	            Page::adminMessage($lang['ins_error1'], $lang['ins_error']);
             }
             elseif (isset($_GET['error']) && intval($_GET['error']) == 2) {
-	            adminMessage ($lang['ins_error2'], $lang['ins_error']);
+	            Page::adminMessage($lang['ins_error2'], $lang['ins_error']);
             }
 
-            $subTpl = gettemplate('install/ins_form');
+            $subTpl = Template::get('install/ins_form');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render($subTpl, $bloc);
         } else if ($page == 2) {
@@ -141,7 +140,7 @@ switch ($mode) {
                     1142, 1227 => $lang['ins_error_schema_permissions'],
                     default => sprintf($lang['ins_error_schema'], $code),
                 };
-                AdminMessage($message, $lang['ins_error']);
+                Page::adminMessage($message, $lang['ins_error']);
             }
 
             $dz = fopen($configPath, 'c');
@@ -161,15 +160,15 @@ switch ($mode) {
             session_regenerate_id(true);
             $_SESSION['installer_pending_admin'] = true;
 
-            $subTpl = gettemplate ('install/ins_form_done');
+            $subTpl = Template::get('install/ins_form_done');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render ( $subTpl, $bloc );
         } elseif ($page == 3) {
             if (isset($_GET['error']) && intval($_GET['error']) == 3) {
-            adminMessage($lang['ins_error3'], $lang['ins_error']);
+            Page::adminMessage($lang['ins_error3'], $lang['ins_error']);
             }
 
-            $subTpl = gettemplate ('install/ins_acc');
+            $subTpl = Template::get('install/ins_acc');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render ( $subTpl, $bloc );
         } elseif ($page == 4) {
@@ -260,7 +259,7 @@ switch ($mode) {
             Database::query("UPDATE {{table}} SET `config_value` = '1' WHERE `config_name` = 'LastAssignedPlanetPos';", 'config');
             Database::query("UPDATE {{table}} SET `config_value` = `config_value` + '1' WHERE `config_name` = 'users_amount' LIMIT 1;", 'config');
 
-            $subTpl = gettemplate ('install/ins_acc_done');
+            $subTpl = Template::get('install/ins_acc_done');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render ( $subTpl, $bloc );
         }
@@ -268,18 +267,18 @@ switch ($mode) {
 
     case 'goto':
         if ($page == 1) {
-            $subTpl = gettemplate ('install/ins_goto_intro');
+            $subTpl = Template::get('install/ins_goto_intro');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render ( $subTpl, $bloc );
         } elseif ($page == 2) {
             if ($_GET['error'] == 1) {
-            adminMessage ($lang['ins_error1'], $lang['ins_error']);
+            Page::adminMessage($lang['ins_error1'], $lang['ins_error']);
             }
             elseif ($_GET['error'] == 2) {
-            adminMessage ($lang['ins_error2'], $lang['ins_error']);
+            Page::adminMessage($lang['ins_error2'], $lang['ins_error']);
             }
 
-            $subTpl = gettemplate ('install/ins_goto_form');
+            $subTpl = Template::get('install/ins_goto_form');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render ( $subTpl, $bloc );
         } elseif ($page == 3) {
@@ -311,7 +310,7 @@ switch ($mode) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (MySQL {$code}).");
                 http_response_code(500);
-                AdminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
+                Page::adminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
             }
 
             $dz = fopen($configPath, 'c');
@@ -330,7 +329,7 @@ switch ($mode) {
             fwrite($dz, $fileData);
             fclose($dz);
 
-            $subTpl = gettemplate('install/ins_goto_done');
+            $subTpl = Template::get('install/ins_goto_done');
             $bloc   = $lang;
             $frame  = $MustacheEngine->render($subTpl, $bloc);
          }
@@ -353,4 +352,4 @@ $parse['dis_ins_btn']  = "?mode=$mode&page=$nextPage";
 $parse['installer_csrf'] = $_SESSION['installer_csrf'] ?? '';
 $data                 = $MustacheEngine->render($mainTpl, $parse);
 
-display($data, "Installeur", false, false);
+Page::display($data, "Installeur", false, false);

@@ -28,6 +28,10 @@
  *
  */
 
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Html;
+
 function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy;
 
@@ -51,7 +55,7 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 
 	if (isset($GalaxyRowPlanet['last_update']) && $GalaxyRowPlanet['last_update'] > (time()-59 * 60) AND
 		$ownerId != $user['id']) {
-		$Inactivity = pretty_time_hour(time() - $GalaxyRowPlanet['last_update']);
+		$Inactivity = Format::minutes(time() - $GalaxyRowPlanet['last_update']);
 	}
 	if ($GalaxyRowPlanet && $GalaxyRowPlanet["destroyed"] == 0) {
 		if ($HavePhalanx <> 0) {
@@ -59,15 +63,15 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 				$Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
 				if ($CurrentGalaxy + $Range <= $CurrentSystem AND
 					$CurrentSystem >= $CurrentGalaxy - $Range) {
-					$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".csrfQuery()."')  title=\"".$lang['gl_phalanx']."\">".e($GalaxyRowPlanet['name'])."</a><br />";
+					$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."')  title=\"".$lang['gl_phalanx']."\">".Html::escape($GalaxyRowPlanet['name'])."</a><br />";
 				} else {
-					$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
+					$PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
 				}
 			} else {
-				$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
+				$PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
 			}
 		} else {
-			$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
+			$PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
 		}
 
 		$Result .= $TextColor . $PhalanxTypeLink . $EndColor;

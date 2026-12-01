@@ -28,12 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 
-includeLang('banned');
+Language::load('banned');
 
 $parse = $lang;
 
@@ -43,11 +48,11 @@ $i=0;
 $parse['banned'] = "";
 while($u = $query->fetch(PDO::FETCH_ASSOC)){
 	$parse['banned'] .=
-        "<tr><td class=b><center><b>".e($u['who'])."</center></td></b>".
-	"<td class=b><center><b>".e($u['theme'])."</center></b></td>".
+        "<tr><td class=b><center><b>".Html::escape($u['who'])."</center></td></b>".
+	"<td class=b><center><b>".Html::escape($u['theme'])."</center></b></td>".
 	"<td class=b><center><b>".date("d/m/Y G:i:s",$u['time'])."</center></b></td>".
 	"<td class=b><center><b>".date("d/m/Y G:i:s",$u['longer'])."</center></b></td>".
-	"<td class=b><center><b>".e($u['author'])."</center></b></td></tr>";
+	"<td class=b><center><b>".Html::escape($u['author'])."</center></b></td></tr>";
 	$i++;
 }
 
@@ -56,7 +61,7 @@ if ($i=="0")
 else
   $parse['banned'] .= "<tr><th class=b colspan=5>Il y a {$i} joueurs bannis</th></tr>";
 
-display($MustacheEngine->render(gettemplate('banned_body'), $parse),'Banned',true);
+Page::display($MustacheEngine->render(Template::get('banned_body'), $parse),'Banned',true);
 
 
 // Created by e-Zobar (XNova Team). All rights reversed (C) 2008

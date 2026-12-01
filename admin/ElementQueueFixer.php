@@ -28,16 +28,21 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Http\Request;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 		// Changes the database: only from the confirmation form (POST, token checked by common.php).
-		if (!isPostRequest()) {
-			display($MustacheEngine->render(gettemplate('admin/queue_cleaner'), $lang), $lang['adm_cleaner_title'], false, true);
+		if (!Request::isPost()) {
+			Page::display($MustacheEngine->render(Template::get('admin/queue_cleaner'), $lang), $lang['adm_cleaner_title'], false, true);
 		}
 
 		$QrySelectPlanet  = "SELECT `id`, `id_owner`, `b_hangar`, `b_hangar_id` ";
@@ -76,10 +81,10 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$QuitMessage = $lang['adm_done'];
 		}
 
-		AdminMessage ($QuitMessage, $lang['adm_cleaner_title']);
+		Page::adminMessage($QuitMessage, $lang['adm_cleaner_title']);
 
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

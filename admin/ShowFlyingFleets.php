@@ -28,23 +28,27 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		includeLang('admin/fleets');
-		$PageTPL            = gettemplate('admin/fleet_body');
+		Language::load('admin/fleets');
+		$PageTPL            = Template::get('admin/fleet_body');
 
 		$parse              = $lang;
 		$parse['flt_table'] = BuildFlyingFleetTable ();
 
 		$page               = $MustacheEngine->render( $PageTPL, $parse );
-		display ( $page, $lang['flt_title'], false, true);
+		Page::display( $page, $lang['flt_title'], false, true);
 
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

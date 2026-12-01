@@ -28,6 +28,11 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -36,14 +41,14 @@ function ModuleMerchant(array $CurrentPlanet): string
 {
     global $lang, $MustacheEngine, $game_config, $user;
 
-    includeLang('merchant');
+    Language::load('merchant');
     if ((int) $game_config['enable_marchand'] !== 1) {
         http_response_code(403);
         exit;
     }
-    $parse = $lang + ['csrf_token' => csrfToken()];
+    $parse = $lang + ['csrf_token' => Csrf::token()];
     if (isset($_POST['ress'])) {
-        requireCsrfPost();
+        Csrf::requirePost();
         $payment = $_POST['ress'];
         $rates = ['metal' => ['crystal_amount' => 2, 'deut' => 4],
             'crystal_amount' => ['metal' => 0.5, 'deut' => 2],
@@ -83,25 +88,25 @@ function ModuleMerchant(array $CurrentPlanet): string
         $success = $trade->rowCount() === 1;
         $parse['title'] = $lang[$success ? 'mod_ma_done_title' : 'mod_ma_error'];
         $parse['mes'] = $success ? $lang['mod_ma_done'] : $lang['mod_ma_not_enough'];
-        $PageTPL = gettemplate('message_body');
+        $PageTPL = Template::get('message_body');
 	} else {
 		if (!isset($_POST['action'])) {
-			$PageTPL = gettemplate('merchant_main');
+			$PageTPL = Template::get('merchant_main');
 		} else {
 			$parse['mod_ma_res']   = "1";
 			switch ($_POST['choix'] ?? '') {
 				case 'metal':
-					$PageTPL = gettemplate('merchant_metal');
+					$PageTPL = Template::get('merchant_metal');
 					$parse['mod_ma_res_a'] = "2";
 					$parse['mod_ma_res_b'] = "4";
 					break;
 				case 'crystal_amount':
-					$PageTPL = gettemplate('merchant_crystal');
+					$PageTPL = Template::get('merchant_crystal');
 					$parse['mod_ma_res_a'] = "0.5";
 					$parse['mod_ma_res_b'] = "2";
 					break;
 				case 'deut':
-					$PageTPL = gettemplate('merchant_deuterium');
+					$PageTPL = Template::get('merchant_deuterium');
 					$parse['mod_ma_res_a'] = "0.25";
 					$parse['mod_ma_res_b'] = "0.5";
 					break;
@@ -117,4 +122,4 @@ function ModuleMerchant(array $CurrentPlanet): string
 }
 
 	$Page = ModuleMerchant ( $planetrow );
-	display($Page, $lang['mod_merchant']);
+	Page::display($Page, $lang['mod_merchant']);

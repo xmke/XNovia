@@ -28,13 +28,19 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
     if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
         handleAdminUserDeletion($user);
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
 			$requestedSort = $_GET['type'] ?? '';
@@ -43,8 +49,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$TypeSort = "id";
 		}
 
-		$PageTPL = gettemplate('admin/userlist_body');
-		$RowsTPL = gettemplate('admin/userlist_rows');
+		$PageTPL = Template::get('admin/userlist_body');
+		$RowsTPL = Template::get('admin/userlist_rows');
 
 		$query   = Database::query("SELECT `id`, `username`, `email`, `user_lastip`, `register_time`, `onlinetime`, `banned_until`, `banned`, authlevel FROM {{table}} ORDER BY `". $TypeSort ."` ASC", 'users');
 
@@ -65,14 +71,14 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$Bloc['adm_ul_data_id']     = $u['id'];
 			$Bloc['adm_ul_data_name']   = $u['username'];
 			$Bloc['adm_ul_data_mail']   = $u['email'];
-			$Bloc['adm_ul_data_adip']   = "<font color=\"".$Color."\">". e($u["user_lastip"]) ."</font>";
+			$Bloc['adm_ul_data_adip']   = "<font color=\"".$Color."\">". Html::escape($u["user_lastip"]) ."</font>";
 			$Bloc['adm_ul_data_regd']   = gmdate ( "d/m/Y G:i:s", $u['register_time'] );
 			$Bloc['adm_ul_data_lconn']  = gmdate ( "d/m/Y G:i:s", $u['onlinetime'] );
 			$Bloc['adm_ul_data_banna']  = ( $u['banned'] == 1 ) ? "<a href # title=\"". gmdate ( "d/m/Y G:i:s", $u['banned_until']) ."\">". $lang['adm_ul_yes'] ."</a>" : $lang['adm_ul_no'];
 			$Bloc['adm_ul_data_detai']  = ""; // @todo Link to a detail page similar to the empire view
             $Bloc['adm_ul_data_actio'] = (int) $u['authlevel'] < (int) $user['authlevel']
                 ? '<form action="userlist.php" method="post">'
-                    . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
+                    . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
                     . '<button type="submit" name="delete_user" value="' . (int) $u['id'] . '">' . $lang['sys_delete'] . '</button></form>'
                 : '';
 
@@ -84,9 +90,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['adm_ul_count'] = $i;
 
 		$page = $MustacheEngine->render( $PageTPL, $parse );
-		display( $page, $lang['adm_ul_title'], false, true);
+		Page::display( $page, $lang['adm_ul_title'], false, true);
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

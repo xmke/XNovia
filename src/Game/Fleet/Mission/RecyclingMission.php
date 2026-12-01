@@ -4,6 +4,8 @@ namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Database;
 use PDO;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Links;
 
 /**
  * Collect a debris field.
@@ -83,7 +85,7 @@ final class RecyclingMission implements FleetMission
     			$QryUpdateGalaxy .= "LIMIT 1;";
     			Database::query($QryUpdateGalaxy, 'galaxy', [$RecycledGoods["metal"], $RecycledGoods["crystal"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
 
-    			$Message = sprintf($lang['sys_recy_gotten'], pretty_number($RecycledGoods["metal"]), $lang['Metal'], pretty_number($RecycledGoods["crystal"]), $lang['Crystal']);
+    			$Message = sprintf($lang['sys_recy_gotten'], Format::number($RecycledGoods["metal"]), $lang['Metal'], Format::number($RecycledGoods["crystal"]), $lang['Crystal']);
     			SendSimpleMessage ( $FleetRow['fleet_owner'], '', $FleetRow['fleet_start_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_recy_report'], $Message);
     			Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + \'1\' WHERE `id` = ?', 'users', [$FleetRow['fleet_owner']]);
 
@@ -101,10 +103,10 @@ final class RecyclingMission implements FleetMission
     		if ($FleetRow['fleet_end_time'] <= time()) {
     			// Fleet return message
     			$Message         = sprintf( $lang['sys_tran_mess_owner'],
-    						$lang['Debris'] ?? '', GetTargetAddressLink($FleetRow, ''),
-    						pretty_number($FleetRow['fleet_resource_metal']), $lang['Metal'],
-    						pretty_number($FleetRow['fleet_resource_crystal']), $lang['Crystal'],
-    						pretty_number($FleetRow['fleet_resource_deuterium']), $lang['Deuterium'] );
+    						$lang['Debris'] ?? '', Links::fleetTarget($FleetRow, ''),
+    						Format::number($FleetRow['fleet_resource_metal']), $lang['Metal'],
+    						Format::number($FleetRow['fleet_resource_crystal']), $lang['Crystal'],
+    						Format::number($FleetRow['fleet_resource_deuterium']), $lang['Deuterium'] );
     			SendSimpleMessage ( $FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_mess_fleetback'], $Message);
 
     			RestoreFleetToPlanet ( $FleetRow, true );

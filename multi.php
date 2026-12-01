@@ -28,12 +28,16 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-includeLang('messages');
-includeLang('system');
+Language::load('messages');
+Language::load('system');
 
 $Mode = $_GET['mode'] ?? '';
 
@@ -43,8 +47,8 @@ if ($Mode != 'add') {
     $parse['Declaration']     = $lang['Declaration'] ?? 'Multi-account declaration';
     $parse['DeclarationText'] = $lang['DeclarationText'] ?? 'Explain why the accounts share an internet connection.';
 
-    $page = $MustacheEngine->render(gettemplate('multi'), $parse);
-    display($page, $lang['messages'] ?? $parse['Declaration']);
+    $page = $MustacheEngine->render(Template::get('multi'), $parse);
+    Page::display($page, $lang['messages'] ?? $parse['Declaration']);
 
 }
 if ($Mode == 'add') {
@@ -57,7 +61,7 @@ if ($Mode == 'add') {
 
     Database::query('INSERT INTO {{table}} SET player=?, sharer=0, reason=?', 'multi', [$user['id'], $MessageText]);
 
-    message($lang['sys_request_ok'],$lang['sys_ok']);
+    Page::message($lang['sys_request_ok'], $lang['sys_ok']);
 
 }
 // Multiple-account declaration.

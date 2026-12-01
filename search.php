@@ -28,13 +28,18 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 $searchtext = is_string($_POST['searchtext'] ?? null) ? $_POST['searchtext'] : '';
 $type = $_POST['type'] ?? '';
-includeLang('search');
+Language::load('search');
 
 $search_results = '';
 $pattern = Database::containsPattern((string) $searchtext);
@@ -70,12 +75,12 @@ if ($type === 'playername') {
 
 if ($results !== null) {
     $allianceSearch = $type === 'allytag' || $type === 'allyname';
-    $table = gettemplate($allianceSearch ? 'search_ally_table' : 'search_user_table');
-    $row = gettemplate($allianceSearch ? 'search_ally_row' : 'search_user_row');
+    $table = Template::get($allianceSearch ? 'search_ally_table' : 'search_user_table');
+    $row = Template::get($allianceSearch ? 'search_ally_row' : 'search_user_row');
     $resultList = '';
     while ($result = $results->fetch(PDO::FETCH_ASSOC)) {
         if ($allianceSearch) {
-            $result['ally_points'] = pretty_number($result['ally_points']);
+            $result['ally_points'] = Format::number($result['ally_points']);
         } else {
             $result['position'] = '-';
             $result['coordinated'] = "{$result['galaxy']}:{$result['system']}:{$result['planet']}";
@@ -98,5 +103,5 @@ $lang['type_allyname'] = (isset($_POST['type']) && $_POST["type"] == "allyname")
 $lang['searchtext'] = $searchtext;
 $lang['search_results'] = $search_results;
 //esto es algo repetitivo ... w
-$page = $MustacheEngine->render(gettemplate('search_body'), $lang);
-display($page,$lang['Search']);
+$page = $MustacheEngine->render(Template::get('search_body'), $lang);
+Page::display($page,$lang['Search']);

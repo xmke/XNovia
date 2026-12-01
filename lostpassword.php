@@ -34,12 +34,16 @@ define('DISABLE_IDENTITY_CHECK', true);
 require_once dirname(__FILE__) . '/common.php';
 
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 
-includeLang('lostpassword');
+Language::load('lostpassword');
 
 $notice = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    requireCsrfPost();
+    Csrf::requirePost();
     if (($_POST['action'] ?? '') === 'reset') {
         $token = $_POST['reset_code'] ?? null;
         $password = $_POST['password'] ?? null;
@@ -64,7 +68,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             );
             if ($result->rowCount() === 1) {
                 Authentication::removeToken('reset', $token);
-                message($lang['pwreset_done'], $lang['pwreset_title'], 'login.php');
+                Page::message($lang['pwreset_done'], $lang['pwreset_title']);
             }
         }
         $notice = $lang['pwreset_invalid'];
@@ -94,6 +98,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$parse = $lang + ['csrf_token' => csrfToken(), 'notice' => $notice];
-$page = $MustacheEngine->render(gettemplate('lostpassword'), $parse);
-display($page, $lang['ResetPass'] ?? 'Lost password');
+$parse = $lang + ['csrf_token' => Csrf::token(), 'notice' => $notice];
+$page = $MustacheEngine->render(Template::get('lostpassword'), $parse);
+Page::display($page, $lang['ResetPass'] ?? 'Lost password');

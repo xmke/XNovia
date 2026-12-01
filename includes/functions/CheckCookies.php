@@ -29,12 +29,13 @@
  */
 
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Common\Language;
 
 function CheckCookies($IsUserChecked)
 {
     global $lang, $game_config, $user;
 
-    includeLang('cookies');
+    Language::load('cookies');
     
     // Technologies are joined in so that no page needs a second query for them.
     $qryless = defined('QRYLESS');

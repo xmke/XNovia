@@ -14,8 +14,9 @@ use Xmke\Xnova\Security\Csrf;
  */
 final class Page
 {
-    public static function display(string $content, string $title = '', bool $topNavigation = true, bool $adminPage = false): never
+    public static function display(string|int|float|null $content, string|int|float|null $title = '', bool|int $topNavigation = true, bool|int $adminPage = false): never
     {
+        [$content, $title] = [(string) $content, (string) $title];
         global $user, $planetrow, $lang, $StartPageGeneration;
 
         $menu = self::leftMenu();
@@ -43,13 +44,15 @@ final class Page
     /**
      * Information page with a title (orange box), e.g. errors and confirmations.
      */
-    public static function message(string $message, string $title = 'Error', string $color = 'orange'): never
+    public static function message(string|int|float|null $message, string|int|float|null $title = 'Error', ?string $color = 'orange'): never
     {
+        [$message, $title, $color] = [(string) $message, (string) $title, $color ?? 'orange'];
         self::display(Template::render('message_body', ['color' => $color, 'title' => $title, 'mes' => $message]), $title, false);
     }
 
-    public static function adminMessage(string $message, string $title = 'Error', string $color = 'red'): never
+    public static function adminMessage(string|int|float|null $message, string|int|float|null $title = 'Error', ?string $color = 'red'): never
     {
+        [$message, $title, $color] = [(string) $message, (string) $title, $color ?? 'red'];
         self::display(Template::render('admin/message_body', ['color' => $color, 'title' => $title, 'mes' => $message]), $title, false, true);
     }
 

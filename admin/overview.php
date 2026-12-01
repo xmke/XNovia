@@ -28,13 +28,18 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false); 
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort') {
 			$requestedSort = $_GET['type'] ?? '';
@@ -43,8 +48,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$TypeSort = "id";
 		}
 
-		$PageTPL  = gettemplate('admin/overview_body');
-		$RowsTPL  = gettemplate('admin/overview_rows');
+		$PageTPL  = Template::get('admin/overview_body');
+		$RowsTPL  = Template::get('admin/overview_rows');
 
 		$parse                      = $lang;
 		//@Todo Investigate the source of this value.
@@ -78,8 +83,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$Bloc['adm_ov_data_clip']    = $Color;
 			$Bloc['adm_ov_data_adip']    = $TheUser['user_lastip'];
 			$Bloc['adm_ov_data_ally']    = $TheUser['ally_name'];
-			$Bloc['adm_ov_data_point']   = isset($UserPoints) ? pretty_number ( $UserPoints['total_points'] ) :"0" ;
-			$Bloc['adm_ov_data_activ']   = pretty_time ( time() - $TheUser['onlinetime'] );
+			$Bloc['adm_ov_data_point']   = isset($UserPoints) ? Format::number( $UserPoints['total_points'] ) :"0" ;
+			$Bloc['adm_ov_data_activ']   = Format::duration( time() - $TheUser['onlinetime'] );
 			$Bloc['adm_ov_data_pict']    = "m.gif";
 			$PrevIP                      = $TheUser['user_lastip'];
 
@@ -100,9 +105,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['adm_ov_data_count']  = $Count;
 		$Page = $MustacheEngine->render($PageTPL, $parse);
 
-		display ( $Page, $lang['sys_overview'], false, true);
+		Page::display( $Page, $lang['sys_overview'], false, true);
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

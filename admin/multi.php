@@ -28,13 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		includeLang('admin/multi');
+		Language::load('admin/multi');
 
 		$query   = Database::query('SELECT u.username AS player, m.reason AS text FROM {{table}}multi AS m LEFT JOIN {{table}}users AS u ON u.id = m.player ORDER BY m.id DESC', '');
 
@@ -42,8 +46,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['adm_mt_table'] = "";
 		$i                     = 0;
 
-		$RowsTPL = gettemplate('admin/multi_rows');
-		$PageTPL = gettemplate('admin/multi_body');
+		$RowsTPL = Template::get('admin/multi_rows');
+		$PageTPL = Template::get('admin/multi_body');
 
 		while ($infos = $query->fetch(PDO::FETCH_ASSOC)) {
 			$Bloc['player'] = $infos['player'];
@@ -56,10 +60,10 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['adm_mt_count'] = $i;
 
 		$page = $MustacheEngine->render( $PageTPL, $parse );
-		display( $page, $lang['adm_mt_title'], false, true);
+		Page::display( $page, $lang['adm_mt_title'], false, true);
 
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

@@ -28,16 +28,21 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('admin/messagelist');
+		Language::load('admin/messagelist');
 
-		$BodyTpl    = gettemplate('admin/messagelist_body');
-		$RowsTpl    = gettemplate('admin/messagelist_table_rows');
+		$BodyTpl    = Template::get('admin/messagelist_body');
+		$RowsTpl    = Template::get('admin/messagelist_table_rows');
 
         $Prev       = ( !empty($_POST['prev'])   ) ? true : false;
         $Next       = ( !empty($_POST['next'])   ) ? true : false;
@@ -46,7 +51,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         $CurrPage   = ( !empty($_POST['curr'])   ) ? max(1, (int) $_POST['curr']) : 1;
         $Selected   = (int) ($_POST['selected_type'] ?? 0);
         if ($DelSel || $DelDat || isset($_POST['delit'])) {
-            requireCsrfPost();
+            Csrf::requirePost();
         }
         $SelType    = (int) ($_POST['type'] ?? $Selected);
         $SelPage    = max(1, (int) ($_POST['page'] ?? 1));
@@ -95,7 +100,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
         $Mess     = Database::fetch('SELECT COUNT(*) AS `max` FROM {{table}} WHERE `message_type` = ?;', 'messages', [$Selected]);
         $MaxPage  = ceil ( ($Mess['max'] / 25) );
 
-		$parse = $lang + ['csrf_token' => csrfToken()];
+		$parse = $lang + ['csrf_token' => Csrf::token()];
 		$parse['mlst_data_page']    = $ViewPage;
 		$parse['mlst_data_pagemax'] = $MaxPage;
 		$parse['mlst_data_sele']    = $Selected;
@@ -140,11 +145,11 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		if (isset($_POST['delit'])) {
 			Database::query('DELETE FROM {{table}} WHERE `message_id` = ?;', 'messages', [$_POST['delit']]);
-			AdminMessage ( $lang['mlst_mess_del'] ." ( ". (int) $_POST['delit'] ." )", $lang['mlst_title'], "./messagelist.php", 3);
+			Page::adminMessage($lang['mlst_mess_del'] ." ( ". (int) $_POST['delit'] ." )", $lang['mlst_title']);
 		}
-		display ($display, $lang['mlst_title'], false, true);
+		Page::display($display, $lang['mlst_title'], false, true);
 	} else {
-		message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

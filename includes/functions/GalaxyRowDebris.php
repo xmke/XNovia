@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\Html;
+
 function GalaxyRowDebris ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $CurrentRC, $user, $pricelist;
 	// Cdr
@@ -74,7 +76,7 @@ function GalaxyRowDebris ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$Tip .= "</th>";
 			$Tip .= "</tr>";
 			$Tip .= "</table>";
-			$Result .= ' onmouseover="' . overlibHandler($Tip) . '" onmouseout="return nd();">';
+			$Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
 			$Result .= "<img src=skins/epicblue/planeten/debris.jpg height=22 width=22></a>";
 		}
 	}

@@ -28,10 +28,16 @@
  *
  */
 
+use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\CostText;
+use Xmke\Xnova\View\Page;
+
 function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 	global $lang, $resource, $reslist, $game_config, $MustacheEngine;
 
-	CheckPlanetUsedFields ( $CurrentPlanet );
+	PlanetFields::refresh( $CurrentPlanet );
 	// The queue and the player are saved only when this page changed them.
 	$QueueBefore = [(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']];
 	$XpBefore    = $CurrentUser['xp_miner'];
@@ -114,11 +120,11 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 		$CanBuildElement = false;
 	}
 
-	$SubTemplate         = gettemplate('buildings_builds_row');
+	$SubTemplate         = Template::get('buildings_builds_row');
 	$BuildingPage        = "";
 	foreach($lang['tech'] as $Element => $ElementName) {
 		if (in_array($Element, $Allowed[$CurrentPlanet['planet_type']])) {
-			$CurrentMaxFields      = CalculateMaxPlanetFields($CurrentPlanet);
+			$CurrentMaxFields      = PlanetFields::max($CurrentPlanet);
 			if ($CurrentPlanet["field_current"] < ($CurrentMaxFields - $Queue['lenght'])) {
 				$RoomIsOk = true;
 			} else {
@@ -129,13 +135,13 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 				$HaveResources        = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Element, true, false);
 				$parse                 = array();
 				$parse['i'] = $Element;
-                $parse['csrf_token'] = csrfToken();
+                $parse['csrf_token'] = Csrf::token();
 				$BuildingLevel         = $CurrentPlanet[$resource[$Element]];
 				$parse['nivel']        = ($BuildingLevel == 0) ? "" : " (". $lang['level'] ." ". $BuildingLevel .")";
 				$parse['n']            = $ElementName;
 				$parse['descriptions'] = $lang['res']['descriptions'][$Element];
 				$ElementBuildTime      = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element);
-				$parse['time']         = ShowBuildTime($ElementBuildTime);
+				$parse['time']         = CostText::buildTime($ElementBuildTime);
 				$parse['price']        = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Element);
 				$parse['rest_price']   = \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Element);
 				$NextBuildLevel        = $CurrentPlanet[$resource[$Element]] + 1;
@@ -208,8 +214,8 @@ function BuildingConstructionPage (&$CurrentPlanet, $CurrentUser) {
 
 	$parse['BuildingsList']        = $BuildingPage;
 
-	$page                          = $MustacheEngine->render(gettemplate('buildings_builds'), $parse);
+	$page                          = $MustacheEngine->render(Template::get('buildings_builds'), $parse);
 
-	display($page, $lang['BuildNextLevel']);
+	Page::display($page, $lang['BuildNextLevel']);
 }
 ?>

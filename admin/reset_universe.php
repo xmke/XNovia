@@ -28,18 +28,23 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Security\Csrf;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
-includeLang('admin/interface');
+Language::load('admin/interface');
 
 function ResetUniverse ( $CurrentUser ) {
 	global $lang;
 
 	if ((int) $CurrentUser['authlevel'] !== LEVEL_ADMIN) {
-		AdminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 	// Keep every account that was active during the last 15 days, with its home planet name.
@@ -70,17 +75,17 @@ function ResetUniverse ( $CurrentUser ) {
 	}
 	Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` = \'users_amount\' LIMIT 1;', 'config', [count($keptUsers)]);
 
-	AdminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle']);
+	Page::adminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle']);
 }
 
-	$PageTpl   = gettemplate("admin/reset_body");
+	$PageTpl   = Template::get("admin/reset_body");
 	$parse     = $lang;
-	$parse['csrf_token'] = csrfToken();
+	$parse['csrf_token'] = Csrf::token();
 
 	if (($_POST['mode'] ?? '') === 'reset') {
-		requireCsrfPost();
+		Csrf::requirePost();
 		ResetUniverse ( $user );
 	} else {
 		$Page = $MustacheEngine->render($PageTpl, $parse);
-		display ($Page, $lang['adm_rz_ttle'], false, true);
+		Page::display($Page, $lang['adm_rz_ttle'], false, true);
 	}

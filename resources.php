@@ -28,6 +28,11 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -35,10 +40,10 @@ require_once dirname(__FILE__) .'/common.php';
 function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 	global $lang, $ProdGrid, $resource, $reslist, $game_config, $_POST, $MustacheEngine;
 
-	includeLang('resources');
+	Language::load('resources');
 
-	$ResourceBodyTPL = gettemplate('resources');
-	$ResourceRowTPL  = gettemplate('resources_row');
+	$ResourceBodyTPL = Template::get('resources');
+	$ResourceRowTPL  = Template::get('resources_row');
 
 	// Moons do not produce resources.
 	if ($CurrentPlanet['planet_type'] == 3) {
@@ -138,14 +143,14 @@ function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 			$CurrRow['type']                     = $lang['tech'][$ProdID];
 			$CurrRow['level']                    = ($ProdID > 200) ? $lang['quantity'] : $lang['level'];
 			$CurrRow['level_type']               = $CurrentPlanet[ $resource[$ProdID] ];
-			$CurrRow['metal_type']               = pretty_number ( $metal     );
-			$CurrRow['crystal_type']             = pretty_number ( $crystal   );
-			$CurrRow['deuterium_type']           = pretty_number ( $deuterium );
-			$CurrRow['energy_type']              = pretty_number ( $energy    );
-			$CurrRow['metal_type']               = colorNumber ( $CurrRow['metal_type']     );
-			$CurrRow['crystal_type']             = colorNumber ( $CurrRow['crystal_type']   );
-			$CurrRow['deuterium_type']           = colorNumber ( $CurrRow['deuterium_type'] );
-			$CurrRow['energy_type']              = colorNumber ( $CurrRow['energy_type']    );
+			$CurrRow['metal_type']               = Format::number( $metal     );
+			$CurrRow['crystal_type']             = Format::number( $crystal   );
+			$CurrRow['deuterium_type']           = Format::number( $deuterium );
+			$CurrRow['energy_type']              = Format::number( $energy    );
+			$CurrRow['metal_type']               = Format::signed( $CurrRow['metal_type']     );
+			$CurrRow['crystal_type']             = Format::signed( $CurrRow['crystal_type']   );
+			$CurrRow['deuterium_type']           = Format::signed( $CurrRow['deuterium_type'] );
+			$CurrRow['energy_type']              = Format::signed( $CurrRow['energy_type']    );
 
 			$parse['resource_row']              .= $MustacheEngine->render ( $ResourceRowTPL, $CurrRow );
 		}
@@ -179,26 +184,26 @@ function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 	} else {
 		$parse['metal_max']         = "<font color=\"#00ff00\">";
 	}
-	$parse['metal_max']            .= pretty_number($CurrentPlanet['metal_max'] / 1000) ." ". $lang['k']."</font>";
+	$parse['metal_max']            .= Format::number($CurrentPlanet['metal_max'] / 1000) ." ". $lang['k']."</font>";
 
 	if ($CurrentPlanet['crystal_max'] < $CurrentPlanet['crystal']) {
 		$parse['crystal_max']       = "<font color=\"#ff0000\">";
 	} else {
 		$parse['crystal_max']       = "<font color=\"#00ff00\">";
 	}
-	$parse['crystal_max']          .= pretty_number($CurrentPlanet['crystal_max'] / 1000) ." ". $lang['k']."</font>";
+	$parse['crystal_max']          .= Format::number($CurrentPlanet['crystal_max'] / 1000) ." ". $lang['k']."</font>";
 
 	if ($CurrentPlanet['deuterium_max'] < $CurrentPlanet['deuterium']) {
 		$parse['deuterium_max']     = "<font color=\"#ff0000\">";
 	} else {
 		$parse['deuterium_max']     = "<font color=\"#00ff00\">";
 	}
-	$parse['deuterium_max']        .= pretty_number($CurrentPlanet['deuterium_max'] / 1000) ." ". $lang['k']."</font>";
+	$parse['deuterium_max']        .= Format::number($CurrentPlanet['deuterium_max'] / 1000) ." ". $lang['k']."</font>";
 
-	$parse['metal_total']           = colorNumber( pretty_number( floor( ( $CurrentPlanet['metal_perhour']     * 0.01 * $parse['production_level'] ) + $parse['metal_basic_income'])));
-	$parse['crystal_total']         = colorNumber( pretty_number( floor( ( $CurrentPlanet['crystal_perhour']   * 0.01 * $parse['production_level'] ) + $parse['crystal_basic_income'])));
-	$parse['deuterium_total']       = colorNumber( pretty_number( floor( ( $CurrentPlanet['deuterium_perhour'] * 0.01 * $parse['production_level'] ) + $parse['deuterium_basic_income'])));
-	$parse['energy_total']          = colorNumber( pretty_number( floor( ( $CurrentPlanet['energy_max'] + $parse['energy_basic_income']    ) + $CurrentPlanet['energy_used'] ) ) );
+	$parse['metal_total']           = Format::signed( Format::number( floor( ( $CurrentPlanet['metal_perhour']     * 0.01 * $parse['production_level'] ) + $parse['metal_basic_income'])));
+	$parse['crystal_total']         = Format::signed( Format::number( floor( ( $CurrentPlanet['crystal_perhour']   * 0.01 * $parse['production_level'] ) + $parse['crystal_basic_income'])));
+	$parse['deuterium_total']       = Format::signed( Format::number( floor( ( $CurrentPlanet['deuterium_perhour'] * 0.01 * $parse['production_level'] ) + $parse['deuterium_basic_income'])));
+	$parse['energy_total']          = Format::signed( Format::number( floor( ( $CurrentPlanet['energy_max'] + $parse['energy_basic_income']    ) + $CurrentPlanet['energy_used'] ) ) );
 
 	$parse['daily_metal']           = floor($CurrentPlanet['metal_perhour']     * 24      * 0.01 * $parse['production_level'] + $parse['metal_basic_income']     * 24      );
 	$parse['weekly_metal']          = floor($CurrentPlanet['metal_perhour']     * 24 * 7  * 0.01 * $parse['production_level'] + $parse['metal_basic_income']     * 24 * 7  );
@@ -212,17 +217,17 @@ function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 	$parse['weekly_deuterium']      = floor($CurrentPlanet['deuterium_perhour'] * 24 * 7  * 0.01 * $parse['production_level'] + $parse['deuterium_basic_income'] * 24 * 7  );
 	$parse['monthly_deuterium']     = floor($CurrentPlanet['deuterium_perhour'] * 24 * 30 * 0.01 * $parse['production_level'] + $parse['deuterium_basic_income'] * 24 * 30 );
 
-	$parse['daily_metal']           = colorNumber(pretty_number($parse['daily_metal']));
-	$parse['weekly_metal']          = colorNumber(pretty_number($parse['weekly_metal']));
-	$parse['monthly_metal']         = colorNumber(pretty_number($parse['monthly_metal']));
+	$parse['daily_metal']           = Format::signed(Format::number($parse['daily_metal']));
+	$parse['weekly_metal']          = Format::signed(Format::number($parse['weekly_metal']));
+	$parse['monthly_metal']         = Format::signed(Format::number($parse['monthly_metal']));
 
-	$parse['daily_crystal']         = colorNumber(pretty_number($parse['daily_crystal']));
-	$parse['weekly_crystal']        = colorNumber(pretty_number($parse['weekly_crystal']));
-	$parse['monthly_crystal']       = colorNumber(pretty_number($parse['monthly_crystal']));
+	$parse['daily_crystal']         = Format::signed(Format::number($parse['daily_crystal']));
+	$parse['weekly_crystal']        = Format::signed(Format::number($parse['weekly_crystal']));
+	$parse['monthly_crystal']       = Format::signed(Format::number($parse['monthly_crystal']));
 
-	$parse['daily_deuterium']       = colorNumber(pretty_number($parse['daily_deuterium']));
-	$parse['weekly_deuterium']      = colorNumber(pretty_number($parse['weekly_deuterium']));
-	$parse['monthly_deuterium']     = colorNumber(pretty_number($parse['monthly_deuterium']));
+	$parse['daily_deuterium']       = Format::signed(Format::number($parse['daily_deuterium']));
+	$parse['weekly_deuterium']      = Format::signed(Format::number($parse['weekly_deuterium']));
+	$parse['monthly_deuterium']     = Format::signed(Format::number($parse['monthly_deuterium']));
 
 	$parse['metal_storage']         = floor($CurrentPlanet['metal']     / $CurrentPlanet['metal_max']     * 100) . $lang['o/o'];
 	$parse['crystal_storage']       = floor($CurrentPlanet['crystal']   / $CurrentPlanet['crystal_max']   * 100) . $lang['o/o'];
@@ -274,4 +279,4 @@ function BuildResourcePage ( $CurrentUser, $CurrentPlanet ) {
 }
 
 	$Page = BuildResourcePage ( $user, $planetrow );
-	display( $Page, $lang['Production_of_resources_in_the_planet'] );
+	Page::display( $Page, $lang['Production_of_resources_in_the_planet'] );

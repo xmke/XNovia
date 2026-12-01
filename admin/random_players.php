@@ -8,6 +8,10 @@ declare(strict_types=1);
 
 use Xmke\Xnova\Admin\PlayerProfile;
 use Xmke\Xnova\Admin\RandomPlayerGenerator;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Http\Request;
+use Xmke\Xnova\View\Template;
 
 define('INSIDE', true);
 define('INSTALL', false);
@@ -15,10 +19,10 @@ define('IN_ADMIN', true);
 require_once dirname(__DIR__) . '/common.php';
 
 if ((int) $user['authlevel'] !== LEVEL_ADMIN) {
-    AdminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
+    Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 }
 
-includeLang('admin/randomplayers');
+Language::load('admin/randomplayers');
 
 $parse = $lang;
 $parse['max_players'] = RandomPlayerGenerator::MAX_PER_RUN;
@@ -28,11 +32,11 @@ $parse['profile_labels'] = implode('|', array_map(
     PlayerProfile::SLIDER,
 ));
 
-if (isPostRequest()) {
+if (Request::isPost()) {
     $count = (int) ($_POST['count'] ?? 0);
     $profile = PlayerProfile::fromSlider((int) ($_POST['profile'] ?? -1));
     if ($count < 1 || $count > RandomPlayerGenerator::MAX_PER_RUN) {
-        AdminMessage(sprintf($lang['rnd_bad_count'], RandomPlayerGenerator::MAX_PER_RUN), $lang['rnd_title']);
+        Page::adminMessage(sprintf($lang['rnd_bad_count'], RandomPlayerGenerator::MAX_PER_RUN), $lang['rnd_title']);
     }
 
     set_time_limit(0);
@@ -42,7 +46,7 @@ if (isPostRequest()) {
     if ($created < $count) {
         $message .= '<br>' . $lang['rnd_universe_full'];
     }
-    AdminMessage($message . '<br>' . $lang['rnd_update_stats'], $lang['rnd_title'], '', '3', 'lime');
+    Page::adminMessage($message . '<br>' . $lang['rnd_update_stats'], $lang['rnd_title'], 'lime');
 }
 
-display($MustacheEngine->render(gettemplate('admin/random_players'), $parse), $lang['rnd_title'], false, true);
+Page::display($MustacheEngine->render(Template::get('admin/random_players'), $parse), $lang['rnd_title'], false, true);

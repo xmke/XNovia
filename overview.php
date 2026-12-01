@@ -33,6 +33,14 @@ define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 use Xmke\Xnova\Game\PlayerPlanets;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\UserText;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Security\Csrf;
 
 // Moon of the current planet, from the planets loaded by common.php.
 $moonRecord = (int) $planetrow['planet_type'] === 1 ? PlayerPlanets::moonOf($planetrow) : null;
@@ -43,15 +51,15 @@ $pl = isset($_GET['pl']) ? $_GET['pl'] : 0;
 $page = '';
 $action = (string) ($_POST['action'] ?? '');
 
-includeLang('resources');
-includeLang('overview');
+Language::load('resources');
+Language::load('overview');
 
 switch ($mode) {
     case 'renameplanet':
         // -----------------------------------------------------------------------------------------------
         if ($action === $lang['namer']) {
             // Planet rename
-            $UserPlanet = CheckInputStrings($_POST['newname']);
+            $UserPlanet = UserText::sanitize($_POST['newname']);
             $newname = trim($UserPlanet);
             if ($newname != "") {
                 // Update the name on the in-memory planet first.
@@ -74,9 +82,9 @@ switch ($mode) {
             $parse['galaxy_planet'] = $planetrow['planet'];
             $parse['planet_name'] = $planetrow['name'];
 
-            $page .= $MustacheEngine->render(gettemplate('overview_deleteplanet'), $parse);
+            $page .= $MustacheEngine->render(Template::get('overview_deleteplanet'), $parse);
             // Display the colony abandonment form.
-            display($page, $lang['rename_and_abandon_planet']);
+            Page::display($page, $lang['rename_and_abandon_planet']);
         } elseif (($_POST['kolonieloeschen'] ?? 0) == 1 && $_POST['deleteid'] == $user['current_planet']) {
                 // Verify the password before abandoning the colony.
                 if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], $user['password']) && $user['id_planet'] != $user['current_planet']) {
@@ -84,7 +92,7 @@ switch ($mode) {
                 include_once(ROOT_PATH . 'includes/functions/AbandonColony.php');
                 if (CheckFleets($planetrow)){
                    $strMessage = $lang['colony_fleet_in_flight'];
-                   message($strMessage, $lang['colony_abandon'], 'overview.php?mode=renameplanet',3);
+                   Page::message($strMessage, $lang['colony_abandon']);
                 }
 
                 AbandonColony($user,$planetrow);
@@ -95,16 +103,16 @@ switch ($mode) {
                     $QryUpdateUser .= "`id` = ? LIMIT 1";
                     Database::query($QryUpdateUser, "users", [$user['id']]);
                     // The colony has been abandoned
-                    message($lang['deletemessage_ok'] , $lang['colony_abandon'], 'overview.php',3);
+                    Page::message($lang['deletemessage_ok'], $lang['colony_abandon']);
 
                 } elseif ($user['id_planet'] == $user["current_planet"]) {
                     // The player cannot abandon their home planet.
                     // Only colonies established later can be abandoned.
-                    message($lang['deletemessage_wrong'], $lang['colony_abandon'], 'overview.php?mode=renameplanet');
+                    Page::message($lang['deletemessage_wrong'], $lang['colony_abandon']);
 
                 } else {
                     // Wrong password: nothing is deleted
-                    message($lang['deletemessage_fail'] , $lang['colony_abandon'], 'overview.php?mode=renameplanet');
+                    Page::message($lang['deletemessage_fail'], $lang['colony_abandon']);
 
                 }
             }
@@ -117,16 +125,16 @@ switch ($mode) {
         $parse['galaxy_planet'] = $planetrow['planet'];
         $parse['planet_name'] = $planetrow['name'];
 
-        $page .= $MustacheEngine->render(gettemplate('overview_renameplanet'), $parse);
+        $page .= $MustacheEngine->render(Template::get('overview_renameplanet'), $parse);
         // Display the page for abandoning or renaming a colony or planet.
-        display($page, $lang['rename_and_abandon_planet']);
+        Page::display($page, $lang['rename_and_abandon_planet']);
         break;
 
     default:
         if ($user['id'] != '') {
             // --- Messages ----------------------------------------------------------------------
             $parse["user_unreadMails"] = $user['new_message'] != 0;
-            $m = pretty_number($user['new_message']);
+            $m = Format::number($user['new_message']);
             $parse["user_unreadMails_label"] = $user['new_message'] == 1 ? $lang['Have_new_message'] : str_replace('%m', $m, $lang['Have_new_messages']);
 
 
@@ -184,9 +192,9 @@ switch ($mode) {
                     $origin = '[' . $FleetRow['fleet_start_galaxy'] . ':' . $FleetRow['fleet_start_system'] . ':' . $FleetRow['fleet_start_planet'] . ']';
                     $fpage[$impactTime] = InsertJavaScriptChronoApplet("fm", $missileRecord, $time, true)
                         . "<tr><th><div id=\"bxxfm{$missileRecord}\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $impactTime + 3600) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">"
-                        . sprintf($lang['ov_missile_attack'], (int) $FleetRow['fleet_array'], e($FleetRow['origin_name'] ?? '')) . ' '
+                        . sprintf($lang['ov_missile_attack'], (int) $FleetRow['fleet_array'], Html::escape($FleetRow['origin_name'] ?? '')) . ' '
                         . '<a href="galaxy.php?mode=3&galaxy=' . $FleetRow['fleet_start_galaxy'] . '&system=' . $FleetRow['fleet_start_system'] . '&planet=' . $FleetRow['fleet_start_planet'] . '">' . $origin . '</a>'
-                        . $lang['ov_missiles_arrive'] . e($FleetRow['target_name'] ?? '') . ' '
+                        . $lang['ov_missiles_arrive'] . Html::escape($FleetRow['target_name'] ?? '') . ' '
                         . '<a href="galaxy.php?mode=3&galaxy=' . $FleetRow['fleet_end_galaxy'] . '&system=' . $FleetRow['fleet_end_system'] . '&planet=' . $FleetRow['fleet_end_planet'] . '">' . $target . '</a>'
                         . '</font>' . InsertJavaScriptChronoApplet("fm", $missileRecord, $time, false) . "</th>";
                     continue;
@@ -237,8 +245,8 @@ switch ($mode) {
                 //PlanetResourceUpdate ($user, $UserPlanet, time());
                 //TODO: Avoid updating every planet when rendering the list.
                 if ($UserPlanet["id"] != $user["current_planet"] && $UserPlanet['planet_type'] != 3) {
-                    $AllPlanets .= "<th>" . e($UserPlanet['name']) . "<br>";
-                    $AllPlanets .= "<a href=\"?cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . e($UserPlanet['name']) . "\"><img src=\"skins/epicblue/planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
+                    $AllPlanets .= "<th>" . Html::escape($UserPlanet['name']) . "<br>";
+                    $AllPlanets .= "<a href=\"?cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . Html::escape($UserPlanet['name']) . "\"><img src=\"skins/epicblue/planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
                     $AllPlanets .= "<center>";
 
                     if ($UserPlanet['b_building'] != 0) {
@@ -249,11 +257,11 @@ switch ($mode) {
                             $CurrentBuild = explode (",", $QueueArray[0]);
                             $BuildElement = $CurrentBuild[0];
                             $BuildLevel = $CurrentBuild[1];
-                            $BuildRestTime = pretty_time((int) $CurrentBuild[3] - time());
+                            $BuildRestTime = Format::duration((int) $CurrentBuild[3] - time());
                             $AllPlanets .= '' . $lang['tech'][$BuildElement] . ' (' . $BuildLevel . ')';
                             $AllPlanets .= "<br><font color=\"#7f7f7f\">(" . $BuildRestTime . ")</font>";
                         } else {
-                            CheckPlanetUsedFields ($UserPlanet);
+                            PlanetFields::refresh($UserPlanet);
                             $AllPlanets .= $lang['Free'];
                         }
                     } else {
@@ -300,7 +308,7 @@ switch ($mode) {
             }
             // --- Moon display ---------------------------------------------------------
             if ($moonRecord !== null) {
-                $parse['moon_img'] = "<a href=\"?cp=" . $moonRecord['id'] . "&re=0\" title=\"" . e($moonRecord['name']) . "\"><img src=\"skins/epicblue/planeten/" . $moonRecord['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
+                $parse['moon_img'] = "<a href=\"?cp=" . $moonRecord['id'] . "&re=0\" title=\"" . Html::escape($moonRecord['name']) . "\"><img src=\"skins/epicblue/planeten/" . $moonRecord['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
                 $parse['moon'] = $moonRecord['name'];
             } else {
                 $parse['moon_img'] = "";
@@ -308,9 +316,9 @@ switch ($mode) {
             }
             // Moon END
             $parse['planet_name'] = $planetrow['name'];
-            $parse['planet_diameter'] = pretty_number($planetrow['diameter']);
+            $parse['planet_diameter'] = Format::number($planetrow['diameter']);
             $parse['planet_field_current'] = $planetrow['field_current'];
-            $parse['planet_field_max'] = CalculateMaxPlanetFields($planetrow);
+            $parse['planet_field_max'] = PlanetFields::max($planetrow);
             $parse['planet_temp_min'] = $planetrow['temp_min'];
             $parse['planet_temp_max'] = $planetrow['temp_max'];
             $parse['galaxy_galaxy'] = $planetrow['galaxy'];
@@ -325,10 +333,10 @@ switch ($mode) {
                 '', [time() - 900, $user['id']]
             );
 
-            $parse['user_points'] = isset($StatRecord) && isset($StatRecord['build_points']) ? pretty_number($StatRecord['build_points']) : 0;
-            $parse['user_fleet'] = isset($StatRecord) && isset($StatRecord['fleet_points']) ? pretty_number($StatRecord['fleet_points']) : 0;
-            $parse['player_points_tech'] = isset($StatRecord) && isset($StatRecord['tech_points']) ? pretty_number($StatRecord['tech_points']) : 0;
-            $parse['total_points'] = isset($StatRecord) && isset($StatRecord['total_points']) ? pretty_number($StatRecord['total_points']) : 0;
+            $parse['user_points'] = isset($StatRecord) && isset($StatRecord['build_points']) ? Format::number($StatRecord['build_points']) : 0;
+            $parse['user_fleet'] = isset($StatRecord) && isset($StatRecord['fleet_points']) ? Format::number($StatRecord['fleet_points']) : 0;
+            $parse['player_points_tech'] = isset($StatRecord) && isset($StatRecord['tech_points']) ? Format::number($StatRecord['tech_points']) : 0;
+            $parse['total_points'] = isset($StatRecord) && isset($StatRecord['total_points']) ? Format::number($StatRecord['total_points']) : 0;
 
             //TODO: Review this branch.
             $parse['user_rank'] = isset($StatRecord) && isset($StatRecord['total_rank']) ? $StatRecord['total_rank'] : 1;
@@ -370,10 +378,10 @@ switch ($mode) {
             $parse['anothers_planets'] = $AllPlanets;
             $parse['max_users'] = $game_config['users_amount'];
 
-            $parse['metal_debris'] = pretty_number($planetrow['metal_debris']);
-            $parse['crystal_debris'] = pretty_number($planetrow['crystal_debris']);
+            $parse['metal_debris'] = Format::number($planetrow['metal_debris']);
+            $parse['crystal_debris'] = Format::number($planetrow['crystal_debris']);
             $parse['has_debrisField'] = ($planetrow['metal_debris'] != 0 || $planetrow['crystal_debris'] != 0) && $planetrow[$resource[209]] != 0;
-            $parse['recycle_csrf'] = csrfToken();
+            $parse['recycle_csrf'] = Csrf::token();
             $parse['recycle_string'] = $lang['type_mission'][8];
 
 
@@ -386,7 +394,7 @@ switch ($mode) {
                     $PlanetID = $planetrow['id'];
                     $Build = InsertBuildListScript ("overview", $lang);
                     $Build .= $lang['tech'][$CurrBuild[0]] . ' (' . ($CurrBuild[1]) . ')';
-                    $Build .= "<br /><div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . pretty_time($RestTime) . "</span><br>"
+                    $Build .= "<br /><div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($RestTime) . "</span><br>"
                         . queueActionForm('cancel', 1, $lang['DelFirstQueue']) . "</div>"
                         . "<script type=\"text/javascript\">startBuildCountdown(" . (int) $RestTime . ");</script>\n";
 
@@ -403,9 +411,9 @@ switch ($mode) {
             $parse['users_amount'] = $game_config['users_amount'];
             // Add a percentage bar.
             // Calculate the percentage of fields in use.
-            $parse['case_pourcentage'] = floor($planetrow["field_current"] / CalculateMaxPlanetFields($planetrow) * 100) . $lang['o/o'];
+            $parse['case_pourcentage'] = floor($planetrow["field_current"] / PlanetFields::max($planetrow) * 100) . $lang['o/o'];
             // Barre de remplissage
-            $parse['case_barre'] = floor($planetrow["field_current"] / CalculateMaxPlanetFields($planetrow) * 100) * 4.0;
+            $parse['case_barre'] = floor($planetrow["field_current"] / PlanetFields::max($planetrow) * 100) * 4.0;
             // Fill bar colour
             if ($parse['case_barre'] > (100 * 4.0)) {
                 $parse['case_barre'] = 400;
@@ -437,9 +445,9 @@ switch ($mode) {
             $parse['raids_won'] = isset($user['raids_won']) ? $user['raids_won'] : 0;
             $parse['raids_lost'] = isset($user['raids_lost']) ? $user['raids_lost'] : 0;
 
-            $page = $MustacheEngine->render(gettemplate('overview_body'), $parse);
+            $page = $MustacheEngine->render(Template::get('overview_body'), $parse);
 
-            display($page, $lang['Planet_menu']);
+            Page::display($page, $lang['Planet_menu']);
             break;
         }
 }

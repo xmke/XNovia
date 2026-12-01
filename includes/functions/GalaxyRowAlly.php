@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\UserText;
+
 function GalaxyRowAlly(array $alliance): string
 {
     global $lang;
@@ -38,7 +40,7 @@ function GalaxyRowAlly(array $alliance): string
     $id = (int) $alliance['id'];
     $members = (int) $alliance['members'];
     $label = $lang['gl_membre'] . ($members > 1 ? 's' : '');
-    $website = escapeAllianceUrl($alliance['ally_web'] ?? '');
+    $website = UserText::url($alliance['ally_web'] ?? '');
     $tooltip = '<table width="240"><tr><td class="c">' . $lang['Alliance'] . ' '
         . htmlspecialchars($alliance['ally_name']) . ' ' . $lang['gl_with'] . ' ' . $members . ' ' . $label
         . '</td></tr><tr><td><a href="alliance.php?mode=ainfo&amp;a=' . $id . '">' . $lang['gl_ally_internal']

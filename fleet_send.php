@@ -28,13 +28,22 @@
  *
  */
 
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Html;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-	$user = MergeUserTechnology($user);
-	includeLang('fleet');
-    requireCsrfPost();
+	$user = Player::withTechnology($user);
+	Language::load('fleet');
+    Csrf::requirePost();
 
     foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'speed', 'mission'] as $field) {
         if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
@@ -71,13 +80,13 @@ require_once dirname(__FILE__) .'/common.php';
         : [];
 
 	if ($fleetarray === []) {
-		message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error']);
 	}
 
 	// Verify that the planet has enough ships.
 	foreach ($fleetarray as $Ship => $Count) {
 		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || filter_var($Count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false || $Count > $CurrentPlanet[$resource[$Ship]]) {
-			message ("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error']);
 		}
 	}
 
@@ -93,7 +102,7 @@ require_once dirname(__FILE__) .'/common.php';
     }
 
 	if ($planettype != 1 && $planettype != 2 && $planettype != 3) {
-		message ("<font color=\"red\"><b>". $lang['fl_fleet_err_pl'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_fleet_err_pl'] ."</b></font>", $lang['fl_error']);
 	}
 
 	if ($fleetmission == 8) {
@@ -110,15 +119,15 @@ require_once dirname(__FILE__) .'/common.php';
 		$CurrentPlanet['system'] == $system &&
 		$CurrentPlanet['planet'] == $planet &&
 		$CurrentPlanet['planet_type'] == $planettype) {
-		message ("<font color=\"red\"><b>". $lang['fl_ownpl_err'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_ownpl_err'] ."</b></font>", $lang['fl_error']);
 	}
 
 	// Check whether the galaxy record exists.
 	if ($_POST['mission'] != 15) {
 		if (!isset($select) && $fleetmission != 7) {
-			message ("<font color=\"red\"><b>". $lang['fl_unknow_target'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_unknow_target'] ."</b></font>", $lang['fl_error']);
 		} elseif ($fleetmission == 9 && !isset($select)) {
-			message ("<font color=\"red\"><b>". $lang['fl_used_target'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_used_target'] ."</b></font>", $lang['fl_error']);
 		}
 
 	}
@@ -196,10 +205,10 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 
 	if (empty($missiontype[$fleetmission])) {
-		message ("<font color=\"red\"><b>". $lang['fl_bad_mission'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_bad_mission'] ."</b></font>", $lang['fl_error']);
 	}
 
-	CheckPlanetUsedFields($CurrentPlanet);
+	PlanetFields::refresh($CurrentPlanet);
 
 	// Newbie protection and vacation mode apply to every occupied target.
 	$HeDBRec = null;
@@ -214,10 +223,10 @@ require_once dirname(__FILE__) .'/common.php';
 		if ($protection == 1 && in_array($fleetmission, [1, 5, 6], true) && (
 			($MyGameLevel > $HeGameLevel * $protectionmulti && $HeGameLevel < $protectedLimit) ||
 			($MyGameLevel * $protectionmulti < $HeGameLevel && $MyGameLevel < $protectedLimit))) {
-			message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title'], "fleet.php", 2);
+			Page::message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title']);
 		}
 		if ($HeDBRec['vacation_mode'] && $fleetmission != 8) {
-			message("<font color=\"lime\"><b>".$lang['fl_vacation_pla']."</b></font>", $lang['fl_vacation_ttl'], "fleet.php", 2);
+			Page::message("<font color=\"lime\"><b>".$lang['fl_vacation_pla']."</b></font>", $lang['fl_vacation_ttl']);
 		}
 	}
 	$cumulatedResources = 0;
@@ -226,29 +235,29 @@ require_once dirname(__FILE__) .'/common.php';
 	$cumulatedResources += isset($_POST['resource3']) && is_numeric($_POST['resource3']) ? $_POST['resource3'] : 0;
 
 	if ($cumulatedResources < 1 AND $_POST['mission'] == 3) {
-		message("<font color=\"lime\"><b>".$lang['fl_noenoughtgoods']."</b></font>", $lang['type_mission'][3], "fleet.php", 1);
+		Page::message("<font color=\"lime\"><b>".$lang['fl_noenoughtgoods']."</b></font>", $lang['type_mission'][3]);
 	}
 	if ($_POST['mission'] != 15) {
 		if (isset($TargetPlanet) && $targetOwner == '' AND $_POST['mission'] < 7) {
-			message ("<font color=\"red\"><b>". $lang['fl_bad_planet01'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_bad_planet01'] ."</b></font>", $lang['fl_error']);
 		}
 		if (isset($TargetPlanet) && $targetOwner != '' AND $_POST['mission'] == 7) {
-			message ("<font color=\"red\"><b>". $lang['fl_bad_planet02'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_bad_planet02'] ."</b></font>", $lang['fl_error']);
 		}
 		if (isset($HeDBRec) && $HeDBRec['ally_id'] != $user['ally_id'] AND $_POST['mission'] == 4) {
-			message ("<font color=\"red\"><b>". $lang['fl_dont_stay_here'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_dont_stay_here'] ."</b></font>", $lang['fl_error']);
 		}
 		if (isset($TargetPlanet) && $TargetPlanet['ally_deposit'] < 1 AND $targetOwner != $user['id'] AND $_POST['mission'] == 5) {
-			message ("<font color=\"red\"><b>". $lang['fl_no_allydeposit'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_no_allydeposit'] ."</b></font>", $lang['fl_error']);
 		}
 		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 1)) {
-			message ("<font color=\"red\"><b>". $lang['fl_no_self_attack'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_no_self_attack'] ."</b></font>", $lang['fl_error']);
 		}
 		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 6)) {
-			message ("<font color=\"red\"><b>". $lang['fl_no_self_spy'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_no_self_spy'] ."</b></font>", $lang['fl_error']);
 		}
 		if (isset($TargetPlanet) && ($targetOwner != $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 4)) {
-			message ("<font color=\"red\"><b>". $lang['fl_only_stay_at_home'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+			Page::message("<font color=\"red\"><b>". $lang['fl_only_stay_at_home'] ."</b></font>", $lang['fl_error']);
 		}
 	}
 
@@ -267,17 +276,17 @@ require_once dirname(__FILE__) .'/common.php';
 
 	$speed_possible = array(10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
 
-	$AllFleetSpeed  = GetFleetMaxSpeed ($fleetarray, 0, $user);
+	$AllFleetSpeed  = Navigation::fleetSpeeds($fleetarray, $user);
 	$GenFleetSpeed  = filter_var($_POST['speed'], FILTER_VALIDATE_INT);
-	$SpeedFactor    = GetGameSpeedFactor();
+	$SpeedFactor    = Navigation::speedFactor();
 	$MaxFleetSpeed  = min($AllFleetSpeed);
 
 	if (!in_array($GenFleetSpeed, $speed_possible, true)) {
-		message ("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error']);
 	}
 
 	if (!$_POST['planettype']) {
-		message ("<font color=\"red\"><b>". $lang['fl_no_planet_type'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_no_planet_type'] ."</b></font>", $lang['fl_error']);
 	}
 
 	// Check that the destination is within the bounds of the universe.
@@ -302,7 +311,7 @@ require_once dirname(__FILE__) .'/common.php';
     }
 
 	if ($error > 0) {
-		message ("<font color=\"red\"><ul>" . $errorlist . "</ul></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><ul>" . $errorlist . "</ul></font>", $lang['fl_error']);
 	}
 
 	// The fleet must leave from the current planet
@@ -310,16 +319,16 @@ require_once dirname(__FILE__) .'/common.php';
 		$_POST['thissystem'] != $CurrentPlanet['system'] ||
 		$_POST['thisplanet'] != $CurrentPlanet['planet'] ||
 		$_POST['thisplanettype'] != $CurrentPlanet['planet_type']) {
-		message ("<font color=\"red\"><b>". $lang['fl_cheat_origine'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_cheat_origine'] ."</b></font>", $lang['fl_error']);
 	}
 
 	if (!isset($fleetarray)) {
-		message ("<font color=\"red\"><b>". $lang['fl_no_fleetarray'] ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_no_fleetarray'] ."</b></font>", $lang['fl_error']);
 	}
 
-	$distance      = GetTargetDistance ( $_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet'] );
-	$duration      = GetMissionDuration ( $GenFleetSpeed, $MaxFleetSpeed, $distance, $SpeedFactor );
-	$consumption   = GetFleetConsumption ( $fleetarray, $SpeedFactor, $duration, $distance, $MaxFleetSpeed, $user );
+	$distance      = Navigation::distance( $_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet'] );
+	$duration      = Navigation::duration( $GenFleetSpeed, $MaxFleetSpeed, $distance, $SpeedFactor );
+	$consumption   = Navigation::consumption($fleetarray, $SpeedFactor, $duration, $distance, $user);
 
 	$fleet['start_time'] = $duration + time();
     $hours = 0;
@@ -371,11 +380,11 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 	}
 	if ( !$StockOk ) {
-		message ("<font color=\"red\"><b>". $lang['fl_noresources'] . pretty_number($consumption) ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_noresources'] . Format::number($consumption) ."</b></font>", $lang['fl_error']);
 	}
 
 	if ( $StorageNeeded > $FleetStorage) {
-		message ("<font color=\"red\"><b>". $lang['fl_nostoragespa'] . pretty_number($StorageNeeded - $FleetStorage) ."</b></font>", $lang['fl_error'], "fleet.php", 2);
+		Page::message("<font color=\"red\"><b>". $lang['fl_nostoragespa'] . Format::number($StorageNeeded - $FleetStorage) ."</b></font>", $lang['fl_error']);
 	}
 
 	// Create the fleet record and debit the origin planet atomically
@@ -385,7 +394,7 @@ require_once dirname(__FILE__) .'/common.php';
         $cargo, (int) $consumption, (int) $targetOwner
     );
     if (!$launched) {
-        message($lang['fl_fleet_err'], $lang['fl_error'], 'fleet.php', 2);
+        Page::message($lang['fl_fleet_err'], $lang['fl_error']);
     }
 
 	// Show the dispatched fleet in a confirmation table.
@@ -398,19 +407,19 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<th>". $missiontype[$fleetmission] ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_dist'] ."</th>";
-	$page .= "<th>". pretty_number($distance) ."</th>";
+	$page .= "<th>". Format::number($distance) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_speed'] ."</th>";
-	$page .= "<th>". pretty_number($MaxFleetSpeed) ."</th>";
+	$page .= "<th>". Format::number($MaxFleetSpeed) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
-	$page .= "<th>". pretty_number($consumption) ."</th>";
+	$page .= "<th>". Format::number($consumption) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_from'] ."</th>";
-	$page .= "<th>". e($_POST['thisgalaxy']) .":". e($_POST['thissystem']) .":". e($_POST['thisplanet']) ."</th>";
+	$page .= "<th>". Html::escape($_POST['thisgalaxy']) .":". Html::escape($_POST['thissystem']) .":". Html::escape($_POST['thisplanet']) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_dest'] ."</th>";
-	$page .= "<th>". e($_POST['galaxy']) .":". e($_POST['system']) .":". e($_POST['planet']) ."</th>";
+	$page .= "<th>". Html::escape($_POST['galaxy']) .":". Html::escape($_POST['system']) .":". Html::escape($_POST['planet']) ."</th>";
 	$page .= "</tr><tr height=\"20\">";
 	$page .= "<th>". $lang['fl_time_go'] ."</th>";
 	$page .= "<th>". date("M D d H:i:s", $fleet['start_time']) ."</th>";
@@ -423,13 +432,13 @@ require_once dirname(__FILE__) .'/common.php';
 	foreach ($fleetarray as $Ship => $Count) {
 		$page .= "</tr><tr height=\"20\">";
 		$page .= "<th>". $lang['tech'][$Ship] ."</th>";
-		$page .= "<th>". pretty_number($Count) ."</th>";
+		$page .= "<th>". Format::number($Count) ."</th>";
 	}
 	$page .= "</tr></table></div></center>";
 
 	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'planets', [$CurrentPlanet['id']]);
 
-	display($page, $lang['fl_title']);
+	Page::display($page, $lang['fl_title']);
 
 // Updated by Chlorel. 16 Jan 2008 (String extraction, bug corrections, code uniformisation
 // Updated by -= MoF =- for Deutsches Ugamela Forum

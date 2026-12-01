@@ -28,23 +28,26 @@
  *
  */
 
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($CurrentUser['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		$PageTpl = gettemplate( "admin/delete_user" );
+		$PageTpl = Template::get( "admin/delete_user" );
 
 		if ( $mode != "delet" ) {
 			$parse['adm_bt_delet'] = $lang['adm_bt_delet'];
 		}
 
 		$Page = $MustacheEngine->render( $PageTpl, $parse );
-		display ( $Page, $lang['adminpanel'], false, true );
+		Page::display( $Page, $lang['adminpanel'], false, true );
 
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

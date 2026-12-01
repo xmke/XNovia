@@ -28,10 +28,14 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-includeLang('changelog');
+Language::load('changelog');
 
 $ChangeList = array();
 foreach($lang['changelog'] as $a => $b)
@@ -41,8 +45,8 @@ foreach($lang['changelog'] as $a => $b)
 
 $lang['changelist'] = $ChangeList;
 
-$page = $MustacheEngine->render(gettemplate('changelog_body'), $lang);
+$page = $MustacheEngine->render(Template::get('changelog_body'), $lang);
 
-display($page,"Change Log");
+Page::display($page,"Change Log");
 
 // Created by Perberos. All rights reversed (C) 2006

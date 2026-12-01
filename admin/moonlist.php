@@ -28,12 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('overview');
+		Language::load('overview');
 
 		$parse = $lang;
 $parse['moon'] = '';
@@ -42,7 +47,7 @@ $parse['moon'] = '';
 		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
 			$parse['moon'] .= "<tr>"
 			. "<td class=b><center><b>" . $u['id'] . "</center></b></td>"
-			. "<td class=b><center><b>" . e($u['name']) . "</center></b></td>"
+			. "<td class=b><center><b>" . Html::escape($u['name']) . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['galaxy'] . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['system'] . "</center></b></td>"
 			. "<td class=b><center><b>" . $u['planet'] . "</center></b></td>"
@@ -56,8 +61,8 @@ $parse['moon'] = '';
 		else
 			$parse['moon'] .= "<tr><th class=b colspan=6>" . sprintf($lang['adm_moon_count'], $i) . "</th></tr>";
 
-		display($MustacheEngine->render(gettemplate('admin/moonlist_body'), $parse), 'Lunalist' , false, true);
+		Page::display($MustacheEngine->render(Template::get('admin/moonlist_body'), $parse), 'Lunalist' , false, true);
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 ?>

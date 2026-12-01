@@ -28,14 +28,19 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-	includeLang('overview');
-	includeLang('phalanx');
+	Language::load('overview');
+	Language::load('phalanx');
 
-	$PageTPL     = gettemplate('phalanx_body');
+	$PageTPL     = Template::get('phalanx_body');
 	$PhalanxMoon = $planetrow;
 
 	$page = '';
@@ -76,7 +81,7 @@ require_once dirname(__FILE__) .'/common.php';
         $Record = 0;
         $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
         // Each scan costs deuterium: only a link from the galaxy view (with the token) may trigger it.
-        requireCsrfToken();
+        Csrf::requireToken();
         $debited = Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ? AND deuterium >= 10000', 'planets', [$PhalanxMoon['id']])->rowCount() === 1;
            if ($debited) {
             $parse['phl_er_deuter'] = '';
@@ -143,4 +148,4 @@ require_once dirname(__FILE__) .'/common.php';
 		$page = $MustacheEngine->render( $PageTPL, $parse );
 	}
 
-	display ($page, $lang['sys_phalanx'], false);
+	Page::display($page, $lang['sys_phalanx'], false);

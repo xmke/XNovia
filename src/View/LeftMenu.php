@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xmke\Xnova\View;
 
 use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Common\Language;
 
 /**
  * Navigation column shown on the left of every in-game and administration page.
@@ -16,7 +17,7 @@ final class LeftMenu
     {
         global $lang, $game_config;
 
-        includeLang('leftmenu');
+        Language::load('leftmenu');
 
         return Template::render('left_menu', [
             'lm_tx_serv' => $game_config['resource_multiplier'],
@@ -42,7 +43,7 @@ final class LeftMenu
     {
         global $lang, $game_config;
 
-        includeLang('leftmenu');
+        Language::load('leftmenu');
 
         return Template::render('admin/left_menu', [
             'XNovaRelease' => VERSION,

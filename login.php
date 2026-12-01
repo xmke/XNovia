@@ -36,11 +36,15 @@ define('QRYLESS', true);
 require_once dirname(__FILE__) .'/common.php';
 
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 
-includeLang('login');
+Language::load('login');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    requireCsrfPost();
+    Csrf::requirePost();
     $username = $_POST['username'] ?? null;
     $password = $_POST['password'] ?? null;
     $login = is_string($username) && strlen($username) <= 256 && is_string($password) && strlen($password) <= 1024
@@ -50,17 +54,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!Authentication::allowLoginAttempt($account, $_SERVER['REMOTE_ADDR'] ?? '')) {
         http_response_code(429);
         header('Retry-After: 900');
-        message($lang['Login_FailPassword'], $lang['Login_Error']);
+        Page::message($lang['Login_FailPassword'], $lang['Login_Error']);
     }
     if (!$login || !Authentication::verify($password, $login['password'])) {
-        message($lang['Login_FailPassword'], $lang['Login_Error']);
+        Page::message($lang['Login_FailPassword'], $lang['Login_Error']);
     }
 
     if (preg_match('/^[a-f0-9]{32}$/D', $login['password'])) {
         $hash = Authentication::hash($password);
         $updated = Database::query('UPDATE {{table}} SET password = ? WHERE id = ? AND BINARY password = ?', 'users', [$hash, $login['id'], $login['password']]);
         if ($updated->rowCount() !== 1) {
-            message($lang['Login_FailPassword'], $lang['Login_Error']);
+            Page::message($lang['Login_FailPassword'], $lang['Login_Error']);
         }
         $login['password'] = $hash;
     }
@@ -81,7 +85,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     header('Location: overview.php');
     exit;
 } else {
-    $parse = $lang + ['csrf_token' => csrfToken()];
+    $parse = $lang + ['csrf_token' => Csrf::token()];
     $Count                 = Database::fetch('SELECT COUNT(DISTINCT users.id) AS `players` FROM {{table}} AS users WHERE users.authlevel < 3', 'users');
     $LastPlayer            = Database::fetch('SELECT users.`username` FROM {{table}} AS users ORDER BY `register_time` DESC LIMIT 1', 'users');
     $parse['last_user']    = $LastPlayer['username'] ?? '';
@@ -92,7 +96,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $parse['forum_url']    = $game_config['forum_url'];
     $parse['PasswordLost'] = $lang['PasswordLost'];
 
-    $page = $MustacheEngine->render(gettemplate('login_body'), $parse); // "Hello, World!"
+    $page = $MustacheEngine->render(Template::get('login_body'), $parse); // "Hello, World!"
    
 
     // Return the total and online player counts when requested.
@@ -100,7 +104,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $page = $PlayersOnline['onlinenow']."/".$Count['players'];
         die ( $page );
     } else {
-        display($page, $lang['Login']);
+        Page::display($page, $lang['Login']);
     }
 }
 

@@ -30,6 +30,11 @@
 
 use Xmke\Xnova\Game\Shipyard;
 use Xmke\Xnova\Game\Element;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\CostText;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Security\Csrf;
 
 
 function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
@@ -37,7 +42,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
 
     // Without a shipyard nothing can be built
     if (!isset($currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]] == 0) {
-        message($lang['need_hangar'], $lang['tech'][Element::ID_BUILDING_SHIPYARD]);
+        Page::message($lang['need_hangar'], $lang['tech'][Element::ID_BUILDING_SHIPYARD]);
         return;
     }
 
@@ -68,7 +73,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
             // Current availability.
             $shipIdCount        = $currentPlanet[$resource[$shipId]];
-            $shipIdNbre         = ($shipIdCount == 0) ? "" : " (".$lang['dispo'].": " . pretty_number($shipIdCount) . ")";
+            $shipIdNbre         = ($shipIdCount == 0) ? "" : " (".$lang['dispo'].": " . Format::number($shipIdCount) . ")";
             $shipIdName = $lang["tech"][$shipId];
 
             // Build the three cells in this item row.
@@ -88,7 +93,7 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
             // Show the price and any missing resources.
             $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);
             // Construction time
-            $PageTable .= ShowBuildTime($BuildOneElementTime);
+            $PageTable .= CostText::buildTime($BuildOneElementTime);
             $PageTable .= "</td>";
 
             // Case nombre d'elements a construire
@@ -127,17 +132,17 @@ function DefensesBuildingPage ( &$currentPlanet, $currentUser ) {
         $parse = array(
             'data' => json_encode($data)
             );
-        $BuildQueue = $MustacheEngine->render(gettemplate('buildings_script'), $parse);
+        $BuildQueue = $MustacheEngine->render(Template::get('buildings_script'), $parse);
     }
-    $parse = $lang + ['csrf_token' => csrfToken()];
+    $parse = $lang + ['csrf_token' => Csrf::token()];
     // The page markup is in $PageTable.
     $parse['buildlist']    = $PageTable;
     // The active construction queue is in $BuildQueue.
     $parse['buildinglist'] = $BuildQueue;
     // fragmento de template
-    $page = $MustacheEngine->render(gettemplate('buildings_defense'), $parse);
+    $page = $MustacheEngine->render(Template::get('buildings_defense'), $parse);
 
-    display($page, $lang['Defense']);
+    Page::display($page, $lang['Defense']);
 
 }
 ?>

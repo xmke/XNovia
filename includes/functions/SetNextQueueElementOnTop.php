@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\Game\Format;
+
 function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 	global $lang, $resource;
 
@@ -78,12 +80,12 @@ function SetNextQueueElementOnTop ( &$CurrentPlanet, $CurrentUser ) {
 					} else {
 						$Needed      = \Xmke\Xnova\Game\ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
 						$Message     = sprintf ($lang['sys_notenough_money'], $ElementName,
-												pretty_number ($CurrentPlanet['metal']), $lang['Metal'],
-												pretty_number ($CurrentPlanet['crystal']), $lang['Crystal'],
-												pretty_number ($CurrentPlanet['deuterium']), $lang['Deuterium'],
-												pretty_number ($Needed['metal']), $lang['Metal'],
-												pretty_number ($Needed['crystal']), $lang['Crystal'],
-												pretty_number ($Needed['deuterium']), $lang['Deuterium']);
+												Format::number($CurrentPlanet['metal']), $lang['Metal'],
+												Format::number($CurrentPlanet['crystal']), $lang['Crystal'],
+												Format::number($CurrentPlanet['deuterium']), $lang['Deuterium'],
+												Format::number($Needed['metal']), $lang['Metal'],
+												Format::number($Needed['crystal']), $lang['Crystal'],
+												Format::number($Needed['deuterium']), $lang['Deuterium']);
 					}
 
 					SendSimpleMessage ( $CurrentUser['id'], 1, time(), 99, $lang['sys_buildlist'], $lang['sys_buildlist_fail'], $Message);

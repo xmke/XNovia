@@ -29,13 +29,20 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE', true);
 define('INSTALL', false);
 require_once dirname(__FILE__) . '/common.php';
 
-includeLang('imperium');
+Language::load('imperium');
 
-$user = MergeUserTechnology($user);
+$user = Player::withTechnology($user);
 // Planets already loaded by common.php, in the order chosen in the options
 // (name and coordinates sorting used to be swapped here).
 $planet = \Xmke\Xnova\Game\PlayerPlanets::sorted($user);
@@ -43,8 +50,8 @@ $parse  = $lang;
 
 $parse['mount'] = count($planet ?? []) + 1;
 // First table: images and coordinates
-$row  = gettemplate('empire_row');
-$row2 = gettemplate('empire_row2');
+$row  = Template::get('empire_row');
+$row2 = Template::get('empire_row2');
 
 $parse['file_images'] 		= "";
 $parse['file_names'] 		= "";
@@ -59,7 +66,7 @@ foreach ($planet as $p) {
 	$data['text'] = '<a href="overview.php?cp=' . $p['id'] . '&amp;re=0"><img src="skins/epicblue/planeten/small/s_' . $p['image'] . '.jpg" border="0" height="71" width="75"></a>';
 	$parse['file_images'] .= $MustacheEngine->render($row, $data);
 	// {file_names}
-	$data['text'] = e($p['name']);
+	$data['text'] = Html::escape($p['name']);
 	$parse['file_names'] .= $MustacheEngine->render($row2, $data);
 	// {file_coordinates}
 	$data['text'] = "[<a href=\"galaxy.php?mode=3&galaxy={$p['galaxy']}&system={$p['system']}\">{$p['galaxy']}:{$p['system']}:{$p['planet']}</a>]";
@@ -68,16 +75,16 @@ foreach ($planet as $p) {
 	$data['text'] = $p['field_current'] . '/' . $p['field_max'];
 	$parse['file_fields'] .= $MustacheEngine->render($row2, $data);
 	// {file_metal}
-	$data['text'] = '<a href="resources.php?cp=' . $p['id'] . '&amp;re=0&amp;planettype=' . $p['planet_type'] . '">' . pretty_number($p['metal']) . '</a> / ' . pretty_number($p['metal_perhour']);
+	$data['text'] = '<a href="resources.php?cp=' . $p['id'] . '&amp;re=0&amp;planettype=' . $p['planet_type'] . '">' . Format::number($p['metal']) . '</a> / ' . Format::number($p['metal_perhour']);
 	$parse['file_metal'] .= $MustacheEngine->render($row2, $data);
 	// {file_crystal}
-	$data['text'] = '<a href="resources.php?cp=' . $p['id'] . '&amp;re=0&amp;planettype=' . $p['planet_type'] . '">' . pretty_number($p['crystal']) . '</a> / ' . pretty_number($p['crystal_perhour']);
+	$data['text'] = '<a href="resources.php?cp=' . $p['id'] . '&amp;re=0&amp;planettype=' . $p['planet_type'] . '">' . Format::number($p['crystal']) . '</a> / ' . Format::number($p['crystal_perhour']);
 	$parse['file_crystal'] .= $MustacheEngine->render($row2, $data);
 	// {file_deuterium}
-	$data['text'] = '<a href="resources.php?cp=' . $p['id'] . '&amp;re=0&amp;planettype=' . $p['planet_type'] . '">' . pretty_number($p['deuterium']) . '</a> / ' . pretty_number($p['deuterium_perhour']);
+	$data['text'] = '<a href="resources.php?cp=' . $p['id'] . '&amp;re=0&amp;planettype=' . $p['planet_type'] . '">' . Format::number($p['deuterium']) . '</a> / ' . Format::number($p['deuterium_perhour']);
 	$parse['file_deuterium'] .= $MustacheEngine->render($row2, $data);
 	// {file_energy}
-	$data['text'] = pretty_number($p['energy_max'] - $p['energy_used']) . ' / ' . pretty_number($p['energy_max']);
+	$data['text'] = Format::number($p['energy_max'] - $p['energy_used']) . ' / ' . Format::number($p['energy_max']);
 	$parse['file_energy'] .= $MustacheEngine->render($row2, $data);
 
 	foreach (array_merge($reslist['build'], $reslist['tech'], $reslist['fleet'], $reslist['defense']) as $i) {
@@ -122,7 +129,7 @@ foreach ($reslist['defense'] as $a => $i) {
 	$parse['defense_row'] .= "<tr>" . $MustacheEngine->render($row2, $data) . ($r[$i] ?? '') . "</tr>";
 }
 
-$page = $MustacheEngine->render(gettemplate('empire_table'), $parse);
+$page = $MustacheEngine->render(Template::get('empire_table'), $parse);
 
-display($page, $lang['imperium_vision'], false);
+Page::display($page, $lang['imperium_vision'], false);
 // Created by Perberos. All rights reserved (C) 2006

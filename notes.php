@@ -28,6 +28,10 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -39,7 +43,7 @@ $s = isset($_POST['s']) ? $_POST['s'] : "";
 $lang['Please_Wait'] = "Patientez...";
 
 //lenguaje
-includeLang('notes');
+Language::load('notes');
 
 $lang['PHP_SELF'] = 'notes.php';
 
@@ -52,7 +56,7 @@ if($s == 1 || $s == 2){//Edicion y agregar notas
 
 	if($s ==1){
 		Database::query('INSERT INTO {{table}} SET owner=?, time=?, priority=?, title=?, text=?', "notes", [$user['id'], $time, $priority, $title, $text]);
-		message($lang['NoteAdded'], $lang['Please_Wait'],'notes.php',"3");
+		Page::message($lang['NoteAdded'], $lang['Please_Wait']);
 	}elseif($s == 2){
 		/* The edited note must belong to the player */
 		$id = isset($_POST['n']) ? intval($_POST['n']) : 0;
@@ -62,9 +66,9 @@ if($s == 1 || $s == 2){//Edicion y agregar notas
             'notes', [$time, $priority, $title, $text, $id, $user['id']]
         );
         if ($updated->rowCount() === 0) {
-            message($lang['notpossiblethisway'], $lang['Notes']);
+            Page::message($lang['notpossiblethisway'], $lang['Notes']);
         }
-		message($lang['NoteUpdated'], $lang['Please_Wait'], 'notes.php', "3");
+		Page::message($lang['NoteUpdated'], $lang['Please_Wait']);
 	}
 
 }
@@ -86,7 +90,7 @@ elseif($_POST){//Borrar
     }
 	if ($deleted) {
 		$mes = ($deleted == 1) ? $lang['NoteDeleted'] : $lang['NoteDeleteds'];
-		message($mes,$lang['Please_Wait'],'notes.php',"3");
+		Page::message($mes, $lang['Please_Wait']);
 	} else {
 		header("Location: notes.php");
 	}
@@ -107,16 +111,16 @@ elseif($_POST){//Borrar
 		$parse['title'] = '';
 		$parse['inputs'] = '<input type=hidden name=s value=1>';
 
-		$page = $MustacheEngine->render(gettemplate('notes_form'), $parse);
+		$page = $MustacheEngine->render(Template::get('notes_form'), $parse);
 
-		display($page,$lang['Notes'],false);
+		Page::display($page,$lang['Notes'],false);
 
 	}
 	elseif($a == 2){//editar
 		/* Note display and edit form */
 		$note = Database::fetch('SELECT id, title, text, priority FROM {{table}} WHERE owner=? AND id=?', 'notes', [$user['id'], $n]);
 
-		if(!$note){ message($lang['notpossiblethisway'],$lang['Error']); }
+		if(!$note){ Page::message($lang['notpossiblethisway'], $lang['Error']); }
 
 		$cntChars = mb_strlen($note['text'] ?? '', 'UTF-8');
 
@@ -132,9 +136,9 @@ elseif($_POST){//Borrar
 		$parse['TITLE'] = $lang['Editnote'];
 		$parse['inputs'] = '<input type=hidden name=s value=2><input type=hidden name=n value='.$note['id'].'>';
 
-		$page .= $MustacheEngine->render(gettemplate('notes_form'), $parse);
+		$page .= $MustacheEngine->render(Template::get('notes_form'), $parse);
 
-		display($page,$lang['Notes'],false);
+		Page::display($page,$lang['Notes'],false);
 
 	}
 	else{//default
@@ -157,7 +161,7 @@ elseif($_POST){//Borrar
 			$parse['NOTE_TITLE'] = $note['title'];
 			$parse['NOTE_TEXT'] = $note['text_length'];
 
-			$list .= $MustacheEngine->render(gettemplate('notes_body_entry'), $parse);
+			$list .= $MustacheEngine->render(Template::get('notes_body_entry'), $parse);
 
 		}
 
@@ -168,8 +172,8 @@ elseif($_POST){//Borrar
 		$parse = $lang;
 		$parse['BODY_LIST'] = $list;
 		//fragmento de template
-		$page = $MustacheEngine->render(gettemplate('notes_body'), $parse);
+		$page = $MustacheEngine->render(Template::get('notes_body'), $parse);
 
-		display($page,$lang['Notes'],false);
+		Page::display($page,$lang['Notes'],false);
 	}
 }

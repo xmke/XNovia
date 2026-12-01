@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\Security\Csrf;
+
 function DeleteSelectedUser($UserID, ?int $actorId = null): bool
 {
     return Database::transaction(static function () use ($UserID, $actorId): bool {
@@ -90,7 +92,7 @@ function handleAdminUserDeletion(array $actor): void
     if (!isset($_POST['delete_user'])) {
         return;
     }
-    requireCsrfPost();
+    Csrf::requirePost();
     $target = filter_var($_POST['delete_user'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if (!$target || !DeleteSelectedUser($target, (int) $actor['id'])) {
         http_response_code(403);

@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\Game\Format;
+
 function ShowGalaxyFooter ( $Galaxy, $System,  $CurrentMIP, $CurrentRC, $CurrentSP) {
 	global $lang, $maxfleet_count, $fleetmax, $planetcount;
 
@@ -40,8 +42,8 @@ function ShowGalaxyFooter ( $Galaxy, $System,  $CurrentMIP, $CurrentRC, $Current
 		$PlanetCountMessage = $planetcount." " . $lang['gf_cntmsome'];
 	}
 	$LegendPopup = GalaxyLegendPopup ();
-	$Recyclers   = pretty_number($CurrentRC);
-	$SpyProbes   = pretty_number($CurrentSP);
+	$Recyclers   = Format::number($CurrentRC);
+	$SpyProbes   = Format::number($CurrentSP);
 
 	$Result .= "\n";
 	$Result .= "<tr>";

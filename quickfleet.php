@@ -28,12 +28,19 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Format;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-includeLang('fleet');
-requireCsrfPost();
+Language::load('fleet');
+Csrf::requirePost();
 
     $Mode = (int) ($_POST['mode'] ?? 0);
     $Galaxy = (int) ($_POST['g'] ?? 0);
@@ -71,7 +78,7 @@ requireCsrfPost();
 		$TargetGalaxy     = Database::fetch($QrySelectGalaxy, 'galaxy', [$Galaxy, $System, $Planet]);
 		$DebrisSize       = ($TargetGalaxy['metal'] ?? 0) + ($TargetGalaxy['crystal'] ?? 0);
 		$RecyclerNeeded   = floor($DebrisSize / ($pricelist[209]['capacity'])) + 1;
-		$user = MergeUserTechnology($user);
+		$user = Player::withTechnology($user);
 		$RecyclerSpeed    = $pricelist[209]['speed'] + (($pricelist[209]['speed'] * $user['combustion_tech']) * 0.1);
 
 		$RecyclerCount    = $planetrow[$resource[209]];
@@ -83,19 +90,19 @@ requireCsrfPost();
 		$FleetArray[209] = (int) $FleetCount;
 	}
 
-	$distance      = GetTargetDistance  ( $planetrow['galaxy'], $Galaxy, $planetrow['system'], $System, $planetrow['planet'], $Planet );
-	$SpeedFactor   = GetGameSpeedFactor();
+	$distance      = Navigation::distance( $planetrow['galaxy'], $Galaxy, $planetrow['system'], $System, $planetrow['planet'], $Planet );
+	$SpeedFactor   = Navigation::speedFactor();
 	$GenFleetSpeed = 10; // a 100%
-	$duration      = GetMissionDuration ( $GenFleetSpeed, $RecyclerSpeed, $distance, $SpeedFactor );
+	$duration      = Navigation::duration( $GenFleetSpeed, $RecyclerSpeed, $distance, $SpeedFactor );
 
-    $fuel = GetFleetConsumption($FleetArray, $SpeedFactor, $duration, $distance, $RecyclerSpeed, $user);
+    $fuel = Navigation::consumption($FleetArray, $SpeedFactor, $duration, $distance, $user);
     $now = time();
     $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
         (int) $user['id'], $planetrow, $FleetArray, [$Galaxy, $System, $Planet, $PlanetTypeId], $Mode,
         [(int) ($now + $duration), (int) ($now + 2 * $duration), 0, $now], [0, 0, 0], (int) $fuel
     );
     if (!$launched) {
-        message($lang['fl_fleet_err'], $lang['fl_error'], 'fleet.php', 2);
+        Page::message($lang['fl_fleet_err'], $lang['fl_error']);
     }
 
 	$page .= "<br /><br />";
@@ -116,11 +123,11 @@ requireCsrfPost();
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
 	$page .= "<th>". $lang['fl_fleetspeed'] ."</th>";
-	$page .= "<th>" . pretty_number($RecyclerSpeed) . "</th>";
+	$page .= "<th>" . Format::number($RecyclerSpeed) . "</th>";
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
 	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
-	$page .= "<th>" . pretty_number($fuel) . "</th>";
+	$page .= "<th>" . Format::number($fuel) . "</th>";
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
 	$page .= "<th>". $lang['fl_from'] ."</th>";
@@ -143,11 +150,11 @@ requireCsrfPost();
 	$page .= "</tr>";
 	$page .= "<tr height=\"20\">";
     foreach ($FleetArray as $Ship => $Count) {
-        $page .= '<th>' . $lang['tech'][$Ship] . '</th><th>' . pretty_number($Count) . '</th>';
+        $page .= '<th>' . $lang['tech'][$Ship] . '</th><th>' . Format::number($Count) . '</th>';
     }
     $page .= '</tr></table>';
 
-	display ( $page, "QuickFleet" );
+	Page::display( $page, "QuickFleet" );
 
 // Updated by Chlorel Jan 22 2008 (all code just hold the table and the idea)
 // Created by Perberos. All rights reversed (C) 2006

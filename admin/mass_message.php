@@ -28,6 +28,10 @@
 *
 */
 
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
@@ -55,21 +59,21 @@ if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERA
 			if ($game_config['message_text'] != '' and $game_config['message_subject']) {
 				$sq      = Database::query("SELECT `id` FROM {{table}}", "users");
 				$Time    = time();
-				$From    = "<font color=\"". $senderColor ."\">". $rankLabel ." ".e($user['username'])."</font>";
+				$From    = "<font color=\"". $senderColor ."\">". $rankLabel ." ".Html::escape($user['username'])."</font>";
 				$Subject = "<font color=\"". $senderColor ."\">". $game_config['message_subject'] ."</font>";
 				$Message = "<font color=\"". $senderColor ."\"><b>". $game_config['message_text'] ."</b></font>";
 				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
 					SendSimpleMessage ( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
 				}
-				message("OK !", "Complete", "../overview.php", 3);
+				Page::message("OK !", "Complete");
 			}
 		}
 	} else {
 			$parse = $lang + $game_config;
 			$parse['debug'] = ($game_config['debug'] == 1) ? " checked='checked'/":'';
-			$page = $MustacheEngine->render(gettemplate('admin/mass_message_body'), $parse);
-			display($page, '', false, true);
+			$page = $MustacheEngine->render(Template::get('admin/mass_message_body'), $parse);
+			Page::display($page, '', false, true);
 		}
 	} else {
-		message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}

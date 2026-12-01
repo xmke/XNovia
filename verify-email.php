@@ -1,6 +1,9 @@
 <?php
 
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
 
 define('INSIDE', true);
 define('INSTALL', false);
@@ -9,7 +12,7 @@ require_once __DIR__ . '/common.php';
 $notice = '';
 $verified = $user['verified_email'] !== null;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    requireCsrfPost();
+    Csrf::requirePost();
     if (!$verified && ($_POST['action'] ?? '') === 'confirm') {
         $code = $_POST['email_code'] ?? null;
         $notice = $lang['email_verify_failed'];
@@ -48,7 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$page = $MustacheEngine->render(gettemplate('verify_email'), $lang + [
-    'csrf_token' => csrfToken(), 'email' => $user['email'], 'verified' => $verified, 'notice' => $notice,
+$page = $MustacheEngine->render(Template::get('verify_email'), $lang + [
+    'csrf_token' => Csrf::token(), 'email' => $user['email'], 'verified' => $verified, 'notice' => $notice,
 ]);
-display($page, 'Vérification de l’adresse e-mail', false);
+Page::display($page, 'Vérification de l’adresse e-mail', false);

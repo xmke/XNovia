@@ -28,12 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\JumpGate;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-includeLang('infos');
-requireCsrfPost();
+Language::load('infos');
+Csrf::requirePost();
 
 $target = filter_var($_POST['jmpto'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $origin = (int) $planetrow['id'];
@@ -51,7 +56,7 @@ foreach ($reslist['fleet'] as $ship) {
     }
 }
 if (!$target || $target === $origin || !$ships) {
-    message($lang['gate_wait_data'], $lang['tech'][43], 'infos.php?gid=43');
+    Page::message($lang['gate_wait_data'], $lang['tech'][43]);
 }
 
 $result = Database::transaction(static function () use ($target, $origin, $owner, $ships): string {
@@ -65,10 +70,10 @@ $result = Database::transaction(static function () use ($target, $origin, $owner
     if (!isset($gates[$origin], $gates[$target])) {
         return 'gate_no_dest_g';
     }
-    if (GetNextJumpWaitTime($gates[$origin])['value'] > 0) {
+    if (JumpGate::nextJumpWait($gates[$origin])['value'] > 0) {
         return 'gate_wait_star';
     }
-    if (GetNextJumpWaitTime($gates[$target])['value'] > 0) {
+    if (JumpGate::nextJumpWait($gates[$target])['value'] > 0) {
         return 'gate_wait_dest';
     }
 
@@ -92,4 +97,4 @@ $result = Database::transaction(static function () use ($target, $origin, $owner
     Database::query('UPDATE {{table}} SET current_planet = ? WHERE id = ?', 'users', [$target, $owner]);
     return 'gate_jump_done';
 });
-message($lang[$result], $lang['tech'][43], 'infos.php?gid=43');
+Page::message($lang[$result], $lang['tech'][43]);

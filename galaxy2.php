@@ -28,12 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('NO_TEMPLATE_CACHE', true);
 require_once dirname(__FILE__) .'/common.php';
 
-includeLang('galaxy');
+Language::load('galaxy');
     
 
 $Position_Galaxy = isset($_GET["g"]) ? intval($_GET["g"]) : $planetrow['galaxy'];
@@ -177,9 +182,9 @@ if($NumberOfPlanets == 1){
 }
 
 $parse['lbl_ColonizedPlanets'] = sprintf($PopulatedPlanetsLabel, $NumberOfPlanets);
-$page  = str_replace('{fleet_csrf}', csrfToken(), gettemplate('ng_galaxy_scripts'));
-$page .= gettemplate('ng_galaxy_body');
+$page  = str_replace('{fleet_csrf}', Csrf::token(), Template::get('ng_galaxy_scripts'));
+$page .= Template::get('ng_galaxy_body');
 $page  = $MustacheEngine->render($page, $parse);
-display ($page, 'GalaxyNG', false);
+Page::display($page, 'GalaxyNG', false);
 
     

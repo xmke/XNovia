@@ -28,6 +28,12 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -35,7 +41,7 @@ require_once dirname(__FILE__) .'/common.php';
 function ShowOfficerPage ( &$CurrentUser ) {
 	global $lang, $resource, $reslist, $MustacheEngine;
 
-	includeLang('officers');
+	Language::load('officers');
 
 	// Check that the player has a non-negative point balance.
 	if ($CurrentUser['rpg_points'] < 0) {
@@ -44,7 +50,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 
 	// Officer recruitment
 	if (isset($_GET["mode"]) && $_GET["mode"] == 2) {
-		requireCsrfToken();
+		Csrf::requireToken();
 		if ($CurrentUser['rpg_points'] > 0) {
 			$Selected    = (int) ($_GET['offi'] ?? 0);
 			if ( in_array($Selected, $reslist['officer']) ) {
@@ -81,15 +87,15 @@ function ShowOfficerPage ( &$CurrentUser ) {
 		} else {
 			$Message = $lang['NoPoints'];
 		}
-		$MessTPL        = gettemplate('message_body');
+		$MessTPL        = Template::get('message_body');
 		$parse['title'] = $lang['Officer'];
 		$parse['mes']   = $Message;
 
 		$page           = $MustacheEngine->render( $MessTPL, $parse);
 	} else {
 		// Officer list
-		$PageTPL = gettemplate('officers_body');
-		$RowsTPL = gettemplate('officers_rows');
+		$PageTPL = Template::get('officers_body');
+		$RowsTPL = Template::get('officers_rows');
 		$parse['off_points']   = $lang['off_points'];
 		$parse['alv_points']   = $CurrentUser['rpg_points'];
 		$parse['disp_off_tbl'] = "";
@@ -101,7 +107,7 @@ function ShowOfficerPage ( &$CurrentUser ) {
 				$bloc['off_lvl']      = $CurrentUser[$resource[$Officer]];
 				$bloc['off_desc']     = $lang['Desc'][$Officer];
 				if ($Result == 1) {
-					$bloc['off_link'] = "<a href=\"officers.php?mode=2&amp;offi=".(int) $Officer."&amp;".csrfQuery()."\"><font color=\"#00ff00\">". $lang['link'][$Officer]."</font>";
+					$bloc['off_link'] = "<a href=\"officers.php?mode=2&amp;offi=".(int) $Officer."&amp;".Csrf::query()."\"><font color=\"#00ff00\">". $lang['link'][$Officer]."</font>";
 				} else {
 					$bloc['off_link'] = $lang['Maxlvl'];
 				}
@@ -114,6 +120,6 @@ function ShowOfficerPage ( &$CurrentUser ) {
 	return $page;
 }
 
-	$user = MergeUserTechnology($user);
+	$user = Player::withTechnology($user);
 	$page = ShowOfficerPage ( $user );
-	display($page, $lang['Officer']);
+	Page::display($page, $lang['Officer']);

@@ -28,17 +28,21 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 
 		$mode      = isset($_POST['mode']) ? $_POST['mode'] : "";
 
-		$PageTpl   = gettemplate("admin/add_money");
+		$PageTpl   = Template::get("admin/add_money");
 		$parse     = $lang;
 
 		if ($mode == 'addit') {
@@ -55,13 +59,13 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$QryUpdatePlanet .= "`id` = ? ";
 			Database::query($QryUpdatePlanet, "planets", [$metal, $crystalAmount, $deuteriumAmount, $id]);
 
-			AdminMessage ( $lang['adm_am_done'], $lang['adm_am_ttle'] );
+			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle']);
 		}
 		$Page = $MustacheEngine->render($PageTpl, $parse);
 
-		display ($Page, $lang['adm_am_ttle'], false, true);
+		Page::display($Page, $lang['adm_am_ttle'], false, true);
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

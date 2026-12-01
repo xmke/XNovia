@@ -5,6 +5,9 @@ namespace Xmke\Xnova\Game\Fleet\Mission;
 use Database;
 use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
+use Xmke\Xnova\Game\Fleet\FleetArray;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Links;
 
 /**
  * Spy on a planet with espionage probes.
@@ -27,7 +30,7 @@ final class EspionageMission implements FleetMission
     		return;
     	}
 
-    	$Ships = ParseFleetArray($FleetRow['fleet_array']);
+    	$Ships = FleetArray::ships($FleetRow['fleet_array']);
     	$LS    = $Ships[210] ?? 0;
     	if ($LS < 1) {
     		// Nothing able to spy: just send the fleet back.
@@ -36,7 +39,7 @@ final class EspionageMission implements FleetMission
     	}
 
     	$CurrentUserID = $FleetRow['fleet_owner'];
-    	$CurrentUser   = MergeUserTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentUserID]));
+    	$CurrentUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$CurrentUserID]));
     	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
     	$CurrentPlanet = Database::fetch('SELECT `name`, `galaxy`, `system`, `planet` FROM {{table}} WHERE `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
     	if ($TargetPlanet === null || $CurrentUser === null || empty($TargetPlanet['id_owner'])) {
@@ -44,7 +47,7 @@ final class EspionageMission implements FleetMission
     		return;
     	}
     	$TargetUserID = $TargetPlanet['id_owner'];
-    	$TargetUser   = MergeUserTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]));
+    	$TargetUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE `id` = ?;', 'users', [$TargetUserID]));
 
     	// Bring the target's resources up to date before reporting them.
     	PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
@@ -94,8 +97,8 @@ final class EspionageMission implements FleetMission
     	SendSimpleMessage($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . "<br />" . $AttackLink . $MessageEnd);
 
     	$TargetMessage  = $lang['sys_mess_spy_ennemyfleet'] . " " . htmlspecialchars($CurrentPlanet['name'] ?? '');
-    	$TargetMessage .= " " . BuildPlanetAddressLink($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";
-    	$TargetMessage .= $lang['sys_mess_spy_seen_at'] . " " . htmlspecialchars($TargetPlanet['name']) . " " . BuildPlanetAddressLink($TargetPlanet) . ".";
+    	$TargetMessage .= " " . Links::planet($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";
+    	$TargetMessage .= $lang['sys_mess_spy_seen_at'] . " " . htmlspecialchars($TargetPlanet['name']) . " " . Links::planet($TargetPlanet) . ".";
     	SendSimpleMessage($TargetUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_spy_control'], $lang['sys_mess_spy_activity'], $TargetMessage);
 
     	if ($ProbesLost) {

@@ -28,13 +28,20 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-	includeLang('fleet');
+	Language::load('fleet');
 
-    requireCsrfPost();
-    $user = MergeUserTechnology($user);
+    Csrf::requirePost();
+    $user = Player::withTechnology($user);
     $fleetid = filter_var($_POST['fleetid'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if (!$fleetid) {
         http_response_code(400);
@@ -161,7 +168,7 @@ require_once dirname(__FILE__) .'/common.php';
 				}
 			}
 		}
-		$page .= "\">" . pretty_number($f['fleet_amount']) . "</a></th>";
+		$page .= "\">" . Format::number($f['fleet_amount']) . "</a></th>";
 
 		$page .= "<th>[{$f['fleet_start_galaxy']}:{$f['fleet_start_system']}:{$f['fleet_start_planet']}]</th>";
 		$page .= "<th>" . gmdate("d. M Y H:i:s", $f['fleet_start_time']) . "</th>";
@@ -169,13 +176,13 @@ require_once dirname(__FILE__) .'/common.php';
 		$page .= "<th>" . gmdate("d. M Y H:i:s", $f['fleet_end_time']) . "</th>";
 		$page .= " </form>";
 
-		$page .= "<th><font color=\"lime\"><div id=\"time_0\"><font>" . pretty_time(floor($f['fleet_end_time'] + 1 - time())) . "</font></th><th>";
+		$page .= "<th><font color=\"lime\"><div id=\"time_0\"><font>" . Format::duration(floor($f['fleet_end_time'] + 1 - time())) . "</font></th><th>";
 
 		if ($f['fleet_mess'] == 0) {
 			$page .= "     <form action=\"fleetback.php\" method=\"post\">
-      <input name=\"csrf_token\" value=\"" . csrfToken() . "\" type=\"hidden\">
+      <input name=\"csrf_token\" value=\"" . Csrf::token() . "\" type=\"hidden\">
       <input name=\"fleetid\" value=" . $f['fleet_id'] . " type=hidden>
-         <input value=\"" . e($lang['fl_sback']) . "\" type=\"submit\">
+         <input value=\"" . Html::escape($lang['fl_sback']) . "\" type=\"submit\">
        </form></th>";
 		} else $page .= "&nbsp;</th>";
 
@@ -198,7 +205,7 @@ require_once dirname(__FILE__) .'/common.php';
    </tr>
 
    <form action="fleet_group.php" method="POST">
-   <input type="hidden" name="csrf_token" value="' . csrfToken() . '">
+   <input type="hidden" name="csrf_token" value="' . Csrf::token() . '">
    <input type="hidden" name="fleetid" value="' . $fleetid . '" />
    <input type="hidden" name="changename" value="49021" />
    <tr height="20">
@@ -254,7 +261,7 @@ require_once dirname(__FILE__) .'/common.php';
 			<th>-</th>
 		  </tr>';
 	if (!$planetrow) {
-		message($lang['fl_error'], $lang['fl_error']);
+		Page::message($lang['fl_error'], $lang['fl_error']);
 	}
 	$galaxy = intval($_GET['galaxy']);
 	$system = intval($_GET['system']);
@@ -264,7 +271,7 @@ require_once dirname(__FILE__) .'/common.php';
 
 	foreach($reslist['fleet'] as $n => $i) {
 		if ($planetrow[$resource[$i]] > 0) {
-			$user = MergeUserTechnology($user);
+			$user = Player::withTechnology($user);
 			if ($i == 202 or $i == 203 or $i == 204 or $i == 209 or $i == 210) {
 				$pricelist[$i]['speed'] = $pricelist[$i]['speed'] + (($pricelist[$i]['speed'] * $user['combustion_tech']) * 0.1);
 			}
@@ -276,7 +283,7 @@ require_once dirname(__FILE__) .'/common.php';
 			}
 			$page .= '<tr height="20">
 			<th><a title="Geschwindigkeit: ' . $pricelist[$i]['speed'] . '">' . $lang['tech'][$i] . '</a></th>
-			<th>' . pretty_number($planetrow[$resource[$i]]) . '
+			<th>' . Format::number($planetrow[$resource[$i]]) . '
 			  <input type="hidden" name="maxship' . $i . '" value="' . $planetrow[$resource[$i]] . '"/></th>
 
 			<input type="hidden" name="consumption' . $i . '" value="' . $pricelist[$i]['consumption'] . '"/>
@@ -335,4 +342,4 @@ require_once dirname(__FILE__) .'/common.php';
 	</form>';
 	}
 
-display($page, "Flotten");
+Page::display($page, "Flotten");

@@ -28,11 +28,16 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-	includeLang('stat');
+	Language::load('stat');
 
 	$parse = $lang;
 
@@ -113,7 +118,7 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 			$parse['range'] .= "<option value=\"". $PageValue ."\"". (($range == $PageValue) ? " SELECTED" : "") .">". $PageValue ."-". $PageRange ."</option>";
 		}
 
-		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_alliancetable_header'), $parse);
+		$parse['stat_header'] = $MustacheEngine->render(Template::get('stat_alliancetable_header'), $parse);
 
         $query = Database::query(
             "SELECT s.id_owner, s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank,
@@ -134,10 +139,10 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 			$parse['ally_name']           = ($StatRow['ally_name'] ?? '');
 			$parse['ally_mes']            = '';
 			$parse['ally_members']        = ($StatRow['ally_members'] ?? 0);
-			$parse['ally_points']         = pretty_number( $StatRow['points'] );
-			$parse['ally_members_points'] = pretty_number(floor($StatRow['points'] / max(1, (int) $StatRow['ally_members'])));
+			$parse['ally_points']         = Format::number( $StatRow['points'] );
+			$parse['ally_members_points'] = Format::number(floor($StatRow['points'] / max(1, (int) $StatRow['ally_members'])));
 
-			$parse['stat_values'] .= $MustacheEngine->render(gettemplate('stat_alliancetable'), $parse);
+			$parse['stat_values'] .= $MustacheEngine->render(Template::get('stat_alliancetable'), $parse);
 			$start++;
 		}
 	} else {
@@ -152,7 +157,7 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 			$parse['range'] .= "<option value=\"". $PageValue ."\"". (($range == $PageValue) ? " SELECTED" : "") .">". $PageValue ."-". $PageRange ."</option>";
 		}
 
-		$parse['stat_header'] = $MustacheEngine->render(gettemplate('stat_playertable_header'), $parse);
+		$parse['stat_header'] = $MustacheEngine->render(Template::get('stat_playertable_header'), $parse);
 
         $query = Database::query(
             "SELECT s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank, s.stat_date,
@@ -184,14 +189,14 @@ function FormatRankChange(int $oldRank, int $currentRank): string
 			} else {
 				$parse['player_alliance'] = htmlspecialchars($StatRow['ally_name'] ?? '');
 			}
-			$parse['player_points']   = pretty_number( $StatRow['points'] );
-			$parse['stat_values']    .= $MustacheEngine->render(gettemplate('stat_playertable'), $parse);
+			$parse['player_points']   = Format::number( $StatRow['points'] );
+			$parse['stat_values']    .= $MustacheEngine->render(Template::get('stat_playertable'), $parse);
 			$StatDate = date("d/m/y H:i:s", $StatRow['stat_date']);
 			$start++;
 		}
 		$parse['stat_date']   = $StatDate;
 	}
 
-	$page = $MustacheEngine->render( gettemplate('stat_body'), $parse );
+	$page = $MustacheEngine->render( Template::get('stat_body'), $parse );
 
-	display($page, $lang['stat_title']);
+	Page::display($page, $lang['stat_title']);

@@ -28,17 +28,23 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 
 		$parse          = $lang;
 
-		$PageTPL        = gettemplate('admin/active_planets_body');
+		$PageTPL        = Template::get('admin/active_planets_body');
 		$ActiveTime = time() - (15 * 60);
 		$AllActivePlanets = Database::query('SELECT * FROM {{table}} WHERE `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
 		$Count          = 0;
@@ -46,10 +52,10 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['online_list'] = "";
 		while ($ActivePlanet = $AllActivePlanets->fetch(PDO::FETCH_BOTH)) {
 			$parse['online_list'] .= "<tr>";
-			$parse['online_list'] .= "<td class=b><center><b>". e($ActivePlanet['name']) ."</b></center></td>";
+			$parse['online_list'] .= "<td class=b><center><b>". Html::escape($ActivePlanet['name']) ."</b></center></td>";
 			$parse['online_list'] .= "<td class=b><center><b>[". $ActivePlanet['galaxy'] .":". $ActivePlanet['system'] .":". $ActivePlanet['planet'] ."]</b></center></td>";
-			$parse['online_list'] .= "<td class=m><center><b>". pretty_number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()) ."</b></center></td>";
-			$parse['online_list'] .= "<td class=b><center><b>". pretty_time(time() - $ActivePlanet['last_update']) . "</b></center></td>";
+			$parse['online_list'] .= "<td class=m><center><b>". Format::number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()) ."</b></center></td>";
+			$parse['online_list'] .= "<td class=b><center><b>". Format::duration(time() - $ActivePlanet['last_update']) . "</b></center></td>";
 			$parse['online_list'] .= "</tr>";
 			$Count++;
 		}
@@ -58,9 +64,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['online_list'] .= "</tr>";
 
 		$page = $MustacheEngine->render( $PageTPL	, $parse );
-		display( $page, $lang['adm_pl_title'], false, true);
+		Page::display( $page, $lang['adm_pl_title'], false, true);
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

@@ -28,6 +28,10 @@
  *
  */
 
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\FleetPopup;
+use Xmke\Xnova\View\Links;
+
 /**
  * Columns of a fleet event row: the fleet with its origin and target planet
  * names and its owner's name (subqueries use the planet coordinates index).
@@ -107,10 +111,10 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 		$FleetPrefix = '';
 	}
 
-	$RowsTPL        = gettemplate ('overview_fleet_event');
+	$RowsTPL        = Template::get('overview_fleet_event');
 	$MissionType    = $FleetRow['fleet_mission'];
-	$FleetContent   = CreateFleetPopupLink ( $FleetRow, $lang['ov_fleet'], $FleetPrefix . $FleetStyle[ $MissionType ] );
-	$FleetCapacity  = CreateMissionPopupLink ( $FleetRow, $lang['type_mission'][ $MissionType ], $FleetPrefix . $FleetStyle[ $MissionType ] );
+	$FleetContent   = FleetPopup::ships( $FleetRow, $lang['ov_fleet'], $FleetPrefix . $FleetStyle[ $MissionType ] );
+	$FleetCapacity  = FleetPopup::cargo( $FleetRow, $lang['type_mission'][ $MissionType ], $FleetPrefix . $FleetStyle[ $MissionType ] );
 
     $StartID = '';
     $TargetID = '';
@@ -127,7 +131,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$StartID  = $lang['ov_moon_to'];
 		}
 		$StartID .= $originName;
-		$StartID .= GetStartAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$StartID .= Links::fleetStart( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 
 		if ( $MissionType != 15 ) {
 			if       ($TargetType == 1) {
@@ -141,7 +145,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$TargetID  = $lang['ov_explo_to_target'];
 		}
 		$TargetID .= $targetName;
-		$TargetID .= GetTargetAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$TargetID .= Links::fleetTarget( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 	} else {
 		if       ($StartType == 1) {
 			$StartID  = $lang['ov_back_planet'];
@@ -149,7 +153,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$StartID  = $lang['ov_back_moon'];
 		}
 		$StartID .= $originName;
-		$StartID .= GetStartAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$StartID .= Links::fleetStart( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 
 		if ( $MissionType != 15 ) {
 			if       ($TargetType == 1) {
@@ -163,7 +167,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 			$TargetID  = $lang['ov_explo_from'];
 		}
 		$TargetID .= $targetName;
-		$TargetID .= GetTargetAddressLink ( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
+		$TargetID .= Links::fleetTarget( $FleetRow, $FleetPrefix . $FleetStyle[ $MissionType ] );
 	}
 
 	if ($Owner == true) {
@@ -173,7 +177,7 @@ function BuildFleetEventTable ( $FleetRow, $Status, $Owner, $Label, $Record ) {
 		$EventString  = $lang['ov_une_hostile']; // 'A '
 		$EventString .= $FleetContent;
 		$EventString .= $lang['ov_hostile'];	// ' hostile, from '
-		$EventString .= BuildHostileFleetPlayerLink ( $FleetRow );
+		$EventString .= Links::hostilePlayer( $FleetRow );
 	}
 
 	if       ($Status == 0) {

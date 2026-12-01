@@ -29,6 +29,25 @@ class Language
         );
     }
 
+    /**
+     * Load a language file (e.g. "overview", "admin/interface") into the global $lang:
+     * the default language first, then the player's language over it.
+     */
+    public static function load(string $file, string $extension = '.mo'): void
+    {
+        global $lang, $user;
+
+        $directory = dirname(__DIR__, 2) . '/language/';
+        $fallback = $directory . self::DEFAULT_LANGUAGE . '/' . $file . $extension;
+        if (is_readable($fallback)) {
+            require_once $fallback;
+        }
+        $localized = $directory . self::resolve($user['lang'] ?? null) . '/' . $file . $extension;
+        if ($localized !== $fallback && is_readable($localized)) {
+            require_once $localized;
+        }
+    }
+
     public static function resolve(mixed $code): string
     {
         return is_string($code) && isset(self::available()[$code]) ? $code : self::DEFAULT_LANGUAGE;

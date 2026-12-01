@@ -28,25 +28,30 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
-includeLang('admin/interface');
+Language::load('admin/interface');
 $parse = $lang;
 $parse['errors_list'] = '';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
 
-        $parse['csrf_token'] = csrfToken();
+        $parse['csrf_token'] = Csrf::token();
         if (isset($_GET['delete']) || isset($_GET['deleteall'])) {
             http_response_code(405);
             header('Allow: POST');
             exit;
         }
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-            requireCsrfPost();
+            Csrf::requirePost();
             $delete = filter_var($_POST['delete'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($delete !== false) {
                 Database::query('DELETE FROM {{table}} WHERE error_id = ?', 'errors', [$delete]);
@@ -76,9 +81,9 @@ $parse['errors_list'] = '';
 			<th class=b colspan=5>". $i ." ". $lang['adm_er_nbs'] ."</th>
 		</tr>";
 
-		display($MustacheEngine->render(gettemplate('admin/errors_body'), $parse), "Errors", false, true);
+		Page::display($MustacheEngine->render(Template::get('admin/errors_body'), $parse), "Errors", false, true);
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

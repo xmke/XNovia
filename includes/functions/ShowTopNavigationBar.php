@@ -28,6 +28,9 @@
  *
  */
 
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Format;
+
 function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) { 
 	global $lang, $_GET, $MustacheEngine;
 
@@ -36,7 +39,7 @@ function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) {
 	if ($CurrentUser) {
 		// Update the planet's resources.
 		PlanetResourceUpdate($CurrentUser, $CurrentPlanet, time());
-		$NavigationTPL       = gettemplate('topnav');
+		$NavigationTPL       = Template::get('topnav');
 
 		$parse               = $lang;
 		$parse['image']      = $CurrentPlanet['image'];
@@ -53,31 +56,31 @@ function ShowTopNavigationBar ( $CurrentUser, $CurrentPlanet ) {
 			}
 		}
 		$parse['planetlist'] = $PlanetList;
-		$energy = pretty_number($CurrentPlanet["energy_max"] + $CurrentPlanet["energy_used"]) . "/" . pretty_number($CurrentPlanet["energy_max"]);
+		$energy = Format::number($CurrentPlanet["energy_max"] + $CurrentPlanet["energy_used"]) . "/" . Format::number($CurrentPlanet["energy_max"]);
 		// Energie
 		if (($CurrentPlanet["energy_max"] + $CurrentPlanet["energy_used"]) < 0) {
-			$parse['energy'] = colorRed($energy);
+			$parse['energy'] = Format::red($energy);
 		} else {
 			$parse['energy'] = $energy;
 		}
 		// Metal
-		$metal = pretty_number($CurrentPlanet["metal"]);
+		$metal = Format::number($CurrentPlanet["metal"]);
 		if (($CurrentPlanet["metal"] > $CurrentPlanet["metal_max"])) {
-			$parse['metal'] = colorRed($metal);
+			$parse['metal'] = Format::red($metal);
 		} else {
 			$parse['metal'] = $metal;
 		}
 		// Cristal
-		$crystal = pretty_number($CurrentPlanet["crystal"]);
+		$crystal = Format::number($CurrentPlanet["crystal"]);
 		if (($CurrentPlanet["crystal"] > $CurrentPlanet["crystal_max"])) {
-			$parse['crystal'] = colorRed($crystal);
+			$parse['crystal'] = Format::red($crystal);
 		} else {
 			$parse['crystal'] = $crystal;
 		}
 		// Deuterium
-		$deuterium = pretty_number($CurrentPlanet["deuterium"]);
+		$deuterium = Format::number($CurrentPlanet["deuterium"]);
 		if (($CurrentPlanet["deuterium"] > $CurrentPlanet["deuterium_max"])) {
-			$parse['deuterium'] = colorRed($deuterium);
+			$parse['deuterium'] = Format::red($deuterium);
 		} else {
 			$parse['deuterium'] = $deuterium;
 		}

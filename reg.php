@@ -28,12 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\UserText;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('DISABLE_IDENTITY_CHECK', true);
 require_once dirname(__FILE__) .'/common.php';
 
-includeLang('reg');
+Language::load('reg');
 
 if ($_POST) {
     $errors = 0;
@@ -50,7 +55,7 @@ if (!$_POST['registration_captcha'] || $_POST['registration_captcha'] != $_SESSI
 }
 
     $_POST['email'] = strip_tags($_POST['email']);
-    if (!is_email($_POST['email'])) {
+    if (filter_var($_POST['email'], FILTER_VALIDATE_EMAIL) === false) {
         $errorlist .= "\"" . htmlspecialchars($_POST['email']) . "\" " . $lang['error_mail'];
         $errors++;
     }
@@ -98,12 +103,12 @@ if (!$_POST['registration_captcha'] || $_POST['registration_captcha'] != $_SESSI
     }
 
     if ($errors != 0) {
-        message ($errorlist, $lang['Register']);
+        Page::message($errorlist, $lang['Register']);
     } else {
         $newpass = $_POST['passwrd'];
-        $UserName = CheckInputStrings ($_POST['character']);
-        $UserEmail = CheckInputStrings ($_POST['email']);
-        $UserPlanet = CheckInputStrings($_POST['planet']);
+        $UserName = UserText::sanitize($_POST['character']);
+        $UserEmail = UserText::sanitize($_POST['email']);
+        $UserPlanet = UserText::sanitize($_POST['planet']);
 
         $passwordHash = \Xmke\Xnova\Common\Authentication::hash($newpass);
         // Create the account
@@ -200,7 +205,7 @@ if (!$_POST['registration_captcha'] || $_POST['registration_captcha'] != $_SESSI
 
         $Message = $lang['thanksforregistry'];
 
-        message($Message, $lang['reg_welldone']);
+        Page::message($Message, $lang['reg_welldone']);
     }
 } elseif ( $game_config['registration_captcha'] == 1 ){
 
@@ -212,7 +217,7 @@ $_SESSION['registration_captcha'] = $_SESSION['captcha_first'] + $_SESSION['capt
     $parse['servername'] = '<img src="images/xnova.png" align="top" border="0" >';
     $parse['captcha_code'] = "<th>Securite: </th>";
 	$parse['affiche'] = $_SESSION['captcha_first']." + ".$_SESSION['captcha_second']." = <input name='registration_captcha' size='3' maxlength='3' type='text'>";
-	$page = $MustacheEngine->render(gettemplate('registry_form'), $parse);
+	$page = $MustacheEngine->render(Template::get('registry_form'), $parse);
 
 	}else{
 
@@ -221,6 +226,6 @@ $_SESSION['registration_captcha'] = $_SESSION['captcha_first'] + $_SESSION['capt
 	$parse['captcha_code'] = "";
 	$parse['affiche'] = "";
     $parse['servername'] = '<img src="images/xnova.png" align="top" border="0" >';
-    $page = $MustacheEngine->render(gettemplate('registry_form'), $parse);
+    $page = $MustacheEngine->render(Template::get('registry_form'), $parse);
 }
-    display ($page, $lang['registry'], false);
+    Page::display($page, $lang['registry'], false);

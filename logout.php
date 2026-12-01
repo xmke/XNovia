@@ -36,8 +36,10 @@ require_once dirname(__FILE__) . '/common.php';
 
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
 
-includeLang('logout');
+Language::load('logout');
 
 // A cross-site link must not end the session: the menu link carries the CSRF token.
 if (!Csrf::isValid($_GET['csrf_token'] ?? null)) {
@@ -57,4 +59,4 @@ setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $params['pa
 $_SESSION = [];
 session_destroy();
 
-message($lang['see_you'], $lang['session_closed'], 'login.php');
+Page::message($lang['see_you'], $lang['session_closed']);

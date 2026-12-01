@@ -28,11 +28,15 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-	includeLang('fleet');
-    requireCsrfPost();
+	Language::load('fleet');
+    Csrf::requirePost();
 
 	$BoxTitle   = $lang['fl_error'];
 	$TxtColor   = "red";
@@ -85,4 +89,4 @@ require_once dirname(__FILE__) .'/common.php';
 		}
 	}
 
-	message ("<font color=\"".$TxtColor."\">". $BoxMessage ."</font>", $BoxTitle, "fleet.php", 2);
+	Page::message("<font color=\"".$TxtColor."\">". $BoxMessage ."</font>", $BoxTitle);

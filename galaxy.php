@@ -28,13 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-    includeLang('galaxy');
+    Language::load('galaxy');
 
-    $user = MergeUserTechnology($user);
+    $user = Player::withTechnology($user);
     $fleetmax      = $user['computer_tech'] + 1;
     $CurrentPlID   = $planetrow['id'];
     $CurrentMIP    = $planetrow['interplanetary_missile'];
@@ -151,4 +155,4 @@ require_once dirname(__FILE__) .'/common.php';
 
     $page .= "</tbody></table></div>";
 
-    display ($page, $lang['Galaxy'], false);
+    Page::display($page, $lang['Galaxy'], false);

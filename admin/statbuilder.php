@@ -28,6 +28,10 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Security\Csrf;
+
 define('INSIDE'  , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
@@ -37,21 +41,18 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 // Points follow each game event; this tool rebuilds them from the game state
 // (after a manual database change) and refreshes the rankings.
 if (strtolower(substr(PHP_SAPI, 0, 3)) == 'cli' || in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-	includeLang('admin/interface');
+	Language::load('admin/interface');
 
 	if (PHP_SAPI !== 'cli' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-		AdminMessage(
-			'<form method="post" action="statbuilder.php"><p>' . $lang['adm_stat_explain'] . '</p><input type="submit" value="' . $lang['adm_stat_run'] . '"></form>',
-			$lang['adm_stat_title']
-		);
+		Page::adminMessage('<form method="post" action="statbuilder.php"><p>' . $lang['adm_stat_explain'] . '</p><input type="submit" value="' . $lang['adm_stat_run'] . '"></form>', $lang['adm_stat_title']);
 	}
 	if (PHP_SAPI !== 'cli') {
-		requireCsrfPost();
+		Csrf::requirePost();
 	}
 	set_time_limit(0);
 	$players = \Xmke\Xnova\Game\Score\Scoreboard::recalculateAll();
 
-	AdminMessage(sprintf($lang['adm_stat_done'], $players), $lang['adm_stat_title']);
+	Page::adminMessage(sprintf($lang['adm_stat_done'], $players), $lang['adm_stat_title']);
 } else {
-	AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+	Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 }

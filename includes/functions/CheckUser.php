@@ -28,17 +28,20 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+
 function CheckTheUser($IsUserChecked)
 {
     global $user, $MustacheEngine, $lang;
-    includeLang('admin/interface');
+    Language::load('admin/interface');
     $Result        = CheckCookies( $IsUserChecked );
     $IsUserChecked = $Result['state'];
 
     if ($Result['record'] != false) {
         $user = $Result['record'];
         if ($user['banned'] == "1") {
-            die ($MustacheEngine->render(gettemplate('usr_banned'), $lang));
+            die ($MustacheEngine->render(Template::get('usr_banned'), $lang));
         }
         $RetValue['record'] = $user;
         $RetValue['state']  = $IsUserChecked;

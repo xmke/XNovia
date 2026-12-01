@@ -28,17 +28,24 @@
  *
  */
 
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\CostText;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Html;
+
 function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $ThePlanet)
 {
 	global $lang, $resource, $reslist, $MustacheEngine;
 
-	$CurrentUser = MergeUserTechnology($CurrentUser);
+	$CurrentUser = Player::withTechnology($CurrentUser);
 
 	$NoResearchMessage = "";
 	$bContinue         = true;
 	// A research lab is required
 	if ($CurrentPlanet[$resource[31]] == 0) {
-		message($lang['no_laboratory'], $lang['Research']);
+		Page::message($lang['no_laboratory'], $lang['Research']);
 	}
 	// Is the lab being upgraded?
 	if (!CheckLabSettingsInQueue ( $CurrentPlanet )) {
@@ -121,8 +128,8 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 		}
 	}
 
-	$TechRowTPL = gettemplate('buildings_research_row');
-	$TechScrTPL = gettemplate('buildings_research_script');
+	$TechRowTPL = Template::get('buildings_research_row');
+	$TechScrTPL = Template::get('buildings_research_script');
 	$TechnoList = "";
 	foreach($lang['tech'] as $Tech => $TechName) {
 		if ($Tech > 105 && $Tech <= 199) {
@@ -135,7 +142,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 				$RowParse['tech_descr']  = $lang['res']['descriptions'][$Tech];
 				$RowParse['tech_price']  = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Tech);
 				$SearchTime              = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Tech);
-				$RowParse['search_time'] = ShowBuildTime($SearchTime);
+				$RowParse['search_time'] = CostText::buildTime($SearchTime);
 				$RowParse['tech_restp']  = $lang['Rest_ress'] ." ". \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Tech, true);
 				$CanBeDone               = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Tech);
 
@@ -154,7 +161,7 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 							}
 						} else {
 							$TechnoLink = '<form action="buildings.php?mode=research" method="post">'
-                                . '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">'
+                                . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
                                 . '<input type="hidden" name="tech" value="' . (int) $Tech . '">'
                                 . '<button type="submit" name="cmd" value="search">';
 							if ($LevelToDo == 1) {
@@ -176,11 +183,11 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 					// Construction is in progress.
 					if ($ThePlanet["b_tech_id"] == $Tech) {
 						// This technology is being researched
-						$bloc = $lang + ['csrf_token' => csrfToken()];
+						$bloc = $lang + ['csrf_token' => Csrf::token()];
 						if ($ThePlanet['id'] != $CurrentPlanet['id']) {
 							// Research is taking place on another planet.
 							$bloc['tech_time']  = $ThePlanet["b_tech"] - time();
-							$bloc['tech_name']  = $lang['on'] ."<br />". e($ThePlanet["name"]);
+							$bloc['tech_name']  = $lang['on'] ."<br />". Html::escape($ThePlanet["name"]);
 							$bloc['tech_home']  = $ThePlanet["id"];
 							$bloc['tech_id']    = $ThePlanet["b_tech_id"];
 						} else {
@@ -205,9 +212,9 @@ function ResearchBuildingPage (&$CurrentPlanet, $CurrentUser, $InResearch, $TheP
 	$PageParse                = $lang;
 	$PageParse['noresearch']  = $NoResearchMessage;
 	$PageParse['technolist']  = $TechnoList;
-	$Page                     = $MustacheEngine->render(gettemplate('buildings_research'), $PageParse);
+	$Page                     = $MustacheEngine->render(Template::get('buildings_research'), $PageParse);
 
-	display( $Page, $lang['Research'] );
+	Page::display( $Page, $lang['Research'] );
 }
 
 ?>

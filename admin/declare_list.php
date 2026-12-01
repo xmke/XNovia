@@ -28,13 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
     if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
         handleAdminUserDeletion($user);
 		if (isset($_GET['cmd']) && $_GET['cmd'] == 'sort' && isset($_GET['type'])) {
 			$TypeSort = $_GET['type'];
@@ -42,8 +46,8 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$TypeSort = "id";
 		}
 
-		$PageTPL = gettemplate('admin/declarelist_body');
-		$RowsTPL = gettemplate('admin/declarelist_rows');
+		$PageTPL = Template::get('admin/declarelist_body');
+		$RowsTPL = Template::get('admin/declarelist_rows');
 
 		$query   = Database::query("SELECT declarator_name, declarator, declared_1, declared_2, declared_3, reason FROM {{table}} ORDER BY `declarator` DESC", 'declared');
 
@@ -74,9 +78,9 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		$parse['adm_ul_count'] = $i;
 
 		$page = $MustacheEngine->render( $PageTPL, $parse );
-		display($page, $lang['adm_declare_list_title'], false, true);
+		Page::display($page, $lang['adm_declare_list_title'], false, true);
 	} else {
-		message( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 // Created by e-Zobar. All rights reversed (C) XNova Team 2008

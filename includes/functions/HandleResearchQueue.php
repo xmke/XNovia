@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\Game\Player;
+
 function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 	global $resource;
 
@@ -43,7 +45,7 @@ function HandleResearchQueue ( &$CurrentPlanet, &$CurrentUser ) {
 		if ($ThePlanet['b_tech']    <= time() &&
 			$ThePlanet['b_tech_id'] != 0) {
 			// The current research is complete.
-			$CurrentUser = MergeUserTechnology($CurrentUser);
+			$CurrentUser = Player::withTechnology($CurrentUser);
 			$CurrentUser[$resource[$ThePlanet['b_tech_id']]]++;
 			// Update the planet where the technology was researched.
 			$QryUpdatePlanet  = "UPDATE {{table}} SET ";

@@ -28,15 +28,19 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 
 		$mode      = isset($_POST['mode']) ? $_POST['mode'] : '';
 
-		$PageTpl   = gettemplate("declare_shared_ip");
+		$PageTpl   = Template::get("declare_shared_ip");
 		$parse     = $lang;
 
 		if ($mode == 'addit') {
@@ -52,12 +56,12 @@ require_once dirname(__FILE__) .'/common.php';
 				Database::query('UPDATE {{table}} SET multi_validated =\'1\' WHERE username=?', "users", [$user['username']]);
 	
 				//@todo : translate
-				message($lang['declare_ip_done'], $lang['declare_ip_title']);
+				Page::message($lang['declare_ip_done'], $lang['declare_ip_title']);
 			}else{
-				message($lang['declare_ip_invalid'], $lang['sys_error_title']);
+				Page::message($lang['declare_ip_invalid'], $lang['sys_error_title']);
 			}
 			
 		}
 		$Page = $MustacheEngine->render($PageTpl, $parse);
 
-		display($Page, $lang["Declaration"] ?? "Shared IP declaration", false, false);
+		Page::display($Page, $lang["Declaration"] ?? "Shared IP declaration", false, false);

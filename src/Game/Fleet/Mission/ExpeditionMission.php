@@ -5,6 +5,7 @@ namespace Xmke\Xnova\Game\Fleet\Mission;
 use Database;
 use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
+use Xmke\Xnova\Game\Format;
 
 /**
  * Explore the outer space (position 16).
@@ -145,9 +146,9 @@ final class ExpeditionMission implements FleetMission
     					$QryUpdateFleet .= "`fleet_id` = ?;";
     					Database::query($QryUpdateFleet, 'fleets', [$FoundMetal, $FoundCrystal, $FoundDeuterium, $FleetRow["fleet_id"]]);
     					$Message = sprintf($lang['sys_expe_found_goods'],
-    						pretty_number($FoundMetal), $lang['Metal'],
-    						pretty_number($FoundCrystal), $lang['Crystal'],
-    						pretty_number($FoundDeuterium), $lang['Deuterium']);
+    						Format::number($FoundMetal), $lang['Metal'],
+    						Format::number($FoundCrystal), $lang['Crystal'],
+    						Format::number($FoundDeuterium), $lang['Deuterium']);
     					SendSimpleMessage ( $FleetOwner, '', $FleetRow['fleet_end_stay'], 15, $MessSender, $MessTitle, $Message );
     				}
     			} elseif ($RandomRoll == 7) {

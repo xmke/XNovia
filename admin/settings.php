@@ -28,6 +28,11 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
@@ -37,11 +42,11 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 function DisplayGameSettingsPage ( $CurrentUser ) {
 	global $lang, $game_config, $MustacheEngine;
 
-	includeLang('admin/settings');
+	Language::load('admin/settings');
 
 	if (in_array((int) $CurrentUser['authlevel'], array(LEVEL_ADMIN))) {
 		if (($_POST['opt_save'] ?? '') === '1') {
-            requireCsrfPost();
+            Csrf::requirePost();
 			// Game open or closed
 			if (isset($_POST['closed']) && $_POST['closed'] == 'on') {
 				$game_config['game_disable']         = "1";
@@ -229,10 +234,10 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 
 			// Mode Debug
 			Database::query('UPDATE {{table}} SET `config_value` = ? WHERE `config_name` =\'debug\'', 'config', [$game_config['debug']]);
-			AdminMessage ('Options changees avec succes !', 'Succes', '?');
+			Page::adminMessage('Options changees avec succes !', 'Succes');
 		} else {
 
-			$parse = $lang + ['csrf_token' => csrfToken()];
+			$parse = $lang + ['csrf_token' => Csrf::token()];
 			$parse['game_name']              = $game_config['game_name'];
 			$parse['game_speed']             = $game_config['game_speed'];
 			$parse['fleet_speed']            = $game_config['fleet_speed'];
@@ -272,13 +277,13 @@ $game_config['banner_source_post'] = $_POST['banner_source_post'];
 
 			$parse['bannerframe']            = ($game_config['ForumBannerFrame'] == 1) ? " checked = 'checked' ":"";
 
-			$PageTPL                         = gettemplate('admin/options_body');
+			$PageTPL                         = Template::get('admin/options_body');
 			$Page                            = $MustacheEngine->render( $PageTPL,  $parse );
 
-			display ( $Page, $lang['adm_opt_title'], false, true );
+			Page::display( $Page, $lang['adm_opt_title'], false, true );
 		}
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 	die;
 }

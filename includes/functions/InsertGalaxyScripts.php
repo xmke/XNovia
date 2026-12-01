@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\Security\Csrf;
+
 function InsertGalaxyScripts ( $CurrentPlanet ) {
 	global $lang;
 	$Script  = "<div style=\"top: 10px;\" id=\"content\">";
@@ -77,7 +79,7 @@ function InsertGalaxyScripts ( $CurrentPlanet ) {
 	$Script .= "	ajax.setVar(\"thisplanet\", ". $CurrentPlanet["planet"] .");\n";
 	$Script .= "	ajax.setVar(\"thisplanettype\", ". $CurrentPlanet["planet_type"] .");\n";
 	$Script .= "	ajax.setVar(\"mission\", order);\n";
-    $Script .= "ajax.setVar(\"csrf_token\", \"" . csrfToken() . "\");\n";
+    $Script .= "ajax.setVar(\"csrf_token\", \"" . Csrf::token() . "\");\n";
 	$Script .= "	ajax.setVar(\"galaxy\", galaxy);\n";
 	$Script .= "	ajax.setVar(\"system\", system);\n";
 	$Script .= "	ajax.setVar(\"planet\", planet);\n";

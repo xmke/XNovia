@@ -28,6 +28,11 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\UserText;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
@@ -36,7 +41,7 @@ if(!isset($user['authlevel'])) {
     header("Location: login.php");
 }
 
-includeLang('messages');
+Language::load('messages');
 
 $OwnerID       = isset($_GET['id'])            ? $_GET['id']              : '';
 $MessCategory  = isset($_GET['messcat'])       ? $_GET['messcat']         : '';
@@ -75,7 +80,7 @@ if ($MessPageMode !== 'write') {
 			// -------------------------------------------------------------------------------------------------------
 			// Envoi d'un messages
 			if ( !is_numeric( $OwnerID ) ) {
-				message ($lang['mess_no_ownerid'], $lang['mess_error']);
+				Page::message($lang['mess_no_ownerid'], $lang['mess_error']);
 			}
 
             $OwnerRecord = Database::fetch(
@@ -86,10 +91,10 @@ if ($MessPageMode !== 'write') {
                 '', [(int) $OwnerID]
             );
             if ($OwnerRecord === null) {
-                message($lang['mess_no_owner'], $lang['mess_error']);
+                Page::message($lang['mess_no_owner'], $lang['mess_error']);
             }
             if ($OwnerRecord['id_planet'] === null) {
-                message($lang['mess_no_ownerpl'], $lang['mess_error']);
+                Page::message($lang['mess_no_ownerpl'], $lang['mess_error']);
             }
 
 			$parse["error_label"] = "";
@@ -130,7 +135,7 @@ if ($MessPageMode !== 'write') {
 			$parse['to']            = $OwnerRecord['username'] ." [".$OwnerRecord['galaxy'].":".$OwnerRecord['system'].":".$OwnerRecord['planet']."]";
 			$parse['subject']       = (!isset($Subject)) ? $lang['mess_no_subject'] : $Subject ;
 			
-			$page                 = $MustacheEngine->render(gettemplate('messages_pm_form'), $parse);
+			$page                 = $MustacheEngine->render(Template::get('messages_pm_form'), $parse);
 
 			break;
 
@@ -231,7 +236,7 @@ if ($MessPageMode !== 'write') {
 					}
 					$page .= "</tr><tr>";
 					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; class=\"b\"> </td>";
-					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; colspan=\"3\" class=\"b\">". renderMessageBody($CurMess) ."</td>";
+					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; colspan=\"3\" class=\"b\">". UserText::message($CurMess) ."</td>";
 					$page .= "</tr>";
 				}
 			} else {
@@ -260,7 +265,7 @@ if ($MessPageMode !== 'write') {
 						}
 						$page .= "</tr><tr>";
 						$page .= "<td class=\"b\"> </td>";
-						$page .= "<td colspan=\"3\" class=\"b\">". renderMessageBody($CurMess) ."</td>";
+						$page .= "<td colspan=\"3\" class=\"b\">". UserText::message($CurMess) ."</td>";
 						$page .= "</tr>";
 					}
 				}
@@ -320,4 +325,4 @@ if ($MessPageMode !== 'write') {
 			break;
 	}
 
-	display($page, $lang['mess_pagetitle']);
+	Page::display($page, $lang['mess_pagetitle']);

@@ -28,18 +28,23 @@
  *
  */
 
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Template;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 if ((int) $user['authlevel'] !== LEVEL_ADMIN) {
     http_response_code(403);
-    message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+    Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
 }
 
-includeLang('admin/change_password');
+Language::load('admin/change_password');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    requireCsrfPost();
+    Csrf::requirePost();
 }
 if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_POST['user'] ?? null)) {
     $result = Database::query(
@@ -48,10 +53,10 @@ if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_PO
     );
     if ($result->rowCount() === 0) {
         http_response_code(403);
-        message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+        Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
     }
-    message('OK !', 'Information');
+    Page::message('OK !', 'Information');
 }
 
-$page = $MustacheEngine->render(gettemplate('admin/change_password'), $lang + ['csrf_token' => csrfToken()]);
-display($page, $lang['md5_title'], false, true);
+$page = $MustacheEngine->render(Template::get('admin/change_password'), $lang + ['csrf_token' => Csrf::token()]);
+Page::display($page, $lang['md5_title'], false, true);

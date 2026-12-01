@@ -30,12 +30,16 @@
 
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\UserText;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 
 define('INSIDE', true);
 define('INSTALL', false);
 require_once __DIR__ . '/common.php';
 
-includeLang('options');
+Language::load('options');
 
 function endPlayerVacation(int $userId): bool
 {
@@ -69,7 +73,7 @@ function savePlayerOptions(array $user, array $input, array $config): string
         return 'options_invalid_settings';
     }
 
-    $username = $username === '' || $username === $user['username'] ? $user['username'] : CheckInputStrings($username);
+    $username = $username === '' || $username === $user['username'] ? $user['username'] : UserText::sanitize($username);
     $email = $email === '' ? $user['email'] : $email;
     $emailChanged = $email !== $user['email'];
     $passwordChanged = $password !== '' || $confirmation !== '';
@@ -159,7 +163,7 @@ $languages = Language::available();
 $activeLanguage = Language::resolve($user['lang'] ?? null);
 $languageError = false;
 if ($mode === 'language') {
-    requireCsrfPost();
+    Csrf::requirePost();
     $requested = $_POST['language'] ?? null;
     if (is_string($requested) && isset($languages[$requested])) {
         Database::query('UPDATE {{table}} SET lang = ? WHERE id = ?', 'users', [$requested, $user['id']]);
@@ -170,11 +174,11 @@ if ($mode === 'language') {
     http_response_code(400);
     $languageError = true;
 } elseif ($mode === 'exit') {
-    requireCsrfPost();
+    Csrf::requirePost();
     $saved = ($_POST['exit_modus'] ?? null) === 'on' && endPlayerVacation((int) $user['id']);
-    message($lang[$saved ? 'succeful_save' : 'You_cant_exit_vmode'], $lang[$saved ? 'Options' : 'Error'], 'options.php', 1);
+    Page::message($lang[$saved ? 'succeful_save' : 'You_cant_exit_vmode'], $lang[$saved ? 'Options' : 'Error']);
 } elseif ($mode === 'change') {
-    requireCsrfPost();
+    Csrf::requirePost();
     $result = savePlayerOptions($user, $_POST, $game_config);
     $passwordChanged = $result === 'succeful_changepass';
     if ($passwordChanged) {
@@ -182,10 +186,10 @@ if ($mode === 'language') {
     } elseif ($result !== 'succeful_save') {
         http_response_code(400);
     }
-    message($lang[$result], $lang['Options'], $passwordChanged ? 'login.php' : 'options.php', 1);
+    Page::message($lang[$result], $lang['Options']);
 }
 
-$parse = $lang + ['csrf_token' => csrfToken()];
+$parse = $lang + ['csrf_token' => Csrf::token()];
 $parse['language_options'] = [];
 foreach ($languages as $code => $label) {
     $parse['language_options'][] = ['code' => $code, 'label' => $label, 'selected' => $code === $activeLanguage];
@@ -193,7 +197,7 @@ foreach ($languages as $code => $label) {
 $parse['language_error'] = $languageError;
 $parse['language_saved'] = !empty($_SESSION['options_language_saved']);
 unset($_SESSION['options_language_saved']);
-$parse['language_form'] = $MustacheEngine->render(gettemplate('options_language'), $parse);
+$parse['language_form'] = $MustacheEngine->render(Template::get('options_language'), $parse);
 
 $parse['opt_usern_data'] = $user['username'];
 $parse['opt_mail1_data'] = $user['email'];
@@ -214,4 +218,4 @@ $parse['planetsortorder_asc'] = (int) $user['planet_sort_order'] === 0;
 $parse['vacation_until'] = date('d.m.Y G:i:s', (int) $user['vacation_until']);
 $parse['vacation_can_exit'] = (int) $user['vacation_until'] <= time();
 $template = $user['vacation_mode'] ? 'options_body_vmode' : 'options_body';
-display($MustacheEngine->render(gettemplate($template), $parse), $lang['Options'], false);
+Page::display($MustacheEngine->render(Template::get($template), $parse), $lang['Options'], false);

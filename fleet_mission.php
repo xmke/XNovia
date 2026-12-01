@@ -28,10 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-	includeLang('fleet');
+	Language::load('fleet');
 
     foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'speed'] as $field) {
         if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
@@ -45,7 +52,7 @@ require_once dirname(__FILE__) .'/common.php';
     }
 
 	
-	$user = MergeUserTechnology($user);
+	$user = Player::withTechnology($user);
 	$galaxy     = intval($_POST['galaxy']);
 	$system     = intval($_POST['system']);
 	$planet     = intval($_POST['planet']);
@@ -124,8 +131,8 @@ require_once dirname(__FILE__) .'/common.php';
         }
     }
     $mission       = $_POST['target_mission'] ?? 0;
-	$SpeedFactor   = GetGameSpeedFactor();
-	$AllFleetSpeed = GetFleetMaxSpeed ($fleetarray, 0, $user);
+	$SpeedFactor   = Navigation::speedFactor();
+	$AllFleetSpeed = Navigation::fleetSpeeds($fleetarray, $user);
 	$GenFleetSpeed = $_POST['speed'];
 	if (empty($AllFleetSpeed)) {
 		header('Location: fleet.php');
@@ -133,9 +140,9 @@ require_once dirname(__FILE__) .'/common.php';
 	}
 	$MaxFleetSpeed = min($AllFleetSpeed);
 
-	$distance      = GetTargetDistance ( $_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet'] );
-	$duration      = GetMissionDuration ( $GenFleetSpeed, $MaxFleetSpeed, $distance, $SpeedFactor );
-	$consumption   = GetFleetConsumption ( $fleetarray, $SpeedFactor, $duration, $distance, $MaxFleetSpeed, $user );
+	$distance      = Navigation::distance( $_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet'] );
+	$duration      = Navigation::duration( $GenFleetSpeed, $MaxFleetSpeed, $distance, $SpeedFactor );
+	$consumption   = Navigation::consumption($fleetarray, $SpeedFactor, $duration, $distance, $user);
 
 	$MissionSelector  = "";
 	if (!empty($missiontype)) {
@@ -180,27 +187,27 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</script>\n";
 	$page .= "<br><center>";
 	$page .= "<form action=\"fleet_send.php\" method=\"post\">\n";
-    $page .= '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
+    $page .= '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">';
 	$page .= "<input type=\"hidden\" name=\"thisresource1\"  value=\"". floor($planetrow["metal"]) ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisresource2\"  value=\"". floor($planetrow["crystal"]) ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"thisresource3\"  value=\"". floor($planetrow["deuterium"]) ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"consumption\"    value=\"". $consumption ."\" />\n";
 	$page .= "<input type=\"hidden\" name=\"dist\"           value=\"". $distance ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"thisgalaxy\"     value=\"". e($_POST["thisgalaxy"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"thissystem\"     value=\"". e($_POST["thissystem"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"thisplanet\"     value=\"". e($_POST["thisplanet"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"galaxy\"         value=\"". e($_POST["galaxy"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"system\"         value=\"". e($_POST["system"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"planet\"         value=\"". e($_POST["planet"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"thisplanettype\" value=\"". e($_POST["thisplanettype"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"planettype\"     value=\"". e($_POST["planettype"]) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"speed\"          value=\"". e($_POST['speed']) ."\" />\n";
-	$page .= "<input type=\"hidden\" name=\"usedfleet\"      value=\"". e($_POST["usedfleet"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"thisgalaxy\"     value=\"". Html::escape($_POST["thisgalaxy"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"thissystem\"     value=\"". Html::escape($_POST["thissystem"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"thisplanet\"     value=\"". Html::escape($_POST["thisplanet"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"galaxy\"         value=\"". Html::escape($_POST["galaxy"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"system\"         value=\"". Html::escape($_POST["system"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"planet\"         value=\"". Html::escape($_POST["planet"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"thisplanettype\" value=\"". Html::escape($_POST["thisplanettype"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"planettype\"     value=\"". Html::escape($_POST["planettype"]) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"speed\"          value=\"". Html::escape($_POST['speed']) ."\" />\n";
+	$page .= "<input type=\"hidden\" name=\"usedfleet\"      value=\"". Html::escape($_POST["usedfleet"]) ."\" />\n";
 	foreach ($fleetarray as $Ship => $Count) {
 		$page .= "<input type=\"hidden\" name=\"ship". $Ship ."\"        value=\"". $Count ."\" />\n";
 		$page .= "<input type=\"hidden\" name=\"capacity". $Ship ."\"    value=\"". $pricelist[$Ship]['capacity'] ."\" />\n";
-		$page .= "<input type=\"hidden\" name=\"consumption". $Ship ."\" value=\"". GetShipConsumption ( $Ship, $user ) ."\" />\n";
-		$page .= "<input type=\"hidden\" name=\"speed". $Ship ."\"       value=\"". GetFleetMaxSpeed ( array(), $Ship, $user ) ."\" />\n";
+		$page .= "<input type=\"hidden\" name=\"consumption". $Ship ."\" value=\"". Navigation::shipConsumption( $Ship, $user ) ."\" />\n";
+		$page .= "<input type=\"hidden\" name=\"speed". $Ship ."\"       value=\"". Navigation::shipSpeed($Ship, $user ) ."\" />\n";
 
 	}
 	$page .= "<table border=\"0\" cellpadding=\"0\" cellspacing=\"1\" width=\"519\">\n";
@@ -287,7 +294,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</table>\n";
 	$page .= "</form></center>\n";
 
-	display($page, $lang['fl_title']);
+	Page::display($page, $lang['fl_title']);
 
 // Updated by Chlorel. 16 Jan 2008 (String extraction, bug corrections, code uniformisation)
 // Created by Perberos. All rights reversed (C) 2006

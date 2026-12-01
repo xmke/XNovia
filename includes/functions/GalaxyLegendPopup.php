@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\Html;
+
 function GalaxyLegendPopup () {
 	global $lang;
 
@@ -53,7 +55,7 @@ function GalaxyLegendPopup () {
 	$Tip .= "<td width=220>Admin</td><td><font color=lime><blink>A</blink></font></td>";
 	$Tip .= "</tr>";
 	$Tip .= "</table>";
-	$Result .= ' onmouseover="' . overlibHandler($Tip, '') . '" onmouseout="return nd();">';
+	$Result .= ' onmouseover="' . Html::tooltip($Tip, '') . '" onmouseout="return nd();">';
 	$Result .= $lang['Legend']."</a>";
 
 	return $Result;

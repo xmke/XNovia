@@ -28,14 +28,19 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Fleet\Navigation;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IS_AJAX_SCRIPT', true);
 require_once dirname(__FILE__) .'/common.php';
 
-	includeLang('galaxy');
-	includeLang('fleet');
-    requireCsrfPost();
+	Language::load('galaxy');
+	Language::load('fleet');
+    Csrf::requirePost();
 
     foreach (['galaxy', 'system', 'planet', 'planettype', 'thisgalaxy', 'thissystem', 'thisplanet', 'thisplanettype', 'mission'] as $field) {
         if (!isset($_POST[$field]) || !is_numeric($_POST[$field])) {
@@ -44,7 +49,7 @@ require_once dirname(__FILE__) .'/common.php';
         }
     }
 
-	$user = MergeUserTechnology($user);
+	$user = Player::withTechnology($user);
 	$UserSpyProbes  = $planetrow['spy_probe'];
 	$UserRecycles   = $planetrow['recycler'];
 	$UserDeuterium  = $planetrow['deuterium'];
@@ -204,10 +209,10 @@ require_once dirname(__FILE__) .'/common.php';
 		die ( $ResultMessage );
 	}
 
-	$Distance    = GetTargetDistance ($_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet']);
-	$speedall    = GetFleetMaxSpeed ($FleetArray, 0, $user);
+	$Distance    = Navigation::distance($_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet']);
+	$speedall    = Navigation::fleetSpeeds($FleetArray, $user);
 	$SpeedAllMin = min($speedall);
-	$Duration    = GetMissionDuration ( 10, $SpeedAllMin, $Distance, GetGameSpeedFactor ());
+	$Duration    = Navigation::duration( 10, $SpeedAllMin, $Distance, Navigation::speedFactor());
 
 	$fleet['fly_time']   = $Duration;
 	$fleet['start_time'] = $Duration + time();
@@ -215,7 +220,7 @@ require_once dirname(__FILE__) .'/common.php';
 
     $FleetShipCount = array_sum($FleetArray);
     $Ship = array_key_last($FleetArray);
-    $consumption = GetFleetConsumption($FleetArray, GetGameSpeedFactor(), $Duration, $Distance, $SpeedAllMin, $user);
+    $consumption = Navigation::consumption($FleetArray, Navigation::speedFactor(), $Duration, $Distance, $user);
     $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
         (int) $user['id'], $planetrow, $FleetArray,
         [(int) $_POST['galaxy'], (int) $_POST['system'], (int) $_POST['planet'], (int) $_POST['planettype']],

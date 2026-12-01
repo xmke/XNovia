@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\Page;
+
 /**
  * Debug class
  *
@@ -133,7 +135,7 @@ EOF;
         if (!function_exists('message')) {
             echo "An error occurred, please contact the administrator. Error #<b>".(int) $q['error_id']."</b>";
         } else {
-            message("An error occurred, please contact the administrator. Error #<b>".(int) $q['error_id']."</b>", "Error");
+            Page::message("An error occurred, please contact the administrator. Error #<b>".(int) $q['error_id']."</b>", "Error");
         }
     }
 }

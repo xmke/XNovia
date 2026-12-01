@@ -28,21 +28,26 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
-		includeLang('admin/interface');
+		Language::load('admin/interface');
 
 		$mode      = isset($_POST['mode']) ? $_POST['mode'] : "";
 
-		$PageTpl   = gettemplate("admin/banned");
+		$PageTpl   = Template::get("admin/banned");
 
-		$parse = $lang + ['csrf_token' => csrfToken()];
+		$parse = $lang + ['csrf_token' => Csrf::token()];
 		if ($mode == 'banit') {
-            requireCsrfPost();
+            Csrf::requirePost();
 			$name              = $_POST['name'];
 			$banReason              = $_POST['why'];
 			$days              = $_POST['days'];
@@ -78,13 +83,13 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			Database::query($QryUpdateUser, 'users', [$BannedUntil, $name]);
 
 			$DoneMessage       = $lang['adm_bn_thpl'] ." ". $name ." ". $lang['adm_bn_isbn'];
-			AdminMessage ($DoneMessage, $lang['adm_bn_ttle']);
+			Page::adminMessage($DoneMessage, $lang['adm_bn_ttle']);
 		}
 
 		$Page = $MustacheEngine->render($PageTpl, $parse);
-		display( $Page, $lang['adm_bn_ttle'], false, true);
+		Page::display( $Page, $lang['adm_bn_ttle'], false, true);
 	} else {
-		AdminMessage ($lang['sys_noalloaw'], $lang['sys_noaccess']);
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

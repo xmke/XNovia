@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\Html;
+
 function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2Points) {
 	global $lang, $user, $game_config;
 
@@ -99,7 +101,7 @@ function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2P
 			$Tip = '';
 			$Tip .= "<table width=190>";
 			$Tip .= "<tr>";
-			$Tip .= "<td class=c colspan=2>".$lang['Player']." ".e($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
+			$Tip .= "<td class=c colspan=2>".$lang['Player']." ".Html::escape($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
 			$Tip .= "</tr><tr>";
 			if ($GalaxyRowUser['id'] != $user['id']) {
 				$Tip .= "<td><a href=messages.php?mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
@@ -110,9 +112,9 @@ function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2P
 			$Tip .= "<td><a href=stat.php?who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
 			$Tip .= "</tr>";
 			$Tip .= "</table>";
-			$Result .= ' onmouseover="' . overlibHandler($Tip) . '" onmouseout="return nd();">';
+			$Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
 			$Result .= $StatusOpen;
-			$Result .= e($GalaxyRowUser["username"])."</span>";
+			$Result .= Html::escape($GalaxyRowUser["username"])."</span>";
 			$Result .= $StatusPrefix;
 			$Result .= $StatusOpen;
 			$Result .= $StatusLabel;

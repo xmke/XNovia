@@ -28,22 +28,25 @@
  *
  */
 
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\Game\Format;
+
 function SpyTarget ( $TargetPlanet, $Mode, $TitleString ) {
 	global $lang, $resource;
 
 	$LookAtLoop = true;
 	if       ($Mode == 0) {
 		$String  = "<table width=\"440\"><tr><td class=\"c\" colspan=\"5\">";
-		$String .= $TitleString ." ". e($TargetPlanet['name']);
+		$String .= $TitleString ." ". Html::escape($TargetPlanet['name']);
 		$String .= " <a href=\"galaxy.php?mode=3&galaxy=". $TargetPlanet["galaxy"] ."&system=". $TargetPlanet["system"]. "\">";
 		$String .= "[". $TargetPlanet["galaxy"] .":". $TargetPlanet["system"] .":". $TargetPlanet["planet"] ."]</a>";
 		$String .= " le ". gmdate("d-m-Y H:i:s", time() + 2 * 60 * 60) ."</td>";
 		$String .= "</tr><tr>";
-		$String .= "<td width=220>". $lang['Metal']     ."</td><td width=220 align=right>". pretty_number($TargetPlanet['metal'])      ."</td><td>&nbsp;</td>";
-		$String .= "<td width=220>". $lang['Crystal']   ."</td></td><td width=220 align=right>". pretty_number($TargetPlanet['crystal'])    ."</td>";
+		$String .= "<td width=220>". $lang['Metal']     ."</td><td width=220 align=right>". Format::number($TargetPlanet['metal'])      ."</td><td>&nbsp;</td>";
+		$String .= "<td width=220>". $lang['Crystal']   ."</td></td><td width=220 align=right>". Format::number($TargetPlanet['crystal'])    ."</td>";
 		$String .= "</tr><tr>";
-		$String .= "<td width=220>". $lang['Deuterium'] ."</td><td width=220 align=right>". pretty_number($TargetPlanet['deuterium'])  ."</td><td>&nbsp;</td>";
-		$String .= "<td width=220>". $lang['Energy']    ."</td><td width=220 align=right>". pretty_number($TargetPlanet['energy_max']) ."</td>";
+		$String .= "<td width=220>". $lang['Deuterium'] ."</td><td width=220 align=right>". Format::number($TargetPlanet['deuterium'])  ."</td><td>&nbsp;</td>";
+		$String .= "<td width=220>". $lang['Energy']    ."</td><td width=220 align=right>". Format::number($TargetPlanet['energy_max']) ."</td>";
 		$String .= "</tr>";
 		$LookAtLoop = false;
 	} elseif ($Mode == 1) {

@@ -28,9 +28,13 @@
  *
  */
 
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\FleetPopup;
+use Xmke\Xnova\View\Html;
+
 function BuildFlyingFleetTable () {
 	global $lang, $MustacheEngine;
-	$TableTPL     = gettemplate('admin/fleet_rows');
+	$TableTPL     = Template::get('admin/fleet_rows');
 	// Owner and target names come with the fleets (one query instead of 2 per fleet).
 	$FlyingFleets = Database::query(
 		'SELECT f.*, o.username AS owner_name, t.username AS target_name
@@ -43,15 +47,15 @@ function BuildFlyingFleetTable () {
 	$table = "";
 	while ( $CurrentFleet = $FlyingFleets->fetch(PDO::FETCH_ASSOC) ) {
 		$Bloc['Id']       = $CurrentFleet['fleet_id'];
-		$Bloc['Mission']  = CreateMissionPopupLink ( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
+		$Bloc['Mission']  = FleetPopup::cargo( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
 		$Bloc['Mission'] .= "<br>". (($CurrentFleet['fleet_mess'] == 1) ? "R" : "A" );
 
-		$Bloc['Fleet']    = CreateFleetPopupLink ( $CurrentFleet, $lang['tech'][200], '' );
-		$Bloc['St_Owner'] = "[". $CurrentFleet['fleet_owner'] ."]<br>". e((string) $CurrentFleet['owner_name']);
+		$Bloc['Fleet']    = FleetPopup::ships( $CurrentFleet, $lang['tech'][200], '' );
+		$Bloc['St_Owner'] = "[". $CurrentFleet['fleet_owner'] ."]<br>". Html::escape((string) $CurrentFleet['owner_name']);
 		$Bloc['St_Posit'] = "[".$CurrentFleet['fleet_start_galaxy'] .":". $CurrentFleet['fleet_start_system'] .":". $CurrentFleet['fleet_start_planet'] ."]<br>". ( ($CurrentFleet['fleet_start_type'] == 1) ? "[P]": (($CurrentFleet['fleet_start_type'] == 2) ? "D" : "L"  )) ."";
 		$Bloc['St_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_start_time']);
 		if ($CurrentFleet['target_name'] !== null) {
-			$Bloc['En_Owner'] = "[". $CurrentFleet['fleet_target_owner'] ."]<br>". e($CurrentFleet['target_name']);
+			$Bloc['En_Owner'] = "[". $CurrentFleet['fleet_target_owner'] ."]<br>". Html::escape($CurrentFleet['target_name']);
 		} else {
 			$Bloc['En_Owner'] = "";
 		}

@@ -10,6 +10,9 @@ use Xmke\Xnova\Game\Combat\CombatTechnology;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Fleet\FleetArray;
 use Xmke\Xnova\Game\GameData;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Html;
 
 /**
  * Try to destroy a moon with death stars.
@@ -23,12 +26,12 @@ final class MoonDestructionMission implements FleetMission
        $FleetResult = null;
        $CurrentSet = null;
 
-       includeLang('system');
+       Language::load('system');
 
        if ($FleetRow['fleet_start_time'] <= time()) {
           if ($FleetRow['fleet_mess'] == 0) {
              if (!isset($CombatCaps[202]['sd'])) {
-                message("<font color=\"red\">". $lang['sys_no_vars'] ."</font>", $lang['sys_error'], "fleet.php", 2);
+                Page::message("<font color=\"red\">". $lang['sys_no_vars'] ."</font>", $lang['sys_error']);
                 return;
              }
 
@@ -48,7 +51,7 @@ final class MoonDestructionMission implements FleetMission
              $QryDepPlanet .= "`planet` = ? AND ";
              $QryDepPlanet .= "`planet_type` = ?;";
              $DepPlanet     = Database::fetch($QryDepPlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
-             $DepName     = e($DepPlanet['name']);
+             $DepName     = Html::escape($DepPlanet['name']);
 
              $QryCurrentUser   = "SELECT * FROM {{table}} ";
              $QryCurrentUser  .= "WHERE ";
@@ -324,8 +327,8 @@ final class MoonDestructionMission implements FleetMission
              $title             = sprintf ($lang['sys_destruc_title'], $AttackDate);
              $report            = "<center><table><tr><td>". $title ."<br />";
              $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
-             $AttackerData      = sprintf ($lang['sys_attack_attacker_pos'], e($CurrentUser["username"]), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'] );
-             $DefenderData      = sprintf ($lang['sys_attack_defender_pos'], e($TargetUser["username"]), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'] );
+             $AttackerData      = sprintf ($lang['sys_attack_attacker_pos'], Html::escape($CurrentUser["username"]), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'] );
+             $DefenderData      = sprintf ($lang['sys_attack_defender_pos'], Html::escape($TargetUser["username"]), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'] );
              $report           .= (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds();
 
              switch ($FleetResult) {
@@ -418,7 +421,7 @@ final class MoonDestructionMission implements FleetMission
     				Database::query('DELETE FROM {{table}} WHERE `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
     				if (!($FleetResult == "w")) {
     					if (!is_null($CurrentSet)) {
-    						$FleetRow['fleet_array'] = BuildFleetArray($CurrentSet);
+    						$FleetRow['fleet_array'] = FleetArray::encode($CurrentSet);
     					}
     					RestoreFleetToPlanet($FleetRow, true);
     				}

@@ -28,6 +28,9 @@
  *
  */
 
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Html;
+
 function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
 	global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy;
 
@@ -44,7 +47,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 						$SystemLimitMax = $CurrentSystem + $Range;
 						if ($System <= $SystemLimitMax) {
 							if ($System >= $SystemLimitMin) {
-								$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".csrfQuery()."') >".$lang['gl_phalanx']."</a><br />";
+								$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."') >".$lang['gl_phalanx']."</a><br />";
 							} else {
 								$PhalanxTypeLink = "";
 							}
@@ -88,7 +91,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$Tip .= "<table width=240>";
 			$Tip .= "<tr>";
 			$Tip .= "<td class=c colspan=2>";
-			$Tip .= $lang['gl_planet'] ." ". e($GalaxyRowPlanet["name"]) ." [".$Galaxy.":".$System.":".$Planet."]";
+			$Tip .= $lang['gl_planet'] ." ". Html::escape($GalaxyRowPlanet["name"]) ." [".$Galaxy.":".$System.":".$Planet."]";
 			$Tip .= "</td>";
 			$Tip .= "</tr>";
 			$Tip .= "<tr>";
@@ -105,7 +108,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$Tip .= "</th>";
 			$Tip .= "</tr>";
 			$Tip .= "</table>";
-			$Result .= ' onmouseover="' . overlibHandler($Tip) . '" onmouseout="return nd();">';
+			$Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
 			$Result .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
 
 			$Result .= "</a>";

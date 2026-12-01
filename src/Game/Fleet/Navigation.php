@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game\Fleet;
 
+use Xmke\Xnova\Core\Config;
+use Xmke\Xnova\Game\GameData;
+
 /**
  * Distances, flight times, speeds and fuel consumption (OGame formulas).
  */
@@ -36,6 +39,12 @@ final class Navigation
         return (int) round((35000 / $speedPercent * sqrt($distance * 10 / $maxFleetSpeed) + 10) / $speedFactor);
     }
 
+    /** Speed factor of the game's fleet speed setting. */
+    public static function speedFactor(): float
+    {
+        return self::gameSpeedFactor(Config::get('fleet_speed', '2500') ?? '2500');
+    }
+
     public static function gameSpeedFactor(int|float|string $fleetSpeed): float
     {
         return (float) $fleetSpeed / 2500;
@@ -44,8 +53,9 @@ final class Navigation
     /**
      * Speed of one ship type with the player's drive technologies (0 if it cannot fly).
      */
-    public static function shipSpeed(int $ship, array $player, array $prices): float
+    public static function shipSpeed(int $ship, array $player, ?array $prices = null): float
     {
+        $prices ??= GameData::prices();
         $base = (float) ($prices[$ship]['speed'] ?? 0);
         $combustion = (int) ($player['combustion_tech'] ?? 0);
         $impulse = (int) ($player['impulse_motor_tech'] ?? 0);
@@ -71,8 +81,9 @@ final class Navigation
      * @param array<int, int> $fleet [shipId => count]
      * @return array<int, float> [shipId => speed]
      */
-    public static function fleetSpeeds(array $fleet, array $player, array $prices): array
+    public static function fleetSpeeds(array $fleet, array $player, ?array $prices = null): array
     {
+        $prices ??= GameData::prices();
         $speeds = [];
         foreach (array_keys($fleet) as $ship) {
             $speeds[$ship] = self::shipSpeed((int) $ship, $player, $prices);
@@ -80,8 +91,9 @@ final class Navigation
         return $speeds;
     }
 
-    public static function shipConsumption(int $ship, array $player, array $prices): float
+    public static function shipConsumption(int $ship, array $player, ?array $prices = null): float
     {
+        $prices ??= GameData::prices();
         // Only the small cargo changes drive (impulse level 5) and burns more fuel with it.
         $upgraded = $ship === 202 && (int) ($player['impulse_motor_tech'] ?? 0) >= 5;
         return (float) $prices[$ship][$upgraded ? 'consumption2' : 'consumption'];
@@ -92,8 +104,9 @@ final class Navigation
      *
      * @param array<int, int> $fleet [shipId => count]
      */
-    public static function consumption(array $fleet, float $speedFactor, int|float $duration, int|float $distance, array $player, array $prices): int
+    public static function consumption(array $fleet, float $speedFactor, int|float $duration, int|float $distance, array $player, ?array $prices = null): int
     {
+        $prices ??= GameData::prices();
         $consumption = 0.0;
         foreach ($fleet as $ship => $count) {
             $ship = (int) $ship;

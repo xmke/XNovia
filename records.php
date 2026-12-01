@@ -28,13 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
 $cacheFile = ROOT_PATH . 'cache/' . basename(__FILE__) . '.cache';
 $timeDelay = 21600; // 21600s = 6h
-includeLang('records');
+Language::load('records');
 
 $parse = [];
 if (is_file($cacheFile) && is_readable($cacheFile) && time() - filemtime($cacheFile) <= $timeDelay) {
@@ -43,8 +47,8 @@ if (is_file($cacheFile) && is_readable($cacheFile) && time() - filemtime($cacheF
 if ($parse === [])
 {
 
-    $headerTpl = gettemplate('records_section_header');
-    $tableRows = gettemplate('records_section_rows');
+    $headerTpl = Template::get('records_section_header');
+    $tableRows = Template::get('records_section_rows');
     $parse['rec_title'] = $lang['rec_title'];
 
     $bloc['section']    = $lang['rec_build'];
@@ -155,7 +159,7 @@ SQL;
     }
 }
 
-    $recordTpl = gettemplate('records_body');
+    $recordTpl = Template::get('records_body');
     $page = $MustacheEngine->render($recordTpl, $parse);
     
-    display($page, $lang['rec_title']);
+    Page::display($page, $lang['rec_title']);

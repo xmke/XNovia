@@ -28,17 +28,21 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\View\Template;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
 require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
-		includeLang('admin/addmoon');
+		Language::load('admin/addmoon');
 
 		$mode      = isset($_POST['mode']) && $_POST['mode'] == "addit" ? $_POST['mode'] : "";
 
-		$PageTpl   = gettemplate("admin/add_moon");
+		$PageTpl   = Template::get("admin/add_moon");
 		$parse     = $lang;
 
 		if ($mode == 'addit') {
@@ -59,12 +63,12 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 			CreateOneMoonRecord ( $Galaxy, $System, $Planet, $Owner, $MoonID, $MoonName, 20 );
 
-			AdminMessage ( $lang['addm_done'], $lang['addm_title'] );
+			Page::adminMessage($lang['addm_done'], $lang['addm_title']);
 		}
 		$Page = $MustacheEngine->render($PageTpl, $parse);
 
-		display ($Page, $lang['addm_title'], false, true);
+		Page::display($Page, $lang['addm_title'], false, true);
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 ?>

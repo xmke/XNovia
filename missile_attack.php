@@ -28,11 +28,15 @@
  *
  */
 
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
 
-requireCsrfPost();
+Csrf::requirePost();
 
 $coordinates = [];
 foreach (['galaxy' => MAX_GALAXY_IN_WORLD, 'system' => MAX_SYSTEM_IN_GALAXY, 'planet' => MAX_PLANET_IN_SYSTEM] as $field => $max) {
@@ -46,7 +50,7 @@ if (in_array(false, $coordinates, true) || $count === false || $primary === fals
     exit;
 }
 [$galaxy, $system, $planet] = $coordinates;
-$user = MergeUserTechnology($user);
+$user = Player::withTechnology($user);
 $speed = (int) ($game_config['game_speed'] ?? 0);
 $distance = abs($system - (int) $planetrow['system']);
 if ($speed <= 0 || $galaxy !== (int) $planetrow['galaxy'] || $distance > \Xmke\Xnova\Game\Range::missile($user)
@@ -86,6 +90,6 @@ $sent = Database::transaction(static function () use ($coordinates, $count, $pri
 });
 if (!$sent) {
     http_response_code(403);
-    message('Tir indisponible.', 'Missiles interplan?taires');
+    Page::message('Tir indisponible.', 'Missiles interplan?taires');
 }
-message($count . ' missile(s) lanc?(s).', 'Missiles interplan?taires', 'galaxy.php?mode=3&galaxy=' . $galaxy . '&system=' . $system);
+Page::message($count . ' missile(s) lanc?(s).', 'Missiles interplan?taires');

@@ -28,6 +28,8 @@
  *
  */
 
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 define('IN_ADMIN', true);
@@ -38,7 +40,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 		die(phpinfo());
 
 	} else {
-		AdminMessage ( $lang['sys_noalloaw'], $lang['sys_noaccess'] );
+		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
 	}
 
 ?>

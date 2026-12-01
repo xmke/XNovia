@@ -28,11 +28,17 @@
  *
  */
 
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+
 define('INSIDE' , true);
 define('INSTALL' , false);
 require_once dirname(__FILE__) .'/common.php';
-	includeLang('fleet');
-	$user = MergeUserTechnology($user);
+	Language::load('fleet');
+	$user = Player::withTechnology($user);
 	$speed = array(10 => 100,
 		9 => 90,
 		8 => 80,
@@ -73,7 +79,7 @@ require_once dirname(__FILE__) .'/common.php';
 		if ($i > 200 && $i < 300 && $i != 212 && ($_POST["ship$i"] ?? 0) > 0) {
 			if ($_POST["ship$i"] > ($planetrow[$resource[$i] ?? ''] ?? 0)) {
 				$page .= $lang['fl_noenought'];
-				$speedalls[$i]             = GetFleetMaxSpeed ( array(), $i, $user );
+				$speedalls[$i]             = Navigation::shipSpeed($i, $user );
 			} else {
 				$fleet['fleetarray'][$i]   = $_POST["ship$i"];
 				// Ship counts by type.
@@ -81,17 +87,17 @@ require_once dirname(__FILE__) .'/common.php';
 				// Total number of ships
 				$fleet['amount']          += $_POST["ship$i"];
 				// Ship speeds.
-				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"consumption". $i ."\" value=\"". GetShipConsumption ( $i, $user ) ."\" />";
-				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"speed". $i ."\"       value=\"". GetFleetMaxSpeed ( array(), $i, $user ) ."\" />";
+				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"consumption". $i ."\" value=\"". Navigation::shipConsumption( $i, $user ) ."\" />";
+				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"speed". $i ."\"       value=\"". Navigation::shipSpeed($i, $user ) ."\" />";
 				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"capacity". $i ."\"    value=\"". $pricelist[$i]['capacity'] ."\" />";
-				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"ship". $i ."\"        value=\"". e($_POST["ship$i"]) ."\" />";
-				$speedalls[$i]             = GetFleetMaxSpeed ( array(), $i, $user );
+				$FleetHiddenBlock         .= "<input type=\"hidden\" name=\"ship". $i ."\"        value=\"". Html::escape($_POST["ship$i"]) ."\" />";
+				$speedalls[$i]             = Navigation::shipSpeed($i, $user );
 			}
 		}
 	}
 
 	if (!$fleet['fleetlist']) {
-		message($lang['fl_unselectall'], $lang['fl_error'], "fleet.php", 1);
+		Page::message($lang['fl_unselectall'], $lang['fl_error']);
 	} else {
 		$speedallsmin = min($speedalls);
 	}
@@ -112,7 +118,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "<input type=\"hidden\" name=\"galaxyend\"      value=\"". intval($_POST['galaxy']) ."\" />";
 	$page .= "<input type=\"hidden\" name=\"systemend\"      value=\"". intval($_POST['system']) ."\" />";
 	$page .= "<input type=\"hidden\" name=\"planetend\"      value=\"". intval($_POST['planet']) ."\" />";
-	$page .= "<input type=\"hidden\" name=\"speedfactor\"    value=\"". GetGameSpeedFactor () ."\" />";
+	$page .= "<input type=\"hidden\" name=\"speedfactor\"    value=\"". Navigation::speedFactor() ."\" />";
 	$page .= "<input type=\"hidden\" name=\"thisplanettype\" value=\"". $planetrow['planet_type'] ."\" />";
 	$page .= "<input type=\"hidden\" name=\"thisresource1\"  value=\"". floor($planetrow['metal']) ."\" />";
 	$page .= "<input type=\"hidden\" name=\"thisresource2\"  value=\"". floor($planetrow['crystal']) ."\" />";
@@ -187,7 +193,7 @@ require_once dirname(__FILE__) .'/common.php';
 				}
 				[$g, $sy, $pl, $ty] = [(int) ($c[1] ?? 0), (int) ($c[2] ?? 0), (int) ($c[3] ?? 0), (int) ($c[4] ?? 0)];
 				$page .= "<th><a href=\"javascript:setTarget(". $g .",". $sy .",". $pl .",". $ty ."); shortInfo();\"";
-				$page .= ">". e($c[0]) ." ". $g .":". $sy .":". $pl ." ";
+				$page .= ">". Html::escape($c[0]) ." ". $g .":". $sy .":". $pl ." ";
 				// Shortcut type label
 				// (P)lanete
 				// (D)ebris
@@ -251,7 +257,7 @@ require_once dirname(__FILE__) .'/common.php';
 				$currentplanet['planet_type'] == $row['planet_type'] ) {
 
 			} else {
-				$page .= "<th><a href=\"javascript:setTarget(". $row['galaxy'] .",". $row['system'] .",". $row['planet'] .",". $row['planet_type'] ."); shortInfo();\">". e($row['name']) ." ". $row['galaxy'] .":". $row['system'] .":". $row['planet'] ."</a></th>";
+				$page .= "<th><a href=\"javascript:setTarget(". $row['galaxy'] .",". $row['system'] .",". $row['planet'] .",". $row['planet_type'] ."); shortInfo();\">". Html::escape($row['name']) ." ". $row['galaxy'] .":". $row['system'] .":". $row['planet'] ."</a></th>";
 				$w++;
 				$i++;
 			}
@@ -282,7 +288,7 @@ require_once dirname(__FILE__) .'/common.php';
 	$page .= "</form>";
 	$page .= "<script>javascript:shortInfo(); </script>";
 
-	display($page, $lang['fl_title']);
+	Page::display($page, $lang['fl_title']);
 
 // Updated by Chlorel. 16 Jan 2008 (String extraction, bug corrections, code uniformisation
 // Created by Perberos. All rights reversed (C) 2006
