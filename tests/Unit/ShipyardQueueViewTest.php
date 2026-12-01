@@ -54,4 +54,15 @@ final class ShipyardQueueViewTest extends TestCase
         self::assertStringContainsString('var items = {{{data}}};', $template);
         self::assertStringNotContainsString('<select', $template);
     }
+
+    public function testOwnedCountsFollowTheDeliveries(): void
+    {
+        $template = (string) file_get_contents(TEMPLATE_DIR . '/' . TEMPLATE_NAME . '/buildings_script.tpl');
+        self::assertStringContainsString("document.querySelectorAll('[data-unit-count]')", $template);
+        self::assertStringContainsString('Number(count.dataset.base) + (built[count.dataset.unitCount] || 0)', $template);
+        $pages = (string) file_get_contents(dirname(__DIR__, 2) . '/src/View/ConstructionPages.php');
+        // Shipyard and defense pages: the count is always present (hidden at 0) with its starting value.
+        self::assertSame(2, substr_count($pages, '<span data-unit-count="'));
+        self::assertStringContainsString("'id' => (int) \$item['ship_id']", (string) file_get_contents(dirname(__DIR__, 2) . '/src/View/ShipyardQueueView.php'));
+    }
 }

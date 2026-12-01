@@ -435,7 +435,9 @@ final class ConstructionPages
                 $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
                 // Current availability.
                 $shipIdCount        = $currentPlanet[$resource[$shipId]];
-                $shipIdNbre         = ($shipIdCount == 0) ? "" : " (".$lang['dispo'].": " . Format::number($shipIdCount) . ")";
+                // Units owned; the production queue script raises it as units are delivered.
+                $shipIdNbre         = '<span data-unit-count="' . (int) $shipId . '" data-base="' . (int) $shipIdCount . '" data-label="' . Html::escape($lang['dispo']) . '"'
+                    . ($shipIdCount == 0 ? ' hidden' : '') . '> (' . $lang['dispo'] . ': ' . Format::number($shipIdCount) . ')</span>';
                 $shipIdName = $lang["tech"][$shipId];
 
                 // Build the three cells in this item row.
@@ -531,7 +533,9 @@ final class ConstructionPages
                 $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
                 // Current availability.
                 $shipIdCount        = $currentPlanet[$resource[$shipId]];
-                $shipIdNbre         = ($shipIdCount == 0) ? "" : " (".$lang['dispo'].": " . Format::number($shipIdCount) . ")";
+                // Units owned; the production queue script raises it as units are delivered.
+                $shipIdNbre         = '<span data-unit-count="' . (int) $shipId . '" data-base="' . (int) $shipIdCount . '" data-label="' . Html::escape($lang['dispo']) . '"'
+                    . ($shipIdCount == 0 ? ' hidden' : '') . '> (' . $lang['dispo'] . ': ' . Format::number($shipIdCount) . ')</span>';
                 $shipIdName = $lang["tech"][$shipId];
 
                 // Build the three cells in this item row.

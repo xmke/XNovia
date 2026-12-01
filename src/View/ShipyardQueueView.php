@@ -21,6 +21,7 @@ final class ShipyardQueueView
         $items = [];
         foreach ($shipyard->getQueue() as $item) {
             $items[] = [
+                'id' => (int) $item['ship_id'],
                 'label' => (string) ($lang['tech'][$item['ship_id']] ?? $item['ship_id']),
                 'qty' => (int) $item['qty'],
                 'speed' => (float) $shipyard->getBuildTime($item['ship_id'], 1),

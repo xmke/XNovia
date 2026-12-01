@@ -63,14 +63,20 @@
         var end = 0;
         var started = false;
         var rows = [];
+        var built = {};
         items.forEach(function (item) {
             var all = item.qty * item.speed;
-            if (!started && spent >= all) { spent -= all; return; }
+            if (!started && spent >= all) {
+                spent -= all;
+                built[item.id] = (built[item.id] || 0) + item.qty;
+                return;
+            }
             var left, next = null;
             if (!started) {
-                var built = item.speed > 0 ? Math.floor(spent / item.speed) : item.qty;
-                left = item.qty - built;
-                next = item.speed - (spent - built * item.speed);
+                var done = item.speed > 0 ? Math.floor(spent / item.speed) : item.qty;
+                left = item.qty - done;
+                next = item.speed - (spent - done * item.speed);
+                built[item.id] = (built[item.id] || 0) + done;
                 end += left * item.speed - (item.speed - next);
                 started = true;
             } else {
@@ -78,6 +84,13 @@
                 end += all;
             }
             rows.push({ label: item.label, left: left, next: next, end: end });
+        });
+
+        // Units owned, higher on the page: the count at page load plus the units delivered since.
+        document.querySelectorAll('[data-unit-count]').forEach(function (count) {
+            var owned = Number(count.dataset.base) + (built[count.dataset.unitCount] || 0);
+            count.textContent = ' (' + count.dataset.label + ': ' + number(owned) + ')';
+            count.hidden = owned === 0;
         });
 
         body.textContent = '';
