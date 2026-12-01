@@ -64,4 +64,10 @@ $lang['no_laboratory']    = "Requires Research Laboratory!";
 $lang['need_hangar']      = "Shipyard required";
 $lang['labo_on_update']   = "Impossible to research while upgrading Research Laboratory!";
 
+$lang['shipyard_queue']   = "Current production";
+$lang['queue_unit']       = "Unit";
+$lang['queue_left']       = "Left";
+$lang['queue_next']       = "Next unit in";
+$lang['queue_end']        = "Finished at";
+$lang['queue_total']      = "Whole queue";
 ?>

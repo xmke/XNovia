@@ -482,20 +482,8 @@ final class ConstructionPages
             }
         }
 
-        $BuildQueue = '';
-        if (!empty($currentPlanet['b_hangar_id'])) { //@todo fix this
-            $data = array();
-            foreach ($shipyard->getQueue() as $item) {
-                $data[] = array_merge($item, array(
-                    'label' => $lang['tech'][$item['ship_id']],
-                    'speed' => $shipyard->getBuildTime($item['ship_id'], 1)
-                    ));
-            }
-            $parse = array(
-                'data' => json_encode($data)
-                );
-            $BuildQueue = $MustacheEngine->render(Template::get('buildings_script'), $parse);
-        }
+        // Production queue (orders, units left, next unit, end times).
+        $BuildQueue = ShipyardQueueView::render($shipyard, $currentPlanet, $lang);
 
         $parse = $lang + ['csrf_token' => Csrf::token()];
         // The page markup is in $PageTable.
@@ -591,20 +579,8 @@ final class ConstructionPages
             }
         }
 
-        $BuildQueue = '';
-        if (!empty($currentPlanet['b_hangar_id'])) { //@todo fix this
-            $data = array();
-            foreach ($shipyard->getQueue() as $item) {
-                $data[] = array_merge($item, array(
-                    'label' => $lang['tech'][$item['ship_id']],
-                    'speed' => $shipyard->getBuildTime($item['ship_id'], 1)
-                    ));
-            }
-            $parse = array(
-                'data' => json_encode($data)
-                );
-            $BuildQueue = $MustacheEngine->render(Template::get('buildings_script'), $parse);
-        }
+        // Production queue (orders, units left, next unit, end times).
+        $BuildQueue = ShipyardQueueView::render($shipyard, $currentPlanet, $lang);
         $parse = $lang + ['csrf_token' => Csrf::token()];
         // The page markup is in $PageTable.
         $parse['buildlist']    = $PageTable;

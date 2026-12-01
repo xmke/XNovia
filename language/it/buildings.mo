@@ -64,4 +64,10 @@ $lang['no_laboratory']    = "&Egrave; necessario un laboratorio di ricerca!";
 $lang['need_hangar']      = "&Egrave; necessario il cantiere spaziale";
 $lang['labo_on_update']   = "Impossibile ricercare mentre si aggiorna il laboratorio!";
 
+$lang['shipyard_queue']   = "Produzione in corso";
+$lang['queue_unit']       = "Unità";
+$lang['queue_left']       = "Rimanenti";
+$lang['queue_next']       = "Prossima tra";
+$lang['queue_end']        = "Fine prevista";
+$lang['queue_total']      = "Coda completa";
 ?>
