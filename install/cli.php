@@ -113,6 +113,9 @@ if (in_array('--status', $argv, true)) {
     foreach (Migrator::all() as $migration) {
         $say(sprintf('%-9s %s  %s', isset($applied[$migration->id()]) ? date('Y-m-d', $applied[$migration->id()]) : 'pending', $migration->id(), $migration->description()));
     }
+    foreach (\Xmke\Xnova\Install\FilePermissions::problems(dirname(__DIR__)) as $problem) {
+        $say('Permissions: ' . $problem);
+    }
     exit($migrator->pending() === [] ? 0 : 2);
 }
 

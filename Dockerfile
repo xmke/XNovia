@@ -27,7 +27,11 @@ RUN composer install --no-dev --no-interaction --no-progress --prefer-dist \
 FROM busybox:stable AS source
 COPY . /app
 COPY --from=vendor /app/vendor /app/vendor
-RUN mkdir -p /app/cache/admin /app/config
+# Build contexts from Windows mark every file executable and the folder world-writable:
+# folders 755, files 644 (the PHP images then give cache/ and config/ to www-data only).
+RUN mkdir -p /app/cache/admin /app/config \
+ && find /app -type d -exec chmod 755 {} + \
+ && find /app -type f -exec chmod 644 {} +
 
 # --- PHP with the extensions the game needs ------------------------------------
 # pdo_mysql (database), gd (banner image), bcmath (large numbers), opcache.
@@ -51,7 +55,9 @@ LABEL org.opencontainers.image.title="XNovia" \
 WORKDIR /var/www/html
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-xnovia.ini
 COPY --from=source --chown=root:www-data /app /var/www/html
-RUN chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
+# The php images create /var/www/html world-writable (1777): only root may change the code.
+RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
+ && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
  && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 ENTRYPOINT ["xnovia-entrypoint"]
@@ -89,7 +95,9 @@ RUN a2enmod rewrite headers \
  && a2enconf xnovia
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-xnovia.ini
 COPY --from=source --chown=root:www-data /app /var/www/html
-RUN chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
+# The php images create /var/www/html world-writable (1777): only root may change the code.
+RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
+ && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
  && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \

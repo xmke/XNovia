@@ -43,6 +43,8 @@ final class ConfigFile
                 ]],
             ], true) . ';' . PHP_EOL;
 
+            // The file holds the database password: owner and group (the PHP user) only.
+            @chmod($path, 0640);
             return ftruncate($handle, 0) && fwrite($handle, $contents) === strlen($contents) && fflush($handle);
         } finally {
             fclose($handle);

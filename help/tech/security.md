@@ -54,6 +54,10 @@ Security fixes of the PHP engine ship as patch releases of each branch. The game
 * Database account limited to the game database.
 * `config/config.php` readable by PHP only (`chmod 640`, owner the deploy user, group the PHP user).
 * `cache/` writable by PHP, not executable by the web server (it contains no PHP).
+* Code owned by another user than PHP (PHP may write only `cache/` and `config/`), no world-writable
+  folder, files without execute bit. `php install/cli.php --status` lists the problems it finds
+  (`Permissions: ...`); the Docker images are built that way (code `root:www-data` 755/644,
+  `cache/` and `config/` 770, settings file 640).
 * Regular backups, tested restores.
 
 ## Reporting a vulnerability
