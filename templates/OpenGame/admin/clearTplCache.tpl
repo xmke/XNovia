@@ -1,11 +1,14 @@
-<br />
-<br />
-<br />
+<br>
+<form action="ClearTplCache.php" method="post">
 <table width="600">
 <tr>
-	<td class="c">Cache Management</td>
+	<td class="c">{{adm_cache_title}}</td>
 </tr>
 <tr>
-	<th class="c"><a href="?sure=yes">Click here to wipe cache files</a></th>
+	<th>{{adm_cache_explain}}</th>
+</tr>
+<tr>
+	<th><input type="submit" value="{{adm_cache_run}}"></th>
 </tr>
 </table>
+</form>

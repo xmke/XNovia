@@ -48,7 +48,7 @@
 {{#link_enable}}
 <tr><td colspan="2"><a href="{{link_url}}" target="_blank" rel="noopener">{{link_name}}</a></td></tr>
 {{/link_enable}}
-<tr><td colspan="2"><a href="logout.php" accesskey="s" class="xn-menu-logout">{{Logout}}</a></td></tr>
+<tr><td colspan="2"><a href="logout.php?{{logout_query}}" accesskey="s" class="xn-menu-logout">{{Logout}}</a></td></tr>
 <tr><td colspan="2" class="xn-menu-title">{{infog}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_game}}</td><td>x {{lm_tx_game}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_fleet}}</td><td>x {{lm_tx_fleet}}</td></tr>

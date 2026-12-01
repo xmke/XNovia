@@ -75,6 +75,8 @@ require_once dirname(__FILE__) .'/common.php';
         $Fleets = '';
         $Record = 0;
         $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
+        // Each scan costs deuterium: only a link from the galaxy view (with the token) may trigger it.
+        requireCsrfToken();
         $debited = Database::query('UPDATE {{table}} SET deuterium = deuterium - 10000 WHERE id = ? AND deuterium >= 10000', 'planets', [$PhalanxMoon['id']])->rowCount() === 1;
            if ($debited) {
             $parse['phl_er_deuter'] = '';

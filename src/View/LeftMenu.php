@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\View;
 
+use Xmke\Xnova\Security\Csrf;
+
 /**
  * Navigation column shown on the left of every in-game and administration page.
  */
@@ -31,6 +33,7 @@ final class LeftMenu
             'enable_announces' => $game_config['enable_announces'] == 1,
             'enable_marchand' => $game_config['enable_marchand'] == 1,
             'enable_notes' => $game_config['enable_notes'] == 1,
+            'logout_query' => Csrf::query(),
         ] + $lang);
     }
 

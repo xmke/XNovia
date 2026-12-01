@@ -144,4 +144,11 @@ $lang['adm_er_time']  = "Date";
 $lang['adm_er_delete']= "Supprimer";
 $lang['adm_er_nbs']   = "erreur(s) au total...";
 
+$lang['adm_cache_title']        = "Cache";
+$lang['adm_cache_explain']      = "Supprime les fichiers de cache des templates : ils sont recréés aux prochains affichages.";
+$lang['adm_cache_run']          = "Vider le cache";
+$lang['adm_cache_done']         = "Fichiers de cache supprimés : %d.";
+$lang['adm_cleaner_explain']    = "Annule les files du chantier spatial qui contiennent plus d'unités par commande que le jeu ne le permet.";
+$lang['adm_cleaner_run']        = "Nettoyer les files";
+
 ?>

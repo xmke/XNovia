@@ -37,7 +37,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
 		includeLang('admin/interface');
 
-		if(isset($_GET["sure"]) && $_GET["sure"] == "yes"){
+		if (isPostRequest()) { // the token is checked by common.php
 			//wipe cache
 			$baseGameDir = dirname(dirname(__FILE__));
 			$cacheDir = $baseGameDir."/cache";
@@ -56,14 +56,14 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			  }
 			}
 
-			AdminMessage ("deleted ".$i." cache files.", "Done");
+			AdminMessage (sprintf($lang['adm_cache_done'], $i), $lang['adm_done']);
 			
 		}else{
 			$parse = $lang;
 			$PageTPL  = gettemplate('admin/clearTplCache');
 			$Page = $MustacheEngine->render($PageTPL, $parse);
 	
-			display ( $Page, "Clear cache", false, true);
+			display ( $Page, $lang['adm_cache_title'], false, true);
 		}
 
 	} else {

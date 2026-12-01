@@ -44,7 +44,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 						$SystemLimitMax = $CurrentSystem + $Range;
 						if ($System <= $SystemLimitMax) {
 							if ($System >= $SystemLimitMin) {
-								$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."') >".$lang['gl_phalanx']."</a><br />";
+								$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".csrfQuery()."') >".$lang['gl_phalanx']."</a><br />";
 							} else {
 								$PhalanxTypeLink = "";
 							}

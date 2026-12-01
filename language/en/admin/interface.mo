@@ -144,4 +144,11 @@ $lang['adm_er_time']  = "Date";
 $lang['adm_er_delete']= "Remove";
 $lang['adm_er_nbs']   = "error(s) total...";
 
+$lang['adm_cache_title']        = "Cache";
+$lang['adm_cache_explain']      = "Rebuild the template cache files: they are recreated on the next page views.";
+$lang['adm_cache_run']          = "Clear the cache";
+$lang['adm_cache_done']         = "Cache files deleted: %d.";
+$lang['adm_cleaner_explain']    = "Cancel the shipyard queues that hold more units per order than the game allows.";
+$lang['adm_cleaner_run']        = "Clean the queues";
+
 ?>

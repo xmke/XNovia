@@ -35,8 +35,15 @@ define('QRYLESS', true);
 require_once dirname(__FILE__) . '/common.php';
 
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Security\Csrf;
 
 includeLang('logout');
+
+// A cross-site link must not end the session: the menu link carries the CSRF token.
+if (!Csrf::isValid($_GET['csrf_token'] ?? null)) {
+    header('Location: overview.php');
+    exit;
+}
 
 $token = $_COOKIE[Authentication::REMEMBER_COOKIE] ?? null;
 if (Authentication::validToken($token)) {

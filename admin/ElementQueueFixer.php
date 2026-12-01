@@ -35,6 +35,10 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 	if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
 		includeLang('admin/interface');
+		// Changes the database: only from the confirmation form (POST, token checked by common.php).
+		if (!isPostRequest()) {
+			display($MustacheEngine->render(gettemplate('admin/queue_cleaner'), $lang), $lang['adm_cleaner_title'], false, true);
+		}
 
 		$QrySelectPlanet  = "SELECT `id`, `id_owner`, `b_hangar`, `b_hangar_id` ";
 		$QrySelectPlanet .= "FROM {{table}} ";

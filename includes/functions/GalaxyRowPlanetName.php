@@ -59,7 +59,7 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 				$Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
 				if ($CurrentGalaxy + $Range <= $CurrentSystem AND
 					$CurrentSystem >= $CurrentGalaxy - $Range) {
-					$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."')  title=\"".$lang['gl_phalanx']."\">".e($GalaxyRowPlanet['name'])."</a><br />";
+					$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".csrfQuery()."')  title=\"".$lang['gl_phalanx']."\">".e($GalaxyRowPlanet['name'])."</a><br />";
 				} else {
 					$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
 				}

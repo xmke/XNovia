@@ -142,4 +142,11 @@ $lang['adm_er_time']  = "Data";
 $lang['adm_er_delete']= "Supprimer";
 $lang['adm_er_nbs']   = "errori totali...";
 
+$lang['adm_cache_title']        = "Cache";
+$lang['adm_cache_explain']      = "Cancella i file di cache dei template: verranno ricreati alle prossime visualizzazioni.";
+$lang['adm_cache_run']          = "Svuota la cache";
+$lang['adm_cache_done']         = "File di cache cancellati: %d.";
+$lang['adm_cleaner_explain']    = "Annulla le code del cantiere che contengono più unità per ordine di quanto il gioco consenta.";
+$lang['adm_cleaner_run']        = "Pulisci le code";
+
 ?>
