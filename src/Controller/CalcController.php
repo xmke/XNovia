@@ -115,6 +115,7 @@ final class CalcController implements \Xmke\Xnova\Http\Controller
 
         <body>
             <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\Xmke\Xnova\Security\Csrf::token()) ?>">
 <?php
 
         $tot = self::CalculateTotal();

@@ -34,10 +34,19 @@ final class Csrf
             header('Allow: POST');
             exit;
         }
-        if (!self::isValid($_POST[self::FIELD] ?? null)) {
+        if (self::isCrossSite() || !self::isValid($_POST[self::FIELD] ?? null)) {
             http_response_code(403);
             exit;
         }
+    }
+
+    /**
+     * Browsers mark requests sent by another site (Sec-Fetch-Site, which pages cannot set):
+     * refused even with a token, as a second barrier.
+     */
+    public static function isCrossSite(): bool
+    {
+        return ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site';
     }
 
     /**
@@ -45,7 +54,7 @@ final class Csrf
      */
     public static function requireToken(): void
     {
-        if (!self::isValid($_POST[self::FIELD] ?? $_GET[self::FIELD] ?? null)) {
+        if (self::isCrossSite() || !self::isValid($_POST[self::FIELD] ?? $_GET[self::FIELD] ?? null)) {
             http_response_code(403);
             exit;
         }
