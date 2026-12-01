@@ -111,12 +111,13 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
         		$parse['mlst_title'] = $lang['mlst_title'];
 
         		$StartRec           = max(0, ($ViewPage - 1) * 25);
-        		$Messages           = Database::query('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_text`, m.`message_time`, u.`username` AS owner_name FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` WHERE m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$Selected, $StartRec]);
+        		$Messages           = Database::query('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_type`, m.`message_text`, m.`message_time`, u.`username` AS owner_name FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` WHERE m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$Selected, $StartRec]);
         		while ($row = $Messages->fetch(PDO::FETCH_ASSOC)) {
         			$bloc['mlst_id']      = $row['message_id'];
         			$bloc['mlst_from']    = $row['message_from'];
         			$bloc['mlst_to']      = ($row['owner_name'] ?? '') ." ID:". $row['message_owner'];
-        			$bloc['mlst_text']    = $row['message_text'];
+        			// Same rendering as the mailbox: player text escaped, game messages formatted.
+        			$bloc['mlst_text']    = \Xmke\Xnova\View\UserText::message($row);
         			$bloc['mlst_time']    = gmdate ( "d. M Y H:i:s", $row['message_time'] );
 
         			$parse['mlst_data_rows'] .= $MustacheEngine->render($RowsTpl , $bloc);

@@ -47,4 +47,14 @@ final class OutputEscapingTest extends TestCase
         self::assertStringContainsString("\$MessCategory = \$category(\$MessCategory);", $source);
         self::assertStringContainsString("\$MessCategory = \$category(\$_POST['category'] ?? 100);", $source);
     }
+
+    public function testAdminMessageListRendersMessagesLikeTheMailbox(): void
+    {
+        $root = dirname(__DIR__, 2);
+        self::assertStringContainsString('UserText::message($row)', (string) file_get_contents("{$root}/src/Controller/Admin/MessagelistController.php"));
+        self::assertStringContainsString('{{{mlst_text}}}', (string) file_get_contents("{$root}/templates/OpenGame/admin/messagelist_table_rows.tpl"));
+        // Player messages stay escaped, game messages keep their markup.
+        self::assertStringContainsString('&lt;b&gt;', UserText::message(['message_type' => 1, 'message_text' => '<b>x</b>']));
+        self::assertStringContainsString('<table>', UserText::message(['message_type' => 0, 'message_text' => '<table></table>']));
+    }
 }
