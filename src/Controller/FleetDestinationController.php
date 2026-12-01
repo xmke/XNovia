@@ -113,10 +113,10 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         	$page .= "<tr height=\"20\">";
         	$page .= "<th width=\"50%\">". $lang['fl_dest'] ."</th>";
         	$page .= "<th>";
-        	$page .= "<input name=\"galaxy\" size=\"3\" maxlength=\"2\" onChange=\"shortInfo()\" onKeyUp=\"shortInfo()\" value=\"". $g ."\" />";
-        	$page .= "<input name=\"system\" size=\"3\" maxlength=\"3\" onChange=\"shortInfo()\" onKeyUp=\"shortInfo()\" value=\"". $s ."\" />";
-        	$page .= "<input name=\"planet\" size=\"3\" maxlength=\"2\" onChange=\"shortInfo()\" onKeyUp=\"shortInfo()\" value=\"". $p ."\" />";
-        	$page .= "<select name=\"planettype\" onChange=\"shortInfo()\" onKeyUp=\"shortInfo()\">";
+        	$page .= "<input name=\"galaxy\" size=\"3\" maxlength=\"2\" data-change=\"shortInfo\" data-keyup=\"shortInfo\" value=\"". $g ."\" />";
+        	$page .= "<input name=\"system\" size=\"3\" maxlength=\"3\" data-change=\"shortInfo\" data-keyup=\"shortInfo\" value=\"". $s ."\" />";
+        	$page .= "<input name=\"planet\" size=\"3\" maxlength=\"2\" data-change=\"shortInfo\" data-keyup=\"shortInfo\" value=\"". $p ."\" />";
+        	$page .= "<select name=\"planettype\" data-change=\"shortInfo\" data-keyup=\"shortInfo\">";
         	$page .= "<option value=\"1\"". (($t == 1) ? " SELECTED" : "" ) .">". $lang['fl_planet'] ." </option>";
         	$page .= "<option value=\"2\"". (($t == 2) ? " SELECTED" : "" ) .">". $lang['fl_ruins']  ." </option>";
         	$page .= "<option value=\"3\"". (($t == 3) ? " SELECTED" : "" ) .">". $lang['fl_moon'] ." </option>";
@@ -126,7 +126,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         	$page .= "<tr height=\"20\">";
         	$page .= "<th>". $lang['fl_speed'] ."</th>";
         	$page .= "<th>";
-        	$page .= "<select name=\"speed\" onChange=\"shortInfo()\" onKeyUp=\"shortInfo()\">";
+        	$page .= "<select name=\"speed\" data-change=\"shortInfo\" data-keyup=\"shortInfo\">";
         	foreach ($speed as $a => $b) {
         		$page .= "<option value=\"".$a."\">".$b."</option>";
         	}
@@ -173,7 +173,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         					$page .= "<tr height=\"20\">";
         				}
         				[$g, $sy, $pl, $ty] = [(int) ($c[1] ?? 0), (int) ($c[2] ?? 0), (int) ($c[3] ?? 0), (int) ($c[4] ?? 0)];
-        				$page .= "<th><a href=\"javascript:setTarget(". $g .",". $sy .",". $pl .",". $ty ."); shortInfo();\"";
+        				$page .= "<th><a href=\"#\" data-click=\"setTarget shortInfo\" data-args=\"[". $g .",". $sy .",". $pl .",". $ty ."]\"";
         				$page .= ">". Html::escape($c[0]) ." ". $g .":". $sy .":". $pl ." ";
         				// Shortcut type label
         				// (P)lanete
@@ -238,7 +238,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         				$currentplanet['planet_type'] == $row['planet_type'] ) {
 
         			} else {
-        				$page .= "<th><a href=\"javascript:setTarget(". $row['galaxy'] .",". $row['system'] .",". $row['planet'] .",". $row['planet_type'] ."); shortInfo();\">". Html::escape($row['name']) ." ". $row['galaxy'] .":". $row['system'] .":". $row['planet'] ."</a></th>";
+        				$page .= "<th><a href=\"#\" data-click=\"setTarget shortInfo\" data-args=\"[". $row['galaxy'] .",". $row['system'] .",". $row['planet'] .",". $row['planet_type'] ."]\">". Html::escape($row['name']) ." ". $row['galaxy'] .":". $row['system'] .":". $row['planet'] ."</a></th>";
         				$w++;
         				$i++;
         			}
@@ -267,7 +267,7 @@ final class FleetDestinationController implements \Xmke\Xnova\Http\Controller
         	$page .= "</div></center>";
         	$page .= "<input type=\"hidden\" name=\"target_mission\" value=\"". $target_mission ."\" />";
         	$page .= "</form>";
-        	$page .= "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">javascript:shortInfo(); </script>";
+        	$page .= "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">shortInfo(); </script>";
 
         	Page::display($page, $lang['fl_title']);
 

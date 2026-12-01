@@ -88,9 +88,9 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
 				<th>" . Html::escape($u["username"]) . "</th>
 			</tr><tr>
 				<th>{$lang['Request_text']} (<span id=\"cntChars\">0</span> / 5000 {$lang['characters']})</th>
-				<th><textarea name=text cols=60 rows=10 onKeyUp=\"javascript:cntchar(5000)\"></textarea></th>
+				<th><textarea name=text cols=60 rows=10 data-keyup=\"cntchar\" data-args=\"[5000]\"></textarea></th>
 			</tr><tr>
-				<td class=c><a href=\"javascript:back();\">{$lang['Back']}</a></td>
+				<td class=c><a href=\"#\" data-click=\"back\">{$lang['Back']}</a></td>
 				<td class=c><input type=submit value='{$lang['Send']}'></td>
 			</tr>
 		</table></form>

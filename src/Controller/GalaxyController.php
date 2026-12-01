@@ -122,7 +122,7 @@ final class GalaxyController implements \Xmke\Xnova\Http\Controller
 
             $page = GalaxyView::scripts($planetrow);
 
-            $page .= "<body style=\"overflow: hidden;\" onUnload=\"\"><br><br>";
+            $page .= "<body style=\"overflow: hidden;\"><br><br>";
             $page .= GalaxyView::selector( $galaxy, $system );
 
             if ($mode == 2) {

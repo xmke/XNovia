@@ -378,7 +378,7 @@ final class MoonDestructionMission implements FleetMission
              Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ( $report )]);
 
              // Set the report summary colors for the attacker.
-             $report  = "<a href # OnClick=\"f( 'index.php?page=combat_report&report=". $rid ."', '');\" >";
+             $report  = "<a href=\"index.php?page=combat_report&report=". $rid ."\" data-click=\"popup\">";
              $report .= "<center>";
 
              if ($FleetResult == "a") {
@@ -404,7 +404,7 @@ final class MoonDestructionMission implements FleetMission
              Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $FleetRow['fleet_id']]);
              Mailbox::send( $CurrentUserID, '', $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_destruc_report'], $report );
              // Set the report summary colors for the defender.
-             $report2  = "<a href # OnClick=\"f( 'index.php?page=combat_report&report=". $rid ."', '');\" >";
+             $report2  = "<a href=\"index.php?page=combat_report&report=". $rid ."\" data-click=\"popup\">";
              $report2 .= "<center>";
 
              if ($FleetResult == "a") {

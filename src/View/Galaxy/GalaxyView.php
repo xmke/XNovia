@@ -85,7 +85,7 @@ final class GalaxyView
         $Tip .= "<td width=220>Admin</td><td><font color=lime><blink>A</blink></font></td>";
         $Tip .= "</tr>";
         $Tip .= "</table>";
-        $Result .= ' onmouseover="' . Html::tooltip($Tip, '') . '" onmouseout="return nd();">';
+        $Result .= Html::tooltip($Tip, '') . '>';
         $Result .= $lang['Legend']."</a>";
 
         return $Result;
@@ -156,7 +156,7 @@ final class GalaxyView
             if ($GalaxyRowPlayer && $GalaxyRowPlanet["destroyed"] == 0) {
                 if ($user["settings_esp"] == "1" &&
                     $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=# onclick=\"javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", 1, ".$user["spy_probe_count"].");\" >";
+                    $Result .= "<a href=\"#\" data-click=\"doit\" data-args=\"[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", 1, ".(int) $user["spy_probe_count"]."]\">";
                     $Result .= "<img src=skins/epicblue/img/e.gif alt=\"".$lang['gl_spy']."\" title=\"".$lang['gl_spy']."\" border=0></a>";
                     $Result .= "&nbsp;";
                 }
@@ -205,10 +205,8 @@ final class GalaxyView
                 . $lang['gl_ally_web'] . '</a></td></tr>';
         }
         $tooltip .= '</table>';
-        $handler = 'return overlib(' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)
-            . ', STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40);';
-        return '<th width="80"><a style="cursor:pointer" onmouseover="' . htmlspecialchars($handler)
-            . '" onmouseout="return nd();">' . htmlspecialchars($alliance['ally_tag']) . '</a></th>';
+        return '<th width="80"><a style="cursor:pointer"' . Html::tooltip($tooltip)
+            . '>' . htmlspecialchars($alliance['ally_tag']) . '</a></th>';
     }
 
     public static function debris( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
@@ -251,13 +249,13 @@ final class GalaxyView
                 $Tip .= "<td class=c colspan=2>".$lang['gl_action']."</td>";
                 $Tip .= "</tr><tr>";
                 $Tip .= "<th colspan=2 align=left>";
-                $Tip .= "<a href= # onclick='javascript:doit (8, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$RecyclersSent.");' >". $lang['type_mission'][8] ."</a>";
+                $Tip .= "<a href='#' data-click='doit' data-args='[8, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", ".(int) $PlanetType.", ".(int) $RecyclersSent."]'>". $lang['type_mission'][8] ."</a>";
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
                 $Tip .= "</th>";
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
-                $Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
+                $Result .= Html::tooltip($Tip) . '>';
                 $Result .= "<img src=skins/epicblue/planeten/debris.jpg height=22 width=22></a>";
             }
         }
@@ -273,7 +271,7 @@ final class GalaxyView
         $Result  = "<th style=\"white-space: nowrap;\" width=30>";
         if(isset($GalaxyRowUser['id'])){
             if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                $MissionType6Link = "<a href=# onclick='javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spy_probe_count"].");' >". $lang['type_mission'][6] ."</a><br /><br />";
+                $MissionType6Link = "<a href='#' data-click='doit' data-args='[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", ".(int) $PlanetType.", ".(int) $user["spy_probe_count"]."]'>". $lang['type_mission'][6] ."</a><br /><br />";
             } elseif ($GalaxyRowUser['id'] == $user['id']) {
                 $MissionType6Link = "";
             }
@@ -349,7 +347,7 @@ final class GalaxyView
             $Tip .= "</th>";
             $Tip .= "</tr>";
             $Tip .= "</table>";
-            $Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
+            $Result .= Html::tooltip($Tip) . '>';
             $Result .= "<img src=skins/epicblue/planeten/small/s_mond.jpg height=22 width=22>";
             $Result .= "</a>";
         }
@@ -374,7 +372,7 @@ final class GalaxyView
                             $SystemLimitMax = $CurrentSystem + $Range;
                             if ($System <= $SystemLimitMax) {
                                 if ($System >= $SystemLimitMin) {
-                                    $PhalanxTypeLink = "<a href=# onclick=fenster('index.php?page=phalanx&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."') >".$lang['gl_phalanx']."</a><br />";
+                                    $PhalanxTypeLink = "<a href=\"index.php?page=phalanx&amp;galaxy=".(int) $Galaxy."&amp;system=".(int) $System."&amp;planet=".(int) $Planet."&amp;planettype=".(int) $PlanetType."&amp;".Csrf::query()."\" data-click=\"popup\" >".$lang['gl_phalanx']."</a><br />";
                                 } else {
                                     $PhalanxTypeLink = "";
                                 }
@@ -392,7 +390,7 @@ final class GalaxyView
                 }
 
                 if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType6Link = "<a href=# onclick='javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spy_probe_count"].");' >". $lang['type_mission'][6] ."</a><br /><br />";
+                    $MissionType6Link = "<a href='#' data-click='doit' data-args='[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", ".(int) $PlanetType.", ".(int) $user["spy_probe_count"]."]'>". $lang['type_mission'][6] ."</a><br /><br />";
                 } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
                     $MissionType6Link = "";
                 }
@@ -435,7 +433,7 @@ final class GalaxyView
                 $Tip .= "</th>";
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
-                $Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
+                $Result .= Html::tooltip($Tip) . '>';
                 $Result .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
 
                 $Result .= "</a>";
@@ -477,7 +475,7 @@ final class GalaxyView
                     $Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
                     if ($CurrentGalaxy + $Range <= $CurrentSystem AND
                         $CurrentSystem >= $CurrentGalaxy - $Range) {
-                        $PhalanxTypeLink = "<a href=# onclick=fenster('index.php?page=phalanx&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."')  title=\"".$lang['gl_phalanx']."\">".Html::escape($GalaxyRowPlanet['name'])."</a><br />";
+                        $PhalanxTypeLink = "<a href=\"index.php?page=phalanx&amp;galaxy=".(int) $Galaxy."&amp;system=".(int) $System."&amp;planet=".(int) $Planet."&amp;planettype=".(int) $PlanetType."&amp;".Csrf::query()."\" data-click=\"popup\"  title=\"".$lang['gl_phalanx']."\">".Html::escape($GalaxyRowPlanet['name'])."</a><br />";
                     } else {
                         $PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
                     }
@@ -631,7 +629,7 @@ final class GalaxyView
                 $Tip .= "<td><a href=index.php?page=stat&who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
-                $Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
+                $Result .= Html::tooltip($Tip) . '>';
                 $Result .= $StatusOpen;
                 $Result .= Html::escape($GalaxyRowUser["username"])."</span>";
                 $Result .= $StatusPrefix;
@@ -912,18 +910,18 @@ final class GalaxyView
 
         $Result .= "<table><tbody><tr>";
         $Result .= "<td class=\"c\" colspan=\"3\">". $lang['Galaxy'] ."</td></tr><tr>";
-        $Result .= "<td class=\"l\"><input name=\"galaxyLeft\" value=\"&lt;-\" onclick=\"galaxy_submit('galaxyLeft')\" type=\"button\"></td>";
+        $Result .= "<td class=\"l\"><input name=\"galaxyLeft\" value=\"&lt;-\" data-click=\"galaxy_submit\" data-args=\"[&quot;galaxyLeft&quot;]\" type=\"button\"></td>";
         $Result .= "<td class=\"l\"><input name=\"galaxy\" value=\"". $Galaxy ."\" size=\"5\" maxlength=\"3\" tabindex=\"1\" type=\"text\"></td>";
-        $Result .= "<td class=\"l\"><input name=\"galaxyRight\" value=\"-&gt;\" onclick=\"galaxy_submit('galaxyRight')\" type=\"button\"></td>";
+        $Result .= "<td class=\"l\"><input name=\"galaxyRight\" value=\"-&gt;\" data-click=\"galaxy_submit\" data-args=\"[&quot;galaxyRight&quot;]\" type=\"button\"></td>";
         $Result .= "</tr></tbody></table>";
 
         $Result .= "</td><td>";
 
         $Result .= "<table><tbody><tr>";
         $Result .= "<td class=\"c\" colspan=\"3\">". $lang['Solar_system'] ."</td></tr><tr>";
-        $Result .= "<td class=\"l\"><input name=\"systemLeft\" value=\"&lt;-\" onclick=\"galaxy_submit('systemLeft')\" type=\"button\"></td>";
+        $Result .= "<td class=\"l\"><input name=\"systemLeft\" value=\"&lt;-\" data-click=\"galaxy_submit\" data-args=\"[&quot;systemLeft&quot;]\" type=\"button\"></td>";
         $Result .= "<td class=\"l\"><input name=\"system\" value=\"". $System ."\" size=\"5\" maxlength=\"3\" tabindex=\"2\" type=\"text\"></td>";
-        $Result .= "<td class=\"l\"><input name=\"systemRight\" value=\"-&gt;\" onclick=\"galaxy_submit('systemRight')\" type=\"button\"></td>";
+        $Result .= "<td class=\"l\"><input name=\"systemRight\" value=\"-&gt;\" data-click=\"galaxy_submit\" data-args=\"[&quot;systemRight&quot;]\" type=\"button\"></td>";
         $Result .= "</tr></tbody></table>";
 
         $Result .= "</td>";

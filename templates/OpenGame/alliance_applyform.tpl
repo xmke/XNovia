@@ -8,7 +8,7 @@
 	</tr>
 	<tr>
 	  <th>{{{Message}}} (<span id="cntChars">{{{chars_count}}}</span> / 6000 {{{characters}}})</th>
-	  <th><textarea name="text" cols="40" rows="10" onkeyup="javascript:cntchar(6000)">{{{text_apply}}}</textarea></th>
+	  <th><textarea name="text" cols="40" rows="10" data-keyup="cntchar" data-args="[6000]">{{{text_apply}}}</textarea></th>
 	</tr>
 	<tr>
 	  <th>{{{Help}}}</th>

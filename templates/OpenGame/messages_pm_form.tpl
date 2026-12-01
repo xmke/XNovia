@@ -21,7 +21,7 @@
 	<th><input type="text" name="subject" size="40" maxlength="40" value="{{subject}}" /></th>
 </tr><tr>
 	<th>{{Message}}(<span id="cntChars">0</span> / 5000 {{characters}})</th>
-	<th><textarea name="text" cols="40" rows="10" size="100" onkeyup="javascript:cntchar(5000)"></textarea></th>
+	<th><textarea name="text" cols="40" rows="10" size="100" data-keyup="cntchar" data-args="[5000]"></textarea></th>
 </tr><tr>
 	<th colspan="2"><input type="submit" value="{{Envoyer}}" /></th>
 </tr>

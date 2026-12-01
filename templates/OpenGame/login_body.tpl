@@ -37,7 +37,7 @@
 <div style="text-align: left;"><strong>{{servername}}</strong> {{{log_desc}}} {{servername}}.
 </div>
 </div>
-<div id="register" class="bigbutton" onclick="document.location.href='index.php?page=reg';"><span style="color:#cc0000">{{log_toreg}}</span></div>
+<div id="register" class="bigbutton" data-click="navigate" data-href="index.php?page=reg"><span style="color:#cc0000">{{log_toreg}}</span></div>
 <div id="text2">
 <div id="text3">
 <center><b><span style="color:#00cc00">{{log_online}}: </span>

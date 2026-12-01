@@ -35,11 +35,11 @@ function calcul() {
 	<th>{{mod_ma_res}}</th>
 </tr><tr>
 	<th>{{Crystal}}</th>
-	<th><input name="crystal_amount" type="text" value="0" onkeyup="calcul()"/></th>
+	<th><input name="crystal_amount" type="text" value="0" data-keyup="calcul"/></th>
 	<th>{{mod_ma_res_a}}</th>
 </tr><tr>
 	<th>{{Deuterium}}</th>
-	<th><input name="deut" type="text" value="0" onkeyup="calcul()"/></th>
+	<th><input name="deut" type="text" value="0" data-keyup="calcul"/></th>
 	<th>{{mod_ma_res_b}}</th>
 </tr><tr>
 	<th colspan="3"><input type="submit" value="{{mod_ma_exchange}}" /></th>

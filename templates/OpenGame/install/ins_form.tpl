@@ -29,5 +29,5 @@
 </th>
 </tr>
 <tr>
-  <th colspan="2"><input type="button" name="next" onclick="submit();" value="{{ins_btn_inst}}" ></th>
+  <th colspan="2"><input type="button" name="next" data-click="submit" value="{{ins_btn_inst}}" ></th>
 </tr>

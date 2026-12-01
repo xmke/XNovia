@@ -5,5 +5,5 @@
 </th>
 </tr>
 <tr>
-  <th colspan="2"><input type="button" name="next" onclick="self.location.href='../'" value="{{ins_btn_login}}" ></th>
+  <th colspan="2"><input type="button" name="next" data-click="navigate" data-href="../" value="{{ins_btn_login}}" ></th>
 </tr>

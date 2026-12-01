@@ -22,7 +22,7 @@
 	<tr>
 	  <th>{{Note}} (<span id="cntChars">{{cntChars}}</span> / 5000 {{characters}})</th>
 	  <th>
-	    <textarea name="text" cols="60" rows="10" onkeyup="javascript:cntchar(5000)">{{text}}</textarea>
+	    <textarea name="text" cols="60" rows="10" data-keyup="cntchar" data-args="[5000]">{{text}}</textarea>
 	  </th>
 	</tr>
 	<tr>

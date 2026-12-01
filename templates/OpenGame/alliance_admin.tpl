@@ -35,7 +35,7 @@
 	  <td class="c" colspan="3">{{{Show_of_request_text}}} (<span id="cntChars">0</span> / 5000 {{{characters}}})</td>
 	</tr>
 	<tr>
-	  <th colspan="3"><textarea name="text" cols="70" rows="15" onkeyup="javascript:cntchar(5000)">{{{text}}}</textarea>
+	  <th colspan="3"><textarea name="text" cols="70" rows="15" data-keyup="cntchar" data-args="[5000]">{{{text}}}</textarea>
 {{{request_type}}}
 	</th>
 	</tr>

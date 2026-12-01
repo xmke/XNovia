@@ -24,9 +24,9 @@
          <td class="c" colspan="3">{{Solar_system}}</td>
         </tr>
          <tr>
-         <td class="l"><input name="systemLeft" value="&lt;-" onclick="galaxy_submit('systemLeft')" type="button"></td>
+         <td class="l"><input name="systemLeft" value="&lt;-" data-click="galaxy_submit" data-args="[&quot;systemLeft&quot;]" type="button"></td>
           <td class="l"><input name="system" value="{{ViewSystem}}" size="5" maxlength="3" tabindex="2" type="text">
-          </td><td class="l"><input name="systemRight" value="-&gt;" onclick="galaxy_submit('systemRight')" type="button"></td>
+          </td><td class="l"><input name="systemRight" value="-&gt;" data-click="galaxy_submit" data-args="[&quot;systemRight&quot;]" type="button"></td>
          </tr>
         </tbody></table>
        </td>
@@ -59,37 +59,35 @@
             {{#hasMoon}}
             <th style="white-space: nowrap;" width="30">
               <a style="cursor: pointer;" 
-                 onmouseover="return overlib('\
-                 <table width=&quot;240&quot;>\
-                  <tr>\
-                    <td class=&quot;c&quot; colspan=&quot;2&quot;>{{Moon}} {{moon_name}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td>\
-                  </tr><tr>\
-                    <th width=&quot;80&quot;>\
-                      <img src=&quot;skins/epicblue/planeten/mond.jpg&quot; height=&quot;75&quot; width=&quot;75&quot; />\
-                    </th><th>\
-                      <table>\
-                        <tr>\
-                          <td class=&quot;c&quot; colspan=&quot;2&quot;>{{caracters}}</td>\
-                        </tr><tr>\
-                          <th>{{diameter}}</th>\
-                          <th>{{moon_diameter}}</th>\
-                        </tr><tr>\
-                          <th>{{temperature}}</th>\
-                          <th>{{moon_temp_min}}/{{moon_temp_max}}</th>\
-                        </tr><tr>\
-                          <td class=&quot;c&quot; colspan=&quot;2&quot;>{{Actions}}</td>\
-                        </tr><tr>\
-                          <th colspan=&quot;2&quot; align=&quot;center&quot;>\
-                            <a href=&quot;index.php?page=fleet&galaxy=[{{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=3&quot;>{{mission_transport}}</a><br />\
-                            <a href=&quot;index.php?page=fleet&galaxy=[{{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=4&quot;>{{mission_station}}</a><br />\
-                          </th>\
-                        </tr>\
-                      </table>\
-                    </th>\
-                    </tr>\
-                    </table>',
-                 STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );" 
-                 onmouseout="return nd();">
+                 data-tooltip-content>
+                  <template>                 <table width="240">
+                  <tr>
+                    <td class="c" colspan="2">{{Moon}} {{moon_name}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td>
+                  </tr><tr>
+                    <th width="80">
+                      <img src="skins/epicblue/planeten/mond.jpg" height="75" width="75" />
+                    </th><th>
+                      <table>
+                        <tr>
+                          <td class="c" colspan="2">{{caracters}}</td>
+                        </tr><tr>
+                          <th>{{diameter}}</th>
+                          <th>{{moon_diameter}}</th>
+                        </tr><tr>
+                          <th>{{temperature}}</th>
+                          <th>{{moon_temp_min}}/{{moon_temp_max}}</th>
+                        </tr><tr>
+                          <td class="c" colspan="2">{{Actions}}</td>
+                        </tr><tr>
+                          <th colspan="2" align="center">
+                            <a href="index.php?page=fleet&galaxy={{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=3">{{mission_transport}}</a><br />
+                            <a href="index.php?page=fleet&galaxy={{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=4">{{mission_station}}</a><br />
+                          </th>
+                        </tr>
+                      </table>
+                    </th>
+                    </tr>
+                    </table></template>
                   <img src="skins/epicblue/planeten/small/s_mond.jpg" height="22" width="22" />
                 </a>
             </th>
@@ -101,9 +99,8 @@
             {{#hasDebrisField}}
             <th style="background-image: none;" width="30">
               <a style="cursor: pointer;" 
-                 onmouseover='return overlib("<table width=240><tr><td class=c colspan=2>{{Debris}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src=skins/epicblue/planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>{{gl_resource}}</td></tr><tr><th>{{Metal}} </th><th>{{metal_debris}}</th></tr><tr><th>{{Crystal}} </th><th>{{crystal_debris}}</th></tr><tr><td class=c colspan=2>{{gl_action}}</td></tr><tr><th colspan=2 align=left><a href= # onclick=&#039javascript:doit (8, 1, 1, 1, 2, 1);&#039 >{{gl_recycle}}</a></tr></table></th></tr></table>",
-                 STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );' 
-                 onmouseout='return nd();'>
+                 data-tooltip-content>
+                  <template><table width=240><tr><td class=c colspan=2>{{Debris}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src=skins/epicblue/planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>{{gl_resource}}</td></tr><tr><th>{{Metal}} </th><th>{{metal_debris}}</th></tr><tr><th>{{Crystal}} </th><th>{{crystal_debris}}</th></tr><tr><td class=c colspan=2>{{gl_action}}</td></tr><tr><th colspan=2 align=left><a href="#" data-click="doit" data-args="[8, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 2, 1]">{{gl_recycle}}</a></tr></table></th></tr></table></template>
                   <img src="skins/epicblue/planeten/debris.jpg" height="22" width="22">
               </a>
             </th>
@@ -126,7 +123,7 @@
             {{^isMySelf}}
             <th style="white-space: nowrap;" width="125">
               <a href="#"
-                 onclick="doit(6, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 1, 1);" >
+                 data-click="doit" data-args="[6, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 1, 1]" >
                  <img src="skins/epicblue/img/e.gif" alt="Espionner" title="Espionner" />
               </a>
               <a href="index.php?page=messages&mode=write&id={{id_owner}}">
@@ -160,7 +157,8 @@
     </td>
 	  <td class="c" colspan="2">
       <a href="#" 
-        onmouseover="return overlib('<table><tr><td class=\'c\' colspan=\'2\'>{{Legend}}</td></tr><tr><td width=\'125\'>{{Strong_player}}</td><td><span class=\'strong\'>f</span></td></tr><tr><td>{{Weak_player}}</td><td><span class=\'noob\'>d</span></td></tr><tr><td>{{Way_vacation}}</td><td><span class=\'vacation\'>v</span></td></tr><tr><td>{{Pendent_user}}</td><td><span class=\'banned\'>s</span></td></tr><tr><td>{{Inactive_7_days}}</td><td><span class=\'inactive\'>i</span></td></tr><tr><td>{{Inactive_28_days}}</td><td><span class=\'longinactive\'>I</span></td></tr><tr><td>Admin</td><td><span class=\'espionagereport\'>A</span></td></tr></table>', WIDTH, 150);" onmouseout="return nd();">
+        data-tooltip-content data-tooltip-options="WIDTH 150">
+        <template><table><tr><td class="c" colspan="2">{{Legend}}</td></tr><tr><td width="125">{{Strong_player}}</td><td><span class="strong">f</span></td></tr><tr><td>{{Weak_player}}</td><td><span class="noob">d</span></td></tr><tr><td>{{Way_vacation}}</td><td><span class="vacation">v</span></td></tr><tr><td>{{Pendent_user}}</td><td><span class="banned">s</span></td></tr><tr><td>{{Inactive_7_days}}</td><td><span class="inactive">i</span></td></tr><tr><td>{{Inactive_28_days}}</td><td><span class="longinactive">I</span></td></tr><tr><td>Admin</td><td><span class="espionagereport">A</span></td></tr></table></template>
         {{Legend}}
       </a>
     </td>

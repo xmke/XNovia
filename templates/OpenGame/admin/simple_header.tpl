@@ -7,6 +7,7 @@
 <link rel="stylesheet" type="text/css" href="css/layout.css?v={{asset_v}}" />
 <script src="scripts/countdown.js?v={{asset_v}}"></script>
 <script src="scripts/tooltip.js?v={{asset_v}}" defer></script>
+<script src="scripts/actions.js?v={{asset_v}}" defer></script>
 <script nonce="{{csp_nonce}}">if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
 </head>
 <body{{#body_class}} class="{{body_class}}"{{/body_class}}>

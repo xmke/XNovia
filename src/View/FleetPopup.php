@@ -58,7 +58,7 @@ final class FleetPopup
 
     private static function link(string $tooltip, string $label, string $cssClass): string
     {
-        return '<a href="#" onmouseover="' . Html::tooltip($tooltip, '') . '" onmouseout="return nd();" class="'
+        return '<a href="#"' . Html::tooltip($tooltip, '') . ' class="'
             . Html::escape($cssClass) . '">' . $label . '</a>';
     }
 }

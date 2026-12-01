@@ -283,8 +283,8 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
         			if ($i == 212) {
         				$page .= '<th></th><th></th></tr>';
         			} else {
-        				$page .= '<th><a href="javascript:maxShip(\'ship' . $i . '\'); shortInfo();">max</a> </th>
-				<th><input name="ship' . $i . '" size="10" value="0" onfocus="javascript:if(this.value == \'0\') this.value=\'\';" onblur="javascript:if(this.value == \'\') this.value=\'0\';" alt="' . $lang['tech'][$i] . $planetrow[$resource[$i]] . '"  onChange="shortInfo()" onKeyUp="shortInfo()"/></th>
+        				$page .= '<th><a href="#" data-click="maxShip shortInfo" data-args="[&quot;ship' . $i . '&quot;]">max</a> </th>
+				<th><input name="ship' . $i . '" size="10" value="0" data-focus="clear-zero" data-blur="restore-zero" alt="' . $lang['tech'][$i] . $planetrow[$resource[$i]] . '"  data-change="shortInfo" data-keyup="shortInfo"/></th>
 				</tr>';
         				$aaaaaaa = $pricelist[$i]['consumption'];
         			}
@@ -306,8 +306,8 @@ final class FleetGroupController implements \Xmke\Xnova\Http\Controller
         	} else {
         		$page .= '
 		  <tr height="20">
-			<th colspan="2"><a href="javascript:noShips();shortInfo();noResources();" >' . $lang['fl_unselectall'] . '</a></th>
-			<th colspan="2"><a href="javascript:maxShips();shortInfo();" >' . $lang['fl_selectall'] . '</a></th>
+			<th colspan="2"><a href="#" data-click="noShips shortInfo" >' . $lang['fl_unselectall'] . '</a></th>
+			<th colspan="2"><a href="#" data-click="maxShips shortInfo" >' . $lang['fl_selectall'] . '</a></th>
 		  </tr>';
 
         		$continueButton = '<tr height="20"><th colspan="4"><input type="submit" value="OK" /></th></tr>';

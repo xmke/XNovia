@@ -59,6 +59,14 @@ final class UserText
         if (in_array((int) $message['message_type'], [1, 2], true)) {
             $text = preg_replace('~<br\b[^>]*>~i', "\n", $text);
             $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+        } else {
+            // Combat reports stored before the Content-Security-Policy opened their popup with an
+            // inline OnClick handler: give them the data-click form of the new messages.
+            $text = preg_replace(
+                '~<a href # OnClick="f\(\s*\'(index\.php\?page=combat_report&report=[A-Za-z0-9]+)\',\s*\'\'\);"\s*>~',
+                '<a href="$1" data-click="popup">',
+                $text
+            );
         }
         return nl2br($text);
     }

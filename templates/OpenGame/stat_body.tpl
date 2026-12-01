@@ -10,11 +10,11 @@
 	<tr>
 		<th width="8%" style="background-color: transparent;">&nbsp;</th>
 		<th style="background-color: transparent;">{{stat_show}}&nbsp;</th>
-		<th style="background-color: transparent;"><select name="who" onchange="document.forms[0].submit()">{{{who}}}</select></th>
+		<th style="background-color: transparent;"><select name="who" data-change="submit">{{{who}}}</select></th>
 		<th style="background-color: transparent;">&nbsp;{{stat_by}}&nbsp;</th>
-		<th style="background-color: transparent;"><select name="type" onchange="document.forms[0].submit()">{{{type}}}</select></th>
+		<th style="background-color: transparent;"><select name="type" data-change="submit">{{{type}}}</select></th>
 		<th style="background-color: transparent;">&nbsp;{{stat_range}}&nbsp;</th>
-		<th style="background-color: transparent;"><select name="range" onchange="document.forms[0].submit()">{{{range}}}</select></th>
+		<th style="background-color: transparent;"><select name="range" data-change="submit">{{{range}}}</select></th>
 		<th width="8%" style="background-color: transparent;">&nbsp;</th>
 	</tr>
 	</table>

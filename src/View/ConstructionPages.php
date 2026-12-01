@@ -477,7 +477,7 @@ final class ConstructionPages
 
                 if ($CanBuildOne) {
                     //@todo
-                    $PageTable .= '<br /><a onclick="document.getElementById(\'fmenge:'.$shipId.'\').value=\''.strval($maxElements).'\';" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
+                    $PageTable .= '<br /><a data-click="set-value" data-args="' . Html::escape(json_encode(['fmenge:' . $shipId, (string) $maxElements])) . '" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
                 }
 
                 // Finish the three-cell row.
@@ -580,7 +580,7 @@ final class ConstructionPages
                         $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
                     }
                     //@todo
-                    $PageTable .= '<br /><a onclick="document.getElementById(\'fmenge:'.$shipId.'\').value=\''.strval($maxElements).'\';" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
+                    $PageTable .= '<br /><a data-click="set-value" data-args="' . Html::escape(json_encode(['fmenge:' . $shipId, (string) $maxElements])) . '" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
                 } else if (in_array($shipId, array(Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME))) {
                     $PageTable .= '<span style="color:red">Limite de construction atteinte.</span>';
                 } else if (in_array($shipId, array(Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME))) {

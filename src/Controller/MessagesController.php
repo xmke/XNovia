@@ -173,7 +173,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         			$page .= "<table width=\"519\">";
         			$page .= "<tr>";
         			$page .= "<th colspan=\"4\">";
-        			$page .= "<select onchange=\"document.getElementById('deletemessages').options[this.selectedIndex].selected='true'\" id=\"deletemessages2\" name=\"deletemessages2\">";
+        			$page .= "<select data-change=\"copy-selection\" data-args=\"[&quot;deletemessages&quot;]\" id=\"deletemessages2\" name=\"deletemessages2\">";
         			$page .= "<option value=\"deletemarked\">".$lang['mess_deletemarked']."</option>";
         			$page .= "<option value=\"deleteunmarked\">".$lang['mess_deleteunmarked']."</option>";
         			$page .= "<option value=\"deleteall\">".$lang['mess_deleteall']."</option>";
@@ -183,7 +183,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         			$page .= "</tr><tr>";
         			$page .= "<th style=\"color: rgb(242, 204, 74);\" colspan=\"4\">";
         			$page .= "<input name=\"category\" value=\"".$MessCategory."\" type=\"hidden\">";
-        			$page .= "<input onchange=\"document.getElementById('fullreports').checked=this.checked\" id=\"fullreports2\" name=\"fullreports2\" type=\"checkbox\">".$lang['mess_partialreport']."</th>";
+        			$page .= "<input data-change=\"copy-checked\" data-args=\"[&quot;fullreports&quot;]\" id=\"fullreports2\" name=\"fullreports2\" type=\"checkbox\">".$lang['mess_partialreport']."</th>";
         			$page .= "</tr><tr>";
         			$page .= "<th>".$lang['mess_action']."</th>";
         			$page .= "<th>".$lang['mess_date']."</th>";
@@ -258,10 +258,10 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
 
         			$page .= "<tr>";
         			$page .= "<th style=\"color: rgb(242, 204, 74);\" colspan=\"4\">";
-        			$page .= "<input onchange=\"document.getElementById('fullreports2').checked=this.checked\" id=\"fullreports\" name=\"fullreports\" type=\"checkbox\">".$lang['mess_partialreport']."</th>";
+        			$page .= "<input data-change=\"copy-checked\" data-args=\"[&quot;fullreports2&quot;]\" id=\"fullreports\" name=\"fullreports\" type=\"checkbox\">".$lang['mess_partialreport']."</th>";
         			$page .= "</tr><tr>";
         			$page .= "<th colspan=\"4\">";
-        			$page .= "<select onchange=\"document.getElementById('deletemessages2').options[this.selectedIndex].selected='true'\" id=\"deletemessages\" name=\"deletemessages\">";
+        			$page .= "<select data-change=\"copy-selection\" data-args=\"[&quot;deletemessages2&quot;]\" id=\"deletemessages\" name=\"deletemessages\">";
         			$page .= "<option value=\"deletemarked\">".$lang['mess_deletemarked']."</option>";
         			$page .= "<option value=\"deleteunmarked\">".$lang['mess_deleteunmarked']."</option>";
         			$page .= "<option value=\"deleteall\">".$lang['mess_deleteall']."</option>";

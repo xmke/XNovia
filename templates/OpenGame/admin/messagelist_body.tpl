@@ -11,7 +11,7 @@
 	<td class="c"><div align="center"><input type="submit" name="prev" value="{{{mlst_hdr_prev}}}" /></div></td>
 	<td class="c"><div align="center">{{{mlst_hdr_page}}}</div></td>
 	<td class="c"><div align="center">
-		<select name="page" onchange="submit();">
+		<select name="page" data-change="submit">
 		{{{mlst_data_pages}}}
 		</select></div>
 	</td>
@@ -20,7 +20,7 @@
 	<td class="c">&nbsp;</td>
 	<td class="c"><div align="center">{{{mlst_hdr_type}}}</div></td>
 	<td class="c"><div align="center">
-		<select name="type" onchange="submit();">
+		<select name="type" data-change="submit">
 		{{{mlst_data_types}}}
 		</select></div>
 	</td>
