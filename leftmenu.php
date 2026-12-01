@@ -47,7 +47,7 @@ function ShowLeftMenu ( $Level , $Template = 'left_menu') {
 
 	$parse['XNovaRelease']    = VERSION;
 	$parse['forum_url']       = $game_config['forum_url'];
-	$parse['mf']              = "Hauptframe";
+	$parse['mf']              = "Mainframe";
 	$parse['userIsAdmin'] = $Level > 0;
 	
 	//Additional link configured in the administration panel.

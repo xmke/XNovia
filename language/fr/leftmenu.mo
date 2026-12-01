@@ -43,7 +43,7 @@ $lang['multi']      = 'Déclaration de multi';
 
 $lang['Resources']    = 'Ressources';
 $lang['Imperium']     = 'Empire';
-$lang['Merchant']     = 'Merchant';
+$lang['Merchant']     = 'Marchand';
 $lang['Announcements']     = 'Petites Annonces';
 $lang['Technology']   = 'Technologies';
 

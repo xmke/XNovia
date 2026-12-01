@@ -45,7 +45,7 @@ $lang['multi']      = 'Declaration of multi';
 $lang['Resources']    = 'Resources';
 $lang['Imperium']     = 'Empire';
 $lang['Merchant']     = 'Merchant';
-$lang['Announcements']     = 'Classified Ad\'';
+$lang['Announcements']     = 'Classified ads';
 $lang['Technology']   = 'Technology';
 
 $lang['Galaxy']       = 'Galaxy';

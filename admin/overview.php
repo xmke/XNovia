@@ -48,7 +48,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 
 		$parse                      = $lang;
 		//@Todo Investigate the source of this value.
-		$parse['mf']                = "Hauptframe";
+		$parse['mf']                = "Mainframe";
 		$parse['adm_ov_data_yourv'] = VERSION;
 
 		$Last15Mins = Database::query("SELECT `id`, `user_lastip`, `username`, `galaxy`, `system`, `planet`, `user_agent`, `current_page`, `ally_name`,`email`, `xp_raid`, `xp_miner`, `vacation_mode`, `banned`, `onlinetime` FROM {{table}} WHERE `onlinetime` >= ? ORDER BY `". $TypeSort ."` ASC;", 'users', [time() - 15 * 60]);

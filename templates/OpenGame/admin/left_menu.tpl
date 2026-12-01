@@ -4,7 +4,7 @@ function f(target_url,win_name) {{
   var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');
   new_win.focus();
 }}
-parent.frames['Hauptframe'].location.replace("overview.php");
+parent.frames['Mainframe'].location.replace("overview.php");
 </script>
 <body  class="style" topmargin="0" leftmargin="0" marginwidth="0" marginheight="0">
 <center>

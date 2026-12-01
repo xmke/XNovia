@@ -35,7 +35,7 @@ function f(target_url,win_name) {
 	<td colspan="2"><div><a href="officers.php" accesskey="o" target="{{mf}}">{{Officers}}</a></div></td>
 </tr>
 {{#enable_marchand}}
-	<tr><td colspan="2"><div><a href="merchant.php" target="Hauptframe">Marchand</a></div></td></tr>
+	<tr><td colspan="2"><div><a href="merchant.php" target="Mainframe">{{Merchant}}</a></div></td></tr>
 {{/enable_marchand}}
 
 <tr>
@@ -82,13 +82,13 @@ function f(target_url,win_name) {
 
 {{#enable_announces}}
 	<tr>
-			<td colspan="2"><div><a href="announcements.php" target="Hauptframe">Annonces</a></div></td>
+			<td colspan="2"><div><a href="announcements.php" target="Mainframe">{{Announcements}}</a></div></td>
 		</tr>
 {{/enable_announces}}
 
 {{#enable_notes}}
 	<tr>
-			<td colspan="2"><div><a href="#" onClick="f('notes.php', 'Report');" accesskey="n">Notes</a></div></td>
+			<td colspan="2"><div><a href="#" onClick="f('notes.php', 'Report');" accesskey="n">{{Notes}}</a></div></td>
 		</tr>
 {{/enable_notes}}
 
