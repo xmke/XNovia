@@ -16,7 +16,7 @@ use Xmke\Xnova\Game\TechTree;
  */
 final class RandomPlayerGenerator
 {
-    public const MAX_PER_RUN = 500;
+    public const MAX_PER_RUN = 2000;
 
     /** Generated accounts use this e-mail domain, which never receives mail. */
     public const EMAIL_DOMAIN = 'generated.invalid';
