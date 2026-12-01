@@ -567,10 +567,10 @@ final class ConstructionPages
                     }
                     //@todo
                     $PageTable .= '<br /><a data-click="set-value" data-args="' . Html::escape(json_encode(['fmenge:' . $shipId, (string) $maxElements])) . '" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
-                } else if (in_array($shipId, array(Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME))) {
-                    $PageTable .= '<span style="color:red">Limite de construction atteinte.</span>';
-                } else if (in_array($shipId, array(Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME))) {
-                    $PageTable .= '<span style="color:red">Silo plein.</span>';
+                } elseif ($shipyard->remainingRoom($shipId) === 0) {
+                    // Only when the limit itself is reached (a lack of resources shows no field, as for any unit).
+                    $full = in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME]) ? 'shipyard_limit_reached' : 'shipyard_silo_full';
+                    $PageTable .= '<span style="color:red">' . Html::escape($lang[$full] ?? '') . '</span>';
                 }
                 $PageTable .= '</td>';
 

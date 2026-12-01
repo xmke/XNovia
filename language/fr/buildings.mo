@@ -70,4 +70,6 @@ $lang['queue_left']       = "Restant";
 $lang['queue_next']       = "Prochaine dans";
 $lang['queue_end']        = "Fin prévue";
 $lang['queue_total']      = "File complète";
+$lang['shipyard_limit_reached'] = "Limite de construction atteinte.";
+$lang['shipyard_silo_full'] = "Silo plein.";
 ?>

@@ -78,4 +78,21 @@ final class ShipyardTest extends TestCase
         // Half a unit already spent stays counted for the next update.
         self::assertEqualsWithDelta(time() - $unit / 2, $start->getValue($shipyard), 2);
     }
+
+    public function testLimitIsOnlyReachedWhenTheRoomIsUsed(): void
+    {
+        // No resources and no dome: nothing affordable, but the limit is not reached.
+        $poor = self::shipyard(['metal' => '0', 'crystal' => '0']);
+        self::assertSame(0, $poor->getMaximumBuildableElementsCount(Element::ID_DEFENSE_SMALL_SHIELD_DOME));
+        self::assertSame(1, $poor->remainingRoom(Element::ID_DEFENSE_SMALL_SHIELD_DOME));
+        self::assertSame(1, $poor->remainingRoom(Element::ID_DEFENSE_LARGE_SHIELD_DOME));
+
+        $built = self::shipyard(['small_protection_shield' => '1']);
+        self::assertSame(0, $built->remainingRoom(Element::ID_DEFENSE_SMALL_SHIELD_DOME));
+        self::assertNull($built->remainingRoom(Element::ID_SHIP_LIGHT_FIGHTER));
+        // Missiles: 10 anti-ballistic and 5 interplanetary per silo level.
+        $silo = self::shipyard(['silo' => 2]);
+        self::assertSame(20, $silo->remainingRoom(Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE));
+        self::assertSame(10, $silo->remainingRoom(Element::ID_SPECIAL_INTERPLANETARY_MISSILE));
+    }
 }

@@ -245,41 +245,39 @@ SQL_EOF;
         }
         $qty ??= 0;
 
-        $limitedElementsQty = array(
-            Element::ID_DEFENSE_SMALL_SHIELD_DOME      => array(
-                'current'   => $this->_currentPlanet[$resource[Element::ID_DEFENSE_SMALL_SHIELD_DOME]],
-                'requested' => $this->_currentPlanet[$resource[Element::ID_DEFENSE_SMALL_SHIELD_DOME]],
-                'limit'     => 1
-                ),
-            Element::ID_DEFENSE_LARGE_SHIELD_DOME      => array(
-                'current'   => $this->_currentPlanet[$resource[Element::ID_DEFENSE_LARGE_SHIELD_DOME]],
-                'requested' => $this->_currentPlanet[$resource[Element::ID_DEFENSE_LARGE_SHIELD_DOME]],
-                'limit'     => 1
-                ),
-            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE  => array(
-                'current'   => $this->_currentPlanet[$resource[Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE]],
-                'requested' => $this->_currentPlanet[$resource[Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE]],
-                'limit'     => $this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] * 10
-                ),
-            Element::ID_SPECIAL_INTERPLANETARY_MISSILE => array(
-                'current'   => $this->_currentPlanet[$resource[Element::ID_SPECIAL_INTERPLANETARY_MISSILE]],
-                'requested' => $this->_currentPlanet[$resource[Element::ID_SPECIAL_INTERPLANETARY_MISSILE]],
-                'limit'     => $this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] * 5
-                )
-            );
-
-        if (isset($limitedElementsQty[$shipId])) {
-            // Room left: the limit minus the units owned and those already in the queue.
-            $room = (int) $limitedElementsQty[$shipId]['limit'] - (int) $limitedElementsQty[$shipId]['current'];
-            foreach ($this->_queue as $element) {
-                if ($element['ship_id'] == $shipId) {
-                    $room -= (int) $element['qty'];
-                }
-            }
-            $qty = min($qty, max(0, $room));
+        $room = $this->remainingRoom($shipId);
+        if ($room !== null) {
+            $qty = min($qty, $room);
         }
 
         return $qty;
+    }
+
+    /**
+     * Units of a limited element (shield domes: 1 each; missiles: by silo level) that may still be
+     * ordered, counting those owned and those in the queue; null for elements without a limit.
+     */
+    public function remainingRoom($shipId): ?int
+    {
+        global $resource;
+
+        $silo = (int) ($this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] ?? 0);
+        $limits = [
+            Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
+            Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1,
+            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => $silo * 10,
+            Element::ID_SPECIAL_INTERPLANETARY_MISSILE => $silo * 5,
+        ];
+        if (!isset($limits[(int) $shipId])) {
+            return null;
+        }
+        $room = $limits[(int) $shipId] - (int) ($this->_currentPlanet[$resource[$shipId]] ?? 0);
+        foreach ($this->_queue as $element) {
+            if ($element['ship_id'] == $shipId) {
+                $room -= (int) $element['qty'];
+            }
+        }
+        return max(0, $room);
     }
 
     protected function _updateResources($shipId, $qty)

@@ -70,4 +70,6 @@ $lang['queue_left']       = "Rimanenti";
 $lang['queue_next']       = "Prossima tra";
 $lang['queue_end']        = "Fine prevista";
 $lang['queue_total']      = "Coda completa";
+$lang['shipyard_limit_reached'] = "Limite di costruzione raggiunto.";
+$lang['shipyard_silo_full'] = "Silo missilistico pieno.";
 ?>
