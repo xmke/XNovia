@@ -185,8 +185,9 @@ require_once dirname(__FILE__) .'/common.php';
 				if ($i == 0) {
 					$page .= "<tr height=\"20\">";
 				}
-				$page .= "<th><a href=\"javascript:setTarget(". $c[1] .",". $c[2] .",". $c[3] .",". $c[4] ."); shortInfo();\"";
-				$page .= ">". $c[0] ." ". $c[1] .":". $c[2] .":". $c[3] ." ";
+				[$g, $sy, $pl, $ty] = [(int) ($c[1] ?? 0), (int) ($c[2] ?? 0), (int) ($c[3] ?? 0), (int) ($c[4] ?? 0)];
+				$page .= "<th><a href=\"javascript:setTarget(". $g .",". $sy .",". $pl .",". $ty ."); shortInfo();\"";
+				$page .= ">". e($c[0]) ." ". $g .":". $sy .":". $pl ." ";
 				// Shortcut type label
 				// (P)lanete
 				// (D)ebris

@@ -21,7 +21,7 @@ final class TransportMission implements FleetMission
     	$QryStartPlanet  .= "`planet` = ? AND ";
     	$QryStartPlanet  .= "`planet_type` = ?;";
     	$StartPlanet      = Database::fetch($QryStartPlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
-    	$StartName        = $StartPlanet['name'];
+    	$StartName        = e($StartPlanet['name']);
     	$StartOwner       = $StartPlanet['id_owner'];
 
     	$QryTargetPlanet  = "SELECT name, id_owner FROM {{table}} ";
@@ -31,7 +31,7 @@ final class TransportMission implements FleetMission
     	$QryTargetPlanet .= "`planet` = ? AND ";
     	$QryTargetPlanet .= "`planet_type` = ?;";
     	$TargetPlanet     = Database::fetch($QryTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
-    	$TargetName       = $TargetPlanet['name'];
+    	$TargetName       = e($TargetPlanet['name']);
     	$TargetOwner      = $TargetPlanet['id_owner'];
 
     	if ($FleetRow['fleet_mess'] == 0) {

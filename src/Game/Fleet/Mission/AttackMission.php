@@ -203,8 +203,8 @@ final class AttackMission implements FleetMission
                 $title = sprintf ($lang['sys_attack_title'], $AttackDate);
                 $report = "<center><table><tr><td>" . $title . "<br />";
                 $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
-                $AttackerData = sprintf ($lang['sys_attack_attacker_pos'], $CurrentUser["username"], $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
-                $DefenderData = sprintf ($lang['sys_attack_defender_pos'], $TargetUser["username"], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
+                $AttackerData = sprintf ($lang['sys_attack_attacker_pos'], e($CurrentUser["username"]), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
+                $DefenderData = sprintf ($lang['sys_attack_defender_pos'], e($TargetUser["username"]), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
                 $report .= (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds();
                 switch ($FleetResult) {
                     case "a":

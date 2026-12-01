@@ -20,7 +20,7 @@ final class HoldMission implements FleetMission
     	$QryStartPlanet  .= "`system` = ? AND ";
     	$QryStartPlanet  .= "`planet` = ?;";
     	$StartPlanet      = Database::fetch($QryStartPlanet, 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']]);
-    	$StartName        = $StartPlanet['name'];
+    	$StartName        = e($StartPlanet['name']);
     	$StartOwner       = $StartPlanet['id_owner'];
 
     	$QryTargetPlanet  = "SELECT name, id_owner FROM {{table}} ";
@@ -29,7 +29,7 @@ final class HoldMission implements FleetMission
     	$QryTargetPlanet .= "`system` = ? AND ";
     	$QryTargetPlanet .= "`planet` = ?;";
     	$TargetPlanet     = Database::fetch($QryTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
-    	$TargetName       = $TargetPlanet['name'];
+    	$TargetName       = e($TargetPlanet['name']);
     	$TargetOwner      = $TargetPlanet['id_owner'];
 
     	if ($FleetRow['fleet_mess'] == 0) {

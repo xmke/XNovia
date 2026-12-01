@@ -65,7 +65,7 @@ require_once dirname(dirname(__FILE__)) .'/common.php';
 			$Bloc['adm_ul_data_id']     = $u['id'];
 			$Bloc['adm_ul_data_name']   = $u['username'];
 			$Bloc['adm_ul_data_mail']   = $u['email'];
-			$Bloc['adm_ul_data_adip']   = "<font color=\"".$Color."\">". $u['user_lastip'] ."</font>";
+			$Bloc['adm_ul_data_adip']   = "<font color=\"".$Color."\">". e($u["user_lastip"]) ."</font>";
 			$Bloc['adm_ul_data_regd']   = gmdate ( "d/m/Y G:i:s", $u['register_time'] );
 			$Bloc['adm_ul_data_lconn']  = gmdate ( "d/m/Y G:i:s", $u['onlinetime'] );
 			$Bloc['adm_ul_data_banna']  = ( $u['banned'] == 1 ) ? "<a href # title=\"". gmdate ( "d/m/Y G:i:s", $u['banned_until']) ."\">". $lang['adm_ul_yes'] ."</a>" : $lang['adm_ul_no'];

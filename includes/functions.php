@@ -88,6 +88,16 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 }
 
+/**
+ * onmouseover attribute value showing $html in an overlib tooltip: the markup is
+ * encoded as a JavaScript string, then escaped for a double-quoted attribute.
+ */
+function overlibHandler(string $html, string $options = ', STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40'): string
+{
+    $json = json_encode($html, JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+    return htmlspecialchars('return overlib(' . $json . $options . ');', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 function escapeAllianceUrl(string $storedUrl): string
 {
     $url = trim(html_entity_decode($storedUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8'));

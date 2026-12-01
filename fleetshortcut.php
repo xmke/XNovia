@@ -99,15 +99,15 @@ elseif(isset($_GET['a'])){
 
 		$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
 	<tr height=20>
-	<td colspan=2 class=c>Editer: {$c[0]} [{$c[1]}:{$c[2]}:{$c[3]}]</td>
+	<td colspan=2 class=c>Editer: " . e($c[0]) . " [" . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3] . "]</td>
 	</tr>";
 		//if($i==0){$page .= "";}
 		$page .= "<tr height=\"20\"><th>
-		<input type=hidden name=a value=$a>
-		<input type=text name=n value=\"{$c[0]}\" size=32 maxlength=32>
-		<input type=text name=g value=\"{$c[1]}\" size=3 maxlength=1>
-		<input type=text name=s value=\"{$c[2]}\" size=3 maxlength=3>
-		<input type=text name=p value=\"{$c[3]}\" size=3 maxlength=3>
+		<input type=hidden name=a value=" . (int) $a . ">
+		<input type=text name=n value=\"" . e($c[0]) . "\" size=32 maxlength=32>
+		<input type=text name=g value=\"" . (int) $c[1] . "\" size=3 maxlength=1>
+		<input type=text name=s value=\"" . (int) $c[2] . "\" size=3 maxlength=3>
+		<input type=text name=p value=\"" . (int) $c[3] . "\" size=3 maxlength=3>
 		 <select name=t>";
 		$page .= '<option value="1"'.(($c[4]==1)?" SELECTED":"").">" . $lang['fl_planet'] . "</option>";
 		$page .= '<option value="2"'.(($c[4]==2)?" SELECTED":"").">" . $lang['fl_ruins'] . "</option>";
@@ -139,7 +139,7 @@ else{
 			if (count($c) < 5) { continue; }
 			if($i==0){$page .= "<tr height=\"20\">";}
 			$page .= "<th><a href=\"?a=".$e++."\">";
-			$page .= "{$c[0]} {$c[1]}:{$c[2]}:{$c[3]}";
+			$page .= e($c[0]) . " " . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3];
 			//Mark moon and debris field destinations.
 			if($c[4]==2){$page .= " (E)";}elseif($c[4]==3){$page .= " (L)";}
 			$page .= "</a></th>";

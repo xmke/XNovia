@@ -96,24 +96,23 @@ function GalaxyRowUser($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2P
 				$StatsStart = (floor( $User2Points['total_rank'] / 100 ) * 100) + 1;
 			}
 			$Result .= "<a style=\"cursor: pointer;\"";
-			$Result .= " onmouseover='return overlib(\"";
-			$Result .= "<table width=190>";
-			$Result .= "<tr>";
-			$Result .= "<td class=c colspan=2>".$lang['Player']." ".e($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
-			$Result .= "</tr><tr>";
+			$Tip = '';
+			$Tip .= "<table width=190>";
+			$Tip .= "<tr>";
+			$Tip .= "<td class=c colspan=2>".$lang['Player']." ".e($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
+			$Tip .= "</tr><tr>";
 			if ($GalaxyRowUser['id'] != $user['id']) {
-				$Result .= "<td><a href=messages.php?mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
-				$Result .= "</tr><tr>";
-				$Result .= "<td><a href=buddy.php?a=2&u=".$GalaxyRowUser['id'].">".$lang['gl_buddyreq']."</a></td>";
-				$Result .= "</tr><tr>";
+				$Tip .= "<td><a href=messages.php?mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
+				$Tip .= "</tr><tr>";
+				$Tip .= "<td><a href=buddy.php?a=2&u=".$GalaxyRowUser['id'].">".$lang['gl_buddyreq']."</a></td>";
+				$Tip .= "</tr><tr>";
 			}
-			$Result .= "<td><a href=stat.php?who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
-			$Result .= "</tr>";
-			$Result .= "</table>\"";
-			$Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
-			$Result .= " onmouseout='return nd();'>";
+			$Tip .= "<td><a href=stat.php?who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
+			$Tip .= "</tr>";
+			$Tip .= "</table>";
+			$Result .= ' onmouseover="' . overlibHandler($Tip) . '" onmouseout="return nd();">';
 			$Result .= $StatusOpen;
-			$Result .= $GalaxyRowUser["username"]."</span>";
+			$Result .= e($GalaxyRowUser["username"])."</span>";
 			$Result .= $StatusPrefix;
 			$Result .= $StatusOpen;
 			$Result .= $StatusLabel;

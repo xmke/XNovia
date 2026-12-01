@@ -59,7 +59,7 @@ foreach ($planet as $p) {
 	$data['text'] = '<a href="overview.php?cp=' . $p['id'] . '&amp;re=0"><img src="skins/epicblue/planeten/small/s_' . $p['image'] . '.jpg" border="0" height="71" width="75"></a>';
 	$parse['file_images'] .= $MustacheEngine->render($row, $data);
 	// {file_names}
-	$data['text'] = $p['name'];
+	$data['text'] = e($p['name']);
 	$parse['file_names'] .= $MustacheEngine->render($row2, $data);
 	// {file_coordinates}
 	$data['text'] = "[<a href=\"galaxy.php?mode=3&galaxy={$p['galaxy']}&system={$p['system']}\">{$p['galaxy']}:{$p['system']}:{$p['planet']}</a>]";

@@ -44,7 +44,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 						$SystemLimitMax = $CurrentSystem + $Range;
 						if ($System <= $SystemLimitMax) {
 							if ($System >= $SystemLimitMin) {
-								$PhalanxTypeLink = "<a href=# onclick=fenster(&#039;phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&#039;) >".$lang['gl_phalanx']."</a><br />";
+								$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."') >".$lang['gl_phalanx']."</a><br />";
 							} else {
 								$PhalanxTypeLink = "";
 							}
@@ -62,7 +62,7 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			}
 
 			if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-				$MissionType6Link = "<a href=# onclick=&#039javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spy_probe_count"].");&#039 >". $lang['type_mission'][6] ."</a><br /><br />";
+				$MissionType6Link = "<a href=# onclick='javascript:doit(6, ".$Galaxy.", ".$System.", ".$Planet.", ".$PlanetType.", ".$user["spy_probe_count"].");' >". $lang['type_mission'][6] ."</a><br /><br />";
 			} elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
 				$MissionType6Link = "";
 			}
@@ -84,30 +84,28 @@ function GalaxyRowPlanet ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy
 			$MissionType3Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a>";
 
 			$Result .= "<a style=\"cursor: pointer;\"";
-			$Result .= " onmouseover='return overlib(\"";
-			$Result .= "<table width=240>";
-			$Result .= "<tr>";
-			$Result .= "<td class=c colspan=2>";
-			$Result .= $lang['gl_planet'] ." ". stripslashes($GalaxyRowPlanet["name"]) ." [".$Galaxy.":".$System.":".$Planet."]";
-			$Result .= "</td>";
-			$Result .= "</tr>";
-			$Result .= "<tr>";
-			$Result .= "<th width=80>";
-			$Result .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=75 width=75 />";
-			$Result .= "</th>";
-			$Result .= "<th align=left>";
-			$Result .= $MissionType6Link;
-			$Result .= $PhalanxTypeLink;
-			$Result .= $MissionType1Link;
-			$Result .= $MissionType5Link;
-			$Result .= $MissionType4Link;
-			$Result .= $MissionType3Link;
-			$Result .= "</th>";
-			$Result .= "</tr>";
-			$Result .= "</table>\"";
-
-			$Result .= ", STICKY, MOUSEOFF, DELAY, 750, CENTER, OFFSETX, -40, OFFSETY, -40 );'";
-			$Result .= " onmouseout='return nd();'>";
+			$Tip = '';
+			$Tip .= "<table width=240>";
+			$Tip .= "<tr>";
+			$Tip .= "<td class=c colspan=2>";
+			$Tip .= $lang['gl_planet'] ." ". e($GalaxyRowPlanet["name"]) ." [".$Galaxy.":".$System.":".$Planet."]";
+			$Tip .= "</td>";
+			$Tip .= "</tr>";
+			$Tip .= "<tr>";
+			$Tip .= "<th width=80>";
+			$Tip .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=75 width=75 />";
+			$Tip .= "</th>";
+			$Tip .= "<th align=left>";
+			$Tip .= $MissionType6Link;
+			$Tip .= $PhalanxTypeLink;
+			$Tip .= $MissionType1Link;
+			$Tip .= $MissionType5Link;
+			$Tip .= $MissionType4Link;
+			$Tip .= $MissionType3Link;
+			$Tip .= "</th>";
+			$Tip .= "</tr>";
+			$Tip .= "</table>";
+			$Result .= ' onmouseover="' . overlibHandler($Tip) . '" onmouseout="return nd();">';
 			$Result .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
 
 			$Result .= "</a>";

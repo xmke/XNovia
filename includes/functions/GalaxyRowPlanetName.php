@@ -61,13 +61,13 @@ function GalaxyRowPlanetName ( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Ga
 					$CurrentSystem >= $CurrentGalaxy - $Range) {
 					$PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."')  title=\"".$lang['gl_phalanx']."\">".e($GalaxyRowPlanet['name'])."</a><br />";
 				} else {
-					$PhalanxTypeLink = stripslashes($GalaxyRowPlanet['name']);
+					$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
 				}
 			} else {
-				$PhalanxTypeLink = stripslashes($GalaxyRowPlanet['name']);
+				$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
 			}
 		} else {
-			$PhalanxTypeLink = stripslashes($GalaxyRowPlanet['name']);
+			$PhalanxTypeLink = e($GalaxyRowPlanet['name']);
 		}
 
 		$Result .= $TextColor . $PhalanxTypeLink . $EndColor;

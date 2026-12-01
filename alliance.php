@@ -236,7 +236,7 @@ if ($user['ally_id'] == 0) { // Player without an alliance
 		$parse = $lang;
 		$parse['allyid'] = intval($_GET['allyid']);
 		$parse['chars_count'] = mb_strlen($text_apply, 'UTF-8');
-		$parse['text_apply'] = $text_apply;
+		$parse['text_apply'] = e($text_apply);
 		$parse['Write_to_alliance'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Write_to_alliance']);
 
 		$page = $MustacheEngine->render(gettemplate('alliance_applyform'), $parse);
@@ -601,8 +601,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 				if ($ally['ally_owner'] == $user['id']) {
 					// $i++;u2r5
 					$lang['id'] = $a;
-					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"{$lang['Delete_range']}\" border=0></a>";
-					$lang['r0'] = $b['name'];
+					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . e(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
+					$lang['r0'] = e($b['name']);
 					$lang['a'] = $a;
 					$lang['r1'] = "<input type=checkbox name=\"u{$a}r0\"" . (($b['disband'] == 1)?' checked="checked"':'') . ">"; //{$b[1]}
 					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
@@ -617,8 +617,8 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 					$list .= $MustacheEngine->render($template, $lang);
 				} else {
 					$lang['id'] = $a;
-					$lang['r0'] = $b['name'];
-					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"{$lang['Delete_range']}\" border=0></a>";
+					$lang['r0'] = e($b['name']);
+					$lang['delete'] = "<a href=\"alliance.php?mode=admin&amp;edit=rights&amp;d={$a}&amp;" . csrfQuery() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . e(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
 					$lang['a'] = $a;
 					$lang['r1'] = "<b>-</b>";
 					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
@@ -936,6 +936,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 			}
 			// Application submission date.
 			$r['time'] = date("Y-m-d h:i:s", $r['ally_register_time']);
+			$r['username'] = e($r['username']);
 			$parse['list'] .= $MustacheEngine->render($row, $r);
 			$i++;
 		}
@@ -1073,7 +1074,7 @@ elseif ($user['ally_id'] != 0 && $user['ally_request'] == 0) { // Alliance membe
 		$imageUrl = escapeAllianceUrl($ally['ally_image'] ?? '');
         $lang['ally_image'] = $imageUrl === '' ? '' : '<tr><th colspan="2"><img src="' . $imageUrl . '"></th></tr>';
 
-		$lang['range'] = $range;
+		$lang['range'] = e($range);
         $lang['ally_description'] = renderAllianceText($ally['ally_description'] ?? '');
         $lang['ally_text'] = renderAllianceText($ally['ally_text'] ?? '');
         $lang['ally_web'] = escapeAllianceUrl($ally['ally_web'] ?? '');

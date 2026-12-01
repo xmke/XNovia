@@ -183,7 +183,7 @@ while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
 	}
 
 	if ( $a == 1 ) {
-		$LastOnline = $u["text"];
+		$LastOnline = nl2br(e($u["text"]));
 	} else {
 		$LastOnline = "<font color=";
 		if ( $u["onlinetime"] + 60 * 10 >= time() ) {
