@@ -64,10 +64,3 @@ The *Resources* page lists, for the current planet:
 * each producing building with its level, its production of each resource and its energy balance;
 * a percentage selector per building (0-100 %);
 * the basic income, the storage capacities and the totals per hour, per day and per week.
-
-## Known issue
-
-In the current code the per-hour value already includes the resource multiplier and the update
-applies it once more, so the effective mine production is multiplied by the square of the
-multiplier (no difference on universes with multiplier 1). A planet with no energy production also
-receives its basic income twice. Both are tracked as bugs.

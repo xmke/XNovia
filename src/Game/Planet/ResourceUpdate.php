@@ -67,19 +67,15 @@ final class ResourceUpdate
         $ProductionTime               = ($UpdateTime - $CurrentPlanet['last_update']);
         $CurrentPlanet['last_update'] = $UpdateTime;
 
-        if ($CurrentPlanet['energy_max'] == 0) {
-            // No energy available:
-            // either nothing produces energy or the player is in vacation mode
-            $CurrentPlanet['metal_perhour']     = $game_config['metal_basic_income'];
-            $CurrentPlanet['crystal_perhour']   = $game_config['crystal_basic_income'];
-            $CurrentPlanet['deuterium_perhour'] = $game_config['deuterium_basic_income'];
-            $production_level            = 100;
-        } elseif ($CurrentPlanet["energy_max"] >= $CurrentPlanet["energy_used"]) {
-            // When energy is sufficient, mines operate at full capacity.
+        // The mines' consumption is stored as a negative energy value.
+        $EnergyNeeded = abs((float) $CurrentPlanet['energy_used']);
+        if ($EnergyNeeded == 0 || $CurrentPlanet['energy_max'] >= $EnergyNeeded) {
+            // Enough energy (or nothing to power): the mines run at their settings.
             $production_level            = 100;
         } else {
-            // Not enough energy: production is reduced proportionally
-            $production_level            = floor(($CurrentPlanet['energy_max'] / $CurrentPlanet['energy_used']) * 100);
+            // Not enough energy (none at all in vacation mode): production is reduced proportionally.
+            // The basic income below is paid in every case.
+            $production_level            = floor(($CurrentPlanet['energy_max'] / $EnergyNeeded) * 100);
         }
         // Scale production values.
         if       ($production_level > 100) {
@@ -89,7 +85,7 @@ final class ResourceUpdate
         }
 
         if ( $CurrentPlanet['metal'] <= $MaxMetalStorage ) {
-            $MetalProduction = (($ProductionTime * ($CurrentPlanet['metal_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
+            $MetalProduction = $ProductionTime * ($CurrentPlanet['metal_perhour'] / 3600) * (0.01 * $production_level);
             $MetalBaseProduction = (($ProductionTime * ($game_config['metal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
             $MetalTheoretical  = $CurrentPlanet['metal'] + $MetalProduction  +  $MetalBaseProduction;
             if ( $MetalTheoretical <= $MaxMetalStorage ) {
@@ -100,7 +96,7 @@ final class ResourceUpdate
         }
 
         if ( $CurrentPlanet['crystal'] <= $MaxCristalStorage ) {
-            $CrystalProduction = (($ProductionTime * ($CurrentPlanet['crystal_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
+            $CrystalProduction = $ProductionTime * ($CurrentPlanet['crystal_perhour'] / 3600) * (0.01 * $production_level);
             $CrystalBaseProduction = (($ProductionTime * ($game_config['crystal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
             $CrystalTheoretical  = $CurrentPlanet['crystal'] + $CrystalProduction  +  $CrystalBaseProduction;
             if ( $CrystalTheoretical <= $MaxCristalStorage ) {
@@ -111,7 +107,7 @@ final class ResourceUpdate
         }
 
         if ( $CurrentPlanet['deuterium'] <= $MaxDeuteriumStorage ) {
-            $DeuteriumProduction = (($ProductionTime * ($CurrentPlanet['deuterium_perhour'] / 3600)) * $game_config['resource_multiplier']) * (0.01 * $production_level);
+            $DeuteriumProduction = $ProductionTime * ($CurrentPlanet['deuterium_perhour'] / 3600) * (0.01 * $production_level);
             $DeuteriumBaseProduction = (($ProductionTime * ($game_config['deuterium_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
             $DeuteriumTheoretical  = $CurrentPlanet['deuterium'] + $DeuteriumProduction  +  $DeuteriumBaseProduction;
             if ( $DeuteriumTheoretical <= $MaxDeuteriumStorage ) {
