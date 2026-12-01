@@ -135,7 +135,8 @@ final class Kernel
 
         // Code newer than the database: players wait, administrators reach the administration
         // (admin/migrations applies the update; the Docker images apply it at start).
-        if (PHP_SAPI !== 'cli' && $route->identity !== Identity::None && \Xmke\Xnova\Install\Migrator::isPending($game_config)
+        $migrationsPending = \Xmke\Xnova\Install\Migrator::isPending($game_config);
+        if (PHP_SAPI !== 'cli' && $route->identity !== Identity::None && $migrationsPending
             && (empty($user) || (int) $user['authlevel'] < LEVEL_ADMIN || !$route->admin)) {
             http_response_code(503);
             header('Retry-After: 120');
@@ -150,7 +151,9 @@ final class Kernel
         }
 
         $planetrow = [];
-        if (empty($user) || $route->light) {
+        // While the database is older than the code, no game logic runs: fleets, missiles and
+        // ranks would query the new schema (administrators only reach the migrations here).
+        if (empty($user) || $route->light || $migrationsPending) {
             return;
         }
 

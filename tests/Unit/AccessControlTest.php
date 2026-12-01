@@ -70,4 +70,12 @@ final class AccessControlTest extends TestCase
         self::assertStringContainsString("min(2, max(0, \Xmke\Xnova\Http\Request::int('u', 1, 'post')))", (string) file_get_contents("{$root}/src/Controller/NotesController.php"));
         self::assertStringContainsString("Request::int('id', 0, 'post')", (string) file_get_contents("{$root}/src/Controller/Admin/AddMoneyController.php"));
     }
+
+    public function testNoGameLogicRunsWhileMigrationsArePending(): void
+    {
+        // Administrators reach admin/migrations on an old database: fleets and missiles must not
+        // be processed with queries written for the new schema (HTTP 500 before the migration).
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/Http/Kernel.php');
+        self::assertStringContainsString('if (empty($user) || $route->light || $migrationsPending) {', $source);
+    }
 }
