@@ -3,7 +3,7 @@
  *
  * xnCountdown(id, seconds[, doneHtml[, hideId]]) shows the time left as h:mm:ss in the element
  * and, once it has elapsed, "-" or the given HTML; the element hideId (e.g. a cancel button that
- * no longer applies) is hidden at that moment.
+ * no longer applies) is hidden as soon as the time left reaches 0:00:00.
  */
 (() => {
     'use strict';
@@ -17,15 +17,18 @@
         const end = Date.now() + Number(seconds) * 1000;
         const tick = () => {
             const left = Math.round((end - Date.now()) / 1000);
+            // Hidden from 0:00:00 on: nothing is left to cancel once the time shown is zero.
+            if (left <= 0) {
+                const hidden = hideId ? document.getElementById(hideId) : null;
+                if (hidden !== null) {
+                    hidden.hidden = true;
+                }
+            }
             if (left < 0) {
                 if (doneHtml === undefined) {
                     element.textContent = '-';
                 } else {
                     element.innerHTML = doneHtml;
-                }
-                const hidden = hideId ? document.getElementById(hideId) : null;
-                if (hidden !== null) {
-                    hidden.hidden = true;
                 }
                 return;
             }

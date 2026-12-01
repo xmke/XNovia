@@ -61,6 +61,8 @@ final class ResearchLabRuleTest extends TestCase
         $template = (string) file_get_contents("{$root}/templates/OpenGame/buildings_research_script.tpl");
         self::assertStringContainsString('<form id="brp-cancel"', $template);
         self::assertStringContainsString("{{continue}}</a>', 'brp-cancel');", $template);
-        self::assertStringContainsString('hidden.hidden = true;', (string) file_get_contents("{$root}/scripts/countdown.js"));
+        $script = (string) file_get_contents("{$root}/scripts/countdown.js");
+        // Hidden as soon as 0:00:00 is shown, not one second later.
+        self::assertMatchesRegularExpression('~if \(left <= 0\) \{\s*const hidden~', $script);
     }
 }
