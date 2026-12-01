@@ -1,0 +1,160 @@
+# Publishes the Docker images of XNovia to Docker Hub with an incremented version.
+#
+# Every push to main (or a manual run, which lets you choose major/minor/patch) increments
+# VERSION, builds the three images for amd64 and arm64, pushes them, then commits VERSION, tags
+# the commit vX.Y.Z and creates the GitHub release:
+#   maxkeb/xnovia:X.Y.Z  maxkeb/xnovia:X.Y  maxkeb/xnovia:latest          (Apache, default)
+#   maxkeb/xnovia:X.Y.Z-fpm    maxkeb/xnovia:latest-fpm                    (PHP-FPM)
+#   maxkeb/xnovia:X.Y.Z-nginx  maxkeb/xnovia:latest-nginx                  (nginx for the fpm image)
+#
+# Repository settings:
+#   secrets   DOCKERHUB_USERNAME, DOCKERHUB_TOKEN (Docker Hub access token with write access)
+#             RELEASE_TOKEN (optional) token allowed to push to a protected main branch
+#   variables DOCKERHUB_REPOSITORY (optional, default maxkeb/xnovia)
+# See help/tech/docker.md.
+
+name: Publish Docker images
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'help/**'
+      - '**.md'
+      - 'LICENCE'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Part of the version to increment
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
+
+env:
+  IMAGE: ${{ vars.DOCKERHUB_REPOSITORY || 'maxkeb/xnovia' }}
+
+jobs:
+  publish:
+    # The release commit itself must not start another release.
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+
+      - name: Check the PHP syntax
+        run: |
+          docker run --rm -v "$PWD:/app" -w /app php:8.5-cli sh -c \
+            'find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 -P4 php -l > /dev/null'
+
+      - name: Increment the version
+        id: version
+        run: |
+          current=$(tr -d '[:space:]' < VERSION)
+          # Never go below the newest release tag (VERSION may lag behind if edited by hand).
+          latest_tag=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1 | sed 's/^v//')
+          if [ -n "$latest_tag" ] && [ "$(printf '%s\n%s\n' "$current" "$latest_tag" | sort -V | tail -1)" = "$latest_tag" ]; then
+            current=$latest_tag
+          fi
+          IFS=. read -r major minor patch <<< "$current"
+          case "${{ inputs.bump || 'patch' }}" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            *)     patch=$((patch + 1)) ;;
+          esac
+          version="$major.$minor.$patch"
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::Tag v$version already exists."
+            exit 1
+          fi
+          echo "$version" > VERSION
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=$major.$minor" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version (previous $current)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push the Apache image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: apache
+          platforms: linux/amd64,linux/arm64
+          build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}:${{ steps.version.outputs.minor }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha,scope=apache
+          cache-to: type=gha,mode=max,scope=apache
+
+      - name: Build and push the PHP-FPM image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: fpm
+          platforms: linux/amd64,linux/arm64
+          build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-fpm
+            ${{ env.IMAGE }}:latest-fpm
+          cache-from: type=gha,scope=fpm
+          cache-to: type=gha,mode=max,scope=fpm
+
+      - name: Build and push the nginx image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: nginx
+          platforms: linux/amd64,linux/arm64
+          build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-nginx
+            ${{ env.IMAGE }}:latest-nginx
+          cache-from: type=gha,scope=nginx
+          cache-to: type=gha,mode=max,scope=nginx
+
+      - name: Commit and tag the version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION
+          git commit -m "Release $VERSION [skip release] [skip ci]"
+          git tag -a "v$VERSION" -m "XNovia $VERSION"
+          git push origin "HEAD:${{ github.ref_name }}" "v$VERSION"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --title "XNovia $VERSION" --generate-notes --notes "Docker images:
+          - \`${IMAGE}:$VERSION\` (Apache)
+          - \`${IMAGE}:$VERSION-fpm\` and \`${IMAGE}:$VERSION-nginx\` (nginx + PHP-FPM)
+
+          Update: \`docker/update.sh $VERSION\` (see help/tech/docker.md)."
