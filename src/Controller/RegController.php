@@ -23,6 +23,9 @@ final class RegController implements \Xmke\Xnova\Http\Controller
         Language::load('reg');
 
         if ($_POST) {
+            if (!\Xmke\Xnova\Security\RateLimit::hit(['register:address:' . \Xmke\Xnova\Security\RateLimit::address() => 20], 3600)) {
+                \Xmke\Xnova\Security\RateLimit::refuse(3600);
+            }
             $errors = 0;
             $errorlist = "";
             foreach (['email', 'planet', 'character', 'passwrd', 'rgt'] as $field) {

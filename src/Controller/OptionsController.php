@@ -133,6 +133,10 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
 
         $checkPassword = $emailChanged || $passwordChanged;
         $currentPassword = $input['db_password'] ?? null;
+        // A stolen session must not allow guessing the password it does not know.
+        if ($checkPassword && !\Xmke\Xnova\Security\RateLimit::hit(['password-check:' . (int) $user['id'] => 10], 900)) {
+            \Xmke\Xnova\Security\RateLimit::refuse();
+        }
         if ($checkPassword && (!is_string($currentPassword) || !Authentication::verify($currentPassword, $user['password']))) {
             return 'options_current_password_required';
         }

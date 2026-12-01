@@ -270,4 +270,6 @@ $lang['banned_account_until'] = "Your account is suspended until %s.";
 $lang['sys_update_pending'] = "The game is being updated. Please come back in a few minutes.";
 $lang['sys_update_pending_admin'] = "The database must be updated for this version of the game. Apply the update in <a href=\"index.php?page=admin/migrations\">Administration → Database migrations</a> or run <code>php install/cli.php</code>.";
 
+$lang['sys_too_many_requests'] = "Too many attempts. Please wait a few minutes and try again.";
+$lang['sys_too_many_requests_title'] = "Too many attempts";
 ?>

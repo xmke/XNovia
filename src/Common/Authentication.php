@@ -53,30 +53,10 @@ final class Authentication
 
     public static function allowLoginAttempt(string $username, string $address): bool
     {
-        $limits = [
-            hash('sha256', 'account:' . mb_strtolower($username, 'UTF-8')) => 15,
-            hash('sha256', 'address:' . $address) => 100,
-        ];
-        ksort($limits);
-        $now = time();
-        if (random_int(1, 100) === 1) {
-            Database::query('DELETE FROM {{table}} WHERE expires_at <= ? LIMIT 500', 'auth_attempts', [$now]);
-        }
-        return Database::transaction(static function () use ($limits, $now): bool {
-            $allowed = true;
-            foreach ($limits as $bucket => $limit) {
-                Database::query(
-                    'INSERT INTO {{table}} (bucket, attempts, expires_at) VALUES (?, 1, ?)
-                     ON DUPLICATE KEY UPDATE
-                     attempts = IF(expires_at <= ?, 1, LEAST(attempts + 1, ?)),
-                     expires_at = IF(expires_at <= ?, ?, expires_at)',
-                    'auth_attempts', [$bucket, $now + 900, $now, $limit + 1, $now, $now + 900]
-                );
-                $row = Database::fetch('SELECT attempts FROM {{table}} WHERE bucket = ?', 'auth_attempts', [$bucket]);
-                $allowed = $allowed && (int) $row['attempts'] <= $limit;
-            }
-            return $allowed;
-        });
+        return \Xmke\Xnova\Security\RateLimit::hit([
+            'account:' . mb_strtolower($username, 'UTF-8') => 15,
+            'address:' . $address => 100,
+        ]);
     }
 
     public static function mailCode(string $address, string $subject, string $instructions, #[\SensitiveParameter] string $code): bool

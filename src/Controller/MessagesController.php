@@ -94,6 +94,9 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         					$error++;
         					$parse["error_label"] = $lang['mess_no_text'];
         				}
+        				if ($error == 0 && !\Xmke\Xnova\Security\RateLimit::hit(['message:' . (int) $user['id'] => 30], 600)) {
+        					\Xmke\Xnova\Security\RateLimit::refuse(600);
+        				}
         				if ($error == 0) {
         					$Owner   = $OwnerID;
         					$Sender  = $user['id'];

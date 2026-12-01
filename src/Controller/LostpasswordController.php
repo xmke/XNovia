@@ -24,6 +24,10 @@ final class LostpasswordController implements \Xmke\Xnova\Http\Controller
         $notice = '';
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Csrf::requirePost();
+            // Codes cannot be guessed, but each address may only try a few; requests send mails.
+            if (!\Xmke\Xnova\Security\RateLimit::hit(['pwreset:address:' . \Xmke\Xnova\Security\RateLimit::address() => 20], 900)) {
+                \Xmke\Xnova\Security\RateLimit::refuse();
+            }
             if (($_POST['action'] ?? '') === 'reset') {
                 $token = $_POST['reset_code'] ?? null;
                 $password = $_POST['password'] ?? null;
@@ -61,7 +65,8 @@ final class LostpasswordController implements \Xmke\Xnova\Http\Controller
                 } elseif (is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     $account = Database::fetch('SELECT id, verified_email, password FROM {{table}} WHERE verified_email = ? LIMIT 1', 'users', [$email]);
                 }
-                if ($account !== null && filter_var($account['verified_email'], FILTER_VALIDATE_EMAIL)) {
+                if ($account !== null && filter_var($account['verified_email'], FILTER_VALIDATE_EMAIL)
+                    && \Xmke\Xnova\Security\RateLimit::hit(['pwreset:account:' . $account['id'] => 3], 3600)) {
                     $recent = Database::fetch(
                         "SELECT 1 FROM {{table}} WHERE user_id = ? AND purpose = 'reset' AND expires_at > ?",
                         'auth_tokens', [$account['id'], time() + 1500]
