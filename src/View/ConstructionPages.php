@@ -482,6 +482,7 @@ final class ConstructionPages
             }
         }
 
+        $BuildQueue = '';
         if (!empty($currentPlanet['b_hangar_id'])) { //@todo fix this
             $data = array();
             foreach ($shipyard->getQueue() as $item) {
@@ -590,6 +591,7 @@ final class ConstructionPages
             }
         }
 
+        $BuildQueue = '';
         if (!empty($currentPlanet['b_hangar_id'])) { //@todo fix this
             $data = array();
             foreach ($shipyard->getQueue() as $item) {

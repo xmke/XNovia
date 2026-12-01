@@ -17,6 +17,9 @@ final class Shipyard
 
     private $_now = 0;
 
+    /** Start time of the unit in progress (b_hangar), saved with the queue. */
+    private int $_start = 0;
+
     /** @var array<int, int> units completed since the last save, element => count */
     private array $_built = [];
 
@@ -52,6 +55,7 @@ final class Shipyard
         $this->_queue = \Xmke\Xnova\Common\SerializedArray::decode($currentPlanet['b_hangar_id'] ?? null);
         $this->_storedQueue = isset($currentPlanet['b_hangar_id']) ? (string) $currentPlanet['b_hangar_id'] : null;
         $this->_storedStart = $currentPlanet['b_hangar'] ?? null;
+        $this->_start = (int) ($currentPlanet['b_hangar'] ?? 0);
 
         $this->_now = time();
     }
@@ -65,7 +69,8 @@ final class Shipyard
     {
         global $reslist, $resource;
 
-        $this->_currentPlanet['b_hangar_id'] = serialize($this->_queue);
+        $this->_queue = array_values($this->_queue);
+        $this->_currentPlanet['b_hangar_id'] = $this->_queue === [] ? '' : serialize($this->_queue);
 
         $sql = "UPDATE {{table}} AS planet SET ";
         $parameters = [];
@@ -89,14 +94,15 @@ $sql .=<<<SQL_EOF
   WHERE planet.id=? AND b_hangar_id <=> ? AND b_hangar <=> ?
   /*save*/
 SQL_EOF;
-        $saved = Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_now(), $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart])->rowCount() === 1;
+        $this->_currentPlanet['b_hangar'] = $this->_start;
+        $saved = Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart])->rowCount() === 1;
         // Units completed by another request at the same time are not counted twice.
         if ($saved && $this->_built !== []) {
             (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($this->_built)->apply((int) $this->_currentPlanet['id_owner']);
         }
         $this->_built = [];
         $this->_storedQueue = $this->_currentPlanet['b_hangar_id'];
-        $this->_storedStart = $this->_now();
+        $this->_storedStart = $this->_start;
 
         return $this->_currentPlanet;
     }
@@ -105,7 +111,8 @@ SQL_EOF;
     {
         global $reslist;
 
-        if (bccomp($qty, 0) <= 0) {
+        $qty = (int) $qty;
+        if ($qty <= 0) {
             return $this;
         }
 
@@ -117,15 +124,22 @@ SQL_EOF;
             return $this;
         }
 
+        // Never more than the resources of the planet pay for: no resource goes below zero.
         $qty = $this->_checkMaximumQuantity($shipId, $qty);
 
-        if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && bccomp($qty, MAX_FLEET_OR_DEFS_PER_ROW) > 0) {
+        if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $qty > MAX_FLEET_OR_DEFS_PER_ROW) {
             $qty = MAX_FLEET_OR_DEFS_PER_ROW;
+        }
+        if ($qty <= 0) {
+            return $this;
         }
 
         $resourcesUsed = $this->_updateResources($shipId, $qty);
-        $buildTime = $this->getBuildTime($shipId, $qty);
 
+        // An empty queue starts now (b_hangar may hold the end of an old order).
+        if ($this->_queue === []) {
+            $this->_start = $this->_now();
+        }
         $this->_queue[] = array(
             'ship_id'    => $shipId,
             'qty'        => $qty,
@@ -135,7 +149,7 @@ SQL_EOF;
 
         foreach ($this->_resourcesTypes as $resourceType) {
             if(isset($this->_currentPlanet[$resourceType]) && isset($resourcesUsed[$resourceType])){
-                $this->_currentPlanet[$resourceType] = bcsub($this->_currentPlanet[$resourceType], $resourcesUsed[$resourceType]);
+                $this->_currentPlanet[$resourceType] = max(0, (float) $this->_currentPlanet[$resourceType] - $resourcesUsed[$resourceType]);
             }
         }
 
@@ -146,29 +160,31 @@ SQL_EOF;
     {
         global $resource;
 
-        $elapsedTime = $this->_now() - $this->_currentPlanet['b_hangar'];
+        // Seconds spent since the start of the unit in progress (b_hangar).
+        $elapsedTime = (float) max(0, $this->_now() - $this->_start);
 
         foreach ($this->_queue as $id => &$element) {
-            $buildTime = $this->getBuildTime($element['ship_id'], $element['qty']);
-
-            if ($elapsedTime >= $buildTime) {
-                $this->_currentPlanet[$resource[$element['ship_id']]] = bcadd($this->_currentPlanet[$resource[$element['ship_id']]], $element['qty']);
-                $this->_built[(int) $element['ship_id']] = ($this->_built[(int) $element['ship_id']] ?? 0) + (int) $element['qty'];
-                $elapsedTime -= $buildTime;
+            $column = $resource[$element['ship_id']];
+            $qty = (int) $element['qty'];
+            $unitTime = (float) $this->getBuildTime($element['ship_id'], 1);
+            $itemsBuilt = $unitTime > 0 ? min($qty, (int) floor($elapsedTime / $unitTime)) : $qty;
+            if ($itemsBuilt > 0) {
+                $this->_currentPlanet[$column] = (string) ((int) $this->_currentPlanet[$column] + $itemsBuilt);
+                $this->_built[(int) $element['ship_id']] = ($this->_built[(int) $element['ship_id']] ?? 0) + $itemsBuilt;
+                $elapsedTime -= $itemsBuilt * $unitTime;
+            }
+            if ($itemsBuilt === $qty) {
                 unset($this->_queue[$id]);
                 continue;
             }
-
-            $timeRatio = $elapsedTime / $buildTime;
-            $itemsBuilt = bcmul($timeRatio, $element['qty']);
-
+            $element['qty'] = $qty - $itemsBuilt;
             $element['updated_at'] = $this->_now();
-            $element['qty'] = bcsub($element['qty'], $itemsBuilt);
-            $this->_currentPlanet[$resource[$element['ship_id']]] = bcadd($this->_currentPlanet[$resource[$element['ship_id']]], $itemsBuilt);
-            $this->_built[(int) $element['ship_id']] = ($this->_built[(int) $element['ship_id']] ?? 0) + (int) $itemsBuilt;
             break;
         }
         unset($element);
+
+        // The time already spent on the unit in progress is kept for the next update.
+        $this->_start = $this->_queue === [] ? $this->_now() : $this->_now() - (int) floor($elapsedTime);
 
         return $this;
     }
@@ -211,36 +227,23 @@ SQL_EOF;
 
     protected function _checkMaximumQuantity($shipId, $qty)
     {
-        $max = $this->getMaximumBuildableElementsCount($shipId);
-
-        if (bccomp($qty, $max) > 0) {
-            return $max;
-        }
-
-        return $qty;
+        return max(0, min((int) $qty, (int) $this->getMaximumBuildableElementsCount($shipId)));
     }
 
     public function getMaximumBuildableElementsCount($shipId)
     {
         global $pricelist, $resource;
 
-        $resources = array(
-            Element::RESOURCE_METAL,
-            Element::RESOURCE_CRYSTAL,
-            Element::RESOURCE_DEUTERIUM,
-            Element::RESOURCE_ENERGY
-            );
-
-        $qty = 0;
-        foreach ($resources as $resourceId) {
-            if (isset($pricelist[$shipId]) && isset($pricelist[$shipId][$resourceId]) && $pricelist[$shipId][$resourceId] > 0) {
-                $maxQty = bcdiv($this->_currentPlanet[$resourceId], $pricelist[$shipId][$resourceId]);
-
-                if (bccomp($maxQty, $qty) > 0) {
-                    $qty = $maxQty;
-                }
+        // As many units as the scarcest resource pays for (energy is not a stock and costs nothing here).
+        $qty = null;
+        foreach ($this->_resourcesTypes as $resourceId) {
+            $price = (float) ($pricelist[$shipId][$resourceId] ?? 0);
+            if ($price > 0) {
+                $affordable = (int) floor(max(0.0, (float) ($this->_currentPlanet[$resourceId] ?? 0)) / $price);
+                $qty = $qty === null ? $affordable : min($qty, $affordable);
             }
         }
+        $qty ??= 0;
 
         $limitedElementsQty = array(
             Element::ID_DEFENSE_SMALL_SHIELD_DOME      => array(
@@ -265,25 +268,17 @@ SQL_EOF;
                 )
             );
 
-        if (in_array($shipId, array_keys($limitedElementsQty))) {
+        if (isset($limitedElementsQty[$shipId])) {
+            // Room left: the limit minus the units owned and those already in the queue.
+            $room = (int) $limitedElementsQty[$shipId]['limit'] - (int) $limitedElementsQty[$shipId]['current'];
             foreach ($this->_queue as $element) {
-                if ($element['ship_id'] != $shipId) {
-                    continue;
-                }
-
-                $limitedElementsQty[$shipId]['requested'] = bcadd($limitedElementsQty[$shipId]['requested'], $element['qty']);
-                if (bccomp($limitedElementsQty[$shipId]['requested'], $limitedElementsQty[$shipId]['limit']) >= 0) {
-                    return 0;
+                if ($element['ship_id'] == $shipId) {
+                    $room -= (int) $element['qty'];
                 }
             }
-            if (bccomp($limitedElementsQty[$shipId]['current'], $limitedElementsQty[$shipId]['limit']) >= 0) {
-                return 0;
-            }
-            if (bccomp($qty, $limitedElementsQty[$shipId]['limit']) >= 0) {
-                return $limitedElementsQty[$shipId]['limit'];
-            }
+            $qty = min($qty, max(0, $room));
         }
-        
+
         return $qty;
     }
 
@@ -294,7 +289,7 @@ SQL_EOF;
         $resourcesUsed = array();
         foreach ($this->_resourcesTypes as $resourceId) {
             if (isset($pricelist[$shipId]) && isset($pricelist[$shipId][$resourceId]) && $pricelist[$shipId][$resourceId] > 0) {
-                $resourcesUsed[$resourceId] = bcmul($pricelist[$shipId][$resourceId], $qty);
+                $resourcesUsed[$resourceId] = (float) $pricelist[$shipId][$resourceId] * (int) $qty;
             }
         }
 
