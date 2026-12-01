@@ -29,7 +29,7 @@
  */
 
 define('ADMINEMAIL', "admin@xnova-ng.org");
-define('GAMEURL', "http://".$_SERVER['HTTP_HOST']."/");
+define('GAMEURL', 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/');
 
 // Size of the universe
 define('MAX_GALAXY_IN_WORLD', 9);

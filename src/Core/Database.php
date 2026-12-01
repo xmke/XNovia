@@ -54,7 +54,7 @@ final class Database
     private static function connection(): PDO
     {
         if (self::$connection === null) {
-            $config = require dirname(__DIR__, 2) . '/config.php';
+            $config = Config::installation();
             $database = $config['global']['database'];
             $options = $database['options'];
             self::$tablePrefix = (string) $database['table_prefix'];

@@ -1,4 +1,4 @@
-<form action="buildings.php?mode=research" method="post">
+<form action="index.php?page=buildings&mode=research" method="post">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
     <input type="hidden" name="tech" value="{{tech_id}}">
     <button type="submit" name="cmd" value="cancel">{{cancel}}</button>
@@ -15,7 +15,7 @@ function t(){
 	m  = 0;
 	h  = 0;
 	if ( s < 0 ) {
-		brp.innerHTML = '{{ready}}<br><a href=buildings.php?mode=research&cp={{tech_home}}>{{continue}}</a>';
+		brp.innerHTML = '{{ready}}<br><a href=index.php?page=buildings&mode=research&cp={{tech_home}}>{{continue}}</a>';
 	} else {
 		if ( s > 59 ) { m = Math.floor( s / 60 ); s = s - m * 60; }
 		if ( m > 59 ) { h = Math.floor( m / 60 ); m = m - h * 60; }

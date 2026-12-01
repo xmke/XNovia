@@ -1,5 +1,5 @@
 <br>
-<form action="ElementQueueFixer.php" method="post">
+<form action="index.php?page=admin/ElementQueueFixer" method="post">
 <table width="600">
 <tr>
 	<td class="c">{{adm_cleaner_title}}</td>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\View;
 
+use Xmke\Xnova\Http\Kernel;
+
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Security\Csrf;
@@ -65,10 +67,11 @@ final class Page
     {
         global $user;
 
-        if (defined('IN_INSTALL') || (defined('LOGIN') && LOGIN) || empty($user['id'])) {
+        $route = Kernel::route();
+        if (defined('IN_INSTALL') || $route === null || $route->loginPage || empty($user['id'])) {
             return null;
         }
-        if (!defined('IN_ADMIN')) {
+        if (!$route->admin) {
             return LeftMenu::game($user);
         }
         return (int) $user['authlevel'] > LEVEL_PLAYER ? LeftMenu::admin($user) : null;
@@ -82,7 +85,7 @@ final class Page
         $data['title'] = $title;
         $data['body_class'] = $bodyClass;
         $data['page_language'] = Language::resolve($user['lang'] ?? null);
-        $data['defined_login'] = defined('LOGIN') && LOGIN;
+        $data['defined_login'] = Kernel::route()?->loginPage ?? false;
         $data['-meta-'] = '';
         $data['-body-'] = $template === 'simple_header' ? '' : '<body>';
         return Template::render($template, $data);

@@ -2,7 +2,7 @@
 <br><br>
 <h2><span style="font-size:x-large">{{ResetPass}}</span><br>{{servername}}</h2>
 {{#notice}}<p>{{notice}}</p>{{/notice}}
-<form action="?action=1" method="post">
+<form action="index.php?page=lostpassword&action=1" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="400">
 <tbody><tr>
@@ -21,14 +21,14 @@
          <th colspan="2"><input value="{{ButtonSendPass}}" type="submit"></th>
       </tr>
            <tr>
-             <th colspan="2"><a href="login.php">{{pwreset_back_home}}</a></th>
+             <th colspan="2"><a href="index.php?page=login">{{pwreset_back_home}}</a></th>
            </tr>
     </tbody></table>
        
 
     </form>
 
-    <form action="lostpassword.php" method="post">
+    <form action="index.php?page=lostpassword" method="post">
         <input type="hidden" name="csrf_token" value="{{csrf_token}}">
         <input type="hidden" name="action" value="reset">
         <p><label>{{email_code_received}} <input name="reset_code" required minlength="64" maxlength="64" autocomplete="one-time-code"></label></p>

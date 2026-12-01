@@ -40,6 +40,7 @@ final class TopNavigation
                 }
             }
             $parse['planetlist'] = $PlanetList;
+            $parse['current_page'] = \Xmke\Xnova\Http\Kernel::routeName();
             $energy = Format::number($CurrentPlanet["energy_max"] + $CurrentPlanet["energy_used"]) . "/" . Format::number($CurrentPlanet["energy_max"]);
             // Energie
             if (($CurrentPlanet["energy_max"] + $CurrentPlanet["energy_used"]) < 0) {
@@ -71,7 +72,7 @@ final class TopNavigation
 
             // Message
             if ($CurrentUser['new_message'] > 0) {
-                $parse['message'] = "<a href=\"messages.php\">[ ". $CurrentUser['new_message'] ." ]</a>";
+                $parse['message'] = "<a href=\"index.php?page=messages\">[ ". $CurrentUser['new_message'] ." ]</a>";
             } else {
                 $parse['message'] = "0";
             }

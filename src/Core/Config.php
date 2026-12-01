@@ -48,6 +48,30 @@ final class Config
         }
     }
 
+    /**
+     * Path of the installation settings (database access): config/config.php, or the
+     * config.php of older installations at the root of the game.
+     */
+    public static function path(): string
+    {
+        $root = dirname(__DIR__, 2);
+        $file = $root . '/config/config.php';
+        return !is_file($file) && is_file($root . '/config.php') ? $root . '/config.php' : $file;
+    }
+
+    /** Whether the game is installed (the settings file exists and is not empty). */
+    public static function exists(): bool
+    {
+        $file = self::path();
+        return is_file($file) && filesize($file) > 0;
+    }
+
+    /** @return array<string, mixed> installation settings */
+    public static function installation(): array
+    {
+        return require self::path();
+    }
+
     private static function cacheFile(): string
     {
         return dirname(__DIR__, 2) . '/cache/config.json';

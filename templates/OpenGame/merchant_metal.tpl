@@ -19,7 +19,7 @@ function calcul() {
 </script>
 <br>
 <center>
-<form id="marchand" action="merchant.php" method="post">
+<form id="marchand" action="index.php?page=merchant" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <input type="hidden" name="ress" value="metal">
 <table width="569">

@@ -28,8 +28,8 @@
  *
  */
 
-$lang['cookies']['Error1'] = 'Error cookies! There are several uses of the name! <a href=login.php> Login </ a> Please delete your cookies. In case of problems contact the admin';
-$lang['cookies']['Error2'] = 'Error cookies! Your cookie does not match with the user! <a href=login.php> Login </ a> Please delete your cookies. In case of problems contact the admin';
-$lang['cookies']['Error3'] = 'Error cookies! Session error, you must reconnect! <a href=login.php> Login </ a> Please delete your cookies. In case of problems contact the admin';
+$lang['cookies']['Error1'] = 'Error cookies! There are several uses of the name! <a href=index.php?page=login> Login </ a> Please delete your cookies. In case of problems contact the admin';
+$lang['cookies']['Error2'] = 'Error cookies! Your cookie does not match with the user! <a href=index.php?page=login> Login </ a> Please delete your cookies. In case of problems contact the admin';
+$lang['cookies']['Error3'] = 'Error cookies! Session error, you must reconnect! <a href=index.php?page=login> Login </ a> Please delete your cookies. In case of problems contact the admin';
 
 ?>

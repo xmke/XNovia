@@ -1,5 +1,5 @@
 <br>
-<form action="ClearTplCache.php" method="post">
+<form action="index.php?page=admin/ClearTplCache" method="post">
 <table width="600">
 <tr>
 	<td class="c">{{adm_cache_title}}</td>

@@ -1,11 +1,11 @@
 <script src="scripts/time.js"></script>
 <br>
 <table width="519">
-	<tr><td class="c" colspan="4"><a href="overview.php?mode=renameplanet" title="{{Planet_menu}}">{{Planet}} "{{planet_name}}"</a> ({{user_username}})</td></tr>
+	<tr><td class="c" colspan="4"><a href="index.php?page=overview&mode=renameplanet" title="{{Planet_menu}}">{{Planet}} "{{planet_name}}"</a> ({{user_username}})</td></tr>
 
 {{#user_unreadMails}}
 	<tr>
-		<th colspan="4"><a href="messages.php">{{user_unreadMails_label}}</a></th></tr>
+		<th colspan="4"><a href="index.php?page=messages">{{user_unreadMails_label}}</a></th></tr>
 {{/user_unreadMails}}
 
 
@@ -40,12 +40,12 @@
 	<tr><th>{{Temperature}}</th>
 	<th colspan="3">{{ov_temp_from}} {{planet_temp_min}}{{ov_temp_unit}} {{ov_temp_to}} {{planet_temp_max}}{{ov_temp_unit}}</th></tr>
 	<tr><th>{{Position}}</th>
-	<th colspan="3"><a href="galaxy.php?mode=0&galaxy={{galaxy_galaxy}}&system={{galaxy_system}}">[{{galaxy_galaxy}}:{{galaxy_system}}:{{galaxy_planet}}]</a></th></tr>
+	<th colspan="3"><a href="index.php?page=galaxy&mode=0&galaxy={{galaxy_galaxy}}&system={{galaxy_system}}">[{{galaxy_galaxy}}:{{galaxy_system}}:{{galaxy_planet}}]</a></th></tr>
 	<tr><th>{{ov_local_cdr}}</th>
 	<th colspan="3">{{Metal}} : {{metal_debris}} / {{Crystal}} : {{crystal_debris}}
 	
 	{{#has_debrisField}}
-	&nbsp;-&nbsp;<form action="quickfleet.php" method="post" style="display:inline">
+	&nbsp;-&nbsp;<form action="index.php?page=quickfleet" method="post" style="display:inline">
         <input type="hidden" name="csrf_token" value="{{recycle_csrf}}">
         <input type="hidden" name="mode" value="8">
         <input type="hidden" name="g" value="{{galaxy_galaxy}}">
@@ -67,7 +67,7 @@
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{player_points_tech}}</b></td></tr>
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{ov_pts_total}} :</b></td>
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{total_points}}</b></td></tr>
-		<tr><td colspan="2" align="center" width="100%" style="background-color: transparent;"><b>({{Rank}} <a href="stat.php?range={{u_user_rank}}">{{user_rank}}</a> {{of}} {{max_users}})</b></td></tr></tbody></table></th></tr>
+		<tr><td colspan="2" align="center" width="100%" style="background-color: transparent;"><b>({{Rank}} <a href="index.php?page=stat&range={{u_user_rank}}">{{user_rank}}</a> {{of}} {{max_users}})</b></td></tr></tbody></table></th></tr>
 	<tr><th>{{Raids}}</th>
 	<th colspan="3"><table border="0" width="100%"><tbody><tr>
 		<td align="right" width="50%" style="background-color: transparent;"><b>{{NumberOfRaids}} :</b></td>

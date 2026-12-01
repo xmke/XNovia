@@ -15,7 +15,7 @@ if ($argc > 2 || ($argc === 2 && $argv[1] !== '--apply')) {
 }
 
 try {
-    $config = (require __DIR__ . '/../config.php')['global']['database'];
+    $config = \Xmke\Xnova\Core\Config::installation()['global']['database'];
     $options = $config['options'];
     $connection = Database::connect($options['hostname'], $options['username'], $options['password'], $options['database']);
     $plan = unicodeMigrationPlan($connection, $config['table_prefix']);

@@ -1,7 +1,7 @@
 <div id="main">
 <div id="login">
 <div id="login_input">
-<form name="formular" action="login.php" method="post">
+<form name="formular" action="index.php?page=login" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="400" border="0" cellpadding="0" cellspacing="0">
 <tbody>
@@ -16,7 +16,7 @@
 	</td>
 </tr><tr>
 	<td style="padding-right: 4px;">
-		<a href="lostpassword.php">{{PasswordLost}}</a>
+		<a href="index.php?page=lostpassword">{{PasswordLost}}</a>
 	</td>
 </tr>
 </tbody>
@@ -25,9 +25,9 @@
 </div>
 </div>
 <div id="mainmenu" style="margin-top: 20px;">
-<a href="reg.php">{{log_reg}}</a>
+<a href="index.php?page=reg">{{log_reg}}</a>
 <a href="{{forum_url}}">Forum</a>
-<a href="contact.php">Contact</a>
+<a href="index.php?page=contact">Contact</a>
 </div>
 <div id="rightmenu" class="rightmenu">
 <div id="title">{{log_welcome}} {{servername}}</div>
@@ -37,7 +37,7 @@
 <div style="text-align: left;"><strong>{{servername}}</strong> {{{log_desc}}} {{servername}}.
 </div>
 </div>
-<div id="register" class="bigbutton" onclick="document.location.href='reg.php';"><span style="color:#cc0000">{{log_toreg}}</span></div>
+<div id="register" class="bigbutton" onclick="document.location.href='index.php?page=reg';"><span style="color:#cc0000">{{log_toreg}}</span></div>
 <div id="text2">
 <div id="text3">
 <center><b><span style="color:#00cc00">{{log_online}}: </span>

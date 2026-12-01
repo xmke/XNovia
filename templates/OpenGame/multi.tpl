@@ -1,7 +1,7 @@
 <center>
 
     <h2>{{Declaration}}</h2>
-       <form method="post" action="multi.php?mode=add">
+       <form method="post" action="index.php?page=multi&mode=add">
        <table>
          <tr>
             <td>{{DeclarationText}}</td>

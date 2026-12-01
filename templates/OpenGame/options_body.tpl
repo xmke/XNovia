@@ -1,7 +1,7 @@
 <center>
 <br><br>
 {{{language_form}}}
-<form action="options.php?mode=change" method="post">
+<form action="index.php?page=options&mode=change" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="519">
 <tbody>
@@ -21,7 +21,7 @@
 	<th><input name="newpass2"    size="20" maxlength="40" type="password"></th>
 </tr><tr>
 	<th><a title="{{emaildir_tip}}">{{emaildir}}</a></th>
-	<th><input name="db_email" maxlength="64" size="20" value="{{opt_mail1_data}}" type="email"> <a href="verify-email.php">{{options_verify_email}}</a></th>
+	<th><input name="db_email" maxlength="64" size="20" value="{{opt_mail1_data}}" type="email"> <a href="index.php?page=verify-email">{{options_verify_email}}</a></th>
 </tr><tr>
 	<td class="c" colspan="2">{{general_settings}}</td>
 </tr><tr>

@@ -156,7 +156,7 @@ function migrateAllianceRankKeys(PDO $connection, string $prefix): int
 
 if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     require_once __DIR__ . '/../db/mysql.php';
-    $config = require __DIR__ . '/../config.php';
+    $config = \Xmke\Xnova\Core\Config::installation();
     $database = $config['global']['database'];
     $options = $database['options'];
     $connection = Database::connect($options['hostname'], $options['username'], $options['password'], $options['database']);

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Http;
+
+/**
+ * A page: its controller and what the front controller prepares before running it.
+ */
+final readonly class Route
+{
+    /**
+     * @param class-string<Controller> $controller
+     * @param bool $admin administration page (admin layout and menu)
+     * @param bool $light skip the fleet processing and the planet loading (logout, cache tool)
+     * @param bool $loginPage the sign-in page (no side menu)
+     * @param bool $cli may also run from the command line: php index.php page=<name>
+     */
+    public function __construct(
+        public string $controller,
+        public Identity $identity = Identity::Required,
+        public bool $admin = false,
+        public bool $light = false,
+        public bool $loginPage = false,
+        public bool $cli = false,
+    ) {
+    }
+}

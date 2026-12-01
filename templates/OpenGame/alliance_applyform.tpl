@@ -1,7 +1,7 @@
 <br>
 <h1>{{{Send_Apply}}}</h1>
 
-<form action="alliance.php?mode=apply&allyid={{{allyid}}}" method="POST">
+<form action="index.php?page=alliance&mode=apply&allyid={{{allyid}}}" method="POST">
 <table width="519">
 	<tr>
 	  <td class="c" colspan="2">{{{Write_to_alliance}}}</td>

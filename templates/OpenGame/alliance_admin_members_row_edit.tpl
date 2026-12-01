@@ -1,5 +1,5 @@
 <br>
-<form action="alliance.php?mode=admin&edit=members&id={{{id}}}" method="POST">
+<form action="index.php?page=alliance&mode=admin&edit=members&id={{{id}}}" method="POST">
     <input type="hidden" name="csrf_token" value="{{{csrf_token}}}">
 	<tr>
 	  <th colspan="3">{{{Rank_for}}}</th>

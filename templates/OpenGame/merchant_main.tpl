@@ -1,4 +1,4 @@
-<form action="merchant.php" method="post">
+<form action="index.php?page=merchant" method="post">
 <input type="hidden" name="action" value="2">
 <br>
 <table width="600">

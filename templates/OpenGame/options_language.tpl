@@ -1,4 +1,4 @@
-<form action="options.php?mode=language" method="post">
+<form action="index.php?page=options&mode=language" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="519">
     <tr><td class="c" colspan="2"><label for="options-language">{{options_language_label}}</label></td></tr>

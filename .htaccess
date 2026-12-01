@@ -1,7 +1,14 @@
 Options -Indexes -Includes -ExecCGI
 
-RedirectMatch 404 "(?i)/(?:\.git|cache|db|includes|language|src|templates|vendor)(?:/|$)"
+RedirectMatch 404 "(?i)/(?:\.git|cache|config|db|includes|language|src|templates|vendor)(?:/|$)"
 
 <FilesMatch "(?i)^(?:\..*|config\.php|composer\.(?:json|lock)|readme\.md|licence|agents\.md)$">
     Require all denied
 </FilesMatch>
+
+# Former one-script-per-page addresses (overview.php, admin/userlist.php...) go to the front controller.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(admin/)?([A-Za-z_-]+)\.php$ index.php?page=$1$2 [QSA,L]
+</IfModule>

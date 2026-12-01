@@ -1,6 +1,6 @@
 <br><br>
 <h2>{{adm_rz_ttle}}</h2>
-<form action="reset_universe.php" method="post">
+<form action="index.php?page=admin/reset_universe" method="post">
 <input type="hidden" name="mode" value="reset">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="500">

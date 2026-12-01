@@ -39,8 +39,8 @@ $lang['Error'] = "Erreur";
 $lang['changue_pass'] = "Changer de mot de passe";
 $lang['Download'] = "Télécharger";
 $lang['Search'] = "Chercher";
-$lang['succeful_changepass'] = "Le mot de passe a bien été changé.<br /><a href=\"login.php\" target=\"_top\">Retour</a>";
-$lang['succeful_save'] = "Les changements ont été sauvegardé.<br /><a href=\"options.php\">Retour</a>";
+$lang['succeful_changepass'] = "Le mot de passe a bien été changé.<br /><a href=\"index.php?page=login\" target=\"_top\">Retour</a>";
+$lang['succeful_save'] = "Les changements ont été sauvegardé.<br /><a href=\"index.php?page=options\">Retour</a>";
 $lang['Options'] = 'Options';
 
 // Form

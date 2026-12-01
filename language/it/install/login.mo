@@ -32,7 +32,7 @@
 $lang['Login'] = 'Login';
 $lang['User_name'] = 'Nome:';
 $lang['Password'] = 'Password:';
-$lang['Please_Login'] = 'Grazie <a href="login.php" target="_main">per essersi loggato...</a>';
+$lang['Please_Login'] = 'Grazie <a href="index.php?page=login" target="_main">per essersi loggato...</a>';
 $lang['Please_Wait'] = 'Attendere prego';
 $lang['Remember_me'] = 'Ricordami';
 $lang['Register'] = 'Registrazione';
@@ -40,8 +40,8 @@ $lang['Login_Error'] = 'Errore';
 $lang['PleaseWait'] = 'Attendere prego';
 
 $lang['Login_Ok'] = 'Login avvenuto con successo, <a href="./"><blink>redirection...</blink></a><br><center><img src="images/progressbar.gif"></center>';
-$lang['Login_FailPassword'] = 'Password errata<br /><a href="login.php" target="_top">Iindietro</a>';
-$lang['Login_FailUser'] = 'Questo giocatore non esiste.<br><a href=login.php>Iindietro</a>';
+$lang['Login_FailPassword'] = 'Password errata<br /><a href="index.php?page=login" target="_top">Iindietro</a>';
+$lang['Login_FailUser'] = 'Questo giocatore non esiste.<br><a href=index.php?page=login>Iindietro</a>';
 
 $lang['log_univ'] = 'Selezionare un universo!';
 $lang['log_reg'] = 'Iscrizioni';

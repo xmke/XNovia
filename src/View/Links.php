@@ -43,13 +43,13 @@ final class Links
         global $lang;
 
         return Html::escape($fleet['owner_name'] ?? '') . ' '
-            . '<a href="messages.php?mode=write&amp;id=' . (int) $fleet['fleet_owner'] . '">'
+            . '<a href="index.php?page=messages&mode=write&amp;id=' . (int) $fleet['fleet_owner'] . '">'
             . '<img src="skins/epicblue/img/m.gif" alt="' . $lang['ov_message'] . '" title="' . $lang['ov_message'] . '" border="0"></a>';
     }
 
     private static function coordinates(int $galaxy, int $system, int $planet, string $attributes = ''): string
     {
-        return '<a href="galaxy.php?mode=3&amp;galaxy=' . $galaxy . '&amp;system=' . $system . '"'
+        return '<a href="index.php?page=galaxy&mode=3&amp;galaxy=' . $galaxy . '&amp;system=' . $system . '"'
             . ($attributes === '' ? '' : ' ' . $attributes) . '>[' . $galaxy . ':' . $system . ':' . $planet . ']</a>';
     }
 }

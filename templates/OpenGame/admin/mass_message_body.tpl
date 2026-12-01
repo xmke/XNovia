@@ -1,5 +1,5 @@
 <br><br>
-<form action="?mode=change" method="post">
+<form action="index.php?page=admin/mass_message&mode=change" method="post">
 <table width="519">
 <tbody>
 <tr>

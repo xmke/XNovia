@@ -83,7 +83,7 @@ final class BuildingQueueView
 
     public static function actionForm(string $command, int $listId, string $label): string
     {
-        return '<form action="buildings.php" method="post">'
+        return '<form action="index.php?page=buildings" method="post">'
             . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
             . '<input type="hidden" name="listid" value="' . $listId . '">'
             . '<button type="submit" name="cmd" value="' . htmlspecialchars($command) . '">'

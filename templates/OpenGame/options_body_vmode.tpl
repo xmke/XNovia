@@ -1,7 +1,7 @@
 <center>
 <br><br>
 {{{language_form}}}
-<form action="options.php?mode=exit" method="post">
+<form action="index.php?page=options&mode=exit" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="519">
     <tr><td class="c" colspan="2">{{options_vacation_active}} {{vacation_until}}</td></tr>

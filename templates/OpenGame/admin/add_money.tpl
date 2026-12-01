@@ -1,6 +1,6 @@
 <br><br>
 <h2>{{adm_am_ttle}}</h2>
-<form action="add_money.php" method="post">
+<form action="index.php?page=admin/add_money" method="post">
 <input type="hidden" name="mode" value="addit">
 <table width="305">
 <tbody>

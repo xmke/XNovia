@@ -31,7 +31,8 @@
 require_once dirname(__DIR__) . '/includes/error-reporting.php';
 header('Content-Type: text/html; charset=UTF-8');
 
-$configPath = dirname(__DIR__) . '/config.php';
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+$configPath = \Xmke\Xnova\Core\Config::path();
 $mode = is_string($_GET['mode'] ?? null) ? $_GET['mode'] : 'intro';
 $page = (int) ($_GET['page'] ?? 1);
 if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
@@ -139,6 +140,7 @@ switch ($mode) {
                 Page::adminMessage($message, $lang['ins_error']);
             }
 
+            @mkdir(dirname($configPath), 0750, true);
             $dz = fopen($configPath, 'c');
             if (!$dz || !flock($dz, LOCK_EX) || fstat($dz)['size'] !== 0) {
 	            header("Location: ?mode=ins&page=1&error=2");
@@ -190,7 +192,7 @@ switch ($mode) {
                 exit();
             }
 
-            $config = include(ROOT_PATH . 'config.php');
+            $config = include($configPath);
             $db_host   = $config['global']['database']['options']['hostname'];
             $db_user   = $config['global']['database']['options']['username'];
             $db_pass   = $config['global']['database']['options']['password'];
@@ -309,6 +311,7 @@ switch ($mode) {
                 Page::adminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
             }
 
+            @mkdir(dirname($configPath), 0750, true);
             $dz = fopen($configPath, 'c');
             if (!$dz || !flock($dz, LOCK_EX) || fstat($dz)['size'] !== 0) {
                 header("Location: ?mode=ins&page=1&error=2");

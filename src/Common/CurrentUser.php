@@ -24,7 +24,7 @@ final class CurrentUser
         Language::load('cookies');
         
         // Technologies are joined in so that no page needs a second query for them.
-        $qryless = defined('QRYLESS');
+        $qryless = \Xmke\Xnova\Http\Kernel::route()?->light ?? false;
         $fields = $qryless ? 'u.id, u.authlevel, u.banned, u.password, u.lang' : 'u.*, t.*';
         $techJoin = $qryless ? '' : ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id';
         $userData = null;

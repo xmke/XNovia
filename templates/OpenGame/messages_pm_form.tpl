@@ -9,7 +9,7 @@
 {{/message_sent}}
 <br />
 <center>
-<form action="messages.php?mode=write&id={{id}}" method="post">
+<form action="index.php?page=messages&mode=write&id={{id}}" method="post">
 <table width="519">
 <tr>
 	<td class="c" colspan="2">{{Send_message}}</td>

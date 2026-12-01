@@ -77,7 +77,7 @@ final class EspionageMission implements FleetMission
     		? "<font color=\"red\">" . $lang['sys_mess_spy_destroyed'] . "</font>"
     		: sprintf($lang['sys_mess_spy_lostproba'], $TargetChances);
 
-    	$AttackLink  = "<center><a href=\"fleet.php?galaxy=" . (int) $FleetRow['fleet_end_galaxy'] . "&system=" . (int) $FleetRow['fleet_end_system'];
+    	$AttackLink  = "<center><a href=\"index.php?page=fleet&galaxy=" . (int) $FleetRow['fleet_end_galaxy'] . "&system=" . (int) $FleetRow['fleet_end_system'];
     	$AttackLink .= "&planet=" . (int) $FleetRow['fleet_end_planet'] . "&planettype=" . (int) $FleetRow['fleet_end_type'] . "&target_mission=1\">" . $lang['type_mission'][1] . "</a></center>";
     	$MessageEnd  = "<center>" . $DestProba . "</center>";
 

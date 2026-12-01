@@ -1,0 +1,84 @@
+<?php
+
+// Legacy game code moved from includes/missile_impacts.php: values come from the database as strings,
+// so the file keeps PHP's coercive typing mode.
+
+namespace Xmke\Xnova\Game\Missile;
+
+use Xmke\Xnova\Core\Database;
+
+/**
+ * Interplanetary missiles reaching their target: defenses destroyed, points and report.
+ */
+final class MissileImpacts
+{
+    /**
+     * @param list<int|string> $ids iraks rows due (from DueEvents::find())
+     */
+    public static function process(array $ids, int $dueAt): void
+    {
+        global $lang;
+
+        foreach ($ids as $id) {
+            Database::transaction(static function () use ($id, $dueAt, $lang): void {
+                $missile = Database::fetch(
+                    'SELECT id, galaxy, `system`, planet, owner, target_id, missile_count, primary_target
+                     FROM {{table}} WHERE id = ? AND impact_time <= ? FOR UPDATE',
+                    'iraks', [$id, $dueAt]
+                );
+                if ($missile === null) {
+                    return;
+                }
+
+                $fields = [
+                    'missile_launcher', 'small_laser', 'big_laser', 'gauss_cannon', 'ion_cannon', 'plasma_cannon',
+                    'small_protection_shield', 'big_protection_shield', 'interplanetary_missile', 'interceptor_missile',
+                ];
+                $columns = implode(', ', $fields);
+                $target = Database::fetch(
+                    "SELECT id, name, {$columns} FROM {{table}}
+                     WHERE id_owner = ? AND galaxy = ? AND `system` = ? AND planet = ? AND planet_type = 1 AND destroyed = 0
+                     ORDER BY id LIMIT 1 FOR UPDATE",
+                    'planets', [$missile['target_id'], $missile['galaxy'], $missile['system'], $missile['planet']]
+                );
+                if ($target !== null && (int) $missile['missile_count'] > 0) {
+                    $defender = Database::fetch('SELECT defence_tech FROM {{table}} WHERE uid = ?', 'users_tech', [$missile['target_id']]);
+                    $attacker = Database::fetch('SELECT military_tech FROM {{table}} WHERE uid = ?', 'users_tech', [$missile['owner']]);
+                    $defences = array_map(static fn($field) => (int) $target[$field], $fields);
+                    $primary = (int) $missile['primary_target'];
+                    $impact = MissileAttack::resolve(
+                        (int) ($defender['defence_tech'] ?? 0), (int) ($attacker['military_tech'] ?? 0),
+                        (int) $missile['missile_count'], $defences, $primary >= 0 && $primary <= 7 ? $primary : 0
+                    );
+                    $assignments = [];
+                    $remaining = [];
+                    foreach ($fields as $index => $field) {
+                        $assignments[] = "`{$field}` = ?";
+                        // MySQL interprets an integer bound to an ENUM as its ordinal.
+                        $remaining[] = (string) (int) $impact['remaining'][$index];
+                    }
+                    Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE id = ?', 'planets', [...$remaining, $target['id']]);
+                    $elements = array_flip(\Xmke\Xnova\Game\GameData::columns());
+                    $before = $after = [];
+                    foreach ($fields as $index => $field) {
+                        $before[$elements[$field]] = $defences[$index];
+                        $after[$elements[$field]] = (int) $impact['remaining'][$index];
+                    }
+                    (new \Xmke\Xnova\Game\Score\ScoreChange())->losses($before, $after)->apply((int) $missile['target_id']);
+                    $destroyed = array_sum(array_slice($impact['destroyed'], 0, 9));
+                    $report = sprintf(
+                        $lang['missile_attack_report'],
+                        $missile['missile_count'], htmlspecialchars($target['name'] ?? ''), $impact['destroyed'][9], $destroyed
+                    );
+                    Database::query(
+                        "INSERT INTO {{table}} (message_owner, message_sender, message_time, message_type, message_from, message_subject, message_text)
+                         VALUES (?, 0, ?, 0, 'QG', 'Attaque de MIP', ?)",
+                        'messages', [$missile['target_id'], time(), $report]
+                    );
+                    Database::query('UPDATE {{table}} SET new_message = new_message + 1 WHERE id = ?', 'users', [$missile['target_id']]);
+                }
+                Database::query('DELETE FROM {{table}} WHERE id = ?', 'iraks', [$id]);
+            });
+        }
+    }
+}

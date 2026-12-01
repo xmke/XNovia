@@ -12,7 +12,7 @@
 			<td  class="header" valign="middle">
 				<select size="1" onChange="eval('location=\''+this.options[this.selectedIndex].value+'\'');">
 				{{#planetlist}}
-					<option {{#currentSelectedPlanet}}selected="selected"{{/currentSelectedPlanet}} value="?cp={{id}}&re=0">{{name}} [{{galaxy}}:{{system}}:{{planet}}]</option>
+					<option {{#currentSelectedPlanet}}selected="selected"{{/currentSelectedPlanet}} value="index.php?page={{current_page}}&amp;cp={{id}}&amp;re=0">{{name}} [{{galaxy}}:{{system}}:{{planet}}]</option>
 				{{/planetlist}}
 
 				</select>

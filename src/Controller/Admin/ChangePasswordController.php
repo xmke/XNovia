@@ -1,0 +1,46 @@
+<?php
+
+// Page code moved from admin/change_password.php: values come from requests and the database as strings,
+// so the file keeps PHP's coercive typing mode.
+
+namespace Xmke\Xnova\Controller\Admin;
+
+use Xmke\Xnova\Core\Database;
+
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\View\Template;
+
+final class ChangePasswordController implements \Xmke\Xnova\Http\Controller
+{
+    public function handle(): void
+    {
+        global $user, $lang, $MustacheEngine;
+
+        if ((int) $user['authlevel'] !== LEVEL_ADMIN) {
+            http_response_code(403);
+            Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+        }
+
+        Language::load('admin/change_password');
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+            Csrf::requirePost();
+        }
+        if (is_string($_POST['md5q'] ?? null) && $_POST['md5q'] !== '' && is_string($_POST['user'] ?? null)) {
+            $result = Database::query(
+                'UPDATE {{table}} SET password = ? WHERE username = ? AND authlevel < ?',
+                'users', [\Xmke\Xnova\Common\Authentication::hash($_POST['md5q']), $_POST['user'], LEVEL_ADMIN]
+            );
+            if ($result->rowCount() === 0) {
+                http_response_code(403);
+                Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+            }
+            Page::message('OK !', 'Information');
+        }
+
+        $page = $MustacheEngine->render(Template::get('admin/change_password'), $lang + ['csrf_token' => Csrf::token()]);
+        Page::display($page, $lang['md5_title'], false, true);
+        
+    }
+}

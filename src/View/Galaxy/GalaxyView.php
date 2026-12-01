@@ -163,20 +163,20 @@ final class GalaxyView
                 }
                 if ($user["settings_wri"] == "1" &&
                     $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=messages.php?mode=write&id=".$GalaxyRowPlayer["id"].">";
+                    $Result .= "<a href=index.php?page=messages&mode=write&id=".$GalaxyRowPlayer["id"].">";
                     $Result .= "<img src=skins/epicblue/img/m.gif alt=\"".$lang['gl_sendmess']."\" title=\"".$lang['gl_sendmess']."\" border=0></a>";
                     $Result .= "&nbsp;";
                 }
                 if ($user["settings_bud"] == "1" &&
                     $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=buddy.php?a=2&amp;u=".$GalaxyRowPlayer['id']." >";
+                    $Result .= "<a href=index.php?page=buddy&a=2&amp;u=".$GalaxyRowPlayer['id']." >";
                     $Result .= "<img src=skins/epicblue/img/b.gif alt=\"".$lang['gl_buddyreq']."\" title=\"".$lang['gl_buddyreq']."\" border=0></a>";
                     $Result .= "&nbsp;";
                 }
                 if ($user["settings_mis"] == "1" AND
                     $MissileBtn == true          &&
                     $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=galaxy.php?mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&current=".$user['current_planet']." >";
+                    $Result .= "<a href=index.php?page=galaxy&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&current=".$user['current_planet']." >";
                     $Result .= "<img src=skins/epicblue/img/r.gif alt=\"".$lang['gl_mipattack']."\" title=\"".$lang['gl_mipattack']."\" border=0></a>";
                 }
             }
@@ -199,8 +199,8 @@ final class GalaxyView
         $website = UserText::url($alliance['ally_web'] ?? '');
         $tooltip = '<table width="240"><tr><td class="c">' . $lang['Alliance'] . ' '
             . htmlspecialchars($alliance['ally_name']) . ' ' . $lang['gl_with'] . ' ' . $members . ' ' . $label
-            . '</td></tr><tr><td><a href="alliance.php?mode=ainfo&amp;a=' . $id . '">' . $lang['gl_ally_internal']
-            . '</a></td></tr><tr><td><a href="stat.php?who=2">' . $lang['gl_stats'] . '</a></td></tr>';
+            . '</td></tr><tr><td><a href="index.php?page=alliance&mode=ainfo&amp;a=' . $id . '">' . $lang['gl_ally_internal']
+            . '</a></td></tr><tr><td><a href="index.php?page=stat&who=2">' . $lang['gl_stats'] . '</a></td></tr>';
         if ($website !== '') {
             $tooltip .= '<tr><td><a href="' . $website . '" target="_blank" rel="noopener noreferrer">'
                 . $lang['gl_ally_web'] . '</a></td></tr>';
@@ -279,25 +279,25 @@ final class GalaxyView
                 $MissionType6Link = "";
             }
             if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                $MissionType1Link = "<a href=fleet.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
+                $MissionType1Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
             } elseif ($GalaxyRowUser['id'] == $user['id']) {
                 $MissionType1Link = "";
             }
         
             if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                $MissionType5Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
+                $MissionType5Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
             } elseif ($GalaxyRowUser['id'] == $user['id']) {
                 $MissionType5Link = "";
             }
             if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id']) {
-                $MissionType4Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
+                $MissionType4Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
             } else {
                 $MissionType4Link = "";
             }
         
             if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
                 if ($CanDestroy > 0) {
-                    $MissionType9Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=9>". $lang['type_mission'][9] ."</a>";
+                    $MissionType9Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=9>". $lang['type_mission'][9] ."</a>";
                 } else {
                     $MissionType9Link = "";
                 }
@@ -312,7 +312,7 @@ final class GalaxyView
             $MissionType9Link = "";
         }
 
-        $MissionType3Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a><br />";
+        $MissionType3Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a><br />";
 
         if ($GalaxyRow && isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] == 0 && $GalaxyRow["id_moon"] != 0) {
             $Result .= "<a style=\"cursor: pointer;\"";
@@ -375,7 +375,7 @@ final class GalaxyView
                             $SystemLimitMax = $CurrentSystem + $Range;
                             if ($System <= $SystemLimitMax) {
                                 if ($System >= $SystemLimitMin) {
-                                    $PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."') >".$lang['gl_phalanx']."</a><br />";
+                                    $PhalanxTypeLink = "<a href=# onclick=fenster('index.php?page=phalanx&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."') >".$lang['gl_phalanx']."</a><br />";
                                 } else {
                                     $PhalanxTypeLink = "";
                                 }
@@ -398,21 +398,21 @@ final class GalaxyView
                     $MissionType6Link = "";
                 }
                 if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType1Link = "<a href=fleet.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
+                    $MissionType1Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
                 } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
                     $MissionType1Link = "";
                 }
                 if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType5Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
+                    $MissionType5Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
                 } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
                     $MissionType5Link = "";
                 }
                 if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
-                    $MissionType4Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
+                    $MissionType4Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
                 } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
                     $MissionType4Link = "";
                 }
-                $MissionType3Link = "<a href=fleet.php?galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a>";
+                $MissionType3Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a>";
 
                 $Result .= "<a style=\"cursor: pointer;\"";
                 $Tip = '';
@@ -478,7 +478,7 @@ final class GalaxyView
                     $Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
                     if ($CurrentGalaxy + $Range <= $CurrentSystem AND
                         $CurrentSystem >= $CurrentGalaxy - $Range) {
-                        $PhalanxTypeLink = "<a href=# onclick=fenster('phalanx.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."')  title=\"".$lang['gl_phalanx']."\">".Html::escape($GalaxyRowPlanet['name'])."</a><br />";
+                        $PhalanxTypeLink = "<a href=# onclick=fenster('index.php?page=phalanx&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;".Csrf::query()."')  title=\"".$lang['gl_phalanx']."\">".Html::escape($GalaxyRowPlanet['name'])."</a><br />";
                     } else {
                         $PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
                     }
@@ -565,10 +565,10 @@ final class GalaxyView
                 $RowUserLevel = $RowUserPoints * $NoobMulti;
                 if       ($GalaxyRowUser['banned'] == 1 AND
                           $GalaxyRowUser['vacation_mode'] == 1) {
-                    $StatusLabel = $lang['vacation_shortcut']." <a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
+                    $StatusLabel = $lang['vacation_shortcut']." <a href=\"index.php?page=banned\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
                     $StatusOpen  = "<span class=\"vacation\">";
                 } elseif ($GalaxyRowUser['banned'] == 1) {
-                    $StatusLabel = "<a href=\"banned.php\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
+                    $StatusLabel = "<a href=\"index.php?page=banned\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
                     $StatusOpen  = "";
                 } elseif ($GalaxyRowUser['vacation_mode'] == 1) {
                     $StatusLabel = "<span class=\"vacation\">".$lang['vacation_shortcut']."</span>";
@@ -624,12 +624,12 @@ final class GalaxyView
                 $Tip .= "<td class=c colspan=2>".$lang['Player']." ".Html::escape($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
                 $Tip .= "</tr><tr>";
                 if ($GalaxyRowUser['id'] != $user['id']) {
-                    $Tip .= "<td><a href=messages.php?mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
+                    $Tip .= "<td><a href=index.php?page=messages&mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
                     $Tip .= "</tr><tr>";
-                    $Tip .= "<td><a href=buddy.php?a=2&u=".$GalaxyRowUser['id'].">".$lang['gl_buddyreq']."</a></td>";
+                    $Tip .= "<td><a href=index.php?page=buddy&a=2&u=".$GalaxyRowUser['id'].">".$lang['gl_buddyreq']."</a></td>";
                     $Tip .= "</tr><tr>";
                 }
-                $Tip .= "<td><a href=stat.php?who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
+                $Tip .= "<td><a href=index.php?page=stat&who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
                 $Result .= ' onmouseover="' . Html::tooltip($Tip) . '" onmouseout="return nd();">';
@@ -667,7 +667,7 @@ final class GalaxyView
         $Result .= "<tr>";
         $Result .= "<th width=\"30\">16</th>";
         $Result .= "<th colspan=7>";
-        $Result .= "<a href=fleet.php?galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=16;planettype=1&amp;target_mission=15>". $lang['gf_unknowsp'] ."</a>";
+        $Result .= "<a href=index.php?page=fleet&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=16;planettype=1&amp;target_mission=15>". $lang['gf_unknowsp'] ."</a>";
         $Result .= "</th>";
         $Result .= "</tr>";
 
@@ -702,7 +702,7 @@ final class GalaxyView
     public static function missileSelector( $Galaxy, $System, $Planet, $Current, $MICount ) {
         global $lang;
 
-        $Result  = "<form action=\"missile_attack.php?c=".$Current."&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."\" method=\"POST\">";
+        $Result  = "<form action=\"index.php?page=missile_attack&c=".$Current."&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."\" method=\"POST\">";
         $Result .= '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">';
         $Result .= "<tr>";
         $Result .= "<table border=\"0\">";
@@ -906,7 +906,7 @@ final class GalaxyView
             $System = 1;
         }
 
-        $Result  = "<form action=\"galaxy.php?mode=1\" method=\"post\" id=\"galaxy_form\">";
+        $Result  = "<form action=\"index.php?page=galaxy&mode=1\" method=\"post\" id=\"galaxy_form\">";
         $Result .= "<input type=\"hidden\" id=\"auto\" value=\"dr\" >";
         $Result .= "<table border=\"0\">";
         $Result .= "<tbody><tr><td>";
@@ -1027,7 +1027,7 @@ final class GalaxyView
         $Script .= "}\n\n";
 
         $Script .= "function doit (order, galaxy, system, planet, planettype, shipcount) {\n";
-        $Script .= "    ajax.requestFile = \"fleet_ajax.php?action=send\";\n";
+        $Script .= "    ajax.requestFile = \"index.php?page=fleet_ajax&action=send\";\n";
         $Script .= "    ajax.runResponse = whenResponse;\n";
         $Script .= "    ajax.execute = true;\n\n";
         $Script .= "    ajax.setVar(\"thisgalaxy\", ". $CurrentPlanet["galaxy"] .");\n";

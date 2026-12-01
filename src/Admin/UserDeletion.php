@@ -84,7 +84,7 @@ final class UserDeletion
             http_response_code(403);
             exit;
         }
-        header('Location: userlist.php', true, 303);
+        header('Location: index.php?page=admin/userlist', true, 303);
         exit;
     }
 }

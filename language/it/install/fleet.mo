@@ -63,7 +63,7 @@ $lang['fl_noships'] = "Numero navi";
 $lang['fl_unselectall'] = "Nessuna nave";
 $lang['fl_selectall'] = "Tutte le navi";
 
-// fleet_destination.php
+// index.php?page=fleet_destination
 $lang['fl_floten1_ttl'] = "Invia la flotta";
 $lang['fl_noenought'] = "Navi non sufficienti!";
 $lang['fl_speed'] = "Velocit&agrave;";
@@ -87,12 +87,12 @@ $lang['fl_myplanets'] = "Propri pianeti";
 $lang['fl_nocolonies'] = "N. colonie";
 $lang['fl_grattack'] = "Attacco di gruppo";
 
-// fleet_mission.php
+// index.php?page=fleet_mission
 $lang['fl_resources'] = "Risorse";
 $lang['fl_allresources'] = "Tutte le risorse";
 $lang['fl_space_left'] = "Spazio residuo";
 
-// fleet_send.php
+// index.php?page=fleet_send
 $lang['fl_fleet_err'] = "Errore flotta!";
 $lang['fl_fleet_err_pl'] = "Errore di destinazione del pianeta!";
 $lang['fl_ownpl_err'] = "Azione impossibile!";

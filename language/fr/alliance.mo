@@ -72,7 +72,7 @@ $lang['Circular_sended'] = 'Les joueurs suivants ont reçu le mail';
 $lang['it_is_not_posible_to_apply'] = "Impossible de cette manière";
 $lang['write_apply'] = "Déposer la candidature";
 $lang['your_apply'] = 'Votre candidature';
-$lang['apply_registered'] = 'Votre candidature a été sauvegardée. Vous recevrez un message si vous êtes accepté.<br><br><a href=alliance.php>Retour</a>';
+$lang['apply_registered'] = 'Votre candidature a été sauvegardée. Vous recevrez un message si vous êtes accepté.<br><br><a href=index.php?page=alliance>Retour</a>';
 $lang['apply_cantbeadded'] = 'La demande n\a pas aboutie, veuillez recommencer !';
 
 $lang['Exit_of_this_alliance'] = "Sortir de cette alliance";

@@ -80,8 +80,8 @@
                           <td class=&quot;c&quot; colspan=&quot;2&quot;>{{Actions}}</td>\
                         </tr><tr>\
                           <th colspan=&quot;2&quot; align=&quot;center&quot;>\
-                            <a href=&quot;fleet.php?galaxy=[{{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=3&quot;>{{mission_transport}}</a><br />\
-                            <a href=&quot;fleet.php?galaxy=[{{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=4&quot;>{{mission_station}}</a><br />\
+                            <a href=&quot;index.php?page=fleet&galaxy=[{{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=3&quot;>{{mission_transport}}</a><br />\
+                            <a href=&quot;index.php?page=fleet&galaxy=[{{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=4&quot;>{{mission_station}}</a><br />\
                           </th>\
                         </tr>\
                       </table>\
@@ -117,7 +117,7 @@
             
 
             <th style="white-space: nowrap;" width="30">
-              <a href="overview.php?cp={{id}}&re=0">
+              <a href="index.php?page=overview&cp={{id}}&re=0">
               <img src="images/r6.png" alt="Vue générale de {{name}}" title="Vue générale de {{name}}" />
               </a>
             </th>
@@ -129,10 +129,10 @@
                  onclick="doit(6, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 1, 1);" >
                  <img src="skins/epicblue/img/e.gif" alt="Espionner" title="Espionner" />
               </a>
-              <a href="messages.php?mode=write&id={{id_owner}}">
+              <a href="index.php?page=messages&mode=write&id={{id_owner}}">
                 <img src="skins/epicblue/img/m.gif" alt="Ecrire un message" title="Ecrire un message" />
               </a>
-              <a href="buddy.php?a=2&u={{id_owner}}">
+              <a href="index.php?page=buddy&a=2&u={{id_owner}}">
                 <img src="skins/epicblue/img/b.gif" alt="Demander a être amis" title="Demander a être amis" />
               </a>
             </th>

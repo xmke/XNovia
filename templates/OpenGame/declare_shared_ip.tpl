@@ -1,6 +1,6 @@
 <br><br>
 <h2>{{decl_title}}</h2>
-<form action="declare_shared_ip.php" method="post">
+<form action="index.php?page=declare_shared_ip" method="post">
 <input type="hidden" name="mode" value="addit">
 <table width="305">
 <tbody>

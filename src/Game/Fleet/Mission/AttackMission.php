@@ -249,7 +249,7 @@ final class AttackMission implements FleetMission
                 $QryInsertRapport .= "`report` = ?;";
                 Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ($report)]);
                 // Set the report summary colors for the attacker.
-                $report = "<a href # OnClick=\"f( 'combat_report.php?report=" . $rid . "', '');\" >";
+                $report = "<a href # OnClick=\"f( 'index.php?page=combat_report&report=" . $rid . "', '');\" >";
                 $report .= "<center>";
                 if ($FleetResult == "a") {
                     $report .= "<font color=\"green\">";
@@ -308,7 +308,7 @@ final class AttackMission implements FleetMission
                     Database::query($QryUpdateRaidCounter, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
                 }
                 // Set the report summary colors for the attacker.
-                $report2 = "<a href # OnClick=\"f( 'combat_report.php?report=" . $rid . "', '');\" >";
+                $report2 = "<a href # OnClick=\"f( 'index.php?page=combat_report&report=" . $rid . "', '');\" >";
                 $report2 .= "<center>";
                 if ($FleetResult == "a") {
                     $report2 .= "<font color=\"green\">";

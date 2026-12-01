@@ -336,7 +336,7 @@ final class ConstructionPages
                                     $TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
                                 }
                             } else {
-                                $TechnoLink = '<form action="buildings.php?mode=research" method="post">'
+                                $TechnoLink = '<form action="index.php?page=buildings&mode=research" method="post">'
                                     . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
                                     . '<input type="hidden" name="tech" value="' . (int) $Tech . '">'
                                     . '<button type="submit" name="cmd" value="search">';
@@ -447,13 +447,13 @@ final class ConstructionPages
 
                 // Thumbnail with a link to the information page
                 $PageTable .= "<th class=l>";
-                $PageTable .= "<a href=infos.php?gid=".$shipId.">";
+                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">";
                 $PageTable .= "<img border=0 src=\"skins/epicblue/gebaeude/".$shipId.".gif\" align=top width=120 height=120></a>";
                 $PageTable .= "</th>";
 
                 // Description
                 $PageTable .= "<td class=l>";
-                $PageTable .= "<a href=infos.php?gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br />";
+                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br />";
                 $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br />";
                 // Show the price and any missing resources.
                 $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);
@@ -554,13 +554,13 @@ final class ConstructionPages
 
                 // Thumbnail with a link to the information page
                 $PageTable .= "<th class=l>";
-                $PageTable .= "<a href=infos.php?gid=".$shipId.">";
+                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">";
                 $PageTable .= "<img border=0 src=\"skins/epicblue/gebaeude/".$shipId.".gif\" align=top width=120 height=120></a>";
                 $PageTable .= "</th>";
 
                 // Description
                 $PageTable .= "<td class=l>";
-                $PageTable .= "<a href=infos.php?gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br>";
+                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br>";
                 $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br>";
                 // Show the price and any missing resources.
                 $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);

@@ -3,7 +3,7 @@
 <table width="520">
 <tr>
 <td class="c" colspan="4">{{adm_er_list}}
-    <form method="post" action="errors.php">
+    <form method="post" action="index.php?page=admin/errors">
         <input type="hidden" name="csrf_token" value="{{csrf_token}}">
         <button type="submit" name="deleteall" value="yes">{{adm_er_clear}}</button>
     </form>

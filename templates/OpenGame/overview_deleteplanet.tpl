@@ -1,5 +1,5 @@
 <h1>{{ov_rena_dele}}</h1>
-<form action="overview.php?mode=renameplanet&pl={{planet_id}}" method="POST">
+<form action="index.php?page=overview&mode=renameplanet&pl={{planet_id}}" method="POST">
 <table width="519">
 <tr>
 	<td colspan="3" class="c">{{security_query}}</td>

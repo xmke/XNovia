@@ -3,7 +3,7 @@
 <table align="top">
 <tr>
 	<td>
-		<form action="buildings.php?mode=fleet" method="post">
+		<form action="index.php?page=buildings&mode=fleet" method="post">
         <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 		<table width="530">
 		{{{buildlist}}}

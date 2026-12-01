@@ -1,4 +1,5 @@
 /config.php
+/config/config.php
 
 # Ignore cache files
 cache/*

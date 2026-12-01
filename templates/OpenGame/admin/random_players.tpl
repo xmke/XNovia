@@ -1,6 +1,6 @@
 <br><br>
 <h2>{{rnd_title}}</h2>
-<form action="random_players.php" method="post">
+<form action="index.php?page=admin/random_players" method="post">
 <table width="420" border="0" cellspacing="2" cellpadding="0" style="color:#FFFFFF">
 <tr>
 	<td class="c" colspan="2">{{rnd_form}}</td>

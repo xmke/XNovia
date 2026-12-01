@@ -1,6 +1,6 @@
 <br><br>
 <h2>{{md5_title}}</h2>
-<form method="post" action="change_password.php">
+<form method="post" action="index.php?page=admin/change_password">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table width="305" border="0" cellspacing="2" cellpadding="0" style="color:#FFFFFF">
 <tr>
