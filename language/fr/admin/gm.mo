@@ -107,3 +107,23 @@ $lang['gm_act_sanction_warning'] = 'Avertissement';
 $lang['gm_act_sanction_mute'] = 'Messagerie bloquée';
 $lang['gm_act_sanction_ban'] = 'Bannissement';
 $lang['gm_act_sanction_lift'] = 'Levée de sanction';
+
+// Planet and player editor
+$lang['gm_editor_planet'] = 'Édition de la planète';
+$lang['gm_editor_player'] = 'Édition du joueur';
+$lang['gm_editor_unknown'] = 'Élément introuvable.';
+$lang['gm_editor_owner'] = 'Propriétaire';
+$lang['gm_editor_name'] = 'Nom';
+$lang['gm_editor_saved'] = 'Modifications enregistrées';
+$lang['gm_editor_hint'] = 'Chaque valeur modifiée est inscrite au journal du staff (ancienne → nouvelle valeur) et les points du joueur sont recalculés.';
+$lang['gm_editor_save'] = 'Enregistrer';
+$lang['gm_editor_confirm'] = 'Enregistrer ces modifications ?';
+$lang['gm_editor_section_resources'] = 'Ressources';
+$lang['gm_editor_section_build'] = 'Bâtiments';
+$lang['gm_editor_section_fleet'] = 'Vaisseaux';
+$lang['gm_editor_section_defense'] = 'Défenses';
+$lang['gm_editor_section_tech'] = 'Recherches';
+$lang['gm_editor_section_officer'] = 'Officiers';
+$lang['gm_editor_rpg_points'] = 'Points d\'officier';
+$lang['gm_act_edit_planet'] = 'Édition de planète';
+$lang['gm_act_edit_player'] = 'Édition de joueur';

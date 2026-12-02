@@ -107,3 +107,23 @@ $lang['gm_act_sanction_warning'] = 'Avvertimento';
 $lang['gm_act_sanction_mute'] = 'Messaggistica bloccata';
 $lang['gm_act_sanction_ban'] = 'Ban';
 $lang['gm_act_sanction_lift'] = 'Sanzione revocata';
+
+// Planet and player editor
+$lang['gm_editor_planet'] = 'Modifica del pianeta';
+$lang['gm_editor_player'] = 'Modifica del giocatore';
+$lang['gm_editor_unknown'] = 'Elemento non trovato.';
+$lang['gm_editor_owner'] = 'Proprietario';
+$lang['gm_editor_name'] = 'Nome';
+$lang['gm_editor_saved'] = 'Modifiche salvate';
+$lang['gm_editor_hint'] = 'Ogni valore modificato viene scritto nel registro dello staff (vecchio → nuovo valore) e i punti del giocatore vengono ricalcolati.';
+$lang['gm_editor_save'] = 'Salva';
+$lang['gm_editor_confirm'] = 'Salvare queste modifiche?';
+$lang['gm_editor_section_resources'] = 'Risorse';
+$lang['gm_editor_section_build'] = 'Edifici';
+$lang['gm_editor_section_fleet'] = 'Navi';
+$lang['gm_editor_section_defense'] = 'Difese';
+$lang['gm_editor_section_tech'] = 'Ricerche';
+$lang['gm_editor_section_officer'] = 'Ufficiali';
+$lang['gm_editor_rpg_points'] = 'Punti ufficiale';
+$lang['gm_act_edit_planet'] = 'Pianeta modificato';
+$lang['gm_act_edit_player'] = 'Giocatore modificato';

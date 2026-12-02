@@ -107,3 +107,23 @@ $lang['gm_act_sanction_warning'] = 'Warning';
 $lang['gm_act_sanction_mute'] = 'Messaging muted';
 $lang['gm_act_sanction_ban'] = 'Ban';
 $lang['gm_act_sanction_lift'] = 'Sanction lifted';
+
+// Planet and player editor
+$lang['gm_editor_planet'] = 'Planet editor';
+$lang['gm_editor_player'] = 'Player editor';
+$lang['gm_editor_unknown'] = 'Not found.';
+$lang['gm_editor_owner'] = 'Owner';
+$lang['gm_editor_name'] = 'Name';
+$lang['gm_editor_saved'] = 'Changes saved';
+$lang['gm_editor_hint'] = 'Every changed value is written to the staff log (old → new value) and the points of the player are computed again.';
+$lang['gm_editor_save'] = 'Save';
+$lang['gm_editor_confirm'] = 'Save these changes?';
+$lang['gm_editor_section_resources'] = 'Resources';
+$lang['gm_editor_section_build'] = 'Buildings';
+$lang['gm_editor_section_fleet'] = 'Ships';
+$lang['gm_editor_section_defense'] = 'Defenses';
+$lang['gm_editor_section_tech'] = 'Research';
+$lang['gm_editor_section_officer'] = 'Officers';
+$lang['gm_editor_rpg_points'] = 'Officer points';
+$lang['gm_act_edit_planet'] = 'Planet edited';
+$lang['gm_act_edit_player'] = 'Player edited';
