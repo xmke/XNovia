@@ -15,13 +15,25 @@ final class Template
 
     public static function engine(): Engine
     {
-        // Escaping keeps existing entities: some legacy columns (planet names) are stored pre-escaped.
-        return self::$engine ??= new Engine([
+        if (self::$engine !== null) {
+            return self::$engine;
+        }
+        $options = [
+            // Escaping keeps existing entities: some legacy columns (planet names) are stored pre-escaped.
             'escape' => static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
             // {{asset_v}}: appended to script and stylesheet addresses (see Asset).
             // {{csp_nonce}}: nonce="" of the inline scripts and style blocks (see Security\ContentSecurityPolicy).
             'helpers' => ['asset_v' => Asset::version(), 'csp_nonce' => \Xmke\Xnova\Security\ContentSecurityPolicy::nonce()],
-        ]);
+        ];
+        // Compiled templates are kept as PHP files (cached by OPcache) instead of being compiled
+        // again by every request. Their name is a hash of the template source and of the
+        // compilation options, so a changed template gets a new file. Without a writable cache
+        // folder, templates are compiled on each request as before.
+        $directory = dirname(__DIR__, 2) . '/cache/mustache';
+        if ((is_dir($directory) || @mkdir($directory, 0770)) && is_writable($directory)) {
+            $options['cache'] = $directory;
+        }
+        return self::$engine = new Engine($options);
     }
 
     /**
