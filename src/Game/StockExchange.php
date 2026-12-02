@@ -255,18 +255,20 @@ final class StockExchange
     }
 
     /**
-     * Run the closes that are due (called on every request: no query between two closes).
+     * Run the closes that are due (called on every request and by install/stock-exchange.php:
+     * no query between two closes). Returns the number of closes this call paid (-1 when it
+     * opened the exchange, 0 when nothing was due or another request paid them).
      */
-    public static function tick(int $now): void
+    public static function tick(int $now): int
     {
         global $game_config;
 
         if (!self::isEnabled()) {
-            return;
+            return 0;
         }
         $closedAt = (int) ($game_config[self::CLOSED_AT] ?? 0);
         if ($closedAt > $now - self::PERIOD) {
-            return;
+            return 0;
         }
         // First opening (or reopening): the first rate is drawn, the first close is in 24 hours.
         if ($closedAt <= 0) {
@@ -275,12 +277,14 @@ final class StockExchange
                 self::saveSetting(self::RATE, (string) $rate);
                 $game_config[self::CLOSED_AT] = (string) $now;
                 $game_config[self::RATE] = (string) $rate;
+                return -1;
             }
-            return;
+            return 0;
         }
         $periods = intdiv($now - $closedAt, self::PERIOD);
         $newClosedAt = $closedAt + $periods * self::PERIOD;
-        $rate = Database::transaction(static function () use ($closedAt, $newClosedAt, $periods, $now): ?int {
+        $paid = min($periods, self::MAX_CATCH_UP);
+        $rate = Database::transaction(static function () use ($closedAt, $newClosedAt, $paid, $now): ?int {
             // Only the request whose update moves the close date pays.
             if (!self::claim(self::CLOSED_AT, (string) $closedAt, (string) $newClosedAt)) {
                 return null;
@@ -288,7 +292,9 @@ final class StockExchange
             $rate = self::rate() ?: self::drawRate();
             $statements = [];
             $rates = [];
-            for ($close = 0; $close < min($periods, self::MAX_CATCH_UP); $close++) {
+            // Dividends of this payment only (several closes when some were missed).
+            Database::query('UPDATE {{table}} SET last_metal = 0, last_crystal = 0, last_deuterium = 0 WHERE universe_id = {{universe}}', 'stock_accounts');
+            for ($close = 0; $close < $paid; $close++) {
                 self::payOut($rate, $statements);
                 $rates[] = $rate;
                 $rate = self::drawRate();
@@ -304,10 +310,12 @@ final class StockExchange
             self::sendStatements($statements, $rates, $rate, $now);
             return $rate;
         });
-        if ($rate !== null) {
-            $game_config[self::CLOSED_AT] = (string) $newClosedAt;
-            $game_config[self::RATE] = (string) $rate;
+        if ($rate === null) {
+            return 0;
         }
+        $game_config[self::CLOSED_AT] = (string) $newClosedAt;
+        $game_config[self::RATE] = (string) $rate;
+        return $paid;
     }
 
     /**
@@ -348,7 +356,7 @@ final class StockExchange
                 'planets', [$gains['metal'], $gains['crystal'], $gains['deuterium'], $planet]
             );
             Database::query(
-                'UPDATE {{table}} SET earned_metal = earned_metal + ?, earned_crystal = earned_crystal + ?, earned_deuterium = earned_deuterium + ?
+                'UPDATE {{table}} SET last_metal = last_metal + ?, last_crystal = last_crystal + ?, last_deuterium = last_deuterium + ?
                  WHERE universe_id = {{universe}} AND planet_id = ?',
                 'stock_accounts', [$gains['metal'], $gains['crystal'], $gains['deuterium'], $planet]
             );
@@ -362,24 +370,34 @@ final class StockExchange
     }
 
     /**
-     * One message per player with the gains of every account.
+     * One message per player with the gains of every account, in the player's language.
      *
      * @param array<int, array<int, array<string, mixed>>> $statements
      * @param list<int> $rates rates paid, oldest first
      */
     private static function sendStatements(array $statements, array $rates, int $nextRate, int $now): void
     {
-        global $lang;
-
         if ($statements === []) {
             return;
         }
-        Language::load('stockexchange');
-        $point = $lang['stock_decimal_point'] ?? '.';
-        $paid = implode(' / ', array_map(static fn (int $rate): string => self::formatRate($rate, $point) . ' %', $rates));
-        $head = '<tr><td class="c">' . $lang['stock_planet'] . '</td><td class="c">' . $lang['Metal'] . '</td><td class="c">'
-            . $lang['Crystal'] . '</td><td class="c">' . $lang['Deuterium'] . '</td></tr>';
+        $languages = [];
+        foreach (array_chunk(array_keys($statements), 500) as $owners) {
+            $rows = Database::fetchAll(
+                'SELECT id, lang FROM {{table}} WHERE universe_id = {{universe}} AND id IN (' . implode(',', array_fill(0, count($owners), '?')) . ')',
+                'users', $owners
+            );
+            foreach ($rows as $row) {
+                $languages[(int) $row['id']] = Language::resolve($row['lang']);
+            }
+        }
+        $strings = [];
         foreach ($statements as $owner => $planets) {
+            $code = $languages[$owner] ?? Language::DEFAULT_LANGUAGE;
+            $lang = $strings[$code] ??= Language::strings($code, ['tech', 'stockexchange']);
+            $point = $lang['stock_decimal_point'] ?? '.';
+            $paid = implode(' / ', array_map(static fn (int $rate): string => self::formatRate($rate, $point) . ' %', $rates));
+            $head = '<tr><td class="c">' . $lang['stock_planet'] . '</td><td class="c">' . $lang['Metal'] . '</td><td class="c">'
+                . $lang['Crystal'] . '</td><td class="c">' . $lang['Deuterium'] . '</td></tr>';
             $rows = '';
             $total = ['metal' => 0, 'crystal' => 0, 'deuterium' => 0];
             foreach ($planets as $line) {

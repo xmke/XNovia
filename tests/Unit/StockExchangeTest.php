@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\StockExchange;
 use Xmke\Xnova\Http\Routes;
 use Xmke\Xnova\Lobby\UniverseSettings;
@@ -87,6 +88,18 @@ final class StockExchangeTest extends TestCase
         self::assertNull(StockExchange::amounts(['metal' => '-5']));
         self::assertNull(StockExchange::amounts(['crystal' => '1e5']));
         self::assertNull(StockExchange::amounts(['metal' => ['1']]));
+    }
+
+    public function testStatementsAreWrittenInThePlayersLanguage(): void
+    {
+        $before = $GLOBALS['lang'] ?? null;
+        $french = Language::strings('fr', ['tech', 'stockexchange']);
+        self::assertSame(',', $french['stock_decimal_point']);
+        self::assertSame('Métal', $french['Metal']);
+        self::assertSame('.', Language::strings('xx', ['stockexchange'])['stock_decimal_point']);
+        self::assertSame($before, $GLOBALS['lang'] ?? null);
+        $this->expectException(\InvalidArgumentException::class);
+        Language::strings('fr', ['../config']);
     }
 
     public function testThePageIsRouted(): void

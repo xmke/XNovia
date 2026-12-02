@@ -44,6 +44,17 @@ delete `cache/config.json`.
 
 The full game rules that depend on these values are described in [../game/README.md](../game/README.md).
 
+## Stock exchange closes
+Closes are paid by the first page loaded after the close time, or by the command line (all
+universes, or one with `--universe=<id>`; `--quiet` prints only the closes paid):
+
+```
+php install/stock-exchange.php
+```
+Only closes that are due are paid, so running it again (or at the same time as players) never pays
+twice. Run it as the web server account: it writes the settings cache. The Docker images run it
+every 5 minutes (`docker/crontab`, `XNOVIA_CRON`). Exit code 2: database migrations pending.
+
 ## Statistics
 
 Points are updated with every game event and ranks are recomputed every five minutes when pages

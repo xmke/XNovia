@@ -60,6 +60,7 @@ RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
  && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
  && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
+COPY --chmod=0644 docker/crontab /etc/cron.d/xnovia
 ENTRYPOINT ["xnovia-entrypoint"]
 CMD ["php-fpm"]
 EXPOSE 9000
@@ -100,6 +101,7 @@ RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
  && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
  && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
+COPY --chmod=0644 docker/crontab /etc/cron.d/xnovia
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
     CMD php -d allow_url_fopen=1 -r 'exit(@file_get_contents("http://127.0.0.1/index.php?page=login") === false ? 1 : 0);'
 ENTRYPOINT ["xnovia-entrypoint"]

@@ -17,15 +17,16 @@ maximum number of planets), 3 by default.
 * **Dividends**: at each close, every account earns the rate of the session on its active shares
   (rounded down to whole units). The dividend is delivered to the storage of the account's planet;
   it is not limited by storage and is not reinvested.
-* **Statement**: after each close you receive one message (category *operations reports*) listing
-  the dividends of all your accounts and the index of the new session.
+* **Statement**: after each close you receive one message (category *operations reports*), in your
+  language, listing the dividends of all your accounts and the index of the new session.
 * **Settling shares**: shares bought after a close earn from the next close. Buying just before a
   close and selling just after it earns nothing.
 * **Selling**: sell part or all of an account at any time, free of charge; settling shares are sold
   first. The resources go back to the account's planet. An emptied account is closed and frees a
   PSP slot.
 * Closes run automatically like fleets: the first page loaded in the universe after the close
-  time pays it. When nobody played for several days, up to 7 missed closes are paid at once, each
+  time pays it, or the server's scheduled task (`install/stock-exchange.php`, every 5 minutes in
+  the Docker images) when it runs first. When nobody played for several days, up to 7 missed closes are paid at once, each
   with its own rate.
 
 ## Using the page
@@ -34,7 +35,9 @@ maximum number of planets), 3 by default.
   and confirm. The first purchase opens the planet's PSP if you have a free slot. Moons cannot
   open a PSP.
 * **Your portfolio** lists every account with its active shares, settling shares, expected dividend
-  at the current rate and dividends received so far, with a sell form per account.
+  (estimate of the next close: active shares at the current rate) and the dividend received at the
+  last payment, with a sell form per account. Settling shares show when they become active and
+  pay their first dividend.
 
 ## Restrictions
 

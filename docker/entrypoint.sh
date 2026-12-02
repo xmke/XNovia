@@ -41,4 +41,11 @@ if [ "${XNOVIA_SKIP_INSTALL:-0}" != "1" ]; then
     }
 fi
 
+# Scheduled tasks (docker/crontab: stock exchange closes). XNOVIA_CRON=0 leaves them to the
+# players' pages, e.g. when another container or the host runs install/stock-exchange.php.
+if [ "${XNOVIA_CRON:-1}" = "1" ] && [ "$(id -u)" = "0" ] && command -v cron >/dev/null 2>&1; then
+    cron
+    echo "[xnovia] Scheduled tasks started (cron)."
+fi
+
 exec "$@"
