@@ -15,6 +15,7 @@ use Xmke\Xnova\Install\Migration\M0004Lobby;
 use Xmke\Xnova\Install\Migration\M0005SaleDiscounts;
 use Xmke\Xnova\Install\Migration\M0006StockExchange;
 use Xmke\Xnova\Install\Migration\M0007AccountPlayersIndex;
+use Xmke\Xnova\Install\Migration\M0008PopulationIndex;
 use Xmke\Xnova\Install\Migration\Migration;
 use Xmke\Xnova\Version;
 
@@ -57,6 +58,7 @@ final class Migrator
             new M0005SaleDiscounts(),
             new M0006StockExchange(),
             new M0007AccountPlayersIndex(),
+            new M0008PopulationIndex(),
         ];
     }
 
