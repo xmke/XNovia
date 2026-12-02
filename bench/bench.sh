@@ -40,9 +40,13 @@ case "${1:-}" in
 build)
     ref=$2
     # "worktree": the working tree as it is (uncommitted changes included), via a stash commit.
-    if [ "$ref" = worktree ]; then ref=$(git stash create); ref=${ref:-HEAD}; fi
+    if [ "$ref" = worktree ]; then
+        untracked=$(git ls-files --others --exclude-standard -- src includes templates language scripts css)
+        [ -n "$untracked" ] && { echo "untracked files would be missing from the image (git add them): $untracked" >&2; exit 1; }
+        ref=$(git stash create); ref=${ref:-HEAD}
+    fi
     sha=$(git rev-parse --short "$ref")
-    tag="xnovia-bench:${ref//\//-}-$sha"
+    tag="xnovia-bench:${3:-${2//\//-}-$sha}"   # optional third argument: the tag
     git archive --format=tar "$ref" | docker build -q --target apache -t "$tag" - >/dev/null
     echo "$tag"
     ;;
