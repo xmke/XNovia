@@ -137,7 +137,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $bloc['adm_plyer_lst'] = "";
                         while ( $MatchedUser = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
                             $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$MatchedUser['id_planet']]);
-                            $bloc['adm_plyer_lst'] .= '<tr><td class="adm-left"><a href="index.php?page=admin/panel&amp;result=usr_data&amp;player=' . urlencode((string) $MatchedUser['username']) . '">' . Html::escape($MatchedUser['username']) . "</a></td><td>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".Html::escape($MatchedUserHome['name'] ?? '')."</td></tr>";
+                            $bloc['adm_plyer_lst'] .= '<tr><td class="adm-left">' . \Xmke\Xnova\Admin\GmView::playerLink((int) $MatchedUser['id'], (string) $MatchedUser['username']) . "</td><td>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".Html::escape($MatchedUserHome['name'] ?? '')."</td></tr>";
                         }
                         $SubPanelTPL            = Template::get('admin/admin_panel_asw2');
                         $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );

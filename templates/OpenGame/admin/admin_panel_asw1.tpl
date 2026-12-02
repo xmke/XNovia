@@ -1,5 +1,5 @@
 <div class="adm-card adm-medium">
-	<div class="adm-card-head"><h3>{{answer2}}</h3><span class="adm-muted">#{{answer1}}</span></div>
+	<div class="adm-card-head"><h3><a href="index.php?page=admin/player&id={{answer1}}">{{answer2}}</a></h3><span class="adm-muted">#{{answer1}}</span></div>
 	<dl class="adm-dl">
 		<dt>{{adm_frm1_id}}</dt><dd>{{answer1}}</dd>
 		<dt>{{adm_frm1_name}}</dt><dd>{{answer2}}</dd>

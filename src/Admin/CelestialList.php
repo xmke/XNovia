@@ -44,7 +44,7 @@ final class CelestialList
         foreach (Database::fetchAll("SELECT p.id, p.name, p.galaxy, p.system, p.planet, p.last_update, p.id_owner, u.username {$from}" . $list->orderBy() . $list->limit(), '', $params) as $row) {
             $owner = $row['username'] === null
                 ? '<span class="adm-no">-</span>'
-                : '<a href="index.php?page=admin/panel&amp;result=usr_data&amp;player=' . urlencode((string) $row['username']) . '">' . Html::escape($row['username']) . '</a>';
+                : GmView::playerLink((int) $row['id_owner'], (string) $row['username']);
             $rows .= '<tr><td>' . (int) $row['id'] . '</td>'
                 . '<td class="adm-left">' . Html::escape($row['name']) . '</td>'
                 . '<td class="adm-left">' . $owner . '</td>'
