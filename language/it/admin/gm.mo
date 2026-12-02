@@ -153,3 +153,20 @@ $lang['gm_act_ally_rename'] = 'Alleanza rinominata';
 $lang['gm_act_ally_kick'] = 'Espulsione dall\'alleanza';
 $lang['gm_act_ally_leader'] = 'Fondatore cambiato';
 $lang['gm_act_ally_dissolve'] = 'Alleanza sciolta';
+
+// Multiple account detection
+$lang['gm_multi_tab_ip'] = 'Indirizzi IP condivisi';
+$lang['gm_multi_tab_transfers'] = 'Trasferimenti a senso unico';
+$lang['gm_multi_tab_fleets'] = 'Flotte tra account collegati';
+$lang['gm_multi_period'] = 'Periodo:';
+$lang['gm_multi_players'] = 'Giocatori';
+$lang['gm_multi_linked'] = 'Sì';
+$lang['gm_multi_sent'] = 'Inviato';
+$lang['gm_multi_returned'] = 'Restituito';
+$lang['gm_multi_one_way'] = 'Senso unico';
+$lang['gm_multi_deliveries'] = 'Consegne';
+$lang['gm_multi_same_ip'] = 'Stesso IP';
+$lang['gm_multi_last'] = 'Ultima';
+$lang['gm_multi_explain_ip'] = 'Indirizzi usati da almeno due giocatori nel periodo, secondo lo storico delle connessioni (l\'indirizzo locale è ignorato).';
+$lang['gm_multi_explain_transfers'] = 'Risorse consegnate con trasporto da un giocatore a un altro. Un trasferimento quasi a senso unico tra due giocatori che condividono un indirizzo è un segno classico di pushing.';
+$lang['gm_multi_explain_fleets'] = 'Flotte in volo tra due giocatori che hanno già usato lo stesso indirizzo IP.';

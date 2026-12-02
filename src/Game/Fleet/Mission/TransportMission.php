@@ -48,6 +48,7 @@ final class TransportMission implements FleetMission
     									$FleetRow['fleet_resource_deuterium'], $lang['Deuterium'] );
 
     			Mailbox::send( $StartOwner, '', $FleetRow['fleet_start_time'], 5, $lang['sys_mess_tower'], $lang['sys_mess_transport'], $Message);
+    			\Xmke\Xnova\Admin\MultiAccounts::recordTransfer((int) $StartOwner, (int) $TargetOwner, (float) $FleetRow['fleet_resource_metal'], (float) $FleetRow['fleet_resource_crystal'], (float) $FleetRow['fleet_resource_deuterium'], (int) $FleetRow['fleet_start_time']);
     			if ($TargetOwner <> $StartOwner) {
     				$Message         = sprintf( $lang['sys_tran_mess_user'],
     										$StartName, Links::fleetStart($FleetRow, ''),

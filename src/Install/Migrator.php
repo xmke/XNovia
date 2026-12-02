@@ -23,6 +23,7 @@ use Xmke\Xnova\Install\Migration\M0012GeneratedPlayerAccounts;
 use Xmke\Xnova\Install\Migration\Migration;
 use Xmke\Xnova\Install\Migration\M0013StaffLog;
 use Xmke\Xnova\Install\Migration\M0014Sanctions;
+use Xmke\Xnova\Install\Migration\M0015MultiAccountTracking;
 use Xmke\Xnova\Version;
 
 /**
@@ -71,6 +72,7 @@ final class Migrator
             new M0012GeneratedPlayerAccounts(),
             new M0013StaffLog(),
             new M0014Sanctions(),
+            new M0015MultiAccountTracking(),
         ];
     }
 

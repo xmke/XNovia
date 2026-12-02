@@ -197,4 +197,8 @@ $lang['adm_desc_sanctions'] = 'Warn, mute the messaging or ban a player with a p
 // Alliances
 $lang['adm_alliances'] = 'Alliances';
 $lang['adm_desc_alliances'] = 'Alliances of the universe: members, renaming, change of founder, kicking and dissolving.';
+
+// Multiple account detection
+$lang['adm_multi_detect'] = 'Multi-account detection';
+$lang['adm_desc_multi_detect'] = 'History of shared IP addresses, one-way resource transfers and fleets between linked accounts.';
 ?>

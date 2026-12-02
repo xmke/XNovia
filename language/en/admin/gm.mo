@@ -153,3 +153,20 @@ $lang['gm_act_ally_rename'] = 'Alliance renamed';
 $lang['gm_act_ally_kick'] = 'Kicked from an alliance';
 $lang['gm_act_ally_leader'] = 'Founder changed';
 $lang['gm_act_ally_dissolve'] = 'Alliance dissolved';
+
+// Multiple account detection
+$lang['gm_multi_tab_ip'] = 'Shared IP addresses';
+$lang['gm_multi_tab_transfers'] = 'One-way transfers';
+$lang['gm_multi_tab_fleets'] = 'Fleets between linked accounts';
+$lang['gm_multi_period'] = 'Period:';
+$lang['gm_multi_players'] = 'Players';
+$lang['gm_multi_linked'] = 'Yes';
+$lang['gm_multi_sent'] = 'Sent';
+$lang['gm_multi_returned'] = 'Returned';
+$lang['gm_multi_one_way'] = 'One way';
+$lang['gm_multi_deliveries'] = 'Deliveries';
+$lang['gm_multi_same_ip'] = 'Same IP';
+$lang['gm_multi_last'] = 'Last';
+$lang['gm_multi_explain_ip'] = 'Addresses used by at least two players during the period, from the connection history (the local address is ignored).';
+$lang['gm_multi_explain_transfers'] = 'Resources delivered by transport from a player to another. An almost one-way transfer between two players sharing an address is a classic sign of pushing.';
+$lang['gm_multi_explain_fleets'] = 'Fleets flying between two players who already used the same IP address.';

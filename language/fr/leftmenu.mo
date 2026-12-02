@@ -196,4 +196,8 @@ $lang['adm_desc_sanctions'] = 'Avertir, bloquer la messagerie ou bannir un joueu
 // Alliances
 $lang['adm_alliances'] = 'Alliances';
 $lang['adm_desc_alliances'] = 'Alliances de l\'univers : membres, renommage, changement de fondateur, exclusion et dissolution.';
+
+// Multiple account detection
+$lang['adm_multi_detect'] = 'Détection multicomptes';
+$lang['adm_desc_multi_detect'] = 'Historique des adresses IP partagées, transferts de ressources à sens unique et flottes entre comptes liés.';
 ?>
