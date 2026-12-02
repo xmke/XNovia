@@ -37,6 +37,9 @@ final class UnbannedController implements \Xmke\Xnova\Http\Controller
         			Database::query('UPDATE {{table}} SET banned=0, banned_until=0 WHERE universe_id = {{universe}} AND username=?', "users", [$playerName]);
         			$targetId = (int) Database::fetchColumn('SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND username = ?', 'users', [$playerName]);
         			StaffLog::record('unban', StaffLog::TARGET_PLAYER, $targetId, $playerName);
+        			if ($targetId > 0) {
+        			    \Xmke\Xnova\Admin\Sanctions::notifyLift($targetId, 'ban');
+        			}
         			Page::adminMessage(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information', 'lime');
         		}
 

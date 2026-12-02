@@ -21,3 +21,9 @@ $lang['gm_notify_warning'] = 'You received a warning from the moderation team fo
 $lang['gm_notify_mute'] = 'Your messaging is muted until <b>%2$s</b> for the following reason: <b>%1$s</b>. You cannot write to other players during this time.';
 $lang['gm_notify_ban'] = 'Your account is banned until <b>%2$s</b> for the following reason: <b>%1$s</b>.';
 $lang['sanction_muted'] = 'Your messaging is muted by the moderation team until %s.';
+
+// Messages when a ban or muted messaging is lifted
+$lang['gm_notify_subject_unban'] = 'Ban lifted';
+$lang['gm_notify_unban'] = 'Your ban was lifted by the moderation team. You can play normally again.';
+$lang['gm_notify_subject_unmute'] = 'Messaging unmuted';
+$lang['gm_notify_unmute'] = 'Your messaging was unmuted by the moderation team. You can write to other players again.';

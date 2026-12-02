@@ -21,3 +21,9 @@ $lang['gm_notify_warning'] = 'Vous avez reçu un avertissement de l\'équipe de 
 $lang['gm_notify_mute'] = 'Votre messagerie est bloquée jusqu\'au <b>%2$s</b> pour le motif suivant : <b>%1$s</b>. Vous ne pouvez plus écrire aux autres joueurs pendant cette période.';
 $lang['gm_notify_ban'] = 'Votre compte est banni jusqu\'au <b>%2$s</b> pour le motif suivant : <b>%1$s</b>.';
 $lang['sanction_muted'] = 'Votre messagerie est bloquée par l\'équipe de modération jusqu\'au %s.';
+
+// Messages when a ban or muted messaging is lifted
+$lang['gm_notify_subject_unban'] = 'Bannissement levé';
+$lang['gm_notify_unban'] = 'Votre bannissement a été levé par l\'équipe de modération. Vous pouvez de nouveau jouer normalement.';
+$lang['gm_notify_subject_unmute'] = 'Messagerie débloquée';
+$lang['gm_notify_unmute'] = 'Votre messagerie a été débloquée par l\'équipe de modération. Vous pouvez de nouveau écrire aux autres joueurs.';
