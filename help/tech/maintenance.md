@@ -35,6 +35,8 @@ delete `cache/config.json`.
 | `stat_settings` | 1000 | Resources per point. |
 | `registration_captcha` | 0 | Captcha on the registration form. |
 | `enable_marchand`, `enable_notes`, `enable_announces` | | Shows the merchant, notes and announcements pages. |
+| `stock_enabled`, `stock_max_accounts` | 0, 3 | Stock exchange of the universe (see [../game/stock-exchange.md](../game/stock-exchange.md)) and the number of accounts per player (1 to `MAX_PLAYER_PLANETS`). Chosen in the lobby administration. |
+| `stock_rate`, `stock_closed_at` | | Stock exchange: rate of the session in basis points (1 = 0.01 %) and time of the last close. Internal, do not edit. |
 | `forum_url`, `link_enable` / `link_name` / `link_url` | | Links in the left menu. |
 | `ban_duration` | | Default ban length proposed by the ban tool. |
 | `debug` | 0 | Shows the query count to administrators. |

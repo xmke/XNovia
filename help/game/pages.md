@@ -6,7 +6,7 @@ Every page is `index.php?page=<name>`. Pages marked "public" work without signin
 
 | Page | What it does |
 |---|---|
-| `overview` | Current planet (image, diameter, fields, temperature, coordinates), points and rank, fleet events, running construction, officer level-ups; rename or abandon the planet. |
+| `overview` | Current planet (image, diameter, fields, temperature, coordinates), points and rank, fleet events, running construction, officer level-ups; rename or abandon the planet (not while it holds a [stock exchange](stock-exchange.md) account). |
 | `empire` | All your planets side by side: resources, production, buildings, research, ships, defenses. |
 | `resources` | Production per building, production settings (0-100 %), storage, totals. See [Resources](resources.md). |
 | `buildings` | Building list and queue of the current planet. See [Buildings](buildings.md). |
@@ -18,6 +18,7 @@ Every page is `index.php?page=<name>`. Pages marked "public" work without signin
 | `infos` | Description and characteristics of an element: production/energy table by level, combat values and rapid fire, missile silo or jump gate tools, demolition. |
 | `officers` | Hire officers with officer points. See [Officers](officers-merchant.md). |
 | `merchant` | Resource exchange (when enabled). |
+| `stock_exchange` | Savings accounts of the planets and daily dividends (when enabled). See [Stellar Exchange](stock-exchange.md). |
 
 ## Fleet
 
