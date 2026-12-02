@@ -73,17 +73,30 @@ switch ($step) {
         $enter($universe);
         UniverseSettings::defineSize($game_config);
         $generator = new RandomPlayerGenerator();
-        $done = 0;
-        while ($done < $players) {
-            $batch = min(RandomPlayerGenerator::MAX_PER_RUN, $players - $done);
-            $created = $generator->generate($batch, PlayerProfile::Random);
-            $done += $created;
-            $say("universe {$universe}: {$done}/{$players}");
+        $count = static fn (): int => (int) Database::fetchColumn('SELECT COUNT(*) FROM {{table}} WHERE universe_id = {{universe}} AND authlevel = 0', 'users');
+        $failures = 0;
+        // Small batches, resumed from the real count: a deadlock between the parallel universes
+        // (one player's transaction rolled back) only costs a retry.
+        while (($done = $count()) < $players) {
+            $batch = min(200, $players - $done);
+            try {
+                $created = $generator->generate($batch, PlayerProfile::Random);
+            } catch (RuntimeException $error) {
+                if (++$failures > 50) {
+                    throw $error;
+                }
+                $say("universe {$universe}: retry after a database error");
+                continue;
+            }
+            if ($done % 1000 + $batch >= 1000) {
+                $say("universe {$universe}: " . ($done + $created) . "/{$players}");
+            }
             if ($created < $batch) {
                 $say("universe {$universe} is full");
                 break;
             }
         }
+        $say("universe {$universe}: {$count()} players");
         break;
 
     case 'finish':

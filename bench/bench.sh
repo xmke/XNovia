@@ -32,6 +32,8 @@ snapshot() { # save|restore <scale>
     if [ "$1" = save ]; then
         docker run --rm -v ${P}_db:/from -v xnovia-bench_snap_$2:/to alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/'
     else
+        # docker run would create an empty volume: a missing snapshot must stop the run.
+        docker volume inspect "xnovia-bench_snap_$2" >/dev/null 2>&1 || { echo "no snapshot for $2 (bench.sh seed $2 first)" >&2; exit 1; }
         docker run --rm -v xnovia-bench_snap_$2:/from -v ${P}_db:/to alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/'
     fi
 }
@@ -64,9 +66,13 @@ seed)
         $DC exec -T -u www-data app php /bench/seed.php players --universe="$u" --players="$players" > "bench/data/seed-$u.log" 2>&1 &
         pids+=($!)
         # At most 8 universes at a time.
-        if [ ${#pids[@]} -ge 8 ]; then wait "${pids[0]}"; pids=("${pids[@]:1}"); fi
+        if [ ${#pids[@]} -ge 8 ]; then wait "${pids[0]}" || true; pids=("${pids[@]:1}"); fi
     done
-    wait
+    wait || true
+    # Every universe must have its players (a failed process leaves a short universe).
+    for u in $(seq 1 "$universes"); do
+        grep -q "universe $u: $players players" "bench/data/seed-$u.log" || { echo "universe $u incomplete, see bench/data/seed-$u.log" >&2; exit 1; }
+    done
     $DC exec -T -u www-data app php /bench/seed.php finish --sessions=300
     cp bench/data/tokens.csv "bench/data/tokens-$scale.csv"
     sql "ANALYZE TABLE game_users, game_planets, game_galaxy, game_moons, game_statpoints, game_messages, game_fleets, game_alliance, game_accounts" >/dev/null
