@@ -199,3 +199,12 @@ $lang['gm_anom_explain_fleets'] = 'Flottes en vol classées par valeur (coût de
 $lang['gm_anom_points_since'] = 'Pas encore de relevé assez ancien : comparaison avec le premier relevé du %s.';
 $lang['gm_anom_points_none'] = 'Aucun relevé de points pour l\'instant (pris une fois par jour).';
 $lang['gm_anom_fleets_median'] = 'Valeur de la flotte médiane : %s.';
+
+// Production of the planet in the editor (read only)
+$lang['gm_editor_production_state'] = 'État de la production';
+$lang['gm_editor_production_level'] = 'Niveau de production';
+$lang['gm_editor_level'] = 'Niveau';
+$lang['gm_editor_basic_income'] = 'Revenu de base';
+$lang['gm_editor_storage'] = 'Capacité des hangars';
+$lang['gm_editor_per_hour'] = 'Total par heure';
+$lang['gm_editor_per_day'] = 'Total par jour';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\PlanetProduction;
 use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
@@ -115,6 +116,12 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
         foreach ($groups as $type => $columns) {
             $sections[] = self::section($type, $columns, $planet);
         }
+        $resources = array_shift($sections);
+        $ownerRow = $owner > 0 ? Database::fetch(
+            'SELECT u.*, t.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
+             WHERE u.universe_id = {{universe}} AND u.id = ?', '', [$owner]
+        ) : null;
+        $production = $ownerRow !== null ? PlanetProduction::view($planet, $ownerRow) + ['has_production' => true] : [];
         Page::display(Template::render('admin/editor', [
             'csrf_token' => Csrf::token(),
             'action' => 'index.php?page=admin/editor&planet=' . $id,
@@ -123,19 +130,19 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
             'name' => $planet['name'],
             'owner_id' => $owner,
             'owner' => $owner > 0 ? StaffLog::playerName($owner) : '',
+            'resources' => $resources,
             'sections' => $sections,
             'saved' => isset($_GET['saved']),
             'saved_count' => (int) ($_GET['saved'] ?? 0),
             'refreshed' => isset($_GET['refreshed']),
-            'production' => sprintf('%s / %s / %s', number_format((float) $planet['metal_perhour'], 0, '', ' '), number_format((float) $planet['crystal_perhour'], 0, '', ' '), number_format((float) $planet['deuterium_perhour'], 0, '', ' ')),
-            'energy' => number_format((float) $planet['energy_max'] - (float) $planet['energy_used'], 0, '', ' ') . ' (' . number_format((float) $planet['energy_max'], 0, '', ' ') . ')',
             'last_update' => date('d/m/Y H:i:s', (int) $planet['last_update']),
-        ] + $lang), $lang['gm_editor_planet'], false, true);
+        ] + $production + $lang), $lang['gm_editor_planet'], false, true);
     }
 
     /**
      * Brings the planet up to date: resources produced since its last update, storage and
      * production per hour computed again from its buildings (Game\Planet\ResourceUpdate).
+     * Not written to the staff log: it only does what the game does when the owner plays.
      *
      * @param array<string, mixed> $planet
      */
@@ -147,18 +154,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
              WHERE u.universe_id = {{universe}} AND u.id = ?', '', [(int) $planet['id_owner']]
         );
         if ($owner !== null) {
-            $before = $planet;
             ResourceUpdate::update($owner, $planet, time());
-            $fresh = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]) ?? $planet;
-            $details = [];
-            foreach (['metal', 'crystal', 'deuterium', 'metal_perhour', 'crystal_perhour', 'deuterium_perhour', 'energy_max'] as $column) {
-                if ((int) $before[$column] !== (int) $fresh[$column]) {
-                    $details[] = sprintf('%s: %s → %s', self::label($column), number_format((float) $before[$column], 0, '', ' '), number_format((float) $fresh[$column], 0, '', ' '));
-                }
-            }
-            StaffLog::record('refresh_planet', StaffLog::TARGET_PLAYER, (int) $owner['id'], (string) $owner['username'], StaffLog::planetLabel($id) . ($details !== [] ? "
-" . implode("
-", $details) : ''));
         }
         header('Location: index.php?page=admin/editor&planet=' . $id . '&refreshed=1', true, 303);
         exit;

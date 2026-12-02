@@ -199,3 +199,12 @@ $lang['gm_anom_explain_fleets'] = 'Flying fleets by value (cost of their ships),
 $lang['gm_anom_points_since'] = 'No record old enough yet: compared with the first record of %s.';
 $lang['gm_anom_points_none'] = 'No record of the points yet (taken once a day).';
 $lang['gm_anom_fleets_median'] = 'Value of the median fleet: %s.';
+
+// Production of the planet in the editor (read only)
+$lang['gm_editor_production_state'] = 'Production';
+$lang['gm_editor_production_level'] = 'Production level';
+$lang['gm_editor_level'] = 'Level';
+$lang['gm_editor_basic_income'] = 'Basic income';
+$lang['gm_editor_storage'] = 'Storage capacity';
+$lang['gm_editor_per_hour'] = 'Total per hour';
+$lang['gm_editor_per_day'] = 'Total per day';
