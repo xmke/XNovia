@@ -15,6 +15,13 @@ stacks have their own volumes (`xnovia-bench_*`, `xnovia-gold-*`).
 | `loader` | `php:8.5-cli` | 4 CPU | load generator, same Docker network |
 
 The same limits and database settings are used for every build, so only the code changes.
+The web container gets the sysctls of `compose.yaml` (wider local port range, `tcp_tw_reuse`):
+without them, every request's new MySQL connection leaves a port in `TIME_WAIT` and the default
+range runs out beyond ~470 req/s (see help/tech/hosting.md).
+
+Commit durability: Docker Desktop volumes take ~17.5 ms per fsync. The default "relaxed" profile
+(`innodb_flush_log_at_trx_commit=2`, `sync_binlog=0`) removes that wait;
+`BENCH_FLUSH=1 BENCH_SYNC_BINLOG=1` keeps MySQL's defaults (results suffixed `-durable`).
 
 ## Steps
 ```sh
@@ -25,7 +32,13 @@ bench/bench.sh run 10x1000 <image> <label> 64 --ranks   # same, ranks due in eve
 PROFILE=1 bench/bench.sh run ...              # analysis only: top statements from the slow log
 bench/golden.sh <reference image> <candidate image> 2x200 40   # iso-functionality check
 php bench/audit.php > bench/AUDIT-queries.md  # inventory of every SQL call site
+bench/matrix.sh <baseline image> <final image> "o1 o2 ..."   # the whole campaign (hours)
+php bench/report.php                          # Markdown tables of bench/results/
+bench/profile.sh <ref> 10x5000 16             # mean time per phase and per page (instrumented copy)
+docker exec -u www-data xnovia-bench-app-1 php /bench/micro-due-fleets.php 2000   # DueEvents with 6 000 fleets
 ```
+`BENCH_PROJECT=<name>` runs a second stack (snapshots are shared). `bench.sh build worktree <tag>`
+builds the working tree (tracked files) without committing.
 `DURATION` and `WARMUP` (seconds) override the run length.
 
 ## Data sets (`seed.php`)

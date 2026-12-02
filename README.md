@@ -77,7 +77,7 @@ After upgrading, run `php install/query-indexes.php` to add the indexes used by 
 
 The installer's upgrade mode also converts the statistics columns (points updated with each game event) and lengthens the ban list columns. Points can be rebuilt from the game state with `php index.php page=admin/statbuilder`.
 
-Game settings are cached in `cache/config.json` (the web server must be able to write to `cache/`). The cache is cleared whenever the application writes to the config table; delete the file after editing the config table by hand.
+Game settings are cached in `cache/config-<universe>.json` (the web server must be able to write to `cache/`). The cache is cleared whenever the application changes a row of the config table; delete the files after editing the config table by hand.
 
 For Apache deployment, enable the project's `.htaccess` rules (Options, FileInfo and AuthConfig) or apply the same rules to the virtual host. Run the PHP development server on loopback only. Deploy HTTPS for public hosting and keep the web installer inaccessible from the internet.
 
