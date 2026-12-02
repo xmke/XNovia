@@ -291,3 +291,15 @@ $lang['gm_stats_still_active'] = 'Attivi questa settimana';
 $lang['gm_stats_stock'] = 'Risorse in magazzino';
 $lang['gm_stats_points'] = 'Punti per categoria';
 $lang['gm_stats_top'] = 'Migliori giocatori';
+
+// Tickets
+$lang['gm_ticket_all'] = 'Tutti';
+$lang['gm_ticket_all_categories'] = 'Tutte le categorie';
+$lang['gm_ticket_waiting'] = 'in attesa';
+$lang['gm_ticket_created'] = 'Apertura';
+$lang['gm_ticket_reply_hint'] = 'Il giocatore viene avvisato con un messaggio nella sua lingua.';
+$lang['gm_ticket_answer_close'] = 'Invia e chiudi';
+$lang['gm_ticket_reopen'] = 'Riapri';
+$lang['gm_act_ticket_reply'] = 'Risposta a un ticket';
+$lang['gm_act_ticket_close'] = 'Ticket chiuso';
+$lang['gm_ov_tickets'] = 'ticket in attesa';

@@ -46,6 +46,9 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         		$parse['stat_planets']    = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 1', 'planets');
         		$parse['stat_moons']      = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 3', 'planets');
         		$parse['stat_fleets']     = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}}', 'fleets');
+        		$parse['stat_tickets']    = \Xmke\Xnova\Admin\Tickets::openCount();
+        		\Xmke\Xnova\Common\Language::load('admin/gm');
+        		$parse += $lang;
 
         		$Last15Mins = Database::query("SELECT u.`id`, u.`user_lastip`, u.`username`, u.`galaxy`, u.`system`, u.`planet`, u.`user_agent`, u.`current_page`, u.`ally_name`, a.`email`, u.`xp_raid`, u.`xp_miner`, u.`vacation_mode`, u.`banned`, u.`onlinetime` FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`onlinetime` >= ? ORDER BY " . ($TypeSort === 'email' ? 'a' : 'u') . ".`". $TypeSort ."` ASC;", '', [time() - 15 * 60]);
 

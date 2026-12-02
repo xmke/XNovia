@@ -217,4 +217,9 @@ $lang['adm_desc_events'] = 'Scheduled production or speed bonuses, next to the s
 // Statistics
 $lang['adm_statistics'] = 'Statistics';
 $lang['adm_desc_statistics'] = 'Registrations, active players, retention and economy of the universe.';
+
+// Tickets
+$lang['adm_tickets'] = 'Tickets and reports';
+$lang['adm_desc_tickets'] = 'Requests and reports sent by the players from the Support page of the game.';
+$lang['Support'] = 'Support';
 ?>

@@ -219,3 +219,8 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .adm-hbar-track { height: 10px; border: 1px solid #415680; background: #2b3a55; }
 .adm-hbar-fill { display: block; height: 100%; }
 .adm-hbar-value { color: #8fa0c6; font-variant-numeric: tabular-nums; }
+
+/* Tickets */
+.adm-block-link { display: block; font-weight: 400; }
+.adm-block-link:hover { text-decoration: none; border-color: #ffd700; }
+.adm-ticket-staff { border-color: #b8960c; }

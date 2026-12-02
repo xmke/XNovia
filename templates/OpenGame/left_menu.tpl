@@ -47,6 +47,7 @@
 <tr><td colspan="2"><a href="index.php?page=declare_shared_ip" accesskey="1">{{multi}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=rules" accesskey="c">{{Rules}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=contact" accesskey="3">{{Contact}}</a></td></tr>
+<tr><td colspan="2"><a href="index.php?page=support">{{Support}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=options" accesskey="o">{{Options}}</a></td></tr>
 {{#userIsAdmin}}
 <tr><td colspan="2"><a href="index.php?page=admin/overview" class="xn-menu-admin">*Admin*</a></td></tr>

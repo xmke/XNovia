@@ -6,6 +6,8 @@
 	<a class="adm-stat" href="index.php?page=admin/ShowFlyingFleets"><span class="adm-stat-value">{{stat_fleets}}</span><span class="adm-stat-label">{{adm_ov_stat_fleets}}</span><span class="adm-stat-sub">{{stat_banned}} {{adm_ov_stat_banned}}</span></a>
 </div>
 
+{{#stat_tickets}}<a class="adm-alert is-warning adm-block-link" href="index.php?page=admin/tickets"><strong>{{stat_tickets}}</strong> {{gm_ov_tickets}} &rarr;</a>{{/stat_tickets}}
+
 <div class="adm-card">
 	<div class="adm-card-head"><h3>{{adm_ov_infos}}</h3></div>
 	<dl class="adm-dl">

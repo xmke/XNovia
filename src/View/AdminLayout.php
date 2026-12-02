@@ -38,6 +38,7 @@ final class AdminLayout
             ['admin/staff_log', 'adm_staff_log', LEVEL_OPERATOR, false],
             ['admin/multi_detect', 'adm_multi_detect', LEVEL_MODERATOR, false],
             ['admin/anomalies', 'adm_anomalies', LEVEL_MODERATOR, false],
+            ['admin/tickets', 'adm_tickets', LEVEL_MODERATOR, false],
         ],
         'adm_grp_universe' => [
             ['admin/planetlist', 'adm_pltlst', LEVEL_OPERATOR, false],
