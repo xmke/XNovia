@@ -1,0 +1,272 @@
+{
+    "pairs": 2177,
+    "same": 2176,
+    "diff": [],
+    "skew": [
+        {
+            "label": "techtree",
+            "query": "page=techtree",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 7408: A «<\/tr> <tr class=\"header\"> <td class=\"header\" align=\"center\" width=\"140\">1.558.087<\/td> <td class=\"header\" align=\"center\" width=\"140\"><font color=\"#FF0000\">2.572.485<\/font><\/td> <td class=\"header\" alig» B «<\/tr> <tr class=\"header\"> <td class=\"header\" align=\"center\" width=\"140\">1.558.086<\/td> <td class=\"header\" align=\"center\" width=\"140\"><font color=\"#FF0000\">2.572.485<\/font><\/td> <td class=\"header\" alig»"
+        }
+    ],
+    "retried": 0,
+    "footer_queries": {
+        "buildings": [
+            11,
+            6
+        ],
+        "research": [
+            8,
+            5
+        ],
+        "shipyard": [
+            9,
+            5
+        ],
+        "defense": [
+            9,
+            5
+        ],
+        "resources": [
+            10,
+            6
+        ],
+        "empire": [
+            9,
+            5
+        ],
+        "techtree": [
+            10,
+            6
+        ],
+        "galaxy0": [
+            11,
+            7
+        ],
+        "fleet": [
+            11,
+            7
+        ],
+        "msg100": [
+            13,
+            9
+        ],
+        "msg0": [
+            13,
+            9
+        ],
+        "msg3": [
+            13,
+            9
+        ],
+        "messages": [
+            11,
+            7
+        ],
+        "stat11": [
+            11,
+            7
+        ],
+        "stat12": [
+            11,
+            7
+        ],
+        "stat13": [
+            11,
+            7
+        ],
+        "stat14": [
+            11,
+            7
+        ],
+        "stat15": [
+            11,
+            7
+        ],
+        "stat21": [
+            12,
+            8
+        ],
+        "stat22": [
+            12,
+            8
+        ],
+        "alliance": [
+            10,
+            6
+        ],
+        "records": [
+            10,
+            6
+        ],
+        "options": [
+            9,
+            5
+        ],
+        "buddy": [
+            10,
+            6
+        ],
+        "notes": [
+            10,
+            6
+        ],
+        "officers": [
+            10,
+            6
+        ],
+        "merchant": [
+            10,
+            6
+        ],
+        "infos": [
+            10,
+            6
+        ],
+        "banned": [
+            11,
+            7
+        ],
+        "announcements": [
+            10,
+            6
+        ],
+        "contact": [
+            10,
+            6
+        ],
+        "stock": [
+            11,
+            7
+        ],
+        "lobby2": [
+            7,
+            5
+        ],
+        "galaxy": [
+            11,
+            7
+        ],
+        "search-player": [
+            11,
+            7
+        ],
+        "search-planet": [
+            11,
+            7
+        ],
+        "search-ally": [
+            11,
+            7
+        ],
+        "build": [
+            13,
+            8
+        ],
+        "research-start": [
+            8,
+            5
+        ],
+        "shipyard-order": [
+            9,
+            5
+        ],
+        "defense-order": [
+            9,
+            5
+        ],
+        "message-write": [
+            15,
+            11
+        ],
+        "msg-delete-read": [
+            13,
+            9
+        ],
+        "overview-after": [
+            12,
+            8
+        ],
+        "buildings-after": [
+            11,
+            6
+        ],
+        "galaxy-after": [
+            10,
+            7
+        ],
+        "lobby": [
+            8,
+            5
+        ],
+        "overview": [
+            11,
+            9
+        ],
+        "admin-lobby": [
+            8,
+            5
+        ],
+        "admin\/overview": [
+            30,
+            28
+        ],
+        "admin\/userlist": [
+            10,
+            6
+        ],
+        "admin\/planetlist": [
+            10,
+            6
+        ],
+        "admin\/moonlist": [
+            10,
+            6
+        ],
+        "admin\/active_planets": [
+            10,
+            6
+        ],
+        "admin\/panel": [
+            9,
+            5
+        ],
+        "admin\/messagelist": [
+            11,
+            7
+        ],
+        "admin\/settings": [
+            9,
+            5
+        ],
+        "admin\/errors": [
+            10,
+            6
+        ],
+        "admin\/multi": [
+            10,
+            6
+        ],
+        "admin\/declare_list": [
+            10,
+            6
+        ],
+        "admin\/banned": [
+            9,
+            5
+        ],
+        "admin\/sales": [
+            9,
+            5
+        ],
+        "lobby\/accounts": [
+            4,
+            3
+        ]
+    },
+    "seconds": 19.4
+}

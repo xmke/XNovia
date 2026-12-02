@@ -141,7 +141,7 @@ final class Universes
              JOIN {{table}}users AS u ON u.id = s.id_owner AND u.universe_id = {{universe}}
              LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND a.universe_id = {{universe}}
              WHERE s.universe_id = {{universe}} AND s.stat_type = 1 AND s.stat_code = 1 AND u.authlevel < 3
-             ORDER BY s.total_points DESC LIMIT ' . max(1, $limit),
+             ORDER BY s.total_points DESC, s.id_owner LIMIT ' . max(1, $limit),
             ''
         ));
     }

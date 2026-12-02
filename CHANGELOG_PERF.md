@@ -15,6 +15,7 @@ Full matrix and method: [PERFORMANCES.md](PERFORMANCES.md). Raw results: `bench/
 | O5 due fleet indexes | e05924a | 546 | 207 | 288 | 8.5 | 2 228 | `DueEvents::find()` with 6 000 fleets in flight: 5.53 → 0.72 ms |
 | O6 compiled templates | 6b4eb5c | **893** | **120** | **187** | 8.5 | 2 230 | every page (web CPU was the bottleneck) |
 | D1 port range (deployment) | 29ad7b6 | – | – | – | – | – | removes HTTP 500 beyond ~470 req/s |
+| D2 tie order (migration 0011) | see below | 892 | 121 | 185 | 8.5 | 2 230 | stat p50 92.4 → 92.4 ms (unchanged) |
 
 ## O1 — Stop clearing the settings cache on every request (`f1c1bc6`)
 * **Problem.** `PlayerCleanup::run()` claimed its hourly slot with an `UPDATE config` on every
@@ -56,7 +57,8 @@ Full matrix and method: [PERFORMANCES.md](PERFORMANCES.md). Raw results: `bench/
   defense, replacing `TOTAL`, `FLEET`, `TECH`, `BUILDS`, `DEFS` (same number of indexes to maintain).
 * **Measured.** Stat page p50 176 → 120 ms (−32 %), rows read per request −9 %.
 * **Iso-functionality.** Same rows on every page; the display order of players with **exactly the
-  same points** may differ (decision D2): it already depended on the plan MySQL picked.
+  same points** may differ (decision D2): it already depended on the plan MySQL picked. Made
+  explicit by D2 below (migration 0011).
 
 ## O5 — Index the due fleet lookup (`e05924a`, migration 0010)
 * **Problem.** `DueEvents::find()` (every request) read every returning fleet and every fleet
@@ -86,6 +88,19 @@ Full matrix and method: [PERFORMANCES.md](PERFORMANCES.md). Raw results: `bench/
 * **Change.** `compose.yaml`: `net.ipv4.ip_local_port_range=1024 65535`, `net.ipv4.tcp_tw_reuse=1`
   on the game container; `help/tech/hosting.md` gives the sysctl for other servers. No code change.
 * **Measured.** Same scenario: 0 errors, 908 req/s.
+
+## D2 — Explicit order of tied ranks (migration 0011)
+* **Problem found by the golden master.** With the O4 indexes, players with exactly the same points
+  were listed in another order than on `main` (fleet ranking 101–200 and research ranking: 80
+  answers). The order of ties was never specified: it followed the plan MySQL picked.
+* **Change (decision D2, option b).** `ORDER BY <column> DESC, s.id_owner` on the statistics pages
+  (players and alliances) and the lobby ranking: ties listed by lowest id first, the order `main`
+  showed on every tied page of the golden master. The O4 indexes become
+  `(universe_id, stat_type, stat_code, <column> DESC, id_owner)` (`stat_order_*`), so the page still
+  reads its 100 rows in index order. MariaDB before 10.8 ignores `DESC` in an index and sorts the
+  universe's rows, as on `main`.
+* **Measured.** 10×5000, 64 users: 893 → 892 req/s, p95 120 → 121 ms, stat page p50 92.4 ms both
+  (within noise). Golden master `main` vs this build: 0 different answers (was 80).
 
 ## Measured but not applied (decisions pending, see PERFORMANCES.md)
 | Option | Measured (10×5000, 16 users, vs final) | Why not applied |

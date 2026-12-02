@@ -107,18 +107,18 @@ to the real activity of your players.
 
 ## Iso-functionality
 * **PHPUnit**: 217 tests, all passing on each of the commits.
-* **Golden master** `main` vs final (`bench/results/golden/`): 2 177 requests, 2 096 identical,
-  1 time skew (a write read across a second); the database after the script is identical except
-  `schema_version` (new migrations). The 80 different answers are two pages viewed by each of the
-  40 players: the fleet ranking 101–200 and the research ranking, where players with **exactly the
-  same value** are listed in another order (checked: 48 fleet points each; 185 research levels each)
-  — case D2 below. Calibration `main` vs `main`: 1 097/1 097 identical.
+* **Golden master** `main` vs final with the tie order (`bench/results/golden/main-c39dbe5__d2.*`):
+  2 177 requests, 2 176 identical, 0 different, 1 time skew (a write read across a second); the
+  database after the script is identical except `schema_version` (new migrations). Before the tie
+  order (`main-c39dbe5__final.*`), 80 answers differed: the fleet ranking 101–200 and the research
+  ranking listed players with **exactly the same value** in another order (48 fleet points each;
+  185 research levels each) — case D2 below. Calibration `main` vs `main`: 1 097/1 097 identical.
 * **Points that need your decision** (nothing is changed beyond what is described):
 
 | # | Point | What the branch does | Options |
 |---|---|---|---|
 | D1 | Settings changed by hand in the `config` table | Cache kept until the application changes a row (before: rebuilt by almost every request, so a hand edit was seen at once) | (a) keep, documented (README, hosting.md) — **chosen with you**; (b) add a time limit to the cache |
-| D2 | Order of players with **exactly equal** points on the statistics pages | Order follows the new index (golden: the fleet and research rankings list some tied players in another order; ranks shown are the same) | Before, the order of ties already depended on the plan MySQL chose (global index, sort of the universe), so there is no stable "previous order" to reproduce. (a) accept; (b) add an explicit tie-breaker (`id_owner`) and extend the indexes with it, making the order stable from now on — **recommended**, it is a one-line change per query, not done without your agreement |
+| D2 | Order of players with **exactly equal** points on the statistics pages | Ties listed by lowest `id_owner` first (`ORDER BY <column> DESC, s.id_owner`, migration 0011 extends the ranking indexes) — **chosen with you**, option (b) | Before, the order of ties depended on the plan MySQL chose; on the pages where the golden master saw ties, `main` listed them by ascending id (80/80 answers), which is the order now made explicit and stable. (a) accept the index order was the alternative |
 | D7 | Footer "Page generated in … with **N queries**" | Shows the new, lower count (e.g. buildings 11 → 6) | (a) accept as a diagnostic value — **applied**; (b) hide the count |
 | D5 | Persistent PDO connections | Not enabled | Measured +10 % throughput, removes the `TIME_WAIT` issue. Risk: an open transaction or `GET_LOCK` (migrations) surviving a request. Enable only with a reset strategy |
 | D8 | Lobby player counts | Counted at each lobby page from a covering index | Linear in the number of players of all universes (7.9 ms at 50 000 players, 20 % of SQL time). Options: cache them for N seconds or keep counters: counts would lag — your call |
