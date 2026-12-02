@@ -119,7 +119,7 @@ final class Database
     public const array UNIVERSE_TABLES = [
         'alliance', 'announcements', 'banned', 'buddy', 'combat_reports', 'declared', 'fleet_groups',
         'fleets', 'galaxy', 'messages', 'missile_attacks', 'moons', 'multi', 'notes', 'planets',
-        'statpoints', 'users', 'users_tech',
+        'statpoints', 'stock_accounts', 'users', 'users_tech',
     ];
 
     /**

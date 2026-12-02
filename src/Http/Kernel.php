@@ -209,6 +209,8 @@ final class Kernel
         // Ranks and alliance totals follow the points every few minutes (no query in between).
         Scoreboard::refreshRanks($dueAt);
         \Xmke\Xnova\Game\PlayerCleanup::run($dueAt);
+        // Stock exchange close every 24 hours (no query in between).
+        \Xmke\Xnova\Game\StockExchange::tick($dueAt);
 
         // All planets and moons of the player in one query (current planet, planet selector,
         // overview); loaded after the fleets so arrivals are included.

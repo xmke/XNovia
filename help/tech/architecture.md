@@ -40,7 +40,7 @@ browser ──► index.php ──► Http\Kernel::run()
 
 ## Game state is resolved on demand
 
-There is no daemon and no mandatory cron job. Time-based events are processed when someone loads
+There is no daemon and no mandatory cron job (the optional one, `install/stock-exchange.php`, only pays the stock exchange closes on time). Time-based events are processed when someone loads
 a page:
 
 * resources of a planet are produced up to "now" when the planet is loaded

@@ -54,6 +54,7 @@ final class UserDeletion
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_sender` = ?;', 'messages', [$UserID]);
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_owner` = ?;', 'messages', [$UserID]);
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `owner` = ?;', 'notes', [$UserID]);
+        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND owner_id = ?', 'stock_accounts', [$UserID]);
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_owner` = ?;', 'fleets', [$UserID]);
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner1` = ?;', 'combat_reports', [$UserID]);
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner2` = ?;', 'combat_reports', [$UserID]);

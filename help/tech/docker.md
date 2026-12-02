@@ -10,7 +10,8 @@ server (MySQL 8.0+, MariaDB 10.6+).
 | `compose.yaml` | The game (`app`, Apache) and an optional database (`db`, profile `db`): MySQL 8.4 by default, MariaDB with `XNOVIA_DB_IMAGE`. |
 | `compose.nginx.yaml` | Override: `app` becomes PHP-FPM and a `web` nginx container serves the game. |
 | `.env.example` | Settings to copy into `.env`. |
-| `docker/entrypoint.sh` | Runs `install/cli.php` (install or upgrade the database, first administrator) then starts the server. |
+| `docker/entrypoint.sh` | Runs `install/cli.php` (install or upgrade the database, first administrator), starts cron then the server. |
+| `docker/crontab` | Scheduled tasks of the game container (`/etc/cron.d/xnovia`): stock exchange closes every 5 minutes. |
 | `docker/nginx.conf`, `docker/php.ini`, `docker/php-extensions.sh` | nginx site, PHP settings, PHP extensions. |
 
 Requirements: Docker Engine 24+ with Compose v2.24+ (Docker Desktop on Windows/macOS).
@@ -31,6 +32,11 @@ container is not. The image therefore installs itself at every start with `php i
 
 Set `XNOVIA_SKIP_INSTALL=1` to start the server without touching the database.
 
+Then the entrypoint starts **cron** (unless `XNOVIA_CRON=0`), which runs `docker/crontab`: every
+5 minutes `install/stock-exchange.php --quiet` pays the stock exchange closes that are due, as
+`www-data`. Its output goes to the container logs. Several game containers on one database may all
+run it: a close is never paid twice.
+
 ### Variables
 
 | Variable | Default | Meaning |
@@ -45,6 +51,7 @@ Set `XNOVIA_SKIP_INSTALL=1` to start the server without touching the database.
 | `XNOVIA_HTTP_PORT` | `8080` | Port published on the host (Compose). |
 | `XNOVIA_IMAGE` | empty (images built from the folder, `xnovia`) | Published images to use instead: `maxkeb/xnovia`. |
 | `XNOVIA_VERSION` | `latest` | Tag of the images: a version (`1.2.0`) or `latest`. |
+| `XNOVIA_CRON` | `1` | `0` disables the scheduled tasks in the container (the closes are then paid by the players' pages). |
 | `XNOVIA_BACKUP_DIR` | `/var/backups/xnovia` | Database backup taken at start when migrations are pending (volume `backups`); empty disables it. |
 | `XNOVIA_DB_IMAGE` | `mysql:8.4` | Image of the bundled database: `mysql:8.4`, `mysql:8.0`, `mariadb:11.4`, `mariadb:10.11`, `mariadb:10.6`... |
 | `XNOVIA_DB_ROOT_PASSWORD` | required with `--profile db` | Root password of the bundled database. |
@@ -242,6 +249,7 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Restore it | `docker compose exec -T db sh -c '$(command -v mariadb \|\| command -v mysql) -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
 | Update | `docker/update.sh` (see [Updating](#updating)) |
 | Versions and migrations | `docker compose exec -u www-data app php install/cli.php --status` |
+| Pay the stock exchange closes now | `docker compose exec -u www-data app php install/stock-exchange.php` |
 | Back up now | `docker compose exec -u www-data app php -d disable_functions= install/backup.php /var/backups/xnovia` (the images disable `proc_open` and the other command functions for PHP) |
 | Stop / remove | `docker compose down` (add `-v` to **delete** the database and cache volumes). |
 

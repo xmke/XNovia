@@ -98,6 +98,10 @@ Password recovery and email verification use PHP's `mail()`. Configure `sendmail
 
 None is required: fleets, queues and production are resolved by page requests. Optional:
 
+* stock exchange closes on time even when nobody plays (otherwise the first page loaded after
+  the close pays it): `php /var/www/xnovia/install/stock-exchange.php --quiet` every 5 minutes,
+  as the web server account, e.g. `*/5 * * * * www-data php /var/www/xnovia/install/stock-exchange.php --quiet`
+  in `/etc/cron.d/xnovia` (see [stock exchange](../game/stock-exchange.md)). The Docker images run it themselves;
 * rebuild the points from scratch after manual database edits:
   `php /var/www/xnovia/index.php page=admin/statbuilder`;
 * a nightly database backup (see [maintenance.md](maintenance.md#backups)).

@@ -35,12 +35,25 @@ delete `cache/config.json`.
 | `stat_settings` | 1000 | Resources per point. |
 | `registration_captcha` | 0 | Captcha on the registration form. |
 | `enable_marchand`, `enable_notes`, `enable_announces` | | Shows the merchant, notes and announcements pages. |
+| `stock_enabled`, `stock_max_accounts` | 0, 3 | Stock exchange of the universe (see [../game/stock-exchange.md](../game/stock-exchange.md)) and the number of accounts per player (1 to `MAX_PLAYER_PLANETS`). Chosen in the lobby administration. |
+| `stock_rate`, `stock_closed_at` | | Stock exchange: rate of the session in basis points (1 = 0.01 %) and time of the last close. Internal, do not edit. |
 | `forum_url`, `link_enable` / `link_name` / `link_url` | | Links in the left menu. |
 | `ban_duration` | | Default ban length proposed by the ban tool. |
 | `debug` | 0 | Shows the query count to administrators. |
 | `stats_ranked_at`, `points_version`, `users_amount` | | Internal bookkeeping, do not edit. |
 
 The full game rules that depend on these values are described in [../game/README.md](../game/README.md).
+
+## Stock exchange closes
+Closes are paid by the first page loaded after the close time, or by the command line (all
+universes, or one with `--universe=<id>`; `--quiet` prints only the closes paid):
+
+```
+php install/stock-exchange.php
+```
+Only closes that are due are paid, so running it again (or at the same time as players) never pays
+twice. Run it as the web server account: it writes the settings cache. The Docker images run it
+every 5 minutes (`docker/crontab`, `XNOVIA_CRON`). Exit code 2: database migrations pending.
 
 ## Statistics
 

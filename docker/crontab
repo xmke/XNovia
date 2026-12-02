@@ -1,0 +1,5 @@
+# Scheduled tasks of XNovia, installed as /etc/cron.d/xnovia by the Docker images (started by
+# docker/entrypoint.sh unless XNOVIA_CRON=0). Output goes to the container logs.
+
+# Stock exchange closes: dividends paid on time even when nobody plays (install/stock-exchange.php).
+*/5 * * * * root su -s /bin/sh www-data -c '/usr/local/bin/php /var/www/html/install/stock-exchange.php --quiet' >> /proc/1/fd/1 2>> /proc/1/fd/2

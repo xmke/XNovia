@@ -27,6 +27,7 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 | `alliance` | Alliances: tag, name, owner, texts, ranks (serialized array), applications setting, member count, points. |
 | `buddy` | Buddy requests and buddies. |
 | `notes` | Personal notes. |
+| `stock_accounts` | Stock exchange accounts (`Game\StockExchange`), one per planet (`planet_id`, `owner_id`): active shares (`metal`, `crystal`, `deuterium`), shares bought since the last close (`*_pending`), dividends of the last payment (`last_*`). Created by migration `0006_stock_exchange`. |
 | `statpoints` | Points and ranks per player (`stat_type` 1) and per alliance (`stat_type` 2), current and previous ranks by category. Created and deleted by triggers on `users`. |
 | `announcements` | Trade announcements (announcements page). |
 | `banned` | Ban history: player, reason, author, start, end, email. |

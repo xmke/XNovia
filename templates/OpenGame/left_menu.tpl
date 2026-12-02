@@ -17,6 +17,9 @@
 {{#enable_marchand}}
 <tr><td colspan="2"><a href="index.php?page=merchant">{{Merchant}}</a></td></tr>
 {{/enable_marchand}}
+{{#enable_stock}}
+<tr><td colspan="2"><a href="index.php?page=stock_exchange">{{StockExchange}}</a></td></tr>
+{{/enable_stock}}
 <tr><td colspan="2" class="xn-menu-title">{{navig}}</td></tr>
 <tr><td colspan="2"><a href="index.php?page=alliance" accesskey="a">{{Alliance}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=fleet" accesskey="t">{{Fleet}}</a></td></tr>

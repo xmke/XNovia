@@ -13,6 +13,7 @@ use Xmke\Xnova\Install\Migration\M0002EnglishTableNames;
 use Xmke\Xnova\Install\Migration\M0003ResourceFloor;
 use Xmke\Xnova\Install\Migration\M0004Lobby;
 use Xmke\Xnova\Install\Migration\M0005SaleDiscounts;
+use Xmke\Xnova\Install\Migration\M0006StockExchange;
 use Xmke\Xnova\Install\Migration\Migration;
 use Xmke\Xnova\Version;
 
@@ -53,6 +54,7 @@ final class Migrator
             new M0003ResourceFloor(),
             new M0004Lobby(),
             new M0005SaleDiscounts(),
+            new M0006StockExchange(),
         ];
     }
 

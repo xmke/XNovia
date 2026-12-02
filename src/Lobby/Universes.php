@@ -87,6 +87,13 @@ final class Universes
     /** @param array<string, string> $settings */
     public static function update(int $id, string $name, int $opensAt, bool $registrationOpen, array $settings): void
     {
+        // Stock exchange switched on again: no close is paid for the days it was off.
+        if (($settings['stock_enabled'] ?? '0') === '1' && (Config::forUniverse($id)['stock_enabled'] ?? '0') !== '1') {
+            Database::query(
+                "DELETE FROM {{table}} WHERE universe_id = ? AND config_name IN ('stock_closed_at', 'stock_rate')",
+                'config', [$id]
+            );
+        }
         Database::query(
             'UPDATE {{table}} SET name = ?, opens_at = ?, registration_open = ? WHERE id = ?',
             'universes', [$name, $opensAt, (int) $registrationOpen, $id]

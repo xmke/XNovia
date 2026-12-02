@@ -83,6 +83,11 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                         // Verify the password before abandoning the colony.
                         if (is_string($_POST['pw'] ?? null) && \Xmke\Xnova\Common\Authentication::verify($_POST['pw'], \Xmke\Xnova\Lobby\Account::current()['password']) && $user['id_planet'] != $user['current_planet']) {
 
+                        if (\Xmke\Xnova\Game\StockExchange::hasAccount((int) $planetrow['id'])) {
+                           Language::load('stockexchange');
+                           Page::message($lang['stock_abandon_refused'], $lang['colony_abandon']);
+                        }
+
                         if (Colony::hasFleets($planetrow)){
                            $strMessage = $lang['colony_fleet_in_flight'];
                            Page::message($strMessage, $lang['colony_abandon']);

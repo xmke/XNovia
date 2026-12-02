@@ -44,7 +44,9 @@ final class UniverseTest extends TestCase
 
     public function testMigrationScopesEveryGameTable(): void
     {
-        self::assertSame(Database::UNIVERSE_TABLES, M0004Lobby::UNIVERSE_TABLES);
+        // Tables created later (stock_accounts) get their universe_id from their own migration.
+        self::assertSame([], array_diff(M0004Lobby::UNIVERSE_TABLES, Database::UNIVERSE_TABLES));
+        self::assertSame(['stock_accounts'], array_values(array_diff(Database::UNIVERSE_TABLES, M0004Lobby::UNIVERSE_TABLES)));
     }
 
     public function testNoUniverseMeansNoGameStatement(): void
