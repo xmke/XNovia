@@ -20,6 +20,8 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
 {
     /** Results shown after a form, as language keys stock_result_<code>. */
     private const array RESULTS = ['deposited', 'withdrawn', 'amount', 'funds', 'max', 'planet', 'balance', 'closed'];
+    /** Resource icons of the skin (as in the top bar). */
+    private const array ICONS = ['metal' => 'metall.gif', 'crystal' => 'kristall.gif', 'deuterium' => 'deuterium.gif'];
 
     public function handle(): void
     {
@@ -86,6 +88,7 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
                 }
                 $row['resources'][] = [
                     'label' => $lang[ucfirst($resource)],
+                    'icon' => self::icon($resource),
                     'key' => $resource,
                     'invested' => Format::number($values['invested']),
                     'pending' => Format::number($values['pending']),
@@ -107,6 +110,7 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
         foreach (StockExchange::RESOURCES as $resource) {
             $totalRows[] = [
                 'label' => $lang[ucfirst($resource)],
+                'icon' => self::icon($resource),
                 'invested' => Format::number($totals['invested'][$resource] + $totals['pending'][$resource]),
                 'earned' => Format::number($totals['earned'][$resource]),
                 'projected' => Format::number($totals['projected'][$resource]),
@@ -120,6 +124,7 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
         foreach (StockExchange::RESOURCES as $resource) {
             $available[] = [
                 'label' => $lang[ucfirst($resource)],
+                'icon' => self::icon($resource),
                 'key' => $resource,
                 'amount' => Format::number(floor((float) $planetrow[$resource])),
                 'max' => (int) floor((float) $planetrow[$resource]),
@@ -134,6 +139,7 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
             'next_close_in' => $nextClose > 0 ? Format::duration($nextClose - time()) : '',
             'accounts_used' => count($accounts),
             'accounts_max' => $max,
+            'accounts_percent' => min(100, (int) round(count($accounts) * 100 / max(1, $max))),
             'accounts' => $rows,
             'has_accounts' => $rows !== [],
             'totals' => $totalRows,
@@ -157,5 +163,10 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
             'result_ok' => in_array($result, ['deposited', 'withdrawn'], true),
         ]);
         Page::display($page, $lang['stock_name']);
+    }
+
+    private static function icon(string $resource): string
+    {
+        return DEFAULT_SKINPATH . 'images/' . self::ICONS[$resource];
     }
 }
