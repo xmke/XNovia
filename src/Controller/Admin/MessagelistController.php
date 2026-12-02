@@ -127,7 +127,7 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
 
         		if (isset($_POST['delit'])) {
         			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_id` = ?;', 'messages', [$_POST['delit']]);
-        			Page::adminMessage($lang['mlst_mess_del'] ." ( ". (int) $_POST['delit'] ." )", $lang['mlst_title']);
+        			Page::adminMessage($lang['mlst_mess_del'] ." ( ". (int) $_POST['delit'] ." )", $lang['mlst_title'], 'lime');
         		}
         		Page::display($display, $lang['mlst_title'], false, true);
         	} else {

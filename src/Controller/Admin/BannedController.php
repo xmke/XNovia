@@ -11,6 +11,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Html;
 
 final class BannedController implements \Xmke\Xnova\Http\Controller
 {
@@ -63,7 +64,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         			Database::query($QryUpdateUser, 'users', [$BannedUntil, $name]);
 
         			$DoneMessage       = $lang['adm_bn_thpl'] ." ". $name ." ". $lang['adm_bn_isbn'];
-        			Page::adminMessage($DoneMessage, $lang['adm_bn_ttle']);
+        			Page::adminMessage(Html::escape($DoneMessage), $lang['adm_bn_ttle'], 'lime');
         		}
 
         		$Page = $MustacheEngine->render($PageTpl, $parse);

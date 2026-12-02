@@ -62,7 +62,7 @@ final class ElementQueueFixerController implements \Xmke\Xnova\Http\Controller
         			$QuitMessage = $lang['adm_done'];
         		}
 
-        		Page::adminMessage($QuitMessage, $lang['adm_cleaner_title']);
+        		Page::adminMessage($QuitMessage, $lang['adm_cleaner_title'], 'lime');
 
         	} else {
         		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);

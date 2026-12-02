@@ -43,7 +43,7 @@ final class MigrationsController implements Controller
                 xnovia_log('XNovia migration failed: ' . $exception->getMessage());
                 Page::adminMessage(sprintf($lang['adm_mig_failed'], Html::escape($exception->getMessage())), $lang['sys_error_title'] ?? 'Error');
             }
-            Page::adminMessage(sprintf($lang['adm_mig_done'], count($applied), Html::escape(Version::current())), $lang['adm_done']);
+            Page::adminMessage(sprintf($lang['adm_mig_done'], count($applied), Html::escape(Version::current())), $lang['adm_done'], 'lime');
         }
 
         $done = $migrator->applied();

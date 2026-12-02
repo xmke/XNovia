@@ -44,7 +44,7 @@ final class AddMoonController implements \Xmke\Xnova\Http\Controller
 
         			PlanetFactory::createMoon( $Galaxy, $System, $Planet, $Owner, $MoonID, $MoonName, 20 );
 
-        			Page::adminMessage($lang['addm_done'], $lang['addm_title']);
+        			Page::adminMessage($lang['addm_done'], $lang['addm_title'], 'lime');
         		}
         		$Page = $MustacheEngine->render($PageTpl, $parse);
 

@@ -49,7 +49,7 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
         				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
         					Mailbox::send( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
         				}
-        				Page::message("OK !", "Complete");
+        				Page::adminMessage("OK !", "Complete", "lime");
         			}
         		}
         	} else {

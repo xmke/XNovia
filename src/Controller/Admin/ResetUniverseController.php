@@ -73,6 +73,6 @@ final class ResetUniverseController implements \Xmke\Xnova\Http\Controller
     	}
     	Database::query('UPDATE {{table}} SET `config_value` = ? WHERE universe_id = {{universe}} AND `config_name` = \'users_amount\' LIMIT 1;', 'config', [count($keptUsers)]);
 
-    	Page::adminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle']);
+    	Page::adminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle'], 'lime');
     }
 }

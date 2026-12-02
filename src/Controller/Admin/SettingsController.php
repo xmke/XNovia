@@ -223,7 +223,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
 
     			// Mode Debug
     			self::save('debug', $game_config['debug']);
-    			Page::adminMessage('Options changees avec succes !', 'Succes');
+    			Page::adminMessage('Options changees avec succes !', 'Succes', 'lime');
     		} else {
 
     			$parse = $lang + ['csrf_token' => Csrf::token()];
@@ -251,6 +251,10 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
 
     			$parse['banner_source_post']    = $game_config['banner_source_post'];
     			$parse['stat_settings']    = stripslashes($game_config['stat_settings']);
+    			// Settings stored as 0/1: shown as check boxes (a hidden 0 is sent when unchecked).
+    			foreach (['link_enable' => 'enable_link_on', 'enable_announces' => 'enable_announces_on', 'enable_marchand' => 'enable_marchand_on', 'enable_notes' => 'enable_notes_on', 'enable_bot' => 'enable_bot_on'] as $key => $flag) {
+    				$parse[$flag] = (string) ($game_config[$key] ?? '0') === '1';
+    			}
 
 
 

@@ -1,22 +1,8 @@
-<br >
-<center>
-<table width="300">
-<form action="" method="post">
-	<input type="hidden" name="csrf_token" value="{{csrf_token}}" />
-	<tr>
-	  <td class="c" colspan="6">{{adm_mod_level}}</td>
-	</tr>
-	<tr>
-       <th>{{adm_player_nm}}</th>
-	  <th><input type="text" name="player" style="width:150"></th>
-	</tr>
-	<tr>
-	  <th colspan="2"><select name="authlvl">{{{adm_level_lst}}}</select></th>
-    </tr>
-	<tr>
-	  <th colspan="2"><input type="submit" value="{{adm_bt_change}}"></th>
-	  </tr>
+<form class="adm-form adm-card adm-narrow" action="index.php?page=admin/panel" method="post">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <input type="hidden" name="result" value="usr_level">
+	<div class="adm-card-head"><h3>{{adm_mod_level}}</h3></div>
+	<div class="adm-row"><label class="adm-label" for="pn-lplayer">{{adm_player_nm}}</label><div class="adm-control"><input id="pn-lplayer" class="adm-w-l" type="text" name="player" required></div></div>
+	<div class="adm-row"><label class="adm-label" for="pn-level">{{adm_frm1_acc}}</label><div class="adm-control"><select id="pn-level" name="authlvl">{{{adm_level_lst}}}</select></div></div>
+	<div class="adm-card-foot"><input class="adm-btn-primary" type="submit" value="{{adm_bt_change}}"></div>
 </form>
-</table>
-</center>

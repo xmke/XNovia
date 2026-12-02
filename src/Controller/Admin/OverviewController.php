@@ -37,20 +37,22 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         		$parse['mf']                = "Mainframe";
         		$parse['adm_ov_data_yourv'] = VERSION;
 
+        		// Figures of the universe shown at the top of the page.
+        		$count = static fn (string $sql, string $table, array $params = []): string => Format::number((int) (Database::fetch($sql, $table, $params)['n'] ?? 0));
+        		$parse['stat_players']    = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}}', 'users');
+        		$parse['stat_new']        = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND register_time >= ?', 'users', [time() - 7 * 86400]);
+        		$parse['stat_active_day'] = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND onlinetime >= ?', 'users', [time() - 86400]);
+        		$parse['stat_banned']     = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND banned = 1', 'users');
+        		$parse['stat_planets']    = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 1', 'planets');
+        		$parse['stat_moons']      = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 3', 'planets');
+        		$parse['stat_fleets']     = $count('SELECT COUNT(*) AS n FROM {{table}} WHERE universe_id = {{universe}}', 'fleets');
+
         		$Last15Mins = Database::query("SELECT u.`id`, u.`user_lastip`, u.`username`, u.`galaxy`, u.`system`, u.`planet`, u.`user_agent`, u.`current_page`, u.`ally_name`, a.`email`, u.`xp_raid`, u.`xp_miner`, u.`vacation_mode`, u.`banned`, u.`onlinetime` FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`onlinetime` >= ? ORDER BY " . ($TypeSort === 'email' ? 'a' : 'u') . ".`". $TypeSort ."` ASC;", '', [time() - 15 * 60]);
 
         		$Count      = 0;
-        		$Color      = "lime";
         		$PrevIP = "";
         		$parse['adm_ov_data_table'] = "";
         		while ( $TheUser = $Last15Mins->fetch(PDO::FETCH_BOTH) ) {
-        			if ($PrevIP != "") {
-        				if ($PrevIP == $TheUser['user_lastip']) {
-        					$Color = "red";
-        				} else {
-        					$Color = "lime";
-        				}
-        			}
 
         			$UserPoints = Database::fetch('SELECT total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$TheUser['id']]);
         			$Bloc['adm_ov_altpm']        = $lang['adm_ov_altpm'];
@@ -61,7 +63,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         			$Bloc['current_page']    = $TheUser['current_page'];
         			$Bloc['usr_s_id']    = $TheUser['id'];
 
-        			$Bloc['adm_ov_data_clip']    = $Color;
+        			// Same address as the previous row (sorted by IP, the shared addresses follow each other).
+        			$Bloc['adm_ov_data_shared'] = $PrevIP !== '' && $PrevIP === $TheUser['user_lastip'];
         			$Bloc['adm_ov_data_adip']    = $TheUser['user_lastip'];
         			$Bloc['adm_ov_data_ally']    = $TheUser['ally_name'];
         			$Bloc['adm_ov_data_point']   = isset($UserPoints) ? Format::number( $UserPoints['total_points'] ) :"0" ;
@@ -73,8 +76,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         			$Bloc['usr_email']    = $TheUser['email'];
         			$Bloc['usr_xp_raid']    = $TheUser['xp_raid'];
         			$Bloc['usr_xp_min']    = $TheUser['xp_miner'];
-        			$Bloc['state_vacancy']     = $TheUser['vacation_mode'] == 1 ? $lang['adm_ul_yes'] : $lang['adm_ul_no'];
-        			$Bloc['is_banned']         = $TheUser['banned'] == 1 ? $lang['adm_ul_yes'] : $lang['adm_ul_no'];
+        			$Bloc['state_vacancy']     = $TheUser['vacation_mode'] == 1 ? '<span class="adm-warn">' . $lang['adm_ul_yes'] . '</span>' : '<span class="adm-no">' . $lang['adm_ul_no'] . '</span>';
+        			$Bloc['is_banned']         = $TheUser['banned'] == 1 ? '<span class="adm-bad">' . $lang['adm_ul_yes'] . '</span>' : '<span class="adm-no">' . $lang['adm_ul_no'] . '</span>';
         			$Bloc['usr_planet_gal']    = $TheUser['galaxy'];
         			$Bloc['usr_planet_sys']    = $TheUser['system'];
         			$Bloc['usr_planet_pos']    = $TheUser['planet'];

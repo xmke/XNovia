@@ -21,7 +21,7 @@ final class StatbuilderController implements \Xmke\Xnova\Http\Controller
         	Language::load('admin/interface');
 
         	if (PHP_SAPI !== 'cli' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-        		Page::adminMessage('<form method="post" action="index.php?page=admin/statbuilder"><p>' . $lang['adm_stat_explain'] . '</p><input type="submit" value="' . $lang['adm_stat_run'] . '"></form>', $lang['adm_stat_title']);
+        		Page::adminMessage('<form method="post" action="index.php?page=admin/statbuilder"><p>' . $lang['adm_stat_explain'] . '</p><input type="submit" class="adm-btn-primary" value="' . $lang['adm_stat_run'] . '"></form>', $lang['adm_stat_title'], 'blue');
         	}
         	if (PHP_SAPI !== 'cli') {
         		Csrf::requirePost();
@@ -39,7 +39,7 @@ final class StatbuilderController implements \Xmke\Xnova\Http\Controller
         		$players = \Xmke\Xnova\Game\Score\Scoreboard::recalculateAll();
         	}
 
-        	Page::adminMessage(sprintf($lang['adm_stat_done'], $players), $lang['adm_stat_title']);
+        	Page::adminMessage(sprintf($lang['adm_stat_done'], $players), $lang['adm_stat_title'], 'lime');
         } else {
         	Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
         }

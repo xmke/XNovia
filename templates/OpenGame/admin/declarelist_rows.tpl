@@ -1,9 +1,8 @@
 <tr>
-	<th>{{adm_ul_data_id}}</th>
-	<th>{{adm_ul_data_name}}</th>
-	<th>{{adm_ul_data_mail}}</th>
-	<th>{{adm_ul_data_adip}}</th>
-	<th>{{adm_ul_data_detai}}</th>
-	<th>{{adm_ul_data_regd}}</th>
-
+	<td class="adm-left">{{adm_ul_data_id}}</td>
+	<td>{{adm_ul_data_name}}</td>
+	<td>{{adm_ul_data_mail}}</td>
+	<td>{{adm_ul_data_adip}}</td>
+	<td>{{adm_ul_data_detai}}</td>
+	<td class="adm-left">{{adm_ul_data_regd}}</td>
 </tr>

@@ -38,7 +38,7 @@ final class ClearTplCacheController implements \Xmke\Xnova\Http\Controller
         			  }
         			}
 
-        			Page::adminMessage(sprintf($lang['adm_cache_done'], $i), $lang['adm_done']);
+        			Page::adminMessage(sprintf($lang['adm_cache_done'], $i), $lang['adm_done'], 'lime');
 
         		}else{
         			$parse = $lang;

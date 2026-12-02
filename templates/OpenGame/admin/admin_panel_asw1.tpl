@@ -1,29 +1,12 @@
-<br >
-<table border ="0" align="center">
-<tbody>
-<tr>
-	<td class="c" colspan="2">{{adm_panel_mnu}}</td>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_id}}</th>
-	<th align="center" class=""><a href""></a>{{answer1}}</th>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_name}}</th>
-	<th align="center" class=""><a href""></a>{{answer2}}</th>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_ip}}</th>
-	<th align="center" class=""><a href""></a>{{answer3}}</th>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_mail}}</th>
-	<th align="center" class=""><a href""></a>{{answer4}}</th>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_acc}}</th>
-	<th align="center" class=""><span style="color:red"><a href""></a>{{answer5}}</span></th>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_main}}</th>
-	<th align="center" class=""><a href""></a>{{answer6}}</th>
-</tr><tr>
-	<th align="center" class="">{{adm_frm1_gpos}}</th>
-	<th align="center" class=""><a href""></a>{{answer7}}</th>
-</tr>
-</tbody>
-</table>
+<div class="adm-card adm-medium">
+	<div class="adm-card-head"><h3>{{answer2}}</h3><span class="adm-muted">#{{answer1}}</span></div>
+	<dl class="adm-dl">
+		<dt>{{adm_frm1_id}}</dt><dd>{{answer1}}</dd>
+		<dt>{{adm_frm1_name}}</dt><dd>{{answer2}}</dd>
+		<dt>{{adm_frm1_ip}}</dt><dd><a href="index.php?page=admin/panel&result=ip_search&ip={{answer3}}">{{answer3}}</a></dd>
+		<dt>{{adm_frm1_mail}}</dt><dd>{{answer4}}</dd>
+		<dt>{{adm_frm1_acc}}</dt><dd class="adm-gold">{{answer5}}</dd>
+		<dt>{{adm_frm1_main}}</dt><dd>{{answer6}}</dd>
+		<dt>{{adm_frm1_gpos}}</dt><dd>{{answer7}}</dd>
+	</dl>
+</div>

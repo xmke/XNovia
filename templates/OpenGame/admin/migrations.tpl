@@ -1,35 +1,28 @@
-<br>
-<table width="600">
-<tr>
-	<td class="c" colspan="3">{{adm_mig_title}}</td>
-</tr>
-<tr>
-	<th colspan="2">{{adm_mig_code}}</th><th>{{code_version}}</th>
-</tr>
-<tr>
-	<th colspan="2">{{adm_mig_database}}</th><th>{{database_version}}</th>
-</tr>
-<tr>
-	<td class="c">{{adm_mig_id}}</td><td class="c">{{adm_mig_description}}</td><td class="c">{{adm_mig_status}}</td>
-</tr>
-{{#migrations}}
-<tr>
-	<th>{{id}}</th><th style="text-align:left">{{description}}</th><th>{{#pending}}<span style="color:#ff8800">{{/pending}}{{status}}{{#pending}}</span>{{/pending}}</th>
-</tr>
-{{/migrations}}
+<div class="adm-stack adm-medium">
+<div class="adm-grid adm-grid-2">
+	<div class="adm-stat"><span class="adm-stat-value">{{code_version}}</span><span class="adm-stat-label">{{adm_mig_code}}</span></div>
+	<div class="adm-stat{{#has_pending}} is-alert{{/has_pending}}"><span class="adm-stat-value">{{database_version}}</span><span class="adm-stat-label">{{adm_mig_database}}</span></div>
+</div>
 {{#has_pending}}
-<tr>
-	<th colspan="3">
-		{{adm_mig_explain}}
-		<form action="index.php?page=admin/migrations" method="post">
-			<input type="submit" value="{{adm_mig_run}}">
-		</form>
-	</th>
-</tr>
+<form class="adm-card" action="index.php?page=admin/migrations" method="post">
+	<div class="adm-card-body"><div class="adm-alert is-warning">{{adm_mig_explain}}</div></div>
+	<div class="adm-card-foot"><input class="adm-btn-primary" type="submit" value="{{adm_mig_run}}"></div>
+</form>
 {{/has_pending}}
 {{^has_pending}}
-<tr>
-	<th colspan="3">{{adm_mig_uptodate}}</th>
-</tr>
+<div class="adm-alert is-success adm-center">{{adm_mig_uptodate}}</div>
 {{/has_pending}}
-</table>
+<div class="adm-card">
+	<div class="adm-card-head"><h3>{{adm_mig_title}}</h3></div>
+	<table class="adm-table">
+	<thead><tr><th>{{adm_mig_id}}</th><th>{{adm_mig_description}}</th><th>{{adm_mig_status}}</th></tr></thead>
+	<tbody>
+{{#migrations}}
+	<tr>
+		<td class="adm-nowrap">{{id}}</td><td class="adm-left">{{description}}</td><td class="adm-nowrap"><span class="{{#pending}}adm-warn{{/pending}}{{^pending}}adm-yes{{/pending}}">{{status}}</span></td>
+	</tr>
+{{/migrations}}
+	</tbody>
+	</table>
+</div>
+</div>

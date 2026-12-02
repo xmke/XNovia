@@ -128,4 +128,56 @@ $lang['lm_lobby'] = 'Lobby (cambia universo)';
 
 $lang['adm_sales']    = 'Saldi';
 $lang['StockExchange'] = 'Borsa stellare';
+
+// Administration frame (groups of the menu, roles, page descriptions)
+$lang['adm_grp_dashboard'] = 'Panoramica';
+$lang['adm_grp_players'] = 'Giocatori';
+$lang['adm_grp_moderation'] = 'Moderazione';
+$lang['adm_grp_universe'] = 'Universo';
+$lang['adm_grp_comms'] = 'Comunicazione';
+$lang['adm_grp_economy'] = 'Economia';
+$lang['adm_grp_maintenance'] = 'Manutenzione';
+$lang['adm_grp_system'] = 'Sistema';
+$lang['adm_back_game'] = 'Torna al gioco';
+$lang['adm_cache'] = 'Svuota la cache dei template';
+$lang['adm_phpinfo'] = 'Informazioni PHP';
+$lang['adm_role_1'] = 'Moderatore';
+$lang['adm_role_2'] = 'Operatore';
+$lang['adm_role_3'] = 'Amministratore';
+$lang['adm_desc_overview'] = 'Lo stato dell\'universo a colpo d\'occhio e i giocatori connessi negli ultimi 15 minuti.';
+$lang['adm_desc_userlist'] = 'Tutti gli account dell\'universo. Gli indirizzi IP identici alla riga precedente sono segnalati.';
+$lang['adm_desc_panel'] = 'Trovare un giocatore per nome o indirizzo IP, consultarne la scheda e cambiarne il livello.';
+$lang['adm_desc_add_money'] = 'Accreditare risorse su un pianeta a partire dal suo identificativo.';
+$lang['adm_desc_change_password'] = 'Impostare una nuova password per un giocatore (amministratori esclusi).';
+$lang['adm_desc_multi'] = 'Giocatori che condividono lo stesso indirizzo IP dell\'ultimo accesso.';
+$lang['adm_desc_declare_list'] = 'Connessioni condivise dichiarate dai giocatori stessi.';
+$lang['adm_desc_banned'] = 'Sospendere l\'accesso di un giocatore per un certo tempo.';
+$lang['adm_desc_unbanned'] = 'Revocare la sospensione di un giocatore prima della scadenza.';
+$lang['adm_desc_planetlist'] = 'Tutti i pianeti dell\'universo e il loro ultimo aggiornamento.';
+$lang['adm_desc_active_planets'] = 'Pianeti aggiornati negli ultimi 15 minuti.';
+$lang['adm_desc_moonlist'] = 'Tutte le lune dell\'universo.';
+$lang['adm_desc_add_moon'] = 'Creare una luna attorno a un pianeta.';
+$lang['adm_desc_showflyingfleets'] = 'Flotte in volo, con orari di partenza, sosta e ritorno.';
+$lang['adm_desc_messagelist'] = 'Leggere ed eliminare i messaggi inviati nel gioco.';
+$lang['adm_desc_mass_message'] = 'Inviare un messaggio a tutti i giocatori dell\'universo.';
+$lang['adm_desc_sales'] = 'Programmare sconti su edifici, ricerche, navi e difese.';
+$lang['adm_desc_statbuilder'] = 'Ricalcolare i punti di tutti i giocatori dallo stato del gioco.';
+$lang['adm_desc_elementqueuefixer'] = 'Riparare le code di costruzione bloccate.';
+$lang['adm_desc_errors'] = 'Errori registrati dall\'applicazione.';
+$lang['adm_desc_migrations'] = 'Versione del database e migrazioni da applicare.';
+$lang['adm_desc_cleartplcache'] = 'Eliminare i template compilati perché vengano ricreati.';
+$lang['adm_desc_settings'] = 'Impostazioni generali dell\'universo: velocità, produzione, pagine e visualizzazione.';
+$lang['adm_desc_random_players'] = 'Generare giocatori fittizi per testare o animare un universo.';
+$lang['adm_desc_variables'] = 'Configurazione del server PHP (phpinfo).';
+$lang['adm_desc_reset_universe'] = 'Azzerare l\'universo. Operazione irreversibile.';
+
+// Lists of the administration (pages, sorting, filter)
+$lang['adm_pg_prev'] = 'Precedente';
+$lang['adm_pg_next'] = 'Successiva';
+$lang['adm_pg_pages'] = 'Pagine';
+$lang['adm_pg_per_page'] = 'Per pagina:';
+$lang['adm_pg_range'] = 'da %d a %d su %d';
+$lang['adm_pg_search'] = 'Filtra';
+$lang['adm_pg_owner'] = 'Proprietario';
+$lang['adm_pg_position'] = 'Posizione';
 ?>

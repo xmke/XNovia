@@ -129,4 +129,56 @@ $lang['lm_lobby'] = 'Lobby (change universe)';
 
 $lang['adm_sales']    = 'Sales';
 $lang['StockExchange'] = 'Stellar Exchange';
+
+// Administration frame (groups of the menu, roles, page descriptions)
+$lang['adm_grp_dashboard'] = 'Overview';
+$lang['adm_grp_players'] = 'Players';
+$lang['adm_grp_moderation'] = 'Moderation';
+$lang['adm_grp_universe'] = 'Universe';
+$lang['adm_grp_comms'] = 'Communication';
+$lang['adm_grp_economy'] = 'Economy';
+$lang['adm_grp_maintenance'] = 'Maintenance';
+$lang['adm_grp_system'] = 'System';
+$lang['adm_back_game'] = 'Back to the game';
+$lang['adm_cache'] = 'Clear the template cache';
+$lang['adm_phpinfo'] = 'PHP information';
+$lang['adm_role_1'] = 'Moderator';
+$lang['adm_role_2'] = 'Operator';
+$lang['adm_role_3'] = 'Administrator';
+$lang['adm_desc_overview'] = 'The state of the universe at a glance and the players online in the last 15 minutes.';
+$lang['adm_desc_userlist'] = 'Every account of the universe. IP addresses identical to the previous row are flagged.';
+$lang['adm_desc_panel'] = 'Find a player by name or IP address, view their record and change their level.';
+$lang['adm_desc_add_money'] = 'Credit resources to a planet from its identifier.';
+$lang['adm_desc_change_password'] = 'Set a new password for a player (administrators excluded).';
+$lang['adm_desc_multi'] = 'Players sharing the same last sign-in IP address.';
+$lang['adm_desc_declare_list'] = 'Shared connections declared by the players themselves.';
+$lang['adm_desc_banned'] = 'Suspend a player\'s access for a given time.';
+$lang['adm_desc_unbanned'] = 'Lift a player\'s suspension before it ends.';
+$lang['adm_desc_planetlist'] = 'Every planet of the universe and its last update.';
+$lang['adm_desc_active_planets'] = 'Planets updated in the last 15 minutes.';
+$lang['adm_desc_moonlist'] = 'Every moon of the universe.';
+$lang['adm_desc_add_moon'] = 'Create a moon around a planet.';
+$lang['adm_desc_showflyingfleets'] = 'Fleets currently flying, with their departure, stay and return times.';
+$lang['adm_desc_messagelist'] = 'Read and purge the messages sent in the game.';
+$lang['adm_desc_mass_message'] = 'Send a message to every player of the universe.';
+$lang['adm_desc_sales'] = 'Schedule discounts on buildings, research, ships and defenses.';
+$lang['adm_desc_statbuilder'] = 'Recompute the points of every player from the game state.';
+$lang['adm_desc_elementqueuefixer'] = 'Repair stuck construction queues.';
+$lang['adm_desc_errors'] = 'Errors recorded by the application.';
+$lang['adm_desc_migrations'] = 'Database version and pending migrations.';
+$lang['adm_desc_cleartplcache'] = 'Delete the compiled templates so that they are rebuilt.';
+$lang['adm_desc_settings'] = 'General settings of the universe: speeds, production, pages and display.';
+$lang['adm_desc_random_players'] = 'Generate fictitious players to test or liven up a universe.';
+$lang['adm_desc_variables'] = 'PHP server configuration (phpinfo).';
+$lang['adm_desc_reset_universe'] = 'Reset the universe. This cannot be undone.';
+
+// Lists of the administration (pages, sorting, filter)
+$lang['adm_pg_prev'] = 'Previous';
+$lang['adm_pg_next'] = 'Next';
+$lang['adm_pg_pages'] = 'Pages';
+$lang['adm_pg_per_page'] = 'Per page:';
+$lang['adm_pg_range'] = '%d to %d of %d';
+$lang['adm_pg_search'] = 'Filter';
+$lang['adm_pg_owner'] = 'Owner';
+$lang['adm_pg_position'] = 'Position';
 ?>

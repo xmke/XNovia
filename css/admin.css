@@ -1,0 +1,180 @@
+/*
+ * Administration pages: components drawn with the look of the game skin (skins/epicblue:
+ * Tahoma 11px, #344566 cells with 1px #415680 borders, bg1.gif title rows, bg2.gif texture).
+ * Loaded after formate.css and layout.css.
+ */
+
+/* ---------- Top bar: one drop-down list per task ---------- */
+body.xn-admin { margin: 0; }
+.adm-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: stretch; gap: 0; min-height: 40px; background: #344566 url(../skins/epicblue/img/bg1.gif); border-bottom: 1px solid #415680; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.adm-brand { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-right: 1px solid #415680; line-height: 1.2; white-space: nowrap; }
+.adm-brand strong { font-size: 12px; color: #ffd700; }
+.adm-brand span { font-weight: 400; color: #8fa0c6; }
+.adm-brand:hover { text-decoration: none; background: #415680; }
+.adm-nav { flex: 1; min-width: 0; }
+.adm-nav ul { list-style: none; margin: 0; padding: 0; }
+.adm-nav > ul { display: flex; flex-wrap: wrap; height: 100%; }
+.adm-nav > ul > li { position: relative; display: flex; }
+.adm-nav > ul > li:hover, .adm-nav > ul > li:focus-within { z-index: 2; }
+.adm-nav-top { display: flex; align-items: center; padding: 0 14px; border: 0; border-right: 1px solid #415680; background: none; color: #e6ebfb; font: 700 11px Tahoma, sans-serif; cursor: pointer; white-space: nowrap; }
+.adm-nav-group > .adm-nav-top::after { content: ""; margin-left: 7px; border: 4px solid transparent; border-top-color: #8fa0c6; border-bottom: 0; }
+.adm-nav-top:hover, .adm-nav-group:hover > .adm-nav-top, .adm-nav-group:focus-within > .adm-nav-top { background: #415680; text-decoration: none; }
+.adm-nav-top.is-active { color: #ffd700; box-shadow: inset 0 -2px 0 #ffd700; }
+.adm-nav-list { position: absolute; top: 100%; left: -1px; min-width: 220px; padding: 3px 0 !important; background: #2b3a55 url(../skins/epicblue/img/bg2.gif); border: 1px solid #415680; box-shadow: 0 6px 14px rgba(0, 0, 0, .55); z-index: 3; visibility: hidden; opacity: 0; transform: translateY(-3px); transition: opacity .12s, transform .12s, visibility .12s; }
+.adm-nav-group:hover > .adm-nav-list, .adm-nav-group:focus-within > .adm-nav-list { visibility: visible; opacity: 1; transform: none; }
+.adm-nav-list a { display: block; padding: 5px 14px; white-space: nowrap; border-left: 2px solid transparent; }
+.adm-nav-list a:hover { background: #415680; text-decoration: none; }
+.adm-nav-list a.is-active { color: #ffd700; border-left-color: #ffd700; background: rgba(65, 86, 128, .6); }
+.adm-nav-list a.is-danger { color: #ff6060; }
+.adm-bar-user { display: flex; align-items: center; gap: 14px; padding: 0 14px; border-left: 1px solid #415680; white-space: nowrap; }
+.adm-bar-name { display: flex; flex-direction: column; line-height: 1.2; font-weight: 700; text-align: right; }
+.adm-bar-name small { font-weight: 400; color: #8fa0c6; font-size: 11px; }
+.adm-bar-back { color: #ff6060 !important; }
+
+/* ---------- Page ---------- */
+.adm-content { width: 100%; max-width: 1640px; margin: 0 auto; padding: 14px 14px 0; box-sizing: border-box; text-align: left; }
+.adm-crumb { display: block; color: #8fa0c6; }
+.adm-content *, .adm-content *::before, .adm-content *::after { box-sizing: border-box; }
+.adm-page-head { margin: 8px 0 12px; text-align: center; }
+.adm-page-head h2 { margin: 0; font-size: 14px; }
+.adm-page-head p { margin: 4px 0 0; color: #8fa0c6; }
+.adm-footer { margin: 14px 0 10px; text-align: center; color: #8fa0c6; }
+.adm-footer .debug-queries { margin: 8px auto 0; text-align: left; }
+
+/* ---------- Layout helpers ---------- */
+.adm-stack > * + * { margin-top: 12px; }
+.adm-grid { display: grid; gap: 12px; }
+.adm-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adm-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.adm-content .adm-narrow { max-width: 520px; margin-left: auto; margin-right: auto; }
+.adm-content .adm-medium { max-width: 720px; margin-left: auto; margin-right: auto; }
+.adm-muted { color: #8fa0c6; }
+.adm-nowrap { white-space: nowrap; }
+.adm-center { text-align: center !important; }
+.adm-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.adm-mono { font-family: Consolas, "Liberation Mono", monospace; }
+
+/* ---------- Boxes (the bordered tables of the game) ---------- */
+.adm-card { border: 1px solid #415680; background: #344566; }
+.adm-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 8px; background: url(../skins/epicblue/img/bg1.gif); border-bottom: 1px solid #415680; }
+.adm-card-head h3 { margin: 0; font-size: 11px; font-weight: 700; }
+.adm-card-head .adm-muted { font-weight: 400; }
+.adm-card-body { padding: 8px 10px; }
+.adm-card-body > p:first-child { margin-top: 0; }
+.adm-card-body > p:last-child { margin-bottom: 0; }
+.adm-card-foot { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-top: 1px solid #415680; background: #344566; }
+.adm-card.is-danger { border-color: #a04040; }
+.adm-card.is-danger .adm-card-head { color: #ff6060; }
+
+/* ---------- Statistic boxes ---------- */
+.adm-stat { display: block; padding: 8px; border: 1px solid #415680; background: #344566 url(../skins/epicblue/img/bg2.gif); text-align: center; }
+a.adm-stat { font-weight: 400; }
+a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
+.adm-stat-value { display: block; font-size: 16px; font-weight: 700; color: #ffd700; }
+.adm-stat-label { display: block; font-weight: 700; color: #e6ebfb; }
+.adm-stat-sub { display: block; color: #8fa0c6; }
+.adm-stat.is-alert { border-color: #b8960c; box-shadow: 0 0 6px rgba(255, 215, 0, .35); }
+.adm-stat.is-alert .adm-stat-value { color: #ff8800; }
+
+/* ---------- Data tables ---------- */
+.adm-table-wrap { overflow-x: auto; }
+.adm-content table.adm-table { width: 100%; border-collapse: collapse; }
+.adm-table th, .adm-table td { padding: 3px 6px; border: 1px solid #415680; background-color: #344566; text-align: center; vertical-align: middle; font-weight: 400; }
+.adm-table thead th { background: #344566 url(../skins/epicblue/img/bg1.gif); font-weight: 700; white-space: nowrap; }
+.adm-table thead th a.is-sorted { color: #ffd700; }
+.adm-table tbody tr:hover td, .adm-table tbody tr:hover th { background-color: #415680; }
+.adm-table tbody th { font-weight: 700; }
+.adm-table tfoot td { font-weight: 700; }
+.adm-table .adm-left, .adm-table td.adm-left { text-align: left; }
+.adm-table td form { display: inline; margin: 0; }
+.adm-table.is-compact th, .adm-table.is-compact td { padding: 3px 4px; }
+.adm-table.is-compact thead th { white-space: normal; }
+.adm-table-empty { padding: 14px !important; color: #8fa0c6; }
+.adm-card .adm-table th, .adm-card .adm-table td { border-left: 0; border-right: 0; }
+.adm-card .adm-table tr:last-child td { border-bottom: 0; }
+.adm-card .adm-table thead th { border-top: 0; }
+
+/* ---------- Key / value lists ---------- */
+.adm-dl { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; margin: 0; }
+.adm-dl dt, .adm-dl dd { margin: 0; padding: 3px 8px; border-top: 1px solid #415680; }
+.adm-dl dt { font-weight: 700; }
+.adm-dl dt:first-of-type, .adm-dl dt:first-of-type + dd { border-top: 0; }
+
+/* ---------- Forms ---------- */
+.adm-form { margin: 0; }
+.adm-row { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-top: 1px solid #415680; }
+.adm-row:first-child { border-top: 0; }
+.adm-row > .adm-label { flex: 0 0 42%; font-weight: 700; text-align: right; }
+.adm-row > .adm-control { flex: 1; min-width: 0; }
+.adm-row.is-stacked { flex-direction: column; align-items: stretch; }
+.adm-row.is-stacked > .adm-label { text-align: left; }
+.adm-hint { display: block; color: #8fa0c6; font-weight: 400; }
+.adm-label .adm-hint { margin-top: 1px; }
+.adm-content input[type=text], .adm-content input[type=number], .adm-content input[type=password],
+.adm-content input[type=datetime-local], .adm-content input:not([type]), .adm-content select { padding: 2px 4px; max-width: 100%; }
+.adm-content textarea { width: 100%; }
+.adm-content .adm-w-s { width: 70px; }
+.adm-content .adm-w-m { width: 160px; }
+.adm-content .adm-w-l { width: 100%; }
+.adm-unit { color: #8fa0c6; margin-left: 4px; }
+.adm-content input[type=submit], .adm-content input[type=button], .adm-content button { padding: 2px 12px; color: #e6ebfb; background: #344566; border: 1px solid #415680; font: 11px Tahoma, sans-serif; cursor: pointer; }
+.adm-content input[type=submit]:hover, .adm-content input[type=button]:hover, .adm-content button:hover { background: #415680; border-color: #6f86b8; }
+.adm-content .adm-btn-primary { border-color: #b8960c; color: #ffd700; font-weight: 700; }
+.adm-content .adm-btn-danger { border-color: #a04040; color: #ff6060; }
+.adm-content .adm-btn-danger:hover { background: #6b2a2a; border-color: #ff6060; }
+.adm-content input[type=checkbox] { vertical-align: middle; }
+
+/* ---------- Pages and filter of the lists ---------- */
+.adm-card-foot:has(> .adm-pager) { display: block; padding: 4px 8px; }
+.adm-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 3px 0; font-size: 13px; }
+.adm-pager-range, .adm-pager-per { color: #8fa0c6; }
+.adm-pager-pages { display: flex; gap: 4px; flex-wrap: wrap; }
+.adm-pager a { display: inline-block; min-width: 30px; padding: 3px 9px; border: 1px solid #415680; background: #344566; text-align: center; }
+.adm-pager a:hover { background: #415680; text-decoration: none; }
+.adm-pager a.is-current { border-color: #b8960c; color: #ffd700; background: #415680; }
+.adm-pager-per a { margin-left: 4px; }
+.adm-pager-gap { padding: 3px 4px; color: #8fa0c6; }
+.adm-search { display: flex; gap: 4px; margin: 0; font-weight: 400; }
+.adm-search input[type=search] { width: 220px; padding: 2px 4px; color: #e6ebfb; background: #2b3a55; border: 1px solid #415680; font: 11px Tahoma, sans-serif; }
+
+/* ---------- Sub navigation ---------- */
+.adm-tabs { display: flex; justify-content: center; flex-wrap: wrap; border: 1px solid #415680; background: url(../skins/epicblue/img/bg1.gif); margin-bottom: 12px; }
+.adm-tab { flex: 1; padding: 4px 10px; text-align: center; border-left: 1px solid #415680; }
+.adm-tab:first-child { border-left: 0; }
+.adm-tab:hover { background: #415680; text-decoration: none; }
+.adm-tab.is-active { background: #415680; color: #ffd700; }
+
+/* ---------- States ---------- */
+.adm-yes { color: #7cfc00; font-weight: 700; }
+.adm-no { color: #8fa0c6; }
+.adm-warn { color: #ff8800; font-weight: 700; }
+.adm-bad { color: #ff6060; font-weight: 700; }
+.adm-gold { color: #ffd700; font-weight: 700; }
+.adm-alert { padding: 6px 10px; border: 1px solid #415680; background: #2b3a55; }
+.adm-alert.is-warning { border-color: #b8960c; color: #ffd700; }
+.adm-alert.is-danger { border-color: #a04040; color: #ff8080; }
+.adm-alert.is-success { border-color: #4f8a10; color: #7cfc00; }
+
+/* ---------- Message page ---------- */
+.adm-message { max-width: 520px; margin: 20px auto; text-align: center; }
+.adm-message .adm-card-head { justify-content: center; }
+.adm-message.is-danger .adm-card-head h3 { color: #ff6060; }
+.adm-message.is-success .adm-card-head h3 { color: #7cfc00; }
+.adm-message.is-warning .adm-card-head h3 { color: #ff8800; }
+.adm-message .adm-card-body { padding: 10px; }
+.adm-message form { margin-top: 8px; }
+
+/* ---------- Tables still written by older code ---------- */
+.adm-content table:not(.adm-table):not(.adm-raw) { width: 100%; margin: 0 auto 12px; }
+.adm-content center { display: contents; }
+
+@media (max-width: 900px) {
+    .adm-bar { flex-wrap: wrap; }
+    .adm-nav { order: 3; flex-basis: 100%; border-top: 1px solid #415680; }
+    .adm-nav-top { padding: 8px 12px; }
+    .adm-bar-user { margin-left: auto; }
+    .adm-grid-2, .adm-grid-3, .adm-grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .adm-row { flex-direction: column; align-items: stretch; }
+    .adm-row > .adm-label { text-align: left; }
+}

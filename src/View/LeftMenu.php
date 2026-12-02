@@ -40,18 +40,4 @@ final class LeftMenu
             'logout_query' => Csrf::query(),
         ] + $lang);
     }
-
-    /** @param array<string, mixed> $user */
-    public static function admin(array $user): string
-    {
-        global $lang, $game_config;
-
-        Language::load('leftmenu');
-
-        return Template::render('admin/left_menu', [
-            'XNovaRelease' => VERSION,
-            'servername' => $game_config['game_name'],
-            'isAdminLevel' => (int) ($user['authlevel'] ?? 0) === LEVEL_ADMIN,
-        ] + $lang);
-    }
 }

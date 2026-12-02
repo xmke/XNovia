@@ -43,7 +43,7 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         			}
         			Database::query($QryUpdatePlanet, "planets", [$metal, $crystalAmount, $deuteriumAmount, $id]);
 
-        			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle']);
+        			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle'], 'lime');
         		}
         		$Page = $MustacheEngine->render($PageTpl, $parse);
 

@@ -30,6 +30,9 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
             $parse['adm_sub_form1'] = "";
             $parse['adm_sub_form2'] = "";
             $parse['adm_sub_form3'] = "";
+            // Highlighted tab: the form shown (action) or the search that gave the result.
+            $tab = (string) ($_GET['action'] ?? $_GET['result'] ?? '');
+            $parse['tab_' . (in_array($tab, ['usr_search', 'ip_search', 'usr_data', 'usr_level'], true) ? $tab : 'usr_search')] = true;
 
             // Render the templates.
             if (($_POST['result'] ?? '') === 'usr_level') {
@@ -96,28 +99,26 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $SubPanelTPL             = Template::get('admin/admin_panel_asw1');
                         $parse['adm_sub_form1']  = $MustacheEngine->render( $SubPanelTPL, $bloc );
 
-                        $parse['adm_sub_form2']  = "<table><tbody>";
-                        $parse['adm_sub_form2'] .= "<tr><td colspan=\"4\" class=\"c\">".$lang['adm_colony']."</td></tr>";
+                        $parse['adm_sub_form2']  = '<div class="adm-card adm-medium"><div class="adm-card-head"><h3>' . $lang['adm_colony'] . '</h3></div><table class="adm-table"><tbody>';
                         $MatchedUserColony = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
                         while ( $Colony = $MatchedUserColony->fetch(PDO::FETCH_ASSOC) ) {
                             if ($Colony['id'] != $SelUser['id_planet']) {
-                                $parse['adm_sub_form2'] .= "<tr><th>".$Colony['id']."</th>";
-                                $parse['adm_sub_form2'] .= "<th>". (($Colony['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'] ) ."</th>";
-                                $parse['adm_sub_form2'] .= "<th>[".$Colony['galaxy'].":".$Colony['system'].":".$Colony['planet']."]</th>";
-                                $parse['adm_sub_form2'] .= "<th>".Html::escape($Colony['name'])."</th></tr>";
+                                $parse['adm_sub_form2'] .= "<tr><td>".$Colony['id']."</td>";
+                                $parse['adm_sub_form2'] .= "<td>". (($Colony['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'] ) ."</td>";
+                                $parse['adm_sub_form2'] .= "<td>[".$Colony['galaxy'].":".$Colony['system'].":".$Colony['planet']."]</td>";
+                                $parse['adm_sub_form2'] .= "<td class=\"adm-left\">".Html::escape($Colony['name'])."</td></tr>";
                             }
                         }
-                        $parse['adm_sub_form2'] .= "</tbody></table>";
+                        $parse['adm_sub_form2'] .= '</tbody></table></div>';
 
-                        $parse['adm_sub_form3']  = "<table><tbody>";
-                        $parse['adm_sub_form3'] .= "<tr><td colspan=\"4\" class=\"c\">".$lang['adm_technos']."</td></tr>";
+                        $parse['adm_sub_form3']  = '<div class="adm-card adm-medium"><div class="adm-card-head"><h3>' . $lang['adm_technos'] . '</h3></div><table class="adm-table"><tbody>';
                         for ($Item = 100; $Item <= 199; $Item++) {
                             if (isset($resource[$Item]) && $resource[$Item] != "") {
-                                $parse['adm_sub_form3'] .= "<tr><th>".$lang['tech'][$Item]."</th>";
-                                $parse['adm_sub_form3'] .= "<th>".$SelUser[$resource[$Item]]."</th></tr>";
+                                $parse['adm_sub_form3'] .= "<tr><td class=\"adm-left\">".$lang['tech'][$Item]."</td>";
+                                $parse['adm_sub_form3'] .= "<td class=\"adm-num\">".$SelUser[$resource[$Item]]."</td></tr>";
                             }
                         }
-                        $parse['adm_sub_form3'] .= "</tbody></table>";
+                        $parse['adm_sub_form3'] .= '</tbody></table></div>';
                         break;
 
                     case 'usr_level':
@@ -133,7 +134,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $bloc['adm_plyer_lst'] = "";
                         while ( $MatchedUser = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
                             $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$MatchedUser['id_planet']]);
-                            $bloc['adm_plyer_lst'] .= "<tr><th>".Html::escape($MatchedUser['username'])."</th><th>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".Html::escape($MatchedUserHome['name'])."</th></tr>";
+                            $bloc['adm_plyer_lst'] .= '<tr><td class="adm-left"><a href="index.php?page=admin/panel&amp;result=usr_data&amp;player=' . urlencode((string) $MatchedUser['username']) . '">' . Html::escape($MatchedUser['username']) . "</a></td><td>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".Html::escape($MatchedUserHome['name'] ?? '')."</td></tr>";
                         }
                         $SubPanelTPL            = Template::get('admin/admin_panel_asw2');
                         $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
