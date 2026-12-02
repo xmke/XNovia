@@ -110,6 +110,20 @@ None is required: fleets, queues and production are resolved by page requests. O
 
 * Every request processes the fleets that are due, inside a transaction with row locks, so two
   web servers can share the same database safely.
-* `cache/` holds per-server files (template cache, settings cache); each web server can keep its
-  own copy. After changing settings by hand in the database, delete `cache/config.json` on every
-  server.
+* `cache/` holds per-server files (template cache, compiled templates in `cache/mustache`,
+  settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
+  the application changes the config table: after changing settings by hand in the database,
+  delete `cache/config-*.json` on every server.
+* Each request opens its own connection to the database server. When the database is reached over
+  TCP (another host or container), every closed connection keeps a local port for about 60 seconds
+  (`TIME_WAIT`): with Linux's default range (32768–60999) a web server runs out of ports beyond
+  about 470 requests per second, and connecting fails with *Cannot assign requested address*.
+  Widen the range and let outgoing connections reuse those ports
+  (`/etc/sysctl.d/90-xnovia.conf`, then `sysctl --system`):
+  ```
+  net.ipv4.ip_local_port_range = 1024 65535
+  net.ipv4.tcp_tw_reuse = 1
+  ```
+  `compose.yaml` sets both on the game container. A database on the same host reached through its
+  Unix socket (`localhost` as host name) uses no port at all.
+* Measured capacity of one web server and one database: see [PERFORMANCES.md](../../PERFORMANCES.md).

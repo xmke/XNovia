@@ -53,6 +53,12 @@ services:
     volumes:
       # Outside the document root: the bench scripts are never served.
       - ./:/bench
+    # Every request opens its own connection to MySQL; a closed connection keeps its local port
+    # ~60 s (TIME_WAIT). Beyond ~470 requests/s the default range (32768-60999) runs out and
+    # connecting fails ("Cannot assign requested address"). Same settings as compose.yaml.
+    sysctls:
+      net.ipv4.ip_local_port_range: "1024 65535"
+      net.ipv4.tcp_tw_reuse: "1"
     cpus: 4
     mem_limit: 4g
     depends_on:

@@ -40,6 +40,11 @@ services:
     volumes:
       - cache:/var/www/html/cache
       - backups:/var/backups/xnovia
+    # Each request opens its own database connection; a closed one keeps its local port ~60 s.
+    # The default port range runs out beyond ~470 requests/s (see help/tech/hosting.md).
+    sysctls:
+      net.ipv4.ip_local_port_range: "1024 65535"
+      net.ipv4.tcp_tw_reuse: "1"
     depends_on:
       db:
         condition: service_healthy

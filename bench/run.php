@@ -164,6 +164,11 @@ while ($active > 0) {
             $failed = $code !== 200 || str_contains($body, 'name="password"');
             if ($failed) {
                 $errors[$vu->page] = ($errors[$vu->page] ?? 0) + 1;
+                // The first failed answers are kept for diagnosis (results/<label>/<name>.errors/).
+                if ($out !== null && array_sum($errors) <= 20) {
+                    @mkdir(substr($out, 0, -5) . '.errors', 0777, true);
+                    file_put_contents(sprintf('%s.errors/%02d-u%d-%s-%d.html', substr($out, 0, -5), array_sum($errors), $vu->universe, $vu->page, $code), $body);
+                }
             } else {
                 $samples[$vu->page][] = $ms;
             }
