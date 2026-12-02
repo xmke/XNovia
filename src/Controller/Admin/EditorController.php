@@ -10,6 +10,7 @@ use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\Score\Scoreboard;
 use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\Security\Csrf;
@@ -62,6 +63,10 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
             Element::TYPE_DEFENSE => self::columns(Element::TYPE_DEFENSE, $planet),
         ];
 
+        if (Request::isPost() && isset($_POST['refresh'])) {
+            Csrf::requirePost();
+            $this->refresh($planet);
+        }
         if (Request::isPost()) {
             Csrf::requirePost();
             $changes = [];
@@ -121,7 +126,42 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
             'sections' => $sections,
             'saved' => isset($_GET['saved']),
             'saved_count' => (int) ($_GET['saved'] ?? 0),
+            'refreshed' => isset($_GET['refreshed']),
+            'production' => sprintf('%s / %s / %s', number_format((float) $planet['metal_perhour'], 0, '', ' '), number_format((float) $planet['crystal_perhour'], 0, '', ' '), number_format((float) $planet['deuterium_perhour'], 0, '', ' ')),
+            'energy' => number_format((float) $planet['energy_max'] - (float) $planet['energy_used'], 0, '', ' ') . ' (' . number_format((float) $planet['energy_max'], 0, '', ' ') . ')',
+            'last_update' => date('d/m/Y H:i:s', (int) $planet['last_update']),
         ] + $lang), $lang['gm_editor_planet'], false, true);
+    }
+
+    /**
+     * Brings the planet up to date: resources produced since its last update, storage and
+     * production per hour computed again from its buildings (Game\Planet\ResourceUpdate).
+     *
+     * @param array<string, mixed> $planet
+     */
+    private function refresh(array $planet): never
+    {
+        $id = (int) $planet['id'];
+        $owner = Database::fetch(
+            'SELECT u.*, t.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
+             WHERE u.universe_id = {{universe}} AND u.id = ?', '', [(int) $planet['id_owner']]
+        );
+        if ($owner !== null) {
+            $before = $planet;
+            ResourceUpdate::update($owner, $planet, time());
+            $fresh = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]) ?? $planet;
+            $details = [];
+            foreach (['metal', 'crystal', 'deuterium', 'metal_perhour', 'crystal_perhour', 'deuterium_perhour', 'energy_max'] as $column) {
+                if ((int) $before[$column] !== (int) $fresh[$column]) {
+                    $details[] = sprintf('%s: %s → %s', self::label($column), number_format((float) $before[$column], 0, '', ' '), number_format((float) $fresh[$column], 0, '', ' '));
+                }
+            }
+            StaffLog::record('refresh_planet', StaffLog::TARGET_PLAYER, (int) $owner['id'], (string) $owner['username'], StaffLog::planetLabel($id) . ($details !== [] ? "
+" . implode("
+", $details) : ''));
+        }
+        header('Location: index.php?page=admin/editor&planet=' . $id . '&refreshed=1', true, 303);
+        exit;
     }
 
     private function player(int $id): never

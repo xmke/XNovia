@@ -6,6 +6,8 @@
 		<span>{{#owner_id}}{{gm_editor_owner}} : <a href="index.php?page=admin/player&id={{owner_id}}">{{owner}}</a>{{/owner_id}}</span>
 	</div>
 	{{#saved}}<div class="adm-card-body"><div class="adm-alert is-success">{{gm_editor_saved}} ({{saved_count}})</div></div>{{/saved}}
+	{{#refreshed}}<div class="adm-card-body"><div class="adm-alert is-success">{{gm_editor_refreshed}}</div></div>{{/refreshed}}
+	{{#is_planet}}<div class="adm-row"><span class="adm-label">{{gm_editor_production}}</span><div class="adm-control">{{production}} <span class="adm-muted">/ h</span> · {{Energy}} {{energy}} · <span class="adm-muted">{{gm_editor_last_update}} {{last_update}}</span> <button type="submit" name="refresh" value="1" formnovalidate>{{gm_editor_refresh}}</button></div></div>{{/is_planet}}
 	{{#is_planet}}<div class="adm-row"><label class="adm-label" for="ed-name">{{gm_editor_name}}</label><div class="adm-control"><input id="ed-name" class="adm-w-l" name="name" value="{{name}}" maxlength="20"></div></div>{{/is_planet}}
 	<div class="adm-card-body adm-muted">{{gm_editor_hint}}</div>
 </div>

@@ -170,3 +170,10 @@ $lang['gm_multi_last'] = 'Ultima';
 $lang['gm_multi_explain_ip'] = 'Indirizzi usati da almeno due giocatori nel periodo, secondo lo storico delle connessioni (l\'indirizzo locale è ignorato).';
 $lang['gm_multi_explain_transfers'] = 'Risorse consegnate con trasporto da un giocatore a un altro. Un trasferimento quasi a senso unico tra due giocatori che condividono un indirizzo è un segno classico di pushing.';
 $lang['gm_multi_explain_fleets'] = 'Flotte in volo tra due giocatori che hanno già usato lo stesso indirizzo IP.';
+
+// Refresh of the production in the planet editor
+$lang['gm_editor_production'] = 'Produzione';
+$lang['gm_editor_last_update'] = 'aggiornata il';
+$lang['gm_editor_refresh'] = 'Aggiorna la produzione';
+$lang['gm_editor_refreshed'] = 'Risorse e produzione del pianeta aggiornate.';
+$lang['gm_act_refresh_planet'] = 'Produzione aggiornata';
