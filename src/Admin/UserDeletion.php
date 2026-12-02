@@ -79,10 +79,12 @@ final class UserDeletion
         }
         Csrf::requirePost();
         $target = filter_var($_POST['delete_user'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $targetName = $target ? StaffLog::playerName($target) : '';
         if (!$target || !UserDeletion::delete($target, (int) $actor['id'])) {
             http_response_code(403);
             exit;
         }
+        StaffLog::record('delete_player', StaffLog::TARGET_PLAYER, (int) $target, $targetName);
         header('Location: index.php?page=admin/userlist', true, 303);
         exit;
     }

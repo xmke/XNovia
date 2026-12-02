@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -54,6 +55,8 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                     http_response_code(403);
                     exit;
                 }
+                $targetId = (int) Database::fetchColumn('SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND username = ?', 'users', [$player]);
+                StaffLog::record('level', StaffLog::TARGET_PLAYER, $targetId, $player, 'level ' . $level);
                 header('Location: index.php?page=admin/panel&action=usr_level', true, 303);
                 exit;
             }

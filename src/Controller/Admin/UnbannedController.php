@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Security\Csrf;
@@ -34,7 +35,9 @@ final class UnbannedController implements \Xmke\Xnova\Http\Controller
         			}
         			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND who2=?', 'banned', [$playerName]);
         			Database::query('UPDATE {{table}} SET banned=0, banned_until=0 WHERE universe_id = {{universe}} AND username=?', "users", [$playerName]);
-        			Page::message(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information');
+        			$targetId = (int) Database::fetchColumn('SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND username = ?', 'users', [$playerName]);
+        			StaffLog::record('unban', StaffLog::TARGET_PLAYER, $targetId, $playerName);
+        			Page::adminMessage(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information', 'lime');
         		}
 
         		Page::display($MustacheEngine->render(Template::get('admin/unbanned'), $parse), "Overview", false, true);

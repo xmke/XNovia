@@ -181,4 +181,8 @@ $lang['adm_pg_range'] = '%d to %d of %d';
 $lang['adm_pg_search'] = 'Filter';
 $lang['adm_pg_owner'] = 'Owner';
 $lang['adm_pg_position'] = 'Position';
+
+// Staff action log
+$lang['adm_staff_log'] = 'Staff log';
+$lang['adm_desc_staff_log'] = 'Every staff action: who did what, to whom, when and from which address.';
 ?>

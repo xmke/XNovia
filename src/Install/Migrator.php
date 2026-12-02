@@ -21,6 +21,7 @@ use Xmke\Xnova\Install\Migration\M0010DueFleetIndexes;
 use Xmke\Xnova\Install\Migration\M0011RankingTieIndexes;
 use Xmke\Xnova\Install\Migration\M0012GeneratedPlayerAccounts;
 use Xmke\Xnova\Install\Migration\Migration;
+use Xmke\Xnova\Install\Migration\M0013StaffLog;
 use Xmke\Xnova\Version;
 
 /**
@@ -67,6 +68,7 @@ final class Migrator
             new M0010DueFleetIndexes(),
             new M0011RankingTieIndexes(),
             new M0012GeneratedPlayerAccounts(),
+            new M0013StaffLog(),
         ];
     }
 

@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -39,6 +40,7 @@ final class ErrorsController implements \Xmke\Xnova\Http\Controller
                     } elseif (($_POST['deleteall'] ?? '') === 'yes') {
                         Database::query('TRUNCATE TABLE {{table}}', 'errors');
                     }
+                    StaffLog::record('errors_purge', StaffLog::TARGET_UNIVERSE, 0, '', $delete !== false ? '#' . $delete : 'all');
                     header('Location: index.php?page=admin/errors', true, 303);
                     exit;
                 }

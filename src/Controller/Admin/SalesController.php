@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
@@ -66,6 +67,7 @@ final class SalesController implements Controller
                     }
                     Config::set(Sales::ENDS_AT, $endsAt);
                 });
+                StaffLog::record('sales', StaffLog::TARGET_UNIVERSE, 0, '', $reset ? 'reset' : (count(array_filter($typed)) . ' discounts' . ($typedEnd !== '' ? ', until ' . $typedEnd : '')));
                 header('Location: index.php?page=admin/sales&saved=1', true, 303);
                 exit;
             }

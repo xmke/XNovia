@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\View\Page;
@@ -38,6 +39,7 @@ final class ClearTplCacheController implements \Xmke\Xnova\Http\Controller
         			  }
         			}
 
+        			StaffLog::record('cache', StaffLog::TARGET_UNIVERSE, 0, '', $i . ' files');
         			Page::adminMessage(sprintf($lang['adm_cache_done'], $i), $lang['adm_done'], 'lime');
 
         		}else{

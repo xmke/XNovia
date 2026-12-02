@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
@@ -223,6 +224,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
 
     			// Mode Debug
     			self::save('debug', $game_config['debug']);
+    			StaffLog::record('settings', StaffLog::TARGET_UNIVERSE, 0, '', implode(', ', array_map(static fn (string $key): string => $key . '=' . $game_config[$key], array_filter(['game_name', 'game_speed', 'fleet_speed', 'resource_multiplier', 'energy_multiplier', 'game_disable'], static fn (string $key): bool => isset($game_config[$key])))));
     			Page::adminMessage('Options changees avec succes !', 'Succes', 'lime');
     		} else {
 

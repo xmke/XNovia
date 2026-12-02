@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
@@ -64,6 +65,8 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         			Database::query($QryUpdateUser, 'users', [$BannedUntil, $name]);
 
         			$DoneMessage       = $lang['adm_bn_thpl'] ." ". $name ." ". $lang['adm_bn_isbn'];
+        			$targetId = (int) Database::fetchColumn('SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND username = ?', 'users', [$name]);
+        			StaffLog::record('ban', StaffLog::TARGET_PLAYER, $targetId, (string) $name, trim($banReason . ' (' . date('d/m/Y H:i', (int) $BannedUntil) . ')'));
         			Page::adminMessage(Html::escape($DoneMessage), $lang['adm_bn_ttle'], 'lime');
         		}
 

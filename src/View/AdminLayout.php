@@ -33,6 +33,7 @@ final class AdminLayout
             ['admin/declare_list', 'multis_declared', LEVEL_OPERATOR, false],
             ['admin/banned', 'adm_ban', LEVEL_MODERATOR, false],
             ['admin/unbanned', 'adm_unban', LEVEL_OPERATOR, false],
+            ['admin/staff_log', 'adm_staff_log', LEVEL_OPERATOR, false],
         ],
         'adm_grp_universe' => [
             ['admin/planetlist', 'adm_pltlst', LEVEL_OPERATOR, false],
