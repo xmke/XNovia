@@ -43,6 +43,7 @@ final class Routes
             'admin/statbuilder' => new Route(Pages\Admin\StatbuilderController::class, admin: true, cli: true),
             'admin/unbanned' => new Route(Pages\Admin\UnbannedController::class, admin: true),
             'admin/userlist' => new Route(Pages\Admin\UserlistController::class, admin: true),
+            'admin/alliances' => new Route(Pages\Admin\AlliancesController::class, admin: true),
             'admin/editor' => new Route(Pages\Admin\EditorController::class, admin: true),
             'admin/sanctions' => new Route(Pages\Admin\SanctionsController::class, admin: true),
             'admin/search' => new Route(Pages\Admin\SearchController::class, admin: true),

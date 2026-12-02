@@ -133,3 +133,23 @@ $lang['gm_player_muted'] = 'Messagerie bloquée jusqu\'au';
 $lang['gm_player_unban'] = 'Débannir';
 $lang['gm_player_unmute'] = 'Débloquer la messagerie';
 $lang['gm_act_unmute'] = 'Messagerie débloquée';
+
+// Alliances
+$lang['gm_ally_unknown'] = 'Alliance introuvable.';
+$lang['gm_ally_name'] = 'Nom';
+$lang['gm_ally_owner'] = 'Fondateur';
+$lang['gm_ally_created'] = 'Création';
+$lang['gm_ally_web'] = 'Site';
+$lang['gm_ally_applicants'] = 'Candidatures';
+$lang['gm_ally_rename'] = 'Renommer';
+$lang['gm_ally_rename_empty'] = 'Le nom et le tag sont obligatoires.';
+$lang['gm_ally_rename_taken'] = 'Ce nom ou ce tag est déjà utilisé par une autre alliance.';
+$lang['gm_ally_dissolve'] = 'Dissoudre l\'alliance';
+$lang['gm_ally_dissolve_text'] = 'Tous les membres quittent l\'alliance, les candidatures sont annulées et l\'alliance est supprimée. Action irréversible.';
+$lang['gm_ally_joined'] = 'Entrée';
+$lang['gm_ally_make_leader'] = 'Nommer fondateur';
+$lang['gm_ally_kick'] = 'Exclure';
+$lang['gm_act_ally_rename'] = 'Alliance renommée';
+$lang['gm_act_ally_kick'] = 'Exclusion d\'alliance';
+$lang['gm_act_ally_leader'] = 'Changement de fondateur';
+$lang['gm_act_ally_dissolve'] = 'Dissolution d\'alliance';

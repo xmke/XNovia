@@ -42,6 +42,7 @@ final class AdminLayout
             ['admin/moonlist', 'adm_moonlst', LEVEL_OPERATOR, false],
             ['admin/add_moon', 'adm_addmoon', LEVEL_OPERATOR, false],
             ['admin/ShowFlyingFleets', 'adm_fleet', LEVEL_MODERATOR, false],
+            ['admin/alliances', 'adm_alliances', LEVEL_OPERATOR, false],
         ],
         'adm_grp_comms' => [
             ['admin/messagelist', 'adm_msg', LEVEL_OPERATOR, false],

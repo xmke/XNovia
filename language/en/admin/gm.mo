@@ -133,3 +133,23 @@ $lang['gm_player_muted'] = 'Messaging muted until';
 $lang['gm_player_unban'] = 'Unban';
 $lang['gm_player_unmute'] = 'Unmute the messaging';
 $lang['gm_act_unmute'] = 'Messaging unmuted';
+
+// Alliances
+$lang['gm_ally_unknown'] = 'Alliance not found.';
+$lang['gm_ally_name'] = 'Name';
+$lang['gm_ally_owner'] = 'Founder';
+$lang['gm_ally_created'] = 'Created';
+$lang['gm_ally_web'] = 'Website';
+$lang['gm_ally_applicants'] = 'Applications';
+$lang['gm_ally_rename'] = 'Rename';
+$lang['gm_ally_rename_empty'] = 'The name and the tag are required.';
+$lang['gm_ally_rename_taken'] = 'Another alliance already uses this name or tag.';
+$lang['gm_ally_dissolve'] = 'Dissolve the alliance';
+$lang['gm_ally_dissolve_text'] = 'Every member leaves the alliance, the applications are cancelled and the alliance is deleted. This cannot be undone.';
+$lang['gm_ally_joined'] = 'Joined';
+$lang['gm_ally_make_leader'] = 'Make founder';
+$lang['gm_ally_kick'] = 'Kick';
+$lang['gm_act_ally_rename'] = 'Alliance renamed';
+$lang['gm_act_ally_kick'] = 'Kicked from an alliance';
+$lang['gm_act_ally_leader'] = 'Founder changed';
+$lang['gm_act_ally_dissolve'] = 'Alliance dissolved';

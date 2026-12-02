@@ -192,4 +192,8 @@ $lang['adm_desc_search'] = 'Joueurs, planètes, alliances et adresses IP corresp
 // Graduated sanctions
 $lang['adm_sanctions'] = 'Sanctions';
 $lang['adm_desc_sanctions'] = 'Avertir, bloquer la messagerie ou bannir un joueur avec un motif prédéfini ; le joueur est prévenu par message.';
+
+// Alliances
+$lang['adm_alliances'] = 'Alliances';
+$lang['adm_desc_alliances'] = 'Alliances de l\'univers : membres, renommage, changement de fondateur, exclusion et dissolution.';
 ?>
