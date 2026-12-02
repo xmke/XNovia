@@ -34,23 +34,15 @@
 </div>
 
 <div class="adm-grid adm-grid-2">
-{{#can_ban}}
-<form class="adm-form adm-card" action="index.php?page=admin/banned" method="post">
-<input type="hidden" name="csrf_token" value="{{csrf_token}}">
-<input type="hidden" name="mode" value="banit">
-<input type="hidden" name="name" value="{{username}}">
-	<div class="adm-card-head"><h3>{{gm_player_quick_ban}}</h3></div>
-	<div class="adm-row"><label class="adm-label" for="qb-why">{{adm_bn_reas}}</label><div class="adm-control"><input id="qb-why" class="adm-w-l" name="why" maxlength="50" required></div></div>
-	<div class="adm-row"><span class="adm-label">{{gm_duration}}</span><div class="adm-control"><input class="adm-w-s" type="number" name="days" min="0" value="1"> {{adm_bn_days}} <input class="adm-w-s" type="number" name="hour" min="0" value="0"> {{adm_bn_hour}}<input type="hidden" name="mins" value="0"><input type="hidden" name="secs" value="0"></div></div>
-	<div class="adm-card-foot"><input class="adm-btn-danger" type="submit" value="{{adm_bn_bnbt}}" data-adm-confirm="{{adm_bn_bnbt}} {{username}} ?"></div>
-</form>
-{{/can_ban}}
+{{{sanction_form}}}
 {{#can_credit}}
 <form class="adm-form adm-card" action="index.php?page=admin/add_money" method="post">
 <input type="hidden" name="mode" value="addit">
 	<div class="adm-card-head"><h3>{{gm_player_quick_credit}}</h3></div>
 	<div class="adm-row"><label class="adm-label" for="qc-planet">{{gm_planet}}</label><div class="adm-control"><select id="qc-planet" name="id">{{#planets}}<option value="{{id}}">{{name}} [{{coords}}]{{#is_moon}} ☾{{/is_moon}}</option>{{/planets}}</select></div></div>
-	<div class="adm-row"><span class="adm-label">{{Metal}} / {{Crystal}} / {{Deuterium}}</span><div class="adm-control"><input class="adm-w-m" type="number" name="metal" value="0"> <input class="adm-w-m" type="number" name="crystal_amount" value="0"> <input class="adm-w-m" type="number" name="deut" value="0"></div></div>
+	<div class="adm-row"><label class="adm-label" for="qc-metal">{{Metal}}</label><div class="adm-control"><input id="qc-metal" class="adm-w-m" type="number" name="metal" value="0"></div></div>
+	<div class="adm-row"><label class="adm-label" for="qc-crystal">{{Crystal}}</label><div class="adm-control"><input id="qc-crystal" class="adm-w-m" type="number" name="crystal_amount" value="0"></div></div>
+	<div class="adm-row"><label class="adm-label" for="qc-deut">{{Deuterium}}</label><div class="adm-control"><input id="qc-deut" class="adm-w-m" type="number" name="deut" value="0"></div></div>
 	<div class="adm-card-foot"><input class="adm-btn-primary" type="submit" value="{{adm_am_add}}"></div>
 </form>
 {{/can_credit}}
@@ -104,7 +96,7 @@
 	</tbody></table>
 </div>
 <div class="adm-card">
-	<div class="adm-card-head"><h3>{{gm_player_sanctions}}</h3></div>
+	<div class="adm-card-head"><h3>{{gm_player_former_bans}}</h3></div>
 	<table class="adm-table">
 	<thead><tr><th>{{gm_date}}</th><th>{{gm_until}}</th><th>{{adm_bn_reas}}</th><th>{{gm_log_staff}}</th></tr></thead>
 	<tbody>
@@ -113,6 +105,19 @@
 	</tbody>
 	</table>
 </div>
+</div>
+
+<div class="adm-card">
+	<div class="adm-card-head"><h3>{{gm_player_sanctions}}</h3></div>
+	<div class="adm-table-wrap">
+	<table class="adm-table">
+	<thead><tr><th>{{gm_date}}</th><th>{{gm_sanction_type}}</th><th>{{gm_sanction_reason}}</th><th>{{gm_until}}</th><th>{{gm_log_staff}}</th><th>{{gm_sanction_state}}</th><th></th></tr></thead>
+	<tbody>
+{{{sanctions}}}
+{{^sanctions}}<tr><td colspan="7" class="adm-table-empty">{{gm_none}}</td></tr>{{/sanctions}}
+	</tbody>
+	</table>
+	</div>
 </div>
 
 <div class="adm-card">

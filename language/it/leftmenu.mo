@@ -188,4 +188,8 @@ $lang['adm_desc_staff_log'] = 'Tutte le azioni dello staff: chi ha fatto cosa, a
 // Global search of the administration bar
 $lang['adm_bar_search'] = 'Giocatore, pianeta, alleanza, IP…';
 $lang['adm_desc_search'] = 'Giocatori, pianeti, alleanze e indirizzi IP corrispondenti alla ricerca.';
+
+// Graduated sanctions
+$lang['adm_sanctions'] = 'Sanzioni';
+$lang['adm_desc_sanctions'] = 'Avvertire, bloccare la messaggistica o bannare un giocatore con un motivo predefinito; il giocatore viene avvisato con un messaggio.';
 ?>

@@ -84,3 +84,26 @@ $lang['gm_search_ip'] = 'Indirizzi IP';
 $lang['gm_search_hint'] = 'Giocatore, email, pianeta, coordinate (1:42:7), alleanza, tag o indirizzo IP';
 $lang['gm_search_button'] = 'Cerca';
 $lang['gm_search_short'] = 'Digita almeno 2 caratteri.';
+
+// Graduated sanctions
+$lang['gm_sanction_new'] = 'Nuova sanzione';
+$lang['gm_sanction_player'] = 'Giocatore';
+$lang['gm_sanction_type'] = 'Sanzione';
+$lang['gm_sanction_reason'] = 'Motivo';
+$lang['gm_sanction_details'] = 'Dettagli';
+$lang['gm_sanction_details_hint'] = 'Inviati al giocatore con il motivo.';
+$lang['gm_sanction_duration_hint'] = 'Ignorata per un avvertimento.';
+$lang['gm_sanction_apply'] = 'Sanziona';
+$lang['gm_sanction_history'] = 'Storico delle sanzioni';
+$lang['gm_sanction_all_types'] = 'Tutte le sanzioni';
+$lang['gm_sanction_running'] = 'In corso';
+$lang['gm_sanction_over'] = 'Terminata';
+$lang['gm_sanction_lifted'] = 'Revocata';
+$lang['gm_sanction_lift'] = 'Revoca';
+$lang['gm_sanction_state'] = 'Stato';
+$lang['gm_sanction_need_duration'] = 'Indica una durata per il blocco della messaggistica o il ban.';
+$lang['gm_player_former_bans'] = 'Ban precedenti';
+$lang['gm_act_sanction_warning'] = 'Avvertimento';
+$lang['gm_act_sanction_mute'] = 'Messaggistica bloccata';
+$lang['gm_act_sanction_ban'] = 'Ban';
+$lang['gm_act_sanction_lift'] = 'Sanzione revocata';

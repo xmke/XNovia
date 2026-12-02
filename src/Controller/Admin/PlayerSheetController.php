@@ -122,13 +122,17 @@ final class PlayerSheetController implements \Xmke\Xnova\Http\Controller
             'reason' => $ban['theme'],
             'author' => $ban['author'],
         ], Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND who2 = ? ORDER BY time DESC LIMIT 20', 'banned', [$player['username']]));
+        $sanctions = '';
+        foreach (\Xmke\Xnova\Admin\Sanctions::forPlayer($id) as $row) {
+            $sanctions .= SanctionsController::row($row, (string) $player['username'], false);
+        }
         $log = '';
         foreach (StaffLog::forTarget(StaffLog::TARGET_PLAYER, $id, 30) as $row) {
             $log .= GmView::logRow($row, false);
         }
 
         $banned = (int) $player['banned'] === 1 && (int) $player['banned_until'] > $now;
-        $page = Template::render('admin/player_sheet', $lang + [
+        $page = Template::render('admin/player_sheet', [
             'csrf_token' => Csrf::token(),
             'id' => $id,
             'username' => $player['username'],
@@ -159,12 +163,14 @@ final class PlayerSheetController implements \Xmke\Xnova\Http\Controller
             'research' => $research,
             'same_ip' => implode(', ', $sameIp),
             'bans' => $bans,
+            'sanctions' => $sanctions,
+            'sanction_form' => (int) $player['authlevel'] < $level ? SanctionsController::form((string) $player['username'], $id) : '',
             'log' => $log,
             'can_credit' => $level >= LEVEL_OPERATOR,
             'can_ban' => (int) $player['authlevel'] < $level,
             'can_edit' => $level >= LEVEL_ADMIN,
             'can_level' => (int) $player['authlevel'] < $level,
-        ]);
+        ] + $lang);
         Page::display($page, $lang['gm_player_title'] . ' ' . Html::escape((string) $player['username']), false, true);
     }
 }

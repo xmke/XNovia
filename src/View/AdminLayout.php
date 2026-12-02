@@ -29,6 +29,7 @@ final class AdminLayout
             ['admin/change_password', 'change_pass', LEVEL_ADMIN, false],
         ],
         'adm_grp_moderation' => [
+            ['admin/sanctions', 'adm_sanctions', LEVEL_MODERATOR, false],
             ['admin/multi', 'adm_multi', LEVEL_MODERATOR, false],
             ['admin/declare_list', 'multis_declared', LEVEL_OPERATOR, false],
             ['admin/banned', 'adm_ban', LEVEL_MODERATOR, false],

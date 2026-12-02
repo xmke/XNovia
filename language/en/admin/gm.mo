@@ -84,3 +84,26 @@ $lang['gm_search_ip'] = 'IP addresses';
 $lang['gm_search_hint'] = 'Player, email, planet, coordinates (1:42:7), alliance, tag or IP address';
 $lang['gm_search_button'] = 'Search';
 $lang['gm_search_short'] = 'Type at least 2 characters.';
+
+// Graduated sanctions
+$lang['gm_sanction_new'] = 'New sanction';
+$lang['gm_sanction_player'] = 'Player';
+$lang['gm_sanction_type'] = 'Sanction';
+$lang['gm_sanction_reason'] = 'Reason';
+$lang['gm_sanction_details'] = 'Details';
+$lang['gm_sanction_details_hint'] = 'Sent to the player with the reason.';
+$lang['gm_sanction_duration_hint'] = 'Ignored for a warning.';
+$lang['gm_sanction_apply'] = 'Sanction';
+$lang['gm_sanction_history'] = 'Sanction history';
+$lang['gm_sanction_all_types'] = 'Every sanction';
+$lang['gm_sanction_running'] = 'Running';
+$lang['gm_sanction_over'] = 'Over';
+$lang['gm_sanction_lifted'] = 'Lifted';
+$lang['gm_sanction_lift'] = 'Lift';
+$lang['gm_sanction_state'] = 'State';
+$lang['gm_sanction_need_duration'] = 'Give a duration for muted messaging or a ban.';
+$lang['gm_player_former_bans'] = 'Former bans';
+$lang['gm_act_sanction_warning'] = 'Warning';
+$lang['gm_act_sanction_mute'] = 'Messaging muted';
+$lang['gm_act_sanction_ban'] = 'Ban';
+$lang['gm_act_sanction_lift'] = 'Sanction lifted';

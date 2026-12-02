@@ -98,11 +98,11 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
             }
         }
 
-        Page::display(Template::render('admin/search', $lang + [
+        Page::display(Template::render('admin/search', [
             'query' => $query,
             'searched' => $query !== '',
             'sections' => $sections,
-        ]), $lang['gm_search_title'], false, true);
+        ] + $lang), $lang['gm_search_title'], false, true);
     }
 
     /**

@@ -52,6 +52,6 @@ final class CelestialList
                 . '<td class="adm-nowrap">' . date('d/m/Y H:i:s', (int) $row['last_update']) . '</td></tr>';
         }
 
-        return Template::render($template, $lang + $list->view() + ['rows' => $rows, 'search' => $search]);
+        return Template::render($template, $list->view() + ['rows' => $rows, 'search' => $search] + $lang);
     }
 }

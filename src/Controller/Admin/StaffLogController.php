@@ -65,11 +65,11 @@ final class StaffLogController implements \Xmke\Xnova\Http\Controller
             Database::fetchAll('SELECT DISTINCT staff_name FROM {{table}} WHERE universe_id = {{universe}} ORDER BY staff_name', 'staff_log')
         );
 
-        Page::display(Template::render('admin/staff_log', $lang + $list->view() + [
+        Page::display(Template::render('admin/staff_log', $list->view() + [
             'rows' => $rows,
             'actions' => $actions,
             'staff_names' => $staffNames,
             'search' => $search,
-        ]), $lang['gm_log_title'], false, true);
+        ] + $lang), $lang['gm_log_title'], false, true);
     }
 }

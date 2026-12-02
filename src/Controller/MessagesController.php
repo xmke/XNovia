@@ -94,6 +94,13 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         					$error++;
         					$parse["error_label"] = $lang['mess_no_text'];
         				}
+        				// Messaging muted by a sanction of the staff.
+        				$mutedUntil = $error == 0 ? \Xmke\Xnova\Admin\Sanctions::mutedUntil((int) $user['id']) : 0;
+        				if ($mutedUntil > 0) {
+        				    \Xmke\Xnova\Common\Language::load('sanctions');
+        				    $error++;
+        				    $parse['error_label'] = sprintf($lang['sanction_muted'], date('d/m/Y H:i', $mutedUntil));
+        				}
         				if ($error == 0 && !\Xmke\Xnova\Security\RateLimit::hit(['message:' . (int) $user['id'] => 30], 600)) {
         					\Xmke\Xnova\Security\RateLimit::refuse(600);
         				}

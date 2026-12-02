@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Admin;
+
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\View\Html;
+
+/**
+ * Graduated sanctions of the players: a warning (message only), muted messaging for a time
+ * (the player cannot write to other players) or a ban (the ban of the universe: users.banned,
+ * also written to the former ban list). The player gets a message in their own language.
+ */
+final class Sanctions
+{
+    public const WARNING = 'warning';
+    public const MUTE = 'mute';
+    public const BAN = 'ban';
+    public const TYPES = [self::WARNING, self::MUTE, self::BAN];
+
+    /** Preset reasons (label: $lang['gm_reason_<code>']). */
+    public const REASONS = ['insult', 'cheat', 'multi', 'bug', 'spam', 'pushing', 'name', 'other'];
+
+    /**
+     * @param array<string, mixed> $staff  the member of the staff ($user)
+     * @param array<string, mixed> $player row of the users table
+     * @return int id of the sanction
+     */
+    public static function apply(array $staff, array $player, string $type, string $reasonCode, string $reason, int $seconds): int
+    {
+        $now = time();
+        $expires = $type === self::WARNING ? 0 : $now + max(60, $seconds);
+        $reasonCode = in_array($reasonCode, self::REASONS, true) ? $reasonCode : 'other';
+        $reason = mb_substr(trim($reason), 0, 255);
+
+        $id = Database::transaction(static function () use ($staff, $player, $type, $reasonCode, $reason, $now, $expires): int {
+            Database::query(
+                'INSERT INTO {{table}} (universe_id, user_id, type, reason_code, reason, staff_id, staff_name, created_at, expires_at)
+                 VALUES ({{universe}}, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'sanctions', [(int) $player['id'], $type, $reasonCode, $reason, (int) $staff['id'], (string) $staff['username'], $now, $expires]
+            );
+            $id = Database::lastInsertId();
+            if ($type === self::BAN) {
+                Database::query('UPDATE {{table}} SET banned = 1, banned_until = GREATEST(COALESCE(banned_until, 0), ?) WHERE universe_id = {{universe}} AND id = ?', 'users', [$expires, (int) $player['id']]);
+                Database::query(
+                    'INSERT INTO {{table}} SET universe_id = {{universe}}, who = ?, theme = ?, who2 = ?, time = ?, longer = ?, author = ?, email = ?',
+                    'banned', [(string) $player['username'], mb_substr(self::label($reasonCode) . ($reason !== '' ? ' - ' . $reason : ''), 0, 50), (string) $player['username'], $now, $expires, (string) $staff['username'], '']
+                );
+            }
+            return $id;
+        });
+
+        self::notify($player, $type, $reasonCode, $reason, $expires);
+        StaffLog::record('sanction_' . $type, StaffLog::TARGET_PLAYER, (int) $player['id'], (string) $player['username'],
+            self::label($reasonCode) . ($reason !== '' ? ' - ' . $reason : '') . ($expires > 0 ? ' (' . date('d/m/Y H:i', $expires) . ')' : ''));
+        return $id;
+    }
+
+    /** Ends a sanction before its term (a ban also lifts the ban of the player). */
+    public static function lift(array $staff, int $sanctionId): bool
+    {
+        $sanction = Database::fetch('SELECT s.*, u.username FROM {{table}}sanctions AS s JOIN {{table}}users AS u ON u.id = s.user_id AND u.universe_id = s.universe_id
+            WHERE s.universe_id = {{universe}} AND s.id = ? AND s.lifted_at = 0', '', [$sanctionId]);
+        if ($sanction === null || $sanction['type'] === self::WARNING) {
+            return false;
+        }
+        Database::query('UPDATE {{table}} SET lifted_at = ?, lifted_by = ? WHERE universe_id = {{universe}} AND id = ?', 'sanctions', [time(), (string) $staff['username'], $sanctionId]);
+        if ($sanction['type'] === self::BAN && self::activeUntil((int) $sanction['user_id'], self::BAN) === 0) {
+            Database::query('UPDATE {{table}} SET banned = 0, banned_until = 0 WHERE universe_id = {{universe}} AND id = ?', 'users', [(int) $sanction['user_id']]);
+        }
+        StaffLog::record('sanction_lift', StaffLog::TARGET_PLAYER, (int) $sanction['user_id'], (string) $sanction['username'], self::typeLabel((string) $sanction['type']) . ' #' . $sanctionId);
+        return true;
+    }
+
+    /** End of the running sanction of this type (0: none). */
+    public static function activeUntil(int $userId, string $type): int
+    {
+        return (int) Database::fetchColumn(
+            'SELECT COALESCE(MAX(expires_at), 0) FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? AND type = ? AND lifted_at = 0 AND expires_at > ?',
+            'sanctions', [$userId, $type, time()]
+        );
+    }
+
+    /** Messaging of the player muted until (0: free to write). */
+    public static function mutedUntil(int $userId): int
+    {
+        return self::activeUntil($userId, self::MUTE);
+    }
+
+    public static function label(string $reasonCode): string
+    {
+        global $lang;
+
+        Language::load('sanctions');
+        return (string) ($lang['gm_reason_' . $reasonCode] ?? $reasonCode);
+    }
+
+    public static function typeLabel(string $type): string
+    {
+        global $lang;
+
+        Language::load('sanctions');
+        return (string) ($lang['gm_sanction_' . $type] ?? $type);
+    }
+
+    /**
+     * Sanctions of a player (newest first).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function forPlayer(int $userId, int $limit = 30): array
+    {
+        return Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $limit), 'sanctions', [$userId]);
+    }
+
+    /** Message to the player, in the player's language. */
+    private static function notify(array $player, string $type, string $reasonCode, string $reason, int $expires): void
+    {
+        $strings = Language::strings($player['lang'] ?? null, ['sanctions']);
+        $text = sprintf(
+            $strings['gm_notify_' . $type] ?? '%s',
+            Html::escape((string) ($strings['gm_reason_' . $reasonCode] ?? $reasonCode)),
+            date('d/m/Y H:i', $expires)
+        );
+        if ($reason !== '') {
+            $text .= '<br><br>' . nl2br(Html::escape($reason));
+        }
+        Mailbox::send((int) $player['id'], 0, time(), 97, (string) ($strings['gm_notify_from'] ?? 'Staff'), (string) ($strings['gm_notify_subject_' . $type] ?? $type), $text);
+    }
+}
