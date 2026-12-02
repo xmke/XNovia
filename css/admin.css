@@ -183,3 +183,10 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .adm-content a.adm-btn-link { display: inline-block; padding: 2px 12px; border: 1px solid #415680; background: #344566; }
 .adm-content a.adm-btn-link:hover { background: #415680; text-decoration: none; }
 .adm-grid > .adm-dl { align-content: start; }
+
+/* Search of the bar and of the search page */
+.adm-bar-search { display: flex; align-items: center; padding: 0 10px; margin: 0; border-left: 1px solid #415680; }
+.adm-bar-search input[type=search] { width: 190px; padding: 3px 6px; color: #e6ebfb; background: #2b3a55; border: 1px solid #415680; font: 11px Tahoma, sans-serif; transition: width .15s; }
+.adm-bar-search input[type=search]:focus { width: 260px; border-color: #6f86b8; outline: none; }
+.adm-search-big .adm-card-body { display: flex; gap: 8px; }
+.adm-search-big input[type=search] { flex: 1; padding: 5px 8px; font-size: 13px; color: #e6ebfb; background: #2b3a55; border: 1px solid #415680; }

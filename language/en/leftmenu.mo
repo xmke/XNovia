@@ -185,4 +185,8 @@ $lang['adm_pg_position'] = 'Position';
 // Staff action log
 $lang['adm_staff_log'] = 'Staff log';
 $lang['adm_desc_staff_log'] = 'Every staff action: who did what, to whom, when and from which address.';
+
+// Global search of the administration bar
+$lang['adm_bar_search'] = 'Player, planet, alliance, IP…';
+$lang['adm_desc_search'] = 'Players, planets, alliances and IP addresses matching the search.';
 ?>

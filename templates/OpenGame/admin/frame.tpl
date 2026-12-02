@@ -22,6 +22,10 @@
 {{/groups}}
 		</ul>
 	</nav>
+	<form class="adm-bar-search" action="index.php" method="get" role="search">
+		<input type="hidden" name="page" value="admin/search">
+		<input type="search" name="q" placeholder="{{adm_bar_search}}" aria-label="{{adm_bar_search}}">
+	</form>
 	<div class="adm-bar-user">
 		<span class="adm-bar-name">{{username}}<small>{{role}}</small></span>
 		<a href="index.php?page=lobby" title="{{lm_lobby}}">{{lm_lobby}}</a>

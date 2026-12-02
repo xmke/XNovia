@@ -24,6 +24,9 @@ final class PlayerSheetController implements \Xmke\Xnova\Http\Controller
     {
         global $user, $lang, $resource;
 
+        if ((int) $user['authlevel'] < LEVEL_MODERATOR) {
+            Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);
+        }
         Language::load('admin/gm');
         Language::load('admin/interface');
 

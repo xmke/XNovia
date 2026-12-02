@@ -73,3 +73,14 @@ $lang['gm_player_fleets'] = 'Flottes en vol';
 $lang['gm_player_research'] = 'Recherches';
 $lang['gm_player_sanctions'] = 'Sanctions';
 $lang['gm_player_staff_actions'] = 'Actions du staff';
+
+// Global search
+$lang['gm_members'] = 'Membres';
+$lang['gm_search_title'] = 'Recherche';
+$lang['gm_search_players'] = 'Joueurs';
+$lang['gm_search_planets'] = 'Planètes et lunes';
+$lang['gm_search_alliances'] = 'Alliances';
+$lang['gm_search_ip'] = 'Adresses IP';
+$lang['gm_search_hint'] = 'Joueur, email, planète, coordonnées (1:42:7), alliance, tag ou adresse IP';
+$lang['gm_search_button'] = 'Rechercher';
+$lang['gm_search_short'] = 'Saisissez au moins 2 caractères.';
