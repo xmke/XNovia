@@ -49,6 +49,7 @@ final class AdminLayout
         'adm_grp_comms' => [
             ['admin/messagelist', 'adm_msg', LEVEL_OPERATOR, false],
             ['admin/mass_message', 'adm_mass_message', LEVEL_MODERATOR, false],
+            ['admin/announcements', 'adm_announcements', LEVEL_OPERATOR, false],
         ],
         'adm_grp_economy' => [
             ['admin/sales', 'adm_sales', LEVEL_ADMIN, false],

@@ -205,4 +205,8 @@ $lang['adm_desc_multi_detect'] = 'History of shared IP addresses, one-way resour
 // Anomalies
 $lang['adm_anomalies'] = 'Anomalies';
 $lang['adm_desc_anomalies'] = 'Abnormal point gains, repeated raids on the same target and oversized fleets.';
+
+// Announcements and scheduled maintenance
+$lang['adm_announcements'] = 'Announcements and maintenance';
+$lang['adm_desc_announcements'] = 'Announcement banner shown to the players and scheduled closing of the game for maintenance.';
 ?>

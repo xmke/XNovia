@@ -44,6 +44,10 @@ final class Page
             $page .= AdminLayout::render($user, $content, $title, $footer);
         } else {
             $main = $topNavigation ? TopNavigation::render($user, $planetrow) : '';
+            // News banner and coming maintenance on the game pages of a signed-in player.
+            if ($menu !== null && !defined('IN_INSTALL')) {
+                $main .= \Xmke\Xnova\Admin\Announcements::banner($GLOBALS['game_config'] ?? [], time());
+            }
             $main .= "<center>\n" . $content . "\n</center>\n";
             if ($footer !== '') {
                 $main .= "\n<br>" . $footer . "<br>\n";

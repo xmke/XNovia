@@ -204,4 +204,8 @@ $lang['adm_desc_multi_detect'] = 'Storico degli indirizzi IP condivisi, trasferi
 // Anomalies
 $lang['adm_anomalies'] = 'Anomalie';
 $lang['adm_desc_anomalies'] = 'Guadagni di punti anomali, saccheggi ripetuti dello stesso obiettivo e flotte smisurate.';
+
+// Announcements and scheduled maintenance
+$lang['adm_announcements'] = 'Annunci e manutenzione';
+$lang['adm_desc_announcements'] = 'Banner di annunci mostrato ai giocatori e chiusura programmata del gioco per manutenzione.';
 ?>

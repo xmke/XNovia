@@ -190,3 +190,12 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .adm-bar-search input[type=search]:focus { width: 260px; border-color: #6f86b8; outline: none; }
 .adm-search-big .adm-card-body { display: flex; gap: 8px; }
 .adm-search-big input[type=search] { flex: 1; padding: 5px 8px; font-size: 13px; color: #e6ebfb; background: #2b3a55; border: 1px solid #415680; }
+
+/* News banner of the staff (Admin\Announcements). */
+.xn-news-list { max-width: 640px; margin: 6px auto; text-align: left; }
+.xn-news { margin: 4px 0; padding: 5px 9px; border: 1px solid #415680; background: #344566 url(../skins/epicblue/img/bg2.gif); color: #e6ebfb; }
+.xn-news strong { color: #ffd700; }
+.xn-news.is-warning { border-color: #b8960c; box-shadow: 0 0 6px rgba(255, 215, 0, .35); }
+.xn-news.is-warning strong { color: #ff8800; }
+.xn-news.is-event { border-color: #4f8a10; }
+.xn-news.is-event strong { color: #7cfc00; }
