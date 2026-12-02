@@ -59,6 +59,7 @@
 <tr class="xn-menu-info"><td>{{lm_ifo_game}}</td><td>x {{lm_tx_game}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_fleet}}</td><td>x {{lm_tx_fleet}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_serv}}</td><td>x {{lm_tx_serv}}</td></tr>
+<tr class="xn-menu-info"><td>{{lm_ifo_energy}}</td><td>x {{lm_tx_energy}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_queue}}</td><td>{{lm_tx_queue}}</td></tr>
 </table>
 </div>

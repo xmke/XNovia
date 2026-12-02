@@ -34,6 +34,7 @@ $lang['adm_opt_game_name']     = "Nome del gioco";
 $lang['adm_opt_game_gspeed']   = "Velocit&agrave;<br>(normale = 2500)";
 $lang['adm_opt_game_fspeed']   = "Velocit&agrave flotte<br>(normale = 2500)";
 $lang['adm_opt_game_pspeed']   = "Velocit&agrave di produzione<br>(normale = 1)";
+$lang['adm_opt_game_espeed']   = "Produzione di energia<br>(normale = 1)";
 $lang['adm_opt_game_forum']    = "Indirizzo del forum";
 $lang['adm_opt_game_copyrigh'] = "Copyright";
 $lang['adm_opt_game_online']   = "Status online";

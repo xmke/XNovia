@@ -85,7 +85,7 @@ final class CostText
             return '';
         }
         $level = (int) ($planet[$resource[$element]] ?? 0);
-        $rate = (float) ($game_config['resource_multiplier'] ?? 1) * (1 + (int) ($user['rpg_engineer'] ?? 0) * 0.05);
+        $rate = (float) ($game_config['energy_multiplier'] ?? 1) * (1 + (int) ($user['rpg_engineer'] ?? 0) * 0.05);
         $at = static fn (int $lvl): float => $lvl > 0
             ? floor($formula($lvl, 10, (float) ($planet['temp_max'] ?? 0), (int) ($user['energy_tech'] ?? 0)) * $rate)
             : 0.0;

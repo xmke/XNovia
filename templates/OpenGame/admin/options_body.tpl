@@ -34,6 +34,9 @@
 	<th>{{{adm_opt_game_pspeed}}}</th>
 	<th><input name="resource_multiplier" maxlength="8" size="10" value="{{resource_multiplier}}" type="text"></th>
 </tr><tr>
+	<th>{{{adm_opt_game_espeed}}}</th>
+	<th><input name="energy_multiplier" maxlength="8" size="10" value="{{energy_multiplier}}" type="text"></th>
+</tr><tr>
 	<th>{{{adm_opt_game_forum}}}<br /></th>
 	<th><input name="forum_url" size="40" maxlength="254" value="{{forum_url}}" type="text"></th>
 </tr><tr>

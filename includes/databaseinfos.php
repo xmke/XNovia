@@ -114,6 +114,7 @@ $QryTableFleetGroups         = "CREATE TABLE `{{table}}` ( ";
 	$QryInsertConfig    .= "('game_speed'            , '2500'), ";
 	$QryInsertConfig    .= "('fleet_speed'           , '2500'), ";
 	$QryInsertConfig    .= "('resource_multiplier'   , '1'), ";
+	$QryInsertConfig    .= "('energy_multiplier'     , '1'), ";
 	$QryInsertConfig    .= "('fleet_debris_percentage'             , '30'), ";
 	$QryInsertConfig    .= "('defense_debris_percentage'              , '0'), ";
 	$QryInsertConfig    .= "('initial_fields'        , '163'), ";

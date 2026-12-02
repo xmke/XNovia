@@ -95,6 +95,11 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     				$game_config['resource_multiplier'] = $_POST['resource_multiplier'];
     			}
 
+    			// Energy production multiplier.
+    			if (isset($_POST['energy_multiplier']) && is_numeric($_POST['energy_multiplier'])) {
+    				$game_config['energy_multiplier'] = $_POST['energy_multiplier'];
+    			}
+
     			// Home planet size.
     			if (isset($_POST['initial_fields']) && is_numeric($_POST['initial_fields'])) {
     				$game_config['initial_fields'] = $_POST['initial_fields'];
@@ -181,6 +186,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     			self::save('game_speed', $game_config['game_speed']);
     			self::save('fleet_speed', $game_config['fleet_speed']);
     			self::save('resource_multiplier', $game_config['resource_multiplier']);
+    			self::save('energy_multiplier', $game_config['energy_multiplier'] ?? 1);
 
     			// Page Generale
     			self::save('OverviewNewsFrame', $game_config['OverviewNewsFrame']);
@@ -225,6 +231,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     			$parse['game_speed']             = $game_config['game_speed'];
     			$parse['fleet_speed']            = $game_config['fleet_speed'];
     			$parse['resource_multiplier']    = $game_config['resource_multiplier'];
+    			$parse['energy_multiplier']      = $game_config['energy_multiplier'] ?? 1;
     			$parse['forum_url']              = $game_config['forum_url'];
     			$parse['initial_fields']         = $game_config['initial_fields'];
     			$parse['metal_basic_income']     = $game_config['metal_basic_income'];

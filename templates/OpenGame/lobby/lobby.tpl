@@ -34,6 +34,7 @@
 				<div><dt>{{lobby_speed}}</dt><dd>x{{game_speed}}</dd></div>
 				<div><dt>{{lobby_fleet_speed}}</dt><dd>x{{fleet_speed}}</dd></div>
 				<div><dt>{{lobby_resources}}</dt><dd>x{{resources}}</dd></div>
+				<div><dt>{{lobby_energy}}</dt><dd>x{{energy}}</dd></div>
 				<div><dt>{{lobby_players}}</dt><dd>{{players}} <small>({{online}} {{lobby_online}})</small></dd></div>
 				<div class="lobby-stats-wide"><dt>{{lobby_size}}</dt><dd>{{size}}</dd></div>
 			</dl>

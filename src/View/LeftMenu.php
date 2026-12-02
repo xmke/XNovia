@@ -21,6 +21,7 @@ final class LeftMenu
 
         return Template::render('left_menu', [
             'lm_tx_serv' => $game_config['resource_multiplier'],
+            'lm_tx_energy' => $game_config['energy_multiplier'] ?? 1,
             'lm_tx_game' => $game_config['game_speed'] / 2500,
             'lm_tx_fleet' => $game_config['fleet_speed'] / 2500,
             'lm_tx_queue' => MAX_FLEET_OR_DEFS_PER_ROW,

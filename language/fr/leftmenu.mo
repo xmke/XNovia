@@ -118,6 +118,7 @@ $lang['tool']         = 'Pratique';
 
 // Informations serveur
 $lang['lm_ifo_serv']  = "Ressources";
+$lang['lm_ifo_energy'] = "Énergie";
 $lang['lm_ifo_game']  = "Jeu";
 $lang['lm_ifo_fleet'] = "Flotte";
 $lang['lm_ifo_queue'] = "Queues";

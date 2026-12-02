@@ -62,6 +62,7 @@ final class LobbyController implements \Xmke\Xnova\Http\Controller
                 'game_speed' => (int) $settings['game_speed'] / 2500,
                 'fleet_speed' => (int) $settings['fleet_speed'] / 2500,
                 'resources' => (int) $settings['resource_multiplier'],
+                'energy' => (int) ($settings['energy_multiplier'] ?? 1),
                 'size' => sprintf('%d × %d × %d', $settings['max_galaxy'], $settings['max_system'], $settings['max_planet']),
                 'opens_at' => (int) $universe['opens_at'] > $now ? date('d/m/Y H:i', (int) $universe['opens_at']) : '',
                 'players' => $population[$id]['players'] ?? 0,
