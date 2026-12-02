@@ -66,6 +66,7 @@
 	<th><input type="text" name="{{key}}" form="stock-sell-{{planet_id}}" size="12" inputmode="numeric" placeholder="0"></th>
 </tr>
 {{/resources}}
+{{#pending_hint}}<tr><th colspan="6" class="xn-stock-hint">{{pending_hint}}</th></tr>{{/pending_hint}}
 <tr><th colspan="6"><input type="submit" form="stock-sell-{{planet_id}}" value="{{stock_sell}}"> <input type="submit" form="stock-sell-{{planet_id}}" name="all" value="{{stock_sell_all}}"></th></tr>
 {{/accounts}}
 {{#has_accounts}}

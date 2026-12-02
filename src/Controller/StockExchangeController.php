@@ -28,11 +28,12 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
         Language::load('stockexchange');
         $userId = (int) $user['id'];
         $enabled = StockExchange::isEnabled();
+        // Production of the current planet up to now: stored before its resources move, and
+        // shown (with the "all" buttons) at the level of the top bar.
+        ResourceUpdate::update($user, $planetrow, time());
 
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Csrf::requirePost();
-            // The current planet's production is stored before its resources move.
-            ResourceUpdate::update($user, $planetrow, time());
             $action = $_POST['action'] ?? '';
             if ($action === 'deposit') {
                 $amounts = StockExchange::amounts($_POST);
@@ -61,6 +62,7 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
         $point = $lang['stock_decimal_point'] ?? '.';
         $rate = StockExchange::rate();
         $max = StockExchange::maxAccounts();
+        $nextClose = StockExchange::nextCloseAt();
         $rows = [];
         $totals = array_fill_keys(['invested', 'pending', 'earned', 'projected'], ['metal' => 0, 'crystal' => 0, 'deuterium' => 0]);
         foreach ($accounts as $planetId => $account) {
@@ -70,12 +72,13 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
                 'coordinates' => "{$account['galaxy']}:{$account['system']}:{$account['planet']}",
                 'is_current' => $planetId === (int) $planetrow['id'],
                 'resources' => [],
+                'pending_hint' => '',
             ];
             foreach (StockExchange::RESOURCES as $resource) {
                 $values = [
                     'invested' => (int) $account[$resource],
                     'pending' => (int) $account[$resource . '_pending'],
-                    'earned' => (int) $account['earned_' . $resource],
+                    'earned' => (int) $account['last_' . $resource],
                     'projected' => StockExchange::gain((int) $account[$resource], $rate),
                 ];
                 foreach ($values as $kind => $value) {
@@ -90,6 +93,13 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
                     'earned' => Format::number($values['earned']),
                     'projected' => Format::number($values['projected']),
                 ];
+            }
+            if ($nextClose > 0 && ((int) $account['metal_pending'] + (int) $account['crystal_pending'] + (int) $account['deuterium_pending']) > 0) {
+                $row['pending_hint'] = sprintf(
+                    $lang['stock_pending_hint'],
+                    date('d/m/Y H:i', $nextClose),
+                    date('d/m/Y H:i', $nextClose + StockExchange::PERIOD)
+                );
             }
             $rows[] = $row;
         }
@@ -115,7 +125,6 @@ final class StockExchangeController implements \Xmke\Xnova\Http\Controller
                 'max' => (int) floor((float) $planetrow[$resource]),
             ];
         }
-        $nextClose = StockExchange::nextCloseAt();
         $result = in_array($_GET['result'] ?? '', self::RESULTS, true) ? $_GET['result'] : '';
 
         $page = Template::render('stock_exchange', $lang + [

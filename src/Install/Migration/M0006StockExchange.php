@@ -9,7 +9,7 @@ use PDO;
 /**
  * Stock exchange (Game\StockExchange): one savings account per planet. The amounts earn the
  * daily rate at each close; the *_pending amounts were deposited since the last close and only
- * earn from the next one.
+ * earn from the next one. last_* hold the dividends of the last close (or closes caught up).
  */
 final class M0006StockExchange implements Migration
 {
@@ -37,9 +37,9 @@ final class M0006StockExchange implements Migration
                 `crystal_pending` BIGINT UNSIGNED NOT NULL DEFAULT 0,
                 `deuterium_pending` BIGINT UNSIGNED NOT NULL DEFAULT 0,
                 `opened_at` INT UNSIGNED NOT NULL DEFAULT 0,
-                `earned_metal` BIGINT UNSIGNED NOT NULL DEFAULT 0,
-                `earned_crystal` BIGINT UNSIGNED NOT NULL DEFAULT 0,
-                `earned_deuterium` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                `last_metal` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                `last_crystal` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                `last_deuterium` BIGINT UNSIGNED NOT NULL DEFAULT 0,
                 PRIMARY KEY (`universe_id`, `planet_id`),
                 KEY `stock_owner` (`universe_id`, `owner_id`)
             ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
