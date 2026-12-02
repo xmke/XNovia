@@ -95,7 +95,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
              FROM {{table}}statpoints AS s
              LEFT JOIN {{table}}alliance AS a ON a.id = s.id_owner
              WHERE s.universe_id = {{universe}} AND s.stat_type = 2 AND s.stat_code = 1
-             ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
+             ORDER BY s.`{$Order}` DESC, s.id_owner LIMIT ?, 100",
                     '', [$offset]
                 );
         		$start = $offset + 1;
@@ -134,7 +134,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
              FROM {{table}}statpoints AS s
              LEFT JOIN {{table}}users AS u ON s.id_owner = u.id
              WHERE s.universe_id = {{universe}} AND s.stat_type = 1 AND s.stat_code = 1
-             ORDER BY s.`{$Order}` DESC LIMIT ?, 100",
+             ORDER BY s.`{$Order}` DESC, s.id_owner LIMIT ?, 100",
                     '', [$offset]
                 );
                 $start = $offset;

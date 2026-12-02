@@ -100,7 +100,10 @@ final class Database
                 $statement->bindValue(is_int($position) ? $position + 1 : $position, $value, $type);
             }
             $statement->execute();
-            if ($table === 'config' && !preg_match('/^\s*SELECT\b/i', $sql)) {
+            // A write that changed no row (e.g. an interval claim that is not due) leaves the
+            // settings as they are: the cache files stay valid.
+            if ($table === 'config' && !preg_match('/^\s*SELECT\b/i', $sql)
+                && ($statement->rowCount() > 0 || !preg_match('/^\s*(UPDATE|INSERT|DELETE|REPLACE)\b/i', $sql))) {
                 Config::forgetCache();
             }
         } catch (PDOException $exception) {

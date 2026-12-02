@@ -1,0 +1,77 @@
+# Benchmark stack: one web server (Apache + mod_php, the production image) and one MySQL 8.4,
+# each limited to the same CPU and memory, plus a load generator. See bench/README.md.
+#
+#   BENCH_IMAGE=xnovia-bench:<tag> docker compose -p xnovia-bench -f bench/compose.yaml up -d app
+#
+# Nothing here touches the development database: the stack has its own volume.
+name: xnovia-bench
+
+services:
+  db:
+    image: mysql:8.4
+    command:
+      - --log-bin-trust-function-creators=1
+      - --innodb-buffer-pool-size=2G
+      - --max-connections=600
+      - --performance-schema=ON
+      # Commit durability. Docker Desktop's volumes take ~17 ms per fsync (2 per commit with the
+      # binary log), far from a server SSD: "relaxed" (default) removes that wait, "full"
+      # (BENCH_FLUSH=1 BENCH_SYNC_BINLOG=1) keeps MySQL's defaults. See bench/README.md.
+      - --innodb-flush-log-at-trx-commit=${BENCH_FLUSH:-2}
+      - --sync-binlog=${BENCH_SYNC_BINLOG:-0}
+    environment:
+      MYSQL_DATABASE: xnovia
+      MYSQL_USER: xnovia
+      MYSQL_PASSWORD: bench
+      MYSQL_ROOT_PASSWORD: benchroot
+    volumes:
+      - db:/var/lib/mysql
+      - ./data:/bench-data
+    cpus: 4
+    mem_limit: 6g
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pbenchroot --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  app:
+    image: ${BENCH_IMAGE:?set BENCH_IMAGE (bench/build.sh prints it)}
+    environment:
+      TZ: UTC
+      XNOVIA_DB_HOST: db
+      XNOVIA_DB_NAME: xnovia
+      XNOVIA_DB_USER: xnovia
+      XNOVIA_DB_PASSWORD: bench
+      XNOVIA_DB_PREFIX: game_
+      XNOVIA_ADMIN_NAME: benchadmin
+      XNOVIA_ADMIN_EMAIL: admin@bench.invalid
+      XNOVIA_ADMIN_PASSWORD: bench-admin-password
+      XNOVIA_OPEN_GAME: "1"
+      XNOVIA_CRON: "0"
+      XNOVIA_BACKUP_DIR: ""
+    volumes:
+      # Outside the document root: the bench scripts are never served.
+      - ./:/bench
+    # Every request opens its own connection to MySQL; a closed connection keeps its local port
+    # ~60 s (TIME_WAIT). Beyond ~470 requests/s the default range (32768-60999) runs out and
+    # connecting fails ("Cannot assign requested address"). Same settings as compose.yaml.
+    sysctls:
+      net.ipv4.ip_local_port_range: "1024 65535"
+      net.ipv4.tcp_tw_reuse: "1"
+    cpus: 4
+    mem_limit: 4g
+    depends_on:
+      db:
+        condition: service_healthy
+
+  loader:
+    image: php:8.5-cli
+    working_dir: /bench
+    volumes:
+      - ./:/bench
+    cpus: 4
+    entrypoint: ["sleep", "infinity"]
+
+volumes:
+  db:

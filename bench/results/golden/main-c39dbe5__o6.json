@@ -1,0 +1,678 @@
+{
+    "pairs": 2177,
+    "same": 2131,
+    "diff": [
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20506: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20306: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20610: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20471: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 21097: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 21060: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20482: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20705: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20295: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20947: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 21000: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20679: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 21069: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20303: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20359: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 21260: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20568: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 21319: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20561: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 20822: A «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Gegyr<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=249\"><img src=\"skins\/epicblue\/img\/m.gif\" bo» B «36<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Dioduzio347<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=314\"><img src=\"skins\/epicblue\/img\/m.g»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22281: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22907: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22223: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22216: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22268: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22731: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23362: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23122: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22155: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23081: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23011: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22207: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23015: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23281: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23442: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22709: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 23165: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22099: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22733: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        },
+        {
+            "label": "stat12",
+            "query": "page=stat&who=1&type=2&range=101",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 22730: A «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Draeten775<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=267\"><img src=\"skins\/epicblue\/img\/m.gi» B «42<\/th> <th align=\"center\"><font color=\"#87CEEB\">*<\/font><\/th> <th align=\"left\">Baedastel691<\/th> <th align=\"center\"><a href=\"index.php?page=messages&mode=write&id=327\"><img src=\"skins\/epicblue\/img\/m.»"
+        }
+    ],
+    "skew": [
+        {
+            "label": "build",
+            "query": "page=buildings",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 8361: A «n(120);<\/script>        <strong color=\"lime\"><br><font color=\"lime\">2\/12 10:51:32<\/font><\/strong>    <\/td><\/tr> <tr> <th >Slots used<\/th> <th colspan=\"2\" > <span style=\"color:#00FF00\">19<\/span> \/ <spa» B «n(120);<\/script>        <strong color=\"lime\"><br><font color=\"lime\">2\/12 10:51:31<\/font><\/strong>    <\/td><\/tr> <tr> <th >Slots used<\/th> <th colspan=\"2\" > <span style=\"color:#00FF00\">19<\/span> \/ <spa»"
+        },
+        {
+            "label": "overview-after",
+            "query": "page=overview",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 8434: A «\r\n<\/script>Metal Mine (4)<br \/><div id=\"blc\" class=\"z\"><span id=\"blc-time\">00h 02m 00s<\/span><br><form class=\"xn-link-form\" id=\"blc-cancel\" action=\"index.php?page=buildings\" method=\"post\"><input type=» B «\r\n<\/script>Metal Mine (4)<br \/><div id=\"blc\" class=\"z\"><span id=\"blc-time\">00h 01m 59s<\/span><br><form class=\"xn-link-form\" id=\"blc-cancel\" action=\"index.php?page=buildings\" method=\"post\"><input type=»"
+        },
+        {
+            "label": "buildings-after",
+            "query": "page=buildings",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 7937: A «<\/td>    <td class=\"k\">        <div id=\"blc\" class=\"z\"><span id=\"blc-time\">00h 02m 00s<\/span><br><form class=\"xn-link-form\" id=\"blc-cancel\" action=\"index.php?page=buildings\" method=\"post\"><input type=» B «<\/td>    <td class=\"k\">        <div id=\"blc\" class=\"z\"><span id=\"blc-time\">00h 01m 59s<\/span><br><form class=\"xn-link-form\" id=\"blc-cancel\" action=\"index.php?page=buildings\" method=\"post\"><input type=»"
+        },
+        {
+            "label": "build",
+            "query": "page=buildings",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 7362: A «00\">7.255.115<\/font><\/td> <td class=\"header\" align=\"center\" width=\"140\">3.816.942<\/td> <td class=\"header\" align=\"center\" width=\"140\">2.118.081<\/td> <td class=\"header\" align=\"center\" width=\"140\"><font » B «00\">7.255.115<\/font><\/td> <td class=\"header\" align=\"center\" width=\"140\">3.816.941<\/td> <td class=\"header\" align=\"center\" width=\"140\">2.118.081<\/td> <td class=\"header\" align=\"center\" width=\"140\"><font »"
+        },
+        {
+            "label": "research-start",
+            "query": "page=buildings&mode=research",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 8363: A «>26.214.400<\/span><\/t><\/b> Crystal: <b style=\"color:red;\"> <t title=\"-127.255.057\"><span class=\"noresources\">131.072.000<\/span><\/t><\/b> Deuterium: <b style=\"color:red;\"> <t title=\"-24.096.318\"><span c» B «>26.214.400<\/span><\/t><\/b> Crystal: <b style=\"color:red;\"> <t title=\"-127.255.058\"><span class=\"noresources\">131.072.000<\/span><\/t><\/b> Deuterium: <b style=\"color:red;\"> <t title=\"-24.096.318\"><span c»"
+        },
+        {
+            "label": "banned",
+            "query": "page=banned",
+            "status": [
+                200,
+                200
+            ],
+            "first_difference": "at 6619: A «der\"> <td class=\"header\" align=\"center\" width=\"140\"><font color=\"#FF0000\">536.936<\/font><\/td> <td class=\"header\" align=\"center\" width=\"140\"><font color=\"#FF0000\">645.004<\/font><\/td> <td class=\"header\"» B «der\"> <td class=\"header\" align=\"center\" width=\"140\"><font color=\"#FF0000\">536.935<\/font><\/td> <td class=\"header\" align=\"center\" width=\"140\"><font color=\"#FF0000\">645.004<\/font><\/td> <td class=\"header\"»"
+        }
+    ],
+    "retried": 0,
+    "footer_queries": {
+        "buildings": [
+            11,
+            6
+        ],
+        "research": [
+            8,
+            5
+        ],
+        "shipyard": [
+            9,
+            5
+        ],
+        "defense": [
+            9,
+            5
+        ],
+        "resources": [
+            10,
+            6
+        ],
+        "empire": [
+            9,
+            5
+        ],
+        "techtree": [
+            10,
+            6
+        ],
+        "galaxy0": [
+            11,
+            7
+        ],
+        "fleet": [
+            11,
+            7
+        ],
+        "msg100": [
+            13,
+            9
+        ],
+        "msg0": [
+            13,
+            9
+        ],
+        "msg3": [
+            13,
+            9
+        ],
+        "messages": [
+            11,
+            7
+        ],
+        "stat11": [
+            11,
+            7
+        ],
+        "stat12": [
+            11,
+            7
+        ],
+        "stat13": [
+            11,
+            7
+        ],
+        "stat14": [
+            11,
+            7
+        ],
+        "stat15": [
+            11,
+            7
+        ],
+        "stat21": [
+            12,
+            8
+        ],
+        "stat22": [
+            12,
+            8
+        ],
+        "alliance": [
+            10,
+            6
+        ],
+        "records": [
+            10,
+            6
+        ],
+        "options": [
+            9,
+            5
+        ],
+        "buddy": [
+            10,
+            6
+        ],
+        "notes": [
+            10,
+            6
+        ],
+        "officers": [
+            10,
+            6
+        ],
+        "merchant": [
+            10,
+            6
+        ],
+        "infos": [
+            10,
+            6
+        ],
+        "banned": [
+            11,
+            7
+        ],
+        "announcements": [
+            10,
+            6
+        ],
+        "contact": [
+            10,
+            6
+        ],
+        "stock": [
+            11,
+            7
+        ],
+        "lobby2": [
+            7,
+            5
+        ],
+        "galaxy": [
+            11,
+            7
+        ],
+        "search-player": [
+            11,
+            7
+        ],
+        "search-planet": [
+            11,
+            7
+        ],
+        "search-ally": [
+            11,
+            7
+        ],
+        "build": [
+            13,
+            8
+        ],
+        "research-start": [
+            8,
+            5
+        ],
+        "shipyard-order": [
+            9,
+            5
+        ],
+        "defense-order": [
+            9,
+            5
+        ],
+        "message-write": [
+            15,
+            11
+        ],
+        "msg-delete-read": [
+            13,
+            9
+        ],
+        "overview-after": [
+            12,
+            8
+        ],
+        "buildings-after": [
+            11,
+            6
+        ],
+        "galaxy-after": [
+            10,
+            7
+        ],
+        "lobby": [
+            8,
+            5
+        ],
+        "overview": [
+            11,
+            9
+        ],
+        "admin-lobby": [
+            8,
+            5
+        ],
+        "admin\/overview": [
+            30,
+            28
+        ],
+        "admin\/userlist": [
+            10,
+            6
+        ],
+        "admin\/planetlist": [
+            10,
+            6
+        ],
+        "admin\/moonlist": [
+            10,
+            6
+        ],
+        "admin\/active_planets": [
+            10,
+            6
+        ],
+        "admin\/panel": [
+            9,
+            5
+        ],
+        "admin\/messagelist": [
+            11,
+            7
+        ],
+        "admin\/settings": [
+            9,
+            5
+        ],
+        "admin\/errors": [
+            10,
+            6
+        ],
+        "admin\/multi": [
+            10,
+            6
+        ],
+        "admin\/declare_list": [
+            10,
+            6
+        ],
+        "admin\/banned": [
+            9,
+            5
+        ],
+        "admin\/sales": [
+            9,
+            5
+        ],
+        "lobby\/accounts": [
+            4,
+            3
+        ]
+    },
+    "seconds": 23.1
+}

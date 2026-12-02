@@ -77,6 +77,18 @@ fleets by owner and mission, by target owner and by origin, planets by owner and
 messages by owner and type or time, statistics by owner and by alliance, plus keys on buddies,
 galaxy positions, missiles, moons, notes and users. Run it again after restoring an old dump.
 
+Migrations 0007 to 0011 (`Install\Migration\IndexMigration`) add the indexes measured in
+[PERFORMANCES.md](../../PERFORMANCES.md), each for a statement that runs on every request or on a
+frequent page:
+
+| Index | Columns | Statement it serves |
+|---|---|---|
+| `users.user_account` | `account_id` | `Lobby\Account::players()` (every lobby page), player count of *Accounts* |
+| `users.user_population` | `universe_id, authlevel, onlinetime` | `Lobby\Universes::population()` (every lobby page), read from the index alone |
+| `statpoints.stat_order_total`, `_fleet`, `_tech`, `_build`, `_defs` | `universe_id, stat_type, stat_code` + `total_points`, `fleet_points`, `tech_count`, `build_points`, `defs_points` (descending) + `id_owner` | statistics pages (players and alliances) and lobby ranking: `ORDER BY ... DESC, s.id_owner LIMIT n, 100` of one universe (ties listed by lowest `id_owner` first); they replace the global `TOTAL`, `FLEET`, `TECH`, `BUILDS`, `DEFS` (migration 0009, then 0011 with the tie order). MariaDB before 10.8 ignores the descending order and sorts the universe's rows, as before |
+| `fleets.fleet_due_start` | `universe_id, fleet_mess, fleet_start_time` | `Game\DueEvents::find()` (every request), outbound fleets |
+| `fleets.fleet_due_stay` | `universe_id, fleet_mess, fleet_mission, fleet_end_stay` | `Game\DueEvents::find()` (every request), expeditions |
+
 ## Migrations
 
 Schema changes are versioned migrations applied by `Install\Migrator` and recorded in the

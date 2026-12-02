@@ -13,7 +13,7 @@ browser ──► index.php ──► Http\Kernel::run()
                               ├─ boot(route)
                               │    ├─ session, constants, config/config.php (installer when missing)
                               │    ├─ Csrf::requirePost()       every POST must carry the session token
-                              │    ├─ Config::all()             game settings (cached in cache/config.json)
+                              │    ├─ Config::all()             game settings (cached in cache/config-<universe>.json)
                               │    ├─ Migrator::isPending()     database older than the code: 503 page
                               │    ├─ Lobby\Account             signed-in lobby account, lobby ban
                               │    ├─ Universe of the session   Core\Universe, its settings, CurrentUser::check() (player, ban)
@@ -103,6 +103,10 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
 * Templates are Mustache files read by `View\Template::get()`, which stores a minified copy
   (`View\HtmlMinifier`) in `cache/<name>.tpl.cache` and rebuilds it when the source file is newer. Define
   `NO_TEMPLATE_CACHE` to bypass the cache for a page (used by the work-in-progress `galaxy2` page).
+  The Mustache engine (`View\Template::engine()`) keeps the compiled templates as PHP classes in
+  `cache/mustache` (file name = hash of the template source and of the compilation options), so
+  OPcache serves them instead of a compilation per request; without a writable folder it compiles
+  on each request.
 * `View\Page::display()` wraps the page body with the layout (top bar, left menu) and adds the CSRF
   token to every rendered `<form>`.
 * The `{{asset_v}}` Mustache helper appends a version derived from the file modification time to
