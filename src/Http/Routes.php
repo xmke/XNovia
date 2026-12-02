@@ -92,6 +92,7 @@ final class Routes
             'rules' => new Route(Pages\RulesController::class),
             'search' => new Route(Pages\SearchController::class),
             'stat' => new Route(Pages\StatController::class),
+            'stock_exchange' => new Route(Pages\StockExchangeController::class),
             'techdetails' => new Route(Pages\TechdetailsController::class),
             'techtree' => new Route(Pages\TechtreeController::class),
             'verify-email' => new Route(Pages\VerifyEmailController::class, identity: Identity::Account),

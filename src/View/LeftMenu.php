@@ -35,6 +35,7 @@ final class LeftMenu
             'enable_marchand' => $game_config['enable_marchand'] == 1,
             'enable_notes' => $game_config['enable_notes'] == 1,
             'enable_officers' => ($game_config['enable_officers'] ?? '1') == 1,
+            'enable_stock' => ($game_config['stock_enabled'] ?? '0') === '1',
             'logout_query' => Csrf::query(),
         ] + $lang);
     }

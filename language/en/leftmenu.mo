@@ -127,4 +127,5 @@ $lang['adm_migrations'] = "Database migrations";
 $lang['lm_lobby'] = 'Lobby (change universe)';
 
 $lang['adm_sales']    = 'Sales';
+$lang['StockExchange'] = 'Stellar Exchange';
 ?>

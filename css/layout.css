@@ -137,3 +137,64 @@ button.xn-link:focus-visible {
     box-shadow: 0 1px 4px rgba(0, 0, 0, .6);
     pointer-events: none;
 }
+
+/* Stock exchange (Game\StockExchange). */
+.xn-stock-story p {
+    margin: 6px 12px 10px;
+    font-weight: normal;
+    line-height: 1.5;
+    text-align: justify;
+}
+.xn-stock-tagline {
+    margin-top: 8px;
+    color: #ffd700;
+    font-style: italic;
+}
+.xn-stock-board th {
+    width: 33%;
+    padding: 8px 4px;
+}
+.xn-stock-label,
+.xn-stock-rate,
+.xn-stock-value,
+.xn-stock-hint {
+    display: block;
+}
+.xn-stock-label {
+    color: #9fb0d8;
+    font-weight: normal;
+}
+.xn-stock-rate {
+    margin: 4px 0;
+    color: #7CFC00;
+    font-size: 22px;
+}
+.xn-stock-value {
+    margin: 4px 0;
+    font-size: 15px;
+}
+.xn-stock-hint {
+    color: #9fb0d8;
+    font-size: 11px;
+    font-weight: normal;
+}
+.xn-stock-ok {
+    color: #7CFC00;
+}
+.xn-stock-error {
+    color: #ff8c00;
+}
+.xn-stock-pending {
+    color: #ffd700;
+}
+.xn-stock-account {
+    color: #ffd700;
+}
+.xn-stock-rules {
+    text-align: left;
+    font-weight: normal;
+}
+.xn-stock-rules li {
+    margin: 4px 0;
+    line-height: 1.4;
+}

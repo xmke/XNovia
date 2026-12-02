@@ -122,3 +122,5 @@ $lang['lobby_setting_enable_marchand'] = 'Marchand';
 $lang['lobby_setting_enable_officers'] = 'Officiers';
 $lang['lobby_setting_enable_notes'] = 'Notes';
 $lang['lobby_setting_enable_announces'] = 'Annonces';
+$lang['lobby_setting_stock_enabled'] = 'Bourse stellaire';
+$lang['lobby_setting_stock_max_accounts'] = 'Comptes de bourse maximum par joueur';

@@ -122,3 +122,5 @@ $lang['lobby_setting_enable_marchand'] = 'Mercante';
 $lang['lobby_setting_enable_officers'] = 'Ufficiali';
 $lang['lobby_setting_enable_notes'] = 'Note';
 $lang['lobby_setting_enable_announces'] = 'Annunci';
+$lang['lobby_setting_stock_enabled'] = 'Borsa';
+$lang['lobby_setting_stock_max_accounts'] = 'Conti di borsa massimi per giocatore';

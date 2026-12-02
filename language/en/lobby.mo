@@ -122,3 +122,5 @@ $lang['lobby_setting_enable_marchand'] = 'Merchant';
 $lang['lobby_setting_enable_officers'] = 'Officers';
 $lang['lobby_setting_enable_notes'] = 'Notes';
 $lang['lobby_setting_enable_announces'] = 'Announcements';
+$lang['lobby_setting_stock_enabled'] = 'Stock exchange';
+$lang['lobby_setting_stock_max_accounts'] = 'Maximum stock accounts per player';

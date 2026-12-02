@@ -22,8 +22,15 @@ use Xmke\Xnova\Lobby\UniverseSettings;
  */
 final class M0004Lobby implements Migration
 {
-    /** Tables holding the rows of one universe. */
-    public const array UNIVERSE_TABLES = \Xmke\Xnova\Core\Database::UNIVERSE_TABLES;
+    /**
+     * Tables holding the rows of one universe when this migration was written (tables added
+     * later are created with their universe_id by their own migration).
+     */
+    public const array UNIVERSE_TABLES = [
+        'alliance', 'announcements', 'banned', 'buddy', 'combat_reports', 'declared', 'fleet_groups',
+        'fleets', 'galaxy', 'messages', 'missile_attacks', 'moons', 'multi', 'notes', 'planets',
+        'statpoints', 'users', 'users_tech',
+    ];
 
     /** Indexes rebuilt with universe_id first: table => index => columns. */
     private const array INDEXES = [

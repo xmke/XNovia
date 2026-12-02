@@ -60,6 +60,8 @@ final class UniverseSettings
         'max_galaxy' => '9',
         'max_system' => '499',
         'max_planet' => '15',
+        'stock_enabled' => '0',
+        'stock_max_accounts' => '3',
     ];
 
     /**
@@ -89,6 +91,8 @@ final class UniverseSettings
         'enable_officers' => null,
         'enable_notes' => null,
         'enable_announces' => null,
+        'stock_enabled' => null,
+        'stock_max_accounts' => [1, \Xmke\Xnova\Game\StockExchange::MAX_ACCOUNTS],
     ];
 
     /** Universe size settings: they cannot shrink once players live in the universe. */
