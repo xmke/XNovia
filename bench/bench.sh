@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
-P=xnovia-bench
+P=${BENCH_PROJECT:-xnovia-bench}   # another name runs a second stack (snapshots are shared)
 DC="docker compose -p $P -f bench/compose.yaml"
 DURATION=${DURATION:-60}
 WARMUP=${WARMUP:-15}
@@ -30,15 +30,17 @@ wait_app() {
 snapshot() { # save|restore <scale>
     $DC stop db >/dev/null
     if [ "$1" = save ]; then
-        docker run --rm -v ${P}_db:/from -v ${P}_snap_$2:/to alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/'
+        docker run --rm -v ${P}_db:/from -v xnovia-bench_snap_$2:/to alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/'
     else
-        docker run --rm -v ${P}_snap_$2:/from -v ${P}_db:/to alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/'
+        docker run --rm -v xnovia-bench_snap_$2:/from -v ${P}_db:/to alpine sh -c 'rm -rf /to/* && cp -a /from/. /to/'
     fi
 }
 
 case "${1:-}" in
 build)
     ref=$2
+    # "worktree": the working tree as it is (uncommitted changes included), via a stash commit.
+    if [ "$ref" = worktree ]; then ref=$(git stash create); ref=${ref:-HEAD}; fi
     sha=$(git rev-parse --short "$ref")
     tag="xnovia-bench:${ref//\//-}-$sha"
     git archive --format=tar "$ref" | docker build -q --target apache -t "$tag" - >/dev/null
@@ -66,13 +68,14 @@ seed)
     sql "ANALYZE TABLE game_users, game_planets, game_galaxy, game_moons, game_statpoints, game_messages, game_fleets, game_alliance, game_accounts" >/dev/null
     $DC stop app >/dev/null
     snapshot save "$scale"
-    echo "snapshot ${P}_snap_$scale ready"
+    echo "snapshot xnovia-bench_snap_$scale ready"
     ;;
 
 run)
     scale=$2; export BENCH_IMAGE=$3; label=$4; conc=${5:-64}; ranks=${6:-}
     universes=${scale%x*}
     suffix=""; [ "$ranks" = "--ranks" ] && suffix="-ranks"
+    [ "${BENCH_FLUSH:-2}" = 1 ] && suffix="$suffix-durable"
     out="bench/results/$label"; mkdir -p "$out"
     name="$scale-c$conc$suffix"
     $DC stop app >/dev/null 2>&1 || true
