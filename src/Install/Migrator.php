@@ -17,6 +17,7 @@ use Xmke\Xnova\Install\Migration\M0006StockExchange;
 use Xmke\Xnova\Install\Migration\M0007AccountPlayersIndex;
 use Xmke\Xnova\Install\Migration\M0008PopulationIndex;
 use Xmke\Xnova\Install\Migration\M0009RankingIndexes;
+use Xmke\Xnova\Install\Migration\M0010DueFleetIndexes;
 use Xmke\Xnova\Install\Migration\Migration;
 use Xmke\Xnova\Version;
 
@@ -61,6 +62,7 @@ final class Migrator
             new M0007AccountPlayersIndex(),
             new M0008PopulationIndex(),
             new M0009RankingIndexes(),
+            new M0010DueFleetIndexes(),
         ];
     }
 
