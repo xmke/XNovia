@@ -6,6 +6,7 @@
 			{{#is_online}}<span class="adm-yes">{{gm_player_online}}</span>{{/is_online}}
 			{{#vacation}}<span class="adm-warn">{{gm_player_vacation}}</span>{{/vacation}}
 			{{#banned}}<span class="adm-bad">{{gm_player_banned}} {{banned_until}}</span>{{/banned}}
+			{{#muted}}<span class="adm-warn">{{gm_player_muted}} {{muted_until}}</span>{{/muted}}
 		</span>
 	</div>
 	<div class="adm-grid adm-grid-2">
@@ -30,6 +31,10 @@
 		{{#can_level}}<a class="adm-btn-link" href="index.php?page=admin/panel&action=usr_level">{{gm_player_level}}</a>{{/can_level}}
 		{{#can_edit}}<a class="adm-btn-link" href="index.php?page=admin/editor&player={{id}}">{{gm_player_edit}}</a>{{/can_edit}}
 		<a class="adm-btn-link" href="index.php?page=admin/staff_log&q={{username}}">{{gm_log_title}}</a>
+		{{#can_ban}}
+		{{#banned}}<form method="post" action="index.php?page=admin/sanctions"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="return" value="{{id}}"><button type="submit" class="adm-btn-primary" name="lift_all" value="ban" data-adm-confirm="{{gm_player_unban}} {{username}} ?">{{gm_player_unban}}</button></form>{{/banned}}
+		{{#muted}}<form method="post" action="index.php?page=admin/sanctions"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="return" value="{{id}}"><button type="submit" class="adm-btn-primary" name="lift_all" value="mute">{{gm_player_unmute}}</button></form>{{/muted}}
+		{{/can_ban}}
 	</div>
 </div>
 

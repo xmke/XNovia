@@ -110,6 +110,15 @@ final class SanctionsController implements \Xmke\Xnova\Http\Controller
         $return = (int) ($_POST['return'] ?? 0);
         $back = $return > 0 ? 'index.php?page=admin/player&id=' . $return : 'index.php?page=admin/sanctions';
 
+        if (isset($_POST['lift_all'])) {
+            $target = Database::fetch('SELECT authlevel FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$return]);
+            if ($target === null || (int) $target['authlevel'] >= (int) $user['authlevel']) {
+                Page::adminMessage($lang['sys_noalloaw'], $lang['adm_sanctions']);
+            }
+            Sanctions::liftAll($user, $return, (string) $_POST['lift_all']);
+            header('Location: ' . $back, true, 303);
+            exit;
+        }
         if (isset($_POST['lift'])) {
             Sanctions::lift($user, (int) $_POST['lift']);
             header('Location: ' . $back, true, 303);

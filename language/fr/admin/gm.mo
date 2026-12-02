@@ -127,3 +127,9 @@ $lang['gm_editor_section_officer'] = 'Officiers';
 $lang['gm_editor_rpg_points'] = 'Points d\'officier';
 $lang['gm_act_edit_planet'] = 'Édition de planète';
 $lang['gm_act_edit_player'] = 'Édition de joueur';
+
+// Unban and unmute from the player sheet
+$lang['gm_player_muted'] = 'Messagerie bloquée jusqu\'au';
+$lang['gm_player_unban'] = 'Débannir';
+$lang['gm_player_unmute'] = 'Débloquer la messagerie';
+$lang['gm_act_unmute'] = 'Messagerie débloquée';

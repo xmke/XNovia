@@ -150,6 +150,8 @@ final class PlayerSheetController implements \Xmke\Xnova\Http\Controller
             'vacation' => (int) $player['vacation_mode'] === 1,
             'banned' => $banned,
             'banned_until' => GmView::date((int) $player['banned_until']),
+            'muted' => ($mutedUntil = \Xmke\Xnova\Admin\Sanctions::mutedUntil($id)) > 0,
+            'muted_until' => GmView::date($mutedUntil),
             'total_points' => Format::number($points['total_points'] ?? 0),
             'rank' => (int) ($points['total_rank'] ?? 0),
             'points_detail' => sprintf('%s / %s / %s / %s', Format::number($points['build_points'] ?? 0), Format::number($points['tech_points'] ?? 0), Format::number($points['fleet_points'] ?? 0), Format::number($points['defs_points'] ?? 0)),

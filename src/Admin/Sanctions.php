@@ -75,6 +75,34 @@ final class Sanctions
         return true;
     }
 
+    /**
+     * Ends every running sanction of this type of the player; for a ban, also the ban of the
+     * player made outside the sanctions (former ban page). Returns false when nothing ran.
+     */
+    public static function liftAll(array $staff, int $userId, string $type): bool
+    {
+        if (!in_array($type, [self::MUTE, self::BAN], true)) {
+            return false;
+        }
+        $player = Database::fetch('SELECT id, username, banned, banned_until FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$userId]);
+        if ($player === null) {
+            return false;
+        }
+        $lifted = Database::query(
+            'UPDATE {{table}} SET lifted_at = ?, lifted_by = ? WHERE universe_id = {{universe}} AND user_id = ? AND type = ? AND lifted_at = 0 AND expires_at > ?',
+            'sanctions', [time(), (string) $staff['username'], $userId, $type, time()]
+        )->rowCount();
+        if ($type === self::BAN && (int) $player['banned'] === 1) {
+            Database::query('UPDATE {{table}} SET banned = 0, banned_until = 0 WHERE universe_id = {{universe}} AND id = ?', 'users', [$userId]);
+            $lifted++;
+        }
+        if ($lifted === 0) {
+            return false;
+        }
+        StaffLog::record($type === self::BAN ? 'unban' : 'unmute', StaffLog::TARGET_PLAYER, $userId, (string) $player['username']);
+        return true;
+    }
+
     /** End of the running sanction of this type (0: none). */
     public static function activeUntil(int $userId, string $type): int
     {
