@@ -1,0 +1,4 @@
+868c868
+< INSERT INTO `game_config` VALUES (0,'schema_version','0006_stock_exchange');
+---
+> INSERT INTO `game_config` VALUES (0,'schema_version','0010_due_fleet_indexes');

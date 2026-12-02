@@ -1,0 +1,29 @@
+{
+    "sql_per_request": 12.3,
+    "rows_read_per_request": 4898.3,
+    "full_scan_rows_per_request": 2229.9,
+    "buffer_pool_hit": 99.998,
+    "tmp_disk_tables": 0,
+    "row_lock_waits": 809,
+    "row_lock_ms": 29053,
+    "innodb_mb_written": 28,
+    "cpu_app_pct": 278.3,
+    "cpu_db_pct": 345,
+    "mem_app_mib": 237,
+    "mem_db_mib": 1236,
+    "status_delta": {
+        "Created_tmp_disk_tables": 0,
+        "Handler_read_rnd_next": 63911058,
+        "Innodb_buffer_pool_read_requests": 294128363,
+        "Innodb_buffer_pool_reads": 7059,
+        "Innodb_data_written": 29321216,
+        "Innodb_row_lock_time": 29053,
+        "Innodb_row_lock_waits": 809,
+        "Innodb_rows_inserted": 119,
+        "Innodb_rows_read": 140389711,
+        "Innodb_rows_updated": 6718,
+        "Questions": 351972,
+        "Select_scan": 65606,
+        "Sort_rows": 7195902
+    }
+}
