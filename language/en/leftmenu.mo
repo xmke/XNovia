@@ -222,4 +222,8 @@ $lang['adm_desc_statistics'] = 'Registrations, active players, retention and eco
 $lang['adm_tickets'] = 'Tickets and reports';
 $lang['adm_desc_tickets'] = 'Requests and reports sent by the players from the Support page of the game.';
 $lang['Support'] = 'Support';
+
+// Server health
+$lang['adm_health'] = 'Server health';
+$lang['adm_desc_health'] = 'Database size, periodic tasks, late fleets, errors, cache and PHP configuration.';
 ?>

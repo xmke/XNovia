@@ -22,6 +22,7 @@ final class AdminLayout
         'adm_grp_dashboard' => [
             ['admin/overview', 'adm_over', LEVEL_MODERATOR, false],
             ['admin/statistics', 'adm_statistics', LEVEL_OPERATOR, false],
+            ['admin/health', 'adm_health', LEVEL_ADMIN, false],
         ],
         'adm_grp_players' => [
             ['admin/userlist', 'adm_plrlst', LEVEL_OPERATOR, false],
