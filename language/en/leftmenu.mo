@@ -201,4 +201,8 @@ $lang['adm_desc_alliances'] = 'Alliances of the universe: members, renaming, cha
 // Multiple account detection
 $lang['adm_multi_detect'] = 'Multi-account detection';
 $lang['adm_desc_multi_detect'] = 'History of shared IP addresses, one-way resource transfers and fleets between linked accounts.';
+
+// Anomalies
+$lang['adm_anomalies'] = 'Anomalies';
+$lang['adm_desc_anomalies'] = 'Abnormal point gains, repeated raids on the same target and oversized fleets.';
 ?>

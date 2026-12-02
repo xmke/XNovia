@@ -177,3 +177,25 @@ $lang['gm_editor_last_update'] = 'aggiornata il';
 $lang['gm_editor_refresh'] = 'Aggiorna la produzione';
 $lang['gm_editor_refreshed'] = 'Risorse e produzione del pianeta aggiornate.';
 $lang['gm_act_refresh_planet'] = 'Produzione aggiornata';
+
+// Anomalies
+$lang['gm_anom_tab_points'] = 'Guadagni di punti anomali';
+$lang['gm_anom_tab_raids'] = 'Saccheggi ripetuti';
+$lang['gm_anom_tab_fleets'] = 'Flotte smisurate';
+$lang['gm_anom_before'] = 'Prima';
+$lang['gm_anom_now'] = 'Adesso';
+$lang['gm_anom_gain'] = 'Guadagno';
+$lang['gm_anom_growth'] = 'Crescita';
+$lang['gm_anom_attacker'] = 'Attaccante';
+$lang['gm_anom_defender'] = 'Difensore';
+$lang['gm_anom_attacks'] = 'Attacchi';
+$lang['gm_anom_last_day'] = 'In 24 h';
+$lang['gm_anom_loot'] = 'Bottino';
+$lang['gm_anom_value'] = 'Valore';
+$lang['gm_anom_vs_median'] = 'Rispetto alla mediana';
+$lang['gm_anom_explain_points'] = 'Giocatori i cui punti sono cresciuti di più nel periodo, secondo il rilevamento giornaliero dei punti. In rosso: un guadagno di almeno 5 volte il guadagno mediano o punti raddoppiati.';
+$lang['gm_anom_explain_raids'] = 'Giocatori che hanno attaccato più volte lo stesso pianeta. In rosso: più di %d attacchi sullo stesso pianeta in 24 ore.';
+$lang['gm_anom_explain_fleets'] = 'Flotte in volo per valore (costo delle navi), confrontate con la flotta mediana.';
+$lang['gm_anom_points_since'] = 'Nessun rilevamento abbastanza vecchio: confronto con il primo rilevamento del %s.';
+$lang['gm_anom_points_none'] = 'Nessun rilevamento dei punti per ora (preso una volta al giorno).';
+$lang['gm_anom_fleets_median'] = 'Valore della flotta mediana: %s.';

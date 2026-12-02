@@ -41,6 +41,7 @@ final class MultiDetectController implements \Xmke\Xnova\Http\Controller
         };
 
         Page::display(Template::render('admin/multi_detect', [
+            'page' => 'admin/multi_detect',
             'tabs' => array_map(static fn (string $code): array => ['code' => $code, 'label' => $lang['gm_multi_tab_' . $code], 'active' => $code === $tab], self::TABS),
             'tab' => $tab,
             'explain' => $lang['gm_multi_explain_' . $tab],

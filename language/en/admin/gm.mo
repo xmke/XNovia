@@ -177,3 +177,25 @@ $lang['gm_editor_last_update'] = 'updated on';
 $lang['gm_editor_refresh'] = 'Refresh the production';
 $lang['gm_editor_refreshed'] = 'Resources and production of the planet updated.';
 $lang['gm_act_refresh_planet'] = 'Production refreshed';
+
+// Anomalies
+$lang['gm_anom_tab_points'] = 'Abnormal point gains';
+$lang['gm_anom_tab_raids'] = 'Repeated raids';
+$lang['gm_anom_tab_fleets'] = 'Oversized fleets';
+$lang['gm_anom_before'] = 'Before';
+$lang['gm_anom_now'] = 'Now';
+$lang['gm_anom_gain'] = 'Gain';
+$lang['gm_anom_growth'] = 'Growth';
+$lang['gm_anom_attacker'] = 'Attacker';
+$lang['gm_anom_defender'] = 'Defender';
+$lang['gm_anom_attacks'] = 'Attacks';
+$lang['gm_anom_last_day'] = 'In 24 h';
+$lang['gm_anom_loot'] = 'Loot';
+$lang['gm_anom_value'] = 'Value';
+$lang['gm_anom_vs_median'] = 'Against the median';
+$lang['gm_anom_explain_points'] = 'Players whose points grew the most during the period, from the daily record of the points. In red: a gain of at least 5 times the median gain or points doubled.';
+$lang['gm_anom_explain_raids'] = 'Players who attacked the same planet several times. In red: more than %d attacks on the same planet within 24 hours.';
+$lang['gm_anom_explain_fleets'] = 'Flying fleets by value (cost of their ships), compared with the median fleet.';
+$lang['gm_anom_points_since'] = 'No record old enough yet: compared with the first record of %s.';
+$lang['gm_anom_points_none'] = 'No record of the points yet (taken once a day).';
+$lang['gm_anom_fleets_median'] = 'Value of the median fleet: %s.';
