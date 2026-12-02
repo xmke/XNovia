@@ -267,3 +267,27 @@ $lang['gm_event_day_7'] = 'Dim';
 $lang['gm_act_event_add'] = 'Événement programmé';
 $lang['gm_act_event_edit'] = 'Événement modifié';
 $lang['gm_act_event_delete'] = 'Événement supprimé';
+
+// Statistics
+$lang['gm_stats_without_generated'] = 'Les joueurs créés par le générateur de joueurs aléatoires sont exclus.';
+$lang['gm_stats_show_generated'] = 'Les inclure';
+$lang['gm_stats_with_generated'] = 'Les joueurs générés sont inclus.';
+$lang['gm_stats_hide_generated'] = 'Les exclure';
+$lang['gm_stats_players'] = 'Joueurs';
+$lang['gm_stats_vacation'] = 'en vacances';
+$lang['gm_stats_active_day'] = 'Actifs sur 24 h';
+$lang['gm_stats_active_week'] = 'Actifs sur 7 jours';
+$lang['gm_stats_active_month'] = 'Actifs sur 30 jours';
+$lang['gm_stats_registrations'] = 'Inscriptions par jour';
+$lang['gm_stats_in_30_days'] = 'sur 30 jours';
+$lang['gm_stats_last_seen'] = 'Joueurs par jour de dernière connexion';
+$lang['gm_stats_retention'] = 'Fidélisation';
+$lang['gm_stats_retention_explain'] = 'Joueurs inscrits chaque semaine : part revenue au moins un jour puis une semaine après l\'inscription, et part encore active ces 7 derniers jours.';
+$lang['gm_stats_week'] = 'Semaine du';
+$lang['gm_stats_registered'] = 'Inscrits';
+$lang['gm_stats_back_d1'] = 'Revenus après 1 jour';
+$lang['gm_stats_back_d7'] = 'Revenus après 7 jours';
+$lang['gm_stats_still_active'] = 'Actifs cette semaine';
+$lang['gm_stats_stock'] = 'Ressources en stock';
+$lang['gm_stats_points'] = 'Points par catégorie';
+$lang['gm_stats_top'] = 'Meilleurs joueurs';

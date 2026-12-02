@@ -21,6 +21,7 @@ final class AdminLayout
     private const MENU = [
         'adm_grp_dashboard' => [
             ['admin/overview', 'adm_over', LEVEL_MODERATOR, false],
+            ['admin/statistics', 'adm_statistics', LEVEL_OPERATOR, false],
         ],
         'adm_grp_players' => [
             ['admin/userlist', 'adm_plrlst', LEVEL_OPERATOR, false],

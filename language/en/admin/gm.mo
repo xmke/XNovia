@@ -267,3 +267,27 @@ $lang['gm_event_day_7'] = 'Sun';
 $lang['gm_act_event_add'] = 'Event scheduled';
 $lang['gm_act_event_edit'] = 'Event edited';
 $lang['gm_act_event_delete'] = 'Event deleted';
+
+// Statistics
+$lang['gm_stats_without_generated'] = 'Players made by the random player generator are left out.';
+$lang['gm_stats_show_generated'] = 'Include them';
+$lang['gm_stats_with_generated'] = 'Generated players are included.';
+$lang['gm_stats_hide_generated'] = 'Leave them out';
+$lang['gm_stats_players'] = 'Players';
+$lang['gm_stats_vacation'] = 'on vacation';
+$lang['gm_stats_active_day'] = 'Active in 24 h';
+$lang['gm_stats_active_week'] = 'Active in 7 days';
+$lang['gm_stats_active_month'] = 'Active in 30 days';
+$lang['gm_stats_registrations'] = 'Registrations per day';
+$lang['gm_stats_in_30_days'] = 'in 30 days';
+$lang['gm_stats_last_seen'] = 'Players by day of last connection';
+$lang['gm_stats_retention'] = 'Retention';
+$lang['gm_stats_retention_explain'] = 'Players registered each week: share back at least one day, then one week after registering, and share still active in the last 7 days.';
+$lang['gm_stats_week'] = 'Week of';
+$lang['gm_stats_registered'] = 'Registered';
+$lang['gm_stats_back_d1'] = 'Back after 1 day';
+$lang['gm_stats_back_d7'] = 'Back after 7 days';
+$lang['gm_stats_still_active'] = 'Active this week';
+$lang['gm_stats_stock'] = 'Resources in stock';
+$lang['gm_stats_points'] = 'Points by category';
+$lang['gm_stats_top'] = 'Top players';

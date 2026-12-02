@@ -212,4 +212,8 @@ $lang['adm_desc_announcements'] = 'Banner di annunci mostrato ai giocatori e chi
 // Calendar of the events
 $lang['adm_events'] = 'Calendario degli eventi';
 $lang['adm_desc_events'] = 'Bonus di produzione o di velocità programmati, accanto ai saldi.';
+
+// Statistics
+$lang['adm_statistics'] = 'Statistiche';
+$lang['adm_desc_statistics'] = 'Iscrizioni, giocatori attivi, fidelizzazione ed economia dell\'universo.';
 ?>
