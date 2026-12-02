@@ -150,6 +150,11 @@ final class Kernel
             }
         }
         UniverseSettings::defineSize($game_config);
+        // Running events of the calendar multiply production or speeds on the game pages
+        // (the administration shows and saves the stored settings).
+        if (!empty($user) && !$route->admin && !$migrationsPending) {
+            \Xmke\Xnova\Admin\GameEvents::apply($game_config, time());
+        }
 
         Language::load('system');
         Language::load('tech');

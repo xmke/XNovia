@@ -26,6 +26,7 @@ use Xmke\Xnova\Install\Migration\M0014Sanctions;
 use Xmke\Xnova\Install\Migration\M0015MultiAccountTracking;
 use Xmke\Xnova\Install\Migration\M0016AnomalyTracking;
 use Xmke\Xnova\Install\Migration\M0017News;
+use Xmke\Xnova\Install\Migration\M0018GameEvents;
 use Xmke\Xnova\Version;
 
 /**
@@ -77,6 +78,7 @@ final class Migrator
             new M0015MultiAccountTracking(),
             new M0016AnomalyTracking(),
             new M0017News(),
+            new M0018GameEvents(),
         ];
     }
 

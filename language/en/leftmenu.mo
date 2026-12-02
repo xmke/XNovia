@@ -209,4 +209,8 @@ $lang['adm_desc_anomalies'] = 'Abnormal point gains, repeated raids on the same 
 // Announcements and scheduled maintenance
 $lang['adm_announcements'] = 'Announcements and maintenance';
 $lang['adm_desc_announcements'] = 'Announcement banner shown to the players and scheduled closing of the game for maintenance.';
+
+// Calendar of the events
+$lang['adm_events'] = 'Event calendar';
+$lang['adm_desc_events'] = 'Scheduled production or speed bonuses, next to the sales.';
 ?>

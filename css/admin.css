@@ -199,3 +199,14 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .xn-news.is-warning strong { color: #ff8800; }
 .xn-news.is-event { border-color: #4f8a10; }
 .xn-news.is-event strong { color: #7cfc00; }
+
+/* Calendar of the events */
+.adm-calendar td { vertical-align: top; height: 62px; width: 14.28%; text-align: left; }
+.adm-calendar td.is-past { opacity: .55; }
+.adm-calendar td.is-today { box-shadow: inset 0 0 0 1px #ffd700; }
+.adm-calendar-day { display: block; color: #8fa0c6; font-size: 10px; }
+.adm-calendar-item { display: block; margin-top: 2px; padding: 1px 4px; border-left: 2px solid #6f86b8; background: #2b3a55; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-calendar-item.is-production { border-color: #7cfc00; }
+.adm-calendar-item.is-fleet { border-color: #5bc0ff; }
+.adm-calendar-item.is-build { border-color: #ff8800; }
+.adm-calendar-item.is-sales { border-color: #ffd700; color: #ffd700; }

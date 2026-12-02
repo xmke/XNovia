@@ -208,4 +208,8 @@ $lang['adm_desc_anomalies'] = 'Gains de points anormaux, pillages répétés de 
 // Announcements and scheduled maintenance
 $lang['adm_announcements'] = 'Annonces et maintenance';
 $lang['adm_desc_announcements'] = 'Bandeau d\'annonces affiché aux joueurs et fermeture programmée du jeu pour maintenance.';
+
+// Calendar of the events
+$lang['adm_events'] = 'Calendrier d\'événements';
+$lang['adm_desc_events'] = 'Bonus de production ou de vitesse programmés, à côté des soldes.';
 ?>

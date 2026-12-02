@@ -48,6 +48,10 @@ final class Announcements
             $items[] = '<div class="xn-news is-warning"><strong>' . Html::escape($text) . '</strong>'
                 . ($reason !== '' ? '<br>' . nl2br(Html::escape($reason)) : '') . '</div>';
         }
+        $events = GameEvents::banner($now);
+        if ($events !== '') {
+            $items[] = $events;
+        }
         foreach (self::running($now) as $news) {
             $items[] = '<div class="xn-news is-' . Html::escape((string) $news['level']) . '">'
                 . ((string) $news['title'] !== '' ? '<strong>' . Html::escape((string) $news['title']) . '</strong>' : '')
