@@ -127,6 +127,7 @@ final class ConstructionPages
                     $HaveResources        = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Element, true, false);
                     $parse                 = array();
                     $parse['i'] = $Element;
+                    $parse['sale'] = \Xmke\Xnova\Game\Sales::discount((int) $Element);
                     $parse['csrf_token'] = Csrf::token();
                     $BuildingLevel         = $CurrentPlanet[$resource[$Element]];
                     $parse['nivel']        = ($BuildingLevel == 0) ? "" : " (". $lang['level'] ." ". $BuildingLevel .")";
@@ -319,6 +320,7 @@ final class ConstructionPages
                     $RowParse['tech_level']  = ($building_level == 0) ? "" : "( ". $lang['level']. " ".$building_level." )";
                     $RowParse['tech_name']   = $TechName;
                     $RowParse['tech_descr']  = $lang['res']['descriptions'][$Tech];
+                    $RowParse['sale']        = \Xmke\Xnova\Game\Sales::discount((int) $Tech);
                     $RowParse['tech_price']  = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Tech);
                     $SearchTime              = \Xmke\Xnova\Game\ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Tech);
                     $RowParse['search_time'] = CostText::buildTime($SearchTime);
@@ -452,8 +454,7 @@ final class ConstructionPages
 
                 // Thumbnail with a link to the information page
                 $PageTable .= "<th class=l>";
-                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">";
-                $PageTable .= "<img border=0 src=\"skins/epicblue/gebaeude/".$shipId.".gif\" align=top width=120 height=120></a>";
+                $PageTable .= \Xmke\Xnova\View\SaleRibbon::thumbnail((int) $shipId);
                 $PageTable .= "</th>";
 
                 // Description
@@ -550,8 +551,7 @@ final class ConstructionPages
 
                 // Thumbnail with a link to the information page
                 $PageTable .= "<th class=l>";
-                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">";
-                $PageTable .= "<img border=0 src=\"skins/epicblue/gebaeude/".$shipId.".gif\" align=top width=120 height=120></a>";
+                $PageTable .= \Xmke\Xnova\View\SaleRibbon::thumbnail((int) $shipId);
                 $PageTable .= "</th>";
 
                 // Description

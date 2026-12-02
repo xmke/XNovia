@@ -9,8 +9,11 @@ use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\ElementCost;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Sales;
+use Xmke\Xnova\Game\Score\ScoreChange;
 use Xmke\Xnova\Game\Shipyard;
 use Xmke\Xnova\Http\Routes;
+use Xmke\Xnova\View\CostText;
+use Xmke\Xnova\View\SaleRibbon;
 
 final class SalesTest extends TestCase
 {
@@ -28,7 +31,8 @@ final class SalesTest extends TestCase
     protected function setUp(): void
     {
         $this->savedConfig = is_array($GLOBALS['game_config'] ?? null) ? $GLOBALS['game_config'] : [];
-        $GLOBALS['game_config'] = ['game_speed' => 2500];
+        // Sales running for one more hour.
+        $GLOBALS['game_config'] = ['game_speed' => 2500, Sales::ENDS_AT => (string) (time() + 3600)];
     }
 
     protected function tearDown(): void
@@ -108,5 +112,68 @@ final class SalesTest extends TestCase
         self::assertNotNull($route);
         self::assertTrue($route->admin);
         self::assertTrue($route->csrf);
+    }
+
+    public function testSalesEndByThemselvesAtTheEndDate(): void
+    {
+        $GLOBALS['game_config']['sale_' . Element::ID_SHIP_LIGHT_FIGHTER] = '30';
+        self::assertSame(30, Sales::discount(Element::ID_SHIP_LIGHT_FIGHTER));
+        self::assertSame(0, Sales::discount(Element::ID_SHIP_LIGHT_FIGHTER, time() + 3600));
+        self::assertFalse(Sales::anyActive(time() + 7200));
+        // No end date: no sale, whatever the discounts.
+        unset($GLOBALS['game_config'][Sales::ENDS_AT]);
+        self::assertSame(0, Sales::discount(Element::ID_SHIP_LIGHT_FIGHTER));
+        self::assertSame(30, Sales::configured(Element::ID_SHIP_LIGHT_FIGHTER));
+        self::assertSame(1000.0, ElementCost::price(null, [], Element::ID_SHIP_LIGHT_FIGHTER, false)['crystal']);
+    }
+
+    public function testTheEndDateIsNotADiscount(): void
+    {
+        // Only the timestamp is set: nothing is on sale.
+        self::assertFalse(Sales::anyActive());
+    }
+
+    public function testEverythingOnSaleKeepsHigherOwnDiscounts(): void
+    {
+        $GLOBALS['game_config']['sale_' . Sales::ALL] = '20';
+        $GLOBALS['game_config']['sale_' . Element::ID_SHIP_LIGHT_FIGHTER] = '40';
+        self::assertSame(20, Sales::discount(Element::ID_BUILDING_METAL_MINE));
+        self::assertSame(20, Sales::discount(Sales::MERCHANT));
+        self::assertSame(40, Sales::discount(Element::ID_SHIP_LIGHT_FIGHTER));
+        self::assertTrue(Sales::anyActive());
+    }
+
+    public function testPicturesOnSaleGetTheYellowRibbon(): void
+    {
+        self::assertStringNotContainsString('xn-sale-ribbon', SaleRibbon::thumbnail(Element::ID_SHIP_LIGHT_FIGHTER));
+        $GLOBALS['game_config']['sale_' . Element::ID_SHIP_LIGHT_FIGHTER] = '25';
+        $html = SaleRibbon::thumbnail(Element::ID_SHIP_LIGHT_FIGHTER);
+        self::assertStringContainsString('gebaeude/' . Element::ID_SHIP_LIGHT_FIGHTER . '.gif', $html);
+        self::assertStringContainsString('<span class="xn-sale-ribbon">-25 %</span>', $html);
+        $GLOBALS['game_config']['sale_' . Sales::MERCHANT] = '10';
+        self::assertStringContainsString('-10 %', SaleRibbon::merchant());
+        self::assertFileExists(dirname(__DIR__, 2) . '/skins/epicblue/gebaeude/merchant.svg');
+    }
+
+    public function testRequiredResourcesShowTheSavingsDuringASale(): void
+    {
+        $GLOBALS['lang'] = ['Requires' => 'Requires', 'Metal' => 'Metal', 'Crystal' => 'Crystal', 'Deuterium' => 'Deuterium', 'Energy' => 'Energy', 'sale_savings' => 'You save'];
+        $planet = ['metal' => 10000, 'crystal' => 10000, 'deuterium' => 0];
+        // Light fighter: 3000 metal, 1000 crystal.
+        self::assertStringNotContainsString('You save', CostText::price([], $planet, Element::ID_SHIP_LIGHT_FIGHTER, false));
+        $GLOBALS['game_config']['sale_' . Element::ID_SHIP_LIGHT_FIGHTER] = '25';
+        $html = CostText::price([], $planet, Element::ID_SHIP_LIGHT_FIGHTER, false);
+        self::assertStringContainsString('You save: Metal: <b style="color:#ffd700;">750</b> Crystal: <b style="color:#ffd700;">250</b>', $html);
+        self::assertStringNotContainsString('-25 %', $html);
+    }
+
+    public function testPointsAreCountedAtTheNormalPrice(): void
+    {
+        $unit = ScoreChange::unitPrice(Element::ID_SHIP_LIGHT_FIGHTER);
+        $levels = ScoreChange::levelRange(Element::ID_BUILDING_METAL_MINE, 0, 10);
+        $GLOBALS['game_config']['sale_' . Sales::ALL] = '50';
+        self::assertSame(4000.0, $unit);
+        self::assertSame($unit, ScoreChange::unitPrice(Element::ID_SHIP_LIGHT_FIGHTER));
+        self::assertSame($levels, ScoreChange::levelRange(Element::ID_BUILDING_METAL_MINE, 0, 10));
     }
 }

@@ -26,6 +26,8 @@ function calcul() {
 <tr>
 	<td class="c" colspan="3"><b>{{mod_ma_button}}</b></td>
 </tr><tr>
+	<th colspan="3">{{{merchant_picture}}}</th>
+</tr><tr>
 	<th></th>
 	<th></th>
 	<th>{{mod_ma_exchange_rate}}</th>

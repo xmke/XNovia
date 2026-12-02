@@ -165,7 +165,7 @@ $lang['adm_mig_done'] = "%d migration(s) applied. The database is at version %s.
 $lang['adm_mig_failed'] = "The migration failed: %s. See the PHP log, fix the cause and apply again.";
 
 $lang['adm_sales_title'] = "Universe sales";
-$lang['adm_sales_explain'] = "Discount on the purchase price, in %%, from 0 to %d. It applies at once and to this universe only; points and experience are still counted at the normal price. Demolitions are not on sale.";
+$lang['adm_sales_explain'] = "Discount on the purchase price, in %%, from 0 to %d, for this universe only. Sales stop by themselves at the end date. Points and experience are still counted at the normal price; demolitions are not on sale.";
 $lang['adm_sales_merchant'] = "Merchant";
 $lang['adm_sales_discount'] = "Discount (%)";
 $lang['adm_sales_save'] = "Save the sales";
@@ -176,4 +176,15 @@ $lang['adm_sales_type_tech'] = "Research";
 $lang['adm_sales_type_fleet'] = "Ships";
 $lang['adm_sales_type_defense'] = "Defenses";
 $lang['adm_sales_type_other'] = "Other";
+$lang['adm_sales_active'] = "%d item(s) on sale";
+$lang['adm_sales_whole_type'] = "Whole category";
+$lang['adm_sales_apply'] = "Apply";
+$lang['adm_sales_off'] = "Normal price";
+$lang['adm_sales_end_label'] = "End of the sales (required)";
+$lang['adm_sales_all'] = "Everything on sale";
+$lang['adm_sales_all_explain'] = "Discount on the whole game and the merchant; an item keeps its own discount when it is higher.";
+$lang['adm_sales_error_end'] = "Set an end date to come for the sales.";
+$lang['adm_sales_running'] = "Sales running until %s";
+$lang['adm_sales_ended'] = "Sales ended on %s";
+$lang['adm_sales_none'] = "No sale running";
 ?>

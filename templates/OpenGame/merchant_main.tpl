@@ -5,9 +5,9 @@
 <tr>
 	<td class="c" colspan="10"><span style="color:#FFFFFF">{{mod_ma_title}}</span></td>
 </tr><tr>
-	<th colspan="10">{{mod_ma_type}} <select name="choix">
+	<th colspan="10">{{{merchant_picture}}}<br>{{mod_ma_type}} <select name="choix">
 		<option value="metal">{{Metal}}</option>
-		<option value="cristal">{{Crystal}}</option>
+		<option value="crystal_amount">{{Crystal}}</option>
 		<option value="deut">{{Deuterium}}</option>
 	</select>
 	<br>

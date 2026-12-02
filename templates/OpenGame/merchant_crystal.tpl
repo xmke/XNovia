@@ -21,10 +21,12 @@ function calcul() {
 <center>
 <form id="marchand" action="index.php?page=merchant" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-<input type="hidden" name="ress" value="cristal">
+<input type="hidden" name="ress" value="crystal_amount">
 <table width="569">
 <tr>
 	<td class="c" colspan="3"><b>{{mod_ma_button}}</b></td>
+</tr><tr>
+	<th colspan="3">{{{merchant_picture}}}</th>
 </tr><tr>
 	<th></th>
 	<th></th>

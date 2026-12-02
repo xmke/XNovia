@@ -165,7 +165,7 @@ $lang['adm_mig_done'] = "%d migration(s) appliquée(s). La base est en version %
 $lang['adm_mig_failed'] = "La migration a échoué : %s. Consultez le journal PHP, corrigez la cause et relancez.";
 
 $lang['adm_sales_title'] = "Soldes de l'univers";
-$lang['adm_sales_explain'] = "Remise accordée sur le prix d'achat, en %%, de 0 à %d. Elle s'applique tout de suite et uniquement à cet univers ; les points et l'expérience restent calculés sur le prix normal. Les démolitions ne sont pas soldées.";
+$lang['adm_sales_explain'] = "Remise accordée sur le prix d'achat, en %%, de 0 à %d, pour cet univers uniquement. Les soldes s'arrêtent seules à la date de fin. Les points et l'expérience restent calculés sur le prix normal ; les démolitions ne sont pas soldées.";
 $lang['adm_sales_merchant'] = "Marchand";
 $lang['adm_sales_discount'] = "Remise (%)";
 $lang['adm_sales_save'] = "Enregistrer les soldes";
@@ -176,4 +176,15 @@ $lang['adm_sales_type_tech'] = "Technologies";
 $lang['adm_sales_type_fleet'] = "Vaisseaux";
 $lang['adm_sales_type_defense'] = "Défenses";
 $lang['adm_sales_type_other'] = "Autres";
+$lang['adm_sales_active'] = "%d élément(s) en solde";
+$lang['adm_sales_whole_type'] = "Toute la catégorie";
+$lang['adm_sales_apply'] = "Appliquer";
+$lang['adm_sales_off'] = "Prix normal";
+$lang['adm_sales_end_label'] = "Fin des soldes (obligatoire)";
+$lang['adm_sales_all'] = "Tout solder";
+$lang['adm_sales_all_explain'] = "Remise sur tout le jeu et le marchand ; chaque élément garde sa propre remise si elle est plus forte.";
+$lang['adm_sales_error_end'] = "Indiquez une date de fin des soldes à venir.";
+$lang['adm_sales_running'] = "Soldes en cours jusqu'au %s";
+$lang['adm_sales_ended'] = "Soldes terminées le %s";
+$lang['adm_sales_none'] = "Aucune solde en cours";
 ?>

@@ -163,7 +163,7 @@ $lang['adm_mig_done'] = "%d migrazione/i applicata/e. Il database è alla versio
 $lang['adm_mig_failed'] = "La migrazione non è riuscita: %s. Controlla il log PHP, correggi la causa e riprova.";
 
 $lang['adm_sales_title'] = "Saldi dell'universo";
-$lang['adm_sales_explain'] = "Sconto sul prezzo d'acquisto, in %%, da 0 a %d. Si applica subito e solo a questo universo; punti ed esperienza restano calcolati sul prezzo normale. Le demolizioni non sono scontate.";
+$lang['adm_sales_explain'] = "Sconto sul prezzo d'acquisto, in %%, da 0 a %d, solo per questo universo. I saldi si fermano da soli alla data di fine. Punti ed esperienza restano calcolati sul prezzo normale; le demolizioni non sono scontate.";
 $lang['adm_sales_merchant'] = "Mercante";
 $lang['adm_sales_discount'] = "Sconto (%)";
 $lang['adm_sales_save'] = "Salva i saldi";
@@ -174,4 +174,15 @@ $lang['adm_sales_type_tech'] = "Ricerche";
 $lang['adm_sales_type_fleet'] = "Navi";
 $lang['adm_sales_type_defense'] = "Difese";
 $lang['adm_sales_type_other'] = "Altro";
+$lang['adm_sales_active'] = "%d elemento/i in saldo";
+$lang['adm_sales_whole_type'] = "Tutta la categoria";
+$lang['adm_sales_apply'] = "Applica";
+$lang['adm_sales_off'] = "Prezzo normale";
+$lang['adm_sales_end_label'] = "Fine dei saldi (obbligatoria)";
+$lang['adm_sales_all'] = "Tutto in saldo";
+$lang['adm_sales_all_explain'] = "Sconto su tutto il gioco e sul mercante; ogni elemento mantiene il proprio sconto se è maggiore.";
+$lang['adm_sales_error_end'] = "Indica una data di fine dei saldi futura.";
+$lang['adm_sales_running'] = "Saldi in corso fino al %s";
+$lang['adm_sales_ended'] = "Saldi terminati il %s";
+$lang['adm_sales_none'] = "Nessun saldo in corso";
 ?>

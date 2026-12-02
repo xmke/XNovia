@@ -32,7 +32,7 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
             http_response_code(403);
             exit;
         }
-        $parse = $lang + ['csrf_token' => Csrf::token()];
+        $parse = $lang + ['csrf_token' => Csrf::token(), 'merchant_picture' => \Xmke\Xnova\View\SaleRibbon::merchant()];
         if (isset($_POST['ress'])) {
             Csrf::requirePost();
             $payment = $_POST['ress'];
@@ -108,7 +108,6 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
     				foreach (['mod_ma_res', 'mod_ma_res_a', 'mod_ma_res_b'] as $rateKey) {
     					$parse[$rateKey] = (string) round((float) $parse[$rateKey] * (100 - $discount) / 100, 4);
     				}
-    				$parse['mod_ma_exchange_rate'] .= ' ' . sprintf($lang['sale_badge'], $discount);
     			}
     		}
     	}

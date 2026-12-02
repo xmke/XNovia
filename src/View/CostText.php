@@ -31,11 +31,29 @@ final class CostText
                 $text .= '<b style="color:lime;"> <span class="noresources">' . Format::number($cost) . '</span></b> ';
             }
         }
-        $discount = Sales::discount($element);
-        if ($discount > 0) {
-            $text .= '<b style="color:#ffd700;">' . sprintf($lang['sale_badge'], $discount) . '</b> ';
+        return $text . self::savings($user, $planet, $element, $incremental);
+    }
+
+    /**
+     * During a sale, what the player saves on the element: "Savings: Metal: 30 Crystal: 7".
+     * Empty when the element is not on sale.
+     */
+    public static function savings(array $user, array $planet, int $element, bool $incremental = true): string
+    {
+        global $lang;
+
+        if (Sales::discount($element) <= 0) {
+            return '';
         }
-        return $text;
+        $value = ElementCost::cost($user, $planet, $element, $incremental);
+        $text = '';
+        foreach (self::nonZeroCosts($user, $planet, $element, $incremental) as $resource => $cost) {
+            $saved = (float) ($value[$resource] ?? 0) - $cost;
+            if ($saved > 0) {
+                $text .= self::label($resource) . ': <b style="color:#ffd700;">' . Format::number($saved) . '</b> ';
+            }
+        }
+        return $text === '' ? '' : '<br><span class="xn-sale-savings">' . $lang['sale_savings'] . ': ' . $text . '</span>';
     }
 
     /**

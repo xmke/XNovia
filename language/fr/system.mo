@@ -272,5 +272,5 @@ $lang['sys_update_pending_admin'] = "La base de données doit être mise à jour
 $lang['sys_too_many_requests'] = "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
 $lang['sys_too_many_requests_title'] = "Trop de tentatives";
 
-$lang['sale_badge'] = "Soldes -%d %%";
+$lang['sale_savings'] = "Économie";
 ?>

@@ -273,5 +273,5 @@ $lang['sys_update_pending_admin'] = "The database must be updated for this versi
 $lang['sys_too_many_requests'] = "Too many attempts. Please wait a few minutes and try again.";
 $lang['sys_too_many_requests_title'] = "Too many attempts";
 
-$lang['sale_badge'] = "Sale -%d %%";
+$lang['sale_savings'] = "You save";
 ?>

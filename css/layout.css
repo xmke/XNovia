@@ -110,3 +110,30 @@ button.xn-link:focus-visible {
     color: #cdd7f8;
     text-decoration: underline;
 }
+
+/* Sales (Game\Sales): yellow ribbon with the discount on the picture of an element on sale. */
+.xn-sale-thumb {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    line-height: 0;
+}
+.xn-sale-thumb.is-on img {
+    outline: 1px solid #ffd700;
+    outline-offset: -1px;
+}
+.xn-sale-ribbon {
+    position: absolute;
+    top: 16px;
+    right: -32px;
+    width: 124px;
+    transform: rotate(45deg);
+    background: #ffd700;
+    background: linear-gradient(#ffe45c, #d9ac00);
+    color: #1d2638;
+    font: bold 12px/18px Tahoma, sans-serif;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+    pointer-events: none;
+}
