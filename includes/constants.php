@@ -61,7 +61,7 @@ define('MAX_OVERFLOW'             , 1.1);
 define('SHOW_ADMIN_IN_RECORDS'    , 0);
 
 // Defaults for newly created colonies and planets.
-define('BASE_STORAGE_SIZE'        , 100000);
+define('BASE_STORAGE_SIZE'        , 10000); // ResourceUpdate::storageCapacity() at level 0
 define('BUILD_METAL'              , 500);
 define('BUILD_CRYSTAL'            , 500);
 define('BUILD_DEUTERIUM'          , 0);

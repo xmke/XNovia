@@ -80,9 +80,9 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
 
     	// -------------------------------------------------------------------------------------------------------
     	// Update storage capacity.
-    	$CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
-    	$CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
-    	$CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
+    	$CurrentPlanet['metal_max']     = ResourceUpdate::storageCapacity($CurrentPlanet[ $resource[22] ], $CurrentUser);
+    	$CurrentPlanet['crystal_max']   = ResourceUpdate::storageCapacity($CurrentPlanet[ $resource[23] ], $CurrentUser);
+    	$CurrentPlanet['deuterium_max'] = ResourceUpdate::storageCapacity($CurrentPlanet[ $resource[24] ], $CurrentUser);
 
     	// -------------------------------------------------------------------------------------------------------
     	$parse['resource_row']               = "";
@@ -96,10 +96,10 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     		if ($CurrentPlanet[$resource[$ProdID]] > 0 && isset($ProdGrid[$ProdID])) {
     			$BuildLevelFactor                    = $CurrentPlanet[ $resource[$ProdID]."_percent" ];
     			$BuildLevel                          = $CurrentPlanet[ $resource[$ProdID] ];
-    			$metal     = floor( $ProdGrid[$ProdID]['formula']['metal']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-    			$crystal   = floor( $ProdGrid[$ProdID]['formula']['crystal']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-    			$deuterium = floor( $ProdGrid[$ProdID]['formula']['deuterium']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-    			$energy    = floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
+    			$metal     = floor( $ProdGrid[$ProdID]['formula']['metal']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+    			$crystal   = floor( $ProdGrid[$ProdID]['formula']['crystal']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+    			$deuterium = floor( $ProdGrid[$ProdID]['formula']['deuterium']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+    			$energy    = floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
     			if ($energy > 0) {
     				$CurrentPlanet['energy_max']    += $energy;
     			} else {

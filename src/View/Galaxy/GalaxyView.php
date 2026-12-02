@@ -579,12 +579,12 @@ final class GalaxyView
                     $StatusOpen  = "<span class=\"longinactive\">";
                 } elseif ($RowUserLevel < $CurrentPoints AND
                           $NoobProt == 1 AND
-                          $NoobTime * 1000 > $RowUserPoints) {
+                          $NoobTime >= $RowUserPoints) {
                     $StatusLabel = "<span class=\"noob\">".$lang['weak_player_shortcut']."</span>";
                     $StatusOpen  = "<span class=\"noob\">";
                 } elseif ($RowUserPoints > $CurrentLevel AND
                           $NoobProt == 1 AND
-                          $NoobTime * 1000 > $CurrentPoints) {
+                          $NoobTime >= $CurrentPoints) {
                     $StatusLabel = $lang['strong_player_shortcut'];
                     $StatusOpen  = "<span class=\"strong\">";
                 } else {

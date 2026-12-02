@@ -125,7 +125,7 @@ function consumption2() {
 	sp = speed();
 	dist = distance();
 
-	consumption = Math.round(basicConsumption * dist / 35000 * ((sp / 10) + 1) * ((sp / 10) + 1)) + 1;
+	consumption = Math.floor(basicConsumption * dist / 35000 * ((sp / 10) + 1) * ((sp / 10) + 1)) + 1;
 
 	return(consumption);
 }
@@ -158,7 +158,7 @@ function consumption() {
 		}
 	}
 
-	consumption = Math.round(consumption) + 1;
+	consumption = Math.floor(consumption) + 1;
 
 	//  document.write(values);
 
@@ -188,7 +188,7 @@ function probeConsumption() {
 	}
 
 
-	consumption = Math.round(consumption) + 1;
+	consumption = Math.floor(consumption) + 1;
 
 	//  document.write(values);
 

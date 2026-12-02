@@ -12,13 +12,21 @@ use Xmke\Xnova\Game\Shipyard;
  */
 final class ResourceUpdate
 {
+    /**
+     * Capacity of a storage building: 5000 * floor(2.5 * exp(20 * level / 33)), plus the storekeeper bonus.
+     */
+    public static function storageCapacity($level, $user): float
+    {
+        return 5000 * floor(2.5 * exp(20 * (int) $level / 33)) * (1 + ((int) ($user['rpg_storekeeper'] ?? 0) * 0.5));
+    }
+
     public static function update( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Simulation = false ) {
         global $ProdGrid, $resource, $reslist, $game_config;
 
         // Update storage capacity.
-        $CurrentPlanet['metal_max']     = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[22] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
-        $CurrentPlanet['crystal_max']   = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[23] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
-        $CurrentPlanet['deuterium_max'] = (floor (BASE_STORAGE_SIZE * pow (1.5, $CurrentPlanet[ $resource[24] ] ))) * (1 + ($CurrentUser['rpg_storekeeper'] * 0.5));
+        $CurrentPlanet['metal_max']     = self::storageCapacity($CurrentPlanet[ $resource[22] ], $CurrentUser);
+        $CurrentPlanet['crystal_max']   = self::storageCapacity($CurrentPlanet[ $resource[23] ], $CurrentUser);
+        $CurrentPlanet['deuterium_max'] = self::storageCapacity($CurrentPlanet[ $resource[24] ], $CurrentUser);
 
         // Calculate storage limits, including allowed overflow.
         $MaxMetalStorage                = $CurrentPlanet['metal_max']     * MAX_OVERFLOW;
@@ -34,13 +42,13 @@ final class ResourceUpdate
             if ( in_array( $ProdID, $reslist['prod']) ) {
                 $BuildLevelFactor = $CurrentPlanet[ $resource[$ProdID]."_percent" ];
                 $BuildLevel       = $CurrentPlanet[ $resource[$ProdID] ];
-                $Caps['metal_perhour']     +=  floor( $ProdGrid[$ProdID]['formula']['metal']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-                $Caps['crystal_perhour']   +=  floor( $ProdGrid[$ProdID]['formula']['crystal']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-                $Caps['deuterium_perhour'] +=  floor( $ProdGrid[$ProdID]['formula']['deuterium']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+                $Caps['metal_perhour']     +=  floor( $ProdGrid[$ProdID]['formula']['metal']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+                $Caps['crystal_perhour']   +=  floor( $ProdGrid[$ProdID]['formula']['crystal']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
+                $Caps['deuterium_perhour'] +=  floor( $ProdGrid[$ProdID]['formula']['deuterium']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
                 if ($ProdID < 4) {
-                    $Caps['energy_used']   +=  floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
+                    $Caps['energy_used']   +=  floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
                 } elseif ($ProdID >= 4 ) {
-                    $Caps['energy_max']    +=  floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
+                    $Caps['energy_max']    +=  floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
                 }
             }
         }

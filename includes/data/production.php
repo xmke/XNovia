@@ -13,10 +13,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 1.5,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) ((30 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor)),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(10 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) ((30 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor)),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (-(10 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
             )
         ),
 
@@ -27,10 +27,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 1.6,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) ((20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor)),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(10 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) ((20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor)),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (-(10 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
             )
         ),
 
@@ -41,10 +41,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 1.5,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (((10 * $BuildLevel * pow((1.1), $BuildLevel)) * (-0.002 * $BuildTemp + 1.28)) * (0.1 * $BuildLevelFactor)),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (((10 * $BuildLevel * pow((1.1), $BuildLevel)) * (-0.002 * $BuildTemp + 1.28)) * (0.1 * $BuildLevelFactor)),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (-(20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
             )
         ),
 
@@ -55,10 +55,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 1.5,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) ((20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) ((20 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
             )
         ),
 
@@ -69,10 +69,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 1.8,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(10 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor)),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) ((50 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (-(10 * $BuildLevel * pow((1.1), $BuildLevel)) * (0.1 * $BuildLevelFactor)),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) ((30 * $BuildLevel * pow((1.05 + 0.01 * $EnergyTech), $BuildLevel)) * (0.1 * $BuildLevelFactor))
             )
         ),
 // }}}
@@ -87,10 +87,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 0.5,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) ((($BuildTemp / 4) + 20) * $BuildLevel * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) ((($BuildTemp / 4) + 20) * $BuildLevel * (0.1 * $BuildLevelFactor))
             )
         ),
     Element::ID_SHIP_SUPERNOVA => array(
@@ -100,10 +100,10 @@ return array(
         Element::RESOURCE_ENERGY     => 0,
         Element::RESOURCE_MULTIPLIER => 0.5,
         Element::RESOURCE_FORMULA    => array(
-            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (0),
-            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp): float => (float) (-(12500 * ($BuildTemp / 4) + 20) * $BuildLevel * (0.1 * $BuildLevelFactor))
+            Element::RESOURCE_METAL     => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_CRYSTAL   => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_DEUTERIUM => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (0),
+            Element::RESOURCE_ENERGY    => static fn (int|float $BuildLevel, int|float $BuildLevelFactor, int|float $BuildTemp, int|float $EnergyTech = 0): float => (float) (-(12500 * ($BuildTemp / 4) + 20) * $BuildLevel * (0.1 * $BuildLevelFactor))
             )
         )
 // }}}

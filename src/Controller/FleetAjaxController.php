@@ -155,7 +155,7 @@ final class FleetAjaxController implements \Xmke\Xnova\Http\Controller
         		$targetOwner != '' AND
         		$_POST['mission']      == 6  AND
         		$NoobProtection                == 1  AND
-        		$TargetPoints           < ($NoobProtectionTime * 1000)) {
+        		$TargetPoints           <= $NoobProtectionTime) {
         		$ResultMessage = "603;".$lang['gs_c603']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
         		die ( $ResultMessage );
         	}
@@ -164,7 +164,7 @@ final class FleetAjaxController implements \Xmke\Xnova\Http\Controller
         		$targetOwner != '' AND
         		$_POST['mission']      == 6  AND
         		$NoobProtection                == 1  AND
-        		$CurrentPoints          < ($NoobProtectionTime * 1000)) {
+        		$CurrentPoints          <= $NoobProtectionTime) {
         		$ResultMessage = "604;".$lang['gs_c604']."|".$CurrentFlyingFleets." ".$UserSpyProbes." ".$UserRecycles." ".$UserMissiles;
         		die ( $ResultMessage );
         	}

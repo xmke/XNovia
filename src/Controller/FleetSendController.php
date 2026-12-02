@@ -202,10 +202,10 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		$points = Database::query('SELECT id_owner, total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = 1 AND `stat_code` = 1 AND `id_owner` IN (?, ?);', 'statpoints', [$user['id'], $HeDBRec['id']])->fetchAll(PDO::FETCH_KEY_PAIR);
         		$MyGameLevel = (float) ($points[$user['id']] ?? 0);
         		$HeGameLevel = (float) ($points[$HeDBRec['id']] ?? 0);
-        		$protectedLimit = $protectiontime * 1000;
+        		$protectedLimit = $protectiontime;
         		if ($protection == 1 && in_array($fleetmission, [1, 5, 6], true) && (
-        			($MyGameLevel > $HeGameLevel * $protectionmulti && $HeGameLevel < $protectedLimit) ||
-        			($MyGameLevel * $protectionmulti < $HeGameLevel && $MyGameLevel < $protectedLimit))) {
+        			($MyGameLevel > $HeGameLevel * $protectionmulti && $HeGameLevel <= $protectedLimit) ||
+        			($MyGameLevel * $protectionmulti < $HeGameLevel && $MyGameLevel <= $protectedLimit))) {
         			Page::message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title']);
         		}
         		if ($HeDBRec['vacation_mode'] && $fleetmission != 8) {

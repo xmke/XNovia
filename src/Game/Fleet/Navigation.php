@@ -117,6 +117,6 @@ final class Navigation
             $speed = 35000 / ($duration * $speedFactor - 10) * sqrt($distance * 10 / $shipSpeed);
             $consumption += self::shipConsumption($ship, $player, $prices) * $count * $distance / 35000 * (($speed / 10) + 1) ** 2;
         }
-        return (int) round($consumption) + 1;
+        return (int) floor($consumption) + 1;
     }
 }
