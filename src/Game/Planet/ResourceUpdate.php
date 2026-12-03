@@ -127,7 +127,8 @@ final class ResourceUpdate
         }
 
         if ($Simulation == false) {
-            $shipyard = Shipyard::factory($CurrentPlanet, $CurrentUser);
+            // A cached instance (overview queue) holds the planet before this update.
+            $shipyard = Shipyard::reload($CurrentPlanet, $CurrentUser);
             $shipyard->updateQueue();
             $CurrentPlanet = $shipyard->save();
         }

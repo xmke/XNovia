@@ -47,6 +47,15 @@ final class Shipyard
         return self::$_instances[$currentPlanet['id']];
     }
 
+    /**
+     * New instance built from the given planet, replacing the cached one: for a planet
+     * just updated in memory (resources, storage, energy) that a cached instance would overwrite.
+     */
+    public static function reload($currentPlanet, $currentUser)
+    {
+        return self::$_instances[$currentPlanet['id']] = new self($currentPlanet, $currentUser);
+    }
+
     public function __construct($currentPlanet, $currentUser)
     {
         $this->_currentPlanet = $currentPlanet;
