@@ -5,7 +5,7 @@ from the origin planet with the fleet, and the fleet list marks the fleet *[insu
 
 ## Cover
 * When ships of an insured fleet are destroyed in a combat (attack, group attack, moon
-  destruction), **50 %** of the cost of the ships destroyed is
+  destruction, interception of a market convoy), **50 %** of the cost of the ships destroyed is
   delivered to the origin planet (or to the home planet if the origin planet is gone), with a
   message from the insurer. Partial losses are covered as well as the destruction of the whole
   fleet.

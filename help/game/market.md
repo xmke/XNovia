@@ -23,3 +23,19 @@ through space.
 * On arrival the cargo goes to the recipient's planet (or home planet) and both players get a
   message. The cargos of the Company then leave: there is no return trip.
 * The market page lists your convoys in flight, incoming and outgoing.
+
+## Interception
+Convoys fly through open space and can be attacked by any player who is neither the sender nor
+the recipient.
+
+* The market page lists the convoys of the other players in flight (cargo, route, arrival). The
+  form *Lie in wait for a convoy* sends ships of the current planet to the **destination** of a
+  convoy, at the chosen speed (mission *Intercept*). The fleet must arrive **before** the convoy.
+* The fleet waits at the destination and falls on the convoy when it arrives, before it unloads.
+  The Company's cargos have no research.
+* The cargo of each destroyed cargo spills into space: the interceptor takes what its holds can
+  carry, the rest is lost. The surviving cargos deliver their share; the recipient and the sender
+  are told how much was lost. A convoy that lost all its cargo delivers nothing.
+* The interceptor gets a combat report and flies home with its loot. Its losses count in the
+  statistics, are covered by the fleet insurance, and its commander gains experience.
+* The recipient sees the waiting fleet in their overview like any fleet heading for his planet.

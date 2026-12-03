@@ -6,7 +6,12 @@ namespace Xmke\Xnova\Controller;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\Element;
+use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Market\Convoys;
+use Xmke\Xnova\Game\Market\Interception;
+use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\Game\Market\Market;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Http\Kernel;
@@ -20,8 +25,8 @@ use Xmke\Xnova\View\Template;
 final class MarketController implements \Xmke\Xnova\Http\Controller
 {
     /** Results shown after a form, as language keys mkt_result_<code>. */
-    private const array RESULTS = ['published', 'cancelled', 'accepted', 'resource', 'amount', 'ratio', 'max', 'funds', 'offer', 'own'];
-    private const array SUCCESS = ['published', 'cancelled', 'accepted'];
+    private const array RESULTS = ['published', 'cancelled', 'accepted', 'resource', 'amount', 'ratio', 'max', 'funds', 'offer', 'own', 'intercepting', 'convoy', 'ships', 'speed', 'late', 'launch'];
+    private const array SUCCESS = ['published', 'cancelled', 'accepted', 'intercepting'];
 
     public function handle(): void
     {
@@ -59,8 +64,24 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
             ];
         }
         $convoys = [];
-        foreach (Convoys::inTransit($userId) as $convoy) {
-            $convoys[] = self::convoyRow($convoy, $userId);
+        $targets = [];
+        foreach (Convoys::inTransit() as $convoy) {
+            $mine = in_array($userId, [(int) $convoy['sender_id'], (int) $convoy['recipient_id']], true);
+            if ($mine) {
+                $convoys[] = self::convoyRow($convoy, $userId);
+            } else {
+                $targets[] = self::convoyRow($convoy, $userId);
+            }
+        }
+        // Ships of the current planet able to lie in wait for a convoy.
+        $player = Player::withTechnology($user);
+        $ships = [];
+        foreach (GameData::elementsOfType(Element::TYPE_SHIP) as $ship) {
+            $column = GameData::column($ship);
+            $count = $column === null ? 0 : (int) ($planetrow[$column] ?? 0);
+            if ($count > 0 && Navigation::shipSpeed($ship, $player) > 0) {
+                $ships[] = ['id' => $ship, 'name' => $lang['tech'][$ship] ?? (string) $ship, 'count' => Format::number($count)];
+            }
         }
         $resources = [];
         foreach (Market::RESOURCES as $resource) {
@@ -81,6 +102,11 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
             'has_own' => $own !== [],
             'convoys' => $convoys,
             'has_convoys' => $convoys !== [],
+            'targets' => $targets,
+            'has_targets' => $targets !== [],
+            'ships' => $ships,
+            'can_intercept' => $targets !== [] && $ships !== [],
+            'speeds' => array_map(static fn (int $speed): array => ['value' => $speed, 'percent' => $speed * 10], range(10, 1)),
             'planet' => htmlspecialchars((string) $planetrow['name'], ENT_QUOTES, 'UTF-8') . " [{$planetrow['galaxy']}:{$planetrow['system']}:{$planetrow['planet']}]",
             'rules' => sprintf($lang['mkt_rules'], Format::number(Market::MIN_AMOUNT), Market::MAX_OPEN),
             'result' => $result === '' ? '' : $lang['mkt_result_' . $result],
@@ -102,6 +128,15 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
                 time()
             );
             return $error === '' ? 'published' : $error;
+        }
+        if ($action === 'intercept') {
+            global $user;
+            $ships = is_array($_POST['ship'] ?? null) ? $_POST['ship'] : [];
+            $error = Interception::send(
+                Player::withTechnology($user), $planet, (int) filter_var($_POST['convoy'] ?? 0, FILTER_VALIDATE_INT),
+                $ships, (int) filter_var($_POST['speed'] ?? 10, FILTER_VALIDATE_INT), time()
+            );
+            return $error === '' ? 'intercepting' : $error;
         }
         if ($action === 'accept') {
             $error = Convoys::accept($userId, (int) $planet['id'], (int) filter_var($_POST['offer'] ?? 0, FILTER_VALIDATE_INT), time());

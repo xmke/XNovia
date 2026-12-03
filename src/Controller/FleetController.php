@@ -66,6 +66,7 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         		7 => $lang['type_mission'][7],
         		8 => $lang['type_mission'][8],
         		9 => $lang['type_mission'][9],
+        		11 => $lang['type_mission'][11],
         		15 => $lang['type_mission'][15]
         	);
 

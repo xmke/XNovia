@@ -52,3 +52,27 @@
 <tr><th>{{cargo}} ({{ships}} {{mkt_cargos}})</th><th>[{{from}}] &rarr; [{{to}}]</th><th>{{sender}}</th><th>{{recipient}}</th><th>{{arrival}}<br>{{remaining}}</th><th>{{#incoming}}{{mkt_incoming}}{{/incoming}}{{^incoming}}{{mkt_outgoing}}{{/incoming}}</th></tr>
 {{/convoys}}
 </table>
+<br>
+<table width="660">
+<tr><td class="c" colspan="5">{{mkt_transit}}</td></tr>
+<tr><th colspan="5" style="text-align: left">{{mkt_intercept_story}}</th></tr>
+<tr><td class="c">{{mkt_cargo}}</td><td class="c">{{mkt_route}}</td><td class="c">{{mkt_sender}}</td><td class="c">{{mkt_recipient}}</td><td class="c">{{mkt_arrival}}</td></tr>
+{{^has_targets}}<tr><th colspan="5">{{mkt_no_convoy}}</th></tr>{{/has_targets}}
+{{#targets}}
+<tr><th>{{cargo}} ({{ships}} {{mkt_cargos}})</th><th>[{{from}}] &rarr; [{{to}}]</th><th>{{sender}}</th><th>{{recipient}}</th><th>{{arrival}}<br>{{remaining}}</th></tr>
+{{/targets}}
+</table>
+{{#can_intercept}}
+<br>
+<form action="index.php?page=market" method="post">
+<input type="hidden" name="action" value="intercept">
+<table width="660">
+<tr><td class="c" colspan="2">{{mkt_intercept_form}} {{{planet}}}</td></tr>
+<tr><th>{{mkt_target}}</th><th><select name="convoy">{{#targets}}<option value="{{id}}">{{cargo}} &rarr; [{{to}}], {{arrival}}</option>{{/targets}}</select></th></tr>
+{{#ships}}<tr><th>{{name}} ({{count}})</th><th><input type="text" name="ship[{{id}}]" size="10" inputmode="numeric" placeholder="0"></th></tr>{{/ships}}
+<tr><th>{{mkt_speed}}</th><th><select name="speed">{{#speeds}}<option value="{{value}}">{{percent}} %</option>{{/speeds}}</select></th></tr>
+<tr><th colspan="2"><small>{{mkt_intercept_hint}}</small></th></tr>
+<tr><th colspan="2"><input type="submit" value="{{mkt_intercept}}"></th></tr>
+</table>
+</form>
+{{/can_intercept}}

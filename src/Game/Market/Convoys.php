@@ -157,11 +157,14 @@ final class Convoys
             "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'transit' FOR UPDATE",
             'market_convoys', [(int) $fleet['fleet_id']]
         );
-        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ?', 'fleets', [(int) $fleet['fleet_id']]);
         if ($convoy === null) {
+            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ?', 'fleets', [(int) $fleet['fleet_id']]);
             return;
         }
         $resource = $convoy['resource'];
+        // The fleets lying in wait fall on the convoy before it unloads.
+        $fleet = Interception::resolve($fleet, $resource);
+        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ?', 'fleets', [(int) $fleet['fleet_id']]);
         $amount = (int) floor((float) $fleet['fleet_resource_' . $resource]);
         $senderId = (int) $convoy['sender_id'];
         $recipientId = (int) $convoy['recipient_id'];
@@ -179,6 +182,12 @@ final class Convoys
         $goods = Format::number($amount) . ' ' . ($lang[ucfirst($resource)] ?? $resource);
         $place = "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}";
         $lost = (int) $convoy['amount'] - $amount;
+        if ($amount <= 0) {
+            $message = sprintf($lang['mkt_destroyed_message'], $place);
+            Mailbox::send($recipientId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_destroyed_subject'], $message);
+            Mailbox::send($senderId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_destroyed_subject'], $message);
+            return;
+        }
         $note = $lost > 0 ? sprintf($lang['mkt_convoy_short'], Format::number($lost)) : '';
         Mailbox::send($recipientId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_delivered_subject'], sprintf($lang['mkt_delivered_message'], $goods, $place) . $note);
         Mailbox::send($senderId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_delivered_subject'], sprintf($lang['mkt_shipped_message'], $goods, $place) . $note);

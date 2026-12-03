@@ -9,7 +9,7 @@ recruited on the *Commanders* page (left menu), then chosen on the last page of 
   each commander alive doubles the cost of the next one.
 
 ## Experience and skills
-* Each combat of his fleet (attack, group attack, moon destruction) gives experience:
+* Each combat of his fleet (attack, group attack, moon destruction, interception) gives experience:
   **60** won, **40** drawn, **20** lost, plus 1 per 10,000 resources of enemy units destroyed
   (200 at most).
 * Level `L` needs `100 × L²` experience (level 1: 100, level 2: 400, ... level 15 at most).

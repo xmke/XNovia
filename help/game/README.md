@@ -23,7 +23,7 @@ the player is offline.
 | [Alliances](alliances.md) | Creating, joining and running an alliance, ranks and rights. |
 | [Communication](communication.md) | Messages, reports, buddies, notes, announcements, search. |
 | [Officers and merchant](officers-merchant.md) | Experience, officer points, every officer, resource exchange. |
-| [Galactic market](market.md) | Offers between players, escrow, convoys carrying the goods. |
+| [Galactic market](market.md) | Offers between players, escrow, convoys carrying the goods, interception. |
 | [Stellar Exchange](stock-exchange.md) | Savings accounts of the planets, daily dividends (when enabled). |
 | [Statistics](statistics.md) | Points, ranks, records. |
 | [Account](account.md) | Registration, sign-in, options, vacation mode, deletion, bans, multi-accounts. |
