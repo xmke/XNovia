@@ -15,14 +15,14 @@
 	<th>{{fl_deute_need}}</th>
 	<th>{{consumption}}</th>
 </tr>
-{{#commander}}<tr height="20">
+{{#if commander}}<tr height="20">
 	<th>{{cmd_commander}}</th>
 	<th>{{commander}}</th>
-</tr>{{/commander}}
-{{#insurance}}<tr height="20">
+</tr>{{/if}}
+{{#if insurance}}<tr height="20">
 	<th>{{ins_title}}</th>
 	<th>{{insurance}}</th>
-</tr>{{/insurance}}
+</tr>{{/if}}
 <tr height="20">
 	<th>{{fl_from}}</th>
 	<th>{{from}}</th>
@@ -38,8 +38,8 @@
 </tr><tr height="20">
 	<td class="c" colspan="2">{{fl_title}}</td>
 </tr>
-{{#ships}}<tr height="20">
+{{#each ships}}<tr height="20">
 	<th>{{name}}</th>
 	<th>{{count}}</th>
-</tr>{{/ships}}
+</tr>{{/each}}
 </table></div></center>

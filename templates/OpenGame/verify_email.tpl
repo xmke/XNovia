@@ -1,7 +1,7 @@
 <h2>{{email_verify_heading}}</h2>
 <p>{{email}}</p>
-{{#notice}}<p>{{notice}}</p>{{/notice}}
-{{#verified}}<p>{{email_verify_intro}}</p>{{/verified}}
+{{#if notice}}<p>{{notice}}</p>{{/if}}
+{{#if verified}}<p>{{email_verify_intro}}</p>{{/if}}
 {{^verified}}
 <form action="index.php?page=verify-email" method="post">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">

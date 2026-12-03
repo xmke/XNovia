@@ -24,7 +24,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     }
 
     private static function DisplayGameSettingsPage( $CurrentUser ) {
-    	global $lang, $game_config, $MustacheEngine;
+    	global $lang, $game_config;
 
     	Language::load('admin/settings');
 
@@ -274,7 +274,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     			$parse['bannerframe']            = ($game_config['ForumBannerFrame'] == 1) ? " checked = 'checked' ":"";
 
     			$PageTPL                         = Template::get('admin/options_body');
-    			$Page                            = $MustacheEngine->render( $PageTPL,  $parse );
+    			$Page                            = Template::renderString($PageTPL,  $parse );
 
     			Page::display( $Page, $lang['adm_opt_title'], false, true );
     		}

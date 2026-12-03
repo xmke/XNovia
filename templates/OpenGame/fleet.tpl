@@ -20,31 +20,31 @@
 	<th>{{fl_back_in}}</th>
 	<th>{{fl_order}}</th>
 </tr>
-{{#fleets}}
+{{#each fleets}}
 <tr height="20">
 	<th>{{index}}</th>
-	<th><a>{{mission}}</a>{{#insured}}<br><a title="{{ins_insured_title}}">{{ins_insured}}</a>{{/insured}}{{#returning}}<br><a title="{{fl_back_to_ttl}}">{{fl_back_to}}</a>{{/returning}}{{^returning}}<br><a title="{{fl_get_to_ttl}}">{{fl_get_to}}</a>{{/returning}}</th>
+	<th><a>{{mission}}</a>{{#if insured}}<br><a title="{{../ins_insured_title}}">{{../ins_insured}}</a>{{/if}}{{#if returning}}<br><a title="{{../fl_back_to_ttl}}">{{../fl_back_to}}</a>{{/if}}{{^returning}}<br><a title="{{../fl_get_to_ttl}}">{{../fl_get_to}}</a>{{/returning}}</th>
 	<th><a title="{{ships}}">{{amount}}</a></th>
 	<th>[{{start}}]</th>
 	<th>{{start_time}}</th>
 	<th>[{{end}}]</th>
 	<th>{{end_time}}</th>
 	<th><font color="lime"><div id="time_0"><font>{{back_in}}</font></th>
-	<th>{{#orders}}<form action="index.php?page=fleetback" method="post">
+	<th>{{#with orders}}<form action="index.php?page=fleetback" method="post">
 		<input name="fleetid" value="{{id}}" type="hidden">
-		<input value=" {{fl_back_to_ttl}} " type="submit" name="send">
-		</form>{{#attack}}<form action="index.php?page=fleet_group" method="post">
+		<input value=" {{../../fl_back_to_ttl}} " type="submit" name="send">
+		</form>{{#if attack}}<form action="index.php?page=fleet_group" method="post">
 		<input name="fleetid" value="{{id}}" type="hidden">
-		<input value=" {{fl_associate}} " type="submit">
-		</form>{{/attack}}{{/orders}}{{^orders}}&nbsp;-&nbsp;{{/orders}}</th>
+		<input value=" {{../../fl_associate}} " type="submit">
+		</form>{{/if}}{{/with}}{{^orders}}&nbsp;-&nbsp;{{/orders}}</th>
 </tr>
-{{/fleets}}
+{{/each}}
 {{^fleets}}
 <tr>
 	<th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th><th>-</th>
 </tr>
 {{/fleets}}
-{{#no_slot}}<tr height="20"><th colspan="9"><font color="red">{{fl_noslotfree}}</font></th></tr>{{/no_slot}}
+{{#if no_slot}}<tr height="20"><th colspan="9"><font color="red">{{fl_noslotfree}}</font></th></tr>{{/if}}
 </table></center>
 <center>
 <form action="index.php?page=fleet_destination" method="post">
@@ -58,35 +58,35 @@
 	<th>-</th>
 	<th>-</th>
 </tr>
-{{#ships}}
+{{#each ships}}
 <tr height="20">
-	<th><a title="{{fl_fleetspeed}}{{speed}}">{{name}}</a></th>
+	<th><a title="{{../fl_fleetspeed}}{{speed}}">{{name}}</a></th>
 	<th>{{count}}</th>
-	{{#satellite}}<th></th><th></th>{{/satellite}}
-	{{^satellite}}<th><a href="#" data-click="maxShip shortInfo" data-args="[&quot;ship{{id}}&quot;]">{{fl_selmax}}</a> </th>
+	{{#if satellite}}<th></th><th></th>{{/if}}
+	{{^satellite}}<th><a href="#" data-click="maxShip shortInfo" data-args="[&quot;ship{{id}}&quot;]">{{../fl_selmax}}</a> </th>
 	<th><input name="ship{{id}}" size="10" value="0" data-focus="clear-zero" data-blur="restore-zero" alt="{{name}}{{max}}" data-change="shortInfo" data-keyup="shortInfo" /></th>{{/satellite}}
 </tr>
-{{/ships}}
+{{/each}}
 <tr height="20">
 {{^have_ships}}
 	<th colspan="4">{{fl_noships}}</th>
 </tr>
 <tr height="20"><th colspan="4"><input type="submit" value=" {{fl_continue}} " /></th>
 {{/have_ships}}
-{{#have_ships}}
+{{#if have_ships}}
 	<th colspan="2"><a href="#" data-click="noShips shortInfo">{{fl_unselectall}}</a></th>
 	<th colspan="2"><a href="#" data-click="maxShips shortInfo">{{fl_selectall}}</a></th>
 </tr>
-{{#slot_free}}<tr height="20"><th colspan="4"><input type="submit" value=" {{fl_continue}} " /></th>{{/slot_free}}
-{{/have_ships}}
+{{#if slot_free}}<tr height="20"><th colspan="4"><input type="submit" value=" {{fl_continue}} " /></th>{{/if}}
+{{/if}}
 </tr>
 </table>
-{{#ships}}
+{{#each ships}}
 <input type="hidden" name="maxship{{id}}" value="{{max}}" />
 <input type="hidden" name="consumption{{id}}" value="{{consumption}}" />
 <input type="hidden" name="speed{{id}}" value="{{speed}}" />
 <input type="hidden" name="capacity{{id}}" value="{{capacity}}" />
-{{/ships}}
+{{/each}}
 <input type="hidden" name="galaxy" value="{{galaxy}}" />
 <input type="hidden" name="system" value="{{system}}" />
 <input type="hidden" name="planet" value="{{planet}}" />

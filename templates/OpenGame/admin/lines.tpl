@@ -1,1 +1,1 @@
-{{#lines}}{{{.}}}{{^-last}}<br>{{/-last}}{{/lines}}
+{{#each lines}}{{{.}}}<br>{{/each}}

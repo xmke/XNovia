@@ -1,1 +1,1 @@
-{{{Requires}}}: {{#costs}}{{{label}}}: {{#missing}}<b style="color:red;"> <t title="-{{missing}}"><span class="noresources">{{amount}}</span></t></b> {{/missing}}{{^missing}}<b style="color:lime;"> <span class="noresources">{{amount}}</span></b> {{/missing}}{{/costs}}{{{savings}}}
+{{{Requires}}}: {{#each costs}}{{{label}}}: {{#if missing}}<b style="color:red;"> <t title="-{{missing}}"><span class="noresources">{{amount}}</span></t></b> {{/if}}{{^missing}}<b style="color:lime;"> <span class="noresources">{{amount}}</span></b> {{/missing}}{{/each}}{{{savings}}}

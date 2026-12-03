@@ -16,7 +16,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         $a = isset($_GET['a']) ? $_GET['a'] : "";
         $n = isset($_GET['n']) ? intval($_GET['n']) : 0;
@@ -93,7 +93,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         		$parse['form_mode'] = 1;
         		$parse['note_id'] = false;
 
-        		$page = $MustacheEngine->render(Template::get('notes_form'), $parse);
+        		$page = Template::render('notes_form', $parse);
 
         		Page::display($page,$lang['Notes'],false);
 
@@ -116,7 +116,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         		$parse['form_mode'] = 2;
         		$parse['note_id'] = $note['id'];
 
-        		$page = $MustacheEngine->render(Template::get('notes_form'), $parse);
+        		$page = Template::render('notes_form', $parse);
 
         		Page::display($page,$lang['Notes'],false);
 
@@ -141,7 +141,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         			$parse['NOTE_TITLE'] = $note['title'];
         			$parse['NOTE_TEXT'] = $note['text_length'];
 
-        			$list .= $MustacheEngine->render(Template::get('notes_body_entry'), $parse);
+        			$list .= Template::render('notes_body_entry', $parse);
 
         		}
 
@@ -149,7 +149,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         		$parse = $lang;
         		$parse['BODY_LIST'] = $list;
         		//fragmento de template
-        		$page = $MustacheEngine->render(Template::get('notes_body'), $parse);
+        		$page = Template::render('notes_body', $parse);
 
         		Page::display($page,$lang['Notes'],false);
         	}

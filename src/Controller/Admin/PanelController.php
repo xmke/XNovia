@@ -19,7 +19,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine, $resource;
+        global $user, $lang, $resource;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
 
@@ -80,7 +80,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $bloc['answer6']        = "[".$SelUser['id_planet']."] ".Html::escape($MatchedUserHome['name']);
                         $bloc['answer7']        = "[".$SelUser['galaxy'].":".$SelUser['system'].":".$SelUser['planet']."] ";
                         $SubPanelTPL            = Template::get('admin/admin_panel_asw1');
-                        $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
+                        $parse['adm_sub_form2'] = Template::renderString($SubPanelTPL, $bloc );
                         break;
 
                     case 'usr_data':
@@ -100,7 +100,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $bloc['answer6']         = "[".$SelUser['id_planet']."] ".Html::escape($MatchedUserHome['name']);
                         $bloc['answer7']         = "[".$SelUser['galaxy'].":".$SelUser['system'].":".$SelUser['planet']."] ";
                         $SubPanelTPL             = Template::get('admin/admin_panel_asw1');
-                        $parse['adm_sub_form1']  = $MustacheEngine->render( $SubPanelTPL, $bloc );
+                        $parse['adm_sub_form1']  = Template::renderString($SubPanelTPL, $bloc );
 
                         $colonies = [];
                         $MatchedUserColony = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
@@ -140,7 +140,7 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                             ];
                         }
                         $SubPanelTPL            = Template::get('admin/admin_panel_asw2');
-                        $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
+                        $parse['adm_sub_form2'] = Template::renderString($SubPanelTPL, $bloc );
                         break;
                     default:
                         break;
@@ -177,10 +177,10 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                     default:
                         break;
                 }
-                $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
+                $parse['adm_sub_form2'] = Template::renderString($SubPanelTPL, $bloc );
             }
 
-            $page = $MustacheEngine->render( $PanelMainTPL, $parse );
+            $page = Template::renderString($PanelMainTPL, $parse );
             Page::display( $page, $lang['panel_mainttl'], false, true );
         } else {
             Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);

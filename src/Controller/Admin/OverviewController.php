@@ -17,7 +17,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         		Language::load('admin/interface');
@@ -85,12 +85,12 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         			$Bloc['usr_planet_sys']    = $TheUser['system'];
         			$Bloc['usr_planet_pos']    = $TheUser['planet'];
 
-        			$parse['adm_ov_data_table'] .= $MustacheEngine->render( $RowsTPL, $Bloc );
+        			$parse['adm_ov_data_table'] .= Template::renderString($RowsTPL, $Bloc );
         			$Count++;
         		}
 
         		$parse['adm_ov_data_count']  = $Count;
-        		$Page = $MustacheEngine->render($PageTPL, $parse);
+        		$Page = Template::renderString($PageTPL, $parse);
 
         		Page::display( $Page, $lang['sys_overview'], false, true);
         	} else {

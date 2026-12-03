@@ -15,7 +15,7 @@ final class ClearTplCacheController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
         		Language::load('admin/interface');
@@ -28,8 +28,10 @@ final class ClearTplCacheController implements \Xmke\Xnova\Http\Controller
         			$cacheFiles = glob($cacheDir."/*");
         			$cacheFilesAdm = glob($cacheDir."/admin/*");
         			$cacheFilesInstall = glob($cacheDir."/install/*");
+        			// Templates compiled to PHP (see Template::CACHE_DIR).
+        			$cacheFilesCompiled = glob($baseGameDir . '/' . Template::CACHE_DIR . '/*');
 
-        			$cacheFilesToDelete = array_merge($cacheFiles, $cacheFilesAdm, $cacheFilesInstall);
+        			$cacheFilesToDelete = array_merge($cacheFiles ?: [], $cacheFilesAdm ?: [], $cacheFilesInstall ?: [], $cacheFilesCompiled ?: []);
 
         			$i = 0;
         			foreach($cacheFilesToDelete as $file){ // iterate files
@@ -45,7 +47,7 @@ final class ClearTplCacheController implements \Xmke\Xnova\Http\Controller
         		}else{
         			$parse = $lang;
         			$PageTPL  = Template::get('admin/clearTplCache');
-        			$Page = $MustacheEngine->render($PageTPL, $parse);
+        			$Page = Template::renderString($PageTPL, $parse);
 
         			Page::display( $Page, $lang['adm_cache_title'], false, true);
         		}

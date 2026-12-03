@@ -27,7 +27,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $planetrow, $lang, $game_config, $MustacheEngine, $resource;
+        global $user, $planetrow, $lang, $game_config, $resource;
 
         // Moon of the current planet, from the planets loaded by the front controller.
         $moonRecord = (int) $planetrow['planet_type'] === 1 ? PlayerPlanets::moonOf($planetrow) : null;
@@ -76,7 +76,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     $parse['galaxy_planet'] = $planetrow['planet'];
                     $parse['planet_name'] = $planetrow['name'];
 
-                    $page .= $MustacheEngine->render(Template::get('overview_deleteplanet'), $parse);
+                    $page .= Template::render('overview_deleteplanet', $parse);
                     // Display the colony abandonment form.
                     Page::display($page, $lang['rename_and_abandon_planet']);
                 } elseif (($_POST['kolonieloeschen'] ?? 0) == 1 && $_POST['deleteid'] == $user['current_planet']) {
@@ -123,7 +123,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                 $parse['galaxy_planet'] = $planetrow['planet'];
                 $parse['planet_name'] = $planetrow['name'];
 
-                $page .= $MustacheEngine->render(Template::get('overview_renameplanet'), $parse);
+                $page .= Template::render('overview_renameplanet', $parse);
                 // Display the page for abandoning or renaming a colony or planet.
                 Page::display($page, $lang['rename_and_abandon_planet']);
                 break;
@@ -420,7 +420,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 
                     // Shipyard and defense production of the planet, as on the shipyard page.
                     $parse['shipyard_queue_block'] = \Xmke\Xnova\View\ShipyardQueueView::render(\Xmke\Xnova\Game\Shipyard::factory($planetrow, $user), $planetrow, $lang, 519);
-                    $page = $MustacheEngine->render(Template::get('overview_body'), $parse);
+                    $page = Template::render('overview_body', $parse);
 
                     Page::display($page, $lang['Planet_menu']);
                     break;

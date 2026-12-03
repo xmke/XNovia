@@ -17,7 +17,7 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
         		Language::load('admin/interface');
@@ -47,7 +47,7 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         			StaffLog::record('credit', StaffLog::TARGET_PLANET, $id, StaffLog::planetLabel($id), sprintf('metal %+d, crystal %+d, deuterium %+d', $metal, $crystalAmount, $deuteriumAmount));
         			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle'], 'lime');
         		}
-        		$Page = $MustacheEngine->render($PageTpl, $parse);
+        		$Page = Template::renderString($PageTpl, $parse);
 
         		Page::display($Page, $lang['adm_am_ttle'], false, true);
         	} else {

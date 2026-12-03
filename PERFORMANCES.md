@@ -142,7 +142,8 @@ to the real activity of your players.
   nginx + PHP-FPM, HTTPS, network latency between servers.
 
 ## Third-party libraries
-None added. O6 uses the cache built into Mustache (already a dependency). The harness uses only
+O6 used the cache built into Mustache (then a dependency); O7 replaced Mustache by
+`zordius/lightncandy` (MIT), which compiles the templates to plain PHP. The harness uses only
 the official `mysql:8.4`, `php:8.5-cli` and `alpine` images (already used by the project's Docker
 setup or standard base images) and PHP's curl extension.
 

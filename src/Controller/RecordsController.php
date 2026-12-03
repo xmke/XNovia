@@ -15,7 +15,7 @@ final class RecordsController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine, $resource;
+        global $lang, $resource;
 
         $cacheFile = ROOT_PATH . 'cache/' . 'records.json';
         $timeDelay = 21600; // 21600s = 6h
@@ -35,27 +35,27 @@ final class RecordsController implements \Xmke\Xnova\Http\Controller
             $bloc['section']    = $lang['rec_build'];
             $bloc['player']     = $lang['rec_playe'];
             $bloc['level']      = $lang['rec_level'];
-            $parse['building']  = $MustacheEngine->render($headerTpl, $bloc);
+            $parse['building']  = Template::renderString($headerTpl, $bloc);
 
             $bloc['section']    = $lang['rec_specb'];
             $bloc['player']     = $lang['rec_playe'];
             $bloc['level']      = $lang['rec_level'];
-            $parse['buildspe']  = $MustacheEngine->render($headerTpl, $bloc);
+            $parse['buildspe']  = Template::renderString($headerTpl, $bloc);
 
             $bloc['section']    = $lang['rec_techn'];
             $bloc['player']     = $lang['rec_playe'];
             $bloc['level']      = $lang['rec_level'];
-            $parse['research']  = $MustacheEngine->render($headerTpl, $bloc);
+            $parse['research']  = Template::renderString($headerTpl, $bloc);
 
             $bloc['section']    = $lang['rec_fleet'];
             $bloc['player']     = $lang['rec_playe'];
             $bloc['level']      = $lang['rec_quantity'];
-            $parse['fleet']     = $MustacheEngine->render($headerTpl, $bloc);
+            $parse['fleet']     = Template::renderString($headerTpl, $bloc);
 
             $bloc['section']    = $lang['rec_defes'];
             $bloc['player']     = $lang['rec_playe'];
             $bloc['level']      = $lang['rec_quantity'];
-            $parse['defenses']  = $MustacheEngine->render($headerTpl, $bloc);
+            $parse['defenses']  = Template::renderString($headerTpl, $bloc);
 
             foreach($lang['tech'] as $element => $elementName)
             {
@@ -112,25 +112,25 @@ SQL;
 
                     if($element >= 0 && $element < 40 || $element == 44)
                     {
-                        $parse['building'] .= $MustacheEngine->render($tableRows, $data);
+                        $parse['building'] .= Template::renderString($tableRows, $data);
                     }
                     else if($element >= 40 && $element < 100 && $element != 44)
                     {
-                        $parse['buildspe'] .= $MustacheEngine->render($tableRows, $data);
+                        $parse['buildspe'] .= Template::renderString($tableRows, $data);
                     }
                     else if($element >= 100 && $element < 200)
                     {
-                        $parse['research'] .= $MustacheEngine->render($tableRows, $data);
+                        $parse['research'] .= Template::renderString($tableRows, $data);
                     }
                     else if($element >= 200 && $element < 400)
                     {
                         $data['count'] = number_format(intval($data['count']), 0, ',', '.');
-                        $parse['fleet'] .= $MustacheEngine->render($tableRows, $data);
+                        $parse['fleet'] .= Template::renderString($tableRows, $data);
                     }
                     else if($element >= 400 && $element < 600 && $element!=407 && $element!=408)
                     {
                         $data['count'] = number_format(intval($data['count']), 0, ',', '.');
-                        $parse['defenses'] .= $MustacheEngine->render($tableRows, $data);
+                        $parse['defenses'] .= Template::renderString($tableRows, $data);
                     }
                 }
             }
@@ -141,7 +141,7 @@ SQL;
         }
 
             $recordTpl = Template::get('records_body');
-            $page = $MustacheEngine->render($recordTpl, $parse);
+            $page = Template::renderString($recordTpl, $parse);
 
             Page::display($page, $lang['rec_title']);
         

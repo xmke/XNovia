@@ -15,7 +15,7 @@ final class DeclareSharedIpController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         Language::load('admin/interface');
 
@@ -43,7 +43,7 @@ final class DeclareSharedIpController implements \Xmke\Xnova\Http\Controller
         			}
 
         		}
-        		$Page = $MustacheEngine->render($PageTpl, $parse);
+        		$Page = Template::renderString($PageTpl, $parse);
 
         		Page::display($Page, $lang["Declaration"] ?? "Shared IP declaration", false, false);
     }

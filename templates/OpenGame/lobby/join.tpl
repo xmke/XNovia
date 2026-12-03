@@ -4,7 +4,7 @@
 		<nav class="lobby-nav"><a href="index.php?page=lobby">&laquo; {{lobby_back}}</a></nav>
 		<div class="lobby-hero-text"><h1>{{lobby_join_title}}<small>{{universe_name}}</small></h1></div>
 	</header>
-	{{#error}}<p class="lobby-error">{{error}}</p>{{/error}}
+	{{#if error}}<p class="lobby-error">{{error}}</p>{{/if}}
 	<form class="lobby-panel" action="index.php?page=lobby&mode=join&universe={{universe_id}}" method="post" accept-charset="UTF-8">
 		<div class="lobby-strip">{{lobby_join_title}} : {{universe_name}}</div>
 		<div class="lobby-panel-body">

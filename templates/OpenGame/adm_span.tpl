@@ -1,1 +1,1 @@
-<span class="{{class}}"{{#title}} title="{{title}}"{{/title}}>{{text}}</span>
+<span class="{{class}}"{{#if title}} title="{{title}}"{{/if}}>{{text}}</span>

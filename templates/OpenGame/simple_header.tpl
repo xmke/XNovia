@@ -4,10 +4,10 @@
 <head>
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-{{#defined_login}}
+{{#if defined_login}}
     <link rel="stylesheet" type="text/css" href="css/styles.css?v={{asset_v}}">
     <link rel="stylesheet" type="text/css" href="css/about.css?v={{asset_v}}">
-{{/defined_login}}
+{{/if}}
 {{^defined_login}}
 	<link rel="stylesheet" type="text/css" href="{{skin_path}}formate.css?v={{asset_v}}" />
 	<link rel="stylesheet" type="text/css" href="css/layout.css?v={{asset_v}}" />
@@ -22,4 +22,4 @@
 <script src="scripts/actions.js?v={{asset_v}}" defer></script>
 <script nonce="{{csp_nonce}}">if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
 </head>
-<body{{#body_class}} class="{{body_class}}"{{/body_class}}>
+<body{{#if body_class}} class="{{body_class}}"{{/if}}>

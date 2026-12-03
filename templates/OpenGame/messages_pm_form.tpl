@@ -1,12 +1,12 @@
 <script src="scripts/cntchar.js?v={{asset_v}}"></script>
 <!-- err -->
-{{#error_occured}}
+{{#if error_occured}}
 	<center><br><span style="color:#FF0000">{{error_label}}<br></span></center>
-{{/error_occured}}
+{{/if}}
 <!-- ok -->
-{{#message_sent}}
+{{#if message_sent}}
 	<center><br><span style="color:#00FF00">{{message_sent_label}}<br></span></center>
-{{/message_sent}}
+{{/if}}
 <br />
 <center>
 <form action="index.php?page=messages&mode=write&id={{id}}" method="post">

@@ -3,7 +3,7 @@
 	<tr>
 	  <td class="c" colspan="2">{{{your_alliance}}}</td>
 	</tr>
-	{{#image}}<tr><th colspan="2"><img src="{{image}}"></th></tr>{{/image}}
+	{{#if image}}<tr><th colspan="2"><img src="{{image}}"></th></tr>{{/if}}
 	<tr>
 	  <th>{{{Tag}}}</th>
 	  <th>{{tag}}</th>
@@ -14,14 +14,14 @@
 	</tr>
 	<tr>
 	  <th>{{{Members}}}</th>
-	  <th>{{members}}{{#can_see_members}} (<a href="index.php?page=alliance&amp;mode=memberslist">{{Members_list}}</a>){{/can_see_members}}</th>
+	  <th>{{members}}{{#if can_see_members}} (<a href="index.php?page=alliance&amp;mode=memberslist">{{Members_list}}</a>){{/if}}</th>
 	</tr>
 	<tr>
 	  <th>{{{Range}}}</th>
-	  <th>{{range}}{{#can_admin}} (<a href="index.php?page=alliance&amp;mode=admin&amp;edit=ally">{{Alliance_admin}}</a>){{/can_admin}}</th>
+	  <th>{{range}}{{#if can_admin}} (<a href="index.php?page=alliance&amp;mode=admin&amp;edit=ally">{{Alliance_admin}}</a>){{/if}}</th>
 	</tr>
-	{{#requests}}<tr><th>{{Requests}}</th><th><a href="index.php?page=alliance&amp;mode=admin&amp;edit=requests">{{requests}} {{XRequests}}</a></th></tr>{{/requests}}
-	{{#can_mail}}<tr><th>{{Circular_message}}</th><th><a href="index.php?page=alliance&amp;mode=circular">{{Send_circular_mail}}</a></th></tr>{{/can_mail}}
+	{{#if requests}}<tr><th>{{Requests}}</th><th><a href="index.php?page=alliance&amp;mode=admin&amp;edit=requests">{{requests}} {{XRequests}}</a></th></tr>{{/if}}
+	{{#if can_mail}}<tr><th>{{Circular_message}}</th><th><a href="index.php?page=alliance&amp;mode=circular">{{Send_circular_mail}}</a></th></tr>{{/if}}
 	<tr>
 	  <th colspan="2" height="100">{{{description}}}</th>
 	</tr>

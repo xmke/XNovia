@@ -167,7 +167,7 @@ final class PlayerSheetController implements \Xmke\Xnova\Http\Controller
             'bans' => $bans,
             'sanctions' => $sanctions,
             'sanction_form' => (int) $player['authlevel'] < $level ? SanctionsController::form((string) $player['username'], $id) : '',
-            'log' => $log,
+            'staff_log' => $log,
             'can_credit' => $level >= LEVEL_OPERATOR,
             'can_ban' => (int) $player['authlevel'] < $level,
             'can_edit' => $level >= LEVEL_ADMIN,

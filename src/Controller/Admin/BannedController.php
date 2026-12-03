@@ -18,7 +18,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         		Language::load('admin/interface');
@@ -73,7 +73,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         			Page::adminMessage(Html::escape($DoneMessage), $lang['adm_bn_ttle'], 'lime');
         		}
 
-        		$Page = $MustacheEngine->render($PageTpl, $parse);
+        		$Page = Template::renderString($PageTpl, $parse);
         		Page::display( $Page, $lang['adm_bn_ttle'], false, true);
         	} else {
         		Page::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']);

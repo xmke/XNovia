@@ -1,1 +1,1 @@
-{{#errors}}{{{.}}}<br>{{/errors}}
+{{#each errors}}{{{.}}}<br>{{/each}}

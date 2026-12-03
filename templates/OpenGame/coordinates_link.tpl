@@ -1,1 +1,1 @@
-<a href="index.php?page=galaxy&amp;mode=3&amp;galaxy={{galaxy}}&amp;system={{system}}"{{#attribute}} {{attribute}}{{/attribute}}>[{{galaxy}}:{{system}}:{{planet}}]</a>
+<a href="index.php?page=galaxy&amp;mode=3&amp;galaxy={{galaxy}}&amp;system={{system}}"{{#if attribute}} {{attribute}}{{/if}}>[{{galaxy}}:{{system}}:{{planet}}]</a>

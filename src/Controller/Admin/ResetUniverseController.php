@@ -19,7 +19,7 @@ final class ResetUniverseController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         Language::load('admin/interface');
 
@@ -33,7 +33,7 @@ final class ResetUniverseController implements \Xmke\Xnova\Http\Controller
         		Csrf::requirePost();
         		self::ResetUniverse ( $user );
         	} else {
-        		$Page = $MustacheEngine->render($PageTpl, $parse);
+        		$Page = Template::renderString($PageTpl, $parse);
         		Page::display($Page, $lang['adm_rz_ttle'], false, true);
         	}
         

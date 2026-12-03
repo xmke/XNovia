@@ -18,26 +18,26 @@
 <form class="xn-feat" action="index.php?page=admin/features" method="post">
 	<div class="xn-feat-head">
 		<p>{{adm_features_explain}}</p>
-		{{#saved}}<p class="xn-feat-saved">{{adm_features_saved}}</p>{{/saved}}
-		{{#error}}<p class="xn-feat-error">{{error}}</p>{{/error}}
+		{{#if saved}}<p class="xn-feat-saved">{{adm_features_saved}}</p>{{/if}}
+		{{#if error}}<p class="xn-feat-error">{{error}}</p>{{/if}}
 	</div>
-{{#groups}}
+{{#each groups}}
 	<div class="xn-feat-group">
 		<div class="xn-feat-group-head">
 			<span>{{title}}</span>
-			<button type="submit" name="reset" value="{{key}}" formnovalidate>{{adm_features_reset}}</button>
+			<button type="submit" name="reset" value="{{key}}" formnovalidate>{{../adm_features_reset}}</button>
 		</div>
 		<p class="xn-feat-desc">{{description}}</p>
 		<div class="xn-feat-grid">
-		{{#fields}}
+		{{#each fields}}
 			<label class="xn-feat-field">
-				<span>{{label}}<br><small>{{adm_features_default}} {{default}}</small></span>
-				{{#switch}}<input name="{{name}}" type="checkbox"{{#checked}} checked{{/checked}}>{{/switch}}
+				<span>{{label}}<br><small>{{../../adm_features_default}} {{default}}</small></span>
+				{{#if switch}}<input name="{{name}}" type="checkbox"{{#if checked}} checked{{/if}}>{{/if}}
 				{{^switch}}<input name="{{name}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" required>{{/switch}}
 			</label>
-		{{/fields}}
+		{{/each}}
 		</div>
 	</div>
-{{/groups}}
+{{/each}}
 	<div class="xn-feat-actions"><input type="submit" value="{{adm_features_save}}"></div>
 </form>

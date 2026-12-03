@@ -16,7 +16,6 @@ final class ShipyardQueueView
 {
     public static function render(Shipyard $shipyard, array $planet, array $lang, int $width = 530): string
     {
-        global $MustacheEngine;
 
         $items = [];
         foreach ($shipyard->getQueue() as $item) {
@@ -44,7 +43,7 @@ final class ShipyardQueueView
             ];
         }
 
-        return $MustacheEngine->render(Template::get('buildings_script'), [
+        return Template::render('buildings_script', [
             'rows' => $rows,
             'queue_width' => $width,
             'total' => Format::duration((int) ceil($state['total'])),

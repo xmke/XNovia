@@ -11,8 +11,8 @@
 	<th>{{gate_dest_moon}}</th>
 	<th>
 		<select name="jmpto">
-		{{#gate_moons}}<option value="{{id}}">[{{galaxy}}:{{system}}:{{planet}}] {{name}}{{wait}}</option>
-{{/gate_moons}}
+		{{#each gate_moons}}<option value="{{id}}">[{{galaxy}}:{{system}}:{{planet}}] {{name}}{{wait}}</option>
+{{/each}}
 		</select>
 	</th>
 </tr>
@@ -28,7 +28,7 @@
 	<table width="100%">
 	<tbody>
 	<tr>
-		<td style="background-color: transparent;" align="right">{{#gate_wait}}<div id="bxxGate1"></div>{{/gate_wait}}</td>
+		<td style="background-color: transparent;" align="right">{{#if gate_wait}}<div id="bxxGate1"></div>{{/if}}</td>
 	</tr>
 	</tbody>
 	</table>

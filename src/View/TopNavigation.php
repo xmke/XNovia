@@ -16,7 +16,7 @@ use Xmke\Xnova\Game\PlayerPlanets;
 final class TopNavigation
 {
     public static function render( $CurrentUser, $CurrentPlanet ) { 
-        global $lang, $_GET, $MustacheEngine;
+        global $lang, $_GET;
 
 
         if ($CurrentUser) {
@@ -77,7 +77,7 @@ final class TopNavigation
             }
 
             // Pass the data to the template.
-            $TopBar = $MustacheEngine->render( $NavigationTPL, $parse);
+            $TopBar = Template::renderString($NavigationTPL, $parse);
         } else {
             $TopBar = "";
         }

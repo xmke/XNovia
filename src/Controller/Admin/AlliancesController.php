@@ -113,7 +113,7 @@ final class AlliancesController implements \Xmke\Xnova\Http\Controller
                 'online' => GmView::date((int) $row['onlinetime']),
             ], $members),
             'applicants' => implode(', ', array_map(static fn (array $row): string => GmView::playerLink((int) $row['id'], (string) $row['username']), $applicants)),
-            'log' => $log,
+            'staff_log' => $log,
             'can_dissolve' => (int) $user['authlevel'] >= LEVEL_ADMIN,
         ] + $lang), $lang['adm_alliances'] . ' ' . Html::escape((string) $ally['ally_tag']), false, true);
     }

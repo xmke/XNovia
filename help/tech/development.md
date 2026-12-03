@@ -70,7 +70,7 @@ Useful for testing:
   `Database::identifier()`, lists of placeholders through `Database::placeholders($n)`, `LIKE`
   patterns through `Database::containsPattern()`. Several writes that must succeed together go in
   `Database::transaction(fn () => ...)`.
-* **Output**: Mustache `{{value}}` escapes; use `{{{value}}}` only for HTML built by the code from
+* **Output**: `{{value}}` escapes; use `{{{value}}}` only for HTML built by the code from
   escaped parts. In PHP, escape with `View\Html::escape()`; player text with formatting goes
   through `View\UserText`.
 * **Forms**: every POST is checked against the session CSRF token. `Page::display()` adds the token
@@ -89,6 +89,35 @@ Useful for testing:
 * **Scripts**: plain JavaScript in `scripts/`, no global dependency; reference them in templates with
   `{{asset_v}}` so browsers fetch new versions.
 
+## Templates
+Templates (`templates/OpenGame/*.tpl`) are compiled to PHP by
+[LightnCandy](https://github.com/zordius/lightncandy) (`View\Template`) with only the Handlebars
+features below. Render one with `Template::render('name', $data)`, a source with
+`Template::renderString($source, $data)`.
+
+* `{{value}}` escapes (existing entities are kept); `{{{value}}}` prints HTML as it is.
+* Every block says what it does: `{{#if value}}…{{else}}…{{/if}}`, `{{#unless value}}`, `{{^value}}…{{/value}}`
+  (shown when the value is empty), `{{#each list}}…{{else}}…{{/each}}` (`{{.}}` or `{{this}}` is the
+  item of a list of values), `{{#with hash}}…{{/with}}` (shown when the hash is not empty or `false`).
+  A bare `{{#value}}` is refused by `TemplateTest`: its context would depend on the type of the value.
+* A name is read from the current context only, never from the enclosing ones (a lookup through
+  every context would slow down every value). `{{#each}}` and `{{#with}}` open a context;
+  `{{#if}}`, `{{#unless}}` and `{{^value}}` do not. A value of an enclosing context is written
+  `{{../name}}`, two levels up `{{../../name}}`:
+
+  ```handlebars
+  {{#each rows}}<tr><td>{{name}}</td><td>{{../gm_edit}}</td>{{#with fleet}}<td>{{ships}} {{../name}} {{../../skin_path}}</td>{{/with}}</tr>{{/each}}
+  ```
+* `{{skin_path}}`, `{{asset_v}}` and `{{csp_nonce}}` are added to the data of every template (a value
+  of the data with the same name wins); inside a block they are root values too (`{{../skin_path}}`).
+* Truth follows PHP: `0`, `"0"`, `""`, `null`, `false` and `[]` are false.
+* Names `log`, `if`, `each`, `with`, `unless`, `lookup` are helpers of LightnCandy: do not use them
+  as values.
+* Compiled templates are kept in `cache/templates/<hash>.php` (hash of the minified source and of the
+  compilation settings), served by OPcache. A changed template gets a new file; delete the folder
+  (or use *Administration → Clear the template cache*) after changing `View\Template` or
+  `View\TemplateRuntime`. Without a writable folder, templates are compiled on each request.
+
 ## Skin
 The skin (images and `formate.css`) is the folder named by the constant `DEFAULT_SKINPATH`,
 defined once in `Http\Kernel::defineConstants()` (`skins/epicblue/`); the installer uses the same
@@ -97,7 +126,8 @@ constant. To change the skin, copy the folder (same file names: `img/`, `pic/`, 
 elsewhere:
 
 * **PHP**: `DEFAULT_SKINPATH . 'img/m.gif'`.
-* **Templates**: `{{skin_path}}img/m.gif` (Mustache helper of `View\Template`); installer templates,
+* **Templates**: `{{skin_path}}img/m.gif` (value added by `View\Template`, `{{../skin_path}}` inside a
+  block, see [Templates](#templates)); installer templates,
   served from `install/`, write `../{{skin_path}}`.
 * **Stylesheets of `css/`**: they cannot read the constant, so they set colours only. An image of
   the skin used by one of their classes goes in the `formate.css` of the skin, with a path relative

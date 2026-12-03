@@ -85,12 +85,12 @@ final class CurrentUser
     /** Ban page (universe or lobby ban), then the request ends. */
     public static function bannedPage(int $until): never
     {
-        global $MustacheEngine, $lang;
+        global $lang;
         Language::load('system');
         if ($until > 0) {
             $lang['banned_account_text'] = sprintf($lang['banned_account_until'], date('d/m/Y H:i', $until));
         }
         http_response_code(403);
-        die($MustacheEngine->render(Template::get('usr_banned'), $lang));
+        die(Template::render('usr_banned', $lang));
     }
 }

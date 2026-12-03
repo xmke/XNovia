@@ -16,7 +16,7 @@ final class MultiController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         		Language::load('admin/multi');
@@ -34,13 +34,13 @@ final class MultiController implements \Xmke\Xnova\Http\Controller
         			$Bloc['player'] = $infos['player'];
         			$Bloc['text']   = $infos['text'];
 
-        			$parse['adm_mt_table'] .= $MustacheEngine->render( $RowsTPL, $Bloc );
+        			$parse['adm_mt_table'] .= Template::renderString($RowsTPL, $Bloc );
         			$i++;
         		}
 
         		$parse['adm_mt_count'] = $i;
 
-        		$page = $MustacheEngine->render( $PageTPL, $parse );
+        		$page = Template::renderString($PageTPL, $parse );
         		Page::display( $page, $lang['adm_mt_title'], false, true);
 
         	} else {

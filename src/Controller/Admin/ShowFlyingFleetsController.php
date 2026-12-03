@@ -14,7 +14,7 @@ final class ShowFlyingFleetsController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         		Language::load('admin/fleets');
@@ -23,7 +23,7 @@ final class ShowFlyingFleetsController implements \Xmke\Xnova\Http\Controller
         		$parse              = $lang;
         		$parse['flt_table'] = FlyingFleetTable::render();
 
-        		$page               = $MustacheEngine->render( $PageTPL, $parse );
+        		$page               = Template::renderString($PageTPL, $parse );
         		Page::display( $page, $lang['flt_title'], false, true);
 
         	} else {

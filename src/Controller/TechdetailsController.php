@@ -12,7 +12,7 @@ final class TechdetailsController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $planetrow, $lang, $MustacheEngine, $resource, $requirements;
+        global $user, $planetrow, $lang, $resource, $requirements;
 
         $testID = 216;
 
@@ -45,7 +45,7 @@ final class TechdetailsController implements \Xmke\Xnova\Http\Controller
         $parse['te_dt_id']   = $Id;
         $parse['te_dt_name'] = $lang['tech'][$Id];
         $parse['te_req_tree'] = $tree;
-        $page = $MustacheEngine->render($PageTPL, $parse);
+        $page = Template::renderString($PageTPL, $parse);
 
         Page::display($page, $lang['Tech'], false);
     }

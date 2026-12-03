@@ -19,7 +19,7 @@ final class LostpasswordController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         Language::load('lostpassword');
 
@@ -76,6 +76,6 @@ final class LostpasswordController implements \Xmke\Xnova\Http\Controller
         }
 
         $parse = $lang + ['csrf_token' => Csrf::token(), 'notice' => $notice];
-        Page::display($MustacheEngine->render(Template::get('lostpassword'), $parse), $lang['ResetPass'] ?? 'Lost password');
+        Page::display(Template::render('lostpassword', $parse), $lang['ResetPass'] ?? 'Lost password');
     }
 }

@@ -1,1 +1,1 @@
-<center><table><tr><td>{{{title}}}<br />{{{rounds}}}{{#lines}}{{{.}}}<br />{{/lines}}{{{build_time}}}</table>
+<center><table><tr><td>{{{title}}}<br />{{{rounds}}}{{#each lines}}{{{.}}}<br />{{/each}}{{{build_time}}}</table>

@@ -16,7 +16,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         Language::load('banned');
 
@@ -35,7 +35,7 @@ final class BannedController implements \Xmke\Xnova\Http\Controller
         }
         $parse['count'] = count($parse['bans']);
 
-        Page::display($MustacheEngine->render(Template::get('banned_body'), $parse),'Banned',true);
+        Page::display(Template::render('banned_body', $parse),'Banned',true);
 
 
         // Created by e-Zobar (XNova Team). All rights reversed (C) 2008

@@ -74,7 +74,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     }
 
     private static function BuildFleetListRows( $CurrentPlanet ) {
-    	global $resource, $lang, $MustacheEngine;
+    	global $resource, $lang;
 
     	$RowsTPL  = Template::get('gate_fleet_rows');
     	$CurrIdx  = 1;
@@ -87,7 +87,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     				$bloc['fleet_name']      = $lang['tech'][$Ship];
     				$bloc['fleet_max']       = Format::number( $CurrentPlanet[$resource[$Ship]] );
     				$bloc['gate_ship_dispo'] = $lang['gate_ship_dispo'];
-    				$Result                 .= $MustacheEngine->render( $RowsTPL, $bloc );
+    				$Result                 .= Template::renderString($RowsTPL, $bloc );
     				$CurrIdx++;
     			}
     		}
@@ -182,7 +182,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     }
 
     private static function ShowBuildingInfoPage($CurrentUser, $CurrentPlanet, $BuildID) {
-    	global $lang, $resource, $pricelist, $CombatCaps, $MustacheEngine;
+    	global $lang, $resource, $pricelist, $CombatCaps;
 
     	Language::load('infos');
 
@@ -289,7 +289,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     	}
 
     	// Main page
-    	$page  = $MustacheEngine->render($PageTPL, $parse);
+    	$page  = Template::renderString($PageTPL, $parse);
     	if ($GateTPL != '') {
     		if ($CurrentPlanet[$resource[$BuildID]] > 0) {
     			$RestString               = JumpGate::nextJumpWait( $CurrentPlanet );
@@ -303,7 +303,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     			}
     			$parse['gate_moons']      = self::BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet );
     			$parse['gate_fleet_rows'] = self::BuildFleetListRows ( $CurrentPlanet );
-    			$page .= $MustacheEngine->render($GateTPL, $parse + ['csrf_token' => Csrf::token()]);
+    			$page .= Template::renderString($GateTPL, $parse + ['csrf_token' => Csrf::token()]);
     		}
     	}
 
@@ -323,7 +323,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     			$parse['deuterium']   = Format::number($NeededResources['deuterium']); // Deuterium cost of the teardown
     			$parse['destroytime'] = Format::duration($DestroyTime);                   // Teardown duration
     			// L'insert de destruction
-    			$page .= $MustacheEngine->render($DestroyTPL, $parse);
+    			$page .= Template::renderString($DestroyTPL, $parse);
     		}
     	}
 

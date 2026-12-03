@@ -80,6 +80,22 @@ Full matrix and method: [PERFORMANCES.md](PERFORMANCES.md). Raw results: `bench/
 * **Measured.** 546 → 893 req/s (+64 %), p95 207 → 120 ms (−42 %), p99 288 → 187 ms.
 * **Iso-functionality.** Same compiler, same output (golden master identical).
 
+## O7 — LightnCandy instead of Mustache
+* **Problem.** Even compiled, Mustache resolved every `{{name}}` through its context stack (a method
+  call and a search through every enclosing context) and every section by testing the type of its value.
+* **Change.** `mustache/mustache` replaced by `zordius/lightncandy` (`View\Template`): templates are
+  compiled once to PHP closures in `cache/templates/` (OPcache), without `FLAG_MUSTACHE` nor
+  `FLAG_MUSTACHELOOKUP`: a value is an inline array read of the current context. The templates say
+  what each block does (`{{#if}}`, `{{#each}}`, `{{#with}}`) and read enclosing contexts with
+  `{{../name}}` (see `help/tech/development.md#templates`). `View\TemplateRuntime` keeps PHP's truth
+  (`"0"` false) and the escaping that keeps existing entities. Docker: the entrypoint empties
+  `cache/templates/` at every start (after every update).
+* **Measured.** Galaxy page (15 filled positions, most nested template), render only, OPcache on:
+  1 360 → 947 µs per render (−30 %).
+* **Iso-functionality.** Same output as Mustache for the galaxy page and for the buddy, admin menu,
+  empire, stock exchange, alliance ranks, commanders and lobby templates on the same data; every
+  template compiles (`TemplateTest`).
+
 ## D1 — Local port range of the web container (`29ad7b6`, deployment only)
 * **Problem found by the benchmark.** Beyond ~470 requests/s, each request's new MySQL connection
   left its local port in `TIME_WAIT` for 60 s; the container's default range was exhausted after

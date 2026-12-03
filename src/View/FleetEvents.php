@@ -75,7 +75,7 @@ final class FleetEvents
     }
 
     public static function row( $FleetRow, $Status, $Owner, $Label, $Record ) {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         $FleetStyle  = array (
              1 => 'attack',
@@ -203,6 +203,6 @@ final class FleetEvents
         $bloc['fleet_descr']  = $EventString;
         $bloc['fleet_javas']  = Countdown::script( $Label, $Record, $Rest, false );
 
-        return $MustacheEngine->render($RowsTPL, $bloc);
+        return Template::renderString($RowsTPL, $bloc);
     }
 }

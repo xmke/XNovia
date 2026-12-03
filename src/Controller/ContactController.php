@@ -16,7 +16,7 @@ final class ContactController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         Language::load('contact');
 
@@ -37,10 +37,10 @@ final class ContactController implements \Xmke\Xnova\Http\Controller
         		$bloc['ctc_data_name']    = $Ops['username'];
         		$bloc['ctc_data_auth']    = $lang['user_level'][$Ops['authlevel']];
         		$bloc['ctc_data_mail']    = $Ops['email'];
-        		$parse['ctc_admin_list'] .= $MustacheEngine->render($RowsTPL, $bloc);
+        		$parse['ctc_admin_list'] .= Template::renderString($RowsTPL, $bloc);
         	}
 
-        	$page = $MustacheEngine->render($BodyTPL, $parse);
+        	$page = Template::renderString($BodyTPL, $parse);
         	Page::display($page, $lang['ctc_title'], false);
         
     }

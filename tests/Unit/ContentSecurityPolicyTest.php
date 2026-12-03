@@ -16,7 +16,7 @@ final class ContentSecurityPolicyTest extends TestCase
         $nonce = ContentSecurityPolicy::nonce();
         self::assertMatchesRegularExpression('~^[A-Za-z0-9+/]{24}$~', $nonce);
         self::assertSame($nonce, ContentSecurityPolicy::nonce());
-        self::assertSame($nonce, Template::engine()->render('{{csp_nonce}}'));
+        self::assertSame($nonce, Template::renderString('{{csp_nonce}}'));
     }
 
     public function testPolicyAllowsOnlyOwnAndNoncedScripts(): void

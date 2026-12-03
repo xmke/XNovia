@@ -12,4 +12,4 @@
 <script src="scripts/actions.js?v={{asset_v}}" defer></script>
 <script src="scripts/admin.js?v={{asset_v}}" defer></script>
 </head>
-<body{{#body_class}} class="{{body_class}}"{{/body_class}}>
+<body{{#if body_class}} class="{{body_class}}"{{/if}}>

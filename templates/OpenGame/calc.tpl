@@ -8,7 +8,7 @@
 <body>
 <form method="POST">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-{{#groups}}
+{{#each groups}}
 <table border="0" cellpadding="2" cellspacing="1" width="90%">
 <tr>
 	<td class="c" style="width: 30%"><b>{{title}}</b></td>
@@ -18,7 +18,7 @@
 	<td class="c" style="width: 15%"><b><span style="color: darkred">Deuterium</span></b></td>
 	<td class="c" style="width: 10%"><b>Points</b></td>
 </tr>
-{{#rows}}
+{{#each rows}}
 <tr>
 	<th style="width: 30%">{{name}}</th>
 	<th style="text-align: center; width: 10%"><input type="text" name="{{field}}[]" value="{{value}}" style="width: 30px;"></th>
@@ -27,14 +27,14 @@
 	<th style="width: 15%"><span style="color: darkred">{{deuterium}}</span></th>
 	<th style="width: 10%">{{points}} ({{share}}%)</th>
 </tr>
-{{/rows}}
+{{/each}}
 <tr>
 	<td colspan="4">&nbsp;</td>
 	<td class="c">Total: </td>
 	<th>{{total}} ({{total_share}}%)</th>
 </tr>
 </table><br />
-{{/groups}}
+{{/each}}
 <input type="submit" name="suma" value="Calculate">
 <input type="submit" name="reset" value="Reset">
 <br /><br />

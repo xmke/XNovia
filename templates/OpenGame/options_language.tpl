@@ -5,12 +5,12 @@
     <tr>
         <th>
             <select id="options-language" name="language">
-                {{#language_options}}<option value="{{code}}" lang="{{code}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/language_options}}
+                {{#each language_options}}<option value="{{code}}" lang="{{code}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
             </select>
         </th>
         <th><input type="submit" value="{{options_language_save}}"></th>
     </tr>
-    {{#language_error}}<tr><th colspan="2" role="alert">{{options_language_error}}</th></tr>{{/language_error}}
-    {{#language_saved}}<tr><th colspan="2" role="status">{{options_language_success}}</th></tr>{{/language_saved}}
+    {{#if language_error}}<tr><th colspan="2" role="alert">{{options_language_error}}</th></tr>{{/if}}
+    {{#if language_saved}}<tr><th colspan="2" role="status">{{options_language_success}}</th></tr>{{/if}}
 </table>
 </form>

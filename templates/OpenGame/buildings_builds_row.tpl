@@ -1,11 +1,11 @@
 
 <tr>
 	<td class="l">
-		<span class="xn-sale-thumb{{#sale}} is-on{{/sale}}">
+		<span class="xn-sale-thumb{{#if sale}} is-on{{/if}}">
 		<a href="index.php?page=infos&gid={{i}}">
 		<img border="0" src="{{skin_path}}gebaeude/{{i}}.gif" align="top" width="120" height="120">
 		</a>
-		{{#sale}}<span class="xn-sale-ribbon">-{{sale}} %</span>{{/sale}}
+		{{#if sale}}<span class="xn-sale-ribbon">-{{sale}} %</span>{{/if}}
 		</span>
 	</td>
 	<td class="l">
@@ -17,13 +17,13 @@
 		{{{rest_price}}}
 	</td>
 	<td class="k">
-	{{#BuildStartOK}}
+	{{#if BuildStartOK}}
 		<form class="xn-link-form" action="index.php?page=buildings" method="post">
             <input type="hidden" name="csrf_token" value="{{csrf_token}}">
             <input type="hidden" name="building" value="{{i}}">
             <button class="xn-link" type="submit" name="cmd" value="insert"><font color="#00FF00">{{BuildClickLabel}}</font></button>
         </form>
-	{{/BuildStartOK}}
+	{{/if}}
 	{{^BuildStartOK}}
 		<font color="#FF0000">{{BuildClickLabel}}</font>
 	{{/BuildStartOK}}

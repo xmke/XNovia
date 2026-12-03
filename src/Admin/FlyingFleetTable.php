@@ -17,7 +17,7 @@ use Xmke\Xnova\View\FleetPopup;
 final class FlyingFleetTable
 {
     public static function render() {
-        global $lang, $MustacheEngine;
+        global $lang;
         $TableTPL     = Template::get('admin/fleet_rows');
         // Owner and target names come with the fleets (one query instead of 2 per fleet).
         $FlyingFleets = Database::query(
@@ -56,7 +56,7 @@ final class FlyingFleetTable
             }
             $Bloc['En_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_end_time']);
 
-            $table .= $MustacheEngine->render( $TableTPL, $Bloc );
+            $table .= Template::renderString($TableTPL, $Bloc );
         }
         return $table;
     }

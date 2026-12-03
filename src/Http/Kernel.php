@@ -22,7 +22,6 @@ use Xmke\Xnova\Game\PlayerPlanets;
 use Xmke\Xnova\Game\Score\Scoreboard;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
-use Xmke\Xnova\View\Template;
 
 /**
  * Front controller: finds the page of the request, prepares the game state and runs it.
@@ -85,13 +84,12 @@ final class Kernel
      */
     public static function boot(Route $route): void
     {
-        global $StartPageGeneration, $MustacheEngine, $game_config, $user, $lang, $IsUserChecked, $planetrow;
+        global $StartPageGeneration, $game_config, $user, $lang, $IsUserChecked, $planetrow;
         global $langInfos, $messfields, $resource, $requirements, $pricelist, $CombatCaps, $ProdGrid, $reslist;
 
         $StartPageGeneration = microtime(true);
         \Xmke\Xnova\Security\Session::start();
         self::defineConstants();
-        $MustacheEngine = Template::engine();
 
         if (!Config::exists()) {
             header('Location: install/');

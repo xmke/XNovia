@@ -15,7 +15,7 @@ final class EmpireController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine, $resource, $reslist;
+        global $user, $lang, $resource, $reslist;
 
         Language::load('imperium');
 

@@ -25,7 +25,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     }
 
     private static function BuildResourcePage( $CurrentUser, $CurrentPlanet ) {
-    	global $lang, $ProdGrid, $resource, $reslist, $game_config, $_POST, $MustacheEngine;
+    	global $lang, $ProdGrid, $resource, $reslist, $game_config, $_POST;
 
     	Language::load('resources');
 
@@ -133,7 +133,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     			$CurrRow['deuterium_type']           = Format::signed( $CurrRow['deuterium_type'] );
     			$CurrRow['energy_type']              = Format::signed( $CurrRow['energy_type']    );
 
-    			$parse['resource_row']              .= $MustacheEngine->render ( $ResourceRowTPL, $CurrRow );
+    			$parse['resource_row']              .= Template::renderString($ResourceRowTPL, $CurrRow );
     		}
     	}
 
@@ -242,7 +242,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     		Database::query('UPDATE {{table}} SET ' . ltrim($SubQry, ', ') . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$productionParameters, $CurrentPlanet['id']]);
     	}
 
-    	$page = $MustacheEngine->render( $ResourceBodyTPL, $parse );
+    	$page = Template::renderString($ResourceBodyTPL, $parse );
 
     	return $page;
     }

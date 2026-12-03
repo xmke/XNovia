@@ -15,7 +15,7 @@ final class MultiController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         Language::load('messages');
         Language::load('system');
@@ -28,7 +28,7 @@ final class MultiController implements \Xmke\Xnova\Http\Controller
             $parse['Declaration']     = $lang['Declaration'] ?? 'Multi-account declaration';
             $parse['DeclarationText'] = $lang['DeclarationText'] ?? 'Explain why the accounts share an internet connection.';
 
-            $page = $MustacheEngine->render(Template::get('multi'), $parse);
+            $page = Template::render('multi', $parse);
             Page::display($page, $lang['messages'] ?? $parse['Declaration']);
 
         }

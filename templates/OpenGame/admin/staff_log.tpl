@@ -3,8 +3,8 @@
 		<h3>{{gm_log_title}} <span class="adm-muted">({{list_total}})</span></h3>
 		<form class="adm-search" action="index.php" method="get">
 			<input type="hidden" name="page" value="admin/staff_log">
-			<select name="staff"><option value="">{{gm_log_all_staff}}</option>{{#staff_names}}<option value="{{name}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/staff_names}}</select>
-			<select name="action"><option value="">{{gm_log_all_actions}}</option>{{#actions}}<option value="{{code}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/actions}}</select>
+			<select name="staff"><option value="">{{gm_log_all_staff}}</option>{{#each staff_names}}<option value="{{name}}"{{#if selected}} selected{{/if}}>{{name}}</option>{{/each}}</select>
+			<select name="action"><option value="">{{gm_log_all_actions}}</option>{{#each actions}}<option value="{{code}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>
 			<input type="search" name="q" value="{{search}}" placeholder="{{gm_log_target}}">
 			<input type="submit" value="{{adm_pg_search}}">
 		</form>
@@ -12,9 +12,9 @@
 	<div class="adm-table-wrap">
 	<table class="adm-table">
 	<thead><tr>
-		<th><a class="{{#sort.created_at.active}}is-sorted{{/sort.created_at.active}}" href="{{sort.created_at.url}}">{{gm_date}} {{sort.created_at.arrow}}</a></th>
-		<th><a class="{{#sort.staff.active}}is-sorted{{/sort.staff.active}}" href="{{sort.staff.url}}">{{gm_log_staff}} {{sort.staff.arrow}}</a></th>
-		<th><a class="{{#sort.action.active}}is-sorted{{/sort.action.active}}" href="{{sort.action.url}}">{{gm_log_action}} {{sort.action.arrow}}</a></th>
+		<th><a class="{{#if sort.created_at.active}}is-sorted{{/if}}" href="{{sort.created_at.url}}">{{gm_date}} {{sort.created_at.arrow}}</a></th>
+		<th><a class="{{#if sort.staff.active}}is-sorted{{/if}}" href="{{sort.staff.url}}">{{gm_log_staff}} {{sort.staff.arrow}}</a></th>
+		<th><a class="{{#if sort.action.active}}is-sorted{{/if}}" href="{{sort.action.url}}">{{gm_log_action}} {{sort.action.arrow}}</a></th>
 		<th>{{gm_log_target}}</th>
 		<th>{{gm_log_details}}</th>
 		<th>IP</th>

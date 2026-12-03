@@ -6,7 +6,7 @@
 	<th><span style="color:#ffffff">{{{energy_type}}}</span></th>
 	<th>
 		<select name="{{name}}" size="1">
-		{{#options}}<option value="{{value}}"{{#selected}} selected="selected"{{/selected}}>{{value}}%</option>{{/options}}
+		{{#each options}}<option value="{{value}}"{{#if selected}} selected="selected"{{/if}}>{{value}}%</option>{{/each}}
 		</select>
 	</th>
 </tr>

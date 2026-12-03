@@ -17,7 +17,7 @@ final class RandomPlayersController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         /**
          * Admin tool: create random players (planets, buildings, research, fleets, defenses).
@@ -58,7 +58,7 @@ final class RandomPlayersController implements \Xmke\Xnova\Http\Controller
             Page::adminMessage(\Xmke\Xnova\View\Template::render('admin/lines', ['lines' => $lines]), $lang['rnd_title'], 'lime');
         }
 
-        Page::display($MustacheEngine->render(Template::get('admin/random_players'), $parse), $lang['rnd_title'], false, true);
+        Page::display(Template::render('admin/random_players', $parse), $lang['rnd_title'], false, true);
         
     }
 }

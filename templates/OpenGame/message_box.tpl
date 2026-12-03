@@ -4,11 +4,11 @@
 <tr>
 	<td class="c" colspan="2">{{{title}}}</td>
 </tr><tr>
-{{#two_lines}}
+{{#if two_lines}}
 	<th colspan="2">{{{message}}}</th>
 </tr><tr>
 	<th colspan="2" align="center"><input type="submit" value="{{button}}"></th>
-{{/two_lines}}
+{{/if}}
 {{^two_lines}}
 	<th colspan="2">{{{message}}}<input type="submit" value="{{button}}"></th>
 {{/two_lines}}

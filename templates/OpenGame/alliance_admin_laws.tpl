@@ -1,7 +1,7 @@
 <br>
 <table width="519"><tr><td class="c" colspan="11">{{{Configure_laws}}}</td></tr>
 {{^has_ranks}}<th>{{There_is_not_range}}</th>{{/has_ranks}}
-{{#has_ranks}}
+{{#if has_ranks}}
 <br>
 <form action="index.php?page=alliance&amp;mode=admin&amp;edit=rights" method="POST">
 	<tr>
@@ -17,22 +17,22 @@
 	  <th><img src="images/r8.png"></th>
 	  <th><img src="images/r9.png"></th>
 	</tr>
-{{#ranks}}
+{{#each ranks}}
 <br>
 	<tr>
-	  <th><a href="index.php?page=alliance&amp;mode=admin&amp;edit=rights&amp;d={{a}}&amp;{{csrf_query}}"><img src="{{skin_path}}pic/abort.gif" alt="{{delete_alt}}" border="0"></a></th>
+	  <th><a href="index.php?page=alliance&amp;mode=admin&amp;edit=rights&amp;d={{a}}&amp;{{../csrf_query}}"><img src="{{../skin_path}}pic/abort.gif" alt="{{../delete_alt}}" border="0"></a></th>
 	  <th>&nbsp;{{name}}&nbsp;</th>
 	  <input type="hidden" name="id[]" value="{{a}}">
-	  {{#rights}}<th>{{#locked}}<b>-</b>{{/locked}}{{^locked}}<input type="checkbox" name="u{{a}}r{{index}}"{{#checked}} checked="checked"{{/checked}}>{{/locked}}</th>{{/rights}}
+	  {{#each rights}}<th>{{#if locked}}<b>-</b>{{/if}}{{^locked}}<input type="checkbox" name="u{{../a}}r{{index}}"{{#if checked}} checked="checked"{{/if}}>{{/locked}}</th>{{/each}}
 	  </tr>
 	<tr>
-{{/ranks}}
+{{/each}}
 <br>
 <tr>
 	  <th colspan="11"><input type="submit" value="{{{Save}}}"></th>
 	</tr>
 </form>
-{{/has_ranks}}
+{{/if}}
 </table>
 
 <br>

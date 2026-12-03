@@ -15,5 +15,5 @@
 <tr height="20">
 	<td class="c" colspan="2">{{fl_title}}</td>
 </tr>
-<tr height="20">{{#ships}}<th>{{name}}</th><th>{{count}}</th>{{/ships}}</tr>
+<tr height="20">{{#each ships}}<th>{{name}}</th><th>{{count}}</th>{{/each}}</tr>
 </table>

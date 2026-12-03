@@ -1,1 +1,1 @@
-{{#to}}{{{nfo_rf_again}}} {{name}} <font color="#00ff00">{{value}}</font><br>{{/to}}{{#from}}{{{nfo_rf_from}}} {{name}} <font color="#ff0000">{{value}}</font><br>{{/from}}
+{{#each to}}{{{../nfo_rf_again}}} {{name}} <font color="#00ff00">{{value}}</font><br>{{/each}}{{#each from}}{{{../nfo_rf_from}}} {{name}} <font color="#ff0000">{{value}}</font><br>{{/each}}

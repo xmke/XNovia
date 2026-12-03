@@ -37,45 +37,45 @@
 <form class="xn-sales" action="index.php?page=admin/sales" method="post">
 	<div class="xn-sales-head">
 		<p>{{explain}}</p>
-		<span class="xn-sales-status{{#running}} is-on{{/running}}">{{status}}</span>
-		{{#saved}}<span class="xn-sales-saved">{{adm_sales_saved}}</span>{{/saved}}
-		{{#error}}<p class="xn-sales-error">{{error}}</p>{{/error}}
+		<span class="xn-sales-status{{#if running}} is-on{{/if}}">{{status}}</span>
+		{{#if saved}}<span class="xn-sales-saved">{{adm_sales_saved}}</span>{{/if}}
+		{{#if error}}<p class="xn-sales-error">{{error}}</p>{{/if}}
 		<div class="xn-sales-settings">
 			<label class="xn-sales-setting">
 				<span>{{adm_sales_end_label}}</span>
 				<input type="datetime-local" name="ends_at" value="{{ends_at}}" min="{{min_date}}">
 			</label>
-			<label class="xn-sales-setting xn-sales-all{{#all_active}} is-on{{/all_active}}" data-sales-all>
+			<label class="xn-sales-setting xn-sales-all{{#if all_active}} is-on{{/if}}" data-sales-all>
 				<span>{{adm_sales_all}}</span>
 				<span>-<input type="number" name="sale[all]" value="{{all_discount}}" min="0" max="{{max}}" step="1" data-sales-all-input> %</span>
 				<small>{{adm_sales_all_explain}}</small>
 			</label>
 		</div>
-		<span class="xn-sales-summary{{#active_count}} is-on{{/active_count}}" data-sales-summary data-template="{{active_template}}">{{active_label}}</span>
+		<span class="xn-sales-summary{{#if active_count}} is-on{{/if}}" data-sales-summary data-template="{{active_template}}">{{active_label}}</span>
 	</div>
-{{#groups}}
+{{#each groups}}
 	<div class="xn-sales-group" data-sales-group>
 		<div class="xn-sales-group-head">
-			<span>{{title}}<span class="xn-sales-count" data-sales-count>{{#active}}({{active}}){{/active}}</span></span>
+			<span>{{title}}<span class="xn-sales-count" data-sales-count>{{#if active}}({{active}}){{/if}}</span></span>
 			<span class="xn-sales-bulk">
-				{{adm_sales_whole_type}} :
-				<input type="number" min="0" max="{{max}}" step="1" value="0" data-sales-bulk-value> %
-				<input type="button" value="{{adm_sales_apply}}" data-sales-bulk>
+				{{../adm_sales_whole_type}} :
+				<input type="number" min="0" max="{{../max}}" step="1" value="0" data-sales-bulk-value> %
+				<input type="button" value="{{../adm_sales_apply}}" data-sales-bulk>
 			</span>
 		</div>
 		<div class="xn-sales-grid">
-{{#rows}}
-			<label class="xn-sales-card{{#active}} is-on{{/active}}" data-sales-card>
+{{#each rows}}
+			<label class="xn-sales-card{{#if active}} is-on{{/if}}" data-sales-card>
 				<span class="xn-sales-ribbon" data-sales-ribbon{{^active}} hidden{{/active}}>-{{discount}} %</span>
 				<img src="{{image}}" alt="" width="90" height="90" loading="lazy">
 				<span class="xn-sales-name">{{name}}</span>
-				<span class="xn-sales-field">-<input type="number" name="sale[{{key}}]" value="{{discount}}" min="0" max="{{max}}" step="1" data-sales-input> %</span>
-				<span class="xn-sales-state" data-sales-state data-off="{{adm_sales_off}}">{{#active}}-{{discount}} %{{/active}}{{^active}}{{adm_sales_off}}{{/active}}</span>
+				<span class="xn-sales-field">-<input type="number" name="sale[{{key}}]" value="{{discount}}" min="0" max="{{../../max}}" step="1" data-sales-input> %</span>
+				<span class="xn-sales-state" data-sales-state data-off="{{../../adm_sales_off}}">{{#if active}}-{{discount}} %{{/if}}{{^active}}{{../../adm_sales_off}}{{/active}}</span>
 			</label>
-{{/rows}}
+{{/each}}
 		</div>
 	</div>
-{{/groups}}
+{{/each}}
 	<div class="xn-sales-actions">
 		<input type="submit" value="{{adm_sales_save}}">
 		<input type="submit" name="reset" value="{{adm_sales_reset}}">

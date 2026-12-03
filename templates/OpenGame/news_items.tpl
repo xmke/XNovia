@@ -1,1 +1,1 @@
-{{#items}}<div class="xn-news is-{{level}}">{{#title}}<strong>{{title}}</strong>{{/title}}{{#title_br}}<br>{{/title_br}}{{#lines}}{{#br}}<br />{{/br}}{{text}}{{/lines}}</div>{{/items}}
+{{#each items}}<div class="xn-news is-{{level}}">{{#if title}}<strong>{{title}}</strong>{{/if}}{{#if title_br}}<br>{{/if}}{{#each lines}}{{#if br}}<br />{{/if}}{{text}}{{/each}}</div>{{/each}}

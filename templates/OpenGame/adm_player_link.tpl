@@ -1,1 +1,1 @@
-{{#id}}<a href="index.php?page=admin/player&amp;id={{id}}">{{name}}</a>{{/id}}{{^id}}{{name}}{{/id}}
+{{#if id}}<a href="index.php?page=admin/player&amp;id={{id}}">{{name}}</a>{{/if}}{{^id}}{{name}}{{/id}}

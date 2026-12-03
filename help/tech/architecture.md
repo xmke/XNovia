@@ -20,7 +20,7 @@ browser ──► index.php ──► Http\Kernel::run()
                               │    ├─ DueEvents → FleetProcessor / MissileImpacts   fleets and missiles that arrived
                               │    ├─ Scoreboard::refreshRanks() ranks every few minutes
                               │    └─ PlanetSelection           current planet / moon, resource update
-                              └─ new <Controller>()->handle()   builds the page with Mustache
+                              └─ new <Controller>()->handle()   builds the page with LightnCandy
 ```
 
 * `index.php` is the only PHP script reachable at the root. A page is `index.php?page=<name>`;
@@ -76,7 +76,7 @@ a page:
 | `includes/vars.php` | Builds the legacy globals (`$resource`, `$pricelist`, `$reslist`, `$requeriments`, `$CombatCaps`, `$ProdGrid`) from the data files. |
 | `includes/databaseinfos.php` | `CREATE TABLE` statements and default settings used by the installer. |
 | `install/` | Web installer (loopback only), `cli.php` (unattended install and migrations), `backup.php`, older migration scripts. |
-| `templates/OpenGame` | Mustache templates (`*.tpl`), `admin/` for the administration. |
+| `templates/OpenGame` | Handlebars templates (`*.tpl`, compiled by LightnCandy), `admin/` for the administration. |
 | `language/{en,fr,it}` | Texts as PHP arrays (`*.mo` files despite the extension). |
 | `scripts/` | Browser scripts (vanilla JavaScript, no build step). |
 | `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; the skin in use is the folder named by `DEFAULT_SKINPATH` (`skins/epicblue/`, see [development.md](development.md#skin)). |
@@ -100,16 +100,19 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
 
 ### Views
 
-* Templates are Mustache files read by `View\Template::get()`, which stores a minified copy
+* Templates are Handlebars files read by `View\Template::get()`, which stores a minified copy
   (`View\HtmlMinifier`) in `cache/<name>.tpl.cache` and rebuilds it when the source file is newer. Define
   `NO_TEMPLATE_CACHE` to bypass the cache for a page (used by the work-in-progress `galaxy2` page).
-  The Mustache engine (`View\Template::engine()`) keeps the compiled templates as PHP classes in
-  `cache/mustache` (file name = hash of the template source and of the compilation options), so
-  OPcache serves them instead of a compilation per request; without a writable folder it compiles
-  on each request.
+  LightnCandy compiles each template once to a PHP closure kept in `cache/templates` (file name =
+  hash of the minified source and of the compilation settings), so OPcache serves it instead of a
+  compilation per request; a renderer is reused by every later render of the same request. Without a
+  writable folder templates are compiled on each request. Templates read names from the current
+  context only (no Mustache lookup through the enclosing contexts) and say what each block does
+  (`{{#if}}`, `{{#each}}`, `{{#with}}`): see [development.md](development.md#templates).
+  `View\TemplateRuntime` keeps PHP's truth (`"0"` is false) and does not escape existing entities again.
 * `View\Page::display()` wraps the page body with the layout (top bar, left menu) and adds the CSRF
   token to every rendered `<form>`.
-* The `{{asset_v}}` Mustache helper appends a version derived from the file modification time to
+* The `{{asset_v}}` value (added to the data of every template) appends a version derived from the file modification time to
   scripts and style sheets, so browsers reload them after an update.
 * Texts come from `$lang`, filled by `Common\Language::load('<file>')` from
   `language/<code>/<file>.mo`.
@@ -117,7 +120,7 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
 ### Legacy globals
 
 Controllers still read the state prepared by the kernel from globals: `$user`, `$planetrow`,
-`$lang`, `$game_config`, `$resource`, `$pricelist`, `$reslist`, `$MustacheEngine`. New code should
+`$lang`, `$game_config`, `$resource`, `$pricelist`, `$reslist`. New code should
 receive what it needs as parameters; the globals are kept to avoid rewriting every page at once.
 
 Files migrated from the legacy code base keep PHP's coercive typing (no `strict_types`) because

@@ -17,7 +17,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         $searchtext = is_string($_POST['searchtext'] ?? null) ? $_POST['searchtext'] : '';
         $type = $_POST['type'] ?? '';
@@ -70,11 +70,11 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
                     $result['write_a_messege'] = $lang['write_a_messege'];
                 }
                 $result['ally_url_tag'] = rawurlencode($result['ally_tag'] ?? '');
-                $resultList .= $MustacheEngine->render($row, $result);
+                $resultList .= Template::renderString($row, $result);
             }
             if ($resultList !== '') {
                 $lang['result_list'] = $resultList;
-                $search_results = $MustacheEngine->render($table, $lang);
+                $search_results = Template::renderString($table, $lang);
             }
         }
 
@@ -85,7 +85,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
         $lang['searchtext'] = $searchtext;
         $lang['search_results'] = $search_results;
         //esto es algo repetitivo ... w
-        $page = $MustacheEngine->render(Template::get('search_body'), $lang);
+        $page = Template::render('search_body', $lang);
         Page::display($page,$lang['Search']);
     }
 }

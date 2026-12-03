@@ -13,7 +13,7 @@ final class TechtreeController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $planetrow, $lang, $MustacheEngine, $resource, $requirements;
+        global $user, $planetrow, $lang, $resource, $requirements;
 
         $HeadTpl = Template::get('techtree_head');
         	$RowTpl  = Template::get('techtree_row');
@@ -26,7 +26,7 @@ final class TechtreeController implements \Xmke\Xnova\Http\Controller
         		$parse['tt_name'] = $ElementName;
         		if (!isset($resource[$Element])) {
         			$parse['Requirements']  = $lang['Requirements'];
-        			$page                  .= $MustacheEngine->render($HeadTpl, $parse);
+        			$page                  .= Template::renderString($HeadTpl, $parse);
         		} else {
         			if (isset($requirements[$Element])) {
         				$parse['required_list'] = [];
@@ -46,12 +46,12 @@ final class TechtreeController implements \Xmke\Xnova\Http\Controller
         				$parse['tt_detail']     = false;
         			}
         			$parse['tt_info']   = $Element;
-        			$page              .= $MustacheEngine->render($RowTpl, $parse);
+        			$page              .= Template::renderString($RowTpl, $parse);
         		}
         	}
 
         	$parse['techtree_list'] = $page;
-        	$page                   = $MustacheEngine->render(Template::get('techtree_body'), $parse);
+        	$page                   = Template::render('techtree_body', $parse);
 
         	Page::display($page, $lang['Tech']);
         

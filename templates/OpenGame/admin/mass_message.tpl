@@ -1,1 +1,1 @@
-<font color="{{color}}"><b>{{#lines}}{{#br}}<br />{{/br}}{{text}}{{/lines}}</b></font>
+<font color="{{color}}"><b>{{#each lines}}{{#if br}}<br />{{/if}}{{text}}{{/each}}</b></font>

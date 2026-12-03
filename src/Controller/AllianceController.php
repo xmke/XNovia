@@ -23,7 +23,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         // Request parameters (0 / '' when absent).
         $sort1 = intval($_GET['sort1'] ?? 0);
@@ -149,7 +149,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         				str_replace('%s', htmlspecialchars($newTag), $lang['alliance_has_been_maked']), "", $lang['Ok'], true);
         		} else {
-        			$page .= $MustacheEngine->render(Template::get('alliance_make'), $lang);
+        			$page .= Template::render('alliance_make', $lang);
         		}
 
         		Page::display($page, $lang['make_alliance']);
@@ -159,7 +159,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         		$parse = $lang;
         		$lang['searchtext'] = Html::escape($_POST['searchtext'] ?? '');
-        		$page = $MustacheEngine->render(Template::get('alliance_searchform'), $lang);
+        		$page = Template::render('alliance_searchform', $lang);
 
         		if ($_POST) { // Same search as index.php?page=search
         			// searchtext
@@ -212,7 +212,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		$parse['text_apply'] = Html::escape($text_apply);
         		$parse['Write_to_alliance'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Write_to_alliance']);
 
-        		$page = $MustacheEngine->render(Template::get('alliance_applyform'), $parse);
+        		$page = Template::render('alliance_applyform', $parse);
 
         		Page::display($page, $lang['Write_to_alliance']);
         	}
@@ -227,17 +227,17 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Canceled_a_request_text']);
         			$lang['button_text'] = $lang['Ok'];
-        			$page = $MustacheEngine->render(Template::get('alliance_apply_waitform'), $lang);
+        			$page = Template::render('alliance_apply_waitform', $lang);
         		} else {
         			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Waiting_a_request_text']);
         			$lang['button_text'] = $lang['Delete_apply'];
-        			$page = $MustacheEngine->render(Template::get('alliance_apply_waitform'), $lang);
+        			$page = Template::render('alliance_apply_waitform', $lang);
         		}
 
         		Page::display($page, $lang['Your_request']);
         	} else { // View for players without an alliance
         		// Default view: no application and no alliance
-        		$page .= $MustacheEngine->render(Template::get('alliance_defaultmenu'), $lang);
+        		$page .= Template::render('alliance_defaultmenu', $lang);
         		Page::display($page, $lang['alliance']);
         	}
         }
@@ -372,7 +372,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			else
         				$u['ally_register_time'] = "-";
 
-        			$page_list .= $MustacheEngine->render($template, $u);
+        			$page_list .= Template::renderString($template, $u);
         		}
         		// Update the sort link.
         		if ($sort2 == 1) {
@@ -392,7 +392,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		$parse['s'] = $s;
         		$parse['list'] = $page_list;
 
-        		$page .= $MustacheEngine->render(Template::get('alliance_memberslist_table'), $parse);
+        		$page .= Template::render('alliance_memberslist_table', $parse);
 
         		Page::display($page, $lang['Members_list']);
         	}
@@ -664,7 +664,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		$lang['Transfer_alliance'] = MessageBox::form($lang['ally_transfer_title'], "", "index.php?page=alliance&mode=admin&edit=give", $lang['Continue']);
         		$lang['Disolve_alliance'] = MessageBox::form("Dissoudre L'alliance", "", "index.php?page=alliance&mode=admin&edit=exit", $lang['Continue']);
 
-        		$page .= $MustacheEngine->render(Template::get('alliance_admin'), $lang);
+        		$page .= Template::render('alliance_admin', $lang);
         		Page::display($page, $lang['Alliance_admin']);
         	}
 
@@ -782,7 +782,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				$f['You_are_sure_want_kick_to'] = str_replace("%s", Html::escape($u['username']), $lang['You_are_sure_want_kick_to']);
         				$f['id'] = $u['id'];
                         $f['csrf_token'] = Csrf::token();
-        				$u["functions"] = $MustacheEngine->render($f_template, $f);
+        				$u["functions"] = Template::renderString($f_template, $f);
         			} else {
         				$u["functions"] = '';
         			}
@@ -793,7 +793,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				$u['ally_range'] = '';
         			}
         			$u['ally_register_time'] = date("Y-m-d h:i:s", $u['ally_register_time']);
-        			$page_list .= $MustacheEngine->render($template, $u);
+        			$page_list .= Template::renderString($template, $u);
         			if ($rank == $u['id']) {
         				$r['Rank_for'] = str_replace("%s", $u['username'], $lang['Rank_for']);
         				$r['ranks'] = [];
@@ -821,7 +821,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         		$lang['memberslist'] = $page_list;
         		$lang['s'] = $s;
-        		$page .= $MustacheEngine->render(Template::get('alliance_admin_members_table'), $lang);
+        		$page .= Template::render('alliance_admin_members_table', $lang);
 
         		Page::display($page, $lang['Members_administrate']);
         		// Action 9 changes the alliance tag.
@@ -872,7 +872,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			// Application submission date.
         			$r['time'] = date("Y-m-d h:i:s", $r['ally_register_time']);
         			$r['username'] = Html::escape($r['username']);
-        			$parse['list'] .= $MustacheEngine->render($row, $r);
+        			$parse['list'] .= Template::renderString($row, $r);
         			$i++;
         		}
         		// When displaying the selected application.
@@ -880,7 +880,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			// Application details.
         			$s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
         			// Application form.
-        			$parse['request'] = $MustacheEngine->render(Template::get('alliance_admin_request_form'), $s + ['csrf_token' => Csrf::token()] + $lang);
+        			$parse['request'] = Template::render('alliance_admin_request_form', $s + ['csrf_token' => Csrf::token()] + $lang);
         		} else {
         			$parse['request'] = '';
         		}
@@ -890,7 +890,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         		$parse['There_is_hanging_request'] = str_replace('%n', $i, $lang['There_is_hanging_request']);
 
-        		$page = $MustacheEngine->render(Template::get('alliance_admin_request_table'), $parse);
+        		$page = Template::render('alliance_admin_request_table', $parse);
         		Page::display($page, $lang['Check_the_requests']);
         	}
 
@@ -915,7 +915,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		$parse['Change']             = $lang['Change'];
         		$parse['name']               = 'newname';
         		$parse['Return_to_overview'] = $lang['Return_to_overview'];
-        		$page .= $MustacheEngine->render(Template::get('alliance_admin_rename'), $parse);
+        		$page .= Template::render('alliance_admin_rename', $parse);
         		Page::display($page, $lang['Alliance_admin']);
 
         	}
@@ -943,7 +943,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		$parse['Change']             = $lang['Change'];
         		$parse['name']               = 'newtag';
         		$parse['Return_to_overview'] = $lang['Return_to_overview'];
-        		$page .= $MustacheEngine->render(Template::get('alliance_admin_rename'), $parse);
+        		$page .= Template::render('alliance_admin_rename', $parse);
         		Page::display($page, $lang['Alliance_admin']);
         	}
 

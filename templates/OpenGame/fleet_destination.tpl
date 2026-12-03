@@ -1,4 +1,4 @@
-{{#not_enough}}{{fl_noenought}}{{/not_enough}}
+{{#if not_enough}}{{fl_noenought}}{{/if}}
 <script src="scripts/fleets.js?v={{asset_v}}"></script>
 <script nonce="{{csp_nonce}}">
 function getStorageFaktor() {
@@ -6,12 +6,12 @@ function getStorageFaktor() {
 }
 </script>
 <form action="index.php?page=fleet_mission" method="post">
-{{#ships}}
+{{#each ships}}
 <input type="hidden" name="consumption{{id}}" value="{{consumption}}" />
 <input type="hidden" name="speed{{id}}" value="{{speed}}" />
 <input type="hidden" name="capacity{{id}}" value="{{capacity}}" />
 <input type="hidden" name="ship{{id}}" value="{{count}}" />
-{{/ships}}
+{{/each}}
 <input type="hidden" name="speedallsmin" value="{{speed_min}}" />
 <input type="hidden" name="usedfleet" value="{{used_fleet}}" />
 <input type="hidden" name="thisgalaxy" value="{{this_galaxy}}" />
@@ -37,9 +37,9 @@ function getStorageFaktor() {
 		<input name="system" size="3" maxlength="3" data-change="shortInfo" data-keyup="shortInfo" value="{{system}}" />
 		<input name="planet" size="3" maxlength="2" data-change="shortInfo" data-keyup="shortInfo" value="{{planet}}" />
 		<select name="planettype" data-change="shortInfo" data-keyup="shortInfo">
-			<option value="1"{{#type_planet}} selected{{/type_planet}}>{{fl_planet}} </option>
-			<option value="2"{{#type_debris}} selected{{/type_debris}}>{{fl_ruins}} </option>
-			<option value="3"{{#type_moon}} selected{{/type_moon}}>{{fl_moon}} </option>
+			<option value="1"{{#if type_planet}} selected{{/if}}>{{fl_planet}} </option>
+			<option value="2"{{#if type_debris}} selected{{/if}}>{{fl_ruins}} </option>
+			<option value="3"{{#if type_moon}} selected{{/if}}>{{fl_moon}} </option>
 		</select>
 	</th>
 </tr>
@@ -47,7 +47,7 @@ function getStorageFaktor() {
 	<th>{{fl_speed}}</th>
 	<th>
 		<select name="speed" data-change="shortInfo" data-keyup="shortInfo">
-			{{#speeds}}<option value="{{value}}">{{percent}}</option>{{/speeds}}
+			{{#each speeds}}<option value="{{value}}">{{percent}}</option>{{/each}}
 		</select> %
 	</th>
 </tr>
@@ -70,9 +70,9 @@ function getStorageFaktor() {
 <tr height="20">
 	<td colspan="2" class="c">{{fl_shortcut}} <a href="index.php?page=fleetshortcut">{{fl_shortlnk}}</a></td>
 </tr>
-{{#has_shortcuts}}
-{{#shortcuts}}<tr height="20">{{#cells}}<th><a href="#" data-click="setTarget shortInfo" data-args="[{{galaxy}},{{system}},{{planet}},{{type}}]">{{name}} {{galaxy}}:{{system}}:{{planet}} {{label}}</a></th>{{/cells}}{{#pad}}<th></th>{{/pad}}</tr>{{/shortcuts}}
-{{/has_shortcuts}}
+{{#if has_shortcuts}}
+{{#each shortcuts}}<tr height="20">{{#each cells}}<th><a href="#" data-click="setTarget shortInfo" data-args="[{{galaxy}},{{system}},{{planet}},{{type}}]">{{name}} {{galaxy}}:{{system}}:{{planet}} {{label}}</a></th>{{/each}}{{#if pad}}<th></th>{{/if}}</tr>{{/each}}
+{{/if}}
 {{^has_shortcuts}}
 <tr height="20">
 	<th colspan="2">{{fl_noshortc}}</th>
@@ -81,9 +81,9 @@ function getStorageFaktor() {
 <tr height="20">
 	<td colspan="2" class="c">{{fl_myplanets}}</td>
 </tr>
-{{#has_colonies}}
-{{#colonies}}<tr height="20">{{#cells}}<th><a href="#" data-click="setTarget shortInfo" data-args="[{{galaxy}},{{system}},{{planet}},{{type}}]">{{name}} {{galaxy}}:{{system}}:{{planet}}</a></th>{{/cells}}{{#pad}}<th>&nbsp;</th>{{/pad}}</tr>{{/colonies}}
-{{/has_colonies}}
+{{#if has_colonies}}
+{{#each colonies}}<tr height="20">{{#each cells}}<th><a href="#" data-click="setTarget shortInfo" data-args="[{{galaxy}},{{system}},{{planet}},{{type}}]">{{name}} {{galaxy}}:{{system}}:{{planet}}</a></th>{{/each}}{{#if pad}}<th>&nbsp;</th>{{/if}}</tr>{{/each}}
+{{/if}}
 {{^has_colonies}}
 <tr height="20"><th colspan="2">{{fl_nocolonies}}</th></tr>
 {{/has_colonies}}

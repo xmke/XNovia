@@ -1,1 +1,1 @@
-{{{text}}}{{#has_reason}}<br><br>{{#reason}}{{#br}}<br />{{/br}}{{text}}{{/reason}}{{/has_reason}}
+{{{text}}}{{#if has_reason}}<br><br>{{#each reason}}{{#if br}}<br />{{/if}}{{text}}{{/each}}{{/if}}

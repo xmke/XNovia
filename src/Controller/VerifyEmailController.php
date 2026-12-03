@@ -19,7 +19,7 @@ final class VerifyEmailController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         $account = Account::current();
         $notice = '';
@@ -63,7 +63,7 @@ final class VerifyEmailController implements \Xmke\Xnova\Http\Controller
             }
         }
 
-        $page = $MustacheEngine->render(Template::get('verify_email'), $lang + [
+        $page = Template::render('verify_email', $lang + [
             'csrf_token' => Csrf::token(), 'email' => $account['email'], 'verified' => $verified, 'notice' => $notice,
         ]);
         Page::display($page, $lang['email_verify_heading'] ?? 'Email', false);

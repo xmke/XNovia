@@ -17,7 +17,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $game_config, $MustacheEngine;
+        global $user, $lang, $game_config;
 
         Language::load('options');
 
@@ -61,7 +61,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         $parse['language_error'] = $languageError;
         $parse['language_saved'] = !empty($_SESSION['options_language_saved']);
         unset($_SESSION['options_language_saved']);
-        $parse['language_form'] = $MustacheEngine->render(Template::get('options_language'), $parse);
+        $parse['language_form'] = Template::render('options_language', $parse);
 
         $parse['opt_usern_data'] = $user['username'];
         $parse['opt_probe_data'] = $user['spy_probe_count'];
@@ -81,7 +81,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         $parse['vacation_until'] = date('d.m.Y G:i:s', (int) $user['vacation_until']);
         $parse['vacation_can_exit'] = (int) $user['vacation_until'] <= time();
         $template = $user['vacation_mode'] ? 'options_body_vmode' : 'options_body';
-        Page::display($MustacheEngine->render(Template::get($template), $parse), $lang['Options'], false);
+        Page::display(Template::renderString(Template::get($template), $parse), $lang['Options'], false);
         
     }
 

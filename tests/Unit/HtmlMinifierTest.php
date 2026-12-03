@@ -44,7 +44,7 @@ final class HtmlMinifierTest extends TestCase
             }
             $source = (string) file_get_contents($file->getPathname());
             $minified = HtmlMinifier::minify($source);
-            Template::engine()->loadTemplate($minified);
+            Template::compile($minified);
             preg_match_all('~<script\b[^>]*>.*?</script>~is', $source, $scripts);
             foreach ($scripts[0] as $script) {
                 self::assertStringContainsString($script, $minified, $file->getFilename());

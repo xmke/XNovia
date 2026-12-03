@@ -30,10 +30,10 @@
 	<th>{{capacity_pt}}&nbsp;{{nfo_units}}</th>
 </tr><tr>
 	<th>{{nfo_base_speed}}</th>
-	<th>{{base_speed}} {{#upd_speed}}<font color="yellow">({{upd_speed}})</font>{{/upd_speed}}</th>
+	<th>{{base_speed}} {{#if upd_speed}}<font color="yellow">({{upd_speed}})</font>{{/if}}</th>
 </tr><tr>
 	<th>{{nfo_consumption}}</th>
-	<th>{{base_conso}} {{#upd_conso}}<font color="yellow">({{upd_conso}})</font>{{/upd_conso}}</th>
+	<th>{{base_conso}} {{#if upd_conso}}<font color="yellow">({{upd_conso}})</font>{{/if}}</th>
 </tr>
 </tbody>
 </table>

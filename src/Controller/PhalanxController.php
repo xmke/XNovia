@@ -18,7 +18,7 @@ final class PhalanxController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $planetrow, $lang, $MustacheEngine, $resource;
+        global $user, $planetrow, $lang, $resource;
 
         Language::load('overview');
         	Language::load('phalanx');
@@ -128,7 +128,7 @@ final class PhalanxController implements \Xmke\Xnova\Http\Controller
         		}
 
         		$parse['phl_fleets_table'] = $Fleets;
-        		$page = $MustacheEngine->render( $PageTPL, $parse );
+        		$page = Template::renderString($PageTPL, $parse );
         	}
 
         	Page::display($page, $lang['sys_phalanx'], false);

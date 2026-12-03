@@ -30,7 +30,7 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     }
 
     private static function ShowOfficerPage( &$CurrentUser ) {
-    	global $lang, $resource, $reslist, $MustacheEngine;
+    	global $lang, $resource, $reslist;
 
     	Language::load('officers');
 
@@ -90,7 +90,7 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     		$parse['title'] = $lang['Officer'];
     		$parse['mes']   = $Message;
 
-    		$page           = $MustacheEngine->render( $MessTPL, $parse);
+    		$page           = Template::renderString($MessTPL, $parse);
     	} else {
     		// Officer list
     		$PageTPL = Template::get('officers_body');
@@ -113,10 +113,10 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     					$bloc['off_buy']    = false;
     					$bloc['off_link']   = $lang['Maxlvl'];
     				}
-    				$parse['disp_off_tbl'] .= $MustacheEngine->render( $RowsTPL, $bloc );
+    				$parse['disp_off_tbl'] .= Template::renderString($RowsTPL, $bloc );
     			}
     		}
-    		$page           = $MustacheEngine->render( $PageTPL, $parse);
+    		$page           = Template::renderString($PageTPL, $parse);
     	}
 
     	return $page;

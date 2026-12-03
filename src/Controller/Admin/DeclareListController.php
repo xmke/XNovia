@@ -17,7 +17,7 @@ final class DeclareListController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
         		Language::load('admin/interface');
@@ -54,12 +54,12 @@ final class DeclareListController implements \Xmke\Xnova\Http\Controller
         			$Bloc['adm_ul_data_regd']   = stripslashes($u['reason']);
 
 
-        			$parse['adm_ul_table']     .= $MustacheEngine->render( $RowsTPL, $Bloc );
+        			$parse['adm_ul_table']     .= Template::renderString($RowsTPL, $Bloc );
         			$i++;
         		}
         		$parse['adm_ul_count'] = $i;
 
-        		$page = $MustacheEngine->render( $PageTPL, $parse );
+        		$page = Template::renderString($PageTPL, $parse );
         		Page::display($page, $lang['adm_declare_list_title'], false, true);
         	} else {
         		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);

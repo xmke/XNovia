@@ -14,12 +14,12 @@ new_win.focus();
 	<th>{{head_count}}</th>
 	<th>{{head_total}}</th>
 </tr>
-{{#categories}}
+{{#each categories}}
 <tr>
 	<th colspan="3"><a href="index.php?page=messages&amp;mode=show&amp;messcat={{type}} "><font color="#FFFFFF">{{label}}</font></a></th>
 	<th><font color="#FFFFFF">{{waiting}}</font></th>
 	<th><font color="#FFFFFF">{{total}}</font></th>
 </tr>
-{{/categories}}
+{{/each}}
 </table>
 </center>

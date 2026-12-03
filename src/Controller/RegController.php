@@ -24,7 +24,7 @@ final class RegController implements \Xmke\Xnova\Http\Controller
 
     public function handle(): void
     {
-        global $lang, $game_config, $MustacheEngine;
+        global $lang, $game_config;
 
         Language::load('reg');
         $captcha = ($game_config['registration_captcha'] ?? '0') == 1;
@@ -82,6 +82,6 @@ final class RegController implements \Xmke\Xnova\Http\Controller
             $_SESSION['registration_captcha'] = $_SESSION['captcha_first'] + $_SESSION['captcha_second'];
             $parse['captcha'] = ['first' => $_SESSION['captcha_first'], 'second' => $_SESSION['captcha_second']];
         }
-        Page::display($MustacheEngine->render(Template::get('registry_form'), $parse), $lang['registry'], false);
+        Page::display(Template::render('registry_form', $parse), $lang['registry'], false);
     }
 }

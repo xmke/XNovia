@@ -20,9 +20,9 @@
 {{{resource_row}}}
 <tr>
 	<th height="22">{{Stores_capacity}}</th>
-	<td class="k"><font color="{{#metal_full}}#ff0000{{/metal_full}}{{^metal_full}}#00ff00{{/metal_full}}">{{metal_max}} {{k}}</font></td>
-	<td class="k"><font color="{{#crystal_full}}#ff0000{{/crystal_full}}{{^crystal_full}}#00ff00{{/crystal_full}}">{{crystal_max}} {{k}}</font></td>
-	<td class="k"><font color="{{#deuterium_full}}#ff0000{{/deuterium_full}}{{^deuterium_full}}#00ff00{{/deuterium_full}}">{{deuterium_max}} {{k}}</font></td>
+	<td class="k"><font color="{{#if metal_full}}#ff0000{{/if}}{{^metal_full}}#00ff00{{/metal_full}}">{{metal_max}} {{k}}</font></td>
+	<td class="k"><font color="{{#if crystal_full}}#ff0000{{/if}}{{^crystal_full}}#00ff00{{/crystal_full}}">{{crystal_max}} {{k}}</font></td>
+	<td class="k"><font color="{{#if deuterium_full}}#ff0000{{/if}}{{^deuterium_full}}#00ff00{{/deuterium_full}}">{{deuterium_max}} {{k}}</font></td>
 	<td class="k"><span style="color:#00ff00">-</span></td>
 	<td class="k"><input name="action" value="{{Calcule}}" type="submit"></td>
 </tr><tr>

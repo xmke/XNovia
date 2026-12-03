@@ -9,7 +9,7 @@
 		<table class="lobby-table is-podium">
 			<thead><tr><th class="is-rank">#</th><th>{{lobby_player_name}}</th><th>{{lobby_alliance}}</th><th class="is-num">{{lobby_points}}</th></tr></thead>
 			<tbody>
-			{{#rows}}<tr><td class="is-rank">{{position}}</td><td>{{username}}</td><td>{{alliance}}</td><td class="is-num">{{points}}</td></tr>{{/rows}}
+			{{#each rows}}<tr><td class="is-rank">{{position}}</td><td>{{username}}</td><td>{{alliance}}</td><td class="is-num">{{points}}</td></tr>{{/each}}
 			</tbody>
 		</table>
 	</section>

@@ -17,7 +17,7 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
         		Language::load('admin/messagelist');
@@ -108,10 +108,10 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
         			$bloc['mlst_text']    = \Xmke\Xnova\View\UserText::message($row);
         			$bloc['mlst_time']    = gmdate ( "d. M Y H:i:s", $row['message_time'] );
 
-        			$parse['mlst_data_rows'] .= $MustacheEngine->render($RowsTpl , $bloc);
+        			$parse['mlst_data_rows'] .= Template::renderString($RowsTpl , $bloc);
         		}
 
-        		$display            = $MustacheEngine->render($BodyTpl , $parse);
+        		$display            = Template::renderString($BodyTpl , $parse);
 
         		if (isset($_POST['delit'])) {
         			Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `message_id` = ?;', 'messages', [$_POST['delit']]);

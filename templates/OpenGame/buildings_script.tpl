@@ -11,7 +11,7 @@
 	<th width="110">{{queue_end}}</th>
 </tr>
 <tbody id="xn-yard-rows">
-{{#rows}}
+{{#each rows}}
 <tr>
 	<th>{{position}}</th>
 	<td class="l">{{label}}</td>
@@ -19,7 +19,7 @@
 	<th>{{next}}</th>
 	<th>{{end}}</th>
 </tr>
-{{/rows}}
+{{/each}}
 </tbody>
 <tr>
 	<td class="c" colspan="3">{{queue_total}}</td>

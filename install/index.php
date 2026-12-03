@@ -61,7 +61,6 @@ if ($writes && (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
 require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
 use Xmke\Xnova\Core\Database;
-use Mustache\Engine;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\View\Template;
@@ -76,8 +75,6 @@ define('NO_TEMPLATE_CACHE', true);
 
 // INSIDE, ROOT_PATH, DEFAULT_SKINPATH, TEMPLATE_DIR, TEMPLATE_NAME: same values as the game.
 \Xmke\Xnova\Http\Kernel::defineConstants();
-
-$MustacheEngine = new Engine();
 
 
 include(ROOT_PATH . 'includes/constants.php');
@@ -94,7 +91,7 @@ switch ($mode) {
     case 'intro':
             $subTpl = Template::get('install/ins_intro');
             $bloc = $lang;
-            $frame  = $MustacheEngine->render($subTpl, $bloc);
+            $frame  = Template::renderString($subTpl, $bloc);
          break;
 
     case 'ins':
@@ -108,7 +105,7 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_form');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render($subTpl, $bloc);
+            $frame  = Template::renderString($subTpl, $bloc);
         } else if ($page == 2) {
             $host   = $_POST['host'];
             $user   = $_POST['user'];
@@ -155,7 +152,7 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_form_done');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render ( $subTpl, $bloc );
+            $frame  = Template::renderString($subTpl, $bloc );
         } elseif ($page == 3) {
             if (isset($_GET['error']) && intval($_GET['error']) == 3) {
             Page::adminMessage($lang['ins_error3'], $lang['ins_error']);
@@ -163,7 +160,7 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_acc');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render ( $subTpl, $bloc );
+            $frame  = Template::renderString($subTpl, $bloc );
         } elseif ($page == 4) {
             $adm_user = $_POST['adm_user'] ?? '';
             $adm_pass = $_POST['adm_pass'] ?? '';
@@ -206,7 +203,7 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_acc_done');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render ( $subTpl, $bloc );
+            $frame  = Template::renderString($subTpl, $bloc );
         }
         break;
 
@@ -214,7 +211,7 @@ switch ($mode) {
         if ($page == 1) {
             $subTpl = Template::get('install/ins_goto_intro');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render ( $subTpl, $bloc );
+            $frame  = Template::renderString($subTpl, $bloc );
         } elseif ($page == 2) {
             if ($_GET['error'] == 1) {
             Page::adminMessage($lang['ins_error1'], $lang['ins_error']);
@@ -225,7 +222,7 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_goto_form');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render ( $subTpl, $bloc );
+            $frame  = Template::renderString($subTpl, $bloc );
         } elseif ($page == 3) {
             $host   = $_POST['host'];
             $user   = $_POST['user'];
@@ -269,7 +266,7 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_goto_done');
             $bloc   = $lang;
-            $frame  = $MustacheEngine->render($subTpl, $bloc);
+            $frame  = Template::renderString($subTpl, $bloc);
          }
          break;
 
@@ -288,6 +285,6 @@ $parse['ins_state']    = $page;
 $parse['ins_page']     = $frame;
 $parse['dis_ins_btn']  = "?mode=$mode&page=$nextPage";
 $parse['installer_csrf'] = $_SESSION['installer_csrf'] ?? '';
-$data                 = $MustacheEngine->render($mainTpl, $parse);
+$data                 = Template::renderString($mainTpl, $parse);
 
 Page::display($data, "Installeur", false, false);

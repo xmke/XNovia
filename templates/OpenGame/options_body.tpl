@@ -18,17 +18,17 @@
 	<th>{{opt_lst_ord}}</th>
 	<th>
 		<select name="settings_sort">
-			<option value="sort_id"{{#planetsort_id}} selected{{/planetsort_id}}>{{options_sort_age}}</option>
-			<option value="sort_name"{{#planetsort_name}} selected{{/planetsort_name}}>{{options_sort_name}}</option>
-			<option value="sort_coord"{{#planetsort_coords}} selected{{/planetsort_coords}}>{{options_sort_coordinates}}</option>
+			<option value="sort_id"{{#if planetsort_id}} selected{{/if}}>{{options_sort_age}}</option>
+			<option value="sort_name"{{#if planetsort_name}} selected{{/if}}>{{options_sort_name}}</option>
+			<option value="sort_coord"{{#if planetsort_coords}} selected{{/if}}>{{options_sort_coordinates}}</option>
 		</select>
 	</th>
 </tr><tr>
 	<th>{{opt_lst_cla}}</th>
 	<th>
 		<select name="settings_order">
-			<option value="DESC"{{#planetsortorder_desc}} selected{{/planetsortorder_desc}}>{{options_sort_desc}}</option>
-			<option value="ASC"{{#planetsortorder_asc}} selected{{/planetsortorder_asc}}>{{options_sort_asc}}</option>
+			<option value="DESC"{{#if planetsortorder_desc}} selected{{/if}}>{{options_sort_desc}}</option>
+			<option value="ASC"{{#if planetsortorder_asc}} selected{{/if}}>{{options_sort_asc}}</option>
 		</select>
 	</th>
 </tr><tr>
@@ -44,22 +44,22 @@
 	<th><input name="settings_fleetactions" maxlength="2" size="2" value="{{opt_fleet_data}}" type="text"></th>
 </tr><tr>
 	<th>{{show_ally_logo}}</th>
-	<th><input name="settings_allylogo" type="checkbox"{{#opt_allyl_data}} checked{{/opt_allyl_data}}></th>
+	<th><input name="settings_allylogo" type="checkbox"{{#if opt_allyl_data}} checked{{/if}}></th>
 </tr><tr>
 	<th>{{shortcut}}</th>
 	<th>{{show}}</th>
 </tr><tr>
 	<th><img src="{{skin_path}}img/e.gif" alt="">   {{spy}}</th>
-	<th><input name="settings_esp" type="checkbox"{{#user_settings_esp}} checked{{/user_settings_esp}}></th>
+	<th><input name="settings_esp" type="checkbox"{{#if user_settings_esp}} checked{{/if}}></th>
 </tr><tr>
 	<th><img src="{{skin_path}}img/m.gif" alt="">   {{write_a_messege}}</th>
-	<th><input name="settings_wri" type="checkbox"{{#user_settings_wri}} checked{{/user_settings_wri}}></th>
+	<th><input name="settings_wri" type="checkbox"{{#if user_settings_wri}} checked{{/if}}></th>
 </tr><tr>
 	<th><img src="{{skin_path}}img/b.gif" alt="">   {{add_to_buddylist}}</th>
-	<th><input name="settings_bud" type="checkbox"{{#user_settings_bud}} checked{{/user_settings_bud}}></th>
+	<th><input name="settings_bud" type="checkbox"{{#if user_settings_bud}} checked{{/if}}></th>
 </tr><tr>
 	<th><img src="{{skin_path}}img/r.gif" alt="">   {{attack_with_missile}}</th>
-	<th><input name="settings_mis" type="checkbox"{{#user_settings_mis}} checked{{/user_settings_mis}}></th>
+	<th><input name="settings_mis" type="checkbox"{{#if user_settings_mis}} checked{{/if}}></th>
 </tr><tr>
 	<td class="c" colspan="2">{{delete_vacations}}</td>
 </tr><tr>
@@ -67,7 +67,7 @@
 	<th><input name="vacation_mode" type="checkbox"></th>
 </tr><tr>
 	<th><a title="{{deleteaccount_tip}}">{{deleteaccount}}</a></th>
-	<th><input name="delete_account" type="checkbox"{{#opt_delac_data}} checked{{/opt_delac_data}}></th>
+	<th><input name="delete_account" type="checkbox"{{#if opt_delac_data}} checked{{/if}}></th>
 </tr><tr>
 	<th colspan="2"><input value="{{save_settings}}" type="submit"></th>
 </tr>

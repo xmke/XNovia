@@ -18,7 +18,7 @@ final class ErrorsController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         Language::load('admin/interface');
         $parse = $lang;
@@ -59,7 +59,7 @@ final class ErrorsController implements \Xmke\Xnova\Http\Controller
         		}
         		$parse['errors_count'] = $i;
 
-        		Page::display($MustacheEngine->render(Template::get('admin/errors_body'), $parse), "Errors", false, true);
+        		Page::display(Template::render('admin/errors_body', $parse), "Errors", false, true);
         	} else {
         		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
         	}

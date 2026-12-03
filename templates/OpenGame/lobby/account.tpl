@@ -4,14 +4,14 @@
 		<nav class="lobby-nav"><a href="index.php?page=lobby">&laquo; {{lobby_back}}</a></nav>
 		<div class="lobby-hero-text"><h1>{{lobby_account_title}}<small>{{account_name}}</small></h1></div>
 	</header>
-	{{#notice}}<p class="lobby-ok">{{notice}}</p>{{/notice}}
-	{{#error}}<p class="lobby-error">{{error}}</p>{{/error}}
+	{{#if notice}}<p class="lobby-ok">{{notice}}</p>{{/if}}
+	{{#if error}}<p class="lobby-error">{{error}}</p>{{/if}}
 	<div class="lobby-panels">
 		<form class="lobby-panel" action="index.php?page=lobby/account" method="post">
 			<input type="hidden" name="action" value="language">
 			<div class="lobby-strip">{{lobby_language}}</div>
 			<div class="lobby-panel-body">
-				<label class="lobby-field"><span>{{lobby_language}}</span><select name="language">{{#language_options}}<option value="{{code}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/language_options}}</select></label>
+				<label class="lobby-field"><span>{{lobby_language}}</span><select name="language">{{#each language_options}}<option value="{{code}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select></label>
 			</div>
 			<div class="lobby-panel-actions"><input class="lobby-btn" type="submit" value="{{lobby_save}}"></div>
 		</form>
@@ -20,7 +20,7 @@
 			<input type="hidden" name="action" value="email">
 			<div class="lobby-strip">{{lobby_email}}</div>
 			<div class="lobby-panel-body">
-				<div class="lobby-field"><span>{{lobby_email_current}}</span><span>{{email}} &mdash; {{#email_verified}}<b class="lobby-badge is-open">{{lobby_email_verified}}</b>{{/email_verified}}{{^email_verified}}<a href="index.php?page=verify-email">{{lobby_email_verify}}</a>{{/email_verified}}</span></div>
+				<div class="lobby-field"><span>{{lobby_email_current}}</span><span>{{email}} &mdash; {{#if email_verified}}<b class="lobby-badge is-open">{{lobby_email_verified}}</b>{{/if}}{{^email_verified}}<a href="index.php?page=verify-email">{{lobby_email_verify}}</a>{{/email_verified}}</span></div>
 				<label class="lobby-field"><span>{{lobby_email_new}}</span><input name="email" type="email" maxlength="64" required></label>
 				<label class="lobby-field"><span>{{lobby_current_password}}</span><input name="current_password" type="password" autocomplete="current-password" required></label>
 			</div>

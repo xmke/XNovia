@@ -11,9 +11,9 @@
 			<td class="header"><img src="{{skin_path}}planeten/small/s_{{image}}.jpg" height="50" width="50"></td>
 			<td  class="header" valign="middle">
 				<select size="1" data-change="navigate">
-				{{#planetlist}}
-					<option {{#currentSelectedPlanet}}selected="selected"{{/currentSelectedPlanet}} value="index.php?page={{current_page}}&amp;cp={{id}}&amp;re=0">{{name}} [{{galaxy}}:{{system}}:{{planet}}]</option>
-				{{/planetlist}}
+				{{#each planetlist}}
+					<option {{#if currentSelectedPlanet}}selected="selected"{{/if}} value="index.php?page={{../current_page}}&amp;cp={{id}}&amp;re=0">{{name}} [{{galaxy}}:{{system}}:{{planet}}]</option>
+				{{/each}}
 
 				</select>
 			</td>
@@ -44,7 +44,7 @@
 			<td class="header" align="center" width="140">{{{crystal}}}</td>
 			<td class="header" align="center" width="140">{{{deuterium}}}</td>
 			<td class="header" align="center" width="140">{{{energy}}}</td>
-			<td class="header" align="center" width="140">{{#new_messages}}<a href="index.php?page=messages">[ {{new_messages}} ]</a>{{/new_messages}}{{^new_messages}}0{{/new_messages}}</td>
+			<td class="header" align="center" width="140">{{#if new_messages}}<a href="index.php?page=messages">[ {{new_messages}} ]</a>{{/if}}{{^new_messages}}0{{/new_messages}}</td>
 		</tr>
 		</tbody>
 		</table>

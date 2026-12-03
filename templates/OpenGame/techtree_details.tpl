@@ -16,7 +16,7 @@
 	</th>
 	<td class="l">
 		
-		{{#te_req_tree}}{{#indent}}&nbsp;&nbsp;&nbsp;&nbsp;{{/indent}}<font color="{{#met}}#00FF00{{/met}}{{^met}}#FF0000{{/met}}">{{name}} ({{level}} {{qty}})</font><br />{{/te_req_tree}}
+		{{#each te_req_tree}}{{#each indent}}&nbsp;&nbsp;&nbsp;&nbsp;{{/each}}<font color="{{#if met}}#00FF00{{/if}}{{^met}}#FF0000{{/met}}">{{name}} ({{level}} {{qty}})</font><br />{{/each}}
 	</td>
 	
 </tr>

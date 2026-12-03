@@ -20,7 +20,7 @@ final class UserlistController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
         		Language::load('admin/interface');
@@ -68,12 +68,12 @@ final class UserlistController implements \Xmke\Xnova\Http\Controller
 
 
         			$PrevIP                     = $u['user_lastip'];
-        			$parse['adm_ul_table']     .= $MustacheEngine->render( $RowsTPL, $Bloc );
+        			$parse['adm_ul_table']     .= Template::renderString($RowsTPL, $Bloc );
         			$i++;
         		}
         		$parse['adm_ul_count'] = $i;
 
-        		$page = $MustacheEngine->render( $PageTPL, $parse );
+        		$page = Template::renderString($PageTPL, $parse );
         		Page::display( $page, $lang['adm_ul_title'], false, true);
         	} else {
         		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);

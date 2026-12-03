@@ -17,7 +17,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $game_config, $MustacheEngine;
+        global $user, $lang, $game_config;
 
         Language::load('stat');
 
@@ -86,7 +86,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         		}
         		$parse['range_options'] = $options($ranges, $range);
 
-        		$parse['stat_header'] = $MustacheEngine->render(Template::get('stat_alliancetable_header'), $parse);
+        		$parse['stat_header'] = Template::render('stat_alliancetable_header', $parse);
 
                 $query = Database::query(
                     "SELECT s.id_owner, s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank,
@@ -110,7 +110,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         			$parse['ally_points']         = Format::number( $StatRow['points'] );
         			$parse['ally_members_points'] = Format::number(floor($StatRow['points'] / max(1, (int) $StatRow['ally_members'])));
 
-        			$parse['stat_values'] .= $MustacheEngine->render(Template::get('stat_alliancetable'), $parse);
+        			$parse['stat_values'] .= Template::render('stat_alliancetable', $parse);
         			$start++;
         		}
         	} else {
@@ -126,7 +126,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         		}
         		$parse['range_options'] = $options($ranges, $range);
 
-        		$parse['stat_header'] = $MustacheEngine->render(Template::get('stat_playertable_header'), $parse);
+        		$parse['stat_header'] = Template::render('stat_playertable_header', $parse);
 
                 $query = Database::query(
                     "SELECT s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank, s.stat_date,
@@ -153,14 +153,14 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         			$parse['same_ally']       = $StatRow['ally_name'] == $user['ally_name'];
         			$parse['player_alliance'] = $StatRow['ally_name'] ?? '';
         			$parse['player_points']   = Format::number( $StatRow['points'] );
-        			$parse['stat_values']    .= $MustacheEngine->render(Template::get('stat_playertable'), $parse);
+        			$parse['stat_values']    .= Template::render('stat_playertable', $parse);
         			$StatDate = date("d/m/y H:i:s", $StatRow['stat_date']);
         			$start++;
         		}
         		$parse['stat_date']   = $StatDate;
         	}
 
-        	$page = $MustacheEngine->render( Template::get('stat_body'), $parse );
+        	$page = Template::render('stat_body', $parse );
 
         	Page::display($page, $lang['stat_title']);
         

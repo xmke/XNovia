@@ -1,6 +1,6 @@
 <center>
 {{{content}}}
 </center>
-{{#footer}}
+{{#if footer}}
 <br>{{{footer}}}<br>
-{{/footer}}
+{{/if}}

@@ -17,7 +17,7 @@ final class ChangePasswordController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if ((int) $user['authlevel'] !== LEVEL_ADMIN) {
             http_response_code(403);
@@ -46,7 +46,7 @@ final class ChangePasswordController implements \Xmke\Xnova\Http\Controller
             Page::adminMessage('OK !', 'Information', 'lime');
         }
 
-        $page = $MustacheEngine->render(Template::get('admin/change_password'), $lang + ['csrf_token' => Csrf::token()]);
+        $page = Template::render('admin/change_password', $lang + ['csrf_token' => Csrf::token()]);
         Page::display($page, $lang['md5_title'], false, true);
         
     }

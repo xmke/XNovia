@@ -18,7 +18,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine, $messfields;
+        global $user, $lang, $messfields;
 
         if(!isset($user['authlevel'])) {
             header("Location: index.php?page=login");
@@ -130,7 +130,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         			$parse['to']            = $OwnerRecord['username'] ." [".$OwnerRecord['galaxy'].":".$OwnerRecord['system'].":".$OwnerRecord['planet']."]";
         			$parse['subject']       = (!isset($Subject)) ? $lang['mess_no_subject'] : $Subject ;
 
-        			$page                 = $MustacheEngine->render(Template::get('messages_pm_form'), $parse);
+        			$page                 = Template::render('messages_pm_form', $parse);
 
         			break;
 

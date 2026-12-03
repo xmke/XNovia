@@ -81,7 +81,7 @@ final class HealthController implements \Xmke\Xnova\Http\Controller
         // Cache folders.
         $cacheDir = ROOT_PATH . 'cache';
         $cache = [];
-        foreach (['' => 'cache/', '/mustache' => 'cache/mustache/', '/admin' => 'cache/admin/'] as $sub => $label) {
+        foreach (['' => 'cache/', '/templates' => 'cache/templates/', '/admin' => 'cache/admin/'] as $sub => $label) {
             [$files, $bytes] = self::folder($cacheDir . $sub);
             $cache[] = ['path' => $label, 'files' => Format::number($files), 'size' => self::bytes($bytes), 'writable' => is_dir($cacheDir . $sub) && is_writable($cacheDir . $sub)];
         }

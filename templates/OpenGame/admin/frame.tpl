@@ -5,21 +5,21 @@
 	</a>
 	<nav class="adm-nav" aria-label="{{admin}}">
 		<ul>
-{{#groups}}
-{{#single}}
-			<li><a class="adm-nav-top{{#active}} is-active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a></li>
-{{/single}}
+{{#each groups}}
+{{#with single}}
+			<li><a class="adm-nav-top{{#if active}} is-active{{/if}}" href="{{url}}"{{#if active}} aria-current="page"{{/if}}>{{label}}</a></li>
+{{/with}}
 {{^single}}
 			<li class="adm-nav-group">
-				<button type="button" class="adm-nav-top{{#active}} is-active{{/active}}" aria-haspopup="true">{{title}}</button>
+				<button type="button" class="adm-nav-top{{#if active}} is-active{{/if}}" aria-haspopup="true">{{title}}</button>
 				<ul class="adm-nav-list">
-{{#links}}
-					<li><a class="{{#active}}is-active{{/active}}{{#danger}} is-danger{{/danger}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a></li>
-{{/links}}
+{{#each links}}
+					<li><a class="{{#if active}}is-active{{/if}}{{#if danger}} is-danger{{/if}}" href="{{url}}"{{#if active}} aria-current="page"{{/if}}>{{label}}</a></li>
+{{/each}}
 				</ul>
 			</li>
 {{/single}}
-{{/groups}}
+{{/each}}
 		</ul>
 	</nav>
 	<form class="adm-bar-search" action="index.php" method="get" role="search">
@@ -34,9 +34,9 @@
 </header>
 <div class="adm-content">
 	<div class="adm-page-head">
-		{{#group}}<span class="adm-crumb">{{group}} &rsaquo;</span>{{/group}}
+		{{#if group}}<span class="adm-crumb">{{group}} &rsaquo;</span>{{/if}}
 		<h2>{{heading}}</h2>
-		{{#description}}<p>{{description}}</p>{{/description}}
+		{{#if description}}<p>{{description}}</p>{{/if}}
 	</div>
 {{{content}}}
 	<div class="adm-footer">{{servername}} · <a href="index.php?page=changelog">v{{version}}</a> · {{{footer}}}</div>

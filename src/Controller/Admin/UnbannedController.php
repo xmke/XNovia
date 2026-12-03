@@ -17,7 +17,7 @@ final class UnbannedController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
 
@@ -43,7 +43,7 @@ final class UnbannedController implements \Xmke\Xnova\Http\Controller
         			Page::adminMessage(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information', 'lime');
         		}
 
-        		Page::display($MustacheEngine->render(Template::get('admin/unbanned'), $parse), "Overview", false, true);
+        		Page::display(Template::render('admin/unbanned', $parse), "Overview", false, true);
         	} else {
         		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
         	}

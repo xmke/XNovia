@@ -50,67 +50,67 @@
 	  <td class="c">{{Alliance}}</td>
 	  <td class="c">{{Actions}}</td>
 	</tr>
-    {{#ViewData}}
-        {{#existant}}
+    {{#each ViewData}}
+        {{#if existant}}
         <tr>
             <th width="30">{{planet}}</th>
-            <th width="30"><img src="{{skin_path}}planeten/small/s_{{image}}.jpg" height="30" width="30" /></th>
+            <th width="30"><img src="{{../skin_path}}planeten/small/s_{{image}}.jpg" height="30" width="30" /></th>
             <th style="white-space: nowrap;" width="130">{{name}}</th>
-            {{#hasMoon}}
+            {{#if hasMoon}}
             <th style="white-space: nowrap;" width="30">
               <a style="cursor: pointer;" 
                  data-tooltip-content>
                   <template>                 <table width="240">
                   <tr>
-                    <td class="c" colspan="2">{{Moon}} {{moon_name}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td>
+                    <td class="c" colspan="2">{{../Moon}} {{moon_name}} [{{../ViewGalaxy}}:{{../ViewSystem}}:{{planet}}]</td>
                   </tr><tr>
                     <th width="80">
-                      <img src="{{skin_path}}planeten/mond.jpg" height="75" width="75" />
+                      <img src="{{../skin_path}}planeten/mond.jpg" height="75" width="75" />
                     </th><th>
                       <table>
                         <tr>
-                          <td class="c" colspan="2">{{caracters}}</td>
+                          <td class="c" colspan="2">{{../caracters}}</td>
                         </tr><tr>
-                          <th>{{diameter}}</th>
+                          <th>{{../diameter}}</th>
                           <th>{{moon_diameter}}</th>
                         </tr><tr>
-                          <th>{{temperature}}</th>
+                          <th>{{../temperature}}</th>
                           <th>{{moon_temp_min}}/{{moon_temp_max}}</th>
                         </tr><tr>
-                          <td class="c" colspan="2">{{Actions}}</td>
+                          <td class="c" colspan="2">{{../Actions}}</td>
                         </tr><tr>
                           <th colspan="2" align="center">
-                            <a href="index.php?page=fleet&galaxy={{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=3">{{mission_transport}}</a><br />
-                            <a href="index.php?page=fleet&galaxy={{ViewGalaxy}}&system={{ViewSystem}}&planet={{planet}}&planettype=3&target_mission=4">{{mission_station}}</a><br />
+                            <a href="index.php?page=fleet&galaxy={{../ViewGalaxy}}&system={{../ViewSystem}}&planet={{planet}}&planettype=3&target_mission=3">{{../mission_transport}}</a><br />
+                            <a href="index.php?page=fleet&galaxy={{../ViewGalaxy}}&system={{../ViewSystem}}&planet={{planet}}&planettype=3&target_mission=4">{{../mission_station}}</a><br />
                           </th>
                         </tr>
                       </table>
                     </th>
                     </tr>
                     </table></template>
-                  <img src="{{skin_path}}planeten/small/s_mond.jpg" height="22" width="22" />
+                  <img src="{{../skin_path}}planeten/small/s_mond.jpg" height="22" width="22" />
                 </a>
             </th>
 
-            {{/hasMoon}}
+            {{/if}}
             {{^hasMoon}}
               <th></th>
             {{/hasMoon}}
-            {{#hasDebrisField}}
+            {{#if hasDebrisField}}
             <th style="background-image: none;" width="30">
               <a style="cursor: pointer;" 
                  data-tooltip-content>
-                  <template><table width=240><tr><td class=c colspan=2>{{Debris}} [{{ViewGalaxy}}:{{ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src={{skin_path}}planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>{{gl_resource}}</td></tr><tr><th>{{Metal}} </th><th>{{metal_debris}}</th></tr><tr><th>{{Crystal}} </th><th>{{crystal_debris}}</th></tr><tr><td class=c colspan=2>{{gl_action}}</td></tr><tr><th colspan=2 align=left><a href="#" data-click="doit" data-args="[8, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 2, 1]">{{gl_recycle}}</a></tr></table></th></tr></table></template>
-                  <img src="{{skin_path}}planeten/debris.jpg" height="22" width="22">
+                  <template><table width=240><tr><td class=c colspan=2>{{../Debris}} [{{../ViewGalaxy}}:{{../ViewSystem}}:{{planet}}]</td></tr><tr><th width=80><img src={{../skin_path}}planeten/debris.jpg height=75 width=75 /></th><th><table><tr><td class=c colspan=2>{{../gl_resource}}</td></tr><tr><th>{{../Metal}} </th><th>{{metal_debris}}</th></tr><tr><th>{{../Crystal}} </th><th>{{crystal_debris}}</th></tr><tr><td class=c colspan=2>{{../gl_action}}</td></tr><tr><th colspan=2 align=left><a href="#" data-click="doit" data-args="[8, {{../ViewGalaxy}}, {{../ViewSystem}}, {{planet}}, 2, 1]">{{../gl_recycle}}</a></tr></table></th></tr></table></template>
+                  <img src="{{../skin_path}}planeten/debris.jpg" height="22" width="22">
               </a>
             </th>
-            {{/hasDebrisField}}
+            {{/if}}
             {{^hasDebrisField}}
               <th></th>
             {{/hasDebrisField}}
             <th width="150">{{username}}</th>
             <th width="80">{{ally_tag}}</th>
-            {{#isMySelf}}
+            {{#if isMySelf}}
             
 
             <th style="white-space: nowrap;" width="30">
@@ -119,32 +119,32 @@
               </a>
             </th>
             
-            {{/isMySelf}}
+            {{/if}}
             {{^isMySelf}}
             <th style="white-space: nowrap;" width="125">
               <a href="#"
-                 data-click="doit" data-args="[6, {{ViewGalaxy}}, {{ViewSystem}}, {{planet}}, 1, 1]" >
-                 <img src="{{skin_path}}img/e.gif" alt="Espionner" title="Espionner" />
+                 data-click="doit" data-args="[6, {{../ViewGalaxy}}, {{../ViewSystem}}, {{planet}}, 1, 1]" >
+                 <img src="{{../skin_path}}img/e.gif" alt="Espionner" title="Espionner" />
               </a>
               <a href="index.php?page=messages&mode=write&id={{id_owner}}">
-                <img src="{{skin_path}}img/m.gif" alt="Ecrire un message" title="Ecrire un message" />
+                <img src="{{../skin_path}}img/m.gif" alt="Ecrire un message" title="Ecrire un message" />
               </a>
               <a href="index.php?page=buddy&a=2&u={{id_owner}}">
-                <img src="{{skin_path}}img/b.gif" alt="Demander a être amis" title="Demander a être amis" />
+                <img src="{{../skin_path}}img/b.gif" alt="Demander a être amis" title="Demander a être amis" />
               </a>
             </th>
             {{/isMySelf}}
 
             
 	    </tr>
-        {{/existant}}
+        {{/if}}
         {{^existant}}
         <tr>
             <th width="30">{{planet}}</th>
             <th colspan="7"><span style="color: rgb(95, 127, 108);">Emplacement disponible</span></th>
 	    </tr>
         {{/existant}}
-	{{/ViewData}}
+	{{/each}}
   <tr>
     <th width="30">{{ExpeditionPosition}}</th>
     <th colspan="7">Espaces infinis</th>

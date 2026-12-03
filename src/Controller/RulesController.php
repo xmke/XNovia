@@ -13,7 +13,7 @@ final class RulesController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $game_config, $MustacheEngine;
+        global $lang, $game_config;
 
         Language::load('rules');
 
@@ -21,7 +21,7 @@ final class RulesController implements \Xmke\Xnova\Http\Controller
         $parse['servername']   = $game_config['game_name'];
 
         $PageTPL  = Template::get('rules_body');
-        $page     = $MustacheEngine->render( $PageTPL, $parse);
+        $page     = Template::renderString($PageTPL, $parse);
 
         Page::display($page, $lang['rules'], false);
     }

@@ -32,18 +32,18 @@ new_win.focus();
 	<th>{{mess_from}}</th>
 	<th>{{mess_subject}}</th>
 </tr>
-{{#messages}}
+{{#each messages}}
 <tr>
 	<input name="showmes{{id}}" type="hidden" value="1">
 	<th><input name="delmes{{id}}" type="checkbox"></th>
 	<th>{{date}}</th>
 	<th>{{from}}</th>
-	<th>{{subject}} {{#answer}}<a href="index.php?page=messages&amp;mode=write&amp;id={{sender}}&amp;subject={{answer}}"><img src="{{skin_path}}img/m.gif" alt="{{mess_answer}}" border="0"></a>{{/answer}}</th>
+	<th>{{subject}} {{#if answer}}<a href="index.php?page=messages&amp;mode=write&amp;id={{sender}}&amp;subject={{answer}}"><img src="{{../skin_path}}img/m.gif" alt="{{../mess_answer}}" border="0"></a>{{/if}}</th>
 </tr><tr>
-	<td{{#background}} style="background-color: {{background}}; background-image: none;"{{/background}} class="b"> </td>
-	<td{{#background}} style="background-color: {{background}}; background-image: none;"{{/background}} colspan="3" class="b">{{{text}}}</td>
+	<td{{#if background}} style="background-color: {{background}}; background-image: none;"{{/if}} class="b"> </td>
+	<td{{#if background}} style="background-color: {{background}}; background-image: none;"{{/if}} colspan="3" class="b">{{{text}}}</td>
 </tr>
-{{/messages}}
+{{/each}}
 <tr>
 	<th style="color: rgb(242, 204, 74);" colspan="4"><input data-change="copy-checked" data-args="[&quot;fullreports2&quot;]" id="fullreports" name="fullreports" type="checkbox">{{mess_partialreport}}</th>
 </tr><tr>

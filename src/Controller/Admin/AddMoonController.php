@@ -17,7 +17,7 @@ final class AddMoonController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR))) {
         		Language::load('admin/addmoon');
@@ -48,7 +48,7 @@ final class AddMoonController implements \Xmke\Xnova\Http\Controller
         			StaffLog::record('add_moon', StaffLog::TARGET_PLAYER, (int) $Owner, StaffLog::playerName((int) $Owner), sprintf('%s [%d:%d:%d]', $MoonName, $Galaxy, $System, $Planet));
         			Page::adminMessage($lang['addm_done'], $lang['addm_title'], 'lime');
         		}
-        		$Page = $MustacheEngine->render($PageTpl, $parse);
+        		$Page = Template::renderString($PageTpl, $parse);
 
         		Page::display($Page, $lang['addm_title'], false, true);
         	} else {

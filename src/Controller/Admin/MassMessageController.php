@@ -18,7 +18,7 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $game_config, $MustacheEngine;
+        global $user, $lang, $game_config;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         	if ($_POST){
@@ -57,7 +57,7 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
         	} else {
         			$parse = $lang + $game_config;
         			$parse['debug'] = ($game_config['debug'] == 1) ? " checked='checked'/":'';
-        			$page = $MustacheEngine->render(Template::get('admin/mass_message_body'), $parse);
+        			$page = Template::render('admin/mass_message_body', $parse);
         			Page::display($page, '', false, true);
         		}
         	} else {

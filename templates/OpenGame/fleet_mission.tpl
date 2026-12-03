@@ -22,12 +22,12 @@ function getStorageFaktor() {
 <input type="hidden" name="planettype" value="{{planet_type}}" />
 <input type="hidden" name="speed" value="{{speed}}" />
 <input type="hidden" name="usedfleet" value="{{used_fleet}}" />
-{{#ships}}
+{{#each ships}}
 <input type="hidden" name="ship{{id}}" value="{{count}}" />
 <input type="hidden" name="capacity{{id}}" value="{{capacity}}" />
 <input type="hidden" name="consumption{{id}}" value="{{consumption}}" />
 <input type="hidden" name="speed{{id}}" value="{{speed}}" />
-{{/ships}}
+{{/each}}
 <table border="0" cellpadding="0" cellspacing="1" width="519">
 <tbody>
 <tr align="left" height="20">
@@ -40,17 +40,17 @@ function getStorageFaktor() {
 	<tr height="20">
 		<td class="c" colspan="2">{{fl_mission}}</td>
 	</tr>
-	{{#expedition}}
+	{{#if expedition}}
 	<tr height="20">
 		<th><input type="radio" name="mission" value="15" checked="checked">{{expedition_label}}<br /><br /><font color="red">{{fl_expe_warning}}</font></th>
 	</tr>
-	{{/expedition}}
+	{{/if}}
 	{{^expedition}}
-	{{#missions}}
+	{{#each missions}}
 	<tr height="20">
-		<th><input id="inpuT_{{index}}" type="radio" name="mission" value="{{value}}"{{#checked}} checked="checked"{{/checked}}><label for="inpuT_{{index}}">{{label}}</label><br></th>
+		<th><input id="inpuT_{{index}}" type="radio" name="mission" value="{{value}}"{{#if checked}} checked="checked"{{/if}}><label for="inpuT_{{index}}">{{label}}</label><br></th>
 	</tr>
-	{{/missions}}
+	{{/each}}
 	{{^missions}}
 	<tr height="20">
 		<th><font color="red">{{fl_bad_mission}}</font></th>
@@ -85,25 +85,25 @@ function getStorageFaktor() {
 	</tr><tr height="20">
 		<th colspan="3">&nbsp;</th>
 	</tr>
-	{{#stay}}
+	{{#with stay}}
 	<tr height="20">
-		<td class="c" colspan="3">{{fl_expe_staytime}}</td>
+		<td class="c" colspan="3">{{../fl_expe_staytime}}</td>
 	</tr>
 	<tr height="20">
-		<th colspan="3"><select name="{{field}}">{{#hours}}<option value="{{.}}">{{.}}</option>{{/hours}}</select>{{fl_expe_hours}}</th>
+		<th colspan="3"><select name="{{field}}">{{#each hours}}<option value="{{.}}">{{.}}</option>{{/each}}</select>{{../fl_expe_hours}}</th>
 	</tr>
-	{{/stay}}
-	{{#insurance}}
-	<tr height="20"><td class="c" colspan="3">{{ins_title}}</td></tr>
+	{{/with}}
+	{{#with insurance}}
+	<tr height="20"><td class="c" colspan="3">{{../ins_title}}</td></tr>
 	<tr height="20"><th colspan="3"><label><input type="checkbox" name="insure" value="1"> {{subscribe}}</label></th></tr>
 	<tr height="20"><th colspan="3">{{premium}}</th></tr>
 	<tr height="20"><th colspan="3"><small>{{factors}}</small></th></tr>
-	{{/insurance}}
-	{{#commanders}}
-	<tr height="20"><td class="c" colspan="3">{{cmd_commander}}</td></tr>
-	<tr height="20"><th colspan="3"><select name="commander"><option value="0">{{cmd_none}}</option>{{#list}}<option value="{{id}}">{{name}} ({{details}})</option>{{/list}}</select></th></tr>
-	<tr height="20"><th colspan="3"><small>{{cmd_fleet_hint}}</small></th></tr>
-	{{/commanders}}
+	{{/with}}
+	{{#with commanders}}
+	<tr height="20"><td class="c" colspan="3">{{../cmd_commander}}</td></tr>
+	<tr height="20"><th colspan="3"><select name="commander"><option value="0">{{../cmd_none}}</option>{{#each list}}<option value="{{id}}">{{name}} ({{details}})</option>{{/each}}</select></th></tr>
+	<tr height="20"><th colspan="3"><small>{{../cmd_fleet_hint}}</small></th></tr>
+	{{/with}}
 	</tbody>
 	</table>
 </th>

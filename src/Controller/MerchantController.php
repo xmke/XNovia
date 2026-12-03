@@ -25,7 +25,7 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
 
     private static function ModuleMerchant(array $CurrentPlanet): string
     {
-        global $lang, $MustacheEngine, $game_config, $user;
+        global $lang, $game_config, $user;
 
         Language::load('merchant');
         if ((int) $game_config['enable_marchand'] !== 1) {
@@ -112,7 +112,7 @@ final class MerchantController implements \Xmke\Xnova\Http\Controller
     		}
     	}
 
-    	$Page    = $MustacheEngine->render ( $PageTPL, $parse );
+    	$Page    = Template::renderString($PageTPL, $parse );
     	return  $Page;
     }
 }

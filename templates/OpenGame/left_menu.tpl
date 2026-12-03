@@ -11,21 +11,21 @@
 <tr><td colspan="2"><a href="index.php?page=buildings&mode=research" accesskey="r">{{Research}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=buildings&mode=fleet" accesskey="f">{{Shipyard}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=buildings&mode=defense" accesskey="d">{{Defense}}</a></td></tr>
-{{#enable_officers}}
+{{#if enable_officers}}
 <tr><td colspan="2"><a href="index.php?page=officers" accesskey="o">{{Officers}}</a></td></tr>
-{{/enable_officers}}
-{{#enable_commanders}}
+{{/if}}
+{{#if enable_commanders}}
 <tr><td colspan="2"><a href="index.php?page=commanders">{{Commanders}}</a></td></tr>
-{{/enable_commanders}}
-{{#enable_marchand}}
+{{/if}}
+{{#if enable_marchand}}
 <tr><td colspan="2"><a href="index.php?page=merchant">{{Merchant}}</a></td></tr>
-{{/enable_marchand}}
-{{#enable_market}}
+{{/if}}
+{{#if enable_market}}
 <tr><td colspan="2"><a href="index.php?page=market">{{Market}}</a></td></tr>
-{{/enable_market}}
-{{#enable_stock}}
+{{/if}}
+{{#if enable_stock}}
 <tr><td colspan="2"><a href="index.php?page=stock_exchange">{{StockExchange}}</a></td></tr>
-{{/enable_stock}}
+{{/if}}
 <tr><td colspan="2" class="xn-menu-title">{{navig}}</td></tr>
 <tr><td colspan="2"><a href="index.php?page=alliance" accesskey="a">{{Alliance}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=fleet" accesskey="t">{{Fleet}}</a></td></tr>
@@ -43,24 +43,24 @@
 <tr><td colspan="2"><a href="index.php?page=banned" accesskey="3">{{blocked}}</a></td></tr>
 <tr><td colspan="2" class="xn-menu-title">{{commun}}</td></tr>
 <tr><td colspan="2"><a href="index.php?page=buddy" data-popup="" accesskey="c">{{Buddylist}}</a></td></tr>
-{{#enable_announces}}
+{{#if enable_announces}}
 <tr><td colspan="2"><a href="index.php?page=announcements">{{Announcements}}</a></td></tr>
-{{/enable_announces}}
-{{#enable_notes}}
+{{/if}}
+{{#if enable_notes}}
 <tr><td colspan="2"><a href="index.php?page=notes" data-popup="Report" accesskey="n">{{Notes}}</a></td></tr>
-{{/enable_notes}}
+{{/if}}
 <tr><td colspan="2"><a href="{{forum_url}}" accesskey="1">{{Board}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=declare_shared_ip" accesskey="1">{{multi}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=rules" accesskey="c">{{Rules}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=contact" accesskey="3">{{Contact}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=support">{{Support}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=options" accesskey="o">{{Options}}</a></td></tr>
-{{#userIsAdmin}}
+{{#if userIsAdmin}}
 <tr><td colspan="2"><a href="index.php?page=admin/overview" class="xn-menu-admin">*Admin*</a></td></tr>
-{{/userIsAdmin}}
-{{#link_enable}}
+{{/if}}
+{{#if link_enable}}
 <tr><td colspan="2"><a href="{{link_url}}" target="_blank" rel="noopener">{{link_name}}</a></td></tr>
-{{/link_enable}}
+{{/if}}
 <tr><td colspan="2"><a href="index.php?page=logout&{{logout_query}}" accesskey="s" class="xn-menu-logout">{{Logout}}</a></td></tr>
 <tr><td colspan="2" class="xn-menu-title">{{infog}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_game}}</td><td>x {{lm_tx_game}}</td></tr>

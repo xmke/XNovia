@@ -110,7 +110,7 @@ None is required: fleets, queues and production are resolved by page requests. O
 
 * Every request processes the fleets that are due, inside a transaction with row locks, so two
   web servers can share the same database safely.
-* `cache/` holds per-server files (template cache, compiled templates in `cache/mustache`,
+* `cache/` holds per-server files (template cache, templates compiled by LightnCandy in `cache/templates`,
   settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
   the application changes the config table: after changing settings by hand in the database,
   delete `cache/config-*.json` on every server.

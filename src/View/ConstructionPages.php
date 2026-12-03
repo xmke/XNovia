@@ -26,7 +26,7 @@ use Xmke\Xnova\Game\Queue\ResearchQueue;
 final class ConstructionPages
 {
     public static function buildings(&$CurrentPlanet, $CurrentUser) {
-        global $lang, $resource, $reslist, $game_config, $MustacheEngine;
+        global $lang, $resource, $reslist, $game_config;
 
         PlanetFields::refresh( $CurrentPlanet );
         // The queue and the player are saved only when this page changed them.
@@ -181,7 +181,7 @@ final class ConstructionPages
                         $parse["BuildStartOK"]    = false;
                     }
 
-                    $BuildingPage .= $MustacheEngine->render($SubTemplate, $parse);
+                    $BuildingPage .= Template::renderString($SubTemplate, $parse);
                 }
             }
         }
@@ -203,14 +203,14 @@ final class ConstructionPages
 
         $parse['BuildingsList']        = $BuildingPage;
 
-        $page                          = $MustacheEngine->render(Template::get('buildings_builds'), $parse);
+        $page                          = Template::render('buildings_builds', $parse);
 
         Page::display($page, $lang['BuildNextLevel']);
     }
 
     public static function research(&$CurrentPlanet, $CurrentUser, $InResearch, $ThePlanet)
     {
-        global $lang, $resource, $reslist, $MustacheEngine;
+        global $lang, $resource, $reslist;
 
         $CurrentUser = Player::withTechnology($CurrentUser);
 
@@ -353,12 +353,12 @@ final class ConstructionPages
                             $bloc['tech_home']   = $CurrentPlanet["id"];
                             $bloc['tech_id']     = $CurrentPlanet["b_tech_id"];
                         }
-                        $RowParse['link_script'] = $MustacheEngine->render($TechScrTPL, $bloc);
+                        $RowParse['link_script'] = Template::renderString($TechScrTPL, $bloc);
                     } else {
                         // Technology not being researched
                         $RowParse['link_none'] = true;
                     }
-                    $TechnoList            .= $MustacheEngine->render($TechRowTPL, $RowParse);
+                    $TechnoList            .= Template::renderString($TechRowTPL, $RowParse);
                 }
             }
         }
@@ -366,14 +366,14 @@ final class ConstructionPages
         $PageParse                = $lang;
         $PageParse['noresearch']  = $NoResearchMessage;
         $PageParse['technolist']  = $TechnoList;
-        $Page                     = $MustacheEngine->render(Template::get('buildings_research'), $PageParse);
+        $Page                     = Template::render('buildings_research', $PageParse);
 
         Page::display( $Page, $lang['Research'] );
     }
 
     public static function shipyard(&$currentPlanet, &$currentUser)
     {
-        global $lang, $resource, $MustacheEngine;
+        global $lang, $resource;
 
         // Without a shipyard nothing can be built
         if (!isset($currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]] == 0) {
@@ -431,13 +431,13 @@ final class ConstructionPages
         $parse['buildlist']    = $PageTable;
         // The active construction queue is in $BuildQueue.
         $parse['buildinglist'] = $BuildQueue;
-        $page = $MustacheEngine->render(Template::get('buildings_fleet'), $parse);
+        $page = Template::render('buildings_fleet', $parse);
 
         Page::display($page, $lang['Fleet']);
     }
 
     public static function defenses( &$currentPlanet, $currentUser ) {
-        global $lang, $resource, $MustacheEngine;
+        global $lang, $resource;
 
         // Without a shipyard nothing can be built
         if (!isset($currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]]) || $currentPlanet[$resource[Element::ID_BUILDING_SHIPYARD]] == 0) {
@@ -495,7 +495,7 @@ final class ConstructionPages
         // The active construction queue is in $BuildQueue.
         $parse['buildinglist'] = $BuildQueue;
         // fragmento de template
-        $page = $MustacheEngine->render(Template::get('buildings_defense'), $parse);
+        $page = Template::render('buildings_defense', $parse);
 
         Page::display($page, $lang['Defense']);
 

@@ -38,7 +38,7 @@ earlier). Differences between the two servers are described in
 
 Installed by `composer install` in `vendor/`:
 
-* `mustache/mustache` 3.2: template engine;
+* `zordius/lightncandy` 1.2: template engine (Handlebars templates compiled to PHP);
 * `phpunit/phpunit` (development only): unit tests.
 
 `composer audit` must report no vulnerable or abandoned package; the release workflow checks it.

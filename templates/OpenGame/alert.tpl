@@ -1,1 +1,1 @@
-<font color="{{color}}">{{#bold}}<b>{{/bold}}{{#list}}<ul>{{/list}}{{{message}}}{{#list}}</ul>{{/list}}{{#bold}}</b>{{/bold}}</font>
+<font color="{{color}}">{{#if bold}}<b>{{/if}}{{#if list}}<ul>{{/if}}{{{message}}}{{#if list}}</ul>{{/if}}{{#if bold}}</b>{{/if}}</font>

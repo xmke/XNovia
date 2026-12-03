@@ -13,7 +13,7 @@ final class ChangelogController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $MustacheEngine;
+        global $lang;
 
         Language::load('changelog');
 
@@ -25,7 +25,7 @@ final class ChangelogController implements \Xmke\Xnova\Http\Controller
 
         $lang['changelist'] = $ChangeList;
 
-        $page = $MustacheEngine->render(Template::get('changelog_body'), $lang);
+        $page = Template::render('changelog_body', $lang);
 
         Page::display($page,"Change Log");
 

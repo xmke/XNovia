@@ -14,9 +14,9 @@ new_win.focus();
 	<div class="adm-card-head">
 		<h3>{{{mlst_title}}}</h3>
 		<span>
-			{{{mlst_hdr_type}}} <select name="type" data-change="submit">{{#mlst_types}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/mlst_types}}</select>
+			{{{mlst_hdr_type}}} <select name="type" data-change="submit">{{#each mlst_types}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>
 			&nbsp; <input type="submit" name="prev" value="{{{mlst_hdr_prev}}}">
-			{{{mlst_hdr_page}}} <select name="page" data-change="submit">{{#mlst_pages}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{value}}/{{max}}</option>{{/mlst_pages}}</select>
+			{{{mlst_hdr_page}}} <select name="page" data-change="submit">{{#each mlst_pages}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{value}}/{{max}}</option>{{/each}}</select>
 			<input type="submit" name="next" value="{{{mlst_hdr_next}}}">
 		</span>
 	</div>

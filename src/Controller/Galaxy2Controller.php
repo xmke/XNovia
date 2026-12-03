@@ -22,7 +22,7 @@ final class Galaxy2Controller implements \Xmke\Xnova\Http\Controller
             define('NO_TEMPLATE_CACHE', true);
         }
 
-        global $user, $planetrow, $lang, $MustacheEngine;
+        global $user, $planetrow, $lang;
 
         Language::load('galaxy');
 
@@ -170,7 +170,7 @@ SQL_EOF;
         $parse['lbl_ColonizedPlanets'] = sprintf($PopulatedPlanetsLabel, $NumberOfPlanets);
         $page  = str_replace('{fleet_csrf}', Csrf::token(), Template::get('ng_galaxy_scripts'));
         $page .= Template::get('ng_galaxy_body');
-        $page  = $MustacheEngine->render($page, $parse);
+        $page  = Template::renderString($page, $parse);
         Page::display($page, 'GalaxyNG', false);
 
 

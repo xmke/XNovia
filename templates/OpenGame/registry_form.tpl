@@ -19,8 +19,8 @@
   <th><input name="email" size="20" maxlength="40" type="text" data-keypress="no-angle-brackets"></th>
 </tr>
 <tr>
-{{#captcha}}<th>Securite: </th>{{/captcha}}
-<th>{{#captcha}}{{first}} + {{second}} = <input name="registration_captcha" size="3" maxlength="3" type="text">{{/captcha}}</th>
+{{#with captcha}}<th>Securite: </th>{{/with}}
+<th>{{#with captcha}}{{first}} + {{second}} = <input name="registration_captcha" size="3" maxlength="3" type="text">{{/with}}</th>
 </tr>
 <tr>
   <th><input name="rgt" type="checkbox">

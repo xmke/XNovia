@@ -1,1 +1,1 @@
-<a{{#class}} class="{{class}}"{{/class}} href="{{href}}">{{text}}</a>
+<a{{#if class}} class="{{class}}"{{/if}} href="{{href}}">{{text}}</a>

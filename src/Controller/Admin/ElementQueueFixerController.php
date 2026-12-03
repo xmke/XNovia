@@ -18,13 +18,13 @@ final class ElementQueueFixerController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $user, $lang, $MustacheEngine;
+        global $user, $lang;
 
         if (in_array($user['authlevel'], array(LEVEL_ADMIN, LEVEL_OPERATOR, LEVEL_MODERATOR))) {
         		Language::load('admin/interface');
         		// Changes the database: only from the confirmation form (POST, token checked by the front controller).
         		if (!Request::isPost()) {
-        			Page::display($MustacheEngine->render(Template::get('admin/queue_cleaner'), $lang), $lang['adm_cleaner_title'], false, true);
+        			Page::display(Template::render('admin/queue_cleaner', $lang), $lang['adm_cleaner_title'], false, true);
         		}
 
         		$QrySelectPlanet  = "SELECT `id`, `id_owner`, `b_hangar`, `b_hangar_id` ";

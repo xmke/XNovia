@@ -1,1 +1,1 @@
-<br><span class="xn-sale-savings">{{{sale_savings}}}: {{#saved}}{{{label}}}: <b style="color:#ffd700;">{{amount}}</b> {{/saved}}</span>
+<br><span class="xn-sale-savings">{{{sale_savings}}}: {{#each saved}}{{{label}}}: <b style="color:#ffd700;">{{amount}}</b> {{/each}}</span>

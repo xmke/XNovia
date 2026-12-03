@@ -10,11 +10,11 @@
 	<div class="adm-table-wrap">
 	<table class="adm-table">
 	<thead><tr>
-		<th><a class="{{#sort.id.active}}is-sorted{{/sort.id.active}}" href="{{sort.id.url}}">ID {{sort.id.arrow}}</a></th>
-		<th><a class="{{#sort.name.active}}is-sorted{{/sort.name.active}}" href="{{sort.name.url}}">{{adm_moon_name}} {{sort.name.arrow}}</a></th>
-		<th><a class="{{#sort.owner.active}}is-sorted{{/sort.owner.active}}" href="{{sort.owner.url}}">{{adm_pg_owner}} {{sort.owner.arrow}}</a></th>
-		<th><a class="{{#sort.position.active}}is-sorted{{/sort.position.active}}" href="{{sort.position.url}}">{{adm_pg_position}} {{sort.position.arrow}}</a></th>
-		<th><a class="{{#sort.last_update.active}}is-sorted{{/sort.last_update.active}}" href="{{sort.last_update.url}}">{{adm_activity}} {{sort.last_update.arrow}}</a></th>
+		<th><a class="{{#if sort.id.active}}is-sorted{{/if}}" href="{{sort.id.url}}">ID {{sort.id.arrow}}</a></th>
+		<th><a class="{{#if sort.name.active}}is-sorted{{/if}}" href="{{sort.name.url}}">{{adm_moon_name}} {{sort.name.arrow}}</a></th>
+		<th><a class="{{#if sort.owner.active}}is-sorted{{/if}}" href="{{sort.owner.url}}">{{adm_pg_owner}} {{sort.owner.arrow}}</a></th>
+		<th><a class="{{#if sort.position.active}}is-sorted{{/if}}" href="{{sort.position.url}}">{{adm_pg_position}} {{sort.position.arrow}}</a></th>
+		<th><a class="{{#if sort.last_update.active}}is-sorted{{/if}}" href="{{sort.last_update.url}}">{{adm_activity}} {{sort.last_update.arrow}}</a></th>
 	</tr></thead>
 	<tbody>
 {{{rows}}}

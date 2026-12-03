@@ -20,7 +20,7 @@ final class LoginController implements \Xmke\Xnova\Http\Controller
 {
     public function handle(): void
     {
-        global $lang, $game_config, $MustacheEngine;
+        global $lang, $game_config;
 
         Language::load('login');
 
@@ -83,6 +83,6 @@ final class LoginController implements \Xmke\Xnova\Http\Controller
         $parse['servername'] = $game_config['game_name'];
         $parse['forum_url'] = $game_config['forum_url'] ?? '';
         $parse['PasswordLost'] = $lang['PasswordLost'];
-        Page::display($MustacheEngine->render(Template::get('login_body'), $parse), $lang['Login']);
+        Page::display(Template::render('login_body', $parse), $lang['Login']);
     }
 }

@@ -1,6 +1,6 @@
 <div class="adm-stack">
 <div class="adm-alert">
-	{{#with_generated}}{{gm_stats_with_generated}} <a href="index.php?page=admin/statistics">{{gm_stats_hide_generated}}</a>{{/with_generated}}
+	{{#if with_generated}}{{gm_stats_with_generated}} <a href="index.php?page=admin/statistics">{{gm_stats_hide_generated}}</a>{{/if}}
 	{{^with_generated}}{{gm_stats_without_generated}} <a href="index.php?page=admin/statistics&generated=1">{{gm_stats_show_generated}}</a>{{/with_generated}}
 </div>
 <div class="adm-grid adm-grid-4">
@@ -18,7 +18,7 @@
 	<div class="adm-card-body adm-muted">{{gm_stats_retention_explain}}</div>
 	<table class="adm-table">
 	<thead><tr><th>{{gm_stats_week}}</th><th>{{gm_stats_registered}}</th><th>{{gm_stats_back_d1}}</th><th>{{gm_stats_back_d7}}</th><th>{{gm_stats_still_active}}</th></tr></thead>
-	<tbody>{{#cohorts}}<tr><td>{{week}}</td><td class="adm-num">{{registered}}</td><td>{{d1}}</td><td>{{d7}}</td><td class="adm-gold">{{active}}</td></tr>{{/cohorts}}</tbody>
+	<tbody>{{#each cohorts}}<tr><td>{{week}}</td><td class="adm-num">{{registered}}</td><td>{{d1}}</td><td>{{d7}}</td><td class="adm-gold">{{active}}</td></tr>{{/each}}</tbody>
 	</table>
 </div>
 <div class="adm-grid adm-grid-3">

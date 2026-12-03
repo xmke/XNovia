@@ -1,1 +1,1 @@
-{{ally_circular_recipients}}{{#names}}<br>{{.}} {{/names}}
+{{ally_circular_recipients}}{{#each names}}<br>{{.}} {{/each}}

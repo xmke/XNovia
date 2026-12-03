@@ -10,17 +10,17 @@
 	<div class="adm-table-wrap">
 	<table class="adm-table">
 	<thead><tr>
-		<th><a class="{{#sort.tag.active}}is-sorted{{/sort.tag.active}}" href="{{sort.tag.url}}">Tag {{sort.tag.arrow}}</a></th>
-		<th><a class="{{#sort.name.active}}is-sorted{{/sort.name.active}}" href="{{sort.name.url}}">{{gm_ally_name}} {{sort.name.arrow}}</a></th>
+		<th><a class="{{#if sort.tag.active}}is-sorted{{/if}}" href="{{sort.tag.url}}">Tag {{sort.tag.arrow}}</a></th>
+		<th><a class="{{#if sort.name.active}}is-sorted{{/if}}" href="{{sort.name.url}}">{{gm_ally_name}} {{sort.name.arrow}}</a></th>
 		<th>{{gm_ally_owner}}</th>
-		<th><a class="{{#sort.members.active}}is-sorted{{/sort.members.active}}" href="{{sort.members.url}}">{{gm_members}} {{sort.members.arrow}}</a></th>
-		<th><a class="{{#sort.points.active}}is-sorted{{/sort.points.active}}" href="{{sort.points.url}}">{{gm_player_points}} {{sort.points.arrow}}</a></th>
-		<th><a class="{{#sort.created.active}}is-sorted{{/sort.created.active}}" href="{{sort.created.url}}">{{gm_ally_created}} {{sort.created.arrow}}</a></th>
+		<th><a class="{{#if sort.members.active}}is-sorted{{/if}}" href="{{sort.members.url}}">{{gm_members}} {{sort.members.arrow}}</a></th>
+		<th><a class="{{#if sort.points.active}}is-sorted{{/if}}" href="{{sort.points.url}}">{{gm_player_points}} {{sort.points.arrow}}</a></th>
+		<th><a class="{{#if sort.created.active}}is-sorted{{/if}}" href="{{sort.created.url}}">{{gm_ally_created}} {{sort.created.arrow}}</a></th>
 	</tr></thead>
 	<tbody>
-{{#alliances}}
+{{#each alliances}}
 	<tr><td><a href="index.php?page=admin/alliances&id={{id}}">{{tag}}</a></td><td class="adm-left"><a href="index.php?page=admin/alliances&id={{id}}">{{name}}</a></td><td>{{{owner}}}</td><td class="adm-num">{{members}}</td><td class="adm-num">{{points}}</td><td class="adm-nowrap">{{created}}</td></tr>
-{{/alliances}}
+{{/each}}
 {{^alliances}}<tr><td colspan="6" class="adm-table-empty">{{gm_none}}</td></tr>{{/alliances}}
 	</tbody>
 	</table>
