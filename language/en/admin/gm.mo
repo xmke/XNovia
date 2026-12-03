@@ -341,3 +341,22 @@ $lang['gm_health_writable'] = 'Writable';
 $lang['gm_health_not_writable'] = 'No';
 $lang['gm_health_late_explain'] = 'Fleets whose arrival or return passed more than 5 minutes ago. They are processed when their owner or target opens a page of the game.';
 $lang['gm_health_late_by'] = 'Late by';
+
+// Restoration after a bug
+$lang['gm_restore_explain'] = 'After a bug, give back the ships lost in a combat: to the attacker on the planet its fleet left from, to the defender on the attacked planet (or their home planet if it changed hands). Each combat can be restored once; the players are told by message and their points are computed again. Only combats since the log was enabled are listed.';
+$lang['gm_restore_combats'] = 'Combats';
+$lang['gm_restore_show_all'] = 'Also show combats without losses';
+$lang['gm_restore_outcome'] = 'Outcome';
+$lang['gm_restore_attacker_lost'] = 'Lost by the attacker';
+$lang['gm_restore_defender_lost'] = 'Lost by the defender';
+$lang['gm_restore_report'] = 'Report';
+$lang['gm_restore_done'] = 'Restored';
+$lang['gm_restore_attacker'] = 'Give back to the attacker';
+$lang['gm_restore_defender'] = 'Give back to the defender';
+$lang['gm_restore_both'] = 'Give back to both';
+$lang['gm_restore_confirm'] = 'Give back these ships? This combat cannot be restored again.';
+$lang['gm_restore_invalid'] = 'Combat not found or already restored.';
+$lang['gm_restore_outcome_a'] = 'Attacker won';
+$lang['gm_restore_outcome_r'] = 'Defender won';
+$lang['gm_restore_outcome_w'] = 'Draw';
+$lang['gm_act_restore_ships'] = 'Ships given back';

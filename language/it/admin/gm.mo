@@ -341,3 +341,22 @@ $lang['gm_health_writable'] = 'Scrittura';
 $lang['gm_health_not_writable'] = 'Impossibile';
 $lang['gm_health_late_explain'] = 'Flotte il cui arrivo o ritorno è passato da più di 5 minuti. Vengono elaborate quando il proprietario o l\'obiettivo apre una pagina del gioco.';
 $lang['gm_health_late_by'] = 'Ritardo';
+
+// Restoration after a bug
+$lang['gm_restore_explain'] = 'Dopo un bug, restituisci le navi perse in un combattimento: all\'attaccante sul pianeta da cui è partita la flotta, al difensore sul pianeta attaccato (o sul pianeta madre se ha cambiato proprietario). Ogni combattimento può essere ripristinato una sola volta; i giocatori vengono avvisati con un messaggio e i loro punti ricalcolati. Sono elencati solo i combattimenti successivi all\'attivazione del registro.';
+$lang['gm_restore_combats'] = 'Combattimenti';
+$lang['gm_restore_show_all'] = 'Mostra anche i combattimenti senza perdite';
+$lang['gm_restore_outcome'] = 'Esito';
+$lang['gm_restore_attacker_lost'] = 'Perse dall\'attaccante';
+$lang['gm_restore_defender_lost'] = 'Perse dal difensore';
+$lang['gm_restore_report'] = 'Rapporto';
+$lang['gm_restore_done'] = 'Ripristinato';
+$lang['gm_restore_attacker'] = 'Restituisci all\'attaccante';
+$lang['gm_restore_defender'] = 'Restituisci al difensore';
+$lang['gm_restore_both'] = 'Restituisci a entrambi';
+$lang['gm_restore_confirm'] = 'Restituire queste navi? Questo combattimento non potrà più essere ripristinato.';
+$lang['gm_restore_invalid'] = 'Combattimento non trovato o già ripristinato.';
+$lang['gm_restore_outcome_a'] = 'Vittoria dell\'attaccante';
+$lang['gm_restore_outcome_r'] = 'Vittoria del difensore';
+$lang['gm_restore_outcome_w'] = 'Pareggio';
+$lang['gm_act_restore_ships'] = 'Navi restituite';

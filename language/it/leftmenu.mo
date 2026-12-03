@@ -225,4 +225,8 @@ $lang['Support'] = 'Supporto';
 // Server health
 $lang['adm_health'] = 'Salute del server';
 $lang['adm_desc_health'] = 'Dimensione del database, attività periodiche, flotte in ritardo, errori, cache e configurazione PHP.';
+
+// Restoration after a bug
+$lang['adm_restore'] = 'Ripristino dopo un bug';
+$lang['adm_desc_restore'] = 'Restituire ai giocatori le navi perse in un combattimento colpito da un bug.';
 ?>

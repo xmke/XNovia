@@ -341,3 +341,22 @@ $lang['gm_health_writable'] = 'Écriture';
 $lang['gm_health_not_writable'] = 'Impossible';
 $lang['gm_health_late_explain'] = 'Flottes dont l\'arrivée ou le retour est passé depuis plus de 5 minutes. Elles sont traitées quand leur propriétaire ou leur cible ouvre une page du jeu.';
 $lang['gm_health_late_by'] = 'Retard';
+
+// Restoration after a bug
+$lang['gm_restore_explain'] = 'Après un bug, rendez les vaisseaux perdus lors d\'un combat : à l\'attaquant sur la planète d\'où sa flotte est partie, au défenseur sur la planète attaquée (ou leur planète mère si elle a changé de main). Chaque combat ne peut être restauré qu\'une fois ; les joueurs sont prévenus par message et leurs points sont recalculés. Seuls les combats survenus depuis l\'activation du journal sont listés.';
+$lang['gm_restore_combats'] = 'Combats';
+$lang['gm_restore_show_all'] = 'Afficher aussi les combats sans perte';
+$lang['gm_restore_outcome'] = 'Issue';
+$lang['gm_restore_attacker_lost'] = 'Perdus par l\'attaquant';
+$lang['gm_restore_defender_lost'] = 'Perdus par le défenseur';
+$lang['gm_restore_report'] = 'Rapport';
+$lang['gm_restore_done'] = 'Restauré';
+$lang['gm_restore_attacker'] = 'Rendre à l\'attaquant';
+$lang['gm_restore_defender'] = 'Rendre au défenseur';
+$lang['gm_restore_both'] = 'Rendre aux deux';
+$lang['gm_restore_confirm'] = 'Rendre ces vaisseaux ? Ce combat ne pourra plus être restauré.';
+$lang['gm_restore_invalid'] = 'Combat introuvable ou déjà restauré.';
+$lang['gm_restore_outcome_a'] = 'Victoire de l\'attaquant';
+$lang['gm_restore_outcome_r'] = 'Victoire du défenseur';
+$lang['gm_restore_outcome_w'] = 'Match nul';
+$lang['gm_act_restore_ships'] = 'Vaisseaux rendus';

@@ -64,6 +64,7 @@ final class AdminLayout
             ['admin/errors', 'adm_error', LEVEL_ADMIN, false],
             ['admin/migrations', 'adm_migrations', LEVEL_ADMIN, false],
             ['admin/ClearTplCache', 'adm_cache', LEVEL_ADMIN, false],
+            ['admin/restore', 'adm_restore', LEVEL_ADMIN, false],
         ],
         'adm_grp_system' => [
             ['admin/settings', 'adm_conf', LEVEL_ADMIN, false],
