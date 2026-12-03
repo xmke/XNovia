@@ -57,6 +57,7 @@ final class AdminLayout
         'adm_grp_economy' => [
             ['admin/sales', 'adm_sales', LEVEL_ADMIN, false],
             ['admin/events', 'adm_events', LEVEL_ADMIN, false],
+            ['admin/features', 'adm_features', LEVEL_OPERATOR, false],
         ],
         'adm_grp_maintenance' => [
             ['admin/statbuilder', 'adm_updpt', LEVEL_MODERATOR, false],

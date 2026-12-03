@@ -48,6 +48,7 @@ final class Routes
             'admin/tickets' => new Route(Pages\Admin\TicketsController::class, admin: true),
             'admin/statistics' => new Route(Pages\Admin\StatisticsController::class, admin: true),
             'admin/events' => new Route(Pages\Admin\EventsController::class, admin: true),
+            'admin/features' => new Route(Pages\Admin\FeaturesController::class, admin: true),
             'admin/announcements' => new Route(Pages\Admin\AnnouncementsController::class, admin: true),
             'admin/anomalies' => new Route(Pages\Admin\AnomaliesController::class, admin: true),
             'admin/multi_detect' => new Route(Pages\Admin\MultiDetectController::class, admin: true),

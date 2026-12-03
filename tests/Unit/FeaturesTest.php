@@ -52,6 +52,7 @@ final class FeaturesTest extends TestCase
         self::assertSame('75', UniverseSettings::clean('ins_coverage', '75'));
         self::assertNull(UniverseSettings::clean('ins_coverage', '0'));
         self::assertSame('0', UniverseSettings::clean('mkt_enabled', ''));
+        self::assertNotNull(Routes::find('admin/features'));
     }
 
     public function testValuesAreReadSafely(): void

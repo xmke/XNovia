@@ -213,6 +213,8 @@ $lang['adm_desc_announcements'] = 'Banner di annunci mostrato ai giocatori e chi
 
 // Calendar of the events
 $lang['adm_events'] = 'Calendario degli eventi';
+$lang['adm_features'] = 'Funzionalità di gioco';
+$lang['adm_desc_features'] = 'Impostazioni di assicurazione delle flotte, comandanti e mercato galattico di questo universo.';
 $lang['adm_desc_events'] = 'Bonus di produzione o di velocità programmati, accanto ai saldi.';
 
 // Statistics
