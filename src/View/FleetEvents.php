@@ -85,6 +85,8 @@ final class FleetEvents
              5 => 'hold',
              6 => 'espionage',
              7 => 'colony',
+            11 => 'attack',
+            12 => 'transport',
              8 => 'harvest',
              9 => 'destroy',
             10 => 'missile',

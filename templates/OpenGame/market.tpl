@@ -25,12 +25,14 @@
 </form>
 <br>
 <table width="660">
-<tr><td class="c" colspan="6">{{mkt_offers}} &mdash; {{#resources}}<a href="index.php?page=market&amp;resource={{key}}">{{#selected}}<b>{{/selected}}{{label}}{{#selected}}</b>{{/selected}}</a> {{/resources}}<a href="index.php?page=market">{{mkt_all}}</a></td></tr>
-<tr><td class="c">{{mkt_seller}}</td><td class="c">{{mkt_offered}}</td><td class="c">{{mkt_asked}}</td><td class="c">{{mkt_rate}}</td><td class="c">{{mkt_from}}</td><td class="c"></td></tr>
-{{^has_offers}}<tr><th colspan="6">{{mkt_no_offer}}</th></tr>{{/has_offers}}
+<tr><td class="c" colspan="8">{{mkt_offers}} &mdash; {{#resources}}<a href="index.php?page=market&amp;resource={{key}}">{{#selected}}<b>{{/selected}}{{label}}{{#selected}}</b>{{/selected}}</a> {{/resources}}<a href="index.php?page=market">{{mkt_all}}</a></td></tr>
+<tr><td class="c">{{mkt_seller}}</td><td class="c">{{mkt_offered}}</td><td class="c">{{mkt_asked}}</td><td class="c">{{mkt_rate}}</td><td class="c">{{mkt_from}}</td><td class="c"></td><td class="c">{{mkt_shipping}}</td><td class="c"></td></tr>
+{{^has_offers}}<tr><th colspan="8">{{mkt_no_offer}}</th></tr>{{/has_offers}}
 {{#offers}}
-<tr><th>{{seller}}</th><th>{{offer}}</th><th>{{want}}</th><th>{{rate}}</th><th>[{{coordinates}}]</th><th>{{date}}</th></tr>
+<tr><th>{{seller}}</th><th>{{offer}}</th><th>{{want}}</th><th>{{rate}}</th><th>[{{coordinates}}]</th><th>{{date}}</th><th>{{shipping}}</th>
+<th><form action="index.php?page=market" method="post"><input type="hidden" name="action" value="accept"><input type="hidden" name="offer" value="{{id}}"><input type="submit" value="{{mkt_accept}}"></form></th></tr>
 {{/offers}}
+<tr><th colspan="8"><small>{{mkt_accept_hint}}</small></th></tr>
 </table>
 <br>
 <table width="660">
@@ -40,4 +42,13 @@
 <tr><th>{{offer}}</th><th>{{want}}</th><th>[{{coordinates}}]</th><th>{{date}}</th><th>{{status}}</th>
 <th>{{#is_open}}<form action="index.php?page=market" method="post"><input type="hidden" name="action" value="cancel"><input type="hidden" name="offer" value="{{id}}"><input type="submit" value="{{mkt_cancel}}"></form>{{/is_open}}</th></tr>
 {{/own}}
+</table>
+<br>
+<table width="660">
+<tr><td class="c" colspan="6">{{mkt_convoys}}</td></tr>
+<tr><td class="c">{{mkt_cargo}}</td><td class="c">{{mkt_route}}</td><td class="c">{{mkt_sender}}</td><td class="c">{{mkt_recipient}}</td><td class="c">{{mkt_arrival}}</td><td class="c"></td></tr>
+{{^has_convoys}}<tr><th colspan="6">{{mkt_no_convoy}}</th></tr>{{/has_convoys}}
+{{#convoys}}
+<tr><th>{{cargo}} ({{ships}} {{mkt_cargos}})</th><th>[{{from}}] &rarr; [{{to}}]</th><th>{{sender}}</th><th>{{recipient}}</th><th>{{arrival}}<br>{{remaining}}</th><th>{{#incoming}}{{mkt_incoming}}{{/incoming}}{{^incoming}}{{mkt_outgoing}}{{/incoming}}</th></tr>
+{{/convoys}}
 </table>

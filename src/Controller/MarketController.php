@@ -6,6 +6,7 @@ namespace Xmke\Xnova\Controller;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\Market\Convoys;
 use Xmke\Xnova\Game\Market\Market;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Http\Kernel;
@@ -19,8 +20,8 @@ use Xmke\Xnova\View\Template;
 final class MarketController implements \Xmke\Xnova\Http\Controller
 {
     /** Results shown after a form, as language keys mkt_result_<code>. */
-    private const array RESULTS = ['published', 'cancelled', 'resource', 'amount', 'ratio', 'max', 'funds', 'offer'];
-    private const array SUCCESS = ['published', 'cancelled'];
+    private const array RESULTS = ['published', 'cancelled', 'accepted', 'resource', 'amount', 'ratio', 'max', 'funds', 'offer', 'own'];
+    private const array SUCCESS = ['published', 'cancelled', 'accepted'];
 
     public function handle(): void
     {
@@ -45,6 +46,9 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
         foreach (Market::openOffers($userId, $filter) as $offer) {
             $offers[] = self::offerRow($offer) + [
                 'seller' => $offer['seller_name'],
+                'shipping' => isset($offer['galaxy'])
+                    ? Format::number(Convoys::shipping($offer, $offer, $planetrow)) . ' ' . $lang['Deuterium']
+                    : '-',
             ];
         }
         $own = [];
@@ -53,6 +57,10 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
                 'status' => $lang['mkt_status_' . $offer['status']] ?? $offer['status'],
                 'is_open' => $offer['status'] === 'open',
             ];
+        }
+        $convoys = [];
+        foreach (Convoys::inTransit($userId) as $convoy) {
+            $convoys[] = self::convoyRow($convoy, $userId);
         }
         $resources = [];
         foreach (Market::RESOURCES as $resource) {
@@ -71,6 +79,8 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
             'has_offers' => $offers !== [],
             'own' => $own,
             'has_own' => $own !== [],
+            'convoys' => $convoys,
+            'has_convoys' => $convoys !== [],
             'planet' => htmlspecialchars((string) $planetrow['name'], ENT_QUOTES, 'UTF-8') . " [{$planetrow['galaxy']}:{$planetrow['system']}:{$planetrow['planet']}]",
             'rules' => sprintf($lang['mkt_rules'], Format::number(Market::MIN_AMOUNT), Market::MAX_OPEN),
             'result' => $result === '' ? '' : $lang['mkt_result_' . $result],
@@ -93,11 +103,35 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
             );
             return $error === '' ? 'published' : $error;
         }
+        if ($action === 'accept') {
+            $error = Convoys::accept($userId, (int) $planet['id'], (int) filter_var($_POST['offer'] ?? 0, FILTER_VALIDATE_INT), time());
+            return $error === '' ? 'accepted' : $error;
+        }
         if ($action === 'cancel') {
             $error = Market::cancel($userId, (int) filter_var($_POST['offer'] ?? 0, FILTER_VALIDATE_INT), time());
             return $error === '' ? 'cancelled' : $error;
         }
         return null;
+    }
+
+    /** @return array<string, mixed> */
+    private static function convoyRow(array $convoy, int $userId): array
+    {
+        global $lang;
+
+        $resource = $convoy['resource'];
+        return [
+            'id' => (int) $convoy['fleet_id'],
+            'cargo' => Format::number(floor((float) $convoy['fleet_resource_' . $resource])) . ' ' . $lang[ucfirst($resource)],
+            'ships' => Format::number($convoy['fleet_amount']),
+            'from' => "{$convoy['fleet_start_galaxy']}:{$convoy['fleet_start_system']}:{$convoy['fleet_start_planet']}",
+            'to' => "{$convoy['fleet_end_galaxy']}:{$convoy['fleet_end_system']}:{$convoy['fleet_end_planet']}",
+            'sender' => (string) $convoy['sender_name'],
+            'recipient' => (string) $convoy['recipient_name'],
+            'arrival' => date('d/m H:i:s', (int) $convoy['arrival_at']),
+            'remaining' => Format::duration(max(0, (int) $convoy['arrival_at'] - time())),
+            'incoming' => (int) $convoy['recipient_id'] === $userId,
+        ];
     }
 
     /** @return array<string, mixed> */

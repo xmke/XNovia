@@ -31,6 +31,7 @@ use Xmke\Xnova\Install\Migration\M0019Tickets;
 use Xmke\Xnova\Install\Migration\M0020FleetInsurance;
 use Xmke\Xnova\Install\Migration\M0021FleetCommanders;
 use Xmke\Xnova\Install\Migration\M0022MarketOffers;
+use Xmke\Xnova\Install\Migration\M0023MarketConvoys;
 use Xmke\Xnova\Version;
 
 /**
@@ -87,6 +88,7 @@ final class Migrator
             new M0020FleetInsurance(),
             new M0021FleetCommanders(),
             new M0022MarketOffers(),
+            new M0023MarketConvoys(),
         ];
     }
 

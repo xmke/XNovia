@@ -20,6 +20,7 @@ final class MissionDispatcher
     public const COLONIZATION = 7;
     public const RECYCLING = 8;
     public const MOON_DESTRUCTION = 9;
+    public const MARKET_CONVOY = \Xmke\Xnova\Game\Market\Convoys::MISSION;
     public const EXPEDITION = 15;
 
     /** @var array<int, class-string<FleetMission>> */
@@ -35,6 +36,7 @@ final class MissionDispatcher
         self::COLONIZATION => ColonizationMission::class,
         self::RECYCLING => RecyclingMission::class,
         self::MOON_DESTRUCTION => MoonDestructionMission::class,
+        self::MARKET_CONVOY => ConvoyMission::class,
         self::EXPEDITION => ExpeditionMission::class,
     ];
 
