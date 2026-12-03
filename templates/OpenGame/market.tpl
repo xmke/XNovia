@@ -4,6 +4,8 @@
 {{#result}}<tr><th><span class="{{#result_ok}}xn-stock-ok{{/result_ok}}{{^result_ok}}xn-stock-error{{/result_ok}}">{{result}}</span></th></tr>{{/result}}
 <tr><th style="text-align: left"><p>{{mkt_story}}</p><p>{{rules}}</p></th></tr>
 </table>
+{{^enabled}}<br><table width="660"><tr><th><span class="xn-stock-error">{{mkt_disabled}}</span></th></tr></table>{{/enabled}}
+{{#enabled}}
 <br>
 <form action="index.php?page=market" method="post">
 <input type="hidden" name="action" value="publish">
@@ -23,6 +25,7 @@
 <tr><th colspan="3"><input type="submit" value="{{mkt_publish}}"></th></tr>
 </table>
 </form>
+{{/enabled}}
 <br>
 <table width="660">
 <tr><td class="c" colspan="8">{{mkt_offers}} &mdash; {{#resources}}<a href="index.php?page=market&amp;resource={{key}}">{{#selected}}<b>{{/selected}}{{label}}{{#selected}}</b>{{/selected}}</a> {{/resources}}<a href="index.php?page=market">{{mkt_all}}</a></td></tr>
@@ -30,7 +33,7 @@
 {{^has_offers}}<tr><th colspan="8">{{mkt_no_offer}}</th></tr>{{/has_offers}}
 {{#offers}}
 <tr><th>{{seller}}</th><th>{{offer}}</th><th>{{want}}</th><th>{{rate}}</th><th>[{{coordinates}}]</th><th>{{date}}</th><th>{{shipping}}</th>
-<th><form action="index.php?page=market" method="post"><input type="hidden" name="action" value="accept"><input type="hidden" name="offer" value="{{id}}"><input type="submit" value="{{mkt_accept}}"></form></th></tr>
+<th>{{#enabled}}<form action="index.php?page=market" method="post"><input type="hidden" name="action" value="accept"><input type="hidden" name="offer" value="{{id}}"><input type="submit" value="{{mkt_accept}}"></form>{{/enabled}}</th></tr>
 {{/offers}}
 <tr><th colspan="8"><small>{{mkt_accept_hint}}</small></th></tr>
 </table>
@@ -52,6 +55,7 @@
 <tr><th>{{cargo}} ({{ships}} {{mkt_cargos}})</th><th>[{{from}}] &rarr; [{{to}}]</th><th>{{sender}}</th><th>{{recipient}}</th><th>{{arrival}}<br>{{remaining}}</th><th>{{#incoming}}{{mkt_incoming}}{{/incoming}}{{^incoming}}{{mkt_outgoing}}{{/incoming}}</th></tr>
 {{/convoys}}
 </table>
+{{#intercept_enabled}}
 <br>
 <table width="660">
 <tr><td class="c" colspan="5">{{mkt_transit}}</td></tr>
@@ -62,6 +66,7 @@
 <tr><th>{{cargo}} ({{ships}} {{mkt_cargos}})</th><th>[{{from}}] &rarr; [{{to}}]</th><th>{{sender}}</th><th>{{recipient}}</th><th>{{arrival}}<br>{{remaining}}</th></tr>
 {{/targets}}
 </table>
+{{/intercept_enabled}}
 {{#can_intercept}}
 <br>
 <form action="index.php?page=market" method="post">

@@ -4,7 +4,7 @@
 
 $lang['mkt_title'] = 'Marché galactique';
 $lang['mkt_story'] = 'Le marchand ne traite qu\'avec le Trésor impérial ; sur le marché galactique, les commandants échangent entre eux. Les marchandises proposées sont gardées en dépôt par la Compagnie des Routes Stellaires dès la publication ; une fois l\'offre acceptée, la Compagnie achemine les marchandises de chaque partie par convoi, en plein espace.';
-$lang['mkt_rules'] = 'Au moins %s unités de chaque côté, %s offres ouvertes par commandant. La valeur proposée doit rester entre la moitié et le double de la valeur demandée, aux cours du marchand (1 cristal = 2 métal, 1 deutérium = 4 métal).';
+$lang['mkt_rules'] = 'Au moins %s unités de chaque côté, %s offres ouvertes par commandant. La valeur proposée doit rester entre %s %% et %s %% de la valeur demandée, aux cours du marchand (1 cristal = 2 métal, 1 deutérium = 4 métal).';
 $lang['mkt_publish_title'] = 'Publier une offre depuis';
 $lang['mkt_resource'] = 'Ressource';
 $lang['mkt_amount'] = 'Quantité';
@@ -30,7 +30,7 @@ $lang['mkt_result_published'] = 'Offre publiée : les marchandises sont en dép�
 $lang['mkt_result_cancelled'] = 'Offre annulée : les marchandises sont revenues sur la planète.';
 $lang['mkt_result_resource'] = 'Choisissez deux ressources différentes.';
 $lang['mkt_result_amount'] = 'Quantité invalide.';
-$lang['mkt_result_ratio'] = 'La valeur proposée doit rester entre la moitié et le double de la valeur demandée.';
+$lang['mkt_result_ratio'] = 'La valeur proposée est trop éloignée de la valeur demandée (voir les règles ci-dessus).';
 $lang['mkt_result_max'] = 'Vous avez déjà le nombre maximum d\'offres ouvertes.';
 $lang['mkt_result_funds'] = 'Ressources insuffisantes sur la planète.';
 $lang['mkt_result_offer'] = 'Cette offre n\'est plus disponible.';
@@ -74,3 +74,5 @@ $lang['mkt_result_late'] = 'Votre flotte arriverait après le convoi : choisisse
 $lang['mkt_result_launch'] = 'La flotte n\'a pas pu partir (emplacements de flotte, mode vacances ou deutérium).';
 $lang['mkt_destroyed_subject'] = 'Convoi du marché perdu';
 $lang['mkt_destroyed_message'] = 'Commandant, le convoi du marché à destination de [%s] a été intercepté et a perdu toute sa cargaison. La Compagnie décline toute responsabilité pour les dangers de l\'espace libre.';
+$lang['mkt_disabled'] = 'Le marché galactique est fermé dans cet univers : vous pouvez encore annuler vos offres ouvertes, les convois en vol seront livrés.';
+$lang['mkt_result_closed'] = 'Cette action est fermée dans cet univers.';

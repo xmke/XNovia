@@ -316,7 +316,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
             // Fleet commander: faster fleet, less fuel (the fuel is that of the fleet without him).
             $commander = null;
             $commanderId = filter_var($_POST['commander'] ?? 0, FILTER_VALIDATE_INT);
-            if ($commanderId !== false && $commanderId > 0) {
+            if ($commanderId !== false && $commanderId > 0 && \Xmke\Xnova\Game\Features::enabled('commanders')) {
                 FleetCommanders::refresh((int) $user['id']);
                 $commander = FleetCommanders::findIdle((int) $user['id'], $commanderId);
                 if ($commander === null) {
@@ -391,7 +391,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
 
             // Insurance: the premium is debited with the fleet (expeditions do not fight).
             $quote = null;
-            if (($_POST['insure'] ?? '') === '1' && $fleetmission !== 15) {
+            if (($_POST['insure'] ?? '') === '1' && $fleetmission !== 15 && \Xmke\Xnova\Game\Features::enabled('insurance')) {
                 Language::load('insurance');
                 $quote = FleetInsurance::quote((int) $user['id'], $fleetarray, (int) $targetOwner, time());
                 $premium = $quote['premium'];

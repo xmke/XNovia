@@ -43,10 +43,10 @@ final class FleetInsuranceTest extends TestCase
 
     public function testRateStaysWithinBounds(): void
     {
-        self::assertSame(FleetInsurance::BASE_RATE, FleetInsurance::rate(1.0, 1.0));
+        self::assertSame(500, FleetInsurance::rate(1.0, 1.0));
         self::assertSame(250, FleetInsurance::rate(1.0, 0.5));
-        self::assertSame(FleetInsurance::MAX_RATE, FleetInsurance::rate(3.0, 2.0));
-        self::assertSame(FleetInsurance::MIN_RATE, FleetInsurance::rate(0.01, 0.5));
+        self::assertSame(3000, FleetInsurance::rate(3.0, 2.0));
+        self::assertSame(100, FleetInsurance::rate(0.01, 0.5));
     }
 
     public function testPremiumIsRoundedUpAndPayoutDown(): void

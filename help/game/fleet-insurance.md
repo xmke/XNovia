@@ -26,3 +26,8 @@ in proportion):
 
 The page shows the rate, the premium and both factors before the fleet leaves; the premium is
 computed again at departure.
+
+## Settings of the universe
+Every number on this page is the default. The staff can change them for each universe, and switch the
+feature off: admin page *Game features* (operators and administrators), or the universe form of the
+lobby administration. What is in progress when a feature is switched off is still settled.

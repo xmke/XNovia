@@ -6,6 +6,7 @@ namespace Xmke\Xnova\Game\Fleet;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Features;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\View\Html;
@@ -22,19 +23,50 @@ final class FleetCommanders
 {
     public const array RESOURCES = ['metal', 'crystal', 'deuterium'];
     public const array SKILLS = ['attack', 'speed', 'fuel'];
+    // Every number below is a setting of the universe (Game\Features, cmd_*).
+
     /** Commanders alive (idle, assigned or captured) per player. */
-    public const int MAX = 5;
-    public const int MAX_LEVEL = 15;
+    public static function max(): int
+    {
+        return Features::int('cmd_max');
+    }
+
+    public static function maxLevel(): int
+    {
+        return Features::int('cmd_max_level');
+    }
+
     /** Skill points per skill. */
-    public const int MAX_POINTS = 10;
+    public static function maxPoints(): int
+    {
+        return Features::int('cmd_max_points');
+    }
+
     /** Bonus per skill point, in percent (attack and speed added, fuel saved). */
-    public const int BONUS_PER_POINT = 3;
-    /** Cost of the first commander; each commander alive doubles it. */
-    public const array RECRUIT_COST = ['metal' => 20000, 'crystal' => 20000, 'deuterium' => 10000];
-    /** Ransom of a captured commander, times (level + 1); paid to the captor. */
-    public const array RANSOM_COST = ['metal' => 10000, 'crystal' => 10000, 'deuterium' => 5000];
-    /** A captive not ransomed is freed after this time (the captor gets nothing). */
-    public const int CAPTIVITY = 7 * 86400;
+    public static function bonusPerPoint(string $skill): int
+    {
+        return Features::int('cmd_bonus_' . $skill);
+    }
+
+    /** A captive not ransomed is freed after this time, in seconds (the captor gets nothing). */
+    public static function captivity(): int
+    {
+        return Features::int('cmd_captivity_days') * 86400;
+    }
+
+    /**
+     * Amounts of a cost setting (cmd_cost_*, cmd_ransom_*).
+     *
+     * @return array{metal: int, crystal: int, deuterium: int}
+     */
+    private static function amounts(string $prefix): array
+    {
+        $amounts = [];
+        foreach (self::RESOURCES as $resource) {
+            $amounts[$resource] = Features::int($prefix . $resource);
+        }
+        return $amounts;
+    }
 
     private const array FIRST_NAMES = ['Aldric', 'Bran', 'Cassia', 'Dara', 'Elio', 'Fenn', 'Galen', 'Hesper', 'Ilya', 'Juno',
         'Kael', 'Lyra', 'Mira', 'Nero', 'Orin', 'Pax', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vesna', 'Wren', 'Xan', 'Yara', 'Zed'];
@@ -43,13 +75,13 @@ final class FleetCommanders
 
     public static function level(int $xp): int
     {
-        return min(self::MAX_LEVEL, (int) floor(sqrt(max(0, $xp) / 100)));
+        return min(self::maxLevel(), (int) floor(sqrt(max(0, $xp) / Features::int('cmd_xp_level'))));
     }
 
     /** Experience needed to reach a level. */
     public static function xpFor(int $level): int
     {
-        return 100 * $level * $level;
+        return Features::int('cmd_xp_level') * $level * $level;
     }
 
     public static function freePoints(array $commander): int
@@ -58,11 +90,15 @@ final class FleetCommanders
     }
 
     /**
+     * Cost of a new commander when the player already has $alive: the base cost, times the
+     * growth for each commander alive.
+     *
      * @return array{metal: int, crystal: int, deuterium: int}
      */
     public static function recruitCost(int $alive): array
     {
-        return array_map(static fn (int $amount): int => $amount * 2 ** $alive, self::RECRUIT_COST);
+        $factor = (Features::int('cmd_cost_growth') / 100) ** $alive;
+        return array_map(static fn (int $amount): int => (int) min(PHP_INT_MAX >> 1, round($amount * $factor)), self::amounts('cmd_cost_'));
     }
 
     /**
@@ -74,7 +110,7 @@ final class FleetCommanders
     {
         $bonus = [];
         foreach (self::SKILLS as $skill) {
-            $bonus[$skill] = $commander === null ? 0.0 : (int) $commander[$skill] * self::BONUS_PER_POINT / 100;
+            $bonus[$skill] = $commander === null ? 0.0 : (int) $commander[$skill] * self::bonusPerPoint($skill) / 100;
         }
         return $bonus;
     }
@@ -86,11 +122,12 @@ final class FleetCommanders
 
     /**
      * Experience of a battle: 60 won, 40 drawn, 20 lost, plus 1 per 10,000 resources of enemy
-     * units destroyed (200 at most).
+     * units destroyed (200 at most); the defaults of the cmd_xp_* settings.
      */
     public static function experience(string $outcome, float $enemyLosses): int
     {
-        return (['a' => 60, 'r' => 40][$outcome] ?? 20) + (int) min(200, floor(max(0.0, $enemyLosses) / 10000));
+        $base = Features::int(['a' => 'cmd_xp_win', 'r' => 'cmd_xp_draw'][$outcome] ?? 'cmd_xp_loss');
+        return $base + (int) min(Features::int('cmd_xp_bonus_max'), floor(max(0.0, $enemyLosses) / Features::int('cmd_xp_resources')));
     }
 
     /**
@@ -99,7 +136,7 @@ final class FleetCommanders
     public static function ransom(array $commander): array
     {
         $factor = self::level((int) $commander['xp']) + 1;
-        return array_map(static fn (int $amount): int => $amount * $factor, self::RANSOM_COST);
+        return array_map(static fn (int $amount): int => $amount * $factor, self::amounts('cmd_ransom_'));
     }
 
     /** Commanders whose fleet is gone are idle again; captives held too long are freed. */
@@ -114,7 +151,7 @@ final class FleetCommanders
         Database::query(
             "UPDATE {{table}} SET status = 'idle', captor_id = 0, captured_at = 0
              WHERE universe_id = {{universe}} AND user_id = ? AND status = 'captured' AND captured_at <= ?",
-            'fleet_commanders', [$userId, time() - self::CAPTIVITY]
+            'fleet_commanders', [$userId, time() - self::captivity()]
         );
     }
 
@@ -157,14 +194,14 @@ final class FleetCommanders
             return 'gained';
         }
 
-        if ($enemyId > 0 && mt_rand(0, 1) === 1) {
+        if ($enemyId > 0 && mt_rand(1, 100) <= Features::int('cmd_capture_chance')) {
             Database::query(
                 "UPDATE {{table}} SET status = 'captured', fleet_id = 0, captor_id = ?, captured_at = ?, battles = battles + 1 WHERE universe_id = {{universe}} AND id = ?",
                 'fleet_commanders', [$enemyId, $time, $id]
             );
             $ownerName = Html::escape((string) Database::fetchColumn('SELECT username FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$owner]));
-            Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_captured_subject'], sprintf($lang['cmd_captured_message'], $name, $place));
-            Mailbox::send($enemyId, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_prisoner_subject'], sprintf($lang['cmd_prisoner_message'], $name, $ownerName, $place));
+            Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_captured_subject'], sprintf($lang['cmd_captured_message'], $name, $place, Features::int('cmd_captivity_days')));
+            Mailbox::send($enemyId, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_prisoner_subject'], sprintf($lang['cmd_prisoner_message'], $name, $ownerName, $place, Features::int('cmd_captivity_days')));
             return 'captured';
         }
         Database::query(
@@ -187,7 +224,7 @@ final class FleetCommanders
              JOIN {{table}}users AS u ON u.id = c.user_id AND u.universe_id = c.universe_id
              WHERE c.universe_id = {{universe}} AND c.captor_id = ? AND c.status = 'captured' AND c.captured_at > ?
              ORDER BY c.captured_at",
-            '', [$captorId, time() - self::CAPTIVITY]
+            '', [$captorId, time() - self::captivity()]
         );
     }
 
@@ -202,7 +239,7 @@ final class FleetCommanders
         return Database::transaction(static function () use ($userId, $planetId, $id, $now, &$lang): string {
             $commander = Database::fetch(
                 "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'captured' AND captured_at > ? FOR UPDATE",
-                'fleet_commanders', [$id, $userId, $now - self::CAPTIVITY]
+                'fleet_commanders', [$id, $userId, $now - self::captivity()]
             );
             if ($commander === null) {
                 return 'commander';
@@ -296,7 +333,7 @@ final class FleetCommanders
                 "SELECT COUNT(*) FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? AND status <> 'dead'",
                 'fleet_commanders', [$userId]
             );
-            if ($alive >= self::MAX) {
+            if ($alive >= self::max()) {
                 return 'max';
             }
             if (!self::debit($userId, $planetId, self::recruitCost($alive))) {
@@ -324,7 +361,7 @@ final class FleetCommanders
             if ($commander === null) {
                 return 'commander';
             }
-            if (self::freePoints($commander) < 1 || (int) $commander[$skill] >= self::MAX_POINTS) {
+            if (self::freePoints($commander) < 1 || (int) $commander[$skill] >= self::maxPoints()) {
                 return 'points';
             }
             $column = Database::identifier($skill);

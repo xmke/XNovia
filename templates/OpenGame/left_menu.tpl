@@ -14,11 +14,15 @@
 {{#enable_officers}}
 <tr><td colspan="2"><a href="index.php?page=officers" accesskey="o">{{Officers}}</a></td></tr>
 {{/enable_officers}}
+{{#enable_commanders}}
 <tr><td colspan="2"><a href="index.php?page=commanders">{{Commanders}}</a></td></tr>
+{{/enable_commanders}}
 {{#enable_marchand}}
 <tr><td colspan="2"><a href="index.php?page=merchant">{{Merchant}}</a></td></tr>
 {{/enable_marchand}}
+{{#enable_market}}
 <tr><td colspan="2"><a href="index.php?page=market">{{Market}}</a></td></tr>
+{{/enable_market}}
 {{#enable_stock}}
 <tr><td colspan="2"><a href="index.php?page=stock_exchange">{{StockExchange}}</a></td></tr>
 {{/enable_stock}}

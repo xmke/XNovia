@@ -4,7 +4,7 @@
 
 $lang['cmd_title'] = 'Commandants de flotte';
 $lang['cmd_story'] = 'Les officiers servent tout votre empire ; un commandant sert une flotte. Recrutez des amiraux à l\'Académie de la Bordure, placez-en un à la tête d\'une flotte au moment de l\'envoyer : il s\'aguerrit à chaque bataille qu\'il survit.';
-$lang['cmd_rules'] = 'Chaque niveau donne un point de compétence : +%1$s %% d\'attaque, +%1$s %% de vitesse ou %1$s %% de carburant en moins par point, %2$s points au plus par compétence, jusqu\'au niveau %3$s. Un commandant dont la flotte est détruite peut mourir ou être capturé par le vainqueur.';
+$lang['cmd_rules'] = 'Chaque niveau donne un point de compétence : +%1$s %% d\'attaque, +%2$s %% de vitesse ou %3$s %% de carburant en moins par point, %4$s points au plus par compétence, jusqu\'au niveau %5$s. Un commandant dont la flotte est détruite meurt, ou est capturé par le vainqueur (%6$s %% de chances).';
 $lang['cmd_recruit_title'] = 'Recruter un commandant';
 $lang['cmd_cost'] = 'Coût (payé par la planète actuelle)';
 $lang['cmd_recruit'] = 'Recruter';
@@ -46,9 +46,11 @@ $lang['cmd_level_message'] = 'Commandant, %s s\'est illustré lors de la bataill
 $lang['cmd_dead_subject'] = 'Commandant mort au combat';
 $lang['cmd_dead_message'] = 'Commandant, %s a sombré avec sa flotte en [%s]. L\'Académie honore sa mémoire.';
 $lang['cmd_captured_subject'] = 'Commandant capturé';
-$lang['cmd_captured_message'] = 'Commandant, %s a survécu à la destruction de sa flotte en [%s] mais a été fait prisonnier. Payez sa rançon sur la page Commandants, ou attendez sept jours sa libération.';
+$lang['cmd_captured_message'] = 'Commandant, %s a survécu à la destruction de sa flotte en [%s] mais a été fait prisonnier. Payez sa rançon sur la page Commandants, ou attendez %s jours sa libération.';
 $lang['cmd_prisoner_subject'] = 'Commandant ennemi capturé';
-$lang['cmd_prisoner_message'] = 'Commandant, vos équipages ont tiré %s, amiral de %s, des débris en [%s]. Si son propriétaire paie sa rançon, elle sera livrée sur votre planète mère ; sinon il sera libéré dans sept jours.';
+$lang['cmd_prisoner_message'] = 'Commandant, vos équipages ont tiré %s, amiral de %s, des débris en [%s]. Si son propriétaire paie sa rançon, elle sera livrée sur votre planète mère ; sinon il sera libéré dans %s jours.';
 $lang['cmd_ransom_subject'] = 'Rançon reçue';
 $lang['cmd_ransom_message'] = 'Commandant, la rançon de %s a été payée et livrée sur votre planète mère : <b>%s</b> métal, <b>%s</b> cristal, <b>%s</b> deutérium. Le prisonnier a été libéré.';
 $lang['cmd_result_ransomed'] = 'Rançon payée : votre commandant est libre.';
+$lang['cmd_disabled'] = 'L\'Académie de la Bordure ne recrute plus dans cet univers : vos commandants restent à votre service, mais aucun nouveau ne peut être recruté.';
+$lang['cmd_result_closed'] = 'Le recrutement est fermé dans cet univers.';

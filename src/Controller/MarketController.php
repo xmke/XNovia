@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Controller;
 
 use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Game\Features;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Fleet\Navigation;
@@ -25,7 +26,7 @@ use Xmke\Xnova\View\Template;
 final class MarketController implements \Xmke\Xnova\Http\Controller
 {
     /** Results shown after a form, as language keys mkt_result_<code>. */
-    private const array RESULTS = ['published', 'cancelled', 'accepted', 'resource', 'amount', 'ratio', 'max', 'funds', 'offer', 'own', 'intercepting', 'convoy', 'ships', 'speed', 'late', 'launch'];
+    private const array RESULTS = ['published', 'cancelled', 'accepted', 'resource', 'amount', 'ratio', 'max', 'funds', 'offer', 'own', 'closed', 'intercepting', 'convoy', 'ships', 'speed', 'late', 'launch'];
     private const array SUCCESS = ['published', 'cancelled', 'accepted', 'intercepting'];
 
     public function handle(): void
@@ -105,10 +106,12 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
             'targets' => $targets,
             'has_targets' => $targets !== [],
             'ships' => $ships,
-            'can_intercept' => $targets !== [] && $ships !== [],
+            'enabled' => Features::enabled('market'),
+            'intercept_enabled' => Features::enabled('intercept'),
+            'can_intercept' => $targets !== [] && $ships !== [] && Features::enabled('intercept'),
             'speeds' => array_map(static fn (int $speed): array => ['value' => $speed, 'percent' => $speed * 10], range(10, 1)),
             'planet' => htmlspecialchars((string) $planetrow['name'], ENT_QUOTES, 'UTF-8') . " [{$planetrow['galaxy']}:{$planetrow['system']}:{$planetrow['planet']}]",
-            'rules' => sprintf($lang['mkt_rules'], Format::number(Market::MIN_AMOUNT), Market::MAX_OPEN),
+            'rules' => sprintf($lang['mkt_rules'], Format::number(Market::minAmount()), Market::maxOpen(), Features::int('mkt_min_ratio'), Features::int('mkt_max_ratio')),
             'result' => $result === '' ? '' : $lang['mkt_result_' . $result],
             'result_ok' => in_array($result, self::SUCCESS, true),
         ]);
@@ -119,6 +122,11 @@ final class MarketController implements \Xmke\Xnova\Http\Controller
     private function post(int $userId, array $planet): ?string
     {
         $action = $_POST['action'] ?? '';
+        // Switched off by the staff: open offers can still be cancelled.
+        if (($action === 'intercept' && !Features::enabled('intercept'))
+            || (in_array($action, ['publish', 'accept'], true) && !Features::enabled('market'))) {
+            return 'closed';
+        }
         if ($action === 'publish') {
             $amount = static fn (string $field): int => (int) filter_var($_POST[$field] ?? '', FILTER_VALIDATE_INT, ['options' => ['default' => 0]]);
             $error = Market::publish(

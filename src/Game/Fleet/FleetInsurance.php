@@ -7,28 +7,28 @@ namespace Xmke\Xnova\Game\Fleet;
 use Xmke\Xnova\Admin\CombatLog;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Features;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Mailbox;
 
 /**
  * Fleet insurance: a premium paid at departure buys a policy on the fleet; when ships of the
- * fleet are destroyed in a combat, COVERAGE % of their cost goes back to the origin planet.
+ * fleet are destroyed in a combat, a share of their cost (coverage) goes back to the origin planet.
  *
- * The premium is a rate of the insured ships' cost: BASE_RATE, times the player's loss history
+ * The premium is a rate of the insured ships' cost: the base rate, times the player's loss history
  * (×1 to ×3, ships lost in combat over the last 30 days against the fleet insured), times the
- * target's score against the player's (×0.5 to ×2, ×0.5 for a free position).
+ * target's score against the player's (×0.5 to ×2, ×0.5 for a free position). Every number is a
+ * setting of the universe (Game\Features, ins_*); the values above are the defaults.
  */
 final class FleetInsurance
 {
     public const array RESOURCES = ['metal', 'crystal', 'deuterium'];
     /** Share of the destroyed ships' cost refunded, in percent. */
-    public const int COVERAGE = 50;
-    /** Rates in basis points (1/100 %). */
-    public const int BASE_RATE = 500;
-    public const int MIN_RATE = 100;
-    public const int MAX_RATE = 3000;
-    public const int HISTORY = 30 * 86400;
+    public static function coverage(): int
+    {
+        return Features::int('ins_coverage');
+    }
 
     /**
      * Cost of the ships, per resource.
@@ -51,21 +51,21 @@ final class FleetInsurance
     /** ×1 without losses, up to ×3 when the losses dwarf the fleet insured. */
     public static function historyFactor(float $lost, float $insured): float
     {
-        return $lost <= 0 ? 1.0 : 1 + 2 * $lost / ($lost + max(1.0, $insured));
+        return $lost <= 0 ? 1.0 : 1 + Features::int('ins_history_weight') / 100 * $lost / ($lost + max(1.0, $insured));
     }
 
-    /** ×0.5 for a free position or a much weaker target, up to ×2 for a much stronger one. */
+    /** ×0.5 for a free position or a much weaker target, up to ×2 for a much stronger one (defaults). */
     public static function targetFactor(float $ownPoints, ?float $targetPoints): float
     {
         if ($targetPoints === null) {
-            return 0.5;
+            return Features::int('ins_free_target') / 100.0;
         }
-        return max(0.5, min(2.0, sqrt(max(0.0, $targetPoints) / max(1.0, $ownPoints))));
+        return max(Features::int('ins_target_min') / 100.0, min(Features::int('ins_target_max') / 100.0, sqrt(max(0.0, $targetPoints) / max(1.0, $ownPoints))));
     }
 
     public static function rate(float $history, float $target): int
     {
-        return (int) max(self::MIN_RATE, min(self::MAX_RATE, round(self::BASE_RATE * $history * $target)));
+        return (int) max(Features::int('ins_min_rate'), min(Features::int('ins_max_rate'), round(Features::int('ins_base_rate') * $history * $target)));
     }
 
     /**
@@ -89,7 +89,7 @@ final class FleetInsurance
     {
         $payout = [];
         foreach (self::RESOURCES as $resource) {
-            $payout[$resource] = intdiv((int) ($value[$resource] ?? 0) * self::COVERAGE, 100);
+            $payout[$resource] = intdiv((int) ($value[$resource] ?? 0) * self::coverage(), 100);
         }
         return $payout;
     }
@@ -106,7 +106,7 @@ final class FleetInsurance
             'SELECT attacker_id, attacker_lost, defender_lost FROM {{table}}
              WHERE universe_id = {{universe}} AND fought_at >= ? AND (attacker_id = ? OR defender_id = ?)
              ORDER BY fought_at DESC LIMIT 500',
-            'combat_log', [$now - self::HISTORY, $userId, $userId]
+            'combat_log', [$now - Features::int('ins_history_days') * 86400, $userId, $userId]
         );
         $lost = 0.0;
         foreach ($rows as $row) {
@@ -210,7 +210,7 @@ final class FleetInsurance
             $lang['ins_claim_message'],
             "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}",
             implode(', ', $ships),
-            self::COVERAGE,
+            self::coverage(),
             Format::number($payout['metal']), Format::number($payout['crystal']), Format::number($payout['deuterium'])
         ));
         return $payout;

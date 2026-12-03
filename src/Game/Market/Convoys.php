@@ -6,6 +6,7 @@ namespace Xmke\Xnova\Game\Market;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Features;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\GameData;
@@ -14,8 +15,8 @@ use Xmke\Xnova\Game\Mailbox;
 /**
  * Convoys of the player market: when an offer is accepted, the Stellar Lanes Company sends two
  * real fleets of large cargos, owned by nobody (fleet_owner 0, mission CONVOY): the seller's
- * goods to the buyer's planet, the buyer's payment to the seller's planet. They fly at full
- * speed without drive research; the buyer pays the deuterium of both. A convoy has no return
+ * goods to the buyer's planet, the buyer's payment to the seller's planet. They fly at the speed
+ * set for the universe (mkt_convoy_speed, full speed by default) without drive research; the buyer pays the deuterium of both. A convoy has no return
  * trip: its cargos are the Company's and leave once unloaded.
  */
 final class Convoys
@@ -41,7 +42,7 @@ final class Convoys
     {
         $distance = Navigation::distance((int) $from['galaxy'], (int) $to['galaxy'], (int) $from['system'], (int) $to['system'], (int) $from['planet'], (int) $to['planet']);
         $factor = Navigation::speedFactor();
-        $duration = Navigation::duration(10, Navigation::shipSpeed(self::SHIP, []), $distance, $factor);
+        $duration = Navigation::duration(Features::int('mkt_convoy_speed'), Navigation::shipSpeed(self::SHIP, []), $distance, $factor);
         $fuel = Navigation::consumption([self::SHIP => self::ships($amount)], $factor, $duration, $distance, []);
         return ['duration' => $duration, 'fuel' => $fuel, 'distance' => $distance];
     }

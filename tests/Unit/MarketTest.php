@@ -26,7 +26,7 @@ final class MarketTest extends TestCase
         self::assertSame('ratio', Market::validate('metal', 100000, 'crystal', 24999));
         self::assertSame('resource', Market::validate('metal', 100000, 'metal', 100000));
         self::assertSame('resource', Market::validate('gold', 100000, 'metal', 100000));
-        self::assertSame('amount', Market::validate('metal', Market::MIN_AMOUNT - 1, 'crystal', 1000));
+        self::assertSame('amount', Market::validate('metal', Market::minAmount() - 1, 'crystal', 1000));
         self::assertSame('amount', Market::validate('metal', Market::MAX_AMOUNT + 1, 'crystal', Market::MAX_AMOUNT));
     }
 

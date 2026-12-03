@@ -39,3 +39,8 @@ the recipient.
 * The interceptor gets a combat report and flies home with its loot. Its losses count in the
   statistics, are covered by the fleet insurance, and its commander gains experience.
 * The recipient sees the waiting fleet in their overview like any fleet heading for his planet.
+
+## Settings of the universe
+Every number on this page is the default. The staff can change them for each universe, and switch the
+feature off: admin page *Game features* (operators and administrators), or the universe form of the
+lobby administration. What is in progress when a feature is switched off is still settled.

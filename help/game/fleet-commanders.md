@@ -35,3 +35,8 @@ two; always killed when the enemy is not a player).
 * Without ransom, he is freed after **7 days** and the captor gets nothing.
 
 A commander leading a fleet is available again once the fleet is back (or recalled and landed).
+
+## Settings of the universe
+Every number on this page is the default. The staff can change them for each universe, and switch the
+feature off: admin page *Game features* (operators and administrators), or the universe form of the
+lobby administration. What is in progress when a feature is switched off is still settled.

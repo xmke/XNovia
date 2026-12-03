@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Game\Market;
 
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Features;
 
 /**
  * Player market: a player offers an amount of one resource against an amount of another. The
@@ -14,19 +15,25 @@ use Xmke\Xnova\Core\Database;
  *
  * To keep the market from moving resources between accounts for free, the value of what is
  * offered must stay between half and twice the value of what is asked, at the merchant's rates
- * (1 crystal = 2 metal, 1 deuterium = 4 metal).
+ * (1 crystal = 2 metal, 1 deuterium = 4 metal). Bounds, minimum amount and open offers are
+ * settings of the universe (Game\Features, mkt_*); the values above are the defaults.
  */
 final class Market
 {
     public const array RESOURCES = ['metal', 'crystal', 'deuterium'];
     /** Value of each resource in metal (the merchant's rates). */
     public const array VALUE = ['metal' => 1, 'crystal' => 2, 'deuterium' => 4];
-    public const float MIN_RATIO = 0.5;
-    public const float MAX_RATIO = 2.0;
-    public const int MIN_AMOUNT = 1000;
     public const int MAX_AMOUNT = 1000000000;
+    public static function minAmount(): int
+    {
+        return Features::int('mkt_min_amount');
+    }
+
     /** Open offers per player. */
-    public const int MAX_OPEN = 5;
+    public static function maxOpen(): int
+    {
+        return Features::int('mkt_max_open');
+    }
 
     /** Value of the offer against the value asked (1: the merchant's rates). */
     public static function ratio(string $offerResource, int $offerAmount, string $wantResource, int $wantAmount): float
@@ -43,12 +50,12 @@ final class Market
             return 'resource';
         }
         foreach ([$offerAmount, $wantAmount] as $amount) {
-            if ($amount < self::MIN_AMOUNT || $amount > self::MAX_AMOUNT) {
+            if ($amount < self::minAmount() || $amount > self::MAX_AMOUNT) {
                 return 'amount';
             }
         }
         $ratio = self::ratio($offerResource, $offerAmount, $wantResource, $wantAmount);
-        return $ratio < self::MIN_RATIO || $ratio > self::MAX_RATIO ? 'ratio' : '';
+        return $ratio < Features::int('mkt_min_ratio') / 100 || $ratio > Features::int('mkt_max_ratio') / 100 ? 'ratio' : '';
     }
 
     /**
@@ -67,7 +74,7 @@ final class Market
                 "SELECT COUNT(*) FROM {{table}} WHERE universe_id = {{universe}} AND seller_id = ? AND status = 'open'",
                 'market_offers', [$userId]
             );
-            if ($open >= self::MAX_OPEN) {
+            if ($open >= self::maxOpen()) {
                 return 'max';
             }
             $column = Database::identifier($offerResource);

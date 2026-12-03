@@ -4,7 +4,7 @@
 
 $lang['mkt_title'] = 'Galactic market';
 $lang['mkt_story'] = 'The merchant only deals with the Imperial treasury; on the galactic market, commanders trade between themselves. The goods offered are held in escrow by the Stellar Lanes Company from the publication; once an offer is accepted, the Company carries each side\'s goods by convoy, through open space.';
-$lang['mkt_rules'] = 'At least %s units per side, %s open offers per commander. The value offered must stay between half and twice the value asked, at the merchant\'s rates (1 crystal = 2 metal, 1 deuterium = 4 metal).';
+$lang['mkt_rules'] = 'At least %s units per side, %s open offers per commander. The value offered must stay between %s %% and %s %% of the value asked, at the merchant\'s rates (1 crystal = 2 metal, 1 deuterium = 4 metal).';
 $lang['mkt_publish_title'] = 'Publish an offer from';
 $lang['mkt_resource'] = 'Resource';
 $lang['mkt_amount'] = 'Amount';
@@ -30,7 +30,7 @@ $lang['mkt_result_published'] = 'Offer published: the goods are in escrow.';
 $lang['mkt_result_cancelled'] = 'Offer cancelled: the goods are back on the planet.';
 $lang['mkt_result_resource'] = 'Choose two different resources.';
 $lang['mkt_result_amount'] = 'Invalid amount.';
-$lang['mkt_result_ratio'] = 'The value offered must stay between half and twice the value asked.';
+$lang['mkt_result_ratio'] = 'The value offered is too far from the value asked (see the rules above).';
 $lang['mkt_result_max'] = 'You already have the maximum number of open offers.';
 $lang['mkt_result_funds'] = 'Not enough resources on the planet.';
 $lang['mkt_result_offer'] = 'This offer is no longer available.';
@@ -74,3 +74,5 @@ $lang['mkt_result_late'] = 'Your fleet would arrive after the convoy: choose fas
 $lang['mkt_result_launch'] = 'The fleet could not leave (fleet slots, vacation mode or deuterium).';
 $lang['mkt_destroyed_subject'] = 'Market convoy lost';
 $lang['mkt_destroyed_message'] = 'Commander, the market convoy bound for [%s] was intercepted and lost all its cargo. The Company declines any liability for the dangers of open space.';
+$lang['mkt_disabled'] = 'The galactic market is closed in this universe: you can still cancel your open offers, the convoys in flight will be delivered.';
+$lang['mkt_result_closed'] = 'This action is closed in this universe.';

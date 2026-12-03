@@ -17,8 +17,8 @@ final class FleetCommandersTest extends TestCase
         self::assertSame(0, FleetCommanders::level(99));
         self::assertSame(1, FleetCommanders::level(100));
         self::assertSame(2, FleetCommanders::level(400));
-        self::assertSame(FleetCommanders::MAX_LEVEL, FleetCommanders::level(PHP_INT_MAX >> 8));
-        for ($level = 0; $level <= FleetCommanders::MAX_LEVEL; $level++) {
+        self::assertSame(FleetCommanders::maxLevel(), FleetCommanders::level(PHP_INT_MAX >> 8));
+        for ($level = 0; $level <= FleetCommanders::maxLevel(); $level++) {
             self::assertSame($level, FleetCommanders::level(FleetCommanders::xpFor($level)));
         }
     }
@@ -32,7 +32,7 @@ final class FleetCommandersTest extends TestCase
 
     public function testRecruitmentCostDoublesWithEachCommander(): void
     {
-        self::assertSame(FleetCommanders::RECRUIT_COST, FleetCommanders::recruitCost(0));
+        self::assertSame(['metal' => 20000, 'crystal' => 20000, 'deuterium' => 10000], FleetCommanders::recruitCost(0));
         self::assertSame(['metal' => 80000, 'crystal' => 80000, 'deuterium' => 40000], FleetCommanders::recruitCost(2));
     }
 
@@ -55,7 +55,7 @@ final class FleetCommandersTest extends TestCase
 
     public function testRansomGrowsWithTheLevel(): void
     {
-        self::assertSame(FleetCommanders::RANSOM_COST, FleetCommanders::ransom(['xp' => 0]));
+        self::assertSame(['metal' => 10000, 'crystal' => 10000, 'deuterium' => 5000], FleetCommanders::ransom(['xp' => 0]));
         self::assertSame(['metal' => 40000, 'crystal' => 40000, 'deuterium' => 20000], FleetCommanders::ransom(['xp' => FleetCommanders::xpFor(3)]));
     }
 

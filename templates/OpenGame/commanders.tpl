@@ -4,6 +4,8 @@
 {{#result}}<tr><th><span class="{{#result_ok}}xn-stock-ok{{/result_ok}}{{^result_ok}}xn-stock-error{{/result_ok}}">{{result}}</span></th></tr>{{/result}}
 <tr><th style="text-align: left"><p>{{cmd_story}}</p><p>{{rules}}</p></th></tr>
 </table>
+{{^enabled}}<br><table width="660"><tr><th><span class="xn-stock-error">{{cmd_disabled}}</span></th></tr></table>{{/enabled}}
+{{#enabled}}
 <br>
 <form action="index.php?page=commanders" method="post">
 <input type="hidden" name="action" value="recruit">
@@ -16,6 +18,7 @@
 {{^can_recruit}}<tr><th colspan="2">{{cmd_max_reached}}</th></tr>{{/can_recruit}}
 </table>
 </form>
+{{/enabled}}
 <br>
 <table width="660">
 <tr><td class="c" colspan="5">{{cmd_list}}</td></tr>

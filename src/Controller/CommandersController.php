@@ -6,6 +6,7 @@ namespace Xmke\Xnova\Controller;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Features;
 use Xmke\Xnova\Game\Fleet\FleetCommanders;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
@@ -19,7 +20,7 @@ use Xmke\Xnova\View\Template;
 final class CommandersController implements \Xmke\Xnova\Http\Controller
 {
     /** Results shown after a form, as language keys cmd_result_<code>. */
-    private const array RESULTS = ['recruited', 'trained', 'dismissed', 'ransomed', 'max', 'funds', 'commander', 'points'];
+    private const array RESULTS = ['recruited', 'trained', 'dismissed', 'ransomed', 'max', 'funds', 'commander', 'points', 'closed'];
 
     public function handle(): void
     {
@@ -33,7 +34,7 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $id = (int) filter_var($_POST['commander'] ?? 0, FILTER_VALIDATE_INT);
             $error = match ($_POST['action'] ?? '') {
-                'recruit' => FleetCommanders::recruit($userId, (int) $planetrow['id'], time()),
+                'recruit' => Features::enabled('commanders') ? FleetCommanders::recruit($userId, (int) $planetrow['id'], time()) : 'closed',
                 'train' => FleetCommanders::train($userId, $id, (string) ($_POST['skill'] ?? '')),
                 'dismiss' => FleetCommanders::dismiss($userId, $id),
                 'ransom' => FleetCommanders::payRansom($userId, (int) $planetrow['id'], $id, time()),
@@ -54,7 +55,7 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
         foreach ($commanders as $commander) {
             $xp = (int) $commander['xp'];
             $level = FleetCommanders::level($xp);
-            $next = $level < FleetCommanders::MAX_LEVEL ? FleetCommanders::xpFor($level + 1) : 0;
+            $next = $level < FleetCommanders::maxLevel() ? FleetCommanders::xpFor($level + 1) : 0;
             $free = FleetCommanders::freePoints($commander);
             $skills = [];
             foreach (FleetCommanders::SKILLS as $skill) {
@@ -63,9 +64,9 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
                     'key' => $skill,
                     'label' => $lang['cmd_skill_' . $skill],
                     'points' => $points,
-                    'max' => FleetCommanders::MAX_POINTS,
-                    'bonus' => $points * FleetCommanders::BONUS_PER_POINT,
-                    'can_train' => $free > 0 && $points < FleetCommanders::MAX_POINTS,
+                    'max' => FleetCommanders::maxPoints(),
+                    'bonus' => $points * FleetCommanders::bonusPerPoint($skill),
+                    'can_train' => $free > 0 && $points < FleetCommanders::maxPoints(),
                 ];
             }
             $rows[] = [
@@ -90,7 +91,7 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
                 'name' => $prisoner['name'],
                 'owner' => $prisoner['owner_name'],
                 'level' => FleetCommanders::level((int) $prisoner['xp']),
-                'release' => date('d/m/Y H:i', (int) $prisoner['captured_at'] + FleetCommanders::CAPTIVITY),
+                'release' => date('d/m/Y H:i', (int) $prisoner['captured_at'] + FleetCommanders::captivity()),
                 'ransom' => self::ransomText(FleetCommanders::ransom($prisoner)),
             ];
         }
@@ -102,12 +103,13 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
             'commanders' => $rows,
             'has_commanders' => $rows !== [],
             'alive' => $alive,
-            'max' => FleetCommanders::MAX,
-            'can_recruit' => $alive < FleetCommanders::MAX,
+            'max' => FleetCommanders::max(),
+            'enabled' => Features::enabled('commanders'),
+            'can_recruit' => $alive < FleetCommanders::max(),
             'cost_metal' => Format::number($cost['metal']),
             'cost_crystal' => Format::number($cost['crystal']),
             'cost_deuterium' => Format::number($cost['deuterium']),
-            'rules' => sprintf($lang['cmd_rules'], FleetCommanders::BONUS_PER_POINT, FleetCommanders::MAX_POINTS, FleetCommanders::MAX_LEVEL),
+            'rules' => sprintf($lang['cmd_rules'], FleetCommanders::bonusPerPoint('attack'), FleetCommanders::bonusPerPoint('speed'), FleetCommanders::bonusPerPoint('fuel'), FleetCommanders::maxPoints(), FleetCommanders::maxLevel(), Features::int('cmd_capture_chance')),
             'result' => $result === '' ? '' : $lang['cmd_result_' . $result],
             'result_ok' => in_array($result, ['recruited', 'trained', 'dismissed', 'ransomed'], true),
             'prisoners' => $prisoners,
@@ -149,7 +151,7 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
 
         return match ($commander['status']) {
             'assigned' => sprintf($lang['cmd_status_assigned'], $destinations[(int) $commander['fleet_id']] ?? '?'),
-            'captured' => sprintf($lang['cmd_status_captured'], date('d/m/Y H:i', (int) $commander['captured_at'] + FleetCommanders::CAPTIVITY)),
+            'captured' => sprintf($lang['cmd_status_captured'], date('d/m/Y H:i', (int) $commander['captured_at'] + FleetCommanders::captivity())),
             default => $lang['cmd_status_idle'],
         };
     }

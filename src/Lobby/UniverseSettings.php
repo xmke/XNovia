@@ -63,7 +63,7 @@ final class UniverseSettings
         'max_planet' => '15',
         'stock_enabled' => '0',
         'stock_max_accounts' => '3',
-    ];
+    ] + \Xmke\Xnova\Game\Features::DEFAULTS;
 
     /**
      * Settings chosen in the lobby administration: name => [minimum, maximum] for numbers,
@@ -95,7 +95,7 @@ final class UniverseSettings
         'enable_announces' => null,
         'stock_enabled' => null,
         'stock_max_accounts' => [1, \Xmke\Xnova\Game\StockExchange::MAX_ACCOUNTS],
-    ];
+    ] + \Xmke\Xnova\Game\Features::EDITABLE;
 
     /** Universe size settings: they cannot shrink once players live in the universe. */
     public const array SIZE = ['max_galaxy', 'max_system', 'max_planet'];

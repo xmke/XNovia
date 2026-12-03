@@ -269,10 +269,12 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         		$page .= "</th>";
         		$page .= "</tr>";
         	}
-        	if ($planet != MAX_PLANET_IN_SYSTEM + 1) {
+        	if ($planet != MAX_PLANET_IN_SYSTEM + 1 && \Xmke\Xnova\Game\Features::enabled('insurance')) {
         		$page .= self::insuranceRows($user, $fleetarray, (int) ($destination['id_owner'] ?? 0));
         	}
-        	$page .= self::commanderRows((int) $user['id']);
+        	if (\Xmke\Xnova\Game\Features::enabled('commanders')) {
+        		$page .= self::commanderRows((int) $user['id']);
+        	}
         	$page .= "</tbody>\n";
         	$page .= "</table>\n";
         	$page .= "</th>\n";
@@ -324,7 +326,7 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         $premium = $quote['premium'];
         $rows = "<tr height=\"20\"><td class=\"c\" colspan=\"3\">" . $lang['ins_title'] . "</td></tr>";
         $rows .= "<tr height=\"20\"><th colspan=\"3\"><label><input type=\"checkbox\" name=\"insure\" value=\"1\"> "
-            . sprintf($lang['ins_subscribe'], FleetInsurance::COVERAGE) . "</label></th></tr>";
+            . sprintf($lang['ins_subscribe'], FleetInsurance::coverage()) . "</label></th></tr>";
         $rows .= "<tr height=\"20\"><th colspan=\"3\">" . sprintf(
             $lang['ins_premium'],
             FleetInsurance::formatRate($quote['rate']),
