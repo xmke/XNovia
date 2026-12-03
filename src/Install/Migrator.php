@@ -28,6 +28,7 @@ use Xmke\Xnova\Install\Migration\M0016AnomalyTracking;
 use Xmke\Xnova\Install\Migration\M0017News;
 use Xmke\Xnova\Install\Migration\M0018GameEvents;
 use Xmke\Xnova\Install\Migration\M0019Tickets;
+use Xmke\Xnova\Install\Migration\M0020FleetInsurance;
 use Xmke\Xnova\Version;
 
 /**
@@ -81,6 +82,7 @@ final class Migrator
             new M0017News(),
             new M0018GameEvents(),
             new M0019Tickets(),
+            new M0020FleetInsurance(),
         ];
     }
 

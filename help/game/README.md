@@ -17,6 +17,7 @@ the player is offline.
 | [Shipyard and defense](shipyard-defense.md) | Ships, defenses, missiles, their characteristics and rapid fire. |
 | [Fleets](fleets.md) | Sending fleets, missions, distances, flight time, fuel, slots, expeditions, colonization. |
 | [Combat](combat.md) | Battles, debris, moons, looting, espionage, moon destruction, missile attacks. |
+| [Fleet insurance](fleet-insurance.md) | Policies on the fleets sent, premium, refund of the ships destroyed in combat. |
 | [Galaxy, moons and travel tools](galaxy.md) | Galaxy view, player status, phalanx, jump gate, missiles. |
 | [Alliances](alliances.md) | Creating, joining and running an alliance, ranks and rights. |
 | [Communication](communication.md) | Messages, reports, buddies, notes, announcements, search. |

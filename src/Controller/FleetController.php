@@ -53,6 +53,8 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         	PlanetFields::refresh($planetrow);
 
         	Language::load('fleet');
+        	Language::load('insurance');
+        	$insured = \Xmke\Xnova\Game\Fleet\FleetInsurance::forFleets((int) $user['id']);
 
         	$missiontype = array(
         		1 => $lang['type_mission'][1],
@@ -110,7 +112,10 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         		$page .= "<th>".$i."</th>";
         		// (02) Fleet Mission
         		$page .= "<th>";
-        		$page .= "<a>". $missiontype[$f['fleet_mission']] ."</a>";
+        		$page .= "<a>". ($missiontype[$f['fleet_mission']] ?? '') ."</a>";
+        		if (isset($insured[(int) $f['fleet_id']])) {
+        			$page .= "<br><a title=\"" . $lang['ins_insured_title'] . "\">" . $lang['ins_insured'] . "</a>";
+        		}
         		if (($f['fleet_start_time'] + 1) == $f['fleet_end_time']) {
         			$page .= "<br><a title=\"".$lang['fl_back_to_ttl']."\">".$lang['fl_back_to']."</a>";
         		} else {

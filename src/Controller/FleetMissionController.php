@@ -9,7 +9,9 @@ use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Fleet\FleetInsurance;
 use Xmke\Xnova\Game\Fleet\Navigation;
+use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Page;
@@ -266,6 +268,9 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         		$page .= "</th>";
         		$page .= "</tr>";
         	}
+        	if ($planet != MAX_PLANET_IN_SYSTEM + 1) {
+        		$page .= self::insuranceRows($user, $fleetarray, (int) ($destination['id_owner'] ?? 0));
+        	}
         	$page .= "</tbody>\n";
         	$page .= "</table>\n";
         	$page .= "</th>\n";
@@ -280,5 +285,29 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
 
         // Updated by Chlorel. 16 Jan 2008 (String extraction, bug corrections, code uniformisation)
         // Created by Perberos. All rights reversed (C) 2006
+    }
+
+    /** Insurance offer of the fleet (premium quoted for this target, charged at departure). */
+    private static function insuranceRows(array $user, array $fleet, int $targetOwner): string
+    {
+        global $lang;
+
+        Language::load('insurance');
+        $quote = FleetInsurance::quote((int) $user['id'], $fleet, $targetOwner, time());
+        $premium = $quote['premium'];
+        $rows = "<tr height=\"20\"><td class=\"c\" colspan=\"3\">" . $lang['ins_title'] . "</td></tr>";
+        $rows .= "<tr height=\"20\"><th colspan=\"3\"><label><input type=\"checkbox\" name=\"insure\" value=\"1\"> "
+            . sprintf($lang['ins_subscribe'], FleetInsurance::COVERAGE) . "</label></th></tr>";
+        $rows .= "<tr height=\"20\"><th colspan=\"3\">" . sprintf(
+            $lang['ins_premium'],
+            FleetInsurance::formatRate($quote['rate']),
+            Format::number($premium['metal']), Format::number($premium['crystal']), Format::number($premium['deuterium'])
+        ) . "</th></tr>";
+        $rows .= "<tr height=\"20\"><th colspan=\"3\"><small>" . sprintf(
+            $lang['ins_factors'],
+            number_format($quote['history'], 2, ',', ''),
+            number_format($quote['target'], 2, ',', '')
+        ) . "</small></th></tr>";
+        return $rows;
     }
 }

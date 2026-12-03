@@ -13,6 +13,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Game\Fleet\FleetInsurance;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Html;
@@ -371,11 +372,27 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		Page::message("<font color=\"red\"><b>". $lang['fl_nostoragespa'] . Format::number($StorageNeeded - $FleetStorage) ."</b></font>", $lang['fl_error']);
         	}
 
+            // Insurance: the premium is debited with the fleet (expeditions do not fight).
+            $quote = null;
+            if (($_POST['insure'] ?? '') === '1' && $fleetmission !== 15) {
+                Language::load('insurance');
+                $quote = FleetInsurance::quote((int) $user['id'], $fleetarray, (int) $targetOwner, time());
+                $premium = $quote['premium'];
+                if ($StockMetal < $TransMetal + $premium['metal'] || $StockCrystal < $TransCrystal + $premium['crystal']
+                    || $StockDeuterium < $TransDeuterium + $premium['deuterium']) {
+                    Page::message("<font color=\"red\"><b>" . $lang['ins_no_funds'] . "</b></font>", $lang['fl_error']);
+                }
+            }
+            $userId = (int) $user['id'];
+            $planetId = (int) $CurrentPlanet['id'];
+            $onLaunched = $quote === null ? null
+                : static fn (int $fleetId): bool => FleetInsurance::subscribe($fleetId, $userId, $planetId, $quote, time());
+
         	// Create the fleet record and debit the origin planet atomically
             $launched = \Xmke\Xnova\Common\FleetDeparture::launch(
                 (int) $user['id'], $CurrentPlanet, $fleetarray, [$galaxy, $system, $planet, $planettype], $fleetmission,
                 [(int) $fleet['start_time'], (int) $fleet['end_time'], (int) $StayTime, time()],
-                $cargo, (int) $consumption, (int) $targetOwner
+                $cargo, (int) $consumption, (int) $targetOwner, $onLaunched
             );
             if (!$launched) {
                 Page::message($lang['fl_fleet_err'], $lang['fl_error']);
@@ -399,6 +416,11 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
         	$page .= "<th>". Format::number($consumption) ."</th>";
         	$page .= "</tr><tr height=\"20\">";
+        	if ($quote !== null) {
+        		$page .= "<th>". $lang['ins_title'] ."</th>";
+        		$page .= "<th>". sprintf($lang['ins_paid'], Format::number($quote['premium']['metal']), Format::number($quote['premium']['crystal']), Format::number($quote['premium']['deuterium'])) ."</th>";
+        		$page .= "</tr><tr height=\"20\">";
+        	}
         	$page .= "<th>". $lang['fl_from'] ."</th>";
         	$page .= "<th>". Html::escape($_POST['thisgalaxy']) .":". Html::escape($_POST['thissystem']) .":". Html::escape($_POST['thisplanet']) ."</th>";
         	$page .= "</tr><tr height=\"20\">";

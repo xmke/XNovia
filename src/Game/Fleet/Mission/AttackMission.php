@@ -16,6 +16,7 @@ use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Game\Planet\PlanetFactory;
 use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
+use Xmke\Xnova\Game\Fleet\FleetInsurance;
 
 /**
  * Attack a planet or moon; also used for each fleet of a group attack.
@@ -93,6 +94,8 @@ final class AttackMission implements FleetMission
                 $FleetResult = $combatResult->outcome->value;
                 // Units destroyed in the battle (defenses repaired afterwards are not lost).
                 (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUserID);
+                // Insured fleet: part of the ships destroyed is refunded.
+                FleetInsurance::claim($FleetRow, $attackerUnits, $combatResult->attackerSurvivors, (int) $FleetRow['fleet_start_time']);
                 (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
                 $debris = [
                     'metal' => $combatResult->debrisMetal,

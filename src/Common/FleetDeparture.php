@@ -8,7 +8,7 @@ final class FleetDeparture
 {
     public static function launch(
         int $owner, array $origin, array $ships, array $destination, int $mission,
-        array $times, array $cargo, int $fuel, int $targetOwner = 0
+        array $times, array $cargo, int $fuel, int $targetOwner = 0, ?callable $onLaunched = null
     ): bool {
         global $resource, $reslist;
         [$metal, $crystal, $deuterium] = $cargo;
@@ -39,8 +39,25 @@ final class FleetDeparture
         $debitSql = 'UPDATE {{table}} SET ' . implode(', ', $assignments)
             . ' WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0 AND ' . implode(' AND ', $minimums);
 
+        try {
+            return self::insert($owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values, $onLaunched);
+        } catch (\UnexpectedValueException $refused) {
+            if ($refused->getCode() !== self::REFUSED) {
+                throw $refused;
+            }
+            return false;
+        }
+    }
+
+    /** Code of the exception that rolls a departure back when $onLaunched refuses it. */
+    private const int REFUSED = 409;
+
+    private static function insert(
+        int $owner, array $origin, array $destination, int $mission, array $times, array $cargo, int $targetOwner,
+        int $amount, string $manifest, string $debitSql, array $values, ?callable $onLaunched
+    ): bool {
         return Database::transaction(static function () use (
-            $owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values
+            $owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values, $onLaunched
         ): bool {
             $player = Database::fetch(
                 'SELECT u.vacation_mode, t.computer_tech, t.expedition_tech
@@ -75,6 +92,11 @@ final class FleetDeparture
                     $origin['galaxy'], $origin['system'], $origin['planet'], $origin['planet_type'],
                     ...$destination, ...$times, ...$cargo, $targetOwner]
             );
+            // Extra debits or records of the same departure (insurance premium, commander):
+            // when one is refused, the whole departure is rolled back.
+            if ($onLaunched !== null && !$onLaunched(Database::lastInsertId())) {
+                throw new \UnexpectedValueException('Fleet departure refused.', self::REFUSED);
+            }
             return true;
         });
     }
