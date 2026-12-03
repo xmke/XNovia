@@ -9,6 +9,7 @@ use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Fleet\FleetCommanders;
 use Xmke\Xnova\Game\Fleet\FleetInsurance;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\Game\Format;
@@ -271,6 +272,7 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         	if ($planet != MAX_PLANET_IN_SYSTEM + 1) {
         		$page .= self::insuranceRows($user, $fleetarray, (int) ($destination['id_owner'] ?? 0));
         	}
+        	$page .= self::commanderRows((int) $user['id']);
         	$page .= "</tbody>\n";
         	$page .= "</table>\n";
         	$page .= "</th>\n";
@@ -285,6 +287,31 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
 
         // Updated by Chlorel. 16 Jan 2008 (String extraction, bug corrections, code uniformisation)
         // Created by Perberos. All rights reversed (C) 2006
+    }
+
+    /** Choice of the commander leading the fleet (idle commanders only). */
+    private static function commanderRows(int $userId): string
+    {
+        global $lang;
+
+        Language::load('commanders');
+        FleetCommanders::refresh($userId);
+        $idle = FleetCommanders::idle($userId);
+        if ($idle === []) {
+            return '';
+        }
+        $options = '<option value="0">' . $lang['cmd_none'] . '</option>';
+        foreach ($idle as $commander) {
+            $bonus = FleetCommanders::bonus($commander);
+            $options .= '<option value="' . (int) $commander['id'] . '">' . Html::escape($commander['name']) . ' (' . sprintf(
+                $lang['cmd_option'],
+                FleetCommanders::level((int) $commander['xp']),
+                round($bonus['attack'] * 100), round($bonus['speed'] * 100), round($bonus['fuel'] * 100)
+            ) . ')</option>';
+        }
+        return "<tr height=\"20\"><td class=\"c\" colspan=\"3\">" . $lang['cmd_commander'] . "</td></tr>"
+            . "<tr height=\"20\"><th colspan=\"3\"><select name=\"commander\">" . $options . "</select></th></tr>"
+            . "<tr height=\"20\"><th colspan=\"3\"><small>" . $lang['cmd_fleet_hint'] . "</small></th></tr>";
     }
 
     /** Insurance offer of the fleet (premium quoted for this target, charged at departure). */

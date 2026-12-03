@@ -33,6 +33,7 @@ $lang['Multiverse']   = '<b>XNova</b> Uni';
 
 $lang['Overview']     = 'Riepilogo';
 $lang['Officers']    = 'Ufficiali';
+$lang['Commanders']  = 'Comandanti';
 
 $lang['Buildings']    = 'Strutture';
 $lang['Research']     = 'Laboratorio';

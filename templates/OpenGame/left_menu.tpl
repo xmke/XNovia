@@ -14,6 +14,7 @@
 {{#enable_officers}}
 <tr><td colspan="2"><a href="index.php?page=officers" accesskey="o">{{Officers}}</a></td></tr>
 {{/enable_officers}}
+<tr><td colspan="2"><a href="index.php?page=commanders">{{Commanders}}</a></td></tr>
 {{#enable_marchand}}
 <tr><td colspan="2"><a href="index.php?page=merchant">{{Merchant}}</a></td></tr>
 {{/enable_marchand}}

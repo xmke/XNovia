@@ -84,7 +84,8 @@ final class AttackMission implements FleetMission
                 $starttime = microtime(true);
                 $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
                     $attackerUnits,
-                    CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser),
+                    CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser)
+                        ->withAttackBonus(\Xmke\Xnova\Game\Fleet\FleetCommanders::bonus(\Xmke\Xnova\Game\Fleet\FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
                     $defenderUnits,
                     CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
                 );

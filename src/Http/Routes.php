@@ -68,6 +68,7 @@ final class Routes
             'csp_report' => new Route(Pages\CspReportController::class, identity: Identity::None, light: true, csrf: false),
             'changelog' => new Route(Pages\ChangelogController::class),
             'combat_report' => new Route(Pages\CombatReportController::class),
+            'commanders' => new Route(Pages\CommandersController::class),
             'contact' => new Route(Pages\ContactController::class, identity: Identity::Optional),
             'support' => new Route(Pages\SupportController::class),
             'declare_shared_ip' => new Route(Pages\DeclareSharedIpController::class),
