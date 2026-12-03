@@ -104,6 +104,7 @@ final class AccountController implements \Xmke\Xnova\Http\Controller
         }
         AccountSettings::delete((int) $account['id']);
         Authentication::setRememberCookie('', time() - 3600);
+        \Xmke\Xnova\Security\Session::reopen();
         $_SESSION = [];
         session_regenerate_id(true);
         Page::message($lang['lobby_account_deleted'], $lang['lobby_account_title']);

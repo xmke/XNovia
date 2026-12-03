@@ -42,6 +42,19 @@ final class SessionTest extends TestCase
         self::assertArrayNotHasKey('user_id', $_SESSION);
     }
 
+    public function testOnlyTheChangesOfTheRequestAreWritten(): void
+    {
+        // Another request saved 'other' and changed 'notice' while this one ran.
+        $stored = ['account_id' => 1, 'notice' => 'theirs', 'other' => 'x', 'flash' => 1];
+        $before = ['account_id' => 1, 'notice' => 'old', 'flash' => 1];
+        $after = ['account_id' => 1, 'notice' => 'old', 'universe_id' => 3];
+        self::assertSame(
+            ['account_id' => 1, 'notice' => 'theirs', 'other' => 'x', 'universe_id' => 3],
+            Session::merge($stored, $before, $after),
+        );
+        self::assertSame([], Session::merge($stored, $stored, []));
+    }
+
     public function testCookieAndIdSettings(): void
     {
         $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/Security/Session.php');

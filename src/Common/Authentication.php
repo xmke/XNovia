@@ -25,6 +25,7 @@ final class Authentication
     /** Sign the lobby account in (accounts row); the universe is chosen afterwards in the lobby. */
     public static function startSession(array $account): void
     {
+        \Xmke\Xnova\Security\Session::reopen();
         session_regenerate_id(true);
         // A signed-in session starts its own lifetime (Security\Session).
         $_SESSION['started_at'] = $_SESSION['last_seen'] = time();
