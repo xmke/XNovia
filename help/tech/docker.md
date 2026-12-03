@@ -19,7 +19,11 @@ Requirements: Docker Engine 24+ with Compose v2.24+ (Docker Desktop on Windows/m
 ## How the container installs the game
 
 The web installer only answers requests from the server itself, which a browser outside the
-container is not. The image therefore installs itself at every start with `php install/cli.php`:
+container is not. The image therefore installs itself at every start. The entrypoint first checks the
+folders PHP writes (`cache/`, `cache/mustache/`, `cache/admin/`, `config/`): it creates the missing
+ones and gives them to `www-data` (mode `u+rwX,g+rwX,o-rwx`), because the `cache` volume keeps the
+folders and owners of the image that created it. A container started with `--user` cannot repair
+them: it only reports them in the logs. Then `php install/cli.php`:
 
 1. empties the template and settings cache left by the previous image, writes `config/config.php`
    from the `XNOVIA_DB_*` variables;
@@ -183,7 +187,9 @@ The script (POSIX shell: Linux, macOS, Git Bash on Windows):
    otherwise runs `git pull --ff-only` and rebuilds the images from the folder;
 2. recreates the containers (`docker compose up -d`);
 3. waits until the game answers, stops with the logs if the container fails, then prints the
-   versions and migrations (`php install/cli.php --status`).
+   versions and migrations (`php install/cli.php --status`);
+4. checks again, in the running container, that PHP can write the cache and configuration folders
+   (`xnovia-entrypoint --permissions`, which also repairs them) and fails otherwise.
 
 Without the script:
 
@@ -244,7 +250,8 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Logs (PHP errors included) | `docker compose logs -f app` |
 | Shell in the game container | `docker compose exec -u www-data app sh` |
 | Rebuild the points | `docker compose exec -u www-data app php index.php page=admin/statbuilder` |
-| Clear the caches | `docker compose exec app sh -c 'rm -f /var/www/html/cache/*.cache /var/www/html/cache/config.json'` |
+| Clear the caches | `docker compose exec app sh -c 'rm -f /var/www/html/cache/*.cache /var/www/html/cache/admin/*.cache /var/www/html/cache/config*.json /var/www/html/cache/mustache/*.php'` |
+| Check and repair the permissions | `docker compose exec app xnovia-entrypoint --permissions` (same folders as the Health page of the administration) |
 | Back up the bundled database (MySQL or MariaDB) | `docker compose exec db sh -c '$(command -v mariadb-dump \|\| command -v mysqldump) --single-transaction --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > xnovia.sql` |
 | Restore it | `docker compose exec -T db sh -c '$(command -v mariadb \|\| command -v mysql) -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
 | Update | `docker/update.sh` (see [Updating](#updating)) |
@@ -254,7 +261,7 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Stop / remove | `docker compose down` (add `-v` to **delete** the database and cache volumes). |
 
 Volumes: `db` holds the bundled database files, `backups` the automatic backups, `cache` the
-template and settings cache (emptied at each start). The configuration file is rewritten from the environment at every start, so it needs no
+template and settings cache (emptied at each start, its permissions repaired). The configuration file is rewritten from the environment at every start, so it needs no
 volume.
 
 ## Notes
@@ -266,4 +273,5 @@ volume.
 * **Code changes**: OPcache does not check file timestamps in the images; rebuild the image (or
   restart the container) after changing PHP files. For development, use the PHP built-in server or
   XAMPP instead (see [development.md](development.md)).
-* The images run PHP as `www-data`; only `cache/` and `config/` are writable.
+* The images run PHP as `www-data`; only `cache/` (with `cache/mustache/` and `cache/admin/`) and
+  `config/` are writable, checked and repaired at every start.

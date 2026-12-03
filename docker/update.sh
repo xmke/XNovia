@@ -68,4 +68,10 @@ done
 echo
 compose logs --no-log-prefix app 2>/dev/null | grep '^\[xnovia\]' | tail -6
 compose exec -T app sh -c "su -s /bin/sh www-data -c 'php install/cli.php --status'" | grep -v '^\[xnovia\] Database settings'
+# The entrypoint already did it at start; checked again in the running container so that an
+# update never ends with folders PHP cannot write (Health page of the administration).
+if ! compose exec -T app xnovia-entrypoint --permissions; then
+    echo "[update] Some folders are not writable by PHP: see the message above." >&2
+    exit 1
+fi
 echo "[update] Done."

@@ -5,6 +5,8 @@
 # both the game code and the database.
 #   XNOVIA_SKIP_INSTALL=1   start the server without touching the database
 #   XNOVIA_BACKUP_DIR=dir   back up the database there before applying migrations ("" disables)
+# At every start it also checks, and when run as root repairs, the permissions of the folders
+# PHP writes (cache/, cache/mustache/, cache/admin/, config/).
 set -eu
 
 export TZ="${TZ:-UTC}"
@@ -13,8 +15,48 @@ as_www() { su -s /bin/sh www-data -c "$1"; }
 
 echo "[xnovia] XNovia $(cat VERSION 2>/dev/null || echo unknown)"
 
-# The cache volume outlives the image: templates of the previous version must not be reused.
-find cache -type f \( -name '*.cache' -o -name 'config.json' \) -delete 2>/dev/null || true
+# Folders PHP writes (see Install\FilePermissions and the Health page of the administration).
+WRITABLE_DIRS="cache cache/mustache cache/admin config"
+
+# The cache volume (or a bind mount) outlives the image: it keeps the folders and the owners of
+# the image that created it, which may lack a folder of this version or belong to root. Checked
+# and repaired at every start, hence after every update.
+repair_permissions() {
+    for dir in $WRITABLE_DIRS; do
+        [ -d "$dir" ] || install -d "$dir"
+    done
+    chown -R www-data:www-data $WRITABLE_DIRS
+    chmod -R u+rwX,g+rwX,o-rwx $WRITABLE_DIRS
+}
+# Prints the folders www-data cannot write (empty when everything is fine).
+unwritable_dirs() {
+    for dir in $WRITABLE_DIRS; do
+        if [ "$(id -u)" = "0" ]; then
+            as_www "test -d '$dir' && test -w '$dir' && test -x '$dir'" || printf '%s/ ' "$dir"
+        else
+            { test -d "$dir" && test -w "$dir" && test -x "$dir"; } || printf '%s/ ' "$dir"
+        fi
+    done
+}
+if [ "$(id -u)" = "0" ]; then
+    repair_permissions || echo "[xnovia] Could not repair the permissions of: $WRITABLE_DIRS" >&2
+fi
+problems=$(unwritable_dirs)
+if [ -n "$problems" ]; then
+    echo "[xnovia] Not writable by the PHP user: ${problems}(templates and settings are not cached). Run the container as root once, or give these folders to uid $(id -u www-data 2>/dev/null || echo 33)." >&2
+else
+    echo "[xnovia] Permissions checked: $WRITABLE_DIRS writable by www-data."
+fi
+# "xnovia-entrypoint --permissions": only this check and repair (docker/update.sh runs it in the
+# running container); exit status 1 when a folder is still not writable.
+if [ "${1:-}" = "--permissions" ]; then
+    [ -z "$problems" ]
+    exit $?
+fi
+
+# Templates and settings of the previous version must not be reused.
+find cache -type f \( -name '*.cache' -o -name 'config*.json' \) -delete 2>/dev/null || true
+find cache/mustache -type f -name '*.php' -delete 2>/dev/null || true
 
 if [ "${XNOVIA_SKIP_INSTALL:-0}" != "1" ]; then
     if [ -n "${XNOVIA_BACKUP_DIR:-}" ]; then
