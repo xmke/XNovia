@@ -22,8 +22,9 @@ final class Template
             // Escaping keeps existing entities: some legacy columns (planet names) are stored pre-escaped.
             'escape' => static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
             // {{asset_v}}: appended to script and stylesheet addresses (see Asset).
+            // {{skin_path}}: folder of the skin (DEFAULT_SKINPATH), e.g. <img src="{{skin_path}}img/m.gif">.
             // {{csp_nonce}}: nonce="" of the inline scripts and style blocks (see Security\ContentSecurityPolicy).
-            'helpers' => ['asset_v' => Asset::version(), 'csp_nonce' => \Xmke\Xnova\Security\ContentSecurityPolicy::nonce()],
+            'helpers' => ['asset_v' => Asset::version(), 'skin_path' => DEFAULT_SKINPATH, 'csp_nonce' => \Xmke\Xnova\Security\ContentSecurityPolicy::nonce()],
         ];
         // Compiled templates are kept as PHP files (cached by OPcache) instead of being compiled
         // again by every request. Their name is a hash of the template source and of the

@@ -614,7 +614,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				if ($ally['ally_owner'] == $user['id']) {
         					// $i++;u2r5
         					$lang['id'] = $a;
-        					$lang['delete'] = "<a href=\"index.php?page=alliance&mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
+        					$lang['delete'] = "<a href=\"index.php?page=alliance&mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"" . DEFAULT_SKINPATH . "pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
         					$lang['r0'] = Html::escape($b['name']);
         					$lang['a'] = $a;
         					$lang['r1'] = "<input type=checkbox name=\"u{$a}r0\"" . (($b['disband'] == 1)?' checked="checked"':'') . ">"; //{$b[1]}
@@ -631,7 +631,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				} else {
         					$lang['id'] = $a;
         					$lang['r0'] = Html::escape($b['name']);
-        					$lang['delete'] = "<a href=\"index.php?page=alliance&mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"./skins/epicblue/pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
+        					$lang['delete'] = "<a href=\"index.php?page=alliance&mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"" . DEFAULT_SKINPATH . "pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
         					$lang['a'] = $a;
         					$lang['r1'] = "<b>-</b>";
         					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";

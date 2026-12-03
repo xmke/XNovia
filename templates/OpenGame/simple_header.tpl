@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="css/about.css?v={{asset_v}}">
 {{/defined_login}}
 {{^defined_login}}
-	<link rel="stylesheet" type="text/css" href="skins/epicblue/formate.css?v={{asset_v}}" />
+	<link rel="stylesheet" type="text/css" href="{{skin_path}}formate.css?v={{asset_v}}" />
 	<link rel="stylesheet" type="text/css" href="css/layout.css?v={{asset_v}}" />
 {{/defined_login}}
 

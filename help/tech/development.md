@@ -89,6 +89,22 @@ Useful for testing:
 * **Scripts**: plain JavaScript in `scripts/`, no global dependency; reference them in templates with
   `{{asset_v}}` so browsers fetch new versions.
 
+## Skin
+The skin (images and `formate.css`) is the folder named by the constant `DEFAULT_SKINPATH`,
+defined once in `Http\Kernel::defineConstants()` (`skins/epicblue/`); the installer uses the same
+constant. To change the skin, copy the folder (same file names: `img/`, `pic/`, `images/`,
+`planeten/`, `gebaeude/`, `formate.css`) and change that constant only. Never write `skins/<name>/`
+elsewhere:
+
+* **PHP**: `DEFAULT_SKINPATH . 'img/m.gif'`.
+* **Templates**: `{{skin_path}}img/m.gif` (Mustache helper of `View\Template`); installer templates,
+  served from `install/`, write `../{{skin_path}}`.
+* **Stylesheets of `css/`**: they cannot read the constant, so they set colours only. An image of
+  the skin used by one of their classes goes in the `formate.css` of the skin, with a path relative
+  to the skin (`url(img/bg1.gif)`); `formate.css` is loaded before them, so they must set
+  `background-color` rather than the `background` shorthand, which would clear the image.
+* **Tests**: build paths with `DEFAULT_SKINPATH` (defined by `tests/bootstrap.php`).
+
 ## Checking a change
 
 Unit tests are in `tests/` (PHPUnit, installed by `composer install`); the release workflow runs

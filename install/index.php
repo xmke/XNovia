@@ -70,16 +70,12 @@ use Xmke\Xnova\Install\Schema;
 use Xmke\Xnova\Install\AuthenticationSchema;
 use Xmke\Xnova\Install\PointsSchema;
 
-define('INSIDE' , true);
 define('INSTALL', false);
 define('IN_INSTALL', true);
 define('NO_TEMPLATE_CACHE', true);
 
-define('ROOT_PATH', dirname(dirname(__FILE__)) . DIRECTORY_SEPARATOR);
-
-define('DEFAULT_SKINPATH', '../skins/epicblue/');
-define('TEMPLATE_DIR', realpath(ROOT_PATH . '/templates/'));
-define('TEMPLATE_NAME', 'OpenGame');
+// INSIDE, ROOT_PATH, DEFAULT_SKINPATH, TEMPLATE_DIR, TEMPLATE_NAME: same values as the game.
+\Xmke\Xnova\Http\Kernel::defineConstants();
 
 $MustacheEngine = new Engine();
 

@@ -225,7 +225,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         					$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_subject'] ?? '')) ." ";
         					if ($CurMess['message_type'] == 1) {
         						$page .= "<a href=\"index.php?page=messages&mode=write&amp;id=". $CurMess['message_sender'] ."&amp;subject=".$lang['mess_answer_prefix'] . htmlspecialchars( $CurMess['message_subject']) ."\">";
-        						$page .= "<img src=\"skins/epicblue/img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
+        						$page .= "<img src=\"" . DEFAULT_SKINPATH . "img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
         					} else {
         						$page .= "</th>";
         					}
@@ -254,7 +254,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         						$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_subject'] ?? '')) ." ";
         						if ($CurMess['message_type'] == 1) {
         							$page .= "<a href=\"index.php?page=messages&mode=write&amp;id=". $CurMess['message_sender'] ."&amp;subject=".$lang['mess_answer_prefix'] . htmlspecialchars( $CurMess['message_subject']) ."\">";
-        							$page .= "<img src=\"skins/epicblue/img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
+        							$page .= "<img src=\"" . DEFAULT_SKINPATH . "img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
         						} else {
         							$page .= "</th>";
         						}

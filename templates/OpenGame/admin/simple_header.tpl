@@ -4,7 +4,7 @@
 <meta charset="{{ENCODING}}">
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-<link rel="stylesheet" type="text/css" href="skins/epicblue/formate.css?v={{asset_v}}" />
+<link rel="stylesheet" type="text/css" href="{{skin_path}}formate.css?v={{asset_v}}" />
 <link rel="stylesheet" type="text/css" href="css/layout.css?v={{asset_v}}" />
 <link rel="stylesheet" type="text/css" href="css/admin.css?v={{asset_v}}" />
 <script src="scripts/countdown.js?v={{asset_v}}"></script>

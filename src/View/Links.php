@@ -44,7 +44,7 @@ final class Links
 
         return Html::escape($fleet['owner_name'] ?? '') . ' '
             . '<a href="index.php?page=messages&mode=write&amp;id=' . (int) $fleet['fleet_owner'] . '">'
-            . '<img src="skins/epicblue/img/m.gif" alt="' . $lang['ov_message'] . '" title="' . $lang['ov_message'] . '" border="0"></a>';
+            . '<img src="' . DEFAULT_SKINPATH . 'img/m.gif" alt="' . $lang['ov_message'] . '" title="' . $lang['ov_message'] . '" border="0"></a>';
     }
 
     private static function coordinates(int $galaxy, int $system, int $planet, string $attributes = ''): string

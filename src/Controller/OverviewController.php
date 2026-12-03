@@ -245,7 +245,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                         //TODO: Avoid updating every planet when rendering the list.
                         if ($UserPlanet["id"] != $user["current_planet"] && $UserPlanet['planet_type'] != 3) {
                             $AllPlanets .= "<th>" . Html::escape($UserPlanet['name']) . "<br>";
-                            $AllPlanets .= "<a href=\"index.php?page=overview&cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . Html::escape($UserPlanet['name']) . "\"><img src=\"skins/epicblue/planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
+                            $AllPlanets .= "<a href=\"index.php?page=overview&cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . Html::escape($UserPlanet['name']) . "\"><img src=\"" . DEFAULT_SKINPATH . "planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
                             $AllPlanets .= "<center>";
 
                             if ($UserPlanet['b_building'] != 0) {
@@ -304,7 +304,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     }
                     // --- Moon display ---------------------------------------------------------
                     if ($moonRecord !== null) {
-                        $parse['moon_img'] = "<a href=\"index.php?page=overview&cp=" . $moonRecord['id'] . "&re=0\" title=\"" . Html::escape($moonRecord['name']) . "\"><img src=\"skins/epicblue/planeten/" . $moonRecord['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
+                        $parse['moon_img'] = "<a href=\"index.php?page=overview&cp=" . $moonRecord['id'] . "&re=0\" title=\"" . Html::escape($moonRecord['name']) . "\"><img src=\"" . DEFAULT_SKINPATH . "planeten/" . $moonRecord['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
                         $parse['moon'] = $moonRecord['name'];
                     } else {
                         $parse['moon_img'] = "";

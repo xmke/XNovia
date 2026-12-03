@@ -157,26 +157,26 @@ final class GalaxyView
                 if ($user["settings_esp"] == "1" &&
                     $GalaxyRowPlayer['id']) {
                     $Result .= "<a href=\"#\" data-click=\"doit\" data-args=\"[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", 1, ".(int) $user["spy_probe_count"]."]\">";
-                    $Result .= "<img src=skins/epicblue/img/e.gif alt=\"".$lang['gl_spy']."\" title=\"".$lang['gl_spy']."\" border=0></a>";
+                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/e.gif alt=\"".$lang['gl_spy']."\" title=\"".$lang['gl_spy']."\" border=0></a>";
                     $Result .= "&nbsp;";
                 }
                 if ($user["settings_wri"] == "1" &&
                     $GalaxyRowPlayer['id']) {
                     $Result .= "<a href=index.php?page=messages&mode=write&id=".$GalaxyRowPlayer["id"].">";
-                    $Result .= "<img src=skins/epicblue/img/m.gif alt=\"".$lang['gl_sendmess']."\" title=\"".$lang['gl_sendmess']."\" border=0></a>";
+                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/m.gif alt=\"".$lang['gl_sendmess']."\" title=\"".$lang['gl_sendmess']."\" border=0></a>";
                     $Result .= "&nbsp;";
                 }
                 if ($user["settings_bud"] == "1" &&
                     $GalaxyRowPlayer['id']) {
                     $Result .= "<a href=index.php?page=buddy&a=2&amp;u=".$GalaxyRowPlayer['id']." >";
-                    $Result .= "<img src=skins/epicblue/img/b.gif alt=\"".$lang['gl_buddyreq']."\" title=\"".$lang['gl_buddyreq']."\" border=0></a>";
+                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/b.gif alt=\"".$lang['gl_buddyreq']."\" title=\"".$lang['gl_buddyreq']."\" border=0></a>";
                     $Result .= "&nbsp;";
                 }
                 if ($user["settings_mis"] == "1" AND
                     $MissileBtn == true          &&
                     $GalaxyRowPlayer['id']) {
                     $Result .= "<a href=index.php?page=galaxy&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&current=".$user['current_planet']." >";
-                    $Result .= "<img src=skins/epicblue/img/r.gif alt=\"".$lang['gl_mipattack']."\" title=\"".$lang['gl_mipattack']."\" border=0></a>";
+                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/r.gif alt=\"".$lang['gl_mipattack']."\" title=\"".$lang['gl_mipattack']."\" border=0></a>";
                 }
             }
         }
@@ -235,7 +235,7 @@ final class GalaxyView
                 $Tip .= "</td>";
                 $Tip .= "</tr><tr>";
                 $Tip .= "<th width=80>";
-                $Tip .= "<img src=skins/epicblue/planeten/debris.jpg height=75 width=75 />";
+                $Tip .= "<img src=" . DEFAULT_SKINPATH . "planeten/debris.jpg height=75 width=75 />";
                 $Tip .= "</th>";
                 $Tip .= "<th>";
                 $Tip .= "<table>";
@@ -256,7 +256,7 @@ final class GalaxyView
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
                 $Result .= Html::tooltip($Tip) . '>';
-                $Result .= "<img src=skins/epicblue/planeten/debris.jpg height=22 width=22></a>";
+                $Result .= "<img src=" . DEFAULT_SKINPATH . "planeten/debris.jpg height=22 width=22></a>";
             }
         }
         $Result .= "</th>";
@@ -321,7 +321,7 @@ final class GalaxyView
             $Tip .= "</td>";
             $Tip .= "</tr><tr>";
             $Tip .= "<th width=80>";
-            $Tip .= "<img src=skins/epicblue/planeten/mond.jpg height=75 width=75 />";
+            $Tip .= "<img src=" . DEFAULT_SKINPATH . "planeten/mond.jpg height=75 width=75 />";
             $Tip .= "</th>";
             $Tip .= "<th>";
             $Tip .= "<table>";
@@ -348,7 +348,7 @@ final class GalaxyView
             $Tip .= "</tr>";
             $Tip .= "</table>";
             $Result .= Html::tooltip($Tip) . '>';
-            $Result .= "<img src=skins/epicblue/planeten/small/s_mond.jpg height=22 width=22>";
+            $Result .= "<img src=" . DEFAULT_SKINPATH . "planeten/small/s_mond.jpg height=22 width=22>";
             $Result .= "</a>";
         }
         $Result .= "</th>";
@@ -421,7 +421,7 @@ final class GalaxyView
                 $Tip .= "</tr>";
                 $Tip .= "<tr>";
                 $Tip .= "<th width=80>";
-                $Tip .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=75 width=75 />";
+                $Tip .= "<img src=" . DEFAULT_SKINPATH . "planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=75 width=75 />";
                 $Tip .= "</th>";
                 $Tip .= "<th align=left>";
                 $Tip .= $MissionType6Link;
@@ -434,7 +434,7 @@ final class GalaxyView
                 $Tip .= "</tr>";
                 $Tip .= "</table>";
                 $Result .= Html::tooltip($Tip) . '>';
-                $Result .= "<img src=skins/epicblue/planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
+                $Result .= "<img src=" . DEFAULT_SKINPATH . "planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
 
                 $Result .= "</a>";
             }

@@ -12,7 +12,7 @@
 </tr><tr>
 	<th class="l">
 		<a href="index.php?page=infos&gid={{te_dt_id}}">
-		<img border="0" src="skins/epicblue/gebaeude/{{te_dt_id}}.gif" align="top" width="120" height="120"></a>
+		<img border="0" src="{{skin_path}}gebaeude/{{te_dt_id}}.gif" align="top" width="120" height="120"></a>
 	</th>
 	<td class="l">
 		

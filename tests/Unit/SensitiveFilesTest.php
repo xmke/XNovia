@@ -62,7 +62,7 @@ final class SensitiveFilesTest extends TestCase
 
     public function testPublicFilesStayReachable(): void
     {
-        foreach (['/index.php', '/scripts/actions.js', '/css/layout.css', '/skins/epicblue/formate.css', '/favicon.ico', '/robots.txt', '/.well-known/acme-challenge/token'] as $path) {
+        foreach (['/index.php', '/scripts/actions.js', '/css/layout.css', '/' . DEFAULT_SKINPATH . 'formate.css', '/favicon.ico', '/robots.txt', '/.well-known/acme-challenge/token'] as $path) {
             self::assertFalse(self::apacheDenies($path), $path);
         }
     }

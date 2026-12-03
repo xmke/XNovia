@@ -41,7 +41,7 @@ final class EmpireController implements \Xmke\Xnova\Http\Controller
         $parse['file_energy'] 		= "";
         foreach ($planet as $p) {
         	// {file_images}
-        	$data['text'] = '<a href="index.php?page=overview&cp=' . $p['id'] . '&amp;re=0"><img src="skins/epicblue/planeten/small/s_' . $p['image'] . '.jpg" border="0" height="71" width="75"></a>';
+        	$data['text'] = '<a href="index.php?page=overview&cp=' . $p['id'] . '&amp;re=0"><img src="' . DEFAULT_SKINPATH . 'planeten/small/s_' . $p['image'] . '.jpg" border="0" height="71" width="75"></a>';
         	$parse['file_images'] .= $MustacheEngine->render($row, $data);
         	// {file_names}
         	$data['text'] = Html::escape($p['name']);

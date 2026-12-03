@@ -8,7 +8,7 @@
 		<table class="header">
 		<tbody>
 		<tr class="header">
-			<td class="header"><img src="skins/epicblue/planeten/small/s_{{image}}.jpg" height="50" width="50"></td>
+			<td class="header"><img src="{{skin_path}}planeten/small/s_{{image}}.jpg" height="50" width="50"></td>
 			<td  class="header" valign="middle">
 				<select size="1" data-change="navigate">
 				{{#planetlist}}
@@ -26,11 +26,11 @@
 		<table style="width: 508px;" class="header" id="resources" padding-right="30" border="0" cellpadding="0" cellspacing="0">
 		<tbody>
 		<tr class="header">
-			<td class="header" align="center" width="140"><img src="skins/epicblue/images/metall.gif" border="0" height="22" width="42"></td>
-			<td class="header" align="center" width="140"><img src="skins/epicblue/images/kristall.gif" border="0" height="22" width="42"></td>
-			<td class="header" align="center" width="140"><img src="skins/epicblue/images/deuterium.gif" border="0" height="22" width="42"></td>
-			<td class="header" align="center" width="140"><img src="skins/epicblue/images/energie.gif" border="0" height="22" width="42"></td>
-			<td class="header" align="center" width="140"><img src="skins/epicblue/images/message.gif" border="0" height="22" width="42"></td>
+			<td class="header" align="center" width="140"><img src="{{skin_path}}images/metall.gif" border="0" height="22" width="42"></td>
+			<td class="header" align="center" width="140"><img src="{{skin_path}}images/kristall.gif" border="0" height="22" width="42"></td>
+			<td class="header" align="center" width="140"><img src="{{skin_path}}images/deuterium.gif" border="0" height="22" width="42"></td>
+			<td class="header" align="center" width="140"><img src="{{skin_path}}images/energie.gif" border="0" height="22" width="42"></td>
+			<td class="header" align="center" width="140"><img src="{{skin_path}}images/message.gif" border="0" height="22" width="42"></td>
 		</tr>
 		<tr class="header">
 			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Metal}}</span></b></i></td>

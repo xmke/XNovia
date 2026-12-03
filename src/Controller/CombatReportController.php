@@ -26,7 +26,7 @@ final class CombatReportController implements \Xmke\Xnova\Http\Controller
         		 $open) {
         		$Page  = "<html>";
         		$Page .= "<head>";
-        		$Page .= "<link rel=\"stylesheet\" type=\"text/css\" href=\"skins/epicblue/formate.css\">";
+        		$Page .= "<link rel=\"stylesheet\" type=\"text/css\" href=\"" . DEFAULT_SKINPATH . "formate.css\">";
         		$Page .= "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\" />";
         		$Page .= "</head>";
         		$Page .= "<body>";

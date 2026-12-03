@@ -79,7 +79,7 @@ a page:
 | `templates/OpenGame` | Mustache templates (`*.tpl`), `admin/` for the administration. |
 | `language/{en,fr,it}` | Texts as PHP arrays (`*.mo` files despite the extension). |
 | `scripts/` | Browser scripts (vanilla JavaScript, no build step). |
-| `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; `skins/epicblue` is the default skin. |
+| `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; the skin in use is the folder named by `DEFAULT_SKINPATH` (`skins/epicblue/`, see [development.md](development.md#skin)). |
 | `cache/` | Minified template cache and `config.json`; must be writable by the web server. |
 | `config/config.php` | Database settings written by the installer (denied to web clients). |
 | `db/mysql.php` | Loads the autoloader for the standalone scripts (installer tools, banner). |

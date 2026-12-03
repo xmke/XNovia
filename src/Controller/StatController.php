@@ -152,7 +152,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         			} else {
         				$parse['player_name']     = htmlspecialchars($StatRow['username'] ?? '');
         			}
-        			$parse['player_mes']      = "<a href=\"index.php?page=messages&mode=write&id=" . (int) $StatRow['id'] . "\"><img src=\"skins/epicblue/img/m.gif\" border=\"0\" alt=\"". $lang['Write_message'] ."\" /></a>";
+        			$parse['player_mes']      = "<a href=\"index.php?page=messages&mode=write&id=" . (int) $StatRow['id'] . "\"><img src=\"" . DEFAULT_SKINPATH . "img/m.gif\" border=\"0\" alt=\"". $lang['Write_message'] ."\" /></a>";
         			if ($StatRow['ally_name'] == $user['ally_name']) {
         				$parse['player_alliance'] = "<font color=\"#33CCFF\">".htmlspecialchars($StatRow['ally_name'] ?? '')."</font>";
         			} else {

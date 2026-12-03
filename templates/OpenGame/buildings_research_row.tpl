@@ -2,7 +2,7 @@
 	<th class="l">
 		<span class="xn-sale-thumb{{#sale}} is-on{{/sale}}">
 		<a href="index.php?page=infos&gid={{tech_id}}">
-		<img border="0" src="skins/epicblue/gebaeude/{{tech_id}}.gif" align="top" width="120" height="120"></a>
+		<img border="0" src="{{skin_path}}gebaeude/{{tech_id}}.gif" align="top" width="120" height="120"></a>
 		{{#sale}}<span class="xn-sale-ribbon">-{{sale}} %</span>{{/sale}}
 		</span>
 	</th>

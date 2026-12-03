@@ -52,7 +52,6 @@ html.xn-popup body.xn-shell {
 }
 
 .xn-menu-table td.xn-menu-title {
-    background-image: url(../skins/epicblue/img/bg1.gif);
     text-align: center;
 }
 
@@ -294,7 +293,7 @@ td.xn-stock-account {
 
 /* News banner of the staff (Admin\Announcements). */
 .xn-news-list { max-width: 640px; margin: 6px auto; text-align: left; }
-.xn-news { margin: 4px 0; padding: 5px 9px; border: 1px solid #415680; background: #344566 url(../skins/epicblue/img/bg2.gif); color: #e6ebfb; }
+.xn-news { margin: 4px 0; padding: 5px 9px; border: 1px solid #415680; background-color: #344566; color: #e6ebfb; }
 .xn-news strong { color: #ffd700; }
 .xn-news.is-warning { border-color: #b8960c; box-shadow: 0 0 6px rgba(255, 215, 0, .35); }
 .xn-news.is-warning strong { color: #ff8800; }

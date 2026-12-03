@@ -1,12 +1,13 @@
 /*
- * Administration pages: components drawn with the look of the game skin (skins/epicblue:
+ * Administration pages: components drawn with the look of the game skin (DEFAULT_SKINPATH:
  * Tahoma 11px, #344566 cells with 1px #415680 borders, bg1.gif title rows, bg2.gif texture).
+ * The skin images are set in the formate.css of the skin, not here, so that they follow DEFAULT_SKINPATH.
  * Loaded after formate.css and layout.css.
  */
 
 /* ---------- Top bar: one drop-down list per task ---------- */
 body.xn-admin { margin: 0; }
-.adm-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: stretch; gap: 0; min-height: 40px; background: #344566 url(../skins/epicblue/img/bg1.gif); border-bottom: 1px solid #415680; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.adm-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: stretch; gap: 0; min-height: 40px; background-color: #344566; border-bottom: 1px solid #415680; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
 .adm-brand { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-right: 1px solid #415680; line-height: 1.2; white-space: nowrap; }
 .adm-brand strong { font-size: 12px; color: #ffd700; }
 .adm-brand span { font-weight: 400; color: #8fa0c6; }
@@ -20,7 +21,7 @@ body.xn-admin { margin: 0; }
 .adm-nav-group > .adm-nav-top::after { content: ""; margin-left: 7px; border: 4px solid transparent; border-top-color: #8fa0c6; border-bottom: 0; }
 .adm-nav-top:hover, .adm-nav-group:hover > .adm-nav-top, .adm-nav-group:focus-within > .adm-nav-top { background: #415680; text-decoration: none; }
 .adm-nav-top.is-active { color: #ffd700; box-shadow: inset 0 -2px 0 #ffd700; }
-.adm-nav-list { position: absolute; top: 100%; left: -1px; min-width: 220px; padding: 3px 0 !important; background: #2b3a55 url(../skins/epicblue/img/bg2.gif); border: 1px solid #415680; box-shadow: 0 6px 14px rgba(0, 0, 0, .55); z-index: 3; visibility: hidden; opacity: 0; transform: translateY(-3px); transition: opacity .12s, transform .12s, visibility .12s; }
+.adm-nav-list { position: absolute; top: 100%; left: -1px; min-width: 220px; padding: 3px 0 !important; background-color: #2b3a55; border: 1px solid #415680; box-shadow: 0 6px 14px rgba(0, 0, 0, .55); z-index: 3; visibility: hidden; opacity: 0; transform: translateY(-3px); transition: opacity .12s, transform .12s, visibility .12s; }
 .adm-nav-group:hover > .adm-nav-list, .adm-nav-group:focus-within > .adm-nav-list { visibility: visible; opacity: 1; transform: none; }
 .adm-nav-list a { display: block; padding: 5px 14px; white-space: nowrap; border-left: 2px solid transparent; }
 .adm-nav-list a:hover { background: #415680; text-decoration: none; }
@@ -57,7 +58,7 @@ body.xn-admin { margin: 0; }
 
 /* ---------- Boxes (the bordered tables of the game) ---------- */
 .adm-card { border: 1px solid #415680; background: #344566; }
-.adm-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 8px; background: url(../skins/epicblue/img/bg1.gif); border-bottom: 1px solid #415680; }
+.adm-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid #415680; }
 .adm-card-head h3 { margin: 0; font-size: 11px; font-weight: 700; }
 .adm-card-head .adm-muted { font-weight: 400; }
 .adm-card-body { padding: 8px 10px; }
@@ -68,7 +69,7 @@ body.xn-admin { margin: 0; }
 .adm-card.is-danger .adm-card-head { color: #ff6060; }
 
 /* ---------- Statistic boxes ---------- */
-.adm-stat { display: block; padding: 8px; border: 1px solid #415680; background: #344566 url(../skins/epicblue/img/bg2.gif); text-align: center; }
+.adm-stat { display: block; padding: 8px; border: 1px solid #415680; background-color: #344566; text-align: center; }
 a.adm-stat { font-weight: 400; }
 a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .adm-stat-value { display: block; font-size: 16px; font-weight: 700; color: #ffd700; }
@@ -81,7 +82,7 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .adm-table-wrap { overflow-x: auto; }
 .adm-content table.adm-table { width: 100%; border-collapse: collapse; }
 .adm-table th, .adm-table td { padding: 3px 6px; border: 1px solid #415680; background-color: #344566; text-align: center; vertical-align: middle; font-weight: 400; }
-.adm-table thead th { background: #344566 url(../skins/epicblue/img/bg1.gif); font-weight: 700; white-space: nowrap; }
+.adm-table thead th { background-color: #344566; font-weight: 700; white-space: nowrap; }
 .adm-table thead th a.is-sorted { color: #ffd700; }
 .adm-table tbody tr:hover td, .adm-table tbody tr:hover th { background-color: #415680; }
 .adm-table tbody th { font-weight: 700; }
@@ -139,7 +140,7 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 .adm-search input[type=search] { width: 220px; padding: 2px 4px; color: #e6ebfb; background: #2b3a55; border: 1px solid #415680; font: 11px Tahoma, sans-serif; }
 
 /* ---------- Sub navigation ---------- */
-.adm-tabs { display: flex; justify-content: center; flex-wrap: wrap; border: 1px solid #415680; background: url(../skins/epicblue/img/bg1.gif); margin-bottom: 12px; }
+.adm-tabs { display: flex; justify-content: center; flex-wrap: wrap; border: 1px solid #415680; margin-bottom: 12px; }
 .adm-tab { flex: 1; padding: 4px 10px; text-align: center; border-left: 1px solid #415680; }
 .adm-tab:first-child { border-left: 0; }
 .adm-tab:hover { background: #415680; text-decoration: none; }
@@ -193,7 +194,7 @@ a.adm-stat:hover { border-color: #6f86b8; text-decoration: none; }
 
 /* News banner of the staff (Admin\Announcements). */
 .xn-news-list { max-width: 640px; margin: 6px auto; text-align: left; }
-.xn-news { margin: 4px 0; padding: 5px 9px; border: 1px solid #415680; background: #344566 url(../skins/epicblue/img/bg2.gif); color: #e6ebfb; }
+.xn-news { margin: 4px 0; padding: 5px 9px; border: 1px solid #415680; background-color: #344566; color: #e6ebfb; }
 .xn-news strong { color: #ffd700; }
 .xn-news.is-warning { border-color: #b8960c; box-shadow: 0 0 6px rgba(255, 215, 0, .35); }
 .xn-news.is-warning strong { color: #ff8800; }

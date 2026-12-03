@@ -108,7 +108,7 @@ final class CalcController implements \Xmke\Xnova\Http\Controller
 
     <head>
         <title>OGame Clone</title>
-        <link rel="stylesheet" type="text/css" href="./skins/epicblue/formate.css">
+        <link rel="stylesheet" type="text/css" href="./<?= DEFAULT_SKINPATH ?>formate.css">
     </head>
 
     <center>

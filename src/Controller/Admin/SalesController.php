@@ -133,7 +133,7 @@ final class SalesController implements Controller
             'discount' => $discount,
             'active' => $discount > 0,
             // Same pictures as the construction pages (the merchant has its own).
-            'image' => 'skins/epicblue/gebaeude/' . (is_int($item) ? $item . '.gif' : $item . '.svg'),
+            'image' => DEFAULT_SKINPATH . 'gebaeude/' . (is_int($item) ? $item . '.gif' : $item . '.svg'),
         ];
     }
 }

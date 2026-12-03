@@ -16,14 +16,14 @@ final class SaleRibbon
     public static function thumbnail(int $element): string
     {
         $link = '<a href="index.php?page=infos&amp;gid=' . $element . '">'
-            . '<img border="0" src="skins/epicblue/gebaeude/' . $element . '.gif" align="top" width="120" height="120" alt=""></a>';
+            . '<img border="0" src="' . DEFAULT_SKINPATH . 'gebaeude/' . $element . '.gif" align="top" width="120" height="120" alt=""></a>';
         return self::wrap($link, Sales::discount($element));
     }
 
     /** Picture of the merchant. */
     public static function merchant(): string
     {
-        $image = '<img src="skins/epicblue/gebaeude/merchant.svg" width="120" height="120" alt="">';
+        $image = '<img src="' . DEFAULT_SKINPATH . 'gebaeude/merchant.svg" width="120" height="120" alt="">';
         return self::wrap($image, Sales::discount(Sales::MERCHANT));
     }
 

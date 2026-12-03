@@ -1,5 +1,5 @@
 <tr>
-	<td><a href="index.php?page=messages&mode=write&id={{adm_ov_data_id}}" title="{{adm_ov_wrtpm}}"><img src="skins/epicblue/img/{{adm_ov_data_pict}}" alt="{{adm_ov_altpm}}"></a></td>
+	<td><a href="index.php?page=messages&mode=write&id={{adm_ov_data_id}}" title="{{adm_ov_wrtpm}}"><img src="{{skin_path}}img/{{adm_ov_data_pict}}" alt="{{adm_ov_altpm}}"></a></td>
 	<td>{{usr_s_id}}</td>
 	<td class="adm-left"><a href="index.php?page=admin/player&id={{adm_ov_data_id}}" title="{{adm_ov_data_agen}}">{{adm_ov_data_name}}</a></td>
 	<td><a class="{{#adm_ov_data_shared}}adm-bad{{/adm_ov_data_shared}}" href="index.php?page=admin/panel&result=ip_search&ip={{adm_ov_data_adip}}">{{adm_ov_data_adip}}</a></td>

@@ -326,3 +326,9 @@ h1
   width                : 98%;
   text-align           : center;
 }
+
+
+/* Skin images of the shared stylesheets (css/admin.css, css/layout.css, css/lobby.css): set here, relative to the skin, so that they follow DEFAULT_SKINPATH. */
+.xn-menu-table td.xn-menu-title,.adm-bar,.adm-card-head,.adm-table thead th,.adm-tabs{background-image:url(img/bg1.gif)}
+.lobby-strip,.lobby-card-head,.lobby .lobby-btn{background-image:url(img/bg1.gif);background-repeat:repeat-x}
+.adm-nav-list,.adm-stat,.xn-news{background-image:url(img/bg2.gif)}

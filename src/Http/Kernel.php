@@ -277,6 +277,7 @@ final class Kernel
         define('ROOT_PATH', dirname(__DIR__, 2) . DIRECTORY_SEPARATOR);
         define('INSIDE', true);
         define('VERSION', '2021a');
+        // Skin of the whole game (images, formate.css): the only place that names it. See help/tech/development.md.
         define('DEFAULT_SKINPATH', 'skins/epicblue/');
         define('TEMPLATE_DIR', realpath(ROOT_PATH . 'templates'));
         define('TEMPLATE_NAME', 'OpenGame');

@@ -1,18 +1,18 @@
 <style nonce="{{csp_nonce}}">
 .xn-sales{max-width:780px;margin:10px auto;text-align:left}
-.xn-sales-head{border:1px solid #415680;background:#344566 url(skins/epicblue/img/bg2.gif);padding:10px 12px;margin-bottom:12px}
-.xn-sales-head h2{margin:0 0 6px;font-size:14px;color:#e6ebfb;background:url(skins/epicblue/img/bg1.gif);border:1px solid #415680;padding:4px 8px}
+.xn-sales-head{border:1px solid #415680;background:#344566 url({{skin_path}}img/bg2.gif);padding:10px 12px;margin-bottom:12px}
+.xn-sales-head h2{margin:0 0 6px;font-size:14px;color:#e6ebfb;background:url({{skin_path}}img/bg1.gif);border:1px solid #415680;padding:4px 8px}
 .xn-sales-head p{margin:6px 0;line-height:1.5}
 .xn-sales-summary{display:inline-block;padding:2px 10px;border:1px solid #415680;background:#2b3a55;font-weight:700}
 .xn-sales-summary.is-on{color:#ffd700;border-color:#b8960c}
 .xn-sales-saved{color:#7cfc00;font-weight:700;margin-left:10px}
 .xn-sales-group{border:1px solid #415680;margin-bottom:12px;background:rgba(52,69,102,.85)}
-.xn-sales-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:url(skins/epicblue/img/bg1.gif);border-bottom:1px solid #415680;padding:4px 8px;font-weight:700}
+.xn-sales-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:url({{skin_path}}img/bg1.gif);border-bottom:1px solid #415680;padding:4px 8px;font-weight:700}
 .xn-sales-group-head .xn-sales-count{color:#ffd700;font-weight:400;margin-left:6px}
 .xn-sales-bulk{font-weight:400}
 .xn-sales-bulk input[type=number]{width:44px;text-align:center}
 .xn-sales-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:8px}
-.xn-sales-card{position:relative;border:1px solid #415680;background:#344566 url(skins/epicblue/img/bg2.gif);padding:6px;text-align:center;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.xn-sales-card{position:relative;border:1px solid #415680;background:#344566 url({{skin_path}}img/bg2.gif);padding:6px;text-align:center;overflow:hidden;transition:border-color .15s,box-shadow .15s}
 .xn-sales-card:hover{border-color:#6f86b8}
 .xn-sales-card.is-on{border-color:#ffd700;box-shadow:0 0 6px rgba(255,215,0,.45)}
 .xn-sales-card img{display:block;width:90px;height:90px;margin:0 auto 4px;border:1px solid #415680}

@@ -152,7 +152,7 @@ final class SalesTest extends TestCase
         self::assertStringContainsString('<span class="xn-sale-ribbon">-25 %</span>', $html);
         $GLOBALS['game_config']['sale_' . Sales::MERCHANT] = '10';
         self::assertStringContainsString('-10 %', SaleRibbon::merchant());
-        self::assertFileExists(dirname(__DIR__, 2) . '/skins/epicblue/gebaeude/merchant.svg');
+        self::assertFileExists(dirname(__DIR__, 2) . '/' . DEFAULT_SKINPATH . 'gebaeude/merchant.svg');
     }
 
     public function testRequiredResourcesShowTheSavingsDuringASale(): void

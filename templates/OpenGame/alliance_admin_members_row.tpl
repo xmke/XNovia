@@ -2,7 +2,7 @@
 	<tr>
 	  <th>{{{i}}}</th>
 	  <th>{{username}}</th>
-	  <th><a href="index.php?page=messages&mode=write&id={{{id}}}"><img src="skins/epicblue/img/m.gif" border="0" alt="{{{Write_a_message}}}"></a></th>
+	  <th><a href="index.php?page=messages&mode=write&id={{{id}}}"><img src="{{skin_path}}img/m.gif" border="0" alt="{{{Write_a_message}}}"></a></th>
 	  <th>{{ally_range}}</th>
 	  <th>{{{points}}}</th>
 	  <th><a href="index.php?page=galaxy&mode=0&galaxy={{{galaxy}}}&system={{{system}}}">{{{galaxy}}}:{{{system}}}:{{{planet}}}</a></th>

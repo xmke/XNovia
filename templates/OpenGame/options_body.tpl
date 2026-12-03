@@ -49,16 +49,16 @@
 	<th>{{shortcut}}</th>
 	<th>{{show}}</th>
 </tr><tr>
-	<th><img src="skins/epicblue/img/e.gif" alt="">   {{spy}}</th>
+	<th><img src="{{skin_path}}img/e.gif" alt="">   {{spy}}</th>
 	<th><input name="settings_esp" type="checkbox"{{#user_settings_esp}} checked{{/user_settings_esp}}></th>
 </tr><tr>
-	<th><img src="skins/epicblue/img/m.gif" alt="">   {{write_a_messege}}</th>
+	<th><img src="{{skin_path}}img/m.gif" alt="">   {{write_a_messege}}</th>
 	<th><input name="settings_wri" type="checkbox"{{#user_settings_wri}} checked{{/user_settings_wri}}></th>
 </tr><tr>
-	<th><img src="skins/epicblue/img/b.gif" alt="">   {{add_to_buddylist}}</th>
+	<th><img src="{{skin_path}}img/b.gif" alt="">   {{add_to_buddylist}}</th>
 	<th><input name="settings_bud" type="checkbox"{{#user_settings_bud}} checked{{/user_settings_bud}}></th>
 </tr><tr>
-	<th><img src="skins/epicblue/img/r.gif" alt="">   {{attack_with_missile}}</th>
+	<th><img src="{{skin_path}}img/r.gif" alt="">   {{attack_with_missile}}</th>
 	<th><input name="settings_mis" type="checkbox"{{#user_settings_mis}} checked{{/user_settings_mis}}></th>
 </tr><tr>
 	<td class="c" colspan="2">{{delete_vacations}}</td>
