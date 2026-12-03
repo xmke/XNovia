@@ -33,6 +33,7 @@ use Xmke\Xnova\Install\Migration\M0021FleetCommanders;
 use Xmke\Xnova\Install\Migration\M0022MarketOffers;
 use Xmke\Xnova\Install\Migration\M0023MarketConvoys;
 use Xmke\Xnova\Install\Migration\M0024FleetInterceptions;
+use Xmke\Xnova\Install\Migration\M0025SenderAndTagIndexes;
 use Xmke\Xnova\Version;
 
 /**
@@ -91,6 +92,7 @@ final class Migrator
             new M0022MarketOffers(),
             new M0023MarketConvoys(),
             new M0024FleetInterceptions(),
+            new M0025SenderAndTagIndexes(),
         ];
     }
 

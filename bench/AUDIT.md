@@ -52,7 +52,7 @@ Baseline: 11.9 to 13.7 statements per request depending on the scale (bench mix)
 | R4 | Paginate the messages page (`ORDER BY message_time DESC` without `LIMIT`). | Visible change of the page. |
 | R5 | Persistent PDO connections. | Option D5: measured, proposed, not enabled (state left in a reused connection). See PERFORMANCES.md. |
 | R6 | Lobby counts kept in counters instead of counting. | Would change when the counts move (deleted players, staff filter); the covering index already makes the count read only a narrow index. |
-| R7 | Dropping the now redundant `stat_universe (universe_id, stat_type, stat_code)` and the old `(universe_id, time)` fleet indexes. | No measured gain claimed; left for a separate change. |
+| R7 | Dropping the now redundant `stat_universe (universe_id, stat_type, stat_code)` and the old `(universe_id, time)` fleet indexes. | No measured gain claimed; left for a separate change. `stat_universe` is dropped by migration 0025. The fleet time indexes stay: `DueEvents`, `Interception` and `FleetEvents` still use them. |
 
 ## Other observations (not performance)
 * `RecordsController` caches `cache/records.json` for every universe: the records of one universe
