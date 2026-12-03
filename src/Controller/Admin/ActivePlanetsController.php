@@ -33,16 +33,14 @@ final class ActivePlanetsController implements \Xmke\Xnova\Http\Controller
         		$parse['online_list'] = "";
         		while ($ActivePlanet = $AllActivePlanets->fetch(PDO::FETCH_BOTH)) {
         			$parse['online_list'] .= "<tr>";
-        			$parse['online_list'] .= "<td class=b><center><b>". Html::escape($ActivePlanet['name']) ."</b></center></td>";
-        			$parse['online_list'] .= "<td class=b><center><b>[". $ActivePlanet['galaxy'] .":". $ActivePlanet['system'] .":". $ActivePlanet['planet'] ."]</b></center></td>";
-        			$parse['online_list'] .= "<td class=m><center><b>". Format::number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()) ."</b></center></td>";
-        			$parse['online_list'] .= "<td class=b><center><b>". Format::duration(time() - $ActivePlanet['last_update']) . "</b></center></td>";
+        			$parse['online_list'] .= "<td class=\"adm-left\">". Html::escape($ActivePlanet['name']) ."</td>";
+        			$parse['online_list'] .= "<td>[". $ActivePlanet['galaxy'] .":". $ActivePlanet['system'] .":". $ActivePlanet['planet'] ."]</td>";
+        			$parse['online_list'] .= "<td class=\"adm-num\">". Format::number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()) ."</td>";
+        			$parse['online_list'] .= "<td class=\"adm-nowrap\">". Format::duration(time() - $ActivePlanet['last_update']) . "</td>";
         			$parse['online_list'] .= "</tr>";
         			$Count++;
         		}
-        		$parse['online_list'] .= "<tr>";
-        		$parse['online_list'] .= "<th class=\"b\" colspan=\"4\">". $lang['adm_pl_they'] ." ". $Count ." ". $lang['adm_pl_apla'] ."</th>";
-        		$parse['online_list'] .= "</tr>";
+        		$parse['active_count'] = $Count;
 
         		$page = $MustacheEngine->render( $PageTPL	, $parse );
         		Page::display( $page, $lang['adm_pl_title'], false, true);

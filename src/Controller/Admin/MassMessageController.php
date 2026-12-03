@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -49,7 +50,8 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
         				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
         					Mailbox::send( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
         				}
-        				Page::message("OK !", "Complete");
+        				StaffLog::record('mass_message', StaffLog::TARGET_UNIVERSE, 0, '', $Subject);
+        				Page::adminMessage("OK !", "Complete", "lime");
         			}
         		}
         	} else {

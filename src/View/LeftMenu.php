@@ -21,6 +21,7 @@ final class LeftMenu
 
         return Template::render('left_menu', [
             'lm_tx_serv' => $game_config['resource_multiplier'],
+            'lm_tx_energy' => $game_config['energy_multiplier'] ?? 1,
             'lm_tx_game' => $game_config['game_speed'] / 2500,
             'lm_tx_fleet' => $game_config['fleet_speed'] / 2500,
             'lm_tx_queue' => MAX_FLEET_OR_DEFS_PER_ROW,
@@ -37,20 +38,6 @@ final class LeftMenu
             'enable_officers' => ($game_config['enable_officers'] ?? '1') == 1,
             'enable_stock' => ($game_config['stock_enabled'] ?? '0') === '1',
             'logout_query' => Csrf::query(),
-        ] + $lang);
-    }
-
-    /** @param array<string, mixed> $user */
-    public static function admin(array $user): string
-    {
-        global $lang, $game_config;
-
-        Language::load('leftmenu');
-
-        return Template::render('admin/left_menu', [
-            'XNovaRelease' => VERSION,
-            'servername' => $game_config['game_name'],
-            'isAdminLevel' => (int) ($user['authlevel'] ?? 0) === LEVEL_ADMIN,
         ] + $lang);
     }
 }

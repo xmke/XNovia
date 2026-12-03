@@ -187,4 +187,20 @@ $lang['adm_sales_error_end'] = "Set an end date to come for the sales.";
 $lang['adm_sales_running'] = "Sales running until %s";
 $lang['adm_sales_ended'] = "Sales ended on %s";
 $lang['adm_sales_none'] = "No sale running";
+
+// Overview figures and declared shared connections
+$lang['adm_ov_stat_players'] = 'Registered players';
+$lang['adm_ov_stat_new'] = 'new in 7 days';
+$lang['adm_ov_stat_online'] = 'Online (15 min)';
+$lang['adm_ov_stat_day'] = 'active in 24 h';
+$lang['adm_ov_stat_planets'] = 'Planets';
+$lang['adm_ov_stat_moons'] = 'moons';
+$lang['adm_ov_stat_fleets'] = 'Flying fleets';
+$lang['adm_ov_stat_banned'] = 'banned players';
+$lang['adm_ov_none'] = 'No player online.';
+$lang['adm_declare_declarer'] = 'Declarer';
+$lang['adm_declare_declarer_id'] = 'Declarer ID';
+$lang['adm_declare_player'] = 'Player';
+$lang['adm_declare_reason'] = 'Reason';
+$lang['adm_ul_no_account'] = 'No account (generated player)';
 ?>

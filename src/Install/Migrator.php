@@ -19,7 +19,15 @@ use Xmke\Xnova\Install\Migration\M0008PopulationIndex;
 use Xmke\Xnova\Install\Migration\M0009RankingIndexes;
 use Xmke\Xnova\Install\Migration\M0010DueFleetIndexes;
 use Xmke\Xnova\Install\Migration\M0011RankingTieIndexes;
+use Xmke\Xnova\Install\Migration\M0012GeneratedPlayerAccounts;
 use Xmke\Xnova\Install\Migration\Migration;
+use Xmke\Xnova\Install\Migration\M0013StaffLog;
+use Xmke\Xnova\Install\Migration\M0014Sanctions;
+use Xmke\Xnova\Install\Migration\M0015MultiAccountTracking;
+use Xmke\Xnova\Install\Migration\M0016AnomalyTracking;
+use Xmke\Xnova\Install\Migration\M0017News;
+use Xmke\Xnova\Install\Migration\M0018GameEvents;
+use Xmke\Xnova\Install\Migration\M0019Tickets;
 use Xmke\Xnova\Version;
 
 /**
@@ -65,6 +73,14 @@ final class Migrator
             new M0009RankingIndexes(),
             new M0010DueFleetIndexes(),
             new M0011RankingTieIndexes(),
+            new M0012GeneratedPlayerAccounts(),
+            new M0013StaffLog(),
+            new M0014Sanctions(),
+            new M0015MultiAccountTracking(),
+            new M0016AnomalyTracking(),
+            new M0017News(),
+            new M0018GameEvents(),
+            new M0019Tickets(),
         ];
     }
 

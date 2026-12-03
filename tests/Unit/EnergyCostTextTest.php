@@ -49,6 +49,14 @@ final class EnergyCostTextTest extends TestCase
         self::assertStringContainsString('color:red', CostText::energy([], $planet, Element::ID_BUILDING_METAL_MINE));
     }
 
+    public function testEnergyMultiplierAppliesButNotResourceMultiplier(): void
+    {
+        // Level 1 needs 11 at x1: x2 energy gives 22; the resource multiplier changes nothing.
+        $GLOBALS['game_config'] = ['resource_multiplier' => 5, 'energy_multiplier' => 2];
+        $planet = ['metal_mine' => 0, 'temp_max' => 20, 'energy_max' => 0, 'energy_used' => 0];
+        self::assertStringEndsWith('22</b> (+22)', CostText::energy([], $planet, Element::ID_BUILDING_METAL_MINE));
+    }
+
     public function testFirstLevelDeltaIsTheWholeNeed(): void
     {
         $planet = ['metal_mine' => 0, 'temp_max' => 20, 'energy_max' => 0, 'energy_used' => 0];

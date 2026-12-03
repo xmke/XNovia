@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
@@ -44,7 +45,8 @@ final class AddMoonController implements \Xmke\Xnova\Http\Controller
 
         			PlanetFactory::createMoon( $Galaxy, $System, $Planet, $Owner, $MoonID, $MoonName, 20 );
 
-        			Page::adminMessage($lang['addm_done'], $lang['addm_title']);
+        			StaffLog::record('add_moon', StaffLog::TARGET_PLAYER, (int) $Owner, StaffLog::playerName((int) $Owner), sprintf('%s [%d:%d:%d]', $MoonName, $Galaxy, $System, $Planet));
+        			Page::adminMessage($lang['addm_done'], $lang['addm_title'], 'lime');
         		}
         		$Page = $MustacheEngine->render($PageTpl, $parse);
 

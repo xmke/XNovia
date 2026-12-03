@@ -1,24 +1,15 @@
-<br><br>
-<h2>{{rnd_title}}</h2>
-<form action="index.php?page=admin/random_players" method="post">
-<table width="420" border="0" cellspacing="2" cellpadding="0" style="color:#FFFFFF">
-<tr>
-	<td class="c" colspan="2">{{rnd_form}}</td>
-</tr><tr>
-	<th width="180">{{rnd_count}}</th>
-	<th><input type="number" name="count" value="10" min="1" max="{{max_players}}" required></th>
-</tr><tr>
-	<th>{{rnd_profile}}</th>
-	<th>
-		<input type="range" id="rnd-profile" name="profile" min="0" max="3" step="1" value="{{default_profile}}" data-labels="{{profile_labels}}" style="width:200px">
-		<br><output id="rnd-profile-label" for="rnd-profile"></output>
-	</th>
-</tr><tr>
-	<th colspan="2" style="font-weight:normal">{{rnd_help}}</th>
-</tr><tr>
-	<th colspan="2"><input type="submit" value="{{rnd_submit}}"></th>
-</tr>
-</table>
+<form class="adm-form adm-card adm-narrow" action="index.php?page=admin/random_players" method="post">
+	<div class="adm-card-head"><h3>{{rnd_form}}</h3></div>
+	<div class="adm-row"><label class="adm-label" for="rnd-count">{{rnd_count}}</label><div class="adm-control"><input id="rnd-count" class="adm-w-s" type="number" name="count" value="10" min="1" max="{{max_players}}" required></div></div>
+	<div class="adm-row">
+		<label class="adm-label" for="rnd-profile">{{rnd_profile}}</label>
+		<div class="adm-control">
+			<input type="range" id="rnd-profile" name="profile" min="0" max="3" step="1" value="{{default_profile}}" data-labels="{{profile_labels}}">
+			<output id="rnd-profile-label" class="adm-gold" for="rnd-profile"></output>
+		</div>
+	</div>
+	<div class="adm-card-body adm-muted">{{rnd_help}}</div>
+	<div class="adm-card-foot"><input class="adm-btn-primary" type="submit" value="{{rnd_submit}}"></div>
 </form>
 <script nonce="{{csp_nonce}}">
 (function () {

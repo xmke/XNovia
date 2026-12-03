@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Http\Request;
 
@@ -43,7 +44,8 @@ final class AddMoneyController implements \Xmke\Xnova\Http\Controller
         			}
         			Database::query($QryUpdatePlanet, "planets", [$metal, $crystalAmount, $deuteriumAmount, $id]);
 
-        			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle']);
+        			StaffLog::record('credit', StaffLog::TARGET_PLANET, $id, StaffLog::planetLabel($id), sprintf('metal %+d, crystal %+d, deuterium %+d', $metal, $crystalAmount, $deuteriumAmount));
+        			Page::adminMessage($lang['adm_am_done'], $lang['adm_am_ttle'], 'lime');
         		}
         		$Page = $MustacheEngine->render($PageTpl, $parse);
 

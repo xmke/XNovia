@@ -1,13 +1,13 @@
 <tr>
-	<th>{{Id}}</th>
-	<th>{{{Fleet}}}</th>
-	<th>{{{Mission}}}</th>
-	<th>{{{St_Owner}}}</th>
-	<th>{{{St_Posit}}}</th>
-	<th>{{{St_Time}}}</th>
-	<th>{{{En_Owner}}}</th>
-	<th>{{{En_Posit}}}</th>
-	<th>{{{Wa_Time}}}</th>
-	<th>{{{En_Time}}}</th>
-	<th></th>
+	<td>{{Id}}</td>
+	<td>{{{Fleet}}}</td>
+	<td>{{{Mission}}}</td>
+	<td>{{{St_Owner}}}</td>
+	<td>{{{St_Posit}}}</td>
+	<td class="adm-nowrap">{{{St_Time}}}</td>
+	<td>{{{En_Owner}}}</td>
+	<td>{{{En_Posit}}}</td>
+	<td class="adm-nowrap">{{{Wa_Time}}}</td>
+	<td class="adm-nowrap">{{{En_Time}}}</td>
+	<td></td>
 </tr>

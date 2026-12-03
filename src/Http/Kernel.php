@@ -150,6 +150,11 @@ final class Kernel
             }
         }
         UniverseSettings::defineSize($game_config);
+        // Running events of the calendar multiply production or speeds on the game pages
+        // (the administration shows and saves the stored settings).
+        if (!empty($user) && !$route->admin && !$migrationsPending) {
+            \Xmke\Xnova\Admin\GameEvents::apply($game_config, time());
+        }
 
         Language::load('system');
         Language::load('tech');
@@ -186,10 +191,13 @@ final class Kernel
             Page::message($lang[$isAdmin ? 'sys_update_pending_admin' : 'sys_update_pending'], $game_config['game_name'] ?? 'XNovia');
         }
 
-        if (!empty($user) && !empty($game_config['game_disable']) && (int) $user['authlevel'] === LEVEL_PLAYER) {
+        // Game closed by the settings or during a scheduled maintenance (admin/announcements).
+        $maintenance = \Xmke\Xnova\Admin\Announcements::maintenanceRunning($game_config, time());
+        if (!empty($user) && (!empty($game_config['game_disable']) || $maintenance) && (int) $user['authlevel'] === LEVEL_PLAYER) {
             http_response_code(503);
             header('Retry-After: 300');
-            Page::message(nl2br(htmlspecialchars(stripslashes($game_config['close_reason'] ?? 'Maintenance'))), $game_config['game_name']);
+            $reason = $maintenance && trim((string) ($game_config['maintenance_reason'] ?? '')) !== '' ? $game_config['maintenance_reason'] : ($game_config['close_reason'] ?? 'Maintenance');
+            Page::message(nl2br(htmlspecialchars(stripslashes((string) $reason))), $game_config['game_name']);
         }
 
         $planetrow = [];

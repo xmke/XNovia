@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Admin\PlayerProfile;
 use Xmke\Xnova\Admin\RandomPlayerGenerator;
 use Xmke\Xnova\View\Page;
@@ -52,6 +53,7 @@ final class RandomPlayersController implements \Xmke\Xnova\Http\Controller
             if ($created < $count) {
                 $message .= '<br>' . $lang['rnd_universe_full'];
             }
+            StaffLog::record('random_players', StaffLog::TARGET_UNIVERSE, 0, '', $created . ' players');
             Page::adminMessage($message . '<br>' . $lang['rnd_update_stats'], $lang['rnd_title'], 'lime');
         }
 

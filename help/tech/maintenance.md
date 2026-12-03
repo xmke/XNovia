@@ -27,11 +27,12 @@ delete `cache/config.json`.
 | `game_disable` / `close_reason` | 1 / text | Closes the game to players (staff can still play). |
 | `game_speed` | 2500 | Build and research speed; 2500 is speed ×1, 5000 is ×2. |
 | `fleet_speed` | 2500 | Fleet speed; same scale. |
-| `resource_multiplier` | 1 | Mine production multiplier. |
+| `resource_multiplier` | 1 | Production multiplier of metal, crystal and deuterium. |
+| `energy_multiplier` | 1 | Energy production and consumption multiplier. |
 | `metal_basic_income`, `crystal_basic_income`, `deuterium_basic_income`, `energy_basic_income` | 20, 10, 0, 0 | Free production of every planet, per hour. |
 | `initial_fields` | 163 | Fields of a home planet; also scales colony sizes. |
 | `fleet_debris_percentage` / `defense_debris_percentage` | 30 / 0 | Share of destroyed ships / defenses turned into debris. |
-| `noobprotection`, `noobprotectiontime`, `noobprotectionmulti` | 1, 5000, 5 | Newbie protection on/off, points threshold (×1000 resources), ratio. |
+| `noobprotection`, `noobprotectiontime`, `noobprotectionmulti` | 1, 5000, 5 | Newbie protection on/off, points threshold (protected up to this many points), ratio. |
 | `stat_settings` | 1000 | Resources per point. |
 | `registration_captcha` | 0 | Captcha on the registration form. |
 | `enable_marchand`, `enable_notes`, `enable_announces` | | Shows the merchant, notes and announcements pages. |

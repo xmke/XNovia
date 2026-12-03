@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -62,7 +63,8 @@ final class ElementQueueFixerController implements \Xmke\Xnova\Http\Controller
         			$QuitMessage = $lang['adm_done'];
         		}
 
-        		Page::adminMessage($QuitMessage, $lang['adm_cleaner_title']);
+        		StaffLog::record('queue_fix', StaffLog::TARGET_UNIVERSE, 0, '', $DeletedQueues . ' queues');
+        		Page::adminMessage($QuitMessage, $lang['adm_cleaner_title'], 'lime');
 
         	} else {
         		Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);

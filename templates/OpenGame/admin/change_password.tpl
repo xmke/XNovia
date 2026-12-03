@@ -1,17 +1,7 @@
-<br><br>
-<h2>{{md5_title}}</h2>
-<form method="post" action="index.php?page=admin/change_password">
+<form class="adm-form adm-card adm-narrow" method="post" action="index.php?page=admin/change_password">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-<table width="305" border="0" cellspacing="2" cellpadding="0" style="color:#FFFFFF">
-<tr>
-	<td class="c" colspan="6">{{md5_pswcyp}}</td>
-</tr>
-<tr>
-	<th width="130">{{user_to_change}}</th>
-	<th width="171"><input type="text" name="user" value="Utilisateur?"></th>
-</tr><tr>
-	<th width="130">{{md5_psw}}</th>
-	<th width="171"><input type="text" name="md5q" value="{{md5_md5}}"></th>
-</tr>
-</table><input type="submit" name="ok" value="{{md5_doit}}">
+	<div class="adm-card-head"><h3>{{md5_pswcyp}}</h3></div>
+	<div class="adm-row"><label class="adm-label" for="cp-user">{{user_to_change}}</label><div class="adm-control"><input id="cp-user" class="adm-w-l" type="text" name="user" required></div></div>
+	<div class="adm-row"><label class="adm-label" for="cp-pass">{{md5_psw}}</label><div class="adm-control"><input id="cp-pass" class="adm-w-l" type="text" name="md5q" value="{{md5_md5}}" autocomplete="off" required></div></div>
+	<div class="adm-card-foot"><input class="adm-btn-primary" type="submit" name="ok" value="{{md5_doit}}"></div>
 </form>

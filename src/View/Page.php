@@ -22,23 +22,38 @@ final class Page
         [$content, $title] = [(string) $content, (string) $title];
         global $user, $planetrow, $lang, $StartPageGeneration;
 
-        $menu = self::leftMenu();
+        $adminShell = $adminPage && !defined('IN_INSTALL') && self::isAdminRoute();
+        $menu = $adminShell ? null : self::leftMenu();
         if (defined('IN_INSTALL')) {
             $page = self::header('install/simple_header', $title, '');
+        } elseif ($adminShell) {
+            $page = self::header('admin/simple_header', $title, 'xn-admin');
         } else {
-            $page = self::header($adminPage ? 'admin/simple_header' : 'simple_header', $title, $menu === null ? '' : 'xn-shell');
+            $page = self::header('simple_header', $title, $menu === null ? '' : 'xn-shell');
         }
-        $main = $topNavigation ? TopNavigation::render($user, $planetrow) : '';
-        $main .= "<center>\n" . $content . "\n</center>\n";
+        $footer = '';
         if (!defined('IN_INSTALL')) {
             $seconds = round(microtime(true) - (float) $StartPageGeneration, 3);
             $format = $lang['sys_page_generated'] ?? 'Page generated in %s seconds with %d queries.';
-            $main .= "\n<br>" . sprintf($format, $seconds, Database::queryCount()) . "<br>\n";
+            $footer = sprintf($format, $seconds, Database::queryCount());
             if (($GLOBALS['game_config']['debug'] ?? '0') === '1' && (int) ($user['authlevel'] ?? 0) >= LEVEL_ADMIN) {
-                $main .= self::queryLogTable();
+                $footer .= self::queryLogTable();
             }
         }
-        $page .= $menu === null ? $main : Template::render('layout', ['menu' => $menu, 'content' => $main]);
+        if ($adminShell) {
+            $page .= AdminLayout::render($user, $content, $title, $footer);
+        } else {
+            $main = $topNavigation ? TopNavigation::render($user, $planetrow) : '';
+            // News banner and coming maintenance on the game pages of a signed-in player.
+            if ($menu !== null && !defined('IN_INSTALL')) {
+                $main .= \Xmke\Xnova\Admin\Announcements::banner($GLOBALS['game_config'] ?? [], time());
+            }
+            $main .= "<center>\n" . $content . "\n</center>\n";
+            if ($footer !== '') {
+                $main .= "\n<br>" . $footer . "<br>\n";
+            }
+            $page .= $menu === null ? $main : Template::render('layout', ['menu' => $menu, 'content' => $main]);
+        }
         $page .= Template::render('overall_footer');
         echo Csrf::injectIntoForms($page);
         exit;
@@ -56,7 +71,23 @@ final class Page
     public static function adminMessage(string|int|float|null $message, string|int|float|null $title = 'Error', ?string $color = 'red'): never
     {
         [$message, $title, $color] = [(string) $message, (string) $title, $color ?? 'red'];
-        self::display(Template::render('admin/message_body', ['color' => $color, 'title' => $title, 'mes' => $message]), $title, false, true);
+        // Former colour names of the callers: red for errors, lime/green for successes.
+        $tone = match (strtolower($color)) {
+            'lime', 'green', '#00ff00' => 'success',
+            'orange', 'yellow' => 'warning',
+            'red' => 'danger',
+            default => 'info',
+        };
+        self::display(Template::render('admin/message_body', ['tone' => $tone, 'is_' . $tone => true, 'title' => $title, 'mes' => $message]), $title, false, true);
+    }
+
+    /** Administration page opened by a staff member: shown in the administration frame. */
+    private static function isAdminRoute(): bool
+    {
+        global $user;
+
+        $route = Kernel::route();
+        return $route !== null && $route->admin && !empty($user['id']) && (int) $user['authlevel'] > LEVEL_PLAYER;
     }
 
     /**
@@ -71,10 +102,8 @@ final class Page
         if (defined('IN_INSTALL') || $route === null || $route->loginPage || empty($user['id'])) {
             return null;
         }
-        if (!$route->admin) {
-            return LeftMenu::game($user);
-        }
-        return (int) $user['authlevel'] > LEVEL_PLAYER ? LeftMenu::admin($user) : null;
+        // Administration pages have their own frame (AdminLayout).
+        return $route->admin ? null : LeftMenu::game($user);
     }
 
     private static function header(string $template, string $title, string $bodyClass): string

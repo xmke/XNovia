@@ -187,4 +187,20 @@ $lang['adm_sales_error_end'] = "Indiquez une date de fin des soldes à venir.";
 $lang['adm_sales_running'] = "Soldes en cours jusqu'au %s";
 $lang['adm_sales_ended'] = "Soldes terminées le %s";
 $lang['adm_sales_none'] = "Aucune solde en cours";
+
+// Overview figures and declared shared connections
+$lang['adm_ov_stat_players'] = 'Joueurs inscrits';
+$lang['adm_ov_stat_new'] = 'nouveaux sur 7 jours';
+$lang['adm_ov_stat_online'] = 'En ligne (15 min)';
+$lang['adm_ov_stat_day'] = 'actifs sur 24 h';
+$lang['adm_ov_stat_planets'] = 'Planètes';
+$lang['adm_ov_stat_moons'] = 'lunes';
+$lang['adm_ov_stat_fleets'] = 'Flottes en vol';
+$lang['adm_ov_stat_banned'] = 'joueurs bannis';
+$lang['adm_ov_none'] = 'Aucun joueur connecté.';
+$lang['adm_declare_declarer'] = 'Déclarant';
+$lang['adm_declare_declarer_id'] = 'ID du déclarant';
+$lang['adm_declare_player'] = 'Joueur';
+$lang['adm_declare_reason'] = 'Raison';
+$lang['adm_ul_no_account'] = 'Sans compte (joueur généré)';
 ?>

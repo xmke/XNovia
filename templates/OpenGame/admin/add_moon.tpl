@@ -1,17 +1,7 @@
-<br><br>
-<h2>{{addm_title}}</h2>
-<form action="index.php?page=admin/add_moon" method="post">
+<form class="adm-form adm-card adm-narrow" action="index.php?page=admin/add_moon" method="post">
 <input type="hidden" name="mode" value="addit">
-<table width="320" border="0" cellspacing="2" cellpadding="0" style="color:#FFFFFF">
-<tr>
-	<td class="c" colspan="6">{{addm_addform}}</td>
-</tr><tr>
-	<th width="150">{{addm_playerid}}</th>
-	<th width="0%"><input type="text" name="user" size="3"></th>
-</tr><tr>
-	<th>{{addm_moonname}}</th>
-	<th><input type="text" name="name"></th>
-</tr><tr>
-	<th colspan="2"><input type="submit" value="{{addm_moondoit}}"></th>
-</table>
+	<div class="adm-card-head"><h3>{{addm_addform}}</h3></div>
+	<div class="adm-row"><label class="adm-label" for="mo-user">{{addm_playerid}}</label><div class="adm-control"><input id="mo-user" class="adm-w-s" type="number" min="1" name="user" required></div></div>
+	<div class="adm-row"><label class="adm-label" for="mo-name">{{addm_moonname}}</label><div class="adm-control"><input id="mo-name" class="adm-w-m" type="text" name="name"></div></div>
+	<div class="adm-card-foot"><input class="adm-btn-primary" type="submit" value="{{addm_moondoit}}"></div>
 </form>

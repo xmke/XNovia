@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -39,28 +40,26 @@ final class ErrorsController implements \Xmke\Xnova\Http\Controller
                     } elseif (($_POST['deleteall'] ?? '') === 'yes') {
                         Database::query('TRUNCATE TABLE {{table}}', 'errors');
                     }
+                    StaffLog::record('errors_purge', StaffLog::TARGET_UNIVERSE, 0, '', $delete !== false ? '#' . $delete : 'all');
                     header('Location: index.php?page=admin/errors', true, 303);
                     exit;
                 }
 
         		// Display the error records.
-        		$query = Database::query("SELECT error_id, error_type, error_time, error_text FROM {{table}}", 'errors');
+        		$query = Database::query("SELECT error_id, error_type, error_time, error_text FROM {{table}} ORDER BY error_time DESC", 'errors');
         		$i = 0;
         		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
         			$i++;
-        			$parse['errors_list'] .= "
-			<tr><td width=\"25\" class=n>". $u['error_id'] ."</td>
-			<td width=\"170\" class=n>". htmlspecialchars($u['error_type'] ?? '') ."</td>
-			<td width=\"230\" class=n>". date('d/m/Y h:i:s', $u['error_time']) ."</td>
-			<td width=\"95\" class=n><form method=\"post\" action=\"index.php?page=admin/errors\">
-			<input type=\"hidden\" name=\"csrf_token\" value=\"". $parse['csrf_token'] ."\">
-			<button type=\"submit\" name=\"delete\" value=\"". (int) $u['error_id'] ."\">". htmlspecialchars($lang['adm_er_delete']) ."</button>
-			</form></td></tr>
-			<tr><td colspan=\"4\" class=b>".  nl2br(htmlspecialchars($u['error_text'] ?? ''))."</td></tr>";
+        			$parse['errors_list'] .= '<tr><td>' . (int) $u['error_id'] . '</td>'
+        				. '<td class="adm-bad">' . htmlspecialchars($u['error_type'] ?? '') . '</td>'
+        				. '<td class="adm-nowrap">' . date('d/m/Y H:i:s', (int) $u['error_time']) . '</td>'
+        				. '<td><form method="post" action="index.php?page=admin/errors">'
+        				. '<input type="hidden" name="csrf_token" value="' . $parse['csrf_token'] . '">'
+        				. '<button type="submit" class="adm-btn-danger" name="delete" value="' . (int) $u['error_id'] . '">' . htmlspecialchars($lang['adm_er_delete']) . '</button>'
+        				. '</form></td></tr>'
+        				. '<tr><td colspan="4" class="adm-left adm-mono">' . nl2br(htmlspecialchars($u['error_text'] ?? '')) . '</td></tr>';
         		}
-        		$parse['errors_list'] .= "<tr>
-			<th class=b colspan=5>". $i ." ". $lang['adm_er_nbs'] ."</th>
-		</tr>";
+        		$parse['errors_count'] = $i;
 
         		Page::display($MustacheEngine->render(Template::get('admin/errors_body'), $parse), "Errors", false, true);
         	} else {

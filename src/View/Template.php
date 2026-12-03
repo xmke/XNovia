@@ -37,7 +37,7 @@ final class Template
     }
 
     /**
-     * Template source by name, e.g. "overview_body" or "admin/left_menu".
+     * Template source by name, e.g. "overview_body" or "admin/layout".
      */
     public static function get(string $name): string
     {

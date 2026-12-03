@@ -67,6 +67,13 @@ final class Scoreboard
                     fleet_old_rank = fleet_rank, total_old_rank = total_rank WHERE universe_id = {{universe}}',
                 'statpoints'
             );
+            // Daily points of each player (admin/anomalies: abnormal gains).
+            Database::query(
+                'INSERT IGNORE INTO {{table}}points_history (universe_id, user_id, taken_at, total_points, fleet_points)
+                 SELECT universe_id, id_owner, ?, total_points, fleet_points FROM {{table}}statpoints
+                 WHERE universe_id = {{universe}} AND stat_type = 1 AND stat_code = 1',
+                '', [$now]
+            );
         }
         Database::query(
             'UPDATE {{table}}statpoints AS s JOIN {{table}}users AS u ON u.id = s.id_owner

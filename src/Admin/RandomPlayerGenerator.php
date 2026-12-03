@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Admin;
 
+use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
@@ -19,7 +20,8 @@ final class RandomPlayerGenerator
 {
     public const MAX_PER_RUN = 2000;
 
-    /** Generated accounts use this e-mail domain, which never receives mail. */
+    /** Generated accounts use this e-mail domain, which never receives mail (RFC 2606). */
+    public const EMAIL_DOMAIN = 'generated.invalid';
 
     /** Building levels reached at progress 1. */
     private const BUILDING_LEVELS = [
@@ -108,6 +110,9 @@ final class RandomPlayerGenerator
     private const MOON_CHANCE_AT_FULL_PROGRESS = 0.4;
     private const POSITION_ATTEMPTS = 200;
 
+    /** Password hash shared by the generated accounts: nobody knows the password, so they cannot sign in. */
+    private ?string $passwordHash = null;
+
 
     /**
      * @return int number of players created
@@ -140,10 +145,18 @@ final class RandomPlayerGenerator
         $online = max($registered, $now - random_int(...$activity['idle']) * 86400 - random_int(0, 86399));
 
         $username = $this->uniqueUsername();
+        // Every player belongs to an account (lobby), with a random address that never receives mail.
+        $this->passwordHash ??= Authentication::hash(bin2hex(random_bytes(32)));
         Database::query(
-            'INSERT INTO {{table}} SET universe_id = {{universe}}, `username` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?;',
+            'INSERT INTO {{table}} (username, password, email, register_time, last_login, last_ip) VALUES (?, ?, ?, ?, ?, ?)',
+            'accounts',
+            [$username, $this->passwordHash, self::randomEmail($username), $registered, $online, '127.0.0.1'],
+        );
+        $accountId = Database::lastInsertId();
+        Database::query(
+            'INSERT INTO {{table}} SET universe_id = {{universe}}, `account_id` = ?, `username` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?;',
             'users',
-            [$username, '127.0.0.1', $registered, $online],
+            [$accountId, $username, '127.0.0.1', $registered, $online],
         );
         $userId = Database::lastInsertId();
 
@@ -319,8 +332,19 @@ final class RandomPlayerGenerator
     {
         do {
             $name = RandomName::player();
-        } while (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND `username` = ? LIMIT 1;', 'users', [$name]) !== null);
+        } while (
+            Database::fetchColumn('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND `username` = ? LIMIT 1;', 'users', [$name]) !== null
+            // Account names are unique across the universes.
+            || Database::fetchColumn('SELECT 1 FROM {{table}} WHERE `username` = ? LIMIT 1;', 'accounts', [$name]) !== null
+        );
         return $name;
+    }
+
+    /** Random address, e.g. "kraevu.3f9a1c@generated.invalid" (64 characters at most, the column size). */
+    public static function randomEmail(string $username): string
+    {
+        $local = substr((string) preg_replace('~[^a-z0-9]+~', '', strtolower($username)), 0, 30);
+        return ($local === '' ? 'player' : $local) . '.' . bin2hex(random_bytes(4)) . '@' . self::EMAIL_DOMAIN;
     }
 
     private static function between(float $min, float $max): float

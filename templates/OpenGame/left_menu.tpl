@@ -47,6 +47,7 @@
 <tr><td colspan="2"><a href="index.php?page=declare_shared_ip" accesskey="1">{{multi}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=rules" accesskey="c">{{Rules}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=contact" accesskey="3">{{Contact}}</a></td></tr>
+<tr><td colspan="2"><a href="index.php?page=support">{{Support}}</a></td></tr>
 <tr><td colspan="2"><a href="index.php?page=options" accesskey="o">{{Options}}</a></td></tr>
 {{#userIsAdmin}}
 <tr><td colspan="2"><a href="index.php?page=admin/overview" class="xn-menu-admin">*Admin*</a></td></tr>
@@ -59,6 +60,7 @@
 <tr class="xn-menu-info"><td>{{lm_ifo_game}}</td><td>x {{lm_tx_game}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_fleet}}</td><td>x {{lm_tx_fleet}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_serv}}</td><td>x {{lm_tx_serv}}</td></tr>
+<tr class="xn-menu-info"><td>{{lm_ifo_energy}}</td><td>x {{lm_tx_energy}}</td></tr>
 <tr class="xn-menu-info"><td>{{lm_ifo_queue}}</td><td>{{lm_tx_queue}}</td></tr>
 </table>
 </div>

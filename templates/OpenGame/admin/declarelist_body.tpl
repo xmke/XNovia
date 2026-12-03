@@ -1,18 +1,18 @@
-<br><br>
-<h2>MULTICOMPTES</h2>
-<table width="569" style="color:#FFFFFF">
-<tr>
-	<td class="c" colspan="6">Liste des joueurs ayant declare leur multicompte</td>
-</tr>
-<tr>
-	<th>Declarateur</th>
-	<th>ID Declarateur</th>
-	<th>Joueur 1</th>
-	<th>Joueur 2</th>
-	<th>Joueur 3</th>
-	<th>Raison</th>
-	
-</tr>
+<div class="adm-card">
+	<div class="adm-card-head"><h3>{{adm_declare_list_title}}</h3></div>
+	<div class="adm-table-wrap">
+	<table class="adm-table">
+	<thead><tr>
+		<th>{{adm_declare_declarer}}</th>
+		<th>{{adm_declare_declarer_id}}</th>
+		<th>{{adm_declare_player}} 1</th>
+		<th>{{adm_declare_player}} 2</th>
+		<th>{{adm_declare_player}} 3</th>
+		<th>{{adm_declare_reason}}</th>
+	</tr></thead>
+	<tbody>
 {{{adm_ul_table}}}
-
-</table>
+	</tbody>
+	</table>
+	</div>
+</div>

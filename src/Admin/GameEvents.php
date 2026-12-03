@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Admin;
+
+use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\View\Html;
+
+/**
+ * Events of the calendar: while an event runs, a setting of the universe is multiplied for
+ * the game pages (the administration keeps the stored values, so saving the settings never
+ * saves a bonus). Resources are produced at the rate of the moment the planet is updated.
+ */
+final class GameEvents
+{
+    /** Event type => setting it multiplies. */
+    public const SETTINGS = [
+        'production' => 'resource_multiplier',
+        'fleet' => 'fleet_speed',
+        'build' => 'game_speed',
+    ];
+
+    public const MIN_FACTOR = 1.05;
+    public const MAX_FACTOR = 10.0;
+
+    /** @var list<array<string, mixed>>|null events running during this request */
+    private static ?array $running = null;
+
+    /**
+     * Multiplies the settings of the running events (several events of one type multiply each other).
+     *
+     * @param array<string, mixed> $config settings of the universe, changed in place
+     */
+    public static function apply(array &$config, int $now): void
+    {
+        foreach (self::running($now) as $event) {
+            $setting = self::SETTINGS[$event['type']] ?? null;
+            if ($setting !== null && isset($config[$setting])) {
+                $config[$setting] = (string) ((float) $config[$setting] * (float) $event['factor']);
+            }
+        }
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function running(int $now): array
+    {
+        return self::$running ??= Database::fetchAll(
+            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND starts_at <= ? AND ends_at > ? ORDER BY ends_at',
+            'game_events', [$now, $now]
+        );
+    }
+
+    /** Banner lines of the running events, for the game pages. */
+    public static function banner(int $now): string
+    {
+        global $lang;
+
+        $events = self::running($now);
+        if ($events === []) {
+            return '';
+        }
+        Language::load('announcements');
+        $html = '';
+        foreach ($events as $event) {
+            $text = sprintf($lang['news_event_' . $event['type']] ?? '%s', rtrim(rtrim(number_format((float) $event['factor'], 2, ',', ''), '0'), ','), date('d/m/Y H:i', (int) $event['ends_at']));
+            $html .= '<div class="xn-news is-event"><strong>' . Html::escape((string) ($event['title'] !== '' ? $event['title'] : ($lang['news_event'] ?? ''))) . '</strong><br>' . Html::escape($text) . '</div>';
+        }
+        return $html;
+    }
+
+    public static function clampFactor(mixed $value): float
+    {
+        $factor = round((float) str_replace(',', '.', (string) $value), 2);
+        return max(self::MIN_FACTOR, min(self::MAX_FACTOR, $factor));
+    }
+}

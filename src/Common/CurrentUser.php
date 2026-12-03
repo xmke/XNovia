@@ -53,6 +53,7 @@ final class CurrentUser
                      WHERE `id` = ? AND universe_id = {{universe}} LIMIT 1',
                     'users', [$now, (string) ($_SERVER['REQUEST_URI'] ?? ''), $address, $agent, $userData['id']]
                 );
+                \Xmke\Xnova\Admin\MultiAccounts::recordAddress((int) $userData['id'], $address, $now);
                 $userData['onlinetime'] = $now;
             }
         }

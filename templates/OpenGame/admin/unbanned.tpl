@@ -1,22 +1,6 @@
-<br><br>
-<h2>{{adm_unban_title}}</h2>
-<form action="index.php?page=admin/unbanned&mode=change" method="post">
+<form class="adm-form adm-card adm-narrow" action="index.php?page=admin/unbanned&mode=change" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-<table width="409" style="color:#FFFFFF">
-<tbody>
-<tr>
-	<td class="c" colspan="2">{{adm_unban_player}}</td>
-</tr>
-<tr>
-	<th width="129">{{Name}}</th>
-	<th width="268"><input name="nam" maxlength="80" size="25" value="" type="text">
-</th>
-</tr>
-<tr>
-	<th colspan="2"><input value="{{adm_unban_button}}" type="submit"></th>
-</tr>
-<tr>
-</tr>
-</tbody>
-</table>
+	<div class="adm-card-head"><h3>{{adm_unban_player}}</h3></div>
+	<div class="adm-row"><label class="adm-label" for="ub-name">{{Name}}</label><div class="adm-control"><input id="ub-name" class="adm-w-l" name="nam" maxlength="80" type="text" required></div></div>
+	<div class="adm-card-foot"><input class="adm-btn-primary" value="{{adm_unban_button}}" type="submit"></div>
 </form>

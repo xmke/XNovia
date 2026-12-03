@@ -248,6 +248,8 @@ final class AttackMission implements FleetMission
                 $QryInsertRapport .= "`attacker_destroyed` = ?, ";
                 $QryInsertRapport .= "`report` = ?;";
                 Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ($report)]);
+                // Attack log (repeated raids, ships given back after a bug).
+                \Xmke\Xnova\Admin\CombatLog::record($FleetRow, (int) $TargetPlanet['id'], (int) $TargetUserID, $attackerUnits, $combatResult->attackerSurvivors, $defenderUnits, $combatResult->defenderSurvivors, (string) $FleetResult, $Mining, $rid);
                 // Set the report summary colors for the attacker.
                 $report = "<a href=\"index.php?page=combat_report&report=" . $rid . "\" data-click=\"popup\">";
                 $report .= "<center>";

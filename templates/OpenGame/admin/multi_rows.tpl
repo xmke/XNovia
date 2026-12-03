@@ -1,4 +1,4 @@
 <tr>
-	<th>{{player}}</th>
-	<th>{{text}}</th>
+	<td class="adm-left">{{player}}</td>
+	<td class="adm-left">{{text}}</td>
 </tr>

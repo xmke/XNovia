@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\View\Page;
@@ -40,7 +41,9 @@ final class ChangePasswordController implements \Xmke\Xnova\Http\Controller
                 http_response_code(403);
                 Page::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
             }
-            Page::message('OK !', 'Information');
+            $targetId = (int) Database::fetchColumn('SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND username = ?', 'users', [$_POST['user']]);
+            StaffLog::record('password', StaffLog::TARGET_PLAYER, $targetId, (string) $_POST['user']);
+            Page::adminMessage('OK !', 'Information', 'lime');
         }
 
         $page = $MustacheEngine->render(Template::get('admin/change_password'), $lang + ['csrf_token' => Csrf::token()]);

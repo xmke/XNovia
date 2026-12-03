@@ -36,7 +36,6 @@
 </style>
 <form class="xn-sales" action="index.php?page=admin/sales" method="post">
 	<div class="xn-sales-head">
-		<h2>{{adm_sales_title}}</h2>
 		<p>{{explain}}</p>
 		<span class="xn-sales-status{{#running}} is-on{{/running}}">{{status}}</span>
 		{{#saved}}<span class="xn-sales-saved">{{adm_sales_saved}}</span>{{/saved}}

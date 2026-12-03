@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use PDOException;
 use RuntimeException;
 use Xmke\Xnova\Common\Language;
@@ -43,7 +44,8 @@ final class MigrationsController implements Controller
                 xnovia_log('XNovia migration failed: ' . $exception->getMessage());
                 Page::adminMessage(sprintf($lang['adm_mig_failed'], Html::escape($exception->getMessage())), $lang['sys_error_title'] ?? 'Error');
             }
-            Page::adminMessage(sprintf($lang['adm_mig_done'], count($applied), Html::escape(Version::current())), $lang['adm_done']);
+            StaffLog::record('migrations', StaffLog::TARGET_UNIVERSE, 0, '', implode(', ', array_map('strval', $applied)));
+            Page::adminMessage(sprintf($lang['adm_mig_done'], count($applied), Html::escape(Version::current())), $lang['adm_done'], 'lime');
         }
 
         $done = $migrator->applied();

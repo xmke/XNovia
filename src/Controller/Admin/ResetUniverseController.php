@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -73,6 +74,7 @@ final class ResetUniverseController implements \Xmke\Xnova\Http\Controller
     	}
     	Database::query('UPDATE {{table}} SET `config_value` = ? WHERE universe_id = {{universe}} AND `config_name` = \'users_amount\' LIMIT 1;', 'config', [count($keptUsers)]);
 
-    	Page::adminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle']);
+    	StaffLog::record('reset', StaffLog::TARGET_UNIVERSE, 0, '', count($keptUsers) . ' players kept');
+    	Page::adminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle'], 'lime');
     }
 }

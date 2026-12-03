@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller\Admin;
 
+use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
@@ -95,6 +96,11 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     				$game_config['resource_multiplier'] = $_POST['resource_multiplier'];
     			}
 
+    			// Energy production multiplier.
+    			if (isset($_POST['energy_multiplier']) && is_numeric($_POST['energy_multiplier'])) {
+    				$game_config['energy_multiplier'] = $_POST['energy_multiplier'];
+    			}
+
     			// Home planet size.
     			if (isset($_POST['initial_fields']) && is_numeric($_POST['initial_fields'])) {
     				$game_config['initial_fields'] = $_POST['initial_fields'];
@@ -181,6 +187,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     			self::save('game_speed', $game_config['game_speed']);
     			self::save('fleet_speed', $game_config['fleet_speed']);
     			self::save('resource_multiplier', $game_config['resource_multiplier']);
+    			self::save('energy_multiplier', $game_config['energy_multiplier'] ?? 1);
 
     			// Page Generale
     			self::save('OverviewNewsFrame', $game_config['OverviewNewsFrame']);
@@ -217,7 +224,8 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
 
     			// Mode Debug
     			self::save('debug', $game_config['debug']);
-    			Page::adminMessage('Options changees avec succes !', 'Succes');
+    			StaffLog::record('settings', StaffLog::TARGET_UNIVERSE, 0, '', implode(', ', array_map(static fn (string $key): string => $key . '=' . $game_config[$key], array_filter(['game_name', 'game_speed', 'fleet_speed', 'resource_multiplier', 'energy_multiplier', 'game_disable'], static fn (string $key): bool => isset($game_config[$key])))));
+    			Page::adminMessage('Options changees avec succes !', 'Succes', 'lime');
     		} else {
 
     			$parse = $lang + ['csrf_token' => Csrf::token()];
@@ -225,6 +233,7 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
     			$parse['game_speed']             = $game_config['game_speed'];
     			$parse['fleet_speed']            = $game_config['fleet_speed'];
     			$parse['resource_multiplier']    = $game_config['resource_multiplier'];
+    			$parse['energy_multiplier']      = $game_config['energy_multiplier'] ?? 1;
     			$parse['forum_url']              = $game_config['forum_url'];
     			$parse['initial_fields']         = $game_config['initial_fields'];
     			$parse['metal_basic_income']     = $game_config['metal_basic_income'];
@@ -244,6 +253,10 @@ final class SettingsController implements \Xmke\Xnova\Http\Controller
 
     			$parse['banner_source_post']    = $game_config['banner_source_post'];
     			$parse['stat_settings']    = stripslashes($game_config['stat_settings']);
+    			// Settings stored as 0/1: shown as check boxes (a hidden 0 is sent when unchecked).
+    			foreach (['link_enable' => 'enable_link_on', 'enable_announces' => 'enable_announces_on', 'enable_marchand' => 'enable_marchand_on', 'enable_notes' => 'enable_notes_on', 'enable_bot' => 'enable_bot_on'] as $key => $flag) {
+    				$parse[$flag] = (string) ($game_config[$key] ?? '0') === '1';
+    			}
 
 
 
