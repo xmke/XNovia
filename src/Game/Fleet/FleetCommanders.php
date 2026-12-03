@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game\Fleet;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\View\Html;
 
 /**
  * Fleet commanders: admirals recruited with resources and assigned to one fleet at a time.
@@ -27,6 +31,10 @@ final class FleetCommanders
     public const int BONUS_PER_POINT = 3;
     /** Cost of the first commander; each commander alive doubles it. */
     public const array RECRUIT_COST = ['metal' => 20000, 'crystal' => 20000, 'deuterium' => 10000];
+    /** Ransom of a captured commander, times (level + 1); paid to the captor. */
+    public const array RANSOM_COST = ['metal' => 10000, 'crystal' => 10000, 'deuterium' => 5000];
+    /** A captive not ransomed is freed after this time (the captor gets nothing). */
+    public const int CAPTIVITY = 7 * 86400;
 
     private const array FIRST_NAMES = ['Aldric', 'Bran', 'Cassia', 'Dara', 'Elio', 'Fenn', 'Galen', 'Hesper', 'Ilya', 'Juno',
         'Kael', 'Lyra', 'Mira', 'Nero', 'Orin', 'Pax', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vesna', 'Wren', 'Xan', 'Yara', 'Zed'];
@@ -76,7 +84,25 @@ final class FleetCommanders
         return self::FIRST_NAMES[array_rand(self::FIRST_NAMES)] . ' ' . self::LAST_NAMES[array_rand(self::LAST_NAMES)];
     }
 
-    /** Commanders whose fleet is gone are idle again. */
+    /**
+     * Experience of a battle: 60 won, 40 drawn, 20 lost, plus 1 per 10,000 resources of enemy
+     * units destroyed (200 at most).
+     */
+    public static function experience(string $outcome, float $enemyLosses): int
+    {
+        return (['a' => 60, 'r' => 40][$outcome] ?? 20) + (int) min(200, floor(max(0.0, $enemyLosses) / 10000));
+    }
+
+    /**
+     * @return array{metal: int, crystal: int, deuterium: int}
+     */
+    public static function ransom(array $commander): array
+    {
+        $factor = self::level((int) $commander['xp']) + 1;
+        return array_map(static fn (int $amount): int => $amount * $factor, self::RANSOM_COST);
+    }
+
+    /** Commanders whose fleet is gone are idle again; captives held too long are freed. */
     public static function refresh(int $userId): void
     {
         Database::query(
@@ -85,6 +111,125 @@ final class FleetCommanders
              WHERE c.universe_id = {{universe}} AND c.user_id = ? AND c.status = 'assigned' AND f.fleet_id IS NULL",
             '', [$userId]
         );
+        Database::query(
+            "UPDATE {{table}} SET status = 'idle', captor_id = 0, captured_at = 0
+             WHERE universe_id = {{universe}} AND user_id = ? AND status = 'captured' AND captured_at <= ?",
+            'fleet_commanders', [$userId, time() - self::CAPTIVITY]
+        );
+    }
+
+    /**
+     * After a combat of the fleet he leads: experience, or death or capture when the whole fleet
+     * is destroyed (half and half; captured by the enemy player, killed when there is none).
+     *
+     * @param array<string, mixed> $fleet fleets row
+     * @param array<int, int> $survivors ships of the fleet left after the combat
+     * @return string|null what happened (gained, level, dead, captured), null without commander
+     */
+    public static function afterCombat(array $fleet, array $survivors, string $outcome, float $enemyLosses, int $enemyId, int $time): ?string
+    {
+        global $lang;
+
+        $commander = Database::fetch(
+            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'assigned' LIMIT 1 FOR UPDATE",
+            'fleet_commanders', [(int) $fleet['fleet_id']]
+        );
+        if ($commander === null) {
+            return null;
+        }
+        Language::load('commanders');
+        $id = (int) $commander['id'];
+        $owner = (int) $commander['user_id'];
+        $name = Html::escape($commander['name']);
+        $place = "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}";
+
+        if (array_sum($survivors) > 0) {
+            $xp = (int) $commander['xp'] + self::experience($outcome, $enemyLosses);
+            Database::query(
+                'UPDATE {{table}} SET xp = ?, battles = battles + 1 WHERE universe_id = {{universe}} AND id = ?',
+                'fleet_commanders', [$xp, $id]
+            );
+            $level = self::level($xp);
+            if ($level > self::level((int) $commander['xp'])) {
+                Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_level_subject'], sprintf($lang['cmd_level_message'], $name, $place, $level));
+                return 'level';
+            }
+            return 'gained';
+        }
+
+        if ($enemyId > 0 && mt_rand(0, 1) === 1) {
+            Database::query(
+                "UPDATE {{table}} SET status = 'captured', fleet_id = 0, captor_id = ?, captured_at = ?, battles = battles + 1 WHERE universe_id = {{universe}} AND id = ?",
+                'fleet_commanders', [$enemyId, $time, $id]
+            );
+            $ownerName = Html::escape((string) Database::fetchColumn('SELECT username FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$owner]));
+            Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_captured_subject'], sprintf($lang['cmd_captured_message'], $name, $place));
+            Mailbox::send($enemyId, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_prisoner_subject'], sprintf($lang['cmd_prisoner_message'], $name, $ownerName, $place));
+            return 'captured';
+        }
+        Database::query(
+            "UPDATE {{table}} SET status = 'dead', fleet_id = 0, battles = battles + 1 WHERE universe_id = {{universe}} AND id = ?",
+            'fleet_commanders', [$id]
+        );
+        Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_dead_subject'], sprintf($lang['cmd_dead_message'], $name, $place));
+        return 'dead';
+    }
+
+    /**
+     * Commanders the player holds prisoner, with the name of their owner.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function prisoners(int $captorId): array
+    {
+        return Database::fetchAll(
+            "SELECT c.*, u.username AS owner_name FROM {{table}}fleet_commanders AS c
+             JOIN {{table}}users AS u ON u.id = c.user_id AND u.universe_id = c.universe_id
+             WHERE c.universe_id = {{universe}} AND c.captor_id = ? AND c.status = 'captured' AND c.captured_at > ?
+             ORDER BY c.captured_at",
+            '', [$captorId, time() - self::CAPTIVITY]
+        );
+    }
+
+    /**
+     * Pay the ransom of a captured commander: debited from the planet, delivered to the home
+     * planet of the captor. '' or an error code: commander, funds.
+     */
+    public static function payRansom(int $userId, int $planetId, int $id, int $now): string
+    {
+        global $lang;
+
+        return Database::transaction(static function () use ($userId, $planetId, $id, $now, &$lang): string {
+            $commander = Database::fetch(
+                "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'captured' AND captured_at > ? FOR UPDATE",
+                'fleet_commanders', [$id, $userId, $now - self::CAPTIVITY]
+            );
+            if ($commander === null) {
+                return 'commander';
+            }
+            $ransom = self::ransom($commander);
+            if (!self::debit($userId, $planetId, $ransom)) {
+                return 'funds';
+            }
+            $captor = (int) $commander['captor_id'];
+            Database::query(
+                'UPDATE {{table}}planets AS p JOIN {{table}}users AS u ON u.id_planet = p.id AND u.universe_id = p.universe_id
+                 SET p.metal = p.metal + ?, p.crystal = p.crystal + ?, p.deuterium = p.deuterium + ?
+                 WHERE p.universe_id = {{universe}} AND u.id = ?',
+                '', [$ransom['metal'], $ransom['crystal'], $ransom['deuterium'], $captor]
+            );
+            Database::query(
+                "UPDATE {{table}} SET status = 'idle', captor_id = 0, captured_at = 0 WHERE universe_id = {{universe}} AND id = ?",
+                'fleet_commanders', [$id]
+            );
+            Language::load('commanders');
+            Mailbox::send($captor, 0, $now, 3, $lang['cmd_academy'], $lang['cmd_ransom_subject'], sprintf(
+                $lang['cmd_ransom_message'],
+                Html::escape($commander['name']),
+                Format::number($ransom['metal']), Format::number($ransom['crystal']), Format::number($ransom['deuterium'])
+            ));
+            return '';
+        });
     }
 
     /**

@@ -33,5 +33,19 @@
 	{{#is_idle}}<form action="index.php?page=commanders" method="post"><input type="hidden" name="action" value="dismiss"><input type="hidden" name="commander" value="{{id}}"><input type="submit" value="{{cmd_dismiss}}"></form>{{/is_idle}}
 	</th>
 </tr>
+{{#ransom}}
+<tr><th colspan="5"><form action="index.php?page=commanders" method="post"><input type="hidden" name="action" value="ransom"><input type="hidden" name="commander" value="{{id}}">{{cmd_ransom}}: {{ransom}} <input type="submit" value="{{cmd_pay_ransom}}"></form></th></tr>
+{{/ransom}}
 {{/commanders}}
 </table>
+{{#has_prisoners}}
+<br>
+<table width="660">
+<tr><td class="c" colspan="4">{{cmd_prisoners}}</td></tr>
+<tr><td class="c">{{cmd_commander}}</td><td class="c">{{cmd_owner}}</td><td class="c">{{cmd_ransom}}</td><td class="c">{{cmd_release}}</td></tr>
+{{#prisoners}}
+<tr><th>{{name}} ({{cmd_level}} {{level}})</th><th>{{owner}}</th><th>{{ransom}}</th><th>{{release}}</th></tr>
+{{/prisoners}}
+<tr><th colspan="4"><small>{{cmd_prisoners_hint}}</small></th></tr>
+</table>
+{{/has_prisoners}}

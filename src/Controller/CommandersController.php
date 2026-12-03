@@ -19,7 +19,7 @@ use Xmke\Xnova\View\Template;
 final class CommandersController implements \Xmke\Xnova\Http\Controller
 {
     /** Results shown after a form, as language keys cmd_result_<code>. */
-    private const array RESULTS = ['recruited', 'trained', 'dismissed', 'max', 'funds', 'commander', 'points'];
+    private const array RESULTS = ['recruited', 'trained', 'dismissed', 'ransomed', 'max', 'funds', 'commander', 'points'];
 
     public function handle(): void
     {
@@ -36,13 +36,14 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
                 'recruit' => FleetCommanders::recruit($userId, (int) $planetrow['id'], time()),
                 'train' => FleetCommanders::train($userId, $id, (string) ($_POST['skill'] ?? '')),
                 'dismiss' => FleetCommanders::dismiss($userId, $id),
+                'ransom' => FleetCommanders::payRansom($userId, (int) $planetrow['id'], $id, time()),
                 default => null,
             };
             if ($error === null) {
                 http_response_code(400);
                 exit;
             }
-            $done = ['recruit' => 'recruited', 'train' => 'trained', 'dismiss' => 'dismissed'][$_POST['action']];
+            $done = ['recruit' => 'recruited', 'train' => 'trained', 'dismiss' => 'dismissed', 'ransom' => 'ransomed'][$_POST['action']];
             header('Location: ' . Kernel::url('commanders', ['result' => $error === '' ? $done : $error]), true, 303);
             exit;
         }
@@ -79,6 +80,18 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
                 'skills' => $skills,
                 'status' => self::status($commander, $destinations),
                 'is_idle' => $commander['status'] === 'idle',
+                'ransom' => $commander['status'] === 'captured' ? self::ransomText(FleetCommanders::ransom($commander)) : '',
+            ];
+        }
+
+        $prisoners = [];
+        foreach (FleetCommanders::prisoners($userId) as $prisoner) {
+            $prisoners[] = [
+                'name' => $prisoner['name'],
+                'owner' => $prisoner['owner_name'],
+                'level' => FleetCommanders::level((int) $prisoner['xp']),
+                'release' => date('d/m/Y H:i', (int) $prisoner['captured_at'] + FleetCommanders::CAPTIVITY),
+                'ransom' => self::ransomText(FleetCommanders::ransom($prisoner)),
             ];
         }
 
@@ -96,7 +109,9 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
             'cost_deuterium' => Format::number($cost['deuterium']),
             'rules' => sprintf($lang['cmd_rules'], FleetCommanders::BONUS_PER_POINT, FleetCommanders::MAX_POINTS, FleetCommanders::MAX_LEVEL),
             'result' => $result === '' ? '' : $lang['cmd_result_' . $result],
-            'result_ok' => in_array($result, ['recruited', 'trained', 'dismissed'], true),
+            'result_ok' => in_array($result, ['recruited', 'trained', 'dismissed', 'ransomed'], true),
+            'prisoners' => $prisoners,
+            'has_prisoners' => $prisoners !== [],
         ]);
         Page::display($page, $lang['cmd_title']);
     }
@@ -119,13 +134,22 @@ final class CommandersController implements \Xmke\Xnova\Http\Controller
         return $destinations;
     }
 
+    /** @param array<string, int> $amounts */
+    private static function ransomText(array $amounts): string
+    {
+        global $lang;
+
+        return Format::number($amounts['metal']) . ' ' . $lang['Metal'] . ', ' . Format::number($amounts['crystal']) . ' ' . $lang['Crystal']
+            . ', ' . Format::number($amounts['deuterium']) . ' ' . $lang['Deuterium'];
+    }
+
     private static function status(array $commander, array $destinations): string
     {
         global $lang;
 
         return match ($commander['status']) {
             'assigned' => sprintf($lang['cmd_status_assigned'], $destinations[(int) $commander['fleet_id']] ?? '?'),
-            'captured' => $lang['cmd_status_captured'],
+            'captured' => sprintf($lang['cmd_status_captured'], date('d/m/Y H:i', (int) $commander['captured_at'] + FleetCommanders::CAPTIVITY)),
             default => $lang['cmd_status_idle'],
         };
     }

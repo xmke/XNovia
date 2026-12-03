@@ -45,6 +45,20 @@ final class FleetCommandersTest extends TestCase
         self::assertEqualsWithDelta(0.12, $bonus['fuel'], 1e-9);
     }
 
+    public function testExperienceDependsOnTheOutcomeAndTheEnemyLosses(): void
+    {
+        self::assertSame(60, FleetCommanders::experience('a', 0));
+        self::assertSame(40, FleetCommanders::experience('r', 9999));
+        self::assertSame(21, FleetCommanders::experience('w', 10000));
+        self::assertSame(260, FleetCommanders::experience('a', 1e12));
+    }
+
+    public function testRansomGrowsWithTheLevel(): void
+    {
+        self::assertSame(FleetCommanders::RANSOM_COST, FleetCommanders::ransom(['xp' => 0]));
+        self::assertSame(['metal' => 40000, 'crystal' => 40000, 'deuterium' => 20000], FleetCommanders::ransom(['xp' => FleetCommanders::xpFor(3)]));
+    }
+
     public function testAttackBonusAddsToTheResearch(): void
     {
         $research = new CombatTechnology(weapons: 5, shielding: 2, armour: 1, admiral: 2);

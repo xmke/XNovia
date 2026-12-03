@@ -18,6 +18,7 @@ the player is offline.
 | [Fleets](fleets.md) | Sending fleets, missions, distances, flight time, fuel, slots, expeditions, colonization. |
 | [Combat](combat.md) | Battles, debris, moons, looting, espionage, moon destruction, missile attacks. |
 | [Fleet insurance](fleet-insurance.md) | Policies on the fleets sent, premium, refund of the ships destroyed in combat. |
+| [Fleet commanders](fleet-commanders.md) | Admirals leading a fleet, experience, skills, death, capture and ransom. |
 | [Galaxy, moons and travel tools](galaxy.md) | Galaxy view, player status, phalanx, jump gate, missiles. |
 | [Alliances](alliances.md) | Creating, joining and running an alliance, ranks and rights. |
 | [Communication](communication.md) | Messages, reports, buddies, notes, announcements, search. |

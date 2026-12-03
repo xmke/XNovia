@@ -97,6 +97,8 @@ final class AttackMission implements FleetMission
                 (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUserID);
                 // Insured fleet: part of the ships destroyed is refunded.
                 FleetInsurance::claim($FleetRow, $attackerUnits, $combatResult->attackerSurvivors, (int) $FleetRow['fleet_start_time']);
+                // Commander of the fleet: experience, or death or capture with the fleet.
+                \Xmke\Xnova\Game\Fleet\FleetCommanders::afterCombat($FleetRow, $combatResult->attackerSurvivors, (string) $FleetResult, (float) $combatResult->defenderLosses, (int) $TargetUserID, (int) $FleetRow['fleet_start_time']);
                 (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
                 $debris = [
                     'metal' => $combatResult->debrisMetal,
