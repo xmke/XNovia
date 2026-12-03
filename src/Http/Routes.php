@@ -92,6 +92,7 @@ final class Routes
             'login' => new Route(Pages\LoginController::class, identity: Identity::None, light: true, loginPage: true),
             'logout' => new Route(Pages\LogoutController::class, identity: Identity::Account, light: true),
             'lostpassword' => new Route(Pages\LostpasswordController::class, identity: Identity::None),
+            'market' => new Route(Pages\MarketController::class),
             'merchant' => new Route(Pages\MerchantController::class),
             'messages' => new Route(Pages\MessagesController::class),
             'missile_attack' => new Route(Pages\MissileAttackController::class),

@@ -1,0 +1,36 @@
+<?php
+
+// Player market (Game\Market\Market).
+
+$lang['mkt_title'] = 'Galactic market';
+$lang['mkt_story'] = 'The merchant only deals with the Imperial treasury; on the galactic market, commanders trade between themselves. The goods offered are held in escrow by the Stellar Lanes Company from the publication; once an offer is accepted, the Company carries each side\'s goods by convoy, through open space.';
+$lang['mkt_rules'] = 'At least %s units per side, %s open offers per commander. The value offered must stay between half and twice the value asked, at the merchant\'s rates (1 crystal = 2 metal, 1 deuterium = 4 metal).';
+$lang['mkt_publish_title'] = 'Publish an offer from';
+$lang['mkt_resource'] = 'Resource';
+$lang['mkt_amount'] = 'Amount';
+$lang['mkt_i_offer'] = 'I offer';
+$lang['mkt_i_want'] = 'I want';
+$lang['mkt_publish'] = 'Publish (the goods offered leave the planet)';
+$lang['mkt_offers'] = 'Offers';
+$lang['mkt_all'] = 'all';
+$lang['mkt_seller'] = 'Seller';
+$lang['mkt_offered'] = 'Offered';
+$lang['mkt_asked'] = 'Asked';
+$lang['mkt_rate'] = 'Price per unit';
+$lang['mkt_from'] = 'From';
+$lang['mkt_no_offer'] = 'No offer for now.';
+$lang['mkt_own'] = 'Your offers';
+$lang['mkt_no_own'] = 'You have not published any offer.';
+$lang['mkt_cancel'] = 'Cancel';
+$lang['mkt_status_open'] = 'open';
+$lang['mkt_status_accepted'] = 'accepted';
+$lang['mkt_status_cancelled'] = 'cancelled';
+
+$lang['mkt_result_published'] = 'Offer published: the goods are in escrow.';
+$lang['mkt_result_cancelled'] = 'Offer cancelled: the goods are back on the planet.';
+$lang['mkt_result_resource'] = 'Choose two different resources.';
+$lang['mkt_result_amount'] = 'Invalid amount.';
+$lang['mkt_result_ratio'] = 'The value offered must stay between half and twice the value asked.';
+$lang['mkt_result_max'] = 'You already have the maximum number of open offers.';
+$lang['mkt_result_funds'] = 'Not enough resources on the planet.';
+$lang['mkt_result_offer'] = 'This offer is no longer available.';

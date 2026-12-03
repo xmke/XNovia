@@ -18,6 +18,7 @@
 {{#enable_marchand}}
 <tr><td colspan="2"><a href="index.php?page=merchant">{{Merchant}}</a></td></tr>
 {{/enable_marchand}}
+<tr><td colspan="2"><a href="index.php?page=market">{{Market}}</a></td></tr>
 {{#enable_stock}}
 <tr><td colspan="2"><a href="index.php?page=stock_exchange">{{StockExchange}}</a></td></tr>
 {{/enable_stock}}

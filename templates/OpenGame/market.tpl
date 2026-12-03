@@ -1,0 +1,43 @@
+<br>
+<table width="660">
+<tr><td class="c">{{mkt_title}}</td></tr>
+{{#result}}<tr><th><span class="{{#result_ok}}xn-stock-ok{{/result_ok}}{{^result_ok}}xn-stock-error{{/result_ok}}">{{result}}</span></th></tr>{{/result}}
+<tr><th style="text-align: left"><p>{{mkt_story}}</p><p>{{rules}}</p></th></tr>
+</table>
+<br>
+<form action="index.php?page=market" method="post">
+<input type="hidden" name="action" value="publish">
+<table width="660">
+<tr><td class="c" colspan="3">{{mkt_publish_title}} {{{planet}}}</td></tr>
+<tr><td class="c"></td><td class="c">{{mkt_resource}}</td><td class="c">{{mkt_amount}}</td></tr>
+<tr>
+	<th>{{mkt_i_offer}}</th>
+	<th><select name="offer_resource">{{#resources}}<option value="{{key}}">{{label}} ({{stock}})</option>{{/resources}}</select></th>
+	<th><input type="text" name="offer_amount" size="14" inputmode="numeric" placeholder="0"></th>
+</tr>
+<tr>
+	<th>{{mkt_i_want}}</th>
+	<th><select name="want_resource">{{#resources}}<option value="{{key}}">{{label}}</option>{{/resources}}</select></th>
+	<th><input type="text" name="want_amount" size="14" inputmode="numeric" placeholder="0"></th>
+</tr>
+<tr><th colspan="3"><input type="submit" value="{{mkt_publish}}"></th></tr>
+</table>
+</form>
+<br>
+<table width="660">
+<tr><td class="c" colspan="6">{{mkt_offers}} &mdash; {{#resources}}<a href="index.php?page=market&amp;resource={{key}}">{{#selected}}<b>{{/selected}}{{label}}{{#selected}}</b>{{/selected}}</a> {{/resources}}<a href="index.php?page=market">{{mkt_all}}</a></td></tr>
+<tr><td class="c">{{mkt_seller}}</td><td class="c">{{mkt_offered}}</td><td class="c">{{mkt_asked}}</td><td class="c">{{mkt_rate}}</td><td class="c">{{mkt_from}}</td><td class="c"></td></tr>
+{{^has_offers}}<tr><th colspan="6">{{mkt_no_offer}}</th></tr>{{/has_offers}}
+{{#offers}}
+<tr><th>{{seller}}</th><th>{{offer}}</th><th>{{want}}</th><th>{{rate}}</th><th>[{{coordinates}}]</th><th>{{date}}</th></tr>
+{{/offers}}
+</table>
+<br>
+<table width="660">
+<tr><td class="c" colspan="6">{{mkt_own}}</td></tr>
+{{^has_own}}<tr><th colspan="6">{{mkt_no_own}}</th></tr>{{/has_own}}
+{{#own}}
+<tr><th>{{offer}}</th><th>{{want}}</th><th>[{{coordinates}}]</th><th>{{date}}</th><th>{{status}}</th>
+<th>{{#is_open}}<form action="index.php?page=market" method="post"><input type="hidden" name="action" value="cancel"><input type="hidden" name="offer" value="{{id}}"><input type="submit" value="{{mkt_cancel}}"></form>{{/is_open}}</th></tr>
+{{/own}}
+</table>
