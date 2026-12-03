@@ -164,43 +164,6 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         		case 'show':
         			// -------------------------------------------------------------------------------------------------------
         			// Render the messages page.
-        			$page  = "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
-        			$page .= "function f(target_url, win_name) {\n";
-        			$page .= "var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');\n";
-        			$page .= "new_win.focus();\n";
-        			$page .= "}\n";
-        			$page .= "</script>\n";
-        			$page .= "<center>";
-        			$page .= "<table>";
-        			$page .= "<tr>";
-        			$page .= "<td></td>";
-        			$page .= "<td>\n";
-        			$page .= "<table width=\"519\">";
-        			$page .= "<form action=\"index.php?page=messages\" method=\"post\"><table>";
-        			$page .= "<tr>";
-        			$page .= "<td></td>";
-        			$page .= "<td>\n<input name=\"messages\" value=\"1\" type=\"hidden\">";
-        			$page .= "<table width=\"519\">";
-        			$page .= "<tr>";
-        			$page .= "<th colspan=\"4\">";
-        			$page .= "<select data-change=\"copy-selection\" data-args=\"[&quot;deletemessages&quot;]\" id=\"deletemessages2\" name=\"deletemessages2\">";
-        			$page .= "<option value=\"deletemarked\">".$lang['mess_deletemarked']."</option>";
-        			$page .= "<option value=\"deleteunmarked\">".$lang['mess_deleteunmarked']."</option>";
-        			$page .= "<option value=\"deleteall\">".$lang['mess_deleteall']."</option>";
-        			$page .= "</select>";
-        			$page .= "<input value=\"".$lang['mess_its_ok']."\" type=\"submit\">";
-        			$page .= "</th>";
-        			$page .= "</tr><tr>";
-        			$page .= "<th style=\"color: rgb(242, 204, 74);\" colspan=\"4\">";
-        			$page .= "<input name=\"category\" value=\"".$MessCategory."\" type=\"hidden\">";
-        			$page .= "<input data-change=\"copy-checked\" data-args=\"[&quot;fullreports&quot;]\" id=\"fullreports2\" name=\"fullreports2\" type=\"checkbox\">".$lang['mess_partialreport']."</th>";
-        			$page .= "</tr><tr>";
-        			$page .= "<th>".$lang['mess_action']."</th>";
-        			$page .= "<th>".$lang['mess_date']."</th>";
-        			$page .= "<th>".$lang['mess_from']."</th>";
-        			$page .= "<th>".$lang['mess_subject']."</th>";
-        			$page .= "</tr>";
-
         			if ($MessCategory == 100) {
         				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE universe_id = {{universe}} AND `message_owner` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id']]);
         				$SubUpdateQry  = "";
@@ -215,25 +178,6 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         				$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
         				$QryUpdateUser .= "`id` = ?;";
         				Database::query($QryUpdateUser, 'users', [$user['id'], $user['id']]);
-
-        				while ($CurMess = $UserMessages->fetch(PDO::FETCH_BOTH)) {
-        					$page .= "\n<tr>";
-        					$page .= "<input name=\"showmes". $CurMess['message_id'] . "\" type=\"hidden\" value=\"1\">";
-        					$page .= "<th><input name=\"delmes". $CurMess['message_id'] . "\" type=\"checkbox\"></th>";
-        					$page .= "<th>". date("m-d H:i:s O", $CurMess['message_time']) ."</th>";
-        					$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_from'] ?? '')) ."</th>";
-        					$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_subject'] ?? '')) ." ";
-        					if ($CurMess['message_type'] == 1) {
-        						$page .= "<a href=\"index.php?page=messages&mode=write&amp;id=". $CurMess['message_sender'] ."&amp;subject=".$lang['mess_answer_prefix'] . htmlspecialchars( $CurMess['message_subject']) ."\">";
-        						$page .= "<img src=\"" . DEFAULT_SKINPATH . "img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
-        					} else {
-        						$page .= "</th>";
-        					}
-        					$page .= "</tr><tr>";
-        					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; class=\"b\"> </td>";
-        					$page .= "<td style=\"background-color: ".$BackGndColor[$CurMess['message_type']]."; background-image: none;\"; colspan=\"3\" class=\"b\">". UserText::message($CurMess) ."</td>";
-        					$page .= "</tr>";
-        				}
         			} else {
         				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE universe_id = {{universe}} AND `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
         				if ($WaitingMess[$MessCategory] <> '') {
@@ -244,79 +188,36 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         					$QryUpdateUser .= "`id` = ?;";
         					Database::query($QryUpdateUser, 'users', [$WaitingMess[$MessCategory], $user['id']]);
         				}
-        				while ($CurMess = $UserMessages->fetch(PDO::FETCH_BOTH)) {
-        					if ($CurMess['message_type'] == $MessCategory) {
-        						$page .= "\n<tr>";
-        						$page .= "<input name=\"showmes". $CurMess['message_id'] . "\" type=\"hidden\" value=\"1\">";
-        						$page .= "<th><input name=\"delmes". $CurMess['message_id'] ."\" type=\"checkbox\"></th>";
-        						$page .= "<th>". date("m-d H:i:s O", $CurMess['message_time']) ."</th>";
-        						$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_from'] ?? '')) ."</th>";
-        						$page .= "<th>". htmlspecialchars(stripslashes($CurMess['message_subject'] ?? '')) ." ";
-        						if ($CurMess['message_type'] == 1) {
-        							$page .= "<a href=\"index.php?page=messages&mode=write&amp;id=". $CurMess['message_sender'] ."&amp;subject=".$lang['mess_answer_prefix'] . htmlspecialchars( $CurMess['message_subject']) ."\">";
-        							$page .= "<img src=\"" . DEFAULT_SKINPATH . "img/m.gif\" alt=\"".$lang['mess_answer']."\" border=\"0\"></a></th>";
-        						} else {
-        							$page .= "</th>";
-        						}
-        						$page .= "</tr><tr>";
-        						$page .= "<td class=\"b\"> </td>";
-        						$page .= "<td colspan=\"3\" class=\"b\">". UserText::message($CurMess) ."</td>";
-        						$page .= "</tr>";
-        					}
-        				}
         			}
-
-        			$page .= "<tr>";
-        			$page .= "<th style=\"color: rgb(242, 204, 74);\" colspan=\"4\">";
-        			$page .= "<input data-change=\"copy-checked\" data-args=\"[&quot;fullreports2&quot;]\" id=\"fullreports\" name=\"fullreports\" type=\"checkbox\">".$lang['mess_partialreport']."</th>";
-        			$page .= "</tr><tr>";
-        			$page .= "<th colspan=\"4\">";
-        			$page .= "<select data-change=\"copy-selection\" data-args=\"[&quot;deletemessages2&quot;]\" id=\"deletemessages\" name=\"deletemessages\">";
-        			$page .= "<option value=\"deletemarked\">".$lang['mess_deletemarked']."</option>";
-        			$page .= "<option value=\"deleteunmarked\">".$lang['mess_deleteunmarked']."</option>";
-        			$page .= "<option value=\"deleteall\">".$lang['mess_deleteall']."</option>";
-        			$page .= "</select>";
-        			$page .= "<input value=\"".$lang['mess_its_ok']."\" type=\"submit\">";
-        			$page .= "</th>";
-        			$page .= "</tr><tr>";
-        			$page .= "<td colspan=\"4\"></td>";
-        			$page .= "</tr>";
-        			$page .= "</table>\n";
-        			$page .= "</td>";
-        			$page .= "</tr>";
-        			$page .= "</table>\n";
-        			$page .= "</form>";
-        			$page .= "</td>";
-        			$page .= "</table>\n";
-        			$page .= "</center>";
+        			$messages = [];
+        			while ($CurMess = $UserMessages->fetch(PDO::FETCH_ASSOC)) {
+        				$messages[] = [
+        					'id' => (int) $CurMess['message_id'],
+        					'date' => date("m-d H:i:s O", $CurMess['message_time']),
+        					'from' => stripslashes($CurMess['message_from'] ?? ''),
+        					'subject' => stripslashes($CurMess['message_subject'] ?? ''),
+        					'sender' => $CurMess['message_sender'],
+        					// Players' messages can be answered.
+        					'answer' => $CurMess['message_type'] == 1 ? $lang['mess_answer_prefix'] . $CurMess['message_subject'] : false,
+        					// Every category together: coloured by type.
+        					'background' => $MessCategory == 100 ? $BackGndColor[$CurMess['message_type']] : false,
+        					'text' => UserText::message($CurMess),
+        				];
+        			}
+        			$page = Template::render('messages_list', array_replace($lang, ['category' => $MessCategory, 'messages' => $messages]));
         			break;
 
         		default:
-        			$page  = "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
-        			$page .= "function f(target_url, win_name) {\n";
-        			$page .= "var new_win = window.open(target_url, win_name, 'resizable=yes, scrollbars=yes, menubar=no, toolbar=no, width=550, height=280, top=0, left=0');\n";
-        			$page .= "new_win.focus();\n";
-        			$page .= "}\n";
-        			$page .= "</script>\n";
-        			$page .= "<center>";
-        			$page .= "<br>";
-        			$page .= "<table width=\"569\">";
-        			$page .= "<tr>";
-        			$page .= "	<td class=\"c\" colspan=\"5\">". $lang['title'] ."</td>";
-        			$page .= "</tr><tr>";
-        			$page .= "	<th colspan=\"3\">". $lang['head_type'] ."</th>";
-        			$page .= "	<th>". $lang['head_count'] ."</th>";
-        			$page .= "	<th>". $lang['head_total'] ."</th>";
-        			$page .= "</tr>";
-        			foreach($MessageType as $MessType){
-        					$page .= "<tr>";
-        					$page .= "	<th colspan=\"3\"><a href=\"index.php?page=messages&mode=show&amp;messcat=". $MessType ." \"><font color=\"#FFFFFF\">". $lang['type'][$MessType] ."</a></th>";
-        					$page .= "	<th><font color=\"#FFFFFF\">". $WaitingMess[$MessType] ."</font></th>";
-        					$page .= "	<th><font color=\"#FFFFFF\">". $TotalMess[$MessType] ."</font></th>";
-        					$page .= "</tr>";
+        			$categories = [];
+        			foreach ($MessageType as $MessType) {
+        				$categories[] = [
+        					'type' => $MessType,
+        					'label' => $lang['type'][$MessType],
+        					'waiting' => $WaitingMess[$MessType],
+        					'total' => $TotalMess[$MessType],
+        				];
         			}
-        			$page .= "</table>";
-        			$page .= "</center>";
+        			$page = Template::render('messages_overview', array_replace($lang, ['categories' => $categories]));
         			break;
         	}
 

@@ -8,7 +8,7 @@
 		<th>{{adm_pl_since}}</th>
 	</tr></thead>
 	<tbody>
-{{{online_list}}}
+{{#planets}}<tr><td class="adm-left">{{name}}</td><td>[{{galaxy}}:{{system}}:{{planet}}]</td><td class="adm-num">{{points}}</td><td class="adm-nowrap">{{idle}}</td></tr>{{/planets}}
 {{^active_count}}<tr><td colspan="4" class="adm-table-empty">-</td></tr>{{/active_count}}
 	</tbody>
 	</table>

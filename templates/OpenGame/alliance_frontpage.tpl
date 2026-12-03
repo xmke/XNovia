@@ -3,43 +3,37 @@
 	<tr>
 	  <td class="c" colspan="2">{{{your_alliance}}}</td>
 	</tr>
-	
-	{{{ally_image}}}
-	
+	{{#image}}<tr><th colspan="2"><img src="{{image}}"></th></tr>{{/image}}
 	<tr>
 	  <th>{{{Tag}}}</th>
-	  <th>{{{ally_tag}}}</th>
+	  <th>{{tag}}</th>
 	</tr>
 	<tr>
 	  <th>{{{Name}}}</th>
-	  <th>{{{ally_name}}}</th>
+	  <th>{{name}}</th>
 	</tr>
 	<tr>
 	  <th>{{{Members}}}</th>
-	  <th>{{{ally_members}}}{{{members_list}}}</th>
+	  <th>{{members}}{{#can_see_members}} (<a href="index.php?page=alliance&amp;mode=memberslist">{{Members_list}}</a>){{/can_see_members}}</th>
 	</tr>
 	<tr>
 	  <th>{{{Range}}}</th>
-	  <th>{{{range}}}{{{alliance_admin}}}</th>
+	  <th>{{range}}{{#can_admin}} (<a href="index.php?page=alliance&amp;mode=admin&amp;edit=ally">{{Alliance_admin}}</a>){{/can_admin}}</th>
 	</tr>
-	
-	{{{requests}}}
-	
-	{{{send_circular_mail}}}
-
+	{{#requests}}<tr><th>{{Requests}}</th><th><a href="index.php?page=alliance&amp;mode=admin&amp;edit=requests">{{requests}} {{XRequests}}</a></th></tr>{{/requests}}
+	{{#can_mail}}<tr><th>{{Circular_message}}</th><th><a href="index.php?page=alliance&amp;mode=circular">{{Send_circular_mail}}</a></th></tr>{{/can_mail}}
 	<tr>
-	  <th colspan="2" height="100">{{{ally_description}}}</th>
+	  <th colspan="2" height="100">{{{description}}}</th>
 	</tr>
 	<tr>
 	  <th>{{{Main_Page}}}</th>
-	  <th><a href="{{{ally_web}}}">{{{ally_web}}}</a></th>
+	  <th><a href="{{web}}">{{web}}</a></th>
 	</tr>
 	<tr>
 	  <td class="c" colspan="2">{{{Inner_section}}}</td>
 	</tr>
 	<tr>
-	  <th colspan="2" height="100">{{{ally_text}}}</th>
+	  <th colspan="2" height="100">{{{text}}}</th>
 	</tr>
 </table>
-	
-	{{{ally_owner}}}
+	{{{leave_form}}}

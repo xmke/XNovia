@@ -22,7 +22,7 @@ final class StatbuilderController implements \Xmke\Xnova\Http\Controller
         	Language::load('admin/interface');
 
         	if (PHP_SAPI !== 'cli' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-        		Page::adminMessage('<form method="post" action="index.php?page=admin/statbuilder"><p>' . $lang['adm_stat_explain'] . '</p><input type="submit" class="adm-btn-primary" value="' . $lang['adm_stat_run'] . '"></form>', $lang['adm_stat_title'], 'blue');
+        		Page::adminMessage(\Xmke\Xnova\View\Template::render('admin/statbuilder_form', $lang), $lang['adm_stat_title'], 'blue');
         	}
         	if (PHP_SAPI !== 'cli') {
         		Csrf::requirePost();

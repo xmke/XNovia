@@ -1,6 +1,6 @@
 <center>
 <br/><br/>
-<h2><span style="font-size:xx-large">{{registry}}</span><br>{{{servername}}}</h2>
+<h2><span style="font-size:xx-large">{{registry}}</span><br><img src="images/xnova.png" align="top" border="0"></h2>
 <form action="" method="post" accept-charset="UTF-8">
 <table width="438">
 <tbody>
@@ -19,8 +19,8 @@
   <th><input name="email" size="20" maxlength="40" type="text" data-keypress="no-angle-brackets"></th>
 </tr>
 <tr>
-{{{captcha_code}}}
-<th>{{{affiche}}}</th>
+{{#captcha}}<th>Securite: </th>{{/captcha}}
+<th>{{#captcha}}{{first}} + {{second}} = <input name="registration_captcha" size="3" maxlength="3" type="text">{{/captcha}}</th>
 </tr>
 <tr>
   <th><input name="rgt" type="checkbox">

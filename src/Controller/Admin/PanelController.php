@@ -102,26 +102,22 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $SubPanelTPL             = Template::get('admin/admin_panel_asw1');
                         $parse['adm_sub_form1']  = $MustacheEngine->render( $SubPanelTPL, $bloc );
 
-                        $parse['adm_sub_form2']  = '<div class="adm-card adm-medium"><div class="adm-card-head"><h3>' . $lang['adm_colony'] . '</h3></div><table class="adm-table"><tbody>';
+                        $colonies = [];
                         $MatchedUserColony = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$SelUser['id']]);
                         while ( $Colony = $MatchedUserColony->fetch(PDO::FETCH_ASSOC) ) {
                             if ($Colony['id'] != $SelUser['id_planet']) {
-                                $parse['adm_sub_form2'] .= "<tr><td>".$Colony['id']."</td>";
-                                $parse['adm_sub_form2'] .= "<td>". (($Colony['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'] ) ."</td>";
-                                $parse['adm_sub_form2'] .= "<td>[".$Colony['galaxy'].":".$Colony['system'].":".$Colony['planet']."]</td>";
-                                $parse['adm_sub_form2'] .= "<td class=\"adm-left\">".Html::escape($Colony['name'])."</td></tr>";
+                                $colonies[] = ['id' => $Colony['id'], 'kind' => ($Colony['planet_type'] == 1) ? $lang['adm_planet'] : $lang['adm_moon'], 'galaxy' => $Colony['galaxy'], 'system' => $Colony['system'], 'planet' => $Colony['planet'], 'name' => $Colony['name']];
                             }
                         }
-                        $parse['adm_sub_form2'] .= '</tbody></table></div>';
+                        $parse['colonies'] = ['list' => $colonies];
 
-                        $parse['adm_sub_form3']  = '<div class="adm-card adm-medium"><div class="adm-card-head"><h3>' . $lang['adm_technos'] . '</h3></div><table class="adm-table"><tbody>';
+                        $technologies = [];
                         for ($Item = 100; $Item <= 199; $Item++) {
                             if (isset($resource[$Item]) && $resource[$Item] != "") {
-                                $parse['adm_sub_form3'] .= "<tr><td class=\"adm-left\">".$lang['tech'][$Item]."</td>";
-                                $parse['adm_sub_form3'] .= "<td class=\"adm-num\">".$SelUser[$resource[$Item]]."</td></tr>";
+                                $technologies[] = ['name' => $lang['tech'][$Item], 'level' => $SelUser[$resource[$Item]]];
                             }
                         }
-                        $parse['adm_sub_form3'] .= '</tbody></table></div>';
+                        $parse['technologies'] = ['list' => $technologies];
                         break;
 
                     case 'usr_level':
@@ -134,10 +130,14 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         $SelUser    = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `user_lastip` = ? LIMIT 10;', 'users', [$pattern]);
                         $bloc                   = $lang;
                         $bloc['adm_this_ip']    = $pattern;
-                        $bloc['adm_plyer_lst'] = "";
+                        $bloc['players'] = [];
                         while ( $MatchedUser = $SelUser->fetch(PDO::FETCH_ASSOC) ) {
                             $MatchedUserHome = Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$MatchedUser['id_planet']]);
-                            $bloc['adm_plyer_lst'] .= '<tr><td class="adm-left">' . \Xmke\Xnova\Admin\GmView::playerLink((int) $MatchedUser['id'], (string) $MatchedUser['username']) . "</td><td>[".$MatchedUser['galaxy'].":".$MatchedUser['system'].":".$MatchedUser['planet']."] ".Html::escape($MatchedUserHome['name'] ?? '')."</td></tr>";
+                            $bloc['players'][] = [
+                                'link' => \Xmke\Xnova\Admin\GmView::playerLink((int) $MatchedUser['id'], (string) $MatchedUser['username']),
+                                'galaxy' => $MatchedUser['galaxy'], 'system' => $MatchedUser['system'], 'planet' => $MatchedUser['planet'],
+                                'home' => $MatchedUserHome['name'] ?? '',
+                            ];
                         }
                         $SubPanelTPL            = Template::get('admin/admin_panel_asw2');
                         $parse['adm_sub_form2'] = $MustacheEngine->render( $SubPanelTPL, $bloc );
@@ -163,9 +163,9 @@ final class PanelController implements \Xmke\Xnova\Http\Controller
                         break;
 
                     case 'usr_level':
-                        $bloc['adm_level_lst'] = '';
+                        $bloc['levels'] = [];
                         for ($Lvl = LEVEL_PLAYER; $Lvl < (int) $user['authlevel']; $Lvl++) {
-                            $bloc['adm_level_lst'] .= "<option value=\"". $Lvl ."\">". $lang['adm_usr_level'][ $Lvl ] ."</option>";
+                            $bloc['levels'][] = ['value' => $Lvl, 'label' => $lang['adm_usr_level'][$Lvl]];
                         }
                         $SubPanelTPL       = Template::get('admin/admin_panel_frm3');
                         break;

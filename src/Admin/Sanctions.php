@@ -157,9 +157,7 @@ final class Sanctions
             Html::escape((string) ($strings['gm_reason_' . $reasonCode] ?? $reasonCode)),
             date('d/m/Y H:i', $expires)
         );
-        if ($reason !== '') {
-            $text .= '<br><br>' . nl2br(Html::escape($reason));
-        }
+        $text = \Xmke\Xnova\View\Template::render('admin/sanction_notice', ['text' => $text, 'has_reason' => $reason !== '', 'reason' => Html::lines($reason)]);
         self::send((int) $player['id'], $strings, 'gm_notify_subject_' . $type, $text);
     }
 

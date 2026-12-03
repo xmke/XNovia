@@ -11,6 +11,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Galaxy\GalaxyView;
+use Xmke\Xnova\View\Template;
 
 final class GalaxyController implements \Xmke\Xnova\Http\Controller
 {
@@ -117,25 +118,18 @@ final class GalaxyController implements \Xmke\Xnova\Http\Controller
                 }
             }
 
-            $planetcount = 0;
-            $moonCount   = 0;
-
-            $page = GalaxyView::scripts($planetrow);
-
-            $page .= "<body style=\"overflow: hidden;\"><br><br>";
-            $page .= GalaxyView::selector( $galaxy, $system );
-
-            if ($mode == 2) {
-                $page .= GalaxyView::missileSelector($galaxy, $system, $planet, $planetrow['id'], $CurrentMIP);
-            }
-
-            $page .= "<table width=569><tbody>";
-
-            $page .= GalaxyView::titles($galaxy, $system);
-            $page .= GalaxyView::rows($galaxy, $system);
-            $page .= GalaxyView::footer($galaxy, $system,  $CurrentMIP, $CurrentRC, $CurrentSP);
-
-            $page .= "</tbody></table></div>";
+            $page = Template::render('galaxy', GalaxyView::page($planetrow, $galaxy, $system, $mode == 2 ? $planet : null, [
+                'missiles' => $CurrentMIP,
+                'recyclers' => $CurrentRC,
+                'probes' => $CurrentSP,
+                'phalanx' => $HavePhalanx,
+                'can_destroy' => $CanDestroy,
+                'fleets' => $maxfleet_count,
+                'fleets_max' => $fleetmax,
+                'points' => $currentUserPoints,
+                'current_galaxy' => $CurrentGalaxy,
+                'current_system' => $CurrentSystem,
+            ]));
 
             Page::display($page, $lang['Galaxy'], false);
         

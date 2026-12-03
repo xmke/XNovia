@@ -47,8 +47,10 @@ final class CsrfTest extends TestCase
     public function testPagesPrintedOutsidePageDisplayCarryTheToken(): void
     {
         // The calculator prints its own HTML instead of going through Page::display().
+        $template = (string) file_get_contents(dirname(__DIR__, 2) . '/templates/OpenGame/calc.tpl');
+        self::assertMatchesRegularExpression('~<form method="POST">\s*<input type="hidden" name="csrf_token" value="\{\{csrf_token\}\}"~', $template);
         $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/Controller/CalcController.php');
-        self::assertMatchesRegularExpression('~<form method="POST">\s*<input type="hidden" name="csrf_token"~', $source);
+        self::assertStringContainsString("'csrf_token' => \\Xmke\\Xnova\\Security\\Csrf::token()", $source);
     }
 
     public function testEveryPostIsCheckedByTheFrontController(): void

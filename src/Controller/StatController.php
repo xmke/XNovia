@@ -33,14 +33,12 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         	$type = is_scalar($type) && in_array((string) $type, ['1', '2', '3', '4', '5'], true) ? (int) $type : 1;
         	$offset = intdiv($range - 1, 100) * 100;
 
-        	$parse['who']    = "<option value=\"1\"". (($who == "1") ? " SELECTED" : "") .">". $lang['stat_player'] ."</option>";
-        	$parse['who']   .= "<option value=\"2\"". (($who == "2") ? " SELECTED" : "") .">". $lang['stat_allys']  ."</option>";
-
-        	$parse['type']   = "<option value=\"1\"". (($type == "1") ? " SELECTED" : "") .">". $lang['stat_main']     ."</option>";
-        	$parse['type']  .= "<option value=\"2\"". (($type == "2") ? " SELECTED" : "") .">". $lang['stat_fleet']    ."</option>";
-        	$parse['type']  .= "<option value=\"3\"". (($type == "3") ? " SELECTED" : "") .">". $lang['stat_research'] ."</option>";
-        	$parse['type']  .= "<option value=\"4\"". (($type == "4") ? " SELECTED" : "") .">". $lang['stat_building'] ."</option>";
-        	$parse['type']  .= "<option value=\"5\"". (($type == "5") ? " SELECTED" : "") .">". $lang['stat_defenses'] ."</option>";
+        	$options = static fn (array $labels, $current): array => array_map(
+        		static fn ($value): array => ['value' => $value, 'label' => $labels[$value], 'selected' => $current == $value],
+        		array_keys($labels)
+        	);
+        	$parse['who_options']  = $options([1 => $lang['stat_player'], 2 => $lang['stat_allys']], $who);
+        	$parse['type_options'] = $options([1 => $lang['stat_main'], 2 => $lang['stat_fleet'], 3 => $lang['stat_research'], 4 => $lang['stat_building'], 5 => $lang['stat_defenses']], $type);
 
         	if       ($type == 1) {
         		$Order   = "total_points";
@@ -80,12 +78,13 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         		if ($MaxAllys['count'] > 100) {
         			$LastPage = floor($MaxAllys['count'] / 100);
         		}
-        		$parse['range'] = "";
+        		$ranges = [];
         		for ($Page = 0; $Page <= $LastPage; $Page++) {
         			$PageValue      = ($Page * 100) + 1;
         			$PageRange      = $PageValue + 99;
-        			$parse['range'] .= "<option value=\"". $PageValue ."\"". (($range == $PageValue) ? " SELECTED" : "") .">". $PageValue ."-". $PageRange ."</option>";
+        			$ranges[$PageValue] = $PageValue . "-" . $PageRange;
         		}
+        		$parse['range_options'] = $options($ranges, $range);
 
         		$parse['stat_header'] = $MustacheEngine->render(Template::get('stat_alliancetable_header'), $parse);
 
@@ -103,7 +102,7 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         		$parse['stat_values'] = "";
         		while ($StatRow = $query->fetch(PDO::FETCH_ASSOC)) {
         			$parse['ally_rank']           = $start;
-        			$parse['ally_rankplus']       = self::FormatRankChange((int) $StatRow['old_rank'], (int) $StatRow['current_rank']);
+        			$parse = self::FormatRankChange((int) $StatRow['old_rank'], (int) $StatRow['current_rank']) + $parse;
         			$parse['ally_tag']            = ($StatRow['ally_tag'] ?? '');
         			$parse['ally_name']           = ($StatRow['ally_name'] ?? '');
         			$parse['ally_mes']            = '';
@@ -119,12 +118,13 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         		if ($game_config['users_amount'] > 100) {
         			$LastPage = floor($game_config['users_amount']  / 100);
         		}
-        		$parse['range'] = "";
+        		$ranges = [];
         		for ($Page = 0; $Page <= $LastPage; $Page++) {
         			$PageValue      = ($Page * 100) + 1;
         			$PageRange      = $PageValue + 99;
-        			$parse['range'] .= "<option value=\"". $PageValue ."\"". (($range == $PageValue) ? " SELECTED" : "") .">". $PageValue ."-". $PageRange ."</option>";
+        			$ranges[$PageValue] = $PageValue . "-" . $PageRange;
         		}
+        		$parse['range_options'] = $options($ranges, $range);
 
         		$parse['stat_header'] = $MustacheEngine->render(Template::get('stat_playertable_header'), $parse);
 
@@ -146,18 +146,12 @@ final class StatController implements \Xmke\Xnova\Http\Controller
         			$parse['stat_date']       = date("d M Y - H:i:s", $StatRow['stat_date']);
         			$parse['player_rank']     = $start;
 
-        			$parse['player_rankplus'] = self::FormatRankChange((int) $StatRow['old_rank'], (int) $StatRow['current_rank']);
-        			if ($StatRow['id'] == $user['id']) {
-        				$parse['player_name']     = "<font color=\"lime\">".htmlspecialchars($StatRow['username'] ?? '')."</font>";
-        			} else {
-        				$parse['player_name']     = htmlspecialchars($StatRow['username'] ?? '');
-        			}
-        			$parse['player_mes']      = "<a href=\"index.php?page=messages&mode=write&id=" . (int) $StatRow['id'] . "\"><img src=\"" . DEFAULT_SKINPATH . "img/m.gif\" border=\"0\" alt=\"". $lang['Write_message'] ."\" /></a>";
-        			if ($StatRow['ally_name'] == $user['ally_name']) {
-        				$parse['player_alliance'] = "<font color=\"#33CCFF\">".htmlspecialchars($StatRow['ally_name'] ?? '')."</font>";
-        			} else {
-        				$parse['player_alliance'] = htmlspecialchars($StatRow['ally_name'] ?? '');
-        			}
+        			$parse = self::FormatRankChange((int) $StatRow['old_rank'], (int) $StatRow['current_rank']) + $parse;
+        			$parse['own']             = $StatRow['id'] == $user['id'];
+        			$parse['player_name']     = $StatRow['username'] ?? '';
+        			$parse['player_id']       = (int) $StatRow['id'];
+        			$parse['same_ally']       = $StatRow['ally_name'] == $user['ally_name'];
+        			$parse['player_alliance'] = $StatRow['ally_name'] ?? '';
         			$parse['player_points']   = Format::number( $StatRow['points'] );
         			$parse['stat_values']    .= $MustacheEngine->render(Template::get('stat_playertable'), $parse);
         			$StatDate = date("d/m/y H:i:s", $StatRow['stat_date']);
@@ -175,15 +169,9 @@ final class StatController implements \Xmke\Xnova\Http\Controller
     /**
  * Rank movement since the previous statistics update.
  */
-    private static function FormatRankChange(int $oldRank, int $currentRank): string
+    private static function FormatRankChange(int $oldRank, int $currentRank): array
     {
     	$change = ($oldRank > 0 && $currentRank > 0) ? $oldRank - $currentRank : 0;
-    	if ($change > 0) {
-    		return "<font color=\"green\">+" . $change . "</font>";
-    	}
-    	if ($change < 0) {
-    		return "<font color=\"red\">" . $change . "</font>";
-    	}
-    	return "<font color=\"#87CEEB\">*</font>";
+    	return ['rank_up' => $change > 0 ? $change : false, 'rank_down' => $change < 0 ? $change : false, 'rank_same' => $change === 0];
     }
 }

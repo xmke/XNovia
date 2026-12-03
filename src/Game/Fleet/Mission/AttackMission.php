@@ -13,6 +13,7 @@ use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Planet\PlanetFactory;
 use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
@@ -33,7 +34,7 @@ final class AttackMission implements FleetMission
         if ($FleetRow['fleet_start_time'] <= time()) {
             if ($FleetRow['fleet_mess'] == 0) {
                 if (!isset($CombatCaps[202]['sd'])) {
-                    Page::message("<font color=\"red\">" . $lang['sys_no_vars'] . "</font>", $lang['sys_error']);
+                    Page::alert($lang['sys_no_vars'], $lang['sys_error'], 'red', 'plain');
                 }
                 $QryTargetPlanet = "SELECT * FROM {{table}} ";
                 $QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
@@ -194,7 +195,7 @@ final class AttackMission implements FleetMission
                 $StrAttackerUnits = sprintf ($lang['sys_attacker_lostunits'], Format::number($debris["attacker"]));
                 $StrDefenderUnits = sprintf ($lang['sys_defender_lostunits'], Format::number($debris["defender"]));
                 $StrRuins = sprintf ($lang['sys_gcdrunits'], Format::number($debris["metal"]), $lang['Metal'], Format::number($debris['crystal']), $lang['Crystal']);
-                $DebrisField = $StrAttackerUnits . "<br />" . $StrDefenderUnits . "<br />" . $StrRuins;
+                $DebrisField = [$StrAttackerUnits, $StrDefenderUnits, $StrRuins];
                 $MoonChance = $combatResult->moonChance();
                 if ($FleetDebris < 100000) {
                     $UserChance = 0;
@@ -213,37 +214,33 @@ final class AttackMission implements FleetMission
 
                 $AttackDate = date("r", $FleetRow["fleet_start_time"]);
                 $title = sprintf ($lang['sys_attack_title'], $AttackDate);
-                $report = "<center><table><tr><td>" . $title . "<br />";
                 $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
                 $AttackerData = sprintf ($lang['sys_attack_attacker_pos'], Html::escape($CurrentUser["username"]), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
                 $DefenderData = sprintf ($lang['sys_attack_defender_pos'], Html::escape($TargetUser["username"]), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
-                $report .= (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds();
+                $rounds = (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds();
+                // Lines after the rounds, one per line of the report.
+                $lines = [];
                 switch ($FleetResult) {
                     case "a":
                         $Pillage = sprintf ($lang['sys_stolen_resources'], Format::number($Mining['metal']), $lang['Metal'], Format::number($Mining['crystal']), $lang['Crystal'], Format::number($Mining['deuterium_amount']), $lang['Deuterium']);
-                        $report .= $lang['sys_attacker_won'] . "<br />" . $Pillage . "<br />";
-                        $report .= $DebrisField . "<br />";
-                        $report .= $ChanceMoon . "<br />";
-                        $report .= $GottenMoon . "<br />";
+                        $lines = [$lang['sys_attacker_won'], $Pillage, ...$DebrisField, $ChanceMoon, $GottenMoon];
                         break;
                     case "r":
-                        $report .= $lang['sys_both_won'] . "<br />";
-                        $report .= $DebrisField . "<br />";
-                        $report .= $ChanceMoon . "<br />";
-                        $report .= $GottenMoon . "<br />";
+                        $lines = [$lang['sys_both_won'], ...$DebrisField, $ChanceMoon, $GottenMoon];
                         break;
                     case "w":
-                        $report .= $lang['sys_defender_won'] . "<br />";
-                        $report .= $DebrisField . "<br />";
-                        $report .= $ChanceMoon . "<br />";
-                        $report .= $GottenMoon . "<br />";
+                        $lines = [$lang['sys_defender_won'], ...$DebrisField, $ChanceMoon, $GottenMoon];
                         Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
                         break;
                     default:
                         break;
                 }
-                $SimMessage = sprintf ($lang['sys_rapport_build_time'], $totaltime);
-                $report .= $SimMessage . "</table>";
+                $report = Template::render('combat_report_body', [
+                    'title' => $title,
+                    'rounds' => $rounds,
+                    'lines' => $lines,
+                    'build_time' => sprintf ($lang['sys_rapport_build_time'], $totaltime),
+                ]);
 
                 $rid = md5($report);
                 $QryInsertRapport = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
@@ -256,21 +253,17 @@ final class AttackMission implements FleetMission
                 Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ($report)]);
                 // Attack log (repeated raids, ships given back after a bug).
                 \Xmke\Xnova\Admin\CombatLog::record($FleetRow, (int) $TargetPlanet['id'], (int) $TargetUserID, $attackerUnits, $combatResult->attackerSurvivors, $defenderUnits, $combatResult->defenderSurvivors, (string) $FleetResult, $Mining, $rid);
-                // Set the report summary colors for the attacker.
-                $report = "<a href=\"index.php?page=combat_report&report=" . $rid . "\" data-click=\"popup\">";
-                $report .= "<center>";
-                if ($FleetResult == "a") {
-                    $report .= "<font color=\"green\">";
-                } elseif ($FleetResult == "r") {
-                    $report .= "<font color=\"orange\">";
-                } elseif ($FleetResult == "w") {
-                    $report .= "<font color=\"red\">";
-                }
-                $report .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
-                $report .= "<font color=\"red\">" . $lang['sys_perte_attaquant'] . ": " . Format::number($debris["attacker"]) . "</font>";
-                $report .= "<font color=\"green\">   " . $lang['sys_defender_losses'] . ":" . Format::number($debris["defender"]) . "</font><br />" ;
-                $report .= $lang['sys_gain'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . Format::number($Mining['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . Format::number($Mining['crystal']) . "</font>   " . $lang['Deuterium'] . ":<font color=\"#f77542\">" . Format::number($Mining['deuterium_amount']) . "</font><br />";
-                $report .= $lang['sys_debris'] . " " . $lang['Metal'] . ":<font color=\"#adaead\">" . Format::number($debris['metal']) . "</font>   " . $lang['Crystal'] . ":<font color=\"#ef51ef\">" . Format::number($debris['crystal']) . "</font><br /></center>";
+                // Report summary for the attacker.
+                $coordinates = $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'];
+                $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates, [
+                    'attacker_losses' => Format::number($debris["attacker"]),
+                    'defender_losses' => Format::number($debris["defender"]),
+                    'gain_metal' => Format::number($Mining['metal']),
+                    'gain_crystal' => Format::number($Mining['crystal']),
+                    'gain_deuterium' => Format::number($Mining['deuterium_amount']),
+                    'debris_metal' => Format::number($debris['metal']),
+                    'debris_crystal' => Format::number($debris['crystal']),
+                ]);
 
                 $Mining['metal'] = $Mining['metal'] + $FleetRow["fleet_resource_metal"];
                 $Mining['crystal'] = $Mining['crystal'] + $FleetRow["fleet_resource_crystal"];
@@ -315,17 +308,8 @@ final class AttackMission implements FleetMission
                     $QryUpdateRaidCounter .= "LIMIT 1 ;";
                     Database::query($QryUpdateRaidCounter, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
                 }
-                // Set the report summary colors for the attacker.
-                $report2 = "<a href=\"index.php?page=combat_report&report=" . $rid . "\" data-click=\"popup\">";
-                $report2 .= "<center>";
-                if ($FleetResult == "a") {
-                    $report2 .= "<font color=\"green\">";
-                } elseif ($FleetResult == "r") {
-                    $report2 .= "<font color=\"orange\">";
-                } elseif ($FleetResult == "w") {
-                    $report2 .= "<font color=\"red\">";
-                }
-                $report2 .= $lang['sys_mess_attack_report'] . " [" . $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'] . "] </font></a><br /><br />";
+                // Report summary for the defender (same colours as the attacker's).
+                $report2 = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates);
 
                 Mailbox::send($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
             }

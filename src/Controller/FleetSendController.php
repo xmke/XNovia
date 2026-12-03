@@ -17,7 +17,7 @@ use Xmke\Xnova\Game\Fleet\FleetCommanders;
 use Xmke\Xnova\Game\Fleet\FleetInsurance;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\Game\Format;
-use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Template;
 
 final class FleetSendController implements \Xmke\Xnova\Http\Controller
 {
@@ -66,13 +66,13 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
                 : [];
 
         	if ($fleetarray === []) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_fleet_err'], $lang['fl_error']);
         	}
 
         	// Verify that the planet has enough ships.
         	foreach ($fleetarray as $Ship => $Count) {
         		if (!in_array($Ship, $reslist['fleet'], true) || !isset($resource[$Ship], $CurrentPlanet[$resource[$Ship]]) || filter_var($Count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false || $Count > $CurrentPlanet[$resource[$Ship]]) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_fleet_err'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_fleet_err'], $lang['fl_error']);
         		}
         	}
 
@@ -88,7 +88,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
             }
 
         	if ($planettype != 1 && $planettype != 2 && $planettype != 3) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_fleet_err_pl'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_fleet_err_pl'], $lang['fl_error']);
         	}
 
         	if ($fleetmission == 8) {
@@ -105,15 +105,15 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		$CurrentPlanet['system'] == $system &&
         		$CurrentPlanet['planet'] == $planet &&
         		$CurrentPlanet['planet_type'] == $planettype) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_ownpl_err'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_ownpl_err'], $lang['fl_error']);
         	}
 
         	// Check whether the galaxy record exists.
         	if ($_POST['mission'] != 15) {
         		if (!isset($select) && $fleetmission != 7) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_unknow_target'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_unknow_target'], $lang['fl_error']);
         		} elseif ($fleetmission == 9 && !isset($select)) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_used_target'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_used_target'], $lang['fl_error']);
         		}
 
         	}
@@ -191,7 +191,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	}
 
         	if (empty($missiontype[$fleetmission])) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_bad_mission'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_bad_mission'], $lang['fl_error']);
         	}
 
         	PlanetFields::refresh($CurrentPlanet);
@@ -209,10 +209,10 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		if ($protection == 1 && in_array($fleetmission, [1, 5, 6], true) && (
         			($MyGameLevel > $HeGameLevel * $protectionmulti && $HeGameLevel <= $protectedLimit) ||
         			($MyGameLevel * $protectionmulti < $HeGameLevel && $MyGameLevel <= $protectedLimit))) {
-        			Page::message("<font color=\"lime\"><b>".$lang['fl_noob_mess_n']."</b></font>", $lang['fl_noob_title']);
+        			Page::alert($lang['fl_noob_mess_n'], $lang['fl_noob_title'], 'lime');
         		}
         		if ($HeDBRec['vacation_mode'] && $fleetmission != 8) {
-        			Page::message("<font color=\"lime\"><b>".$lang['fl_vacation_pla']."</b></font>", $lang['fl_vacation_ttl']);
+        			Page::alert($lang['fl_vacation_pla'], $lang['fl_vacation_ttl'], 'lime');
         		}
         	}
         	$cumulatedResources = 0;
@@ -221,29 +221,29 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	$cumulatedResources += isset($_POST['resource3']) && is_numeric($_POST['resource3']) ? $_POST['resource3'] : 0;
 
         	if ($cumulatedResources < 1 AND $_POST['mission'] == 3) {
-        		Page::message("<font color=\"lime\"><b>".$lang['fl_noenoughtgoods']."</b></font>", $lang['type_mission'][3]);
+        		Page::alert($lang['fl_noenoughtgoods'], $lang['type_mission'][3], 'lime');
         	}
         	if ($_POST['mission'] != 15) {
         		if (isset($TargetPlanet) && $targetOwner == '' AND $_POST['mission'] < 7) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_bad_planet01'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_bad_planet01'], $lang['fl_error']);
         		}
         		if (isset($TargetPlanet) && $targetOwner != '' AND $_POST['mission'] == 7) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_bad_planet02'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_bad_planet02'], $lang['fl_error']);
         		}
         		if (isset($HeDBRec) && $HeDBRec['ally_id'] != $user['ally_id'] AND $_POST['mission'] == 4) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_dont_stay_here'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_dont_stay_here'], $lang['fl_error']);
         		}
         		if (isset($TargetPlanet) && $TargetPlanet['ally_deposit'] < 1 AND $targetOwner != $user['id'] AND $_POST['mission'] == 5) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_no_allydeposit'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_no_allydeposit'], $lang['fl_error']);
         		}
         		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 1)) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_no_self_attack'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_no_self_attack'], $lang['fl_error']);
         		}
         		if (isset($TargetPlanet) && ($targetOwner == $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 6)) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_no_self_spy'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_no_self_spy'], $lang['fl_error']);
         		}
         		if (isset($TargetPlanet) && ($targetOwner != $CurrentPlanet["id_owner"]) AND ($_POST["mission"] == 4)) {
-        			Page::message("<font color=\"red\"><b>". $lang['fl_only_stay_at_home'] ."</b></font>", $lang['fl_error']);
+        			Page::alert($lang['fl_only_stay_at_home'], $lang['fl_error']);
         		}
         	}
 
@@ -268,11 +268,11 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         	$MaxFleetSpeed  = min($AllFleetSpeed);
 
         	if (!in_array($GenFleetSpeed, $speed_possible, true)) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_cheat_speed'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_cheat_speed'], $lang['fl_error']);
         	}
 
         	if (!$_POST['planettype']) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_no_planet_type'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_no_planet_type'], $lang['fl_error']);
         	}
 
         	// Check that the destination is within the bounds of the universe.
@@ -298,7 +298,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
             }
 
         	if ($error > 0) {
-        		Page::message("<font color=\"red\"><ul>" . $errorlist . "</ul></font>", $lang['fl_error']);
+        		Page::alert($errorlist, $lang['fl_error'], 'red', 'list');
         	}
 
         	// The fleet must leave from the current planet
@@ -306,11 +306,11 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		$_POST['thissystem'] != $CurrentPlanet['system'] ||
         		$_POST['thisplanet'] != $CurrentPlanet['planet'] ||
         		$_POST['thisplanettype'] != $CurrentPlanet['planet_type']) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_cheat_origine'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_cheat_origine'], $lang['fl_error']);
         	}
 
         	if (!isset($fleetarray)) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_no_fleetarray'] ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_no_fleetarray'], $lang['fl_error']);
         	}
 
             // Fleet commander: faster fleet, less fuel (the fuel is that of the fleet without him).
@@ -321,7 +321,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
                 $commander = FleetCommanders::findIdle((int) $user['id'], $commanderId);
                 if ($commander === null) {
                     Language::load('commanders');
-                    Page::message("<font color=\"red\"><b>" . $lang['cmd_result_commander'] . "</b></font>", $lang['fl_error']);
+                    Page::alert($lang['cmd_result_commander'], $lang['fl_error']);
                 }
             }
             $commanderBonus = FleetCommanders::bonus($commander);
@@ -382,11 +382,11 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		}
         	}
         	if ( !$StockOk ) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_noresources'] . Format::number($consumption) ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_noresources'] . Format::number($consumption), $lang['fl_error']);
         	}
 
         	if ( $StorageNeeded > $FleetStorage) {
-        		Page::message("<font color=\"red\"><b>". $lang['fl_nostoragespa'] . Format::number($StorageNeeded - $FleetStorage) ."</b></font>", $lang['fl_error']);
+        		Page::alert($lang['fl_nostoragespa'] . Format::number($StorageNeeded - $FleetStorage), $lang['fl_error']);
         	}
 
             // Insurance: the premium is debited with the fleet (expeditions do not fight).
@@ -397,7 +397,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
                 $premium = $quote['premium'];
                 if ($StockMetal < $TransMetal + $premium['metal'] || $StockCrystal < $TransCrystal + $premium['crystal']
                     || $StockDeuterium < $TransDeuterium + $premium['deuterium']) {
-                    Page::message("<font color=\"red\"><b>" . $lang['ins_no_funds'] . "</b></font>", $lang['fl_error']);
+                    Page::alert($lang['ins_no_funds'], $lang['fl_error']);
                 }
             }
             $userId = (int) $user['id'];
@@ -417,53 +417,23 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
             }
 
         	// Show the dispatched fleet in a confirmation table.
-        	$page  = "<br><div><center>";
-        	$page .= "<table border=\"0\" cellpadding=\"0\" cellspacing=\"1\" width=\"519\">";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<td class=\"c\" colspan=\"2\"><span class=\"success\">". $lang['fl_fleet_send'] ."</span></td>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_mission'] ."</th>";
-        	$page .= "<th>". $missiontype[$fleetmission] ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_dist'] ."</th>";
-        	$page .= "<th>". Format::number($distance) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_speed'] ."</th>";
-        	$page .= "<th>". Format::number($MaxFleetSpeed) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
-        	$page .= "<th>". Format::number($consumption) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	if ($commander !== null) {
-        		$page .= "<th>". $lang['cmd_commander'] ."</th>";
-        		$page .= "<th>". Html::escape($commander['name']) ."</th>";
-        		$page .= "</tr><tr height=\"20\">";
-        	}
-        	if ($quote !== null) {
-        		$page .= "<th>". $lang['ins_title'] ."</th>";
-        		$page .= "<th>". sprintf($lang['ins_paid'], Format::number($quote['premium']['metal']), Format::number($quote['premium']['crystal']), Format::number($quote['premium']['deuterium'])) ."</th>";
-        		$page .= "</tr><tr height=\"20\">";
-        	}
-        	$page .= "<th>". $lang['fl_from'] ."</th>";
-        	$page .= "<th>". Html::escape($_POST['thisgalaxy']) .":". Html::escape($_POST['thissystem']) .":". Html::escape($_POST['thisplanet']) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_dest'] ."</th>";
-        	$page .= "<th>". Html::escape($_POST['galaxy']) .":". Html::escape($_POST['system']) .":". Html::escape($_POST['planet']) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_time_go'] ."</th>";
-        	$page .= "<th>". date("M D d H:i:s", $fleet['start_time']) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_time_back'] ."</th>";
-        	$page .= "<th>". date("M D d H:i:s", $fleet['end_time']) ."</th>";
-        	$page .= "</tr><tr height=\"20\">";
-        	$page .= "<td class=\"c\" colspan=\"2\">". $lang['fl_title'] ."</td>";
-
+        	$ships = [];
         	foreach ($fleetarray as $Ship => $Count) {
-        		$page .= "</tr><tr height=\"20\">";
-        		$page .= "<th>". $lang['tech'][$Ship] ."</th>";
-        		$page .= "<th>". Format::number($Count) ."</th>";
+        		$ships[] = ['name' => $lang['tech'][$Ship], 'count' => Format::number($Count)];
         	}
-        	$page .= "</tr></table></div></center>";
+        	$page = Template::render('fleet_send', array_replace($lang, [
+        		'mission' => $missiontype[$fleetmission],
+        		'distance' => Format::number($distance),
+        		'speed' => Format::number($MaxFleetSpeed),
+        		'consumption' => Format::number($consumption),
+        		'commander' => $commander['name'] ?? false,
+        		'insurance' => $quote === null ? false : sprintf($lang['ins_paid'], Format::number($quote['premium']['metal']), Format::number($quote['premium']['crystal']), Format::number($quote['premium']['deuterium'])),
+        		'from' => $_POST['thisgalaxy'] . ":" . $_POST['thissystem'] . ":" . $_POST['thisplanet'],
+        		'to' => $_POST['galaxy'] . ":" . $_POST['system'] . ":" . $_POST['planet'],
+        		'start_time' => date("M D d H:i:s", $fleet['start_time']),
+        		'end_time' => date("M D d H:i:s", $fleet['end_time']),
+        		'ships' => $ships,
+        	]));
 
         	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentPlanet['id']]);
 

@@ -1,0 +1,1 @@
+<form method="post" action="{{action}}">{{#hidden}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hidden}}<button type="submit"{{#class}} class="{{class}}"{{/class}} name="{{button}}" value="{{value}}"{{#confirm}} data-adm-confirm="{{confirm}}"{{/confirm}}>{{label}}</button></form>

@@ -11,7 +11,7 @@
 		<tbody>
 		<tr>
 			<td><img src="{{skin_path}}gebaeude/{{image}}.gif" align="top" border="0" height="120" width="120"></td>
-			<td>{{description}}<br><br>{{rf_info_to}}{{rf_info_fr}}</td>
+			<td>{{description}}<br><br>{{{rapid_fire}}}</td>
 		</tr>
 		</tbody>
 		</table>
@@ -30,10 +30,10 @@
 	<th>{{capacity_pt}}&nbsp;{{nfo_units}}</th>
 </tr><tr>
 	<th>{{nfo_base_speed}}</th>
-	<th>{{base_speed}} {{upd_speed}}</th>
+	<th>{{base_speed}} {{#upd_speed}}<font color="yellow">({{upd_speed}})</font>{{/upd_speed}}</th>
 </tr><tr>
 	<th>{{nfo_consumption}}</th>
-	<th>{{base_conso}} {{upd_conso}}</th>
+	<th>{{base_conso}} {{#upd_conso}}<font color="yellow">({{upd_conso}})</font>{{/upd_conso}}</th>
 </tr>
 </tbody>
 </table>

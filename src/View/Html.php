@@ -12,6 +12,19 @@ final class Html
     /**
      * Escape a value for an HTML text node or a quoted attribute.
      */
+    /**
+     * Lines of a text for a template: text, and br before every line but the first (nl2br).
+     *
+     * @return list<array{text: string, br: bool}>
+     */
+    public static function lines(string $text): array
+    {
+        if ($text === '') {
+            return [];
+        }
+        return array_map(static fn (string $line, int $index): array => ['text' => $line, 'br' => $index > 0], $lines = preg_split('/\r\n|\r|\n/', $text), array_keys($lines));
+    }
+
     public static function escape(mixed $value): string
     {
         // Existing entities are kept: some legacy columns are stored pre-escaped.

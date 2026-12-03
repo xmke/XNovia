@@ -181,17 +181,18 @@ final class Interception
         $place = "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}";
         $attacker = sprintf($lang['sys_attack_attacker_pos'] ?? '%s (%s:%s:%s)', Html::escape((string) ($owner['username'] ?? '')), $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet']);
         $defender = sprintf($lang['sys_attack_defender_pos'] ?? '%s (%s:%s:%s)', $lang['mkt_company'], $fleet['fleet_end_galaxy'], $fleet['fleet_end_system'], $fleet['fleet_end_planet']);
-        $report = '<center><table><tr><td>' . sprintf($lang['mkt_intercept_title'], $place, date('r', $time)) . '<br />'
-            . (new CombatReport($result, $attacker, $defender))->rounds()
-            . sprintf($lang['mkt_intercept_result'], Format::number($spilled), Format::number($loot), $lang[ucfirst($resource)] ?? $resource)
-            . '</td></tr></table>';
+        $outcome = sprintf($lang['mkt_intercept_result'], Format::number($spilled), Format::number($loot), $lang[ucfirst($resource)] ?? $resource);
+        $report = \Xmke\Xnova\View\Template::render('interception_report', [
+            'title' => sprintf($lang['mkt_intercept_title'], $place, date('r', $time)),
+            'rounds' => (new CombatReport($result, $attacker, $defender))->rounds(),
+            'result' => $outcome,
+        ]);
         $rid = md5($report . $fleet['fleet_id']);
         Database::query(
             'INSERT INTO {{table}} SET universe_id = {{universe}}, `time` = ?, id_owner1 = ?, id_owner2 = ?, rid = ?, attacker_destroyed = ?, report = ?',
             'combat_reports', [$time, (int) $fleet['fleet_owner'], (int) $fleet['fleet_target_owner'], $rid, (int) (array_sum($result->attackerSurvivors) === 0), addslashes($report)]
         );
-        $summary = '<a href="index.php?page=combat_report&report=' . $rid . '" data-click="popup">' . sprintf($lang['mkt_intercept_title'], $place, date('d/m H:i:s', $time)) . '</a><br />'
-            . sprintf($lang['mkt_intercept_result'], Format::number($spilled), Format::number($loot), $lang[ucfirst($resource)] ?? $resource);
+        $summary = \Xmke\Xnova\View\Template::render('interception_summary', ['rid' => $rid, 'title' => sprintf($lang['mkt_intercept_title'], $place, date('d/m H:i:s', $time)), 'result' => $outcome]);
         Mailbox::send((int) $fleet['fleet_owner'], 0, $time, 3, $lang['mkt_company'], $lang['mkt_intercept_subject'], $summary);
     }
 }

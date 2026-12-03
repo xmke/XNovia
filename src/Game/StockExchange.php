@@ -396,26 +396,22 @@ final class StockExchange
             $lang = $strings[$code] ??= Language::strings($code, ['tech', 'stockexchange']);
             $point = $lang['stock_decimal_point'] ?? '.';
             $paid = implode(' / ', array_map(static fn (int $rate): string => self::formatRate($rate, $point) . ' %', $rates));
-            $head = '<tr><td class="c">' . $lang['stock_planet'] . '</td><td class="c">' . $lang['Metal'] . '</td><td class="c">'
-                . $lang['Crystal'] . '</td><td class="c">' . $lang['Deuterium'] . '</td></tr>';
-            $rows = '';
+            $rows = [];
             $total = ['metal' => 0, 'crystal' => 0, 'deuterium' => 0];
             foreach ($planets as $line) {
-                $rows .= '<tr><th>' . htmlspecialchars($line['name'], ENT_QUOTES, 'UTF-8') . ' [' . $line['coordinates'] . ']</th>';
+                $amounts = [];
                 foreach (self::RESOURCES as $resource) {
-                    $rows .= '<th>+' . Format::number($line[$resource]) . '</th>';
+                    $amounts[] = Format::number($line[$resource]);
                     $total[$resource] += $line[$resource];
                 }
-                $rows .= '</tr>';
+                $rows[] = ['name' => $line['name'], 'coordinates' => $line['coordinates'], 'amounts' => $amounts];
             }
-            $rows .= '<tr><td class="c">' . $lang['stock_total'] . '</td>';
-            foreach (self::RESOURCES as $resource) {
-                $rows .= '<td class="c">+' . Format::number($total[$resource]) . '</td>';
-            }
-            $rows .= '</tr>';
-            $text = sprintf($lang['stock_statement_intro'], $paid)
-                . '<table width="100%">' . $head . $rows . '</table>'
-                . sprintf($lang['stock_statement_outro'], self::formatRate($nextRate, $point) . ' %');
+            $text = \Xmke\Xnova\View\Template::render('stock_statement', [
+                'intro' => sprintf($lang['stock_statement_intro'], $paid),
+                'outro' => sprintf($lang['stock_statement_outro'], self::formatRate($nextRate, $point) . ' %'),
+                'planets' => $rows,
+                'totals' => array_map(static fn (string $resource): string => Format::number($total[$resource]), self::RESOURCES),
+            ] + array_intersect_key($lang, array_flip(['stock_planet', 'Metal', 'Crystal', 'Deuterium', 'stock_total'])));
             Mailbox::send($owner, 0, $now, self::MESSAGE_TYPE, $lang['stock_name'], $lang['stock_statement_subject'], $text);
         }
     }

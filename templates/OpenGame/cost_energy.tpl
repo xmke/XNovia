@@ -1,0 +1,1 @@
+<br>{{{label}}}: <b style="color:{{color}};">{{amount}}</b> (+{{delta}})

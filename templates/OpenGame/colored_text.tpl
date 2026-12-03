@@ -1,0 +1,1 @@
+<font color="{{color}}">{{{text}}}</font>

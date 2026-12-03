@@ -8,7 +8,7 @@
 	  <th>{{{Destiny}}}</th>
 	  <th>
 		<select name="r">
-		  {{{r_list}}}
+		  <option value="0">{{All_players}}</option>{{#ranks}}<option value="{{value}}">{{name}}</option>{{/ranks}}
 		</select>
 	  </th>
 	</tr>

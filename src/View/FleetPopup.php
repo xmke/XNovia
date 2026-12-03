@@ -18,15 +18,15 @@ final class FleetPopup
     {
         global $lang;
 
-        $rows = '';
+        $rows = [];
         foreach (explode(';', (string) ($fleet['fleet_array'] ?? '')) as $group) {
             if ($group === '') {
                 continue;
             }
             [$ship, $count] = array_pad(explode(',', $group), 2, 0);
-            $rows .= self::row((string) ($lang['tech'][(int) $ship] ?? ''), Format::number($count));
+            $rows[] = self::row((string) ($lang['tech'][(int) $ship] ?? ''), Format::number($count));
         }
-        return self::link('<table width="200">' . $rows . '</table>', $label, $cssClass);
+        return self::link($rows, $label, $cssClass);
     }
 
     /**
@@ -44,21 +44,22 @@ final class FleetPopup
         if ($metal + $crystal + $deuterium == 0) {
             return $label;
         }
-        $rows = self::row($lang['Metal'], Format::number($metal))
-            . self::row($lang['Crystal'], Format::number($crystal))
-            . self::row($lang['Deuterium'], Format::number($deuterium));
-        return self::link('<table width="200">' . $rows . '</table>', $label, $cssClass);
+        $rows = [
+            self::row($lang['Metal'], Format::number($metal)),
+            self::row($lang['Crystal'], Format::number($crystal)),
+            self::row($lang['Deuterium'], Format::number($deuterium)),
+        ];
+        return self::link($rows, $label, $cssClass);
     }
 
-    private static function row(string $name, string $value): string
+    private static function row(string $name, string $value): array
     {
-        return '<tr><td width="50%" align="left"><font color="white">' . $name . '</font></td>'
-            . '<td width="50%" align="right"><font color="white">' . $value . '</font></td></tr>';
+        return ['name' => $name, 'value' => $value];
     }
 
-    private static function link(string $tooltip, string $label, string $cssClass): string
+    /** Label with a tooltip listing the rows (name, value). */
+    private static function link(array $rows, string $label, string $cssClass): string
     {
-        return '<a href="#"' . Html::tooltip($tooltip, '') . ' class="'
-            . Html::escape($cssClass) . '">' . $label . '</a>';
+        return Template::render('fleet_popup', ['rows' => $rows, 'label' => $label, 'css' => $cssClass]);
     }
 }

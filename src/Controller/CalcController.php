@@ -102,114 +102,44 @@ final class CalcController implements \Xmke\Xnova\Http\Controller
 
 
 
-        ?>
-        <!DOCTYPE html>
-<html lang="en">
-
-    <head>
-        <title>OGame Clone</title>
-        <link rel="stylesheet" type="text/css" href="./<?= DEFAULT_SKINPATH ?>formate.css">
-    </head>
-
-    <center>
-
-        <body>
-            <form method="POST">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\Xmke\Xnova\Security\Csrf::token()) ?>">
-<?php
-
         $tot = self::CalculateTotal();
-        $to = array_fill(0, 4, 0);
-
-        for ($a = 0; $a < 4; $a++) {
-            switch ($a) {
-                case 0:
-                    $title = 'Buildings';
-                    $loc = true;
-
-                    $c = 'edf'; $levels = $buildingLevels;
-                    $t = $buildings;
-                    $t_v = $buildingCosts;
-
-                    break;
-                case 1:
-                    $title = 'Research';
-                    $loc = true;
-
-                    $c = 'inv'; $levels = $researchLevels;
-                    $t = $research;
-                    $t_v = $researchCosts;
-
-                    break;
-                case 2:
-                    $title = 'Fleet';
-                    $loc = false;
-
-                    $c = 'han'; $levels = $shipCounts;
-                    $t = $ships;
-                    $t_v = $shipCosts;
-
-                    break;
-                case 3:
-                    $title = 'Defense';
-                    $loc = false;
-
-                    $c = 'def'; $levels = $defenseCounts;
-                    $t = $defenses;
-                    $t_v = $defenseCosts;
-
-                    break;
+        $share = static fn ($points): float => $tot > 0 ? round((100 * $points) / $tot) : 0;
+        $groups = [];
+        foreach ([
+            ['Buildings', true, 'edf', $buildingLevels, $buildings, $buildingCosts],
+            ['Research', true, 'inv', $researchLevels, $research, $researchCosts],
+            ['Fleet', false, 'han', $shipCounts, $ships, $shipCosts],
+            ['Defense', false, 'def', $defenseCounts, $defenses, $defenseCosts],
+        ] as [$title, $loc, $c, $levels, $t, $t_v]) {
+            $rows = [];
+            $total = 0;
+            for ($i = 0; $i < count($t); $i++) {
+                $rows[] = [
+                    'name' => $t[$i][0],
+                    'field' => $c,
+                    'value' => abs((int) ($levels[$i] ?? 0)),
+                    'metal' => number_format($t_v[$i][0], 0, ',', '.'),
+                    'crystal' => number_format($t_v[$i][1], 0, ',', '.'),
+                    'deuterium' => number_format($t_v[$i][2], 0, ',', '.'),
+                    'points' => number_format($t_v[$i][3], 0, ',', '.'),
+                    'share' => $share($t_v[$i][3]),
+                ];
+                $total += $t_v[$i][3];
             }
-
-        ?>
-                        <table border="0" cellpadding="2" cellspacing="1" width="90%">
-                    <tr>
-                        <td class="c" style="width: 30%"><b><?=$title?></b></td>
-                        <td class="c" style="width: 10%"><b><?=$loc == true ? 'Level' : 'Amount'?></b></td>
-                        <td class="c" style="width: 15%"><b><span style="color: green">Metal</span></b></td>
-                        <td class="c" style="width: 15%"><b><span style="color: blue">Crystal</span></b></td>
-                        <td class="c" style="width: 15%"><b><span style="color: darkred">Deuterium</span></b></td>
-                        <td class="c" style="width: 10%"><b>Points</b></td>
-                    </tr>
-<?php
-            for($i = 0; $i < count($t); $i++) {
-        ?>
-                            <tr>
-                        <th style="width: 30%"><?=$t[$i][0]?></td>
-                        <th style="text-align: center; width: 10%"><input type="text" name="<?=$c?>[]" value="<?=abs((int) ($levels[$i] ?? 0))?>" style="width: 30px;"></th>
-                        <th style="width: 15%"><span style="color: green"><?=number_format($t_v[$i][0], 0, ',', '.');?></span></th>
-                        <th style="width: 15%"><span style="color: blue"><?=number_format($t_v[$i][1], 0, ',', '.');?></span></th>
-                        <th style="width: 15%"><span style="color: darkred"><?=number_format($t_v[$i][2], 0, ',', '.');?></span></th>
-                        <th style="width: 10%"><?=number_format($t_v[$i][3], 0, ',', '.');?> (<?=$tot > 0 ? round((100 * $t_v[$i][3]) / $tot) : 0?>%)</th>
-                    </tr>
-<?php
-
-                $to[$a] += $t_v[$i][3];
-            }
-        ?>
-                            <tr>
-                        <td colspan="4">&nbsp;</td>
-                        <td class="c">Total: </th>
-                        <th><?=number_format($to[$a], 0, ",", ".")?> (<?=$tot > 0 ? round((100 * $to[$a]) / $tot) : 0?>%)</th>
-                    </tr>
-                </table><br />
-<?php
+            $groups[] = [
+                'title' => $title,
+                'unit' => $loc ? 'Level' : 'Amount',
+                'rows' => $rows,
+                'total' => number_format($total, 0, ",", "."),
+                'total_share' => $share($total),
+            ];
         }
 
-        ?>
-
-                <input type="submit" name="suma" value="Calculate">
-                <input type="submit" name="reset" value="Reset">
-
-                <br /><br />
-                Points: <?=number_format($tot, 0, '.', ''); ?>
-
-            </form>
-
-        </center>
-    </body>
-</html><?php
-        
+        echo \Xmke\Xnova\View\Template::render('calc', [
+            'csrf_token' => \Xmke\Xnova\Security\Csrf::token(),
+            'groups' => $groups,
+            'points' => number_format($tot, 0, '.', ''),
+        ]);
     }
 
     private static function cumulativeLevelCost($v, $lvl, $x) {

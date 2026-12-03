@@ -147,8 +147,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 
                     $LvlUpMiner = $user['lvl_miner'] + 1;
                     $LvlUpRaid = $user['lvl_raid'] + 1;
-                    $HaveNewLevelMiner = "";
-                    $HaveNewLevelRaid = "";
+                    $newLevelMiner = false;
+                    $newLevelRaid = false;
                     if (($LvlUpMiner + $LvlUpRaid) <= 100) {
                         if ($XpMiner >= $XpMinerUp) {
                             $QryUpdateUser = "UPDATE {{table}} SET ";
@@ -158,8 +158,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             // Concurrent requests award the point once.
                             $QryUpdateUser .= "`id` = ? AND `lvl_miner` = ?;";
                             Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id'], $user['lvl_miner']]);
-                            $HaveNewLevelMiner .= "<tr>";
-                            $HaveNewLevelMiner .= "<th colspan=\"4\"><a href=\"index.php?page=officers\">" . $lang['Have_new_level_miner'] . "</a></th>";
+                            $newLevelMiner = true;
                         }
                         if ($XPRaid >= $XpRaidUp) {
                             $QryUpdateUser = "UPDATE {{table}} SET ";
@@ -168,8 +167,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
                             $QryUpdateUser .= "`id` = ? AND `lvl_raid` = ?;";
                             Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id'], $user['lvl_raid']]);
-                            $HaveNewLevelRaid  .= "<tr>";
-                            $HaveNewLevelRaid  .= "<th colspan=\"4\"><a href=\"index.php?page=officers\">" . $lang['Have_new_level_raid'] . "</a></th>";
+                            $newLevelRaid = true;
                         }
                     }
                     // -----------------------------------------------------------------------------------------------
@@ -189,13 +187,16 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $time = $impactTime - $now;
                             $target = '[' . $FleetRow['fleet_end_galaxy'] . ':' . $FleetRow['fleet_end_system'] . ':' . $FleetRow['fleet_end_planet'] . ']';
                             $origin = '[' . $FleetRow['fleet_start_galaxy'] . ':' . $FleetRow['fleet_start_system'] . ':' . $FleetRow['fleet_start_planet'] . ']';
-                            $fpage[$impactTime] = Countdown::script("fm", $missileRecord, $time, true)
-                                . "<tr><th><div id=\"bxxfm{$missileRecord}\" class=\"z\"></div><font color=\"lime\">" . gmdate("H:i:s", $impactTime + 3600) . "</font> </th><th colspan=\"3\"><font color=\"#0099FF\">"
-                                . sprintf($lang['ov_missile_attack'], (int) $FleetRow['fleet_array'], Html::escape($FleetRow['origin_name'] ?? '')) . ' '
-                                . '<a href="index.php?page=galaxy&mode=3&galaxy=' . $FleetRow['fleet_start_galaxy'] . '&system=' . $FleetRow['fleet_start_system'] . '&planet=' . $FleetRow['fleet_start_planet'] . '">' . $origin . '</a>'
-                                . $lang['ov_missiles_arrive'] . Html::escape($FleetRow['target_name'] ?? '') . ' '
-                                . '<a href="index.php?page=galaxy&mode=3&galaxy=' . $FleetRow['fleet_end_galaxy'] . '&system=' . $FleetRow['fleet_end_system'] . '&planet=' . $FleetRow['fleet_end_planet'] . '">' . $target . '</a>'
-                                . '</font>' . Countdown::script("fm", $missileRecord, $time, false) . "</th>";
+                            $fpage[$impactTime] = Template::render('overview_missile', [
+                                'record' => $missileRecord,
+                                'impact' => gmdate("H:i:s", $impactTime + 3600),
+                                'attack' => sprintf($lang['ov_missile_attack'], (int) $FleetRow['fleet_array'], Html::escape($FleetRow['origin_name'] ?? '')),
+                                'arrive' => $lang['ov_missiles_arrive'],
+                                'target_name' => $FleetRow['target_name'] ?? '',
+                                'from_galaxy' => $FleetRow['fleet_start_galaxy'], 'from_system' => $FleetRow['fleet_start_system'], 'from_planet' => $FleetRow['fleet_start_planet'],
+                                'to_galaxy' => $FleetRow['fleet_end_galaxy'], 'to_system' => $FleetRow['fleet_end_system'], 'to_planet' => $FleetRow['fleet_end_planet'],
+                                'countdown' => Countdown::script("fm", $missileRecord, $time, false),
+                            ]);
                             continue;
                         }
                         if ($FleetRow['fleet_owner'] != $user['id']) {
@@ -237,45 +238,28 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     // -----------------------------------------------------------------------------------------------
                     // --- Planet list ----------------------------------------------------------
                     // Planetes ...
-                    // Other planets (no moons), in the order chosen in the options.
-                    $Column = 1;
-                    $AllPlanets = "<tr>";
+                    // Other planets (no moons), in the order chosen in the options, two per row.
+                    $otherPlanets = [];
                     foreach (PlayerPlanets::sorted($user) as $UserPlanet) {
-                        //PlanetResourceUpdate ($user, $UserPlanet, time());
                         //TODO: Avoid updating every planet when rendering the list.
                         if ($UserPlanet["id"] != $user["current_planet"] && $UserPlanet['planet_type'] != 3) {
-                            $AllPlanets .= "<th>" . Html::escape($UserPlanet['name']) . "<br>";
-                            $AllPlanets .= "<a href=\"index.php?page=overview&cp=" . $UserPlanet['id'] . "&re=0\" title=\"" . Html::escape($UserPlanet['name']) . "\"><img src=\"" . DEFAULT_SKINPATH . "planeten/small/s_" . $UserPlanet['image'] . ".jpg\" height=\"50\" width=\"50\"></a><br>";
-                            $AllPlanets .= "<center>";
-
+                            $entry = ['id' => $UserPlanet['id'], 'name' => $UserPlanet['name'], 'image' => $UserPlanet['image'], 'build_name' => false];
                             if ($UserPlanet['b_building'] != 0) {
                                 BuildingQueue::update($UserPlanet, $user);
                                 if ($UserPlanet['b_building'] != 0) {
-                                    $BuildQueue = $UserPlanet['b_building_id'];
-                                    $QueueArray = explode (";", $BuildQueue);
-                                    $CurrentBuild = explode (",", $QueueArray[0]);
-                                    $BuildElement = $CurrentBuild[0];
-                                    $BuildLevel = $CurrentBuild[1];
-                                    $BuildRestTime = Format::duration((int) $CurrentBuild[3] - time());
-                                    $AllPlanets .= '' . $lang['tech'][$BuildElement] . ' (' . $BuildLevel . ')';
-                                    $AllPlanets .= "<br><font color=\"#7f7f7f\">(" . $BuildRestTime . ")</font>";
+                                    $CurrentBuild = explode(",", explode(";", $UserPlanet['b_building_id'])[0]);
+                                    $entry['build_name'] = $lang['tech'][$CurrentBuild[0]];
+                                    $entry['build_level'] = $CurrentBuild[1];
+                                    $entry['build_time'] = Format::duration((int) $CurrentBuild[3] - time());
                                 } else {
                                     PlanetFields::refresh($UserPlanet);
-                                    $AllPlanets .= $lang['Free'];
                                 }
-                            } else {
-                                $AllPlanets .= $lang['Free'];
                             }
-
-                            $AllPlanets .= "</center></th>";
-                            if ($Column <= 1) {
-                                $Column++;
-                            } else {
-                                $AllPlanets .= "</tr><tr>";
-                                $Column = 1;
-                            }
+                            $otherPlanets[] = $entry;
                         }
                     }
+                    // A row ends after its second planet.
+                    $planetRows = array_map(static fn (array $pair): array => ['planets' => $pair, 'more' => count($pair) === 2], array_chunk($otherPlanets, 2));
                     // -----------------------------------------------------------------------------------------------
                     // -----------------------------------------------------------------------------------------------
                     $parse = $lang;
@@ -298,16 +282,19 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                         // Absolute address of the banner, for forum signatures.
                         $directory = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
                         $BannerURL = ($_SERVER['REQUEST_SCHEME'] ?? 'http') . '://' . $_SERVER['HTTP_HOST'] . $directory . '/index.php?page=banner&universe=' . \Xmke\Xnova\Core\Universe::id() . '&id=' . (int) $user['id'];
-                        $parse['bannerframe'] = "<th colspan=\"4\"><img src=\"index.php?page=banner&amp;universe=" . \Xmke\Xnova\Core\Universe::id() . "&amp;id=".(int) $user['id']."\"><br>".$lang['InfoBanner']."<br><input name=\"bannerlink\" type=\"text\" id=\"bannerlink\" value=\"[img]".Html::escape($BannerURL)."[/img]\" size=\"62\"></th></tr>";
+                        $parse['banner_url'] = $BannerURL;
+                        $parse['universe'] = \Xmke\Xnova\Core\Universe::id();
+                        $parse['user_id'] = (int) $user['id'];
                     }else{
-                        $parse['bannerframe'] = "";
+                        $parse['banner_url'] = false;
                     }
                     // --- Moon display ---------------------------------------------------------
                     if ($moonRecord !== null) {
-                        $parse['moon_img'] = "<a href=\"index.php?page=overview&cp=" . $moonRecord['id'] . "&re=0\" title=\"" . Html::escape($moonRecord['name']) . "\"><img src=\"" . DEFAULT_SKINPATH . "planeten/" . $moonRecord['image'] . ".jpg\" height=\"50\" width=\"50\"></a>";
+                        $parse['moon_id'] = $moonRecord['id'];
+                        $parse['moon_image'] = $moonRecord['image'];
                         $parse['moon'] = $moonRecord['name'];
                     } else {
-                        $parse['moon_img'] = "";
+                        $parse['moon_id'] = false;
                         $parse['moon'] = "";
                     }
                     // Moon END
@@ -337,17 +324,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     //TODO: Review this branch.
                     $parse['user_rank'] = isset($StatRecord) && isset($StatRecord['total_rank']) ? $StatRecord['total_rank'] : 1;
                     if(isset($StatRecord) && isset($StatRecord['total_old_rank']) && isset($StatRecord['total_rank'])){
-                        $rankChange = $StatRecord['total_old_rank'] - $StatRecord['total_rank'];
-                        if ($rankChange >= 1) {
-                            $parse['ile'] = "<font color=lime>+" . $rankChange . "</font>";
-                        } elseif ($rankChange < 0) {
-                            $parse['ile'] = "<font color=red>-" . $rankChange . "</font>";
-                        } elseif ($rankChange == 0) {
-                            $parse['ile'] = "<font color=lightblue>" . $rankChange . "</font>";
-                        }
                         $parse['u_user_rank'] = $StatRecord['total_rank'];
                     }else{
-                        $parse['ile'] = 0;
                         $parse['u_user_rank'] = 1;
                     }
 
@@ -367,11 +345,10 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
 
 
                     $parse['energy_used'] = $planetrow["energy_max"] - $planetrow["energy_used"];
-                    $parse['Have_new_level_miner'] = $HaveNewLevelMiner;
-                    $parse['Have_new_level_raid'] = $HaveNewLevelRaid;
-                    $parse['time'] = "<div id=\"dateheure\"></div>";
+                    $parse['new_level_miner'] = $newLevelMiner;
+                    $parse['new_level_raid'] = $newLevelRaid;
                     $parse['planet_image'] = $planetrow['image'];
-                    $parse['anothers_planets'] = $AllPlanets;
+                    $parse['planet_rows'] = $planetRows;
                     $parse['max_users'] = $game_config['users_amount'];
 
                     $parse['metal_debris'] = Format::number($planetrow['metal_debris']);
@@ -388,18 +365,18 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                             $CurrBuild = explode (",", $BuildQueue[0]);
                             $RestTime = $planetrow['b_building'] - time();
                             $PlanetID = $planetrow['id'];
-                            $Build = BuildingQueueView::script("overview", $lang);
-                            $Build .= $lang['tech'][$CurrBuild[0]] . ' (' . ($CurrBuild[1]) . ')';
-                            $Build .= "<br /><div id=\"blc\" class=\"z\"><span id=\"blc-time\">" . Format::duration($RestTime) . "</span><br>"
-                                . BuildingQueueView::actionForm('cancel', 1, $lang['DelFirstQueue'], 'blc-cancel') . "</div>"
-                                . "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">startBuildCountdown(" . (int) $RestTime . ");</script>\n";
-
-                            $parse['building'] = $Build;
+                            $parse['building'] = true;
+                            $parse['building_script'] = BuildingQueueView::script("overview", $lang);
+                            $parse['building_name'] = $lang['tech'][$CurrBuild[0]];
+                            $parse['building_level'] = $CurrBuild[1];
+                            $parse['building_duration'] = Format::duration($RestTime);
+                            $parse['building_seconds'] = (int) $RestTime;
+                            $parse['building_form'] = BuildingQueueView::actionForm('cancel', 1, $lang['DelFirstQueue'], 'blc-cancel');
                         } else {
-                            $parse['building'] = $lang['Free'];
+                            $parse['building'] = false;
                         }
                     } else {
-                        $parse['building'] = $lang['Free'];
+                        $parse['building'] = false;
                     }
                     $parse['NumberMembersOnline'] = max(1, (int) ($StatRecord['online_players'] ?? 1));
 

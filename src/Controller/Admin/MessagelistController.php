@@ -86,26 +86,14 @@ final class MessagelistController implements \Xmke\Xnova\Http\Controller
         		$parse['mlst_data_pagemax'] = $MaxPage;
         		$parse['mlst_data_sele']    = $Selected;
 
-        		$parse['mlst_data_types']  = "<option value=\"0\"".  (($Selected == "0")  ? " SELECTED" : "") .">". $lang['mlst_mess_typ__0'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"1\"".  (($Selected == "1")  ? " SELECTED" : "") .">". $lang['mlst_mess_typ__1'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"2\"".  (($Selected == "2")  ? " SELECTED" : "") .">". $lang['mlst_mess_typ__2'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"3\"".  (($Selected == "3")  ? " SELECTED" : "") .">". $lang['mlst_mess_typ__3'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"4\"".  (($Selected == "4")  ? " SELECTED" : "") .">". $lang['mlst_mess_typ__4'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"5\"".  (($Selected == "5")  ? " SELECTED" : "") .">". $lang['mlst_mess_typ__5'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"15\"". (($Selected == "15") ? " SELECTED" : "") .">". $lang['mlst_mess_typ_15'] ."</option>";
-        		$parse['mlst_data_types'] .= "<option value=\"99\"". (($Selected == "99") ? " SELECTED" : "") .">". $lang['mlst_mess_typ_99'] ."</option>";
-
-        		$parse['mlst_data_pages']  = "";
-        		for ( $cPage = 1; $cPage <= $MaxPage; $cPage++ ) {
-        			$parse['mlst_data_pages'] .= "<option value=\"".$cPage."\"".  (($ViewPage == $cPage)  ? " SELECTED" : "") .">". $cPage ."/". $MaxPage ."</option>";
+        		$parse['mlst_types'] = [];
+        		foreach ([0, 1, 2, 3, 4, 5, 15, 99] as $type) {
+        			$parse['mlst_types'][] = ['value' => $type, 'label' => $lang[str_replace(' ', '_', sprintf('mlst_mess_typ_%2s', $type))], 'selected' => $Selected == $type];
         		}
-
-        		$parse['mlst_scpt']  = "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
-        		$parse['mlst_scpt'] .= "function f(target_url, win_name) {\n";
-        		$parse['mlst_scpt'] .= "var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');\n";
-        		$parse['mlst_scpt'] .= "new_win.focus();\n";
-        		$parse['mlst_scpt'] .= "}\n";
-        		$parse['mlst_scpt'] .= "</script>\n";
+        		$parse['mlst_pages'] = [];
+        		for ( $cPage = 1; $cPage <= $MaxPage; $cPage++ ) {
+        			$parse['mlst_pages'][] = ['value' => $cPage, 'max' => $MaxPage, 'selected' => $ViewPage == $cPage];
+        		}
 
         		$parse['mlst_data_rows'] = "";
         		$parse['mlst_title'] = $lang['mlst_title'];

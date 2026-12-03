@@ -14,7 +14,7 @@
 		<th>{{adm_er_delete}}</th>
 	</tr></thead>
 	<tbody>
-{{{errors_list}}}
+{{#errors}}<tr><td>{{id}}</td><td class="adm-bad">{{type}}</td><td class="adm-nowrap">{{date}}</td><td><form method="post" action="index.php?page=admin/errors"><button type="submit" class="adm-btn-danger" name="delete" value="{{id}}">{{adm_er_delete}}</button></form></td></tr><tr><td colspan="4" class="adm-left adm-mono">{{#text}}{{#br}}<br />{{/br}}{{text}}{{/text}}</td></tr>{{/errors}}
 {{^errors_count}}<tr><td colspan="4" class="adm-table-empty">-</td></tr>{{/errors_count}}
 	</tbody>
 	</table>

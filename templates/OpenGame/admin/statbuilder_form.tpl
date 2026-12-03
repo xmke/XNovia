@@ -1,0 +1,1 @@
+<form method="post" action="index.php?page=admin/statbuilder"><p>{{{adm_stat_explain}}}</p><input type="submit" class="adm-btn-primary" value="{{adm_stat_run}}"></form>

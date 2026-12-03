@@ -24,26 +24,9 @@ final class CombatReportController implements \Xmke\Xnova\Http\Controller
         	if (($reportRow["id_owner1"] == $user["id"]) or
         		($reportRow["id_owner2"] == $user["id"]) or
         		 $open) {
-        		$Page  = "<html>";
-        		$Page .= "<head>";
-        		$Page .= "<link rel=\"stylesheet\" type=\"text/css\" href=\"" . DEFAULT_SKINPATH . "formate.css\">";
-        		$Page .= "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\" />";
-        		$Page .= "</head>";
-        		$Page .= "<body>";
-        		$Page .= "<center>";
-        		$Page .= "<table width=\"99%\">";
-        		$Page .= "<tr>";
-        		if (($reportRow["id_owner1"] == $user["id"]) and
-        			($reportRow["attacker_destroyed"] == 1)) {
-        			$Page .= "<td>" . $lang['cr_attacker_lost'] . "</td>";
-        					} else {
-        			$Page .= "<td>". stripslashes($reportRow["report"] ?? '') ."</td>";
-        		}
-        		$Page .= "</tr>";
-        		$Page .= "</table>";
-        		$Page .= "</center>";
-        		$Page .= "</body>";
-        		$Page .= "</html>";
+        		// The attacker destroyed at once only learns that he lost.
+        		$lost = $reportRow["id_owner1"] == $user["id"] && $reportRow["attacker_destroyed"] == 1;
+        		$Page = \Xmke\Xnova\View\Template::render('combat_report_page', ['report' => $lost ? $lang['cr_attacker_lost'] : stripslashes($reportRow["report"] ?? '')]);
 
         		echo $Page;
         	}

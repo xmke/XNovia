@@ -20,18 +20,20 @@ final class CostText
     {
         global $lang;
 
-        $text = $lang['Requires'] . ': ';
+        $costs = [];
         foreach (self::nonZeroCosts($user, $planet, $element, $incremental) as $resource => $cost) {
             $available = (float) ($planet[$resource] ?? 0);
-            $text .= self::label($resource) . ': ';
-            if ($cost > $available) {
-                $text .= '<b style="color:red;"> <t title="-' . Format::number($cost - $available) . '">'
-                    . '<span class="noresources">' . Format::number($cost) . '</span></t></b> ';
-            } else {
-                $text .= '<b style="color:lime;"> <span class="noresources">' . Format::number($cost) . '</span></b> ';
-            }
+            $costs[] = [
+                'label' => self::label($resource),
+                'amount' => Format::number($cost),
+                'missing' => $cost > $available ? Format::number($cost - $available) : false,
+            ];
         }
-        return $text . self::savings($user, $planet, $element, $incremental);
+        return Template::render('cost_price', [
+            'Requires' => $lang['Requires'],
+            'costs' => $costs,
+            'savings' => self::savings($user, $planet, $element, $incremental),
+        ]);
     }
 
     /**
@@ -46,14 +48,14 @@ final class CostText
             return '';
         }
         $value = ElementCost::cost($user, $planet, $element, $incremental);
-        $text = '';
+        $saved = [];
         foreach (self::nonZeroCosts($user, $planet, $element, $incremental) as $resource => $cost) {
-            $saved = (float) ($value[$resource] ?? 0) - $cost;
-            if ($saved > 0) {
-                $text .= self::label($resource) . ': <b style="color:#ffd700;">' . Format::number($saved) . '</b> ';
+            $amount = (float) ($value[$resource] ?? 0) - $cost;
+            if ($amount > 0) {
+                $saved[] = ['label' => self::label($resource), 'amount' => Format::number($amount)];
             }
         }
-        return $text === '' ? '' : '<br><span class="xn-sale-savings">' . $lang['sale_savings'] . ': ' . $text . '</span>';
+        return $saved === [] ? '' : Template::render('cost_savings', ['sale_savings' => $lang['sale_savings'], 'saved' => $saved]);
     }
 
     /**
@@ -63,13 +65,16 @@ final class CostText
     {
         global $lang;
 
-        $text = '<br><font color="#7f7f7f">' . $lang['Rest_ress'] . ': ';
+        $rests = [];
         foreach (self::nonZeroCosts($user, $planet, $element, $incremental) as $resource => $cost) {
             $rest = (float) ($planet[$resource] ?? 0) - $cost;
-            $color = $rest < 0 ? 'rgb(127, 95, 96)' : 'rgb(95, 127, 108)';
-            $text .= self::label($resource) . ': <b style="color: ' . $color . ';">' . Format::number($rest) . '</b> ';
+            $rests[] = [
+                'label' => self::label($resource),
+                'color' => $rest < 0 ? 'rgb(127, 95, 96)' : 'rgb(95, 127, 108)',
+                'amount' => Format::number($rest),
+            ];
         }
-        return $text . '</font>';
+        return Template::render('cost_remaining', ['Rest_ress' => $lang['Rest_ress'], 'rests' => $rests]);
     }
 
     /**
@@ -96,22 +101,30 @@ final class CostText
         $delta = abs($next - $at($level));
         if ($next < 0) {
             $free = (float) ($planet['energy_max'] ?? 0) + (float) ($planet['energy_used'] ?? 0);
-            $color = $delta > $free ? 'red' : 'lime';
-            return '<br>' . $lang['EnergyNeeded'] . ': <b style="color:' . $color . ';">' . Format::number(-$next)
-                . '</b> (+' . Format::number($delta) . ')';
+            return Template::render('cost_energy', [
+                'label' => $lang['EnergyNeeded'],
+                'color' => $delta > $free ? 'red' : 'lime',
+                'amount' => Format::number(-$next),
+                'delta' => Format::number($delta),
+            ]);
         }
-        return '<br>' . $lang['EnergyProduced'] . ': <b style="color:lime;">' . Format::number($next)
-            . '</b> (+' . Format::number($delta) . ')';
+        return Template::render('cost_energy', [
+            'label' => $lang['EnergyProduced'],
+            'color' => 'lime',
+            'amount' => Format::number($next),
+            'delta' => Format::number($delta),
+        ]);
     }
 
-    /** @return array<string, float> */
     /** "Construction time: ..." line shown under a building, research, ship or defense. */
     public static function buildTime(int|float $seconds): string
     {
         global $lang;
 
-        return '<br>' . $lang['ConstructionTime'] . ': ' . Format::duration($seconds);
+        return Template::render('build_time', ['ConstructionTime' => $lang['ConstructionTime'], 'duration' => Format::duration($seconds)]);
     }
+
+    /** @return array<string, float> */
 
     private static function nonZeroCosts(array $user, array $planet, int $element, bool $incremental): array
     {

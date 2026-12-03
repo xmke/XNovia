@@ -68,7 +68,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
                 Html::escape((string) $row['name']) . ((int) $row['planet_type'] === 3 ? ' ☾' : ''),
                 sprintf('[%d:%d:%d]', $row['galaxy'], $row['system'], $row['planet']),
                 GmView::playerLink((int) $row['id_owner'], (string) ($row['username'] ?? '')),
-                '<a href="index.php?page=admin/editor&amp;planet=' . (int) $row['id'] . '">' . Html::escape($lang['gm_edit']) . '</a>',
+                GmView::link('index.php?page=admin/editor&planet=' . (int) $row['id'], $lang['gm_edit']),
             ], Database::fetchAll(
                 "SELECT p.id, p.name, p.galaxy, p.system, p.planet, p.planet_type, p.id_owner, u.username FROM {{table}}planets AS p
                  LEFT JOIN {{table}}users AS u ON u.id = p.id_owner AND u.universe_id = p.universe_id
@@ -77,7 +77,7 @@ final class SearchController implements \Xmke\Xnova\Http\Controller
             )), [$lang['gm_planet'], $lang['adm_pg_position'], $lang['adm_pg_owner'], '']);
 
             $sections[] = $this->section($lang['gm_search_alliances'], array_map(static fn (array $row): array => [
-                '<a href="index.php?page=admin/alliances&amp;id=' . (int) $row['id'] . '">' . Html::escape((string) $row['ally_name']) . '</a>',
+                GmView::link('index.php?page=admin/alliances&id=' . (int) $row['id'], (string) $row['ally_name']),
                 Html::escape((string) $row['ally_tag']),
                 Format::number($row['members']),
             ], Database::fetchAll(

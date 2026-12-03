@@ -52,11 +52,11 @@ final class Format
 
     public static function red(string|int|float $text): string
     {
-        return '<font color="#FF0000">' . $text . '</font>';
+        return \Xmke\Xnova\View\Template::render('colored_text', ['color' => '#FF0000', 'text' => (string) $text]);
     }
 
     public static function green(string|int|float $text): string
     {
-        return '<font color="#00FF00">' . $text . '</font>';
+        return \Xmke\Xnova\View\Template::render('colored_text', ['color' => '#00FF00', 'text' => (string) $text]);
     }
 }

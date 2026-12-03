@@ -1,0 +1,1 @@
+{{name}} <a href="index.php?page=messages&amp;mode=write&amp;id={{id}}"><img src="{{skin_path}}img/m.gif" alt="{{label}}" title="{{label}}" border="0"></a>

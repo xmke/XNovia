@@ -7,7 +7,6 @@ namespace Xmke\Xnova\Admin;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Mailbox;
-use Xmke\Xnova\View\Html;
 
 /**
  * Support tickets and reports of the players: open (a player writes), answered (the staff
@@ -81,7 +80,7 @@ final class Tickets
              WHERE u.universe_id = {{universe}} AND u.id = ?", '', [$userId]
         );
         $strings = Language::strings($language, ['support']);
-        $link = '<a href="index.php?page=support&amp;id=' . $ticketId . '">' . Html::escape($subject) . '</a>';
+        $link = \Xmke\Xnova\View\Template::render('support_ticket_link', ['id' => $ticketId, 'subject' => $subject]);
         Mailbox::send($userId, 0, time(), 97, (string) ($strings['support_notify_from'] ?? 'Support'), (string) ($strings['support_notify_subject'] ?? 'Support'),
             sprintf((string) ($strings['support_notify_text'] ?? '%s'), $link));
     }

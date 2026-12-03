@@ -6,7 +6,6 @@ namespace Xmke\Xnova\Admin;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
-use Xmke\Xnova\View\Html;
 
 /**
  * Events of the calendar: while an event runs, a setting of the universe is multiplied for
@@ -62,12 +61,12 @@ final class GameEvents
             return '';
         }
         Language::load('announcements');
-        $html = '';
+        $items = [];
         foreach ($events as $event) {
             $text = sprintf($lang['news_event_' . $event['type']] ?? '%s', rtrim(rtrim(number_format((float) $event['factor'], 2, ',', ''), '0'), ','), date('d/m/Y H:i', (int) $event['ends_at']));
-            $html .= '<div class="xn-news is-event"><strong>' . Html::escape((string) ($event['title'] !== '' ? $event['title'] : ($lang['news_event'] ?? ''))) . '</strong><br>' . Html::escape($text) . '</div>';
+            $items[] = ['level' => 'event', 'title' => (string) ($event['title'] !== '' ? $event['title'] : ($lang['news_event'] ?? '')), 'title_br' => true, 'lines' => [['text' => $text, 'br' => false]]];
         }
-        return $html;
+        return \Xmke\Xnova\View\Template::render('news_items', ['items' => $items]);
     }
 
     public static function clampFactor(mixed $value): float

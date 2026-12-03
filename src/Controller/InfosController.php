@@ -11,7 +11,6 @@ use PDO;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\JumpGate;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Links;
 use Xmke\Xnova\Security\Csrf;
@@ -100,112 +99,86 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     	global $resource;
     	$QrySelectMoons  = "SELECT id, `galaxy`, `system`, planet, name, jump_gate, last_jump_time FROM {{table}} WHERE universe_id = {{universe}} AND `planet_type` = '3' AND `id_owner` = ?;";
     	$MoonList        = Database::query($QrySelectMoons, 'planets', [$CurrentUser['id']]);
-    	$Combo           = "";
+    	$moons           = [];
     	while ( $CurMoon = $MoonList->fetch(PDO::FETCH_ASSOC) ) {
-    		if ( $CurMoon['id'] != $CurrentPlanet['id'] ) {
-    			$RestString = JumpGate::nextJumpWait( $CurMoon );
-    			if ( $CurMoon[$resource[43]] >= 1) {
-    				$Combo .= "<option value=\"". $CurMoon['id'] ."\">[". $CurMoon['galaxy'] .":". $CurMoon['system'] .":". $CurMoon['planet'] ."] ". Html::escape($CurMoon['name']) . $RestString['string'] ."</option>\n";
-    			}
+    		if ( $CurMoon['id'] != $CurrentPlanet['id'] && $CurMoon[$resource[43]] >= 1 ) {
+    			$moons[] = [
+    				'id' => $CurMoon['id'],
+    				'galaxy' => $CurMoon['galaxy'],
+    				'system' => $CurMoon['system'],
+    				'planet' => $CurMoon['planet'],
+    				'name' => $CurMoon['name'],
+    				'wait' => JumpGate::nextJumpWait( $CurMoon )['string'],
+    			];
     		}
     	}
-    	return $Combo;
+    	return $moons;
     }
 
-    private static function ShowProductionTable($CurrentUser, $CurrentPlanet, $BuildID, $Template) {
-    	global $ProdGrid, $resource, $game_config, $MustacheEngine;
+    /**
+     * Rows of the production table (template info_table_rows); $columns: need (two consumption
+     * columns), range (sensor phalanx).
+     */
+    private static function ShowProductionTable($CurrentUser, $CurrentPlanet, $BuildID, array $columns) {
+    	global $ProdGrid, $resource, $game_config;
 
     	$BuildLevelFactor = $CurrentPlanet[$resource[$BuildID] . "_percent"] ?? 0;
     	$BuildTemp        = $CurrentPlanet[ 'temp_max' ];
     	$CurrentBuildtLvl = $CurrentPlanet[ $resource[$BuildID] ];
+    	$production       = static fn (string $type, int $level): float => $type === 'energy'
+    		? (floor(($ProdGrid[$BuildID]['formula']['energy'] ?? static fn (): float => 0.0)($level, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * (float) ( $game_config['energy_multiplier'] ?? 1 )) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)))
+    		: (floor(($ProdGrid[$BuildID]['formula'][$type] ?? static fn (): float => 0.0)($level, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist'] * 0.05)));
+    	$prodAt           = static fn (int $level): array => [1 => $production('metal', $level), 2 => $production('crystal', $level), 3 => $production('deuterium', $level), 4 => $production('energy', $level)];
 
-    	$BuildLevel       = ($CurrentBuildtLvl > 0) ? $CurrentBuildtLvl : 1;
-    	$Prod[1]          = (floor(($ProdGrid[$BuildID]['formula']['metal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0))     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-    	$Prod[2]          = (floor(($ProdGrid[$BuildID]['formula']['crystal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0))   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-    	$Prod[3]          = (floor(($ProdGrid[$BuildID]['formula']['deuterium'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-    	$Prod[4]          = (floor(($ProdGrid[$BuildID]['formula']['energy'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * (float) ( $game_config['energy_multiplier'] ?? 1 )) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
-    	$BuildLevel       = "";
-
+    	$Prod             = $prodAt(($CurrentBuildtLvl > 0) ? (int) $CurrentBuildtLvl : 1);
     	$ActualProd       = floor($Prod[$BuildID] ?? 0);
-    	if ($BuildID != 12) {
-    		$ActualNeed       = floor($Prod[4]);
-    	} else {
-    		$ActualNeed       = floor($Prod[3]);
-    	}
+    	$ActualNeed       = $BuildID != 12 ? floor($Prod[4]) : floor($Prod[3]);
 
-    	$BuildStartLvl    = $CurrentBuildtLvl - 2;
-    	if ($BuildStartLvl < 1) {
-    		$BuildStartLvl = 1;
-    	}
-    	$Table     = "";
+    	$BuildStartLvl    = max(1, $CurrentBuildtLvl - 2);
+    	$rows      = [];
     	$ProdFirst = 0;
     	for ( $BuildLevel = $BuildStartLvl; $BuildLevel < $BuildStartLvl + 10; $BuildLevel++ ) {
+    		$bloc = $columns + ['level' => $BuildLevel, 'current' => $CurrentBuildtLvl == $BuildLevel];
     		if ($BuildID != 42) {
-    			$Prod[1] = (floor(($ProdGrid[$BuildID]['formula']['metal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0))     * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-    			$Prod[2] = (floor(($ProdGrid[$BuildID]['formula']['crystal'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0))   * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-    			$Prod[3] = (floor(($ProdGrid[$BuildID]['formula']['deuterium'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * $game_config['resource_multiplier']) * (1 + ($CurrentUser['rpg_geologist']  * 0.05)));
-    			$Prod[4] = (floor(($ProdGrid[$BuildID]['formula']['energy'] ?? static fn (): float => 0.0)($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * (float) ( $game_config['energy_multiplier'] ?? 1 )) * (1 + ($CurrentUser['rpg_engineer'] * 0.05)));
-
-    			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
-    			if ($ProdFirst > 0) {
-    				if ($BuildID != 12) {
-    					$bloc['build_gain']      = "<font color=\"lime\">(". Format::number(floor($Prod[$BuildID] - $ProdFirst)) .")</font>";
-    				} else {
-    					$bloc['build_gain']      = "<font color=\"lime\">(". Format::number(floor($Prod[4] - $ProdFirst)) .")</font>";
-    				}
-    			} else {
-    				$bloc['build_gain']      = "";
-    			}
-    			if ($BuildID != 12) {
-    				$bloc['build_prod']      = Format::number(floor($Prod[$BuildID] ?? 0));
-    				$bloc['build_prod_diff'] = Format::signed( Format::number(floor($Prod[$BuildID] - $ActualProd)) );
-    				$bloc['build_need']      = Format::signed( Format::number(floor($Prod[4])) );
-    				$bloc['build_need_diff'] = Format::signed( Format::number(floor($Prod[4] - $ActualNeed)) );
-    			} else {
-    				$bloc['build_prod']      = Format::number(floor($Prod[4]));
-    				$bloc['build_prod_diff'] = Format::signed( Format::number(floor($Prod[4] - $ActualProd)) );
-    				$bloc['build_need']      = Format::signed( Format::number(floor($Prod[3])) );
-    				$bloc['build_need_diff'] = Format::signed( Format::number(floor($Prod[3] - $ActualNeed)) );
-    			}
+    			$Prod = $prodAt((int) $BuildLevel);
+    			// The fusion plant makes energy and uses deuterium.
+    			$made = $BuildID != 12 ? ($Prod[$BuildID] ?? 0) : $Prod[4];
+    			$used = $BuildID != 12 ? $Prod[4] : $Prod[3];
+    			$bloc['has_gain']        = $ProdFirst > 0;
+    			$bloc['build_gain']      = Format::number(floor($made - $ProdFirst));
+    			$bloc['build_prod']      = Format::number(floor($made));
+    			$bloc['build_prod_diff'] = Format::signed( Format::number(floor($made - $ActualProd)) );
+    			$bloc['build_need']      = Format::signed( Format::number(floor($used)) );
+    			$bloc['build_need_diff'] = Format::signed( Format::number(floor($used - $ActualNeed)) );
     			if ($ProdFirst == 0) {
-    				if ($BuildID != 12) {
-    					$ProdFirst = floor($Prod[$BuildID] ?? 0);
-    				} else {
-    					$ProdFirst = floor($Prod[4]);
-    				}
+    				$ProdFirst = floor($made);
     			}
     		} else {
     			// Sensor phalanx special case
-    			$bloc['build_lvl']       = ($CurrentBuildtLvl == $BuildLevel) ? "<font color=\"#ff0000\">".$BuildLevel."</font>" : $BuildLevel;
     			$bloc['build_range']     = ($BuildLevel * $BuildLevel) - 1;
     		}
-    		$Table    .= $MustacheEngine->render($Template, $bloc);
+    		$rows[] = $bloc;
     	}
 
-    	return $Table;
+    	return Template::render('info_table_rows', ['rows' => $rows]);
     }
 
-    private static function ShowRapidFireTo($BuildID) {
+    /** Rapid fire of the unit against others, then of others against it. */
+    private static function ShowRapidFire($BuildID) {
     	global $lang, $CombatCaps;
-    	$ResultString = "";
+
+    	$to = [];
+    	$from = [];
     	for ($Type = 200; $Type < 500; $Type++) {
+    		$name = $lang['tech'][$Type] ?? $lang['info'][$Type]['name'] ?? (string) $Type;
     		if (($CombatCaps[$BuildID]['sd'][$Type] ?? 0) > 1) {
-    			$ResultString .= $lang['nfo_rf_again']. " ". ($lang['tech'][$Type] ?? $lang['info'][$Type]['name'] ?? (string) $Type) ." <font color=\"#00ff00\">".$CombatCaps[$BuildID]['sd'][$Type]."</font><br>";
+    			$to[] = ['name' => $name, 'value' => $CombatCaps[$BuildID]['sd'][$Type]];
     		}
-    	}
-    	return $ResultString;
-    }
-
-    private static function ShowRapidFireFrom($BuildID) {
-    	global $lang, $CombatCaps;
-
-    	$ResultString = "";
-    	for ($Type = 200; $Type < 500; $Type++) {
     		if (($CombatCaps[$Type]['sd'][$BuildID] ?? 0) > 1) {
-    			$ResultString .= $lang['nfo_rf_from']. " ". ($lang['tech'][$Type] ?? $lang['info'][$Type]['name'] ?? (string) $Type) ." <font color=\"#ff0000\">".$CombatCaps[$Type]['sd'][$BuildID]."</font><br>";
+    			$from[] = ['name' => $name, 'value' => $CombatCaps[$Type]['sd'][$BuildID]];
     		}
     	}
-    	return $ResultString;
+    	return Template::render('info_rapid_fire', ['to' => $to, 'from' => $from, 'nfo_rf_again' => $lang['nfo_rf_again'], 'nfo_rf_from' => $lang['nfo_rf_from']]);
     }
 
     private static function ShowBuildingInfoPage($CurrentUser, $CurrentPlanet, $BuildID) {
@@ -216,7 +189,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     	$PageTPL              = Template::get('info_buildings_general');
     	$GateTPL              = '';
     	$DestroyTPL           = '';
-    	$TableHeadTPL         = '';
+    	$TableColumns         = null;
 
     	$parse                = $lang;
     	// Base data.
@@ -228,20 +201,17 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     		// Mines.
     		$PageTPL              = Template::get('info_buildings_table');
     		$DestroyTPL           = Template::get('info_buildings_destroy');
-    		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_p_hour}}}</td><td class=\"c\">{{{nfo_difference}}}</td><td class=\"c\">{{{nfo_used_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
-    		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_prod}}} {{{build_gain}}}</th><th>{{{build_prod_diff}}}</th><th>{{{build_need}}}</th><th>{{{build_need_diff}}}</th></tr>";
+    		$TableColumns         = ['need' => true];
     	} elseif ($BuildID ==   4) {
     		// Centrale Solaire
     		$PageTPL              = Template::get('info_buildings_table');
     		$DestroyTPL           = Template::get('info_buildings_destroy');
-    		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
-    		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_prod}}} {{{build_gain}}}</th><th>{{{build_prod_diff}}}</th></tr>";
+    		$TableColumns         = ['energy' => true];
     	} elseif ($BuildID ==  12) {
     		// Centrale Fusion
     		$PageTPL              = Template::get('info_buildings_table');
     		$DestroyTPL           = Template::get('info_buildings_destroy');
-    		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_prod_energy}}}</td><td class=\"c\">{{{nfo_difference}}}</td><td class=\"c\">{{{nfo_used_deuter}}}</td><td class=\"c\">{{{nfo_difference}}}</td></tr>";
-    		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_prod}}} {{{build_gain}}}</th><th>{{{build_prod_diff}}}</th><th>{{{build_need}}}</th><th>{{{build_need_diff}}}</th></tr>";
+    		$TableColumns         = ['energy' => true, 'need' => true, 'deuterium' => true];
     	} elseif ($BuildID >=  14 && $BuildID <=  32) {
     		// Batiments Generaux
     		$PageTPL              = Template::get('info_buildings_general');
@@ -263,8 +233,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     	} elseif ($BuildID ==  42) {
     		// Phalange
     		$PageTPL              = Template::get('info_buildings_table');
-    		$TableHeadTPL         = "<tr><td class=\"c\">{{{nfo_level}}}</td><td class=\"c\">{{{nfo_range}}}</td></tr>";
-    		$TableTPL             = "<tr><th>{{{build_lvl}}}</th><th>{{{build_range}}}</th></tr>";
+    		$TableColumns         = ['range' => true];
     		$DestroyTPL           = Template::get('info_buildings_destroy');
     	} elseif ($BuildID ==  43) {
     		// Porte de Saut
@@ -278,8 +247,7 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     		// Fleet
     		$PageTPL              = Template::get('info_buildings_fleet');
     		$parse['element_typ'] = $lang['tech'][200];
-    		$parse['rf_info_to']  = self::ShowRapidFireTo ($BuildID);   // Rapid Fire vers
-    		$parse['rf_info_fr']  = self::ShowRapidFireFrom ($BuildID); // Rapid Fire de
+    		$parse['rapid_fire']  = self::ShowRapidFire($BuildID);
     		$parse['hull_pt']     = Format::number($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
     		$parse['shield_pt']   = Format::number($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
     		$parse['attack_pt']   = Format::number($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
@@ -287,18 +255,17 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     		$parse['base_speed']  = Format::number($pricelist[$BuildID]['speed']);    // Vitesse de base
     		$parse['base_conso']  = Format::number($pricelist[$BuildID]['consumption']);  // Consommation de base
     		if ($BuildID == 202) {
-    			$parse['upd_speed']   = "<font color=\"yellow\">(". Format::number($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
-    			$parse['upd_conso']   = "<font color=\"yellow\">(". Format::number($pricelist[$BuildID]['consumption2']) .")</font>"; // Consumption with upgraded drive
+    			$parse['upd_speed']   = Format::number($pricelist[$BuildID]['speed2']);       // Speed with upgraded drive
+    			$parse['upd_conso']   = Format::number($pricelist[$BuildID]['consumption2']); // Consumption with upgraded drive
     		} elseif ($BuildID == 211) {
-    			$parse['upd_speed']   = "<font color=\"yellow\">(". Format::number($pricelist[$BuildID]['speed2']) .")</font>";       // Speed with upgraded drive
+    			$parse['upd_speed']   = Format::number($pricelist[$BuildID]['speed2']);       // Speed with upgraded drive
     		}
     	} elseif ($BuildID >= 401 && $BuildID <= 408) {
     		// Defenses
     		$PageTPL              = Template::get('info_buildings_defense');
     		$parse['element_typ'] = $lang['tech'][400];
 
-    		$parse['rf_info_to']  = self::ShowRapidFireTo ($BuildID);   // Rapid Fire vers
-    		$parse['rf_info_fr']  = self::ShowRapidFireFrom ($BuildID); // Rapid Fire de
+    		$parse['rapid_fire']  = self::ShowRapidFire($BuildID);
     		$parse['hull_pt']     = Format::number($pricelist[$BuildID]['metal'] + $pricelist[$BuildID]['crystal']); // Points de Structure
     		$parse['shield_pt']   = Format::number($CombatCaps[$BuildID]['shield']);  // Points de Bouclier
     		$parse['attack_pt']   = Format::number($CombatCaps[$BuildID]['attack']);  // Points d'Attaque
@@ -315,9 +282,10 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     	}
 
     	// ---- Tableau d'evolution
-    	if ($TableHeadTPL != '') {
-    		$parse['table_head']  = $MustacheEngine->render($TableHeadTPL, $lang);
-    		$parse['table_data']  = self::ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $TableTPL);
+    	if ($TableColumns !== null) {
+    		$TableColumns       += ['need' => false, 'range' => false, 'energy' => false, 'deuterium' => false];
+    		$parse['table_head']  = Template::render('info_table_head', $TableColumns + $lang);
+    		$parse['table_data']  = self::ShowProductionTable ($CurrentUser, $CurrentPlanet, $BuildID, $TableColumns);
     	}
 
     	// Main page
@@ -327,15 +295,13 @@ final class InfosController implements \Xmke\Xnova\Http\Controller
     			$RestString               = JumpGate::nextJumpWait( $CurrentPlanet );
     			$parse['gate_start_link'] = Links::planet( $CurrentPlanet );
     			if ($RestString['value'] != 0) {
-    				$parse['gate_time_script'] = Countdown::script( "Gate", "1", $RestString['value'], true );
-    				$parse['gate_wait_time']   = "<div id=\"bxx". "Gate" . "1" ."\"></div>";
+    				$parse['gate_wait']        = true;
     				$parse['gate_script_go']   = Countdown::script( "Gate", "1", $RestString['value'], false );
     			} else {
-    				$parse['gate_time_script'] = "";
-    				$parse['gate_wait_time']   = "";
+    				$parse['gate_wait']        = false;
     				$parse['gate_script_go']   = "";
     			}
-    			$parse['gate_dest_moons'] = self::BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet );
+    			$parse['gate_moons']      = self::BuildJumpableMoonCombo ( $CurrentUser, $CurrentPlanet );
     			$parse['gate_fleet_rows'] = self::BuildFleetListRows ( $CurrentPlanet );
     			$page .= $MustacheEngine->render($GateTPL, $parse + ['csrf_token' => Csrf::token()]);
     		}

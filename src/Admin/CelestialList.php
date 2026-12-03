@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Admin;
 
 use Xmke\Xnova\Core\Database;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Template;
 
 /**
@@ -40,17 +39,19 @@ final class CelestialList
         $from = "FROM {{table}}planets AS p LEFT JOIN {{table}}users AS u ON u.id = p.id_owner WHERE {$where}";
         $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) {$from}", '', $params));
 
-        $rows = '';
+        $rows = [];
         foreach (Database::fetchAll("SELECT p.id, p.name, p.galaxy, p.system, p.planet, p.last_update, p.id_owner, u.username {$from}" . $list->orderBy() . $list->limit(), '', $params) as $row) {
-            $owner = $row['username'] === null
-                ? '<span class="adm-no">-</span>'
-                : GmView::playerLink((int) $row['id_owner'], (string) $row['username']);
-            $rows .= '<tr><td>' . (int) $row['id'] . '</td>'
-                . '<td class="adm-left">' . Html::escape($row['name']) . '</td>'
-                . '<td class="adm-left">' . $owner . '</td>'
-                . '<td><a href="index.php?page=galaxy&amp;mode=0&amp;galaxy=' . (int) $row['galaxy'] . '&amp;system=' . (int) $row['system'] . '">[' . (int) $row['galaxy'] . ':' . (int) $row['system'] . ':' . (int) $row['planet'] . ']</a></td>'
-                . '<td class="adm-nowrap">' . date('d/m/Y H:i:s', (int) $row['last_update']) . '</td></tr>';
+            $rows[] = [
+                'id' => (int) $row['id'],
+                'name' => $row['name'],
+                'owner' => $row['username'] === null ? false : GmView::playerLink((int) $row['id_owner'], (string) $row['username']),
+                'galaxy' => (int) $row['galaxy'],
+                'system' => (int) $row['system'],
+                'planet' => (int) $row['planet'],
+                'date' => date('d/m/Y H:i:s', (int) $row['last_update']),
+            ];
         }
+        $rows = Template::render('admin/celestial_rows', ['rows' => $rows]);
 
         return Template::render($template, $list->view() + ['rows' => $rows, 'search' => $search] + $lang);
     }

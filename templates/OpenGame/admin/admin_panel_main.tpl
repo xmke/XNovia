@@ -6,6 +6,6 @@
 </nav>
 <div class="adm-stack">
 {{{adm_sub_form1}}}
-{{{adm_sub_form2}}}
-{{{adm_sub_form3}}}
+{{{adm_sub_form2}}}{{#colonies}}<div class="adm-card adm-medium"><div class="adm-card-head"><h3>{{adm_colony}}</h3></div><table class="adm-table"><tbody>{{#list}}<tr><td>{{id}}</td><td>{{kind}}</td><td>[{{galaxy}}:{{system}}:{{planet}}]</td><td class="adm-left">{{name}}</td></tr>{{/list}}</tbody></table></div>{{/colonies}}
+{{#technologies}}<div class="adm-card adm-medium"><div class="adm-card-head"><h3>{{adm_technos}}</h3></div><table class="adm-table"><tbody>{{#list}}<tr><td class="adm-left">{{name}}</td><td class="adm-num">{{level}}</td></tr>{{/list}}</tbody></table></div>{{/technologies}}
 </div>

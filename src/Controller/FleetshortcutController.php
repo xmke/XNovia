@@ -9,7 +9,7 @@ use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Page;
-use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Template;
 
 final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
 {
@@ -32,24 +32,7 @@ final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
         		Database::query('UPDATE {{table}} SET fleet_shortcut=? WHERE universe_id = {{universe}} AND id=?', "users", [$user['fleet_shortcut'], $user['id']]);
         		Page::message($lang['shortcut_saved'], $lang['shortcut_save']);
         	}
-        	$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
-	<tr height=20>
-	<td colspan=2 class=c>{$lang['shortcut_header']}</td>
-	</tr><tr height=\"20\"><th>
-	<input type=text name=n value=\"\" size=32 maxlength=32 title=\"Name\">
-	<input type=text name=g value=\"\" size=3 maxlength=1 title=\"Galaxie\">
-	<input type=text name=s value=\"\" size=3 maxlength=3 title=\"Sonnensystem\">
-	<input type=text name=p value=\"\" size=3 maxlength=3 title=\"Planet\">
-	 <select name=t>";
-        	$page .= '<option value="1"'." SELECTED".">" . $lang['fl_planet'] . "</option>";
-        	$page .= '<option value="2"'."".">" . $lang['fl_ruins'] . "</option>";
-        	$page .= '<option value="3"'."".">Lune</option>";
-        	$page .= "</select>
-	</th></tr><tr>
-	<th><input type=\"reset\" value=\"Zur&uuml;cksetzen\"> <input type=\"submit\" value=\"Enregistrer\">";
-        	//Mark moon and debris field destinations.
-        	$page .= "</th></tr>";
-        	$page .= '<tr><td colspan=2 class=c><a href=index.php?page=fleetshortcut>' . $lang['shortcut_delete'] . '</a></td></tr></tr></table></form>';
+        	$data = ['form' => ['edit' => false, 'name' => '', 'galaxy' => '', 'system' => '', 'planet' => '', 'type_planet' => true, 'type_debris' => false, 'type_moon' => false]];
         }
         elseif(isset($_GET['a'])){
         	$shortcuts = explode("\r\n", $user['fleet_shortcut'] ?? '');
@@ -79,69 +62,44 @@ final class FleetshortcutController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['shortcut_edited'], $lang['shortcut_edit']);
         		}
         	}
-        	if($user['fleet_shortcut']){
-
-        		$shortcuts = explode("\r\n",$user['fleet_shortcut']);
-        		$c = explode(',',$shortcuts[$a]);
-
-        		$page = "<form method=POST><table border=0 cellpadding=0 cellspacing=1 width=519>
-	<tr height=20>
-	<td colspan=2 class=c>Editer: " . Html::escape($c[0]) . " [" . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3] . "]</td>
-	</tr>";
-        		//if($i==0){$page .= "";}
-        		$page .= "<tr height=\"20\"><th>
-		<input type=hidden name=a value=" . (int) $a . ">
-		<input type=text name=n value=\"" . Html::escape($c[0]) . "\" size=32 maxlength=32>
-		<input type=text name=g value=\"" . (int) $c[1] . "\" size=3 maxlength=1>
-		<input type=text name=s value=\"" . (int) $c[2] . "\" size=3 maxlength=3>
-		<input type=text name=p value=\"" . (int) $c[3] . "\" size=3 maxlength=3>
-		 <select name=t>";
-        		$page .= '<option value="1"'.(($c[4]==1)?" SELECTED":"").">" . $lang['fl_planet'] . "</option>";
-        		$page .= '<option value="2"'.(($c[4]==2)?" SELECTED":"").">" . $lang['fl_ruins'] . "</option>";
-        		$page .= '<option value="3"'.(($c[4]==3)?" SELECTED":"").">Lune</option>";
-        		$page .= "</select>
-		</th></tr><tr>
-		<th><input type=reset value=\"{$lang['sys_reset']}\"> <input type=submit value=\"{$lang['sys_save']}\"> <input type=submit name=delete value=\"{$lang['sys_delete']}\">";
-        		$page .= "</th></tr>";
-
-        	}else{Page::message($lang['shortcut_saved'], $lang['shortcut_save']);}
-
-        	$page .= '<tr><td colspan=2 class=c><a href=index.php?page=fleetshortcut>' . $lang['sys_back'] . '</a></td></tr></tr></table></form>';
-
+        	if(!$user['fleet_shortcut']){
+        		Page::message($lang['shortcut_saved'], $lang['shortcut_save']);
+        	}
+        	$c = explode(',', explode("\r\n", $user['fleet_shortcut'])[$a]);
+        	$data = ['form' => [
+        		'edit' => true,
+        		'index' => (int) $a,
+        		'name' => $c[0],
+        		'galaxy' => (int) $c[1],
+        		'system' => (int) $c[2],
+        		'planet' => (int) $c[3],
+        		'type_planet' => $c[4] == 1,
+        		'type_debris' => $c[4] == 2,
+        		'type_moon' => $c[4] == 3,
+        	]];
         }
         else{
-
-        	$page = '<table border="0" cellpadding="0" cellspacing="1" width="519">
-	<tr height="20">
-	<td colspan="2" class="c">' . $lang['shortcut_title'] . ' (<a href="index.php?page=fleetshortcut&mode=add">' . $lang['shortcut_add'] . '</a>)</td>
-	</tr>';
-
-        	if($user['fleet_shortcut']){
-        		/* fleet_shortcut stores one shortcut per line: name,galaxy,system,planet,type */
-        		$shortcuts = explode("\r\n",$user['fleet_shortcut']);
-        		$i=$e=0;
-        		foreach($shortcuts as $a => $b){
-        			if($b!=""){
-        			$c = explode(',', $b);
-        			if (count($c) < 5) { continue; }
-        			if($i==0){$page .= "<tr height=\"20\">";}
-        			$page .= "<th><a href=\"index.php?page=fleetshortcut&a=".$e++."\">";
-        			$page .= Html::escape($c[0]) . " " . (int) $c[1] . ":" . (int) $c[2] . ":" . (int) $c[3];
-        			//Mark moon and debris field destinations.
-        			if($c[4]==2){$page .= " (E)";}elseif($c[4]==3){$page .= " (L)";}
-        			$page .= "</a></th>";
-        			if($i==1){$page .= "</tr>";}
-        			if($i==1){$i=0;}else{$i=1;}
-        			}
-
+        	/* fleet_shortcut stores one shortcut per line: name,galaxy,system,planet,type */
+        	$cells = [];
+        	foreach (explode("\r\n", (string) $user['fleet_shortcut']) as $b) {
+        		$c = explode(',', $b);
+        		if ($b == "" || count($c) < 5) {
+        			continue;
         		}
-        		if($i==1){$page .= "<th></th></tr>";}
-
-        	}else{$page .= "<th colspan=\"2\">" . $lang['shortcut_none'] . "</th>";}
-
-        	$page .= '<tr><td colspan=2 class=c><a href=index.php?page=fleet>' . $lang['sys_back'] . '</a></td></tr></tr></table>';
+        		$cells[] = [
+        			'index' => count($cells),
+        			'name' => $c[0],
+        			'galaxy' => (int) $c[1],
+        			'system' => (int) $c[2],
+        			'planet' => (int) $c[3],
+        			// Moon and debris field destinations.
+        			'suffix' => $c[4] == 2 ? ' (E)' : ($c[4] == 3 ? ' (L)' : ''),
+        		];
+        	}
+        	$rows = array_map(static fn (array $pair): array => ['cells' => $pair, 'pad' => count($pair) === 1], array_chunk($cells, 2));
+        	$data = ['list' => ['has_shortcuts' => (bool) $user['fleet_shortcut'], 'rows' => $rows]];
         }
-        Page::display($page,"Shortcutmanager");
+        Page::display(Template::render('fleetshortcut', $lang + $data), "Shortcutmanager");
 
         // Created by Perberos. All rights reversed (C) 2006
     }

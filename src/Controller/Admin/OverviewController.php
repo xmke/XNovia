@@ -79,8 +79,8 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         			$Bloc['usr_email']    = $TheUser['email'];
         			$Bloc['usr_xp_raid']    = $TheUser['xp_raid'];
         			$Bloc['usr_xp_min']    = $TheUser['xp_miner'];
-        			$Bloc['state_vacancy']     = $TheUser['vacation_mode'] == 1 ? '<span class="adm-warn">' . $lang['adm_ul_yes'] . '</span>' : '<span class="adm-no">' . $lang['adm_ul_no'] . '</span>';
-        			$Bloc['is_banned']         = $TheUser['banned'] == 1 ? '<span class="adm-bad">' . $lang['adm_ul_yes'] . '</span>' : '<span class="adm-no">' . $lang['adm_ul_no'] . '</span>';
+        			$Bloc['state_vacancy']     = $TheUser['vacation_mode'] == 1 ? \Xmke\Xnova\Admin\GmView::span('adm-warn', $lang['adm_ul_yes']) : \Xmke\Xnova\Admin\GmView::span('adm-no', $lang['adm_ul_no']);
+        			$Bloc['is_banned']         = $TheUser['banned'] == 1 ? \Xmke\Xnova\Admin\GmView::span('adm-bad', $lang['adm_ul_yes']) : \Xmke\Xnova\Admin\GmView::span('adm-no', $lang['adm_ul_no']);
         			$Bloc['usr_planet_gal']    = $TheUser['galaxy'];
         			$Bloc['usr_planet_sys']    = $TheUser['system'];
         			$Bloc['usr_planet_pos']    = $TheUser['planet'];

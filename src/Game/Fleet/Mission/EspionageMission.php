@@ -8,6 +8,7 @@ use PDO;
 use Xmke\Xnova\Game\Fleet\FleetArray;
 use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\View\Links;
+use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\Fleet\Mission\EspionageReport;
@@ -73,13 +74,15 @@ final class EspionageMission implements FleetMission
     	$TargetChances = rand(0, (int) $TargetForce);
     	$SpyerChances  = rand(0, 100);
     	$ProbesLost    = $TargetChances >= $SpyerChances;
-    	$DestProba     = $ProbesLost
-    		? "<font color=\"red\">" . $lang['sys_mess_spy_destroyed'] . "</font>"
-    		: sprintf($lang['sys_mess_spy_lostproba'], $TargetChances);
-
-    	$AttackLink  = "<center><a href=\"index.php?page=fleet&galaxy=" . (int) $FleetRow['fleet_end_galaxy'] . "&system=" . (int) $FleetRow['fleet_end_system'];
-    	$AttackLink .= "&planet=" . (int) $FleetRow['fleet_end_planet'] . "&planettype=" . (int) $FleetRow['fleet_end_type'] . "&target_mission=1\">" . $lang['type_mission'][1] . "</a></center>";
-    	$MessageEnd  = "<center>" . $DestProba . "</center>";
+    	$MessageEnd    = Template::render('spy_report_footer', [
+    		'galaxy' => (int) $FleetRow['fleet_end_galaxy'],
+    		'system' => (int) $FleetRow['fleet_end_system'],
+    		'planet' => (int) $FleetRow['fleet_end_planet'],
+    		'type' => (int) $FleetRow['fleet_end_type'],
+    		'mission' => $lang['type_mission'][1],
+    		'destroyed' => $ProbesLost,
+    		'text' => $ProbesLost ? $lang['sys_mess_spy_destroyed'] : sprintf($lang['sys_mess_spy_lostproba'], $TargetChances),
+    	]);
 
     	// Report depth depends on the probe count and the espionage technology gap.
     	$CurrentSpyLvl = (int) $CurrentUser['spy_tech'];
@@ -98,7 +101,7 @@ final class EspionageMission implements FleetMission
     		$ST <= 6 => $PlanetBuildings,
     		default  => $TargetTechnos,
     	};
-    	Mailbox::send($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . "<br />" . $AttackLink . $MessageEnd);
+    	Mailbox::send($CurrentUserID, '', $FleetRow['fleet_start_time'], 0, $lang['sys_mess_qg'], $lang['sys_mess_spy_report'], $Report . $MessageEnd);
 
     	$TargetMessage  = $lang['sys_mess_spy_ennemyfleet'] . " " . htmlspecialchars($CurrentPlanet['name'] ?? '');
     	$TargetMessage .= " " . Links::planet($CurrentPlanet ?? ['galaxy' => $FleetRow['fleet_start_galaxy'], 'system' => $FleetRow['fleet_start_system'], 'planet' => $FleetRow['fleet_start_planet']]) . " ";

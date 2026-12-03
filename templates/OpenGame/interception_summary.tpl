@@ -1,0 +1,1 @@
+<a href="index.php?page=combat_report&amp;report={{rid}}" data-click="popup">{{{title}}}</a><br />{{{result}}}

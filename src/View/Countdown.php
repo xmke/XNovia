@@ -47,6 +47,6 @@ final class Countdown
             return '';
         }
         $id = json_encode('bxx' . $Type . $Ref, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
-        return '<script nonce="' . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . '">xnCountdown(' . $id . ', ' . max(0, (int) $Value) . ');</script>' . "\n";
+        return Template::render('countdown_script', ['id' => $id, 'seconds' => max(0, (int) $Value)]);
     }
 }

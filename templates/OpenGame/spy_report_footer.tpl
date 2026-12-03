@@ -1,0 +1,1 @@
+<br /><center><a href="index.php?page=fleet&amp;galaxy={{galaxy}}&amp;system={{system}}&amp;planet={{planet}}&amp;planettype={{type}}&amp;target_mission=1">{{{mission}}}</a></center><center>{{#destroyed}}<font color="red">{{{text}}}</font>{{/destroyed}}{{^destroyed}}{{{text}}}{{/destroyed}}</center>

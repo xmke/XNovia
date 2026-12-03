@@ -84,15 +84,14 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
 
         		$parse = $lang;
 
-        		$parse['c_Options'] = "<option value=2 selected=selected>{$lang['Important']}</option>
-			  <option value=1>{$lang['Normal']}</option>
-			  <option value=0>{$lang['Unimportant']}</option>";
+        		$parse['priorities'] = self::priorities(2);
 
         		$parse['cntChars'] = '0';
         		$parse['TITLE'] = $lang['Createnote'];
         		$parse['text'] = '';
         		$parse['title'] = '';
-        		$parse['inputs'] = '<input type=hidden name=s value=1>';
+        		$parse['form_mode'] = 1;
+        		$parse['note_id'] = false;
 
         		$page = $MustacheEngine->render(Template::get('notes_form'), $parse);
 
@@ -107,18 +106,15 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
 
         		$cntChars = mb_strlen($note['text'] ?? '', 'UTF-8');
 
-        		$SELECTED = [0 => '', 1 => '', 2 => ''];
-        		$SELECTED[(int) $note['priority']] = ' selected="selected"';
 
         		$parse = array_merge($note,$lang);
 
-        		$parse['c_Options'] = "<option value=2{$SELECTED[2]}>{$lang['Important']}</option>
-			  <option value=1{$SELECTED[1]}>{$lang['Normal']}</option>
-			  <option value=0{$SELECTED[0]}>{$lang['Unimportant']}</option>";
+        		$parse['priorities'] = self::priorities((int) $note['priority']);
 
         		$parse['cntChars'] = $cntChars;
         		$parse['TITLE'] = $lang['Editnote'];
-        		$parse['inputs'] = '<input type=hidden name=s value=2><input type=hidden name=n value='.$note['id'].'>';
+        		$parse['form_mode'] = 2;
+        		$parse['note_id'] = $note['id'];
 
         		$page = $MustacheEngine->render(Template::get('notes_form'), $parse);
 
@@ -149,9 +145,6 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
 
         		}
 
-        		if($count == 0){
-        			$list .= "<tr><th colspan=4>{$lang['ThereIsNoNote']}</th>\n";
-        		}
 
         		$parse = $lang;
         		$parse['BODY_LIST'] = $list;
@@ -161,5 +154,17 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
         		Page::display($page,$lang['Notes'],false);
         	}
         }
+    }
+
+    /** Options of the priority list. */
+    private static function priorities(int $selected): array
+    {
+        global $lang;
+
+        return [
+            ['value' => 2, 'label' => $lang['Important'], 'selected' => $selected === 2],
+            ['value' => 1, 'label' => $lang['Normal'], 'selected' => $selected === 1],
+            ['value' => 0, 'label' => $lang['Unimportant'], 'selected' => $selected === 0],
+        ];
     }
 }

@@ -10,7 +10,6 @@ use PDO;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Page;
 
@@ -30,14 +29,14 @@ final class ActivePlanetsController implements \Xmke\Xnova\Http\Controller
         		$AllActivePlanets = Database::query('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', 'planets', [$ActiveTime]);
         		$Count          = 0;
 
-        		$parse['online_list'] = "";
+        		$parse['planets'] = [];
         		while ($ActivePlanet = $AllActivePlanets->fetch(PDO::FETCH_BOTH)) {
-        			$parse['online_list'] .= "<tr>";
-        			$parse['online_list'] .= "<td class=\"adm-left\">". Html::escape($ActivePlanet['name']) ."</td>";
-        			$parse['online_list'] .= "<td>[". $ActivePlanet['galaxy'] .":". $ActivePlanet['system'] .":". $ActivePlanet['planet'] ."]</td>";
-        			$parse['online_list'] .= "<td class=\"adm-num\">". Format::number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()) ."</td>";
-        			$parse['online_list'] .= "<td class=\"adm-nowrap\">". Format::duration(time() - $ActivePlanet['last_update']) . "</td>";
-        			$parse['online_list'] .= "</tr>";
+        			$parse['planets'][] = [
+        				'name' => $ActivePlanet['name'],
+        				'galaxy' => $ActivePlanet['galaxy'], 'system' => $ActivePlanet['system'], 'planet' => $ActivePlanet['planet'],
+        				'points' => Format::number((new \Xmke\Xnova\Game\Score\ScoreChange())->planet($ActivePlanet)->totalPoints()),
+        				'idle' => Format::duration(time() - $ActivePlanet['last_update']),
+        			];
         			$Count++;
         		}
         		$parse['active_count'] = $Count;

@@ -1,0 +1,1 @@
+<form method="post" action="index.php?page=alliance&amp;mode=admin&amp;edit=give"><select name="id">{{#members}}<option value="{{id}}">{{username}}</option>{{/members}}</select><button type="submit">Donner</button></form>

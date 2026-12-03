@@ -1,0 +1,1 @@
+<center><table><tr><td>{{{title}}}<br />{{{rounds}}}{{{result}}}</td></tr></table>

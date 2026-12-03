@@ -48,10 +48,7 @@ final class Page
             if ($menu !== null && !defined('IN_INSTALL')) {
                 $main .= \Xmke\Xnova\Admin\Announcements::banner($GLOBALS['game_config'] ?? [], time());
             }
-            $main .= "<center>\n" . $content . "\n</center>\n";
-            if ($footer !== '') {
-                $main .= "\n<br>" . $footer . "<br>\n";
-            }
+            $main .= Template::render('page_main', ['content' => $content, 'footer' => $footer]);
             $page .= $menu === null ? $main : Template::render('layout', ['menu' => $menu, 'content' => $main]);
         }
         $page .= Template::render('overall_footer');
@@ -66,6 +63,20 @@ final class Page
     {
         [$message, $title, $color] = [(string) $message, (string) $title, $color ?? 'orange'];
         self::display(Template::render('message_body', ['color' => $color, 'title' => $title, 'mes' => $message]), $title, false);
+    }
+
+    /**
+     * Information page whose message is shown in a colour (red: errors).
+     * $message is HTML (language strings and numbers); $style: bold, plain or list (<li> items).
+     */
+    public static function alert(string|int|float|null $message, string|int|float|null $title = 'Error', ?string $color = 'red', string $style = 'bold'): never
+    {
+        self::message(Template::render('alert', [
+            'color' => $color ?? 'red',
+            'bold' => $style === 'bold',
+            'list' => $style === 'list',
+            'message' => (string) $message,
+        ]), $title);
     }
 
     public static function adminMessage(string|int|float|null $message, string|int|float|null $title = 'Error', ?string $color = 'red'): never
@@ -116,16 +127,12 @@ final class Page
         $data['page_language'] = Language::resolve($user['lang'] ?? \Xmke\Xnova\Lobby\Account::current()['lang'] ?? null);
         $data['defined_login'] = Kernel::route()?->loginPage ?? false;
         $data['-meta-'] = '';
-        $data['-body-'] = $template === 'simple_header' ? '' : '<body>';
         return Template::render($template, $data);
     }
 
     private static function queryLogTable(): string
     {
-        $rows = '';
-        foreach (Database::queryLog() as $entry) {
-            $rows .= '<tr><td>' . number_format($entry['ms'], 2) . ' ms</td><td><code>' . htmlspecialchars($entry['sql']) . '</code></td></tr>';
-        }
-        return '<table class="debug-queries">' . $rows . '</table>';
+        $queries = array_map(static fn (array $entry): array => ['ms' => number_format($entry['ms'], 2), 'sql' => $entry['sql']], Database::queryLog());
+        return Template::render('debug_queries', ['queries' => $queries]);
     }
 }

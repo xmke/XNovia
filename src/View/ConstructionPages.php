@@ -13,7 +13,6 @@ use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\CostText;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\Player;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\Game\Shipyard;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Format;
@@ -328,63 +327,37 @@ final class ConstructionPages
                     $CanBeDone               = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Tech);
 
                     // Choose the contents of the last cell in the row.
+                    $RowParse += ['link_locked' => false, 'link_form' => false, 'link_script' => '', 'link_none' => false, 'next_level' => false];
                     if (!$InResearch) {
                         $LevelToDo = 1 + $CurrentUser[$resource[$Tech]];
-                        if ($CanBeDone) {
-                            if (!ResearchQueue::labAvailable( $CurrentPlanet )) {
-                                // The lab is being built or upgraded
-                                // The configuration disallows research during
-                                // while the lab is being upgraded
-                                if ($LevelToDo == 1) {
-                                    $TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."</font>";
-                                } else {
-                                    $TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
-                                }
-                            } else {
-                                $TechnoLink = '<form class="xn-link-form" action="index.php?page=buildings&mode=research" method="post">'
-                                    . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
-                                    . '<input type="hidden" name="tech" value="' . (int) $Tech . '">'
-                                    . '<button class="xn-link" type="submit" name="cmd" value="search">';
-                                if ($LevelToDo == 1) {
-                                    $TechnoLink .= "<font color=#00FF00>". $lang['Rechercher'] ."</font>";
-                                } else {
-                                    $TechnoLink .= "<font color=#00FF00>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
-                                }
-                                $TechnoLink .= "</button></form>";
-                            }
+                        $RowParse['next_level'] = $LevelToDo == 1 ? false : $LevelToDo;
+                        // The lab being built or upgraded blocks research (configuration).
+                        if ($CanBeDone && ResearchQueue::labAvailable( $CurrentPlanet )) {
+                            $RowParse['link_form'] = true;
                         } else {
-                            if ($LevelToDo == 1) {
-                                $TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."</font>";
-                            } else {
-                                $TechnoLink  = "<font color=#FF0000>". $lang['Rechercher'] ."<br>".$lang['level']." ".$LevelToDo."</font>";
-                            }
+                            $RowParse['link_locked'] = true;
                         }
-
+                    } elseif ($ThePlanet["b_tech_id"] == $Tech) {
+                        // This technology is being researched
+                        $bloc = $lang + ['csrf_token' => Csrf::token()];
+                        if ($ThePlanet['id'] != $CurrentPlanet['id']) {
+                            // Research is taking place on another planet.
+                            $bloc['tech_time']   = $ThePlanet["b_tech"] - time();
+                            $bloc['tech_planet'] = $ThePlanet["name"];
+                            $bloc['tech_home']   = $ThePlanet["id"];
+                            $bloc['tech_id']     = $ThePlanet["b_tech_id"];
+                        } else {
+                            // Research on the current planet
+                            $bloc['tech_time']   = $CurrentPlanet["b_tech"] - time();
+                            $bloc['tech_planet'] = false;
+                            $bloc['tech_home']   = $CurrentPlanet["id"];
+                            $bloc['tech_id']     = $CurrentPlanet["b_tech_id"];
+                        }
+                        $RowParse['link_script'] = $MustacheEngine->render($TechScrTPL, $bloc);
                     } else {
-                        // Construction is in progress.
-                        if ($ThePlanet["b_tech_id"] == $Tech) {
-                            // This technology is being researched
-                            $bloc = $lang + ['csrf_token' => Csrf::token()];
-                            if ($ThePlanet['id'] != $CurrentPlanet['id']) {
-                                // Research is taking place on another planet.
-                                $bloc['tech_time']  = $ThePlanet["b_tech"] - time();
-                                $bloc['tech_name']  = $lang['on'] ."<br />". Html::escape($ThePlanet["name"]);
-                                $bloc['tech_home']  = $ThePlanet["id"];
-                                $bloc['tech_id']    = $ThePlanet["b_tech_id"];
-                            } else {
-                                // Research on the current planet
-                                $bloc['tech_time']  = $CurrentPlanet["b_tech"] - time();
-                                $bloc['tech_name']  = "";
-                                $bloc['tech_home']  = $CurrentPlanet["id"];
-                                $bloc['tech_id']    = $CurrentPlanet["b_tech_id"];
-                            }
-                            $TechnoLink  = $MustacheEngine->render($TechScrTPL, $bloc);
-                        } else {
-                            // Technology not being researched
-                            $TechnoLink  = "<center>-</center>";
-                        }
+                        // Technology not being researched
+                        $RowParse['link_none'] = true;
                     }
-                    $RowParse['tech_link']  = $TechnoLink;
                     $TechnoList            .= $MustacheEngine->render($TechRowTPL, $RowParse);
                 }
             }
@@ -441,53 +414,12 @@ final class ConstructionPages
                 $CanBuildOne         = \Xmke\Xnova\Game\ElementCost::isBuyable($currentUser, $currentPlanet, $shipId, false);
                 // Calculate the build time.
                 $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-                // Current availability.
-                $shipIdCount        = $currentPlanet[$resource[$shipId]];
-                // Units owned; the production queue script raises it as units are delivered.
-                $shipIdNbre         = '<span data-unit-count="' . (int) $shipId . '" data-base="' . (int) $shipIdCount . '" data-label="' . Html::escape($lang['dispo']) . '"'
-                    . ($shipIdCount == 0 ? ' hidden' : '') . '> (' . $lang['dispo'] . ': ' . Format::number($shipIdCount) . ')</span>';
-                $shipIdName = $lang["tech"][$shipId];
-
-                // Build the three cells in this item row.
-                // Start the row.
-                $PageTable .= "\n<tr>";
-
-                // Thumbnail with a link to the information page
-                $PageTable .= "<th class=l>";
-                $PageTable .= \Xmke\Xnova\View\SaleRibbon::thumbnail((int) $shipId);
-                $PageTable .= "</th>";
-
-                // Description
-                $PageTable .= "<td class=l>";
-                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br />";
-                $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br />";
-                // Show the price and any missing resources.
-                $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);
-                // Construction time
-                $PageTable .= CostText::buildTime($BuildOneElementTime);
-                $PageTable .= "</td>";
-
-                // Case nombre d'elements a construire
-                $PageTable .= "<th class=k>";
-                    // Quantity field, only when the element can be built
-                if ($CanBuildOne) {
-                   $tableIndex++;
-                   $PageTable .= "<input type=text id=\"fmenge:{$shipId}\" name=fmenge[".$shipId."] alt='".$lang['tech'][$shipId]."' value=0 tabindex=".$tableIndex.">";
-                }
-
+                // Quantity field, only when the element can be built
                 $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
-
                 if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $maxElements > MAX_FLEET_OR_DEFS_PER_ROW) {
                     $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
                 }
-
-                if ($CanBuildOne) {
-                    //@todo
-                    $PageTable .= '<br /><a data-click="set-value" data-args="' . Html::escape(json_encode(['fmenge:' . $shipId, (string) $maxElements])) . '" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
-                }
-
-                // Finish the three-cell row.
-                $PageTable .= "</tr>";
+                $PageTable .= Template::render('buildings_unit_row', self::unitRow($currentUser, $currentPlanet, (int) $shipId, $BuildOneElementTime, $CanBuildOne ? ++$tableIndex : false, $maxElements, false));
             }
         }
 
@@ -538,54 +470,20 @@ final class ConstructionPages
 
                 // Calculate the build time.
                 $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-                // Current availability.
-                $shipIdCount        = $currentPlanet[$resource[$shipId]];
-                // Units owned; the production queue script raises it as units are delivered.
-                $shipIdNbre         = '<span data-unit-count="' . (int) $shipId . '" data-base="' . (int) $shipIdCount . '" data-label="' . Html::escape($lang['dispo']) . '"'
-                    . ($shipIdCount == 0 ? ' hidden' : '') . '> (' . $lang['dispo'] . ': ' . Format::number($shipIdCount) . ')</span>';
-                $shipIdName = $lang["tech"][$shipId];
-
-                // Build the three cells in this item row.
-                // Start the row.
-                $PageTable .= "\n<tr>";
-
-                // Thumbnail with a link to the information page
-                $PageTable .= "<th class=l>";
-                $PageTable .= \Xmke\Xnova\View\SaleRibbon::thumbnail((int) $shipId);
-                $PageTable .= "</th>";
-
-                // Description
-                $PageTable .= "<td class=l>";
-                $PageTable .= "<a href=index.php?page=infos&gid=".$shipId.">".$shipIdName."</a> ".$shipIdNbre."<br>";
-                $PageTable .= "".$lang['res']['descriptions'][$shipId]."<br>";
-                // Show the price and any missing resources.
-                $PageTable .= \Xmke\Xnova\View\CostText::price($currentUser, $currentPlanet, $shipId, false);
-                // Construction time
-                $PageTable .= CostText::buildTime($BuildOneElementTime);
-                $PageTable .= "</td>";
-
-                // Case nombre d'elements a construire
-                $PageTable .= "<td class=k>";
                 // Quantity field, only when the element can be built
                 $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
+                $tab = false;
+                $full = '';
                 if (bccomp($maxElements, 0) > 0) {
-                    $TabIndex++;
-                    $PageTable .= "<input type=\"text\" id=\"fmenge:{$shipId}\" name=\"fmenge[".$shipId."]\" alt='".$lang['tech'][$shipId]."' size=5 maxlength=5 value=0 tabindex=".$TabIndex.">";
-
+                    $tab = ++$TabIndex;
                     if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $maxElements > MAX_FLEET_OR_DEFS_PER_ROW) {
                         $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
                     }
-                    //@todo
-                    $PageTable .= '<br /><a data-click="set-value" data-args="' . Html::escape(json_encode(['fmenge:' . $shipId, (string) $maxElements])) . '" style="cursor:pointer;">max ('.number_format($maxElements, 0, ',', '.').')</a>';
                 } elseif ($shipyard->remainingRoom($shipId) === 0) {
                     // Only when the limit itself is reached (a lack of resources shows no field, as for any unit).
-                    $full = in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME]) ? 'shipyard_limit_reached' : 'shipyard_silo_full';
-                    $PageTable .= '<span style="color:red">' . Html::escape($lang[$full] ?? '') . '</span>';
+                    $full = $lang[in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME]) ? 'shipyard_limit_reached' : 'shipyard_silo_full'] ?? '';
                 }
-                $PageTable .= '</td>';
-
-                // Finish the three-cell row.
-                $PageTable .= "</tr>";
+                $PageTable .= Template::render('buildings_unit_row', self::unitRow($currentUser, $currentPlanet, (int) $shipId, $BuildOneElementTime, $tab, $maxElements, true, $full));
             }
         }
 
@@ -601,5 +499,34 @@ final class ConstructionPages
 
         Page::display($page, $lang['Defense']);
 
+    }
+
+    /**
+     * Data of a shipyard or defense row (template buildings_unit_row): $tab is the tab index of
+     * the quantity field (false: no field), $full the message shown instead of it.
+     */
+    private static function unitRow(array $user, array $planet, int $shipId, $buildTime, $tab, $maxElements, bool $defense, string $full = ''): array
+    {
+        global $lang, $resource;
+
+        $count = (int) $planet[$resource[$shipId]];
+        return [
+            'id' => $shipId,
+            'name' => $lang['tech'][$shipId],
+            'description' => $lang['res']['descriptions'][$shipId],
+            'dispo' => $lang['dispo'],
+            // Units owned; the production queue script raises it as units are delivered.
+            'count' => $count,
+            'count_label' => Format::number($count),
+            'thumbnail' => \Xmke\Xnova\View\SaleRibbon::thumbnail($shipId),
+            'price' => \Xmke\Xnova\View\CostText::price($user, $planet, $shipId, false),
+            'time' => CostText::buildTime($buildTime),
+            'defense' => $defense,
+            'buildable' => $tab !== false,
+            'tab' => $tab,
+            'max_args' => json_encode(['fmenge:' . $shipId, (string) $maxElements]),
+            'max_label' => number_format((float) $maxElements, 0, ',', '.'),
+            'full' => $full,
+        ];
     }
 }

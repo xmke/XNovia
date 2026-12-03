@@ -12,6 +12,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Template;
 
 final class BuddyController implements \Xmke\Xnova\Http\Controller
 {
@@ -65,39 +66,11 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
         	}
         }
 
-        $page = "<br>";
-
         if ( $a == 2 && $u > 0 ) {
         	// Enter a message for the buddy request.
         	$u = Database::fetch('SELECT id, username FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "users", [$u]);
         	if ( isset( $u ) && $u["id"] != $user["id"] ) {
-        		$page .= "
-		<script src=\"scripts/cntchar.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>
-		<script src=\"scripts/win.js?v=" . \Xmke\Xnova\View\Asset::version() . "\"></script>
-		<center>
-			<form action=index.php?page=buddy method=post>
-			<input type=hidden name=a value=1>
-			<input type=hidden name=s value=3>
-			<input type=hidden name=e value=1>
-			<input type=hidden name=u value=" . $u["id"] . ">
-			<table width=519>
-			<tr>
-				<td class=c colspan=2>{$lang['Buddy_request']}</td>
-			</tr><tr>
-				<th>{$lang['Player']}</th>
-				<th>" . Html::escape($u["username"]) . "</th>
-			</tr><tr>
-				<th>{$lang['Request_text']} (<span id=\"cntChars\">0</span> / 5000 {$lang['characters']})</th>
-				<th><textarea name=text cols=60 rows=10 data-keyup=\"cntchar\" data-args=\"[5000]\"></textarea></th>
-			</tr><tr>
-				<td class=c><a href=\"#\" data-click=\"back\">{$lang['Back']}</a></td>
-				<td class=c><input type=submit value='{$lang['Send']}'></td>
-			</tr>
-		</table></form>
-		</center>
-		</body>
-		</html>";
-        		Page::display( $page, 'buddy' );
+        		Page::display( Template::render('buddy_request', array_replace($lang, ['id' => (int) $u['id'], 'username' => $u['username']])), 'buddy' );
         	} elseif ( $u !== null && $u["id"] == $user["id"] ) {
         		Page::message($lang['You_cannot_ask_yourself_for_a_request'], $lang['Buddy_request']);
         	}
@@ -107,28 +80,6 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
         	$TableTitle = ( $e == 1 ) ? $lang['My_requests']:$lang['Anothers_requests'];
         else
         	$TableTitle = $lang['Buddy_list'];
-
-        $page .= "
-<table width=519>
-<tr>
-	<td class=c colspan=6>{$TableTitle}</td>
-</tr>";
-
-        if ( $a === "" ) {
-        	$page .= "
-	<tr>
-		<th colspan=6><a href=index.php?page=buddy&a=1>{$lang['Requests']}</a></th>
-	</tr><tr>
-		<th colspan=6><a href=index.php?page=buddy&a=1&e=1>{$lang['My_requests']}</a></th>
-	</tr><tr>
-		<td class=c></td>
-		<td class=c>{$lang['Name']}</td>
-		<td class=c>{$lang['Alliance']}</td>
-		<td class=c>{$lang['Coordinates']}</td>
-		<td class=c>{$lang['Position']}</td>
-		<td class=c></td>
-	</tr>";
-        }
 
         if ( $a == 1 ) {
         	$query = ( $e == 1 ) ? "WHERE b.universe_id = {{universe}} AND active=0 AND sender=?" : "WHERE b.universe_id = {{universe}} AND active=0 AND owner=?";
@@ -145,81 +96,42 @@ final class BuddyController implements \Xmke\Xnova\Http\Controller
             '', [$user['id'], ...$params]
         );
 
-        $i = 0;
+        $rows = [];
         while ( $u = $buddyrow->fetch(PDO::FETCH_ASSOC) ) {
-        	// Requests
-        	if ( $i === 0 && $a == 1 ) {
-        		$page .= "
-		<tr>
-			<td class=c></td>
-			<td class=c>{$lang['User']}</td>
-			<td class=c>{$lang['Alliance']}</td>
-			<td class=c>{$lang['Coordinates']}</td>
-			<td class=c>{$lang['Text']}</td>
-			<td class=c></td>
-		</tr>";
-        	}
-
-        	$i++;
-        	$UserAlly = "";
-        	if ( $u["ally_id"] != 0 ) { // Alliance
-
-        		// if($allyrow){
-        		$UserAlly = "<a href=index.php?page=alliance&mode=ainfo&a=" . $u["ally_id"] . ">" . htmlspecialchars($u["ally_name"]) . "</a>";
-        		// }
-        	}
-
+        	$row = [
+        		'index' => count($rows) + 1,
+        		'buddy_id' => (int) $u['buddy_id'],
+        		'id' => (int) $u['id'],
+        		'username' => $u['username'],
+        		'ally_id' => (int) $u['ally_id'],
+        		'ally_name' => $u['ally_name'],
+        		'galaxy' => (int) $u['galaxy'],
+        		'system' => (int) $u['system'],
+        		'planet' => (int) $u['planet'],
+        	];
         	if ( $a == 1 ) {
-        		$LastOnline = nl2br(Html::escape($u["text"]));
+        		$row['text'] = nl2br(Html::escape($u['text']));
+        	} elseif ( $u['onlinetime'] + 60 * 10 >= time() ) {
+        		$row += ['online_color' => 'lime', 'online_label' => $lang['On']];
+        	} elseif ( $u['onlinetime'] + 60 * 20 >= time() ) {
+        		$row += ['online_color' => 'yellow', 'online_label' => $lang['15_min']];
         	} else {
-        		$LastOnline = "<font color=";
-        		if ( $u["onlinetime"] + 60 * 10 >= time() ) {
-        			$LastOnline .= "lime>{$lang['On']}";
-        		} elseif ( $u["onlinetime"] + 60 * 20 >= time() ) {
-        			$LastOnline .= "yellow>{$lang['15_min']}";
-        		} else {
-        			$LastOnline .= "red>{$lang['Off']}";
-        		}
-        		$LastOnline .= "</font>";
+        		$row += ['online_color' => 'red', 'online_label' => $lang['Off']];
         	}
-
-        	if ( $a == 1 && $e == 1 ) {
-        		$UserCommand = "<a href=\"index.php?page=buddy&s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Delete_request']}</a>";
-        	} elseif ( $a == 1 ) {
-        		$UserCommand = "<a href=\"index.php?page=buddy&s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Ok']}</a><br/>";
-        		$UserCommand .= "<a href=\"index.php?page=buddy&a=1&amp;s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Reject']}</a></a>";
-        	} else {
-        		$UserCommand = "<a href=\"index.php?page=buddy&s=1&amp;bid=" . (int) $u["buddy_id"] . "&amp;" . Csrf::query() . "\">{$lang['Delete']}</a>";
-        	}
-
-        	$page .= "
-	<tr>
-		<th width=20>" . $i . "</th>
-		<th><a href=index.php?page=messages&mode=write&id=" . $u["id"] . ">" . Html::escape($u["username"]) . "</a></th>
-		<th>{$UserAlly}</th>
-		<th><a href=\"index.php?page=galaxy&mode=3&galaxy=" . $u["galaxy"] . "&system=" . $u["system"] . "\">" . $u["galaxy"] . ":" . $u["system"] . ":" . $u["planet"] . "</a></th>
-		<th>{$LastOnline}</th>
-		<th>{$UserCommand}</th>
-	</tr>";
+        	$rows[] = $row;
         }
 
-        if ( $i === 0 ) {
-        	$page .= "
-	<tr>
-		<th colspan=6>{$lang['There_is_no_request']}</th>
-	</tr>";
-        }
-
-        if ( $a == 1 ) {
-        	$page .= "
-	<tr>
-		<td colspan=6 class=c><a href=index.php?page=buddy>{$lang['Back']}</a></td>
-	</tr>";
-        }
-
-        $page .= "
-	</table>
-	</center>";
+        $page = Template::render('buddy', array_replace($lang, [
+        	'title' => $TableTitle,
+        	'list' => $a === '',
+        	'requests' => $a == 1,
+        	'own' => $a == 1 && $e == 1,
+        	'received' => $a == 1 && $e != 1,
+        	'friend' => $a != 1,
+        	'rows' => $rows,
+        	'has_rows' => $rows !== [],
+        	'csrf_query' => Csrf::query(),
+        ]));
 
         Page::display( $page, $lang['Buddy_list'], false );
         // Created by Perberos. All rights reversed (C) 2006

@@ -29,24 +29,21 @@ final class TechtreeController implements \Xmke\Xnova\Http\Controller
         			$page                  .= $MustacheEngine->render($HeadTpl, $parse);
         		} else {
         			if (isset($requirements[$Element])) {
-        				$parse['required_list'] = "";
+        				$parse['required_list'] = [];
         				foreach($requirements[$Element] as $ResClass => $Level) {
-        					if       ( isset( $user[$resource[$ResClass]] ) &&
-        						 $user[$resource[$ResClass]] >= $Level) {
-        						$parse['required_list'] .= "<font color=\"#00ff00\">";
-        					} elseif ( isset($planetrow[$resource[$ResClass]] ) &&
-        						$planetrow[$resource[$ResClass]] >= $Level) {
-        						$parse['required_list'] .= "<font color=\"#00ff00\">";
-        					} else {
-        						$parse['required_list'] .= "<font color=\"#ff0000\">";
-        					}
-        					$parse['required_list'] .= $lang['tech'][$ResClass] ." (". $lang['level'] ." ". $Level .")";
-        					$parse['required_list'] .= "</font><br>";
+        					$parse['required_list'][] = [
+        						'met' => (isset($user[$resource[$ResClass]]) && $user[$resource[$ResClass]] >= $Level)
+        							|| (isset($planetrow[$resource[$ResClass]]) && $planetrow[$resource[$ResClass]] >= $Level),
+        						'name' => $lang['tech'][$ResClass],
+        						'level_label' => $lang['level'],
+        						'level' => $Level,
+        					];
         				}
-        				$parse['tt_detail']      = "<a href=\"index.php?page=techdetails&techid=". $Element ."\">" .$lang['treeinfo'] ."</a>";
+        				$parse['tt_detail']      = $Element;
+        				$parse['treeinfo']       = $lang['treeinfo'];
         			} else {
-        				$parse['required_list'] = "";
-        				$parse['tt_detail']     = "";
+        				$parse['required_list'] = [];
+        				$parse['tt_detail']     = false;
         			}
         			$parse['tt_info']   = $Element;
         			$page              .= $MustacheEngine->render($RowTpl, $parse);

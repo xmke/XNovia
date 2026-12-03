@@ -7,6 +7,7 @@ namespace Xmke\Xnova\Admin;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Template;
 
 /**
  * News banner of the game pages and scheduled maintenance. A maintenance closes the game to
@@ -45,20 +46,23 @@ final class Announcements
             $text = sprintf($lang['news_maintenance_planned'] ?? '%s', date('d/m/Y H:i', $start))
                 . ($end > $start ? ' ' . sprintf($lang['news_maintenance_until'] ?? '%s', date('d/m/Y H:i', $end)) : '');
             $reason = trim((string) ($config['maintenance_reason'] ?? ''));
-            $items[] = '<div class="xn-news is-warning"><strong>' . Html::escape($text) . '</strong>'
-                . ($reason !== '' ? '<br>' . nl2br(Html::escape($reason)) : '') . '</div>';
+            $items[] = ['level' => 'warning', 'title' => $text, 'title_br' => $reason !== '', 'lines' => Html::lines($reason)];
         }
         $events = GameEvents::banner($now);
-        if ($events !== '') {
-            $items[] = $events;
+        $news = [];
+        foreach (self::running($now) as $entry) {
+            $news[] = [
+                'level' => (string) $entry['level'],
+                'title' => (string) $entry['title'],
+                'title_br' => (string) $entry['title'] !== '' && (string) $entry['body'] !== '',
+                'lines' => Html::lines((string) $entry['body']),
+            ];
         }
-        foreach (self::running($now) as $news) {
-            $items[] = '<div class="xn-news is-' . Html::escape((string) $news['level']) . '">'
-                . ((string) $news['title'] !== '' ? '<strong>' . Html::escape((string) $news['title']) . '</strong>' : '')
-                . ((string) $news['body'] !== '' ? ((string) $news['title'] !== '' ? '<br>' : '') . nl2br(Html::escape((string) $news['body'])) : '')
-                . '</div>';
+        if ($items === [] && $events === '' && $news === []) {
+            return '';
         }
-        return $items === [] ? '' : '<div class="xn-news-list">' . implode('', $items) . '</div>';
+        // Maintenance first, then the events, then the news.
+        return Template::render('news_list', ['items' => Template::render('news_items', ['items' => $items]) . $events . Template::render('news_items', ['items' => $news])]);
     }
 
     /** @return list<array<string, mixed>> news shown now */

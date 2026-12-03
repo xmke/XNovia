@@ -106,9 +106,12 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     				$bloc['off_lvl']      = $CurrentUser[$resource[$Officer]];
     				$bloc['off_desc']     = $lang['Desc'][$Officer];
     				if ($Result == 1) {
-    					$bloc['off_link'] = "<a href=\"index.php?page=officers&mode=2&amp;offi=".(int) $Officer."&amp;".Csrf::query()."\"><font color=\"#00ff00\">". $lang['link'][$Officer]."</font>";
+    					$bloc['off_buy']    = true;
+    					$bloc['csrf_query'] = Csrf::query();
+    					$bloc['off_link']   = $lang['link'][$Officer];
     				} else {
-    					$bloc['off_link'] = $lang['Maxlvl'];
+    					$bloc['off_buy']    = false;
+    					$bloc['off_link']   = $lang['Maxlvl'];
     				}
     				$parse['disp_off_tbl'] .= $MustacheEngine->render( $RowsTPL, $bloc );
     			}

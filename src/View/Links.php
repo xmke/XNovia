@@ -42,14 +42,11 @@ final class Links
     {
         global $lang;
 
-        return Html::escape($fleet['owner_name'] ?? '') . ' '
-            . '<a href="index.php?page=messages&mode=write&amp;id=' . (int) $fleet['fleet_owner'] . '">'
-            . '<img src="' . DEFAULT_SKINPATH . 'img/m.gif" alt="' . $lang['ov_message'] . '" title="' . $lang['ov_message'] . '" border="0"></a>';
+        return Template::render('hostile_player', ['name' => $fleet['owner_name'] ?? '', 'id' => (int) $fleet['fleet_owner'], 'label' => $lang['ov_message']]);
     }
 
     private static function coordinates(int $galaxy, int $system, int $planet, string $attributes = ''): string
     {
-        return '<a href="index.php?page=galaxy&mode=3&amp;galaxy=' . $galaxy . '&amp;system=' . $system . '"'
-            . ($attributes === '' ? '' : ' ' . $attributes) . '>[' . $galaxy . ':' . $system . ':' . $planet . ']</a>';
+        return Template::render('coordinates_link', ['galaxy' => $galaxy, 'system' => $system, 'planet' => $planet, 'attribute' => $attributes]);
     }
 }

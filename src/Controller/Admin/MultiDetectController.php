@@ -69,8 +69,8 @@ final class MultiDetectController implements \Xmke\Xnova\Http\Controller
             '', [$since]
         ) as $row) {
             $rows[] = [
-                '<a href="index.php?page=admin/search&amp;all=1&amp;q=' . rawurlencode((string) $row['ip']) . '">' . Html::escape((string) $row['ip']) . '</a>',
-                '<span class="adm-bad">' . (int) $row['players'] . '</span>',
+                GmView::link('index.php?page=admin/search&all=1&q=' . rawurlencode((string) $row['ip']), (string) $row['ip']),
+                GmView::span('adm-bad', (int) $row['players']),
                 self::players((string) $row['who']),
                 GmView::date((int) $row['last_seen']),
             ];
@@ -102,11 +102,11 @@ final class MultiDetectController implements \Xmke\Xnova\Http\Controller
             $rows[] = [
                 GmView::playerLink((int) $row['from_user'], (string) ($row['from_name'] ?? '')),
                 GmView::playerLink((int) $row['to_user'], (string) ($row['to_name'] ?? '')),
-                '<span class="adm-num">' . Format::number($sent) . '</span>',
+                GmView::span('adm-num', Format::number($sent)),
                 Format::number($returned),
-                '<span class="' . ($oneWay >= 90 ? 'adm-bad' : ($oneWay >= 60 ? 'adm-warn' : 'adm-no')) . '">' . $oneWay . ' %</span>',
+                GmView::span($oneWay >= 90 ? 'adm-bad' : ($oneWay >= 60 ? 'adm-warn' : 'adm-no'), $oneWay . ' %'),
                 (string) (int) $row['deliveries'],
-                (int) $row['linked'] === 1 ? '<span class="adm-bad">' . Html::escape($lang['gm_multi_linked']) . '</span>' : '<span class="adm-no">-</span>',
+                (int) $row['linked'] === 1 ? GmView::span('adm-bad', $lang['gm_multi_linked']) : GmView::span('adm-no', '-'),
                 GmView::date((int) $row['last_at']),
             ];
         }

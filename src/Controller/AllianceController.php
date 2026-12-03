@@ -35,9 +35,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
 
         if(empty($user['id'])){
-        echo '<script nonce="' . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . '">';
-        echo 'parent.location="../";';
-        echo '</script>';
+        echo Template::render('parent_redirect');
         exit;
         }
 
@@ -90,43 +88,17 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         	}
             extract($allyrow, EXTR_SKIP);
             $id = $allyrow['id'];
-            $ally_image = UserText::url($ally_image ?? '');
-            $ally_web = UserText::url($ally_web ?? '');
-            $ally_description = UserText::alliance($ally_description ?? '');
 
-        	if ($ally_image !== "") {
-        		$ally_image = "<tr><th colspan=2><img src=\"{$ally_image}\"></td></tr>";
-        	}
-
-        	if ($ally_description != "") {
-        		$ally_description = "<tr><th colspan=2 height=100>{$ally_description}</th></tr>";
-        	} else
-        		$ally_description = "<tr><th colspan=2 height=100>" . $lang['ally_no_description'] . "</th></tr>";
-
-        	if ($ally_web != "") {
-        		$ally_web = "<tr>
-		<th>{$lang['Initial_page']}</th>
-		<th><a href=\"{$ally_web}\">{$ally_web}</a></th>
-		</tr>";
-        	}
-
-        	$lang['ally_member_scount'] = $ally_members;
-        	$lang['ally_name'] = htmlspecialchars($ally_name);
-        	$lang['ally_tag'] = htmlspecialchars($ally_tag);
-        	$lang['ally_description'] = $ally_description;
-        	$lang['ally_image'] = $ally_image;
-        	$lang['ally_web'] = $ally_web;
-
-        	if ($user['ally_id'] == 0) {
-        		$lang['bewerbung'] = "<tr>
-	  <th>Candidature</th>
-	  <th><a href=\"index.php?page=alliance&mode=apply&amp;allyid=" . $id . "\">" . $lang['ally_apply_link'] . "</a></th>
-
-	</tr>";
-        	} else
-        		$lang['bewerbung'] = "Candidature";
-
-        	$page .= $MustacheEngine->render(Template::get('alliance_ainfo'), $lang);
+        	$page .= Template::render('alliance_ainfo', array_replace($lang, [
+        		'id' => (int) $id,
+        		'image' => UserText::url($ally_image ?? ''),
+        		'tag' => $ally_tag,
+        		'name' => $ally_name,
+        		'members' => $ally_members,
+        		'description' => UserText::alliance($ally_description ?? ''),
+        		'web' => UserText::url($ally_web ?? ''),
+        		'can_apply' => $user['ally_id'] == 0,
+        	]));
         	Page::display($page, str_replace('%s', htmlspecialchars((string) $ally_name), $lang['Info_of_Alliance']));
         }
         // --[Alliance checks]-------------------------
@@ -175,7 +147,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 
         			$page = MessageBox::form(str_replace('%s', htmlspecialchars($newTag), $lang['ally_maked']),
 
-        				str_replace('%s', htmlspecialchars($newTag), $lang['alliance_has_been_maked']) . "<br><br>", "", $lang['Ok']);
+        				str_replace('%s', htmlspecialchars($newTag), $lang['alliance_has_been_maked']), "", $lang['Ok'], true);
         		} else {
         			$page .= $MustacheEngine->render(Template::get('alliance_make'), $lang);
         		}
@@ -194,19 +166,12 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			$search = Database::query('SELECT id, ally_name, ally_tag, ally_members FROM {{table}} WHERE universe_id = {{universe}} AND (ally_name LIKE ? or ally_tag LIKE ?) LIMIT 30', "alliance", [Database::containsPattern((string) ($_POST['searchtext'] ?? '')), Database::containsPattern((string) ($_POST['searchtext'] ?? ''))]);
 
         			if ($search->rowCount() != 0) {
-        				$template = Template::get('alliance_searchresult_row');
-        				$parse['result'] = '';
-
-        				while ($s = $search->fetch(PDO::FETCH_BOTH)) {
-        					$entry = array();
-                            $entry['ally_tag'] = '[<a href="index.php?page=alliance&mode=apply&amp;allyid=' . (int) $s['id'] . '">' . htmlspecialchars($s['ally_tag']) . '</a>]';
-        					$entry['ally_name'] = htmlspecialchars($s['ally_name']);
-        					$entry['ally_members'] = $s['ally_members'];
-
-        					$parse['result'] .= $MustacheEngine->render($template, $entry);
+        				$parse['results'] = [];
+        				while ($s = $search->fetch(PDO::FETCH_ASSOC)) {
+        					$parse['results'][] = ['id' => (int) $s['id'], 'tag' => $s['ally_tag'], 'name' => $s['ally_name'], 'members' => $s['ally_members']];
         				}
 
-        				$page .= $MustacheEngine->render(Template::get('alliance_searchresult_table'), $parse);
+        				$page .= Template::render('alliance_searchresult_table', $parse);
         			}
         		}
 
@@ -322,11 +287,11 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE universe_id = {{universe}} AND `id` = ?', 'alliance', [$ally['id']]);
         			});
         			$lang['Go_out_welldone'] = str_replace("%s", $allianceName, $lang['Go_out_welldone']);
-        			$page = MessageBox::form($lang['Go_out_welldone'], "<br>", 'index.php?page=alliance', $lang['Ok']);
+        			$page = MessageBox::form($lang['Go_out_welldone'], '', 'index.php?page=alliance', $lang['Ok'], true);
         		} else {
         			// Ask the player to confirm leaving.
         			$lang['Want_go_out'] = str_replace("%s", $allianceName, $lang['Want_go_out']);
-        			$page = MessageBox::form($lang['Want_go_out'], "<br>", "index.php?page=alliance&mode=exit&yes=1", $lang['sys_yes']);
+        			$page = MessageBox::form($lang['Want_go_out'], '', "index.php?page=alliance&mode=exit&yes=1", $lang['sys_yes'], true);
         		}
         		Page::display($page);
         	}
@@ -456,7 +421,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				$sq = Database::query('SELECT id,username FROM {{table}} WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
         			}
         			// Loop through the recipients.
-        			$list = '';
+        			$names = [];
         			while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
         				Database::query('INSERT INTO {{table}} SET
 				universe_id = {{universe}}, `message_owner`=?,
@@ -467,24 +432,22 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
 				`message_subject`=?,
 				`message_text`=?
 				', "messages", [$u['id'], $user['id'], (time()), $ally['ally_tag'], $user['username'], $_POST['text']]);
-        				$list .= "<br>" . Html::escape($u['username']) . " ";
+        				$names[] = $u['username'];
         			}
 
         			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
         			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
         			/* Confirmation listing the recipients. */
-        			$page = MessageBox::form($lang['Circular_sended'], $lang['ally_circular_recipients'] . $list, "index.php?page=alliance", $lang['Ok'], true);
+        			$page = MessageBox::form($lang['Circular_sended'], Template::render('alliance_circular_recipients', ['ally_circular_recipients' => $lang['ally_circular_recipients'], 'names' => $names]), "index.php?page=alliance", $lang['Ok'], true);
         			Page::display($page, $lang['Send_circular_mail']);
         		}
 
-        		$lang['r_list'] = "<option value=\"0\">{$lang['All_players']}</option>";
-        		if ($allianceRanks) {
-        			foreach($allianceRanks as $id => $array) {
-        				$lang['r_list'] .= "<option value=\"" . ($id + 1) . "\">" . Html::escape($array['name']) . "</option>";
-        			}
+        		$ranks = [];
+        		foreach ($allianceRanks ?: [] as $id => $array) {
+        			$ranks[] = ['value' => $id + 1, 'name' => $array['name']];
         		}
 
-        		$page .= $MustacheEngine->render(Template::get('alliance_circular'), $lang);
+        		$page .= Template::render('alliance_circular', array_replace($lang, ['ranks' => $ranks]));
 
         		Page::display($page, $lang['Send_circular_mail']);
         	}
@@ -601,59 +564,28 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', "alliance", [$ally['ally_rank'], $ally['id']]);
         		}
 
-        		if (empty($ally_ranks)) { // No ranks defined
-        			$list = "<th>{$lang['There_is_not_range']}</th>";
-        		} else { // Ranks defined
-        			// Load the table template.
-        			$list = $MustacheEngine->render(Template::get('alliance_admin_laws_head'), $lang);
-        			$template = Template::get('alliance_admin_laws_row');
-        			// Build the rank list.
-        			$i = 0;
-
-        			foreach($ally_ranks as $a => $b) {
-        				if ($ally['ally_owner'] == $user['id']) {
-        					// $i++;u2r5
-        					$lang['id'] = $a;
-        					$lang['delete'] = "<a href=\"index.php?page=alliance&mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"" . DEFAULT_SKINPATH . "pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
-        					$lang['r0'] = Html::escape($b['name']);
-        					$lang['a'] = $a;
-        					$lang['r1'] = "<input type=checkbox name=\"u{$a}r0\"" . (($b['disband'] == 1)?' checked="checked"':'') . ">"; //{$b[1]}
-        					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r3'] = "<input type=checkbox name=\"u{$a}r2\"" . (($b['view_applications'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r4'] = "<input type=checkbox name=\"u{$a}r3\"" . (($b['member_list'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r5'] = "<input type=checkbox name=\"u{$a}r4\"" . (($b['manage_applications'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r6'] = "<input type=checkbox name=\"u{$a}r5\"" . (($b['administer'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r7'] = "<input type=checkbox name=\"u{$a}r6\"" . (($b['online_status'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r8'] = "<input type=checkbox name=\"u{$a}r7\"" . (($b['circular_mail'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r9'] = "<input type=checkbox name=\"u{$a}r8\"" . (($b['edit_rights'] == 1)?' checked="checked"':'') . ">";
-
-        					$list .= $MustacheEngine->render($template, $lang);
-        				} else {
-        					$lang['id'] = $a;
-        					$lang['r0'] = Html::escape($b['name']);
-        					$lang['delete'] = "<a href=\"index.php?page=alliance&mode=admin&amp;edit=rights&amp;d={$a}&amp;" . Csrf::query() . "\"><img src=\"" . DEFAULT_SKINPATH . "pic/abort.gif\" alt=\"" . Html::escape(strip_tags($lang['Delete_range'])) . "\" border=0></a>";
-        					$lang['a'] = $a;
-        					$lang['r1'] = "<b>-</b>";
-        					$lang['r2'] = "<input type=checkbox name=\"u{$a}r1\"" . (($b['kick'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r3'] = "<input type=checkbox name=\"u{$a}r2\"" . (($b['view_applications'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r4'] = "<input type=checkbox name=\"u{$a}r3\"" . (($b['member_list'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r5'] = "<input type=checkbox name=\"u{$a}r4\"" . (($b['manage_applications'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r6'] = "<input type=checkbox name=\"u{$a}r5\"" . (($b['administer'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r7'] = "<input type=checkbox name=\"u{$a}r6\"" . (($b['online_status'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r8'] = "<input type=checkbox name=\"u{$a}r7\"" . (($b['circular_mail'] == 1)?' checked="checked"':'') . ">";
-        					$lang['r9'] = "<input type=checkbox name=\"u{$a}r8\"" . (($b['edit_rights'] == 1)?' checked="checked"':'') . ">";
-
-        					$list .= $MustacheEngine->render($template, $lang);
-        				}
+        		// Permissions in the column order of the table (checkbox u<rank>r<index>).
+        		$permissions = ['disband', 'kick', 'view_applications', 'member_list', 'manage_applications', 'administer', 'online_status', 'circular_mail', 'edit_rights'];
+        		$ranks = [];
+        		foreach ($ally_ranks as $a => $b) {
+        			$rights = [];
+        			foreach ($permissions as $index => $permission) {
+        				$rights[] = [
+        					'index' => $index,
+        					'checked' => ($b[$permission] ?? 0) == 1,
+        					// Only the founder can give the right to disband.
+        					'locked' => $index === 0 && $ally['ally_owner'] != $user['id'],
+        				];
         			}
-
-        			if (count($ally_ranks) != 0) {
-        				$list .= $MustacheEngine->render(Template::get('alliance_admin_laws_feet'), $lang);
-        			}
+        			$ranks[] = ['a' => $a, 'name' => $b['name'], 'rights' => $rights];
         		}
 
-        		$lang['list'] = $list;
-        		$page .= $MustacheEngine->render(Template::get('alliance_admin_laws'), $lang);
+        		$page .= Template::render('alliance_admin_laws', array_replace($lang, [
+        			'has_ranks' => !empty($ally_ranks),
+        			'ranks' => $ranks,
+        			'csrf_query' => Csrf::query(),
+        			'delete_alt' => strip_tags($lang['Delete_range']),
+        		]));
 
         		Page::display($page, $lang['Law_settings']);
         	}
@@ -756,13 +688,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     exit;
                 }
                 $selection = Database::query('SELECT id, username FROM {{table}} WHERE universe_id = {{universe}} AND ally_id = ? AND ally_request = 0 AND id <> ?', 'users', [$ally['id'], $user['id']]);
-                $select = '';
-                while ($member = $selection->fetch(PDO::FETCH_ASSOC)) {
-                    $select .= '<option value="' . (int) $member['id'] . '">' . htmlspecialchars($member['username']) . '</option>';
-                }
-                $page .= '<form method="post" action="index.php?page=alliance&mode=admin&amp;edit=give">'
-                    . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
-                    . '<select name="id">' . $select . '</select><button type="submit">Donner</button></form>';
+                $page .= Template::render('alliance_give', ['members' => $selection->fetchAll(PDO::FETCH_ASSOC)]);
                 Page::display($page, $lang['Alliance_admin']);
             }
 
@@ -870,18 +796,14 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			$page_list .= $MustacheEngine->render($template, $u);
         			if ($rank == $u['id']) {
         				$r['Rank_for'] = str_replace("%s", $u['username'], $lang['Rank_for']);
-        				$r['options'] .= "<option value=\"0\">{$lang['Novate']}</option>";
-
+        				$r['ranks'] = [];
         				foreach($ally_ranks as $a => $b) {
-        					$r['options'] .= "<option value=\"" . ($a + 1) . "\"";
-        					if ($u['ally_rank_id']-1 == $a) {
-        						$r['options'] .= ' selected=selected';
-        					}
-        					$r['options'] .= ">" . Html::escape($b['name']) . "</option>";
+        					$r['ranks'][] = ['value' => $a + 1, 'name' => $b['name'], 'selected' => $u['ally_rank_id'] - 1 == $a];
         				}
         				$r['id'] = $u['id'];
         				$r['Save'] = $lang['Save'];
-        				$page_list .= $MustacheEngine->render(Template::get('alliance_admin_members_row_edit'), $r + ['csrf_token' => Csrf::token()]);
+        				$r['Novate'] = $lang['Novate'];
+        				$page_list .= Template::render('alliance_admin_members_row_edit', $r + ['csrf_token' => Csrf::token()]);
         			}
         		}
         		// Update the sort link.
@@ -930,7 +852,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     $reason = is_string($_POST['text'] ?? null) ? strip_tags($_POST['text']) : '';
                     Mailbox::send(
                         $show, $user['id'], time(), 2, $ally['ally_tag'], '[' . $ally['ally_name'] . '] ' . $subject,
-                        "Hi!<br>L'Alliance <b>" . $ally['ally_name'] . '</b> ' . $subject . '<br>' . $reason
+                        Template::render('alliance_application_mail', ['name' => $ally['ally_name'], 'subject' => $subject, 'reason' => $reason])
                     );
                     header('Location: index.php?page=alliance&mode=admin&edit=requests');
                     exit;
@@ -953,11 +875,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			$parse['list'] .= $MustacheEngine->render($row, $r);
         			$i++;
         		}
-        		if ($parse['list'] == '') {
-        			$parse['list'] = '<tr><th colspan=2>' . $lang['ally_no_applications'] . '</th></tr>';
-        		}
         		// When displaying the selected application.
-        		if ($show !== 0 && $parse['list'] != '') {
+        		if ($show !== 0) {
         			// Application details.
         			$s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
         			// Application form.
@@ -1059,48 +978,22 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		} else {
         			$range = $lang['member'];
         		}
-        		// Member list link.
-        		if ($user_can_watch_memberlist) {
-        			$lang['members_list'] = " (<a href=\"index.php?page=alliance&mode=memberslist\">{$lang['Members_list']}</a>)";
-        		} else {
-        			$lang['members_list'] = '';
-        		}
-        		// Alliance administration link.
-        		if ($user_admin) {
-        			$lang['alliance_admin'] = " (<a href=\"index.php?page=alliance&mode=admin&edit=ally\">{$lang['Alliance_admin']}</a>)";
-        		} else {
-        			$lang['alliance_admin'] = '';
-        		}
-        		// Circular message link.
-        		if ($user_can_send_mails) {
-        			$lang['send_circular_mail'] = "<tr><th>{$lang['Circular_message']}</th><th><a href=\"index.php?page=alliance&mode=circular\">{$lang['Send_circular_mail']}</a></th></tr>";
-        		} else {
-        			$lang['send_circular_mail'] = '';
-        		}
-        		// Membership applications link.
-        		$lang['requests'] = '';
-        		$request_count = (int) $ally['request_count'];
-        		if ($request_count != 0) {
-        			if ($user_can_view_applications)
-        				$lang['requests'] = "<tr><th>{$lang['Requests']}</th><th><a href=\"index.php?page=alliance&mode=admin&edit=requests\">{$request_count} {$lang['XRequests']}</a></th></tr>";
-        		}
-        		$lang['ally_owner'] = '';
-        		if ($ally['ally_owner'] != $user['id']) {
-        			$lang['ally_owner'] .= MessageBox::form($lang['Exit_of_this_alliance'], "", "index.php?page=alliance&mode=exit", $lang['Continue']);
-        		}
-        		// Alliance logo.
-        		$imageUrl = UserText::url($ally['ally_image'] ?? '');
-                $lang['ally_image'] = $imageUrl === '' ? '' : '<tr><th colspan="2"><img src="' . $imageUrl . '"></th></tr>';
-
-        		$lang['range'] = Html::escape($range);
-                $lang['ally_description'] = UserText::alliance($ally['ally_description'] ?? '');
-                $lang['ally_text'] = UserText::alliance($ally['ally_text'] ?? '');
-                $lang['ally_web'] = UserText::url($ally['ally_web'] ?? '');
-                $lang['ally_tag'] = htmlspecialchars($ally['ally_tag']);
-        		$lang['ally_members'] = $ally['ally_members'];
-        		$lang['ally_name'] = htmlspecialchars($ally['ally_name']);
-
-        		$page .= $MustacheEngine->render(Template::get('alliance_frontpage'), $lang);
+        		$page .= Template::render('alliance_frontpage', array_replace($lang, [
+        			'can_see_members' => (bool) $user_can_watch_memberlist,
+        			'can_admin' => (bool) $user_admin,
+        			'can_mail' => (bool) $user_can_send_mails,
+        			// Pending membership applications.
+        			'requests' => $user_can_view_applications ? (int) $ally['request_count'] : 0,
+        			'leave_form' => $ally['ally_owner'] != $user['id'] ? MessageBox::form($lang['Exit_of_this_alliance'], '', 'index.php?page=alliance&mode=exit', $lang['Continue']) : '',
+        			'image' => UserText::url($ally['ally_image'] ?? ''),
+        			'range' => $range,
+        			'description' => UserText::alliance($ally['ally_description'] ?? ''),
+        			'text' => UserText::alliance($ally['ally_text'] ?? ''),
+        			'web' => UserText::url($ally['ally_web'] ?? ''),
+        			'tag' => $ally['ally_tag'],
+        			'members' => $ally['ally_members'],
+        			'name' => $ally['ally_name'],
+        		]));
         		Page::display($page, $lang['your_alliance']);
         	}
         }

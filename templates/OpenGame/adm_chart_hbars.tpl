@@ -1,0 +1,1 @@
+<div class="adm-hbars">{{#bars}}<div class="adm-hbar"><span class="adm-hbar-label">{{{label}}}</span><span class="adm-hbar-track"><span class="adm-hbar-fill" style="width:{{width}}%;background:{{color}}"></span></span><span class="adm-hbar-value">{{value}}</span></div>{{/bars}}</div>

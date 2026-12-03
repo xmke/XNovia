@@ -1,0 +1,1 @@
+<form class="xn-link-form"{{#id}} id="{{id}}"{{/id}} action="index.php?page=buildings" method="post"><input type="hidden" name="listid" value="{{list_id}}"><button class="xn-link" type="submit" name="cmd" value="{{command}}">{{label}}</button></form>

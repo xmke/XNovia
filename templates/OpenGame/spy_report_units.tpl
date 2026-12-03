@@ -1,0 +1,1 @@
+<table width="440" cellspacing="1"><tr><td class="c" colspan="{{colspan}}">{{{title}}}</td></tr>{{#rows}}<tr>{{#cells}}<td align="left">{{{name}}}</td><td align="right">{{count}}</td>{{#spacer}}<td>&nbsp;</td>{{/spacer}}{{/cells}}{{#pads}}<td>&nbsp;</td><td>&nbsp;</td>{{/pads}}</tr>{{/rows}}</table>

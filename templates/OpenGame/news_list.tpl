@@ -1,0 +1,1 @@
+<div class="xn-news-list">{{{items}}}</div>

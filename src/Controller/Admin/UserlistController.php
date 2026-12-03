@@ -11,7 +11,7 @@ use PDO;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Html;
-use Xmke\Xnova\Security\Csrf;
+use Xmke\Xnova\Admin\GmView;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Admin\UserDeletion;
 use Xmke\Xnova\Admin\AdminList;
@@ -55,17 +55,15 @@ final class UserlistController implements \Xmke\Xnova\Http\Controller
         			$Bloc['adm_ul_data_id']     = $u['id'];
         			$Bloc['adm_ul_data_name']   = $u['username'];
         			// Players made by the random player generator have no account, hence no e-mail address.
-        			$Bloc['adm_ul_data_mail']   = $u['email'] === null ? '<span class="adm-no">' . Html::escape($lang['adm_ul_no_account'] ?? '-') . '</span>' : Html::escape($u['email']);
+        			$Bloc['adm_ul_data_mail']   = $u['email'] === null ? GmView::span('adm-no', $lang['adm_ul_no_account'] ?? '-') : Html::escape($u['email']);
         			// Same address as the previous row: flagged in red (sort by IP to group them).
-        			$Bloc['adm_ul_data_adip']   = '<a' . ($PrevIP !== '' && $PrevIP === $u['user_lastip'] ? ' class="adm-bad"' : '') . ' href="index.php?page=admin/panel&amp;result=ip_search&amp;ip=' . urlencode((string) $u['user_lastip']) . '">' . Html::escape($u['user_lastip']) . '</a>';
+        			$Bloc['adm_ul_data_adip']   = GmView::link('index.php?page=admin/panel&result=ip_search&ip=' . urlencode((string) $u['user_lastip']), (string) $u['user_lastip'], $PrevIP !== '' && $PrevIP === $u['user_lastip'] ? 'adm-bad' : '');
         			$Bloc['adm_ul_data_regd']   = gmdate ( "d/m/Y G:i:s", $u['register_time'] );
         			$Bloc['adm_ul_data_lconn']  = gmdate ( "d/m/Y G:i:s", $u['onlinetime'] );
-        			$Bloc['adm_ul_data_banna']  = ( $u['banned'] == 1 ) ? '<span class="adm-bad" title="' . gmdate('d/m/Y G:i:s', $u['banned_until']) . '">' . $lang['adm_ul_yes'] . '</span>' : '<span class="adm-no">' . $lang['adm_ul_no'] . '</span>';
+        			$Bloc['adm_ul_data_banna']  = ( $u['banned'] == 1 ) ? GmView::span('adm-bad', $lang['adm_ul_yes'], gmdate('d/m/Y G:i:s', $u['banned_until'])) : GmView::span('adm-no', $lang['adm_ul_no']);
         			$Bloc['adm_ul_data_detai']  = ""; // @todo Link to a detail page similar to the empire view
                     $Bloc['adm_ul_data_actio'] = (int) $u['authlevel'] < (int) $user['authlevel']
-                        ? '<form action="index.php?page=admin/userlist" method="post">'
-                            . '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">'
-                            . '<button type="submit" class="adm-btn-danger" name="delete_user" value="' . (int) $u['id'] . '" data-adm-confirm="' . Html::escape($lang['sys_delete'] . ' ' . $u['username'] . ' ?') . '">' . $lang['sys_delete'] . '</button></form>'
+                        ? GmView::postButton('index.php?page=admin/userlist', 'delete_user', (int) $u['id'], $lang['sys_delete'], 'adm-btn-danger', $lang['sys_delete'] . ' ' . $u['username'] . ' ?')
                         : '';
 
 

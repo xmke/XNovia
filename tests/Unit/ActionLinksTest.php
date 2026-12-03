@@ -21,7 +21,7 @@ final class ActionLinksTest extends TestCase
         foreach (['buildings_research_script.tpl', 'info_buildings_destroy.tpl'] as $file) {
             self::assertStringContainsString('<button class="xn-link"', (string) file_get_contents($templates . $file), $file);
         }
-        self::assertStringContainsString('<button class="xn-link" type="submit" name="cmd" value="search">', (string) file_get_contents($root . '/src/View/ConstructionPages.php'));
+        self::assertStringContainsString('<button class="xn-link" type="submit" name="cmd" value="search">', (string) file_get_contents($templates . 'buildings_research_row.tpl'));
         self::assertStringContainsString('<button class="xn-link"', \Xmke\Xnova\View\BuildingQueueView::actionForm('remove', 2, 'x'));
 
         $css = (string) file_get_contents($root . '/css/layout.css');

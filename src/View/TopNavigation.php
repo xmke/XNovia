@@ -71,9 +71,9 @@ final class TopNavigation
 
             // Message
             if ($CurrentUser['new_message'] > 0) {
-                $parse['message'] = "<a href=\"index.php?page=messages\">[ ". $CurrentUser['new_message'] ." ]</a>";
+                $parse['new_messages'] = (int) $CurrentUser['new_message'];
             } else {
-                $parse['message'] = "0";
+                $parse['new_messages'] = 0;
             }
 
             // Pass the data to the template.

@@ -1,0 +1,1 @@
+<table class="debug-queries">{{#queries}}<tr><td>{{ms}} ms</td><td><code>{{sql}}</code></td></tr>{{/queries}}</table>

@@ -8,7 +8,6 @@ namespace Xmke\Xnova\View\Galaxy;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\UserText;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\Game\Format;
@@ -60,709 +59,78 @@ final class GalaxyView
         }
     }
 
-    public static function legend() {
-        global $lang;
-
-        $Result  = "<a href=# style=\"cursor: pointer;\"";
-        $Tip = '';
-
-        $Tip .= "<table width=240>";
-        $Tip .= "<tr>";
-        $Tip .= "<td class=c colspan=2>".$lang['Legend']."</td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>".$lang['Strong_player']."</td><td><span class=strong>".$lang['strong_player_shortcut']."</span></td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>".$lang['Weak_player']."</td><td><span class=noob>".$lang['weak_player_shortcut']."</span></td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>".$lang['Way_vacation']."</td><td><span class=vacation>".$lang['vacation_shortcut']."</span></td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>".$lang['Pendent_user']."</td><td><span class=banned>".$lang['banned_shortcut']."</span></td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>".$lang['Inactive_7_days']."</td><td><span class=inactive>".$lang['inactif_7_shortcut']."</span></td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>".$lang['Inactive_28_days']."</td><td><span class=longinactive>".$lang['inactif_28_shortcut']."</span></td>";
-        $Tip .= "</tr><tr>";
-        $Tip .= "<td width=220>Admin</td><td><font color=lime><blink>A</blink></font></td>";
-        $Tip .= "</tr>";
-        $Tip .= "</table>";
-        $Result .= Html::tooltip($Tip, '') . '>';
-        $Result .= $lang['Legend']."</a>";
-
-        return $Result;
-    }
-
     /**
-     * This file is part of XNova:Legacies
+     * Data of the galaxy page (template "galaxy").
      *
-     * @license http://www.gnu.org/licenses/gpl-3.0.txt
-     * @see http://www.xnova-ng.org/
-     *
-     * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
-     * All rights reserved.
-     *
-     * This program is free software: you can redistribute it and/or modify
-     * it under the terms of the GNU General Public License as published by
-     * the Free Software Foundation, either version 3 of the License, or
-     * (at your option) any later version.
-     *
-     * This program is distributed in the hope that it will be useful,
-     * but WITHOUT ANY WARRANTY; without even the implied warranty of
-     * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     * GNU General Public License for more details.
-     *
-     * You should have received a copy of the GNU General Public License
-     * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-     *
-     *                                --> NOTICE <--
-     *  This file is part of the core development branch, changing its contents will
-     * make you unable to use the automatic updates manager. Please refer to the
-     * documentation for further information about customizing XNova.
-     *
+     * $context: missiles, recyclers, probes, phalanx (level), can_destroy (moon destroyers),
+     * fleets (slots in use), fleets_max, points (own points), current_galaxy, current_system.
      */
-    public static function actions( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, $PlanetType ) {
-        global $lang, $user, $CurrentMIP, $CurrentSystem, $CurrentGalaxy;
-        // Icones action
-        $Result  = "<th style=\"white-space: nowrap;\" width=125>";
-        if (isset($GalaxyRowPlayer['id']) && $GalaxyRowPlayer['id'] != $user['id']) {
-
-            if ($CurrentMIP <> 0) {
-                if (isset($GalaxyRowPlayer["id"]) && $GalaxyRowPlayer["id"] != $user['id']) {
-                    if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
-                        $Range = \Xmke\Xnova\Game\Range::missile($user);
-                        $SystemLimitMin = $CurrentSystem - $Range;
-                        if ($SystemLimitMin < 1) {
-                            $SystemLimitMin = 1;
-                        }
-                        $SystemLimitMax = $CurrentSystem + $Range;
-                        if ($System <= $SystemLimitMax) {
-                            if ($System >= $SystemLimitMin) {
-                                $MissileBtn = true;
-                            } else {
-                                $MissileBtn = false;
-                            }
-                        } else {
-                            $MissileBtn = false;
-                        }
-                    } else {
-                        $MissileBtn = false;
-                    }
-                } else {
-                    $MissileBtn = false;
-                }
-            } else {
-                $MissileBtn = false;
-            }
-
-            if ($GalaxyRowPlayer && $GalaxyRowPlanet["destroyed"] == 0) {
-                if ($user["settings_esp"] == "1" &&
-                    $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=\"#\" data-click=\"doit\" data-args=\"[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", 1, ".(int) $user["spy_probe_count"]."]\">";
-                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/e.gif alt=\"".$lang['gl_spy']."\" title=\"".$lang['gl_spy']."\" border=0></a>";
-                    $Result .= "&nbsp;";
-                }
-                if ($user["settings_wri"] == "1" &&
-                    $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=index.php?page=messages&mode=write&id=".$GalaxyRowPlayer["id"].">";
-                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/m.gif alt=\"".$lang['gl_sendmess']."\" title=\"".$lang['gl_sendmess']."\" border=0></a>";
-                    $Result .= "&nbsp;";
-                }
-                if ($user["settings_bud"] == "1" &&
-                    $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=index.php?page=buddy&a=2&amp;u=".$GalaxyRowPlayer['id']." >";
-                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/b.gif alt=\"".$lang['gl_buddyreq']."\" title=\"".$lang['gl_buddyreq']."\" border=0></a>";
-                    $Result .= "&nbsp;";
-                }
-                if ($user["settings_mis"] == "1" AND
-                    $MissileBtn == true          &&
-                    $GalaxyRowPlayer['id']) {
-                    $Result .= "<a href=index.php?page=galaxy&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&current=".$user['current_planet']." >";
-                    $Result .= "<img src=" . DEFAULT_SKINPATH . "img/r.gif alt=\"".$lang['gl_mipattack']."\" title=\"".$lang['gl_mipattack']."\" border=0></a>";
-                }
-            }
-        }
-        $Result .= "</th>";
-
-        return $Result;
-    }
-
-    public static function ally(array $alliance): string
+    public static function page(array $planetRow, $Galaxy, $System, $missilePlanet, array $context): array
     {
-        global $lang;
-        if ($alliance === []) {
-            return '<th width="80"></th>';
+        global $lang, $user;
+
+        $Galaxy = max(1, min(MAX_GALAXY_IN_WORLD, (int) $Galaxy));
+        $System = max(1, min(MAX_SYSTEM_IN_GALAXY, (int) $System));
+        [$rows, $planetCount] = self::rows($Galaxy, $System, $context);
+        $missions = [];
+        foreach ([1, 3, 4, 5, 6, 8, 9] as $mission) {
+            $missions['mission_' . $mission] = $lang['type_mission'][$mission];
         }
-
-        $id = (int) $alliance['id'];
-        $members = (int) $alliance['members'];
-        $label = $lang['gl_membre'] . ($members > 1 ? 's' : '');
-        $website = UserText::url($alliance['ally_web'] ?? '');
-        $tooltip = '<table width="240"><tr><td class="c">' . $lang['Alliance'] . ' '
-            . htmlspecialchars($alliance['ally_name']) . ' ' . $lang['gl_with'] . ' ' . $members . ' ' . $label
-            . '</td></tr><tr><td><a href="index.php?page=alliance&mode=ainfo&amp;a=' . $id . '">' . $lang['gl_ally_internal']
-            . '</a></td></tr><tr><td><a href="index.php?page=stat&who=2">' . $lang['gl_stats'] . '</a></td></tr>';
-        if ($website !== '') {
-            $tooltip .= '<tr><td><a href="' . $website . '" target="_blank" rel="noopener noreferrer">'
-                . $lang['gl_ally_web'] . '</a></td></tr>';
+        $missile = false;
+        if ($missilePlanet !== null) {
+            $targets = [];
+            foreach (range(401, 408) as $index => $defense) {
+                $targets[] = ['value' => $index, 'label' => $lang['tech'][$defense]];
+            }
+            $missile = [
+                'current' => (int) $planetRow['id'],
+                'planet' => (int) $missilePlanet,
+                'missiles_left' => sprintf($lang['gm_restmi'], (int) $context['missiles']),
+                'targets' => $targets,
+            ];
         }
-        $tooltip .= '</table>';
-        return '<th width="80"><a style="cursor:pointer"' . Html::tooltip($tooltip)
-            . '>' . htmlspecialchars($alliance['ally_tag']) . '</a></th>';
-    }
-
-    public static function debris( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
-        global $lang, $CurrentRC, $user, $pricelist;
-        // Cdr
-        $Result  = "<th style=\"white-space: nowrap;\" width=30>";
-        if ($GalaxyRow) {
-            if ($GalaxyRow["metal"] != 0 || $GalaxyRow["crystal"] != 0) {
-                $RecNeeded = ceil(($GalaxyRow["metal"] + $GalaxyRow["crystal"]) / $pricelist[209]['capacity']);
-                $RecyclersSent = min($RecNeeded, (int) $CurrentRC);
-                $Result  = "<th style=\"";
-                if       (($GalaxyRow["metal"] + $GalaxyRow["crystal"]) >= 10000000) {
-                    $Result .= "background-color: rgb(100, 0, 0);";
-                } elseif (($GalaxyRow["metal"] + $GalaxyRow["crystal"]) >= 1000000) {
-                    $Result .= "background-color: rgb(100, 100, 0);";
-                } elseif (($GalaxyRow["metal"] + $GalaxyRow["crystal"]) >= 100000) {
-                    $Result .= "background-color: rgb(0, 100, 0);";
-                }
-                $Result .= "background-image: none;\" width=30>";
-                $Result .= "<a style=\"cursor: pointer;\"";
-                $Tip = '';
-                $Tip .= "<table width=240>";
-                $Tip .= "<tr>";
-                $Tip .= "<td class=c colspan=2>";
-                $Tip .= $lang['Debris']." [".$Galaxy.":".$System.":".$Planet."]";
-                $Tip .= "</td>";
-                $Tip .= "</tr><tr>";
-                $Tip .= "<th width=80>";
-                $Tip .= "<img src=" . DEFAULT_SKINPATH . "planeten/debris.jpg height=75 width=75 />";
-                $Tip .= "</th>";
-                $Tip .= "<th>";
-                $Tip .= "<table>";
-                $Tip .= "<tr>";
-                $Tip .= "<td class=c colspan=2>".$lang['gl_resource']."</td>";
-                $Tip .= "</tr><tr>";
-                $Tip .= "<th>".$lang['Metal']." </th><th>". number_format( $GalaxyRow['metal'], 0, '', '.') ."</th>";
-                $Tip .= "</tr><tr>";
-                $Tip .= "<th>".$lang['Crystal']." </th><th>". number_format( $GalaxyRow['crystal'], 0, '', '.') ."</th>";
-                $Tip .= "</tr><tr>";
-                $Tip .= "<td class=c colspan=2>".$lang['gl_action']."</td>";
-                $Tip .= "</tr><tr>";
-                $Tip .= "<th colspan=2 align=left>";
-                $Tip .= "<a href='#' data-click='doit' data-args='[8, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", ".(int) $PlanetType.", ".(int) $RecyclersSent."]'>". $lang['type_mission'][8] ."</a>";
-                $Tip .= "</tr>";
-                $Tip .= "</table>";
-                $Tip .= "</th>";
-                $Tip .= "</tr>";
-                $Tip .= "</table>";
-                $Result .= Html::tooltip($Tip) . '>';
-                $Result .= "<img src=" . DEFAULT_SKINPATH . "planeten/debris.jpg height=22 width=22></a>";
-            }
-        }
-        $Result .= "</th>";
-
-        return $Result;
-    }
-
-    public static function moon( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
-        global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy, $CanDestroy;
-
-        // Moon
-        $Result  = "<th style=\"white-space: nowrap;\" width=30>";
-        if(isset($GalaxyRowUser['id'])){
-            if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                $MissionType6Link = "<a href='#' data-click='doit' data-args='[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", ".(int) $PlanetType.", ".(int) $user["spy_probe_count"]."]'>". $lang['type_mission'][6] ."</a><br /><br />";
-            } elseif ($GalaxyRowUser['id'] == $user['id']) {
-                $MissionType6Link = "";
-            }
-            if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                $MissionType1Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
-            } elseif ($GalaxyRowUser['id'] == $user['id']) {
-                $MissionType1Link = "";
-            }
-        
-            if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                $MissionType5Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
-            } elseif ($GalaxyRowUser['id'] == $user['id']) {
-                $MissionType5Link = "";
-            }
-            if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id']) {
-                $MissionType4Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
-            } else {
-                $MissionType4Link = "";
-            }
-        
-            if (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id']) {
-                if ($CanDestroy > 0) {
-                    $MissionType9Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=9>". $lang['type_mission'][9] ."</a>";
-                } else {
-                    $MissionType9Link = "";
-                }
-            } elseif (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id']) {
-                $MissionType9Link = "";
-            }
-        }else {
-            $MissionType6Link = "";
-            $MissionType5Link = "";
-            $MissionType1Link = "";
-            $MissionType4Link = "";
-            $MissionType9Link = "";
-        }
-
-        $MissionType3Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a><br />";
-
-        if ($GalaxyRow && isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] == 0 && $GalaxyRow["id_moon"] != 0) {
-            $Result .= "<a style=\"cursor: pointer;\"";
-            $Tip = '';
-            $Tip .= "<table width=240>";
-            $Tip .= "<tr>";
-            $Tip .= "<td class=c colspan=2>";
-            $Tip .= $lang['Moon'].": ".Html::escape($GalaxyRowPlanet["name"])." [".$Galaxy.":".$System.":".$Planet."]";
-            $Tip .= "</td>";
-            $Tip .= "</tr><tr>";
-            $Tip .= "<th width=80>";
-            $Tip .= "<img src=" . DEFAULT_SKINPATH . "planeten/mond.jpg height=75 width=75 />";
-            $Tip .= "</th>";
-            $Tip .= "<th>";
-            $Tip .= "<table>";
-            $Tip .= "<tr>";
-            $Tip .= "<td class=c colspan=2>".$lang['caracters']."</td>";
-            $Tip .= "</tr><tr>";
-            $Tip .= "<th>".$lang['diameter']."</th>";
-            $Tip .= "<th>". number_format($GalaxyRowPlanet['diameter'], 0, '', '.') ."</th>";
-            $Tip .= "</tr><tr>";
-            $Tip .= "<th>".$lang['temperature']."</th><th>". number_format($GalaxyRowPlanet['temp_min'], 0, '', '.') ."</th>";
-            $Tip .= "</tr><tr>";
-            $Tip .= "<td class=c colspan=2>".$lang['Actions']."</td>";
-            $Tip .= "</tr><tr>";
-            $Tip .= "<th colspan=2 align=center>";
-            $Tip .= $MissionType6Link;
-            $Tip .= $MissionType3Link;
-            $Tip .= $MissionType4Link;
-            $Tip .= $MissionType1Link;
-            $Tip .= $MissionType5Link;
-            $Tip .= $MissionType9Link;
-            $Tip .= "</tr>";
-            $Tip .= "</table>";
-            $Tip .= "</th>";
-            $Tip .= "</tr>";
-            $Tip .= "</table>";
-            $Result .= Html::tooltip($Tip) . '>';
-            $Result .= "<img src=" . DEFAULT_SKINPATH . "planeten/small/s_mond.jpg height=22 width=22>";
-            $Result .= "</a>";
-        }
-        $Result .= "</th>";
-
-        return $Result;
-    }
-
-    public static function planet( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
-        global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy;
-
-        // Planet (image)
-        $Result  = "<th width=30>";
-        if(isset($GalaxyRowPlanet) && isset($GalaxyRowPlanet['id_owner'])){
-
-            if ($GalaxyRow && $GalaxyRowPlanet["destroyed"] == 0 && $GalaxyRow["id_planet"] != 0) {
-                if ($HavePhalanx <> 0) {
-                    if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                        if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
-                            $Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
-                            $SystemLimitMin = max(1, $CurrentSystem - $Range);
-                            $SystemLimitMax = $CurrentSystem + $Range;
-                            if ($System <= $SystemLimitMax) {
-                                if ($System >= $SystemLimitMin) {
-                                    $PhalanxTypeLink = "<a href=\"index.php?page=phalanx&amp;galaxy=".(int) $Galaxy."&amp;system=".(int) $System."&amp;planet=".(int) $Planet."&amp;planettype=".(int) $PlanetType."&amp;".Csrf::query()."\" data-click=\"popup\" >".$lang['gl_phalanx']."</a><br />";
-                                } else {
-                                    $PhalanxTypeLink = "";
-                                }
-                            } else {
-                                $PhalanxTypeLink = "";
-                            }
-                        } else {
-                            $PhalanxTypeLink = "";
-                        }
-                    } else {
-                        $PhalanxTypeLink = "";
-                    }
-                } else {
-                    $PhalanxTypeLink = "";
-                }
-
-                if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType6Link = "<a href='#' data-click='doit' data-args='[6, ".(int) $Galaxy.", ".(int) $System.", ".(int) $Planet.", ".(int) $PlanetType.", ".(int) $user["spy_probe_count"]."]'>". $lang['type_mission'][6] ."</a><br /><br />";
-                } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
-                    $MissionType6Link = "";
-                }
-                if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType1Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=".$Planet."&amp;planettype=".$PlanetType."&amp;target_mission=1>". $lang['type_mission'][1] ."</a><br />";
-                } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
-                    $MissionType1Link = "";
-                }
-                if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType5Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=5>". $lang['type_mission'][5] ."</a><br />";
-                } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
-                    $MissionType5Link = "";
-                }
-                if (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) == $user['id']) {
-                    $MissionType4Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=4>". $lang['type_mission'][4] ."</a><br />";
-                } elseif (($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']) {
-                    $MissionType4Link = "";
-                }
-                $MissionType3Link = "<a href=index.php?page=fleet&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."&planettype=".$PlanetType."&target_mission=3>". $lang['type_mission'][3] ."</a>";
-
-                $Result .= "<a style=\"cursor: pointer;\"";
-                $Tip = '';
-                $Tip .= "<table width=240>";
-                $Tip .= "<tr>";
-                $Tip .= "<td class=c colspan=2>";
-                $Tip .= $lang['gl_planet'] ." ". Html::escape($GalaxyRowPlanet["name"]) ." [".$Galaxy.":".$System.":".$Planet."]";
-                $Tip .= "</td>";
-                $Tip .= "</tr>";
-                $Tip .= "<tr>";
-                $Tip .= "<th width=80>";
-                $Tip .= "<img src=" . DEFAULT_SKINPATH . "planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=75 width=75 />";
-                $Tip .= "</th>";
-                $Tip .= "<th align=left>";
-                $Tip .= $MissionType6Link;
-                $Tip .= $PhalanxTypeLink;
-                $Tip .= $MissionType1Link;
-                $Tip .= $MissionType5Link;
-                $Tip .= $MissionType4Link;
-                $Tip .= $MissionType3Link;
-                $Tip .= "</th>";
-                $Tip .= "</tr>";
-                $Tip .= "</table>";
-                $Result .= Html::tooltip($Tip) . '>';
-                $Result .= "<img src=" . DEFAULT_SKINPATH . "planeten/small/s_". $GalaxyRowPlanet["image"] .".jpg height=30 width=30>";
-
-                $Result .= "</a>";
-            }
-        }
-        $Result .= "</th>";
-
-        return $Result;
-    }
-
-    public static function planetName( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $Galaxy, $System, $Planet, $PlanetType ) {
-        global $lang, $user, $HavePhalanx, $CurrentSystem, $CurrentGalaxy;
-
-        $ownerId = $GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner'] ?? 0;
-
-        // Planet name.
-        $Result  = "<th style=\"white-space: nowrap;\" width=130>";
-
-        if (isset($GalaxyRowUser['ally_id']) && $GalaxyRowUser['ally_id'] == $user['ally_id'] AND
-            $GalaxyRowUser['id']      != $user['id']      AND
-            $user['ally_id']          != '') {
-            $TextColor = "<font color=\"green\">";
-            $EndColor  = "</font>";
-        } elseif (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id']) {
-            $TextColor = "<font color=\"red\">";
-            $EndColor  = "</font>";
+        if ($planetCount == 1) {
+            $planetCountMessage = $planetCount . ' ' . $lang['gf_cntmone'];
+        } elseif ($planetCount == 0) {
+            $planetCountMessage = $lang['gf_cntmnone'];
         } else {
-            $TextColor = '';
-            $EndColor  = "";
+            $planetCountMessage = $planetCount . ' ' . $lang['gf_cntmsome'];
         }
 
-        if (isset($GalaxyRowPlanet['last_update']) && $GalaxyRowPlanet['last_update'] > (time()-59 * 60) AND
-            $ownerId != $user['id']) {
-            $Inactivity = Format::minutes(time() - $GalaxyRowPlanet['last_update']);
-        }
-        if ($GalaxyRowPlanet && $GalaxyRowPlanet["destroyed"] == 0) {
-            if ($HavePhalanx <> 0) {
-                if ($GalaxyRowPlanet["galaxy"] == $CurrentGalaxy) {
-                    $Range = \Xmke\Xnova\Game\Range::phalanx((int) $HavePhalanx );
-                    if ($CurrentGalaxy + $Range <= $CurrentSystem AND
-                        $CurrentSystem >= $CurrentGalaxy - $Range) {
-                        $PhalanxTypeLink = "<a href=\"index.php?page=phalanx&amp;galaxy=".(int) $Galaxy."&amp;system=".(int) $System."&amp;planet=".(int) $Planet."&amp;planettype=".(int) $PlanetType."&amp;".Csrf::query()."\" data-click=\"popup\"  title=\"".$lang['gl_phalanx']."\">".Html::escape($GalaxyRowPlanet['name'])."</a><br />";
-                    } else {
-                        $PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
-                    }
-                } else {
-                    $PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
-                }
-            } else {
-                $PhalanxTypeLink = Html::escape($GalaxyRowPlanet['name']);
-            }
-
-            $Result .= $TextColor . $PhalanxTypeLink . $EndColor;
-
-            if ($GalaxyRowPlanet['last_update']  > (time()-59 * 60) AND
-                $ownerId != $user['id']) {
-                if ($GalaxyRowPlanet['last_update']  > (time()-10 * 60) AND
-                    $ownerId != $user['id']) {
-                    $Result .= "(*)";
-                } else {
-                    $Result .= " (".$Inactivity.")";
-                }
-            }
-        } elseif (isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] != 0) {
-            $Result .= $lang['gl_destroyedplanet'];
-        }
-
-        $Result .= "</th>";
-
-        return $Result;
+        return array_replace($lang, $missions, [
+            // The quick fleet actions (scripts/galaxy.js) leave from the current planet.
+            'origin' => json_encode([
+                'galaxy' => (int) $planetRow['galaxy'],
+                'system' => (int) $planetRow['system'],
+                'planet' => (int) $planetRow['planet'],
+                'type' => (int) $planetRow['planet_type'],
+            ], JSON_THROW_ON_ERROR),
+            'csrf_token' => Csrf::token(),
+            'csrf_query' => Csrf::query(),
+            'galaxy' => $Galaxy,
+            'system' => $System,
+            'missile' => $missile,
+            'rows' => $rows,
+            'tip_options' => self::TOOLTIP_OPTIONS,
+            'probes' => (int) $user['spy_probe_count'],
+            'user_current' => (int) $user['current_planet'],
+            'planet_count' => $planetCountMessage,
+            'missiles' => $context['missiles'],
+            'fleets' => $context['fleets'],
+            'fleets_max' => $context['fleets_max'],
+            'recyclers_count' => Format::number($context['recyclers']),
+            'probes_count' => Format::number($context['probes']),
+        ]);
     }
+
+    private const TOOLTIP_OPTIONS = 'STICKY MOUSEOFF DELAY 750 CENTER OFFSETX -40 OFFSETY -40';
 
     /**
-     * This file is part of XNova:Legacies
-     *
-     * @license http://www.gnu.org/licenses/gpl-3.0.txt
-     * @see http://www.xnova-ng.org/
-     *
-     * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
-     * All rights reserved.
-     *
-     * This program is free software: you can redistribute it and/or modify
-     * it under the terms of the GNU General Public License as published by
-     * the Free Software Foundation, either version 3 of the License, or
-     * (at your option) any later version.
-     *
-     * This program is distributed in the hope that it will be useful,
-     * but WITHOUT ANY WARRANTY; without even the implied warranty of
-     * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     * GNU General Public License for more details.
-     *
-     * You should have received a copy of the GNU General Public License
-     * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-     *
-     *                                --> NOTICE <--
-     *  This file is part of the core development branch, changing its contents will
-     * make you unable to use the automatic updates manager. Please refer to the
-     * documentation for further information about customizing XNova.
-     *
+     * The 15 positions of a system: [rows, number of planets].
      */
-    public static function position( $Planet, $GalaxyRow ) {
-        // Pos
-        $Result  = "<th width=30>";
-        $Result .= "<a href=\"#\"";
-        if ($GalaxyRow) {
-            $Result .= " tabindex=\"". ($Planet + 1) ."\"";
-        }
-        $Result .= ">". $Planet ."</a>";
-        $Result .= "</th>";
-
-        return $Result;
-    }
-
-    public static function user($GalaxyRowPlanet, $GalaxyRowUser, $CurrentPoints, $User2Points) {
-        global $lang, $user, $game_config;
-
-        // Player
-        $Result  = "<th width=150>";
-        if(isset($GalaxyRowPlanet)){
-            if ($GalaxyRowUser && isset($GalaxyRowPlanet["destroyed"]) && $GalaxyRowPlanet["destroyed"] == 0) {
-                $NoobProt = $game_config['noobprotection'] ?? 0;
-                $NoobTime = $game_config['noobprotectiontime'] ?? 0;
-                $NoobMulti = $game_config['noobprotectionmulti'] ?? 0;
-                $RowUserPoints = $User2Points['total_points'] ?? 0;
-                $CurrentLevel = $CurrentPoints * $NoobMulti;
-                $RowUserLevel = $RowUserPoints * $NoobMulti;
-                if       ($GalaxyRowUser['banned'] == 1 AND
-                          $GalaxyRowUser['vacation_mode'] == 1) {
-                    $StatusLabel = $lang['vacation_shortcut']." <a href=\"index.php?page=banned\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
-                    $StatusOpen  = "<span class=\"vacation\">";
-                } elseif ($GalaxyRowUser['banned'] == 1) {
-                    $StatusLabel = "<a href=\"index.php?page=banned\"><span class=\"banned\">".$lang['banned_shortcut']."</span></a>";
-                    $StatusOpen  = "";
-                } elseif ($GalaxyRowUser['vacation_mode'] == 1) {
-                    $StatusLabel = "<span class=\"vacation\">".$lang['vacation_shortcut']."</span>";
-                    $StatusOpen  = "<span class=\"vacation\">";
-                } elseif ($GalaxyRowUser['onlinetime'] < (time()-60 * 60 * 24 * 7) AND
-                          $GalaxyRowUser['onlinetime'] > (time()-60 * 60 * 24 * 28)) {
-                    $StatusLabel = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span>";
-                    $StatusOpen  = "<span class=\"inactive\">";
-                } elseif ($GalaxyRowUser['onlinetime'] < (time()-60 * 60 * 24 * 28)) {
-                    $StatusLabel = "<span class=\"inactive\">".$lang['inactif_7_shortcut']."</span><span class=\"longinactive\"> ".$lang['inactif_28_shortcut']."</span>";
-                    $StatusOpen  = "<span class=\"longinactive\">";
-                } elseif ($RowUserLevel < $CurrentPoints AND
-                          $NoobProt == 1 AND
-                          $NoobTime >= $RowUserPoints) {
-                    $StatusLabel = "<span class=\"noob\">".$lang['weak_player_shortcut']."</span>";
-                    $StatusOpen  = "<span class=\"noob\">";
-                } elseif ($RowUserPoints > $CurrentLevel AND
-                          $NoobProt == 1 AND
-                          $NoobTime >= $CurrentPoints) {
-                    $StatusLabel = $lang['strong_player_shortcut'];
-                    $StatusOpen  = "<span class=\"strong\">";
-                } else {
-                    $StatusLabel = "";
-                    $StatusOpen  = "";
-                }
-                $PlayerRank = isset($User2Points['total_rank']) ? $User2Points['total_rank'] : '';
-                if ($StatusLabel != '') {
-                    $StatusPrefix = "<font color=\"white\">(</font>";
-                    $StatusSuffix = "<font color=\"white\">)</font>";
-                }
-                if ($StatusLabel == '') {
-                    $StatusPrefix = "";
-                    $StatusSuffix = "";
-                }
-                $admin = "";
-                if ($GalaxyRowUser['authlevel'] == LEVEL_ADMIN) {
-                    $admin = "<font color=\"red\"><blink>A</blink></font>";
-                } else if ($GalaxyRowUser['authlevel'] == LEVEL_OPERATOR) {
-                    $admin = "<font color=\"lime\"><blink>O</blink></font>";
-                } else if ($GalaxyRowUser['authlevel'] == LEVEL_MODERATOR) {
-                    $admin = "<font color=\"skyblue\"><blink>M</blink></font>";
-                }
-                $StatsStart = isset($User2Points['total_rank']) ? $User2Points['total_rank'] : 1;
-                if (strlen($StatsStart) < 3) {
-                    $StatsStart = 1;
-                } else {
-                    $StatsStart = (floor( $User2Points['total_rank'] / 100 ) * 100) + 1;
-                }
-                $Result .= "<a style=\"cursor: pointer;\"";
-                $Tip = '';
-                $Tip .= "<table width=190>";
-                $Tip .= "<tr>";
-                $Tip .= "<td class=c colspan=2>".$lang['Player']." ".Html::escape($GalaxyRowUser['username'])." ".$lang['Place']." ".$PlayerRank."</td>";
-                $Tip .= "</tr><tr>";
-                if ($GalaxyRowUser['id'] != $user['id']) {
-                    $Tip .= "<td><a href=index.php?page=messages&mode=write&id=".$GalaxyRowUser['id'].">".$lang['gl_sendmess']."</a></td>";
-                    $Tip .= "</tr><tr>";
-                    $Tip .= "<td><a href=index.php?page=buddy&a=2&u=".$GalaxyRowUser['id'].">".$lang['gl_buddyreq']."</a></td>";
-                    $Tip .= "</tr><tr>";
-                }
-                $Tip .= "<td><a href=index.php?page=stat&who=player&start=".$StatsStart.">".$lang['gl_stats']."</a></td>";
-                $Tip .= "</tr>";
-                $Tip .= "</table>";
-                $Result .= Html::tooltip($Tip) . '>';
-                $Result .= $StatusOpen;
-                $Result .= Html::escape($GalaxyRowUser["username"])."</span>";
-                $Result .= $StatusPrefix;
-                $Result .= $StatusOpen;
-                $Result .= $StatusLabel;
-                $Result .= $StatusSuffix." ".$admin;
-                $Result .= "</span></a>";
-            }
-        }
-        
-        $Result .= "</th>";
-
-        return $Result;
-    }
-
-    public static function footer( $Galaxy, $System,  $CurrentMIP, $CurrentRC, $CurrentSP) {
-        global $lang, $maxfleet_count, $fleetmax, $planetcount;
-
-        $Result  = "";
-        if ($planetcount == 1) {
-            $PlanetCountMessage = $planetcount ." ". $lang['gf_cntmone'];
-        } elseif ($planetcount == 0) {
-            $PlanetCountMessage = $lang['gf_cntmnone'];
-        } else {
-            $PlanetCountMessage = $planetcount." " . $lang['gf_cntmsome'];
-        }
-        $LegendPopup = GalaxyView::legend();
-        $Recyclers   = Format::number($CurrentRC);
-        $SpyProbes   = Format::number($CurrentSP);
-
-        $Result .= "\n";
-        $Result .= "<tr>";
-        $Result .= "<th width=\"30\">16</th>";
-        $Result .= "<th colspan=7>";
-        $Result .= "<a href=index.php?page=fleet&galaxy=".$Galaxy."&amp;system=".$System."&amp;planet=16;planettype=1&amp;target_mission=15>". $lang['gf_unknowsp'] ."</a>";
-        $Result .= "</th>";
-        $Result .= "</tr>";
-
-        $Result .= "\n";
-        $Result .= "<tr>";
-        $Result .= "<td class=c colspan=6>( ".$PlanetCountMessage." )</td>";
-        $Result .= "<td class=c colspan=2>". $LegendPopup ."</td>";
-        $Result .= "</tr>";
-
-        $Result .= "\n";
-        $Result .= "<tr>";
-        $Result .= "<td class=c colspan=3><span id=\"missiles\">". $CurrentMIP ."</span> ". $lang['gf_mi_title'] ."</td>";
-        $Result .= "<td class=c colspan=3><span id=\"slots\">". $maxfleet_count ."</span>/". $fleetmax ." ". $lang['gf_fleetslt'] ."</td>";
-        $Result .= "<td class=c colspan=2>";
-        $Result .= "<span id=\"recyclers\">". $Recyclers ."</span> ". $lang['gf_rc_title'] ."<br>";
-        $Result .= "<span id=\"probes\">". $SpyProbes ."</span> ". $lang['gf_sp_title'] ."</td>";
-        $Result .= "</tr>";
-
-        $Result .= "\n";
-        $Result .= "<tr style=\"display: none;\" id=\"fleetstatusrow\">";
-        $Result .= "<th class=c colspan=8><!--<div id=\"fleetstatus\"></div>-->";
-        $Result .= "<table style=\"font-weight: bold\" width=\"100%\" id=\"fleetstatustable\">";
-        $Result .= "<!-- will be filled with content later on while processing ajax replys -->";
-
-        $Result .= "</table>";
-        $Result .= "</th>";
-        $Result .= "\n";
-        $Result .= "</tr>";
-        return $Result;
-    }
-
-    public static function missileSelector( $Galaxy, $System, $Planet, $Current, $MICount ) {
-        global $lang;
-
-        $Result  = "<form action=\"index.php?page=missile_attack&c=".$Current."&mode=2&galaxy=".$Galaxy."&system=".$System."&planet=".$Planet."\" method=\"POST\">";
-        $Result .= '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">';
-        $Result .= "<tr>";
-        $Result .= "<table border=\"0\">";
-        $Result .= "<tr>";
-        $Result .= "<td class=\"c\" colspan=\"2\">";
-        $Result .= $lang['gm_launch'] ." [".$Galaxy.":".$System.":".$Planet."]";
-        $Result .= "</td>";
-        $Result .= "</tr>";
-        $Result .= "<tr>";
-        $String  = sprintf($lang['gm_restmi'], $MICount);
-        $Result .= "<td class=\"c\">".$String." <input type=\"text\" name=\"SendMI\" size=\"2\" maxlength=\"7\" /></td>";
-        $Result .= "<td class=\"c\">".$lang['gm_target']." <select name=\"Target\">";
-        $Result .= "<option value=\"all\" selected>".$lang['gm_all']."</option>";
-        $Result .= "<option value=\"0\">".$lang['tech'][401]."</option>";
-        $Result .= "<option value=\"1\">".$lang['tech'][402]."</option>";
-        $Result .= "<option value=\"2\">".$lang['tech'][403]."</option>";
-        $Result .= "<option value=\"3\">".$lang['tech'][404]."</option>";
-        $Result .= "<option value=\"4\">".$lang['tech'][405]."</option>";
-        $Result .= "<option value=\"5\">".$lang['tech'][406]."</option>";
-        $Result .= "<option value=\"6\">".$lang['tech'][407]."</option>";
-        $Result .= "<option value=\"7\">".$lang['tech'][408]."</option>";
-        $Result .= "</select>";
-        $Result .= "</td>";
-        $Result .= "</tr>";
-        $Result .= "<tr>";
-        $Result .= "<td class=\"c\" colspan=\"2\"><input type=\"submit\" name=\"aktion\" value=\"".$lang['gm_send']."\"></td>";
-        $Result .= "</tr>";
-        $Result .= "</table>";
-        $Result .= "</form>";
-
-        return $Result;
-    }
-
-    /**
-     * This file is part of XNova:Legacies
-     *
-     * @license http://www.gnu.org/licenses/gpl-3.0.txt
-     * @see http://www.xnova-ng.org/
-     *
-     * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
-     * All rights reserved.
-     *
-     * This program is free software: you can redistribute it and/or modify
-     * it under the terms of the GNU General Public License as published by
-     * the Free Software Foundation, either version 3 of the License, or
-     * (at your option) any later version.
-     *
-     * This program is distributed in the hope that it will be useful,
-     * but WITHOUT ANY WARRANTY; without even the implied warranty of
-     * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     * GNU General Public License for more details.
-     *
-     * You should have received a copy of the GNU General Public License
-     * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-     *
-     *                                --> NOTICE <--
-     *  This file is part of the core development branch, changing its contents will
-     * make you unable to use the automatic updates manager. Please refer to the
-     * documentation for further information about customizing XNova.
-     *
-     */
-    public static function rows($Galaxy, $System) {
-        global $lang, $planetcount, $CurrentRC, $user, $currentUserPoints;
+    private static function rows(int $Galaxy, int $System, array $context): array
+    {
+        global $user;
 
         $rows = Database::query(
             'SELECT g.planet AS slot, g.id_planet, g.id_moon, g.metal, g.crystal,
@@ -791,12 +159,12 @@ final class GalaxyView
             }
             $slots[$row['slot']] = $row;
             if ($row['user_id'] !== null && $row['total_points'] !== null) {
-                $statistics[$row['user_id']] = ['id_owner' => $row['user_id'], 'total_points' => $row['total_points'], 'total_rank' => $row['total_rank']];
+                $statistics[$row['user_id']] = ['total_points' => $row['total_points'], 'total_rank' => $row['total_rank']];
             }
         }
-        $currentPoints = $currentUserPoints ?? 0;
 
-        $Result = '';
+        $planetCount = 0;
+        $result = [];
         for ($Planet = 1; $Planet <= 15; $Planet++) {
             $row = $slots[$Planet] ?? null;
             $GalaxyRow = $row === null ? [] : array_intersect_key($row, array_flip(['id_planet', 'id_moon', 'metal', 'crystal']));
@@ -812,9 +180,9 @@ final class GalaxyView
             $alliance = [];
             if ($GalaxyRowPlanet !== []) {
                 if ($GalaxyRowPlanet['destroyed'] != 0 && $GalaxyRowPlanet['id_owner'] != '') {
-                    GalaxyView::abandonedPlanet($GalaxyRowPlanet);
+                    self::abandonedPlanet($GalaxyRowPlanet);
                 } else {
-                    $planetcount++;
+                    $planetCount++;
                     if ($row['user_id'] !== null) {
                         $GalaxyRowPlayer = [
                             'id' => $row['user_id'], 'username' => $row['username'], 'ally_id' => $row['ally_id'],
@@ -831,170 +199,221 @@ final class GalaxyView
                     }
                 }
                 if (!empty($GalaxyRowMoon['destroyed'])) {
-                    GalaxyView::abandonedMoon($GalaxyRowMoon);
+                    self::abandonedMoon($GalaxyRowMoon);
                 }
             }
 
-            $Result .= "\n<tr>";
-            $Result .= "\n";
-            $Result .= GalaxyView::position( $Planet, $GalaxyRow );
-            $Result .= "\n";
-            $Result .= GalaxyView::planet( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 1 );
-            $Result .= "\n";
-            $Result .= GalaxyView::planetName( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 1 );
-            $Result .= "\n";
-            $Result .= GalaxyView::moon( $GalaxyRow, $GalaxyRowMoon  , $GalaxyRowPlayer, $Galaxy, $System, $Planet, 3 );
-            $Result .= "\n";
-            $Result .= GalaxyView::debris( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 2 );
-            $Result .= "\n";
-            $Result .= GalaxyView::user($GalaxyRowPlanet, $GalaxyRowPlayer, $currentPoints, $statistics[$GalaxyRowPlayer['id'] ?? 0] ?? []);
-            $Result .= "\n";
-            $Result .= GalaxyView::ally($alliance);
-            $Result .= "\n";
-            $Result .= GalaxyView::actions( $GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $Galaxy, $System, $Planet, 0 );
-            $Result .= "\n";
-            $Result .= "</tr>";
+            $ownerId = $GalaxyRowPlayer['id'] ?? $GalaxyRowPlanet['id_owner'] ?? 0;
+            $result[] = [
+                'position' => $Planet,
+                'tabindex' => $GalaxyRow ? $Planet + 1 : false,
+                'other' => $ownerId != $user['id'],
+                'own' => $ownerId == $user['id'],
+                'planet_cell' => self::planet($GalaxyRow, $GalaxyRowPlanet, $GalaxyRowPlayer, $System, $context),
+                'moon_cell' => self::moon($GalaxyRow, $GalaxyRowMoon, $GalaxyRowPlayer, $context),
+                'debris_cell' => self::debris($GalaxyRow, $context),
+                'player_cell' => self::player($GalaxyRowPlanet, $GalaxyRowPlayer, $context, $statistics[$GalaxyRowPlayer['id'] ?? 0] ?? []),
+                'ally_cell' => self::ally($alliance),
+                'actions' => self::actions($GalaxyRowPlanet, $GalaxyRowPlayer, $System, $context),
+                'player_id' => $GalaxyRowPlayer['id'] ?? 0,
+            ] + self::planetName($GalaxyRowPlanet, $GalaxyRowPlayer, $context);
         }
 
-        return $Result;
+        return [$result, $planetCount];
     }
 
-    /**
-     * This file is part of XNova:Legacies
-     *
-     * @license http://www.gnu.org/licenses/gpl-3.0.txt
-     * @see http://www.xnova-ng.org/
-     *
-     * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
-     * All rights reserved.
-     *
-     * This program is free software: you can redistribute it and/or modify
-     * it under the terms of the GNU General Public License as published by
-     * the Free Software Foundation, either version 3 of the License, or
-     * (at your option) any later version.
-     *
-     * This program is distributed in the hope that it will be useful,
-     * but WITHOUT ANY WARRANTY; without even the implied warranty of
-     * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     * GNU General Public License for more details.
-     *
-     * You should have received a copy of the GNU General Public License
-     * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-     *
-     *                                --> NOTICE <--
-     *  This file is part of the core development branch, changing its contents will
-     * make you unable to use the automatic updates manager. Please refer to the
-     * documentation for further information about customizing XNova.
-     *
-     */
-    public static function selector( $Galaxy, $System ) {
-        global $lang;
-
-        if ($Galaxy > MAX_GALAXY_IN_WORLD) {
-            $Galaxy = MAX_GALAXY_IN_WORLD;
-        }
-        if ($Galaxy < 1) {
-            $Galaxy = 1;
-        }
-        if ($System > MAX_SYSTEM_IN_GALAXY) {
-            $System = MAX_SYSTEM_IN_GALAXY;
-        }
-        if ($System < 1) {
-            $System = 1;
-        }
-
-        $Result  = "<form action=\"index.php?page=galaxy&mode=1\" method=\"post\" id=\"galaxy_form\">";
-        $Result .= "<input type=\"hidden\" id=\"auto\" value=\"dr\" >";
-        $Result .= "<table border=\"0\">";
-        $Result .= "<tbody><tr><td>";
-
-        $Result .= "<table><tbody><tr>";
-        $Result .= "<td class=\"c\" colspan=\"3\">". $lang['Galaxy'] ."</td></tr><tr>";
-        $Result .= "<td class=\"l\"><input name=\"galaxyLeft\" value=\"&lt;-\" data-click=\"galaxy_submit\" data-args=\"[&quot;galaxyLeft&quot;]\" type=\"button\"></td>";
-        $Result .= "<td class=\"l\"><input name=\"galaxy\" value=\"". $Galaxy ."\" size=\"5\" maxlength=\"3\" tabindex=\"1\" type=\"text\"></td>";
-        $Result .= "<td class=\"l\"><input name=\"galaxyRight\" value=\"-&gt;\" data-click=\"galaxy_submit\" data-args=\"[&quot;galaxyRight&quot;]\" type=\"button\"></td>";
-        $Result .= "</tr></tbody></table>";
-
-        $Result .= "</td><td>";
-
-        $Result .= "<table><tbody><tr>";
-        $Result .= "<td class=\"c\" colspan=\"3\">". $lang['Solar_system'] ."</td></tr><tr>";
-        $Result .= "<td class=\"l\"><input name=\"systemLeft\" value=\"&lt;-\" data-click=\"galaxy_submit\" data-args=\"[&quot;systemLeft&quot;]\" type=\"button\"></td>";
-        $Result .= "<td class=\"l\"><input name=\"system\" value=\"". $System ."\" size=\"5\" maxlength=\"3\" tabindex=\"2\" type=\"text\"></td>";
-        $Result .= "<td class=\"l\"><input name=\"systemRight\" value=\"-&gt;\" data-click=\"galaxy_submit\" data-args=\"[&quot;systemRight&quot;]\" type=\"button\"></td>";
-        $Result .= "</tr></tbody></table>";
-
-        $Result .= "</td>";
-        $Result .= "</tr><tr>";
-        $Result .= "<td class=\"l\" colspan=\"2\" align=\"center\"> <input value=\"". $lang['Afficher'] ."\" type=\"submit\"></td>";
-        $Result .= "</tr>";
-        $Result .= "</tbody></table>";
-        $Result .= "</form>";
-
-        return $Result;
-
+    /** Whether $System is within $range systems of the current one (same galaxy). */
+    private static function inRange(array $planet, $range, $System, array $context): bool
+    {
+        return $planet['galaxy'] == $context['current_galaxy']
+            && $System >= max(1, $context['current_system'] - $range)
+            && $System <= $context['current_system'] + $range;
     }
 
-    /**
-     * This file is part of XNova:Legacies
-     *
-     * @license http://www.gnu.org/licenses/gpl-3.0.txt
-     * @see http://www.xnova-ng.org/
-     *
-     * Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org>
-     * All rights reserved.
-     *
-     * This program is free software: you can redistribute it and/or modify
-     * it under the terms of the GNU General Public License as published by
-     * the Free Software Foundation, either version 3 of the License, or
-     * (at your option) any later version.
-     *
-     * This program is distributed in the hope that it will be useful,
-     * but WITHOUT ANY WARRANTY; without even the implied warranty of
-     * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     * GNU General Public License for more details.
-     *
-     * You should have received a copy of the GNU General Public License
-     * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-     *
-     *                                --> NOTICE <--
-     *  This file is part of the core development branch, changing its contents will
-     * make you unable to use the automatic updates manager. Please refer to the
-     * documentation for further information about customizing XNova.
-     *
-     */
-    public static function titles( $Galaxy, $System ) {
-        global $lang;
+    private static function planet($GalaxyRow, $GalaxyRowPlanet, $GalaxyRowUser, $System, array $context): array|false
+    {
+        global $user;
 
-        $Result  = "\n";
-        $Result .= "<tr>";
-        $Result .= "<td class=c colspan=8>".$lang['Solar_system']." ".$Galaxy.":".$System."</td>";
-        $Result .= "</tr><tr>";
-        $Result .= "<td class=c>".$lang['Pos']."</td>";
-        $Result .= "<td class=c>".$lang['Planet']."</td>";
-        $Result .= "<td class=c>".$lang['Name']."</td>";
-        $Result .= "<td class=c>".$lang['Moon']."</td>";
-        $Result .= "<td class=c>".$lang['Debris']."</td>";
-        $Result .= "<td class=c>".$lang['Player']."</td>";
-        $Result .= "<td class=c>".$lang['Alliance']."</td>";
-        $Result .= "<td class=c>".$lang['Actions']."</td>";
-        $Result .= "</tr>";
+        if (!isset($GalaxyRowPlanet['id_owner']) || !$GalaxyRow || $GalaxyRowPlanet['destroyed'] != 0 || $GalaxyRow['id_planet'] == 0) {
+            return false;
+        }
+        $phalanx = $context['phalanx'] <> 0
+            && ($GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner']) != $user['id']
+            && self::inRange($GalaxyRowPlanet, \Xmke\Xnova\Game\Range::phalanx((int) $context['phalanx']), $System, $context);
 
-        return $Result;
+        return [
+            'name' => $GalaxyRowPlanet['name'],
+            'image' => $GalaxyRowPlanet['image'],
+            'phalanx' => $phalanx,
+        ];
     }
 
-    public static function scripts( $CurrentPlanet ) {
-        global $lang;
-        // The quick fleet actions (scripts/galaxy.js) leave from the current planet.
-        $origin = json_encode([
-            'galaxy' => (int) $CurrentPlanet['galaxy'],
-            'system' => (int) $CurrentPlanet['system'],
-            'planet' => (int) $CurrentPlanet['planet'],
-            'type' => (int) $CurrentPlanet['planet_type'],
-        ], JSON_THROW_ON_ERROR);
-        $Script  = "<div style=\"top: 10px;\" id=\"content\">";
-        $Script .= '<script src="scripts/galaxy.js?v=' . \Xmke\Xnova\View\Asset::version() . '" data-origin="' . Html::escape($origin) . '" data-token="' . Html::escape(Csrf::token()) . '"></script>' . "\n";
+    private static function planetName($GalaxyRowPlanet, $GalaxyRowUser, array $context): array
+    {
+        global $user;
 
-        return $Script;
+        $ownerId = $GalaxyRowUser['id'] ?? $GalaxyRowPlanet['id_owner'] ?? 0;
+        $color = '';
+        if (isset($GalaxyRowUser['ally_id']) && $GalaxyRowUser['ally_id'] == $user['ally_id'] && $GalaxyRowUser['id'] != $user['id'] && $user['ally_id'] != '') {
+            $color = 'green';
+        } elseif (isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id']) {
+            $color = 'red';
+        }
+
+        $data = ['name_cell' => false, 'destroyed' => false];
+        if ($GalaxyRowPlanet && $GalaxyRowPlanet['destroyed'] == 0) {
+            $phalanx = false;
+            if ($context['phalanx'] <> 0 && $GalaxyRowPlanet['galaxy'] == $context['current_galaxy']) {
+                $range = \Xmke\Xnova\Game\Range::phalanx((int) $context['phalanx']);
+                $phalanx = $context['current_galaxy'] + $range <= $context['current_system']
+                    && $context['current_system'] >= $context['current_galaxy'] - $range;
+            }
+            $activity = '';
+            if ($GalaxyRowPlanet['last_update'] > (time() - 59 * 60) && $ownerId != $user['id']) {
+                $activity = $GalaxyRowPlanet['last_update'] > (time() - 10 * 60)
+                    ? '(*)'
+                    : ' (' . Format::minutes(time() - $GalaxyRowPlanet['last_update']) . ')';
+            }
+            $data['name_cell'] = [
+                'name' => $GalaxyRowPlanet['name'],
+                'name_color' => $color,
+                'name_phalanx' => $phalanx,
+                'activity' => $activity,
+            ];
+        } elseif (isset($GalaxyRowPlanet['destroyed']) && $GalaxyRowPlanet['destroyed'] != 0) {
+            $data['destroyed'] = true;
+        }
+        return $data;
+    }
+
+    private static function moon($GalaxyRow, $GalaxyRowMoon, $GalaxyRowUser, array $context): array|false
+    {
+        global $user;
+
+        if (!$GalaxyRow || !isset($GalaxyRowMoon['destroyed']) || $GalaxyRowMoon['destroyed'] != 0 || $GalaxyRow['id_moon'] == 0) {
+            return false;
+        }
+        $other = isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] != $user['id'];
+        return [
+            'name' => $GalaxyRowMoon['name'],
+            'moon_diameter' => number_format($GalaxyRowMoon['diameter'], 0, '', '.'),
+            'moon_temperature' => number_format($GalaxyRowMoon['temp_min'], 0, '', '.'),
+            'other' => $other,
+            'own' => isset($GalaxyRowUser['id']) && $GalaxyRowUser['id'] == $user['id'],
+            'destroy' => $other && $context['can_destroy'] > 0,
+        ];
+    }
+
+    private static function debris($GalaxyRow, array $context): array|false
+    {
+        global $pricelist;
+
+        if (!$GalaxyRow || ($GalaxyRow['metal'] == 0 && $GalaxyRow['crystal'] == 0)) {
+            return false;
+        }
+        $total = $GalaxyRow['metal'] + $GalaxyRow['crystal'];
+        $style = '';
+        if ($total >= 10000000) {
+            $style = 'background-color: rgb(100, 0, 0);';
+        } elseif ($total >= 1000000) {
+            $style = 'background-color: rgb(100, 100, 0);';
+        } elseif ($total >= 100000) {
+            $style = 'background-color: rgb(0, 100, 0);';
+        }
+        return [
+            'debris_style' => $style,
+            'debris_metal' => number_format($GalaxyRow['metal'], 0, '', '.'),
+            'debris_crystal' => number_format($GalaxyRow['crystal'], 0, '', '.'),
+            'recyclers' => (int) min(ceil($total / $pricelist[209]['capacity']), (int) $context['recyclers']),
+        ];
+    }
+
+    private static function player($GalaxyRowPlanet, $GalaxyRowUser, array $context, $User2Points): array|false
+    {
+        global $lang, $game_config;
+
+        if (!$GalaxyRowUser || !isset($GalaxyRowPlanet['destroyed']) || $GalaxyRowPlanet['destroyed'] != 0) {
+            return false;
+        }
+        $CurrentPoints = $context['points'];
+        $NoobProt = $game_config['noobprotection'] ?? 0;
+        $NoobTime = $game_config['noobprotectiontime'] ?? 0;
+        $NoobMulti = $game_config['noobprotectionmulti'] ?? 0;
+        $RowUserPoints = $User2Points['total_points'] ?? 0;
+        $CurrentLevel = $CurrentPoints * $NoobMulti;
+        $RowUserLevel = $RowUserPoints * $NoobMulti;
+        // Status shortcuts after the name: text, class of their span, link to the bans page.
+        $part = static fn (string $text, string $span = '', bool $banned = false): array
+            => ['status_text' => $text, 'status_span' => $span, 'status_banned' => $banned];
+        $banned = $part($lang['banned_shortcut'], '', true);
+        if ($GalaxyRowUser['banned'] == 1 && $GalaxyRowUser['vacation_mode'] == 1) {
+            [$class, $status] = ['vacation', [$part($lang['vacation_shortcut'] . ' '), $banned]];
+        } elseif ($GalaxyRowUser['banned'] == 1) {
+            [$class, $status] = ['', [$banned]];
+        } elseif ($GalaxyRowUser['vacation_mode'] == 1) {
+            [$class, $status] = ['vacation', [$part($lang['vacation_shortcut'], 'vacation')]];
+        } elseif ($GalaxyRowUser['onlinetime'] < (time() - 60 * 60 * 24 * 7) && $GalaxyRowUser['onlinetime'] > (time() - 60 * 60 * 24 * 28)) {
+            [$class, $status] = ['inactive', [$part($lang['inactif_7_shortcut'], 'inactive')]];
+        } elseif ($GalaxyRowUser['onlinetime'] < (time() - 60 * 60 * 24 * 28)) {
+            [$class, $status] = ['longinactive', [$part($lang['inactif_7_shortcut'], 'inactive'), $part(' ' . $lang['inactif_28_shortcut'], 'longinactive')]];
+        } elseif ($RowUserLevel < $CurrentPoints && $NoobProt == 1 && $NoobTime >= $RowUserPoints) {
+            [$class, $status] = ['noob', [$part($lang['weak_player_shortcut'], 'noob')]];
+        } elseif ($RowUserPoints > $CurrentLevel && $NoobProt == 1 && $NoobTime >= $CurrentPoints) {
+            [$class, $status] = ['strong', [$part($lang['strong_player_shortcut'])]];
+        } else {
+            [$class, $status] = ['', []];
+        }
+        [$adminColor, $adminLetter] = match ((int) $GalaxyRowUser['authlevel']) {
+            LEVEL_ADMIN => ['red', 'A'],
+            LEVEL_OPERATOR => ['lime', 'O'],
+            LEVEL_MODERATOR => ['skyblue', 'M'],
+            default => ['', ''],
+        };
+        $rank = $User2Points['total_rank'] ?? '';
+        return [
+            'username' => $GalaxyRowUser['username'],
+            'rank' => $rank,
+            'stats_start' => strlen((string) ($rank === '' ? 1 : $rank)) < 3 ? 1 : (floor($rank / 100) * 100) + 1,
+            'status_class' => $class,
+            'status' => $status,
+            'has_status' => $status !== [],
+            'admin_color' => $adminColor,
+            'admin_letter' => $adminLetter,
+        ];
+    }
+
+    private static function ally(array $alliance): array|false
+    {
+        global $lang;
+
+        if ($alliance === []) {
+            return false;
+        }
+        $members = (int) $alliance['members'];
+        return [
+            'ally_id' => (int) $alliance['id'],
+            'ally_name' => $alliance['ally_name'],
+            'ally_tag' => $alliance['ally_tag'],
+            'ally_members' => $members,
+            'ally_members_label' => $lang['gl_membre'] . ($members > 1 ? 's' : ''),
+            'ally_web' => UserText::url($alliance['ally_web'] ?? ''),
+        ];
+    }
+
+    private static function actions($GalaxyRowPlanet, $GalaxyRowPlayer, $System, array $context): array|false
+    {
+        global $user;
+
+        if (!isset($GalaxyRowPlayer['id']) || $GalaxyRowPlayer['id'] == $user['id'] || $GalaxyRowPlanet['destroyed'] != 0) {
+            return false;
+        }
+        $missile = $context['missiles'] <> 0
+            && self::inRange($GalaxyRowPlanet, \Xmke\Xnova\Game\Range::missile($user), $System, $context);
+        return [
+            'spy' => $user['settings_esp'] == '1',
+            'write' => $user['settings_wri'] == '1',
+            'buddy' => $user['settings_bud'] == '1',
+            'missile_link' => $user['settings_mis'] == '1' && $missile,
+        ];
     }
 }

@@ -49,12 +49,13 @@ final class RandomPlayersController implements \Xmke\Xnova\Http\Controller
             set_time_limit(0);
             $started = microtime(true);
             $created = (new RandomPlayerGenerator())->generate($count, $profile);
-            $message = sprintf($lang['rnd_done'], $created, $lang['rnd_profile_' . $profile->value], microtime(true) - $started);
+            $lines = [sprintf($lang['rnd_done'], $created, $lang['rnd_profile_' . $profile->value], microtime(true) - $started)];
             if ($created < $count) {
-                $message .= '<br>' . $lang['rnd_universe_full'];
+                $lines[] = $lang['rnd_universe_full'];
             }
+            $lines[] = $lang['rnd_update_stats'];
             StaffLog::record('random_players', StaffLog::TARGET_UNIVERSE, 0, '', $created . ' players');
-            Page::adminMessage($message . '<br>' . $lang['rnd_update_stats'], $lang['rnd_title'], 'lime');
+            Page::adminMessage(\Xmke\Xnova\View\Template::render('admin/lines', ['lines' => $lines]), $lang['rnd_title'], 'lime');
         }
 
         Page::display($MustacheEngine->render(Template::get('admin/random_players'), $parse), $lang['rnd_title'], false, true);

@@ -1,5 +1,5 @@
 <br>
-{{gate_time_script}}
+
 <form action="index.php?page=jumpgate" method="post">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <table border="1">
@@ -11,7 +11,8 @@
 	<th>{{gate_dest_moon}}</th>
 	<th>
 		<select name="jmpto">
-		{{gate_dest_moons}}
+		{{#gate_moons}}<option value="{{id}}">[{{galaxy}}:{{system}}:{{planet}}] {{name}}{{wait}}</option>
+{{/gate_moons}}
 		</select>
 	</th>
 </tr>
@@ -27,7 +28,7 @@
 	<table width="100%">
 	<tbody>
 	<tr>
-		<td style="background-color: transparent;" align="right">{{gate_wait_time}}</td>
+		<td style="background-color: transparent;" align="right">{{#gate_wait}}<div id="bxxGate1"></div>{{/gate_wait}}</td>
 	</tr>
 	</tbody>
 	</table>
@@ -38,6 +39,6 @@
 	<th colspan="2"><input value="{{gate_jump_btn}}" type="submit"></th>
 </tr>
 </tbody>
-{{gate_script_go}}
+{{{gate_script_go}}}
 </table>
 </form>

@@ -1,4 +1,9 @@
-{{{mlst_scpt}}}
+<script nonce="{{csp_nonce}}">
+function f(target_url, win_name) {
+var new_win = window.open(target_url,win_name,'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0');
+new_win.focus();
+}
+</script>
 <form class="adm-form" action="index.php?page=admin/messagelist" method="post">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}">
 <input type="hidden" name="curr" value="{{{mlst_data_page}}}">
@@ -9,9 +14,9 @@
 	<div class="adm-card-head">
 		<h3>{{{mlst_title}}}</h3>
 		<span>
-			{{{mlst_hdr_type}}} <select name="type" data-change="submit">{{{mlst_data_types}}}</select>
+			{{{mlst_hdr_type}}} <select name="type" data-change="submit">{{#mlst_types}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/mlst_types}}</select>
 			&nbsp; <input type="submit" name="prev" value="{{{mlst_hdr_prev}}}">
-			{{{mlst_hdr_page}}} <select name="page" data-change="submit">{{{mlst_data_pages}}}</select>
+			{{{mlst_hdr_page}}} <select name="page" data-change="submit">{{#mlst_pages}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{value}}/{{max}}</option>{{/mlst_pages}}</select>
 			<input type="submit" name="next" value="{{{mlst_hdr_next}}}">
 		</span>
 	</div>

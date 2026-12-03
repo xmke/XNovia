@@ -5,7 +5,6 @@
 
 namespace Xmke\Xnova\Controller;
 
-use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Page;
 
@@ -28,20 +27,16 @@ final class TechdetailsController implements \Xmke\Xnova\Http\Controller
         }
         $a = self::buildRequirementsTree($requirements[$Id] ?? []);
 
-        $requirementsRaw = "";
+        $tree = [];
         foreach($a as $node) {
-            for($i = 0; $i < $node['depth']; $i++){
-                $requirementsRaw .= "&nbsp;&nbsp;&nbsp;&nbsp;";
-            }
-            $rawText = $node['label'] ." (". $lang['level'] ." ". $node['qty'] .")";
             $dbName = $resource[$node['name']];
-
-            if((isset($user[$dbName]) && $user[$dbName] >= $node['qty']) || (isset($planetrow[$dbName]) && $planetrow[$dbName] >= $node['qty'])){
-                $requirementsRaw .= Format::green($rawText);
-            }else{
-                $requirementsRaw .= Format::red($rawText);
-            }
-            $requirementsRaw .= "<br />";
+            $tree[] = [
+                'indent' => array_fill(0, (int) $node['depth'], true),
+                'name' => $node['label'],
+                'level' => $lang['level'],
+                'qty' => $node['qty'],
+                'met' => (isset($user[$dbName]) && $user[$dbName] >= $node['qty']) || (isset($planetrow[$dbName]) && $planetrow[$dbName] >= $node['qty']),
+            ];
         }
 
         $PageTPL             = Template::get('techtree_details');
@@ -49,17 +44,7 @@ final class TechdetailsController implements \Xmke\Xnova\Http\Controller
         $parse               = $lang;
         $parse['te_dt_id']   = $Id;
         $parse['te_dt_name'] = $lang['tech'][$Id];
-        $parse['te_req_tree'] = $requirementsRaw;
-        $ListItems = "";
-
-        if ($Id == 12) {
-            $ListItems .= "<tr><th>".$lang['tech']['31']." (".$lang['level']." 1)</th></tr>";
-            $ListItems .= "<tr><td class=\"c\">2</td><tr>";
-            $ListItems .= "<tr><th>".$lang['tech']['3']." (".$lang['level']." 5)</th></tr>";
-            $ListItems .= "<tr><th>".$lang['tech']['113']." (".$lang['level']." 3) <a href=\"index.php?page=techdetails&amp;techid=113\">[i]</a></th></tr>";
-        }
-
-        $parse['Liste'] = $ListItems;
+        $parse['te_req_tree'] = $tree;
         $page = $MustacheEngine->render($PageTPL, $parse);
 
         Page::display($page, $lang['Tech'], false);

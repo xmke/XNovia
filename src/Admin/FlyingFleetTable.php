@@ -10,7 +10,6 @@ use PDO;
 
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\FleetPopup;
-use Xmke\Xnova\View\Html;
 
 /**
  * Administration list of the fleets in flight.
@@ -34,18 +33,22 @@ final class FlyingFleetTable
         while ( $CurrentFleet = $FlyingFleets->fetch(PDO::FETCH_ASSOC) ) {
             $Bloc['Id']       = $CurrentFleet['fleet_id'];
             $Bloc['Mission']  = FleetPopup::cargo( $CurrentFleet, $lang['type_mission'][ $CurrentFleet['fleet_mission'] ], '' );
-            $Bloc['Mission'] .= "<br>". (($CurrentFleet['fleet_mess'] == 1) ? "R" : "A" );
+            $Bloc['state']    = ($CurrentFleet['fleet_mess'] == 1) ? "R" : "A";
 
             $Bloc['Fleet']    = FleetPopup::ships( $CurrentFleet, $lang['tech'][200], '' );
-            $Bloc['St_Owner'] = "[". $CurrentFleet['fleet_owner'] ."]<br>". Html::escape((string) $CurrentFleet['owner_name']);
-            $Bloc['St_Posit'] = "[".$CurrentFleet['fleet_start_galaxy'] .":". $CurrentFleet['fleet_start_system'] .":". $CurrentFleet['fleet_start_planet'] ."]<br>". ( ($CurrentFleet['fleet_start_type'] == 1) ? "[P]": (($CurrentFleet['fleet_start_type'] == 2) ? "D" : "L"  )) ."";
+            $Bloc['st_owner_id']   = $CurrentFleet['fleet_owner'];
+            $Bloc['st_owner_name'] = (string) $CurrentFleet['owner_name'];
+            $Bloc['st_position'] = $CurrentFleet['fleet_start_galaxy'] .":". $CurrentFleet['fleet_start_system'] .":". $CurrentFleet['fleet_start_planet'];
+            $Bloc['st_type']     = ( ($CurrentFleet['fleet_start_type'] == 1) ? "[P]": (($CurrentFleet['fleet_start_type'] == 2) ? "D" : "L"  ));
             $Bloc['St_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_start_time']);
             if ($CurrentFleet['target_name'] !== null) {
-                $Bloc['En_Owner'] = "[". $CurrentFleet['fleet_target_owner'] ."]<br>". Html::escape($CurrentFleet['target_name']);
+                $Bloc['en_owner_id']   = $CurrentFleet['fleet_target_owner'];
+                $Bloc['en_owner_name'] = (string) $CurrentFleet['target_name'];
             } else {
-                $Bloc['En_Owner'] = "";
+                $Bloc['en_owner_name'] = false;
             }
-            $Bloc['En_Posit'] = "[".$CurrentFleet['fleet_end_galaxy'] .":". $CurrentFleet['fleet_end_system'] .":". $CurrentFleet['fleet_end_planet'] ."]<br>". ( ($CurrentFleet['fleet_end_type'] == 1) ? "[P]": (($CurrentFleet['fleet_end_type'] == 2) ? "D" : "L"  )) ."";
+            $Bloc['en_position'] = $CurrentFleet['fleet_end_galaxy'] .":". $CurrentFleet['fleet_end_system'] .":". $CurrentFleet['fleet_end_planet'];
+            $Bloc['en_type']     = ( ($CurrentFleet['fleet_end_type'] == 1) ? "[P]": (($CurrentFleet['fleet_end_type'] == 2) ? "D" : "L"  ));
             if ($CurrentFleet['fleet_mission'] == 15) {
                 $Bloc['Wa_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_stay_time']);
             } else {

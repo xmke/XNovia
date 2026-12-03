@@ -62,7 +62,9 @@ final class ShipyardQueueViewTest extends TestCase
         self::assertStringContainsString('Number(count.dataset.base) + (built[count.dataset.unitCount] || 0)', $template);
         $pages = (string) file_get_contents(dirname(__DIR__, 2) . '/src/View/ConstructionPages.php');
         // Shipyard and defense pages: the count is always present (hidden at 0) with its starting value.
-        self::assertSame(2, substr_count($pages, '<span data-unit-count="'));
+        self::assertSame(2, substr_count($pages, "Template::render('buildings_unit_row'"));
+        $row = (string) file_get_contents(TEMPLATE_DIR . '/' . TEMPLATE_NAME . '/buildings_unit_row.tpl');
+        self::assertStringContainsString('<span data-unit-count="{{id}}" data-base="{{count}}"', $row);
         self::assertStringContainsString("'id' => (int) \$item['ship_id']", (string) file_get_contents(dirname(__DIR__, 2) . '/src/View/ShipyardQueueView.php'));
     }
 }

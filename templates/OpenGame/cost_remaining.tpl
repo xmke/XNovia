@@ -1,0 +1,1 @@
+<br><font color="#7f7f7f">{{{Rest_ress}}}: {{#rests}}{{{label}}}: <b style="color: {{color}};">{{amount}}</b> {{/rests}}</font>

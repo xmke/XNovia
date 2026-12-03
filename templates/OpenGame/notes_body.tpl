@@ -15,7 +15,7 @@
 	  <td class="c">{{Size}}</td>
 	</tr>
 
-	{{{BODY_LIST}}}
+	{{{BODY_LIST}}}{{^BODY_LIST}}<tr><th colspan="4">{{ThereIsNoNote}}</th></tr>{{/BODY_LIST}}
 
 <tr>
 	  <td colspan="4"><input value="{{Delete}}" type="submit"></td>

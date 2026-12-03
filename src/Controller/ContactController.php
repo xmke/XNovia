@@ -10,7 +10,6 @@ use PDO;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Page;
 
 final class ContactController implements \Xmke\Xnova\Http\Controller
@@ -37,7 +36,7 @@ final class ContactController implements \Xmke\Xnova\Http\Controller
         	while( $Ops = $GameOps->fetch(PDO::FETCH_ASSOC) ) {
         		$bloc['ctc_data_name']    = $Ops['username'];
         		$bloc['ctc_data_auth']    = $lang['user_level'][$Ops['authlevel']];
-        		$bloc['ctc_data_mail']    = "<a href=mailto:".Html::escape($Ops['email']).">".Html::escape($Ops['email'])."</a>";
+        		$bloc['ctc_data_mail']    = $Ops['email'];
         		$parse['ctc_admin_list'] .= $MustacheEngine->render($RowsTPL, $bloc);
         	}
 

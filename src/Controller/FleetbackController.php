@@ -74,7 +74,7 @@ final class FleetbackController implements \Xmke\Xnova\Http\Controller
         		}
         	}
 
-        	Page::message("<font color=\"".$TxtColor."\">". $BoxMessage ."</font>", $BoxTitle);
+        	Page::alert($BoxMessage, $BoxTitle, $TxtColor, 'plain');
         
     }
 }

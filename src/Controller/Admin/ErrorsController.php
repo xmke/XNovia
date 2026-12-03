@@ -22,7 +22,7 @@ final class ErrorsController implements \Xmke\Xnova\Http\Controller
 
         Language::load('admin/interface');
         $parse = $lang;
-        $parse['errors_list'] = '';
+        $parse['errors'] = [];
 
         	if (in_array($user['authlevel'], array(LEVEL_ADMIN))) {
 
@@ -50,14 +50,12 @@ final class ErrorsController implements \Xmke\Xnova\Http\Controller
         		$i = 0;
         		while ($u = $query->fetch(PDO::FETCH_BOTH)) {
         			$i++;
-        			$parse['errors_list'] .= '<tr><td>' . (int) $u['error_id'] . '</td>'
-        				. '<td class="adm-bad">' . htmlspecialchars($u['error_type'] ?? '') . '</td>'
-        				. '<td class="adm-nowrap">' . date('d/m/Y H:i:s', (int) $u['error_time']) . '</td>'
-        				. '<td><form method="post" action="index.php?page=admin/errors">'
-        				. '<input type="hidden" name="csrf_token" value="' . $parse['csrf_token'] . '">'
-        				. '<button type="submit" class="adm-btn-danger" name="delete" value="' . (int) $u['error_id'] . '">' . htmlspecialchars($lang['adm_er_delete']) . '</button>'
-        				. '</form></td></tr>'
-        				. '<tr><td colspan="4" class="adm-left adm-mono">' . nl2br(htmlspecialchars($u['error_text'] ?? '')) . '</td></tr>';
+        			$parse['errors'][] = [
+        				'id' => (int) $u['error_id'],
+        				'type' => $u['error_type'] ?? '',
+        				'date' => date('d/m/Y H:i:s', (int) $u['error_time']),
+        				'text' => \Xmke\Xnova\View\Html::lines((string) ($u['error_text'] ?? '')),
+        			];
         		}
         		$parse['errors_count'] = $i;
 

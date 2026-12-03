@@ -1,6 +1,6 @@
 
 <form action="{{PHP_SELF}}" method="post">
-  {{{inputs}}}
+  <input type="hidden" name="s" value="{{form_mode}}">{{#note_id}}<input type="hidden" name="n" value="{{note_id}}">{{/note_id}}
   <table width="519">
 	<tr>
 	  <td class="c" colspan="2">{{TITLE}}</td>
@@ -9,7 +9,7 @@
 	  <th>{{Priority}}</th>
 	  <th>
 		<select name="u">
-		  {{{c_Options}}}
+		  {{#priorities}}<option value="{{value}}"{{#selected}} selected="selected"{{/selected}}>{{label}}</option>{{/priorities}}
 		</select>
 	  </th>
 	</tr>

@@ -93,8 +93,8 @@ final class AnomaliesController implements \Xmke\Xnova\Http\Controller
                 GmView::playerLink((int) $row['id_owner'], (string) $row['username']),
                 Format::number($row['before_points']),
                 Format::number($row['total_points']),
-                '<span class="' . ($flag ? 'adm-bad' : 'adm-gold') . '">+' . Format::number($gain) . '</span>',
-                '<span class="' . ($growth >= 100 ? 'adm-bad' : ($growth >= 30 ? 'adm-warn' : 'adm-no')) . '">+' . number_format($growth, 0) . ' %</span>',
+                GmView::span($flag ? 'adm-bad' : 'adm-gold', '+' . Format::number($gain)),
+                GmView::span($growth >= 100 ? 'adm-bad' : ($growth >= 30 ? 'adm-warn' : 'adm-no'), '+' . number_format($growth, 0) . ' %'),
             ];
         }
         return [[$lang['gm_sanction_player'], $lang['gm_anom_before'], $lang['gm_anom_now'], $lang['gm_anom_gain'], $lang['gm_anom_growth']], $cells, $note];
@@ -126,7 +126,7 @@ final class AnomaliesController implements \Xmke\Xnova\Http\Controller
                 GmView::playerLink((int) $row['defender_id'], (string) ($row['defender_name'] ?? '')),
                 Html::escape((string) ($row['planet_name'] ?? '#' . $row['planet_id'])) . ($row['galaxy'] !== null ? sprintf(' [%d:%d:%d]', $row['galaxy'], $row['system'], $row['planet']) : ''),
                 (string) (int) $row['attacks'],
-                '<span class="' . ($lastDay > self::RAIDS_LIMIT ? 'adm-bad' : 'adm-warn') . '">' . $lastDay . '</span>',
+                GmView::span($lastDay > self::RAIDS_LIMIT ? 'adm-bad' : 'adm-warn', $lastDay),
                 Format::number($row['loot']),
                 GmView::date((int) $row['last_at']),
             ];
@@ -169,7 +169,7 @@ final class AnomaliesController implements \Xmke\Xnova\Http\Controller
                 (int) $fleet['fleet_target_owner'] > 0 ? GmView::playerLink((int) $fleet['fleet_target_owner'], (string) ($fleet['target_name'] ?? '')) : '-',
                 Format::number($fleet['fleet_amount']),
                 Format::number($fleet['value']),
-                '<span class="' . ($ratio >= 50 ? 'adm-bad' : ($ratio >= 10 ? 'adm-warn' : 'adm-no')) . '">× ' . number_format($ratio, $ratio < 10 ? 1 : 0) . '</span>',
+                GmView::span($ratio >= 50 ? 'adm-bad' : ($ratio >= 10 ? 'adm-warn' : 'adm-no'), '× ' . number_format($ratio, $ratio < 10 ? 1 : 0)),
                 GmView::date((int) $fleet['fleet_start_time']),
             ];
         }

@@ -10,8 +10,8 @@
 
 
 
-	{{{Have_new_level_miner}}}
-	{{{Have_new_level_raid}}}
+	{{#new_level_miner}}<tr><th colspan="4"><a href="index.php?page=officers">{{{Have_new_level_miner}}}</a></th>{{/new_level_miner}}
+	{{#new_level_raid}}<tr><th colspan="4"><a href="index.php?page=officers">{{{Have_new_level_raid}}}</a></th>{{/new_level_raid}}
 	<tr><th>{{Server_time}}</th>
 	<th colspan="3"><div id="clock" data-template="{{clock_text}}"></div></th></tr>
 	<tr><th>{{MembersOnline}}</th>
@@ -23,9 +23,9 @@
 	<tr><td colspan="4" class="c">{{Events}}</td>
 	</tr>
 	{{{fleet_list}}}
-	<tr><th>{{{moon_img}}}<br>{{{moon}}}</th>
-	<th colspan="2"><img src="{{skin_path}}planeten/{{planet_image}}.jpg" height="200" width="200"><br>{{{building}}}</th>
-	<th class="s"><table class="s" align="top" border="0"><tr>{{{anothers_planets}}}</tr></table></th></tr>
+	<tr><th>{{#moon_id}}<a href="index.php?page=overview&amp;cp={{moon_id}}&amp;re=0" title="{{moon}}"><img src="{{skin_path}}planeten/{{moon_image}}.jpg" height="50" width="50"></a>{{/moon_id}}<br>{{{moon}}}</th>
+	<th colspan="2"><img src="{{skin_path}}planeten/{{planet_image}}.jpg" height="200" width="200"><br>{{#building}}{{{building_script}}}{{building_name}} ({{building_level}})<br /><div id="blc" class="z"><span id="blc-time">{{building_duration}}</span><br>{{{building_form}}}</div><script nonce="{{csp_nonce}}">startBuildCountdown({{building_seconds}});</script>{{/building}}{{^building}}{{Free}}{{/building}}</th>
+	<th class="s"><table class="s" align="top" border="0"><tr>{{#planet_rows}}{{#planets}}<th>{{name}}<br><a href="index.php?page=overview&amp;cp={{id}}&amp;re=0" title="{{name}}"><img src="{{skin_path}}planeten/small/s_{{image}}.jpg" height="50" width="50"></a><br><center>{{#build_name}}{{build_name}} ({{build_level}})<br><font color="#7f7f7f">({{build_time}})</font>{{/build_name}}{{^build_name}}{{Free}}{{/build_name}}</center></th>{{/planets}}{{#more}}</tr><tr>{{/more}}{{/planet_rows}}</tr></table></th></tr>
 	<tr><th>{{Diameter}}</th>
 	<th colspan="3">{{planet_diameter}} km (<a title="{{Developed_fields}}">{{planet_field_current}}</a> / <a title="{{max_eveloped_fields}}">{{planet_field_max}}</a> {{fields}})</th></tr>
 	<tr><th>{{Developed_fields}}</th>
@@ -76,7 +76,7 @@
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_won}}</b></td></tr>
 		<tr><td align="right" width="50%" style="background-color: transparent;"><b>{{RaidsLoose}} :</b></td>
 		<td align="left" width="50%" style="background-color: transparent;"><b>{{raids_lost}}</b></td></tr></tbody></table></th></tr>
-	{{{bannerframe}}}
+	{{#banner_url}}<th colspan="4"><img src="index.php?page=banner&amp;universe={{universe}}&amp;id={{user_id}}"><br>{{{InfoBanner}}}<br><input name="bannerlink" type="text" id="bannerlink" value="[img]{{banner_url}}[/img]" size="62"></th></tr>{{/banner_url}}
 </table>
 {{{shipyard_queue_block}}}
 <br>

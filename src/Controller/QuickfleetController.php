@@ -12,6 +12,7 @@ use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Format;
 
 final class QuickfleetController implements \Xmke\Xnova\Http\Controller
@@ -33,7 +34,6 @@ final class QuickfleetController implements \Xmke\Xnova\Http\Controller
                 header('Location: index.php?page=fleet');
                 exit;
             }
-            $page = '';
 
         	// Cadre liste de flottes ...
         	$missiontype = array(
@@ -86,54 +86,21 @@ final class QuickfleetController implements \Xmke\Xnova\Http\Controller
                 Page::message($lang['fl_fleet_err'], $lang['fl_error']);
             }
 
-        	$page .= "<br /><br />";
-        	$page .= "<center>";
-        	$page .= "<table width=\"519\" border=\"0\" cellpadding=\"0\" cellspacing=\"1\">";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<td class=\"c\" colspan=\"2\">";
-        	$page .= "<span class=\"success\">".$lang['fl_fleet_send']."</span>";
-        	$page .= "</td>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_mission'] ."</th>";
-        	$page .= "<th>". $missiontype[$Mode] ."</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_dist'] ."</th>";
-        	$page .= "<th>". $distance ."</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_fleetspeed'] ."</th>";
-        	$page .= "<th>" . Format::number($RecyclerSpeed) . "</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_deute_need'] ."</th>";
-        	$page .= "<th>" . Format::number($fuel) . "</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_from'] ."</th>";
-        	$page .= "<th>[". $planetrow['galaxy'] .":". $planetrow['system'] .":". $planetrow['planet'] ."]</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_dest'] ."</th>";
-        	$page .= "<th>[". $Galaxy .":". $System .":". $Planet ."]</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_time_go'] ."</th>";
-        	$page .= "<th>". date("M D d H:i:s",($duration + time())) ."</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<th>". $lang['fl_time_back'] ."</th>";
-        	$page .= "<th>". date("M D d H:i:s",(($duration * 2) + time())) ."</th>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
-        	$page .= "<td class=\"c\" colspan=\"2\">". $lang['fl_title'] ."</td>";
-        	$page .= "</tr>";
-        	$page .= "<tr height=\"20\">";
+            $ships = [];
             foreach ($FleetArray as $Ship => $Count) {
-                $page .= '<th>' . $lang['tech'][$Ship] . '</th><th>' . Format::number($Count) . '</th>';
+                $ships[] = ['name' => $lang['tech'][$Ship], 'count' => Format::number($Count)];
             }
-            $page .= '</tr></table>';
+            $page = Template::render('quickfleet', array_replace($lang, [
+                'mission' => $missiontype[$Mode],
+                'distance' => $distance,
+                'speed' => Format::number($RecyclerSpeed),
+                'fuel' => Format::number($fuel),
+                'from' => $planetrow['galaxy'] . ":" . $planetrow['system'] . ":" . $planetrow['planet'],
+                'to' => $Galaxy . ":" . $System . ":" . $Planet,
+                'start_time' => date("M D d H:i:s", ($duration + time())),
+                'end_time' => date("M D d H:i:s", (($duration * 2) + time())),
+                'ships' => $ships,
+            ]));
 
         	Page::display( $page, "QuickFleet" );
 

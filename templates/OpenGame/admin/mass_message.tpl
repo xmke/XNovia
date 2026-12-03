@@ -1,0 +1,1 @@
+<font color="{{color}}"><b>{{#lines}}{{#br}}<br />{{/br}}{{text}}{{/lines}}</b></font>

@@ -46,7 +46,7 @@ final class MassMessageController implements \Xmke\Xnova\Http\Controller
         				// that a moderator cannot put markup into every mailbox, administrators' included.
         				$From    = mb_substr($rankLabel . ' ' . $user['username'], 0, 48);
         				$Subject = mb_substr((string) $game_config['message_subject'], 0, 48);
-        				$Message = "<font color=\"". $senderColor ."\"><b>". nl2br(Html::escape($game_config['message_text'])) ."</b></font>";
+        				$Message = \Xmke\Xnova\View\Template::render('admin/mass_message', ['color' => $senderColor, 'lines' => Html::lines((string) $game_config['message_text'])]);
         				while ($u = $sq->fetch(PDO::FETCH_BOTH)) {
         					Mailbox::send( $u['id'], $user['id'], $Time, 97, $From, $Subject, $Message);
         				}

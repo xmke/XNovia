@@ -11,7 +11,6 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\Security\Csrf;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Template;
 
@@ -89,20 +88,26 @@ final class SanctionsController implements \Xmke\Xnova\Http\Controller
 
         $now = time();
         $running = (int) $row['lifted_at'] === 0 && (int) $row['expires_at'] > $now;
-        $state = (int) $row['lifted_at'] > 0
-            ? '<span class="adm-no">' . Html::escape($lang['gm_sanction_lifted'] . ' (' . $row['lifted_by'] . ')') . '</span>'
-            : ($running ? '<span class="adm-bad">' . Html::escape($lang['gm_sanction_running']) . '</span>' : '<span class="adm-no">' . Html::escape($lang['gm_sanction_over']) . '</span>');
-        $lift = $running
-            ? '<form method="post" action="index.php?page=admin/sanctions"><input type="hidden" name="csrf_token" value="' . Csrf::token() . '"><input type="hidden" name="return" value="' . (int) $row['user_id'] . '">'
-                . '<button type="submit" name="lift" value="' . (int) $row['id'] . '">' . Html::escape($lang['gm_sanction_lift']) . '</button></form>'
-            : '';
-        return '<tr><td class="adm-nowrap">' . GmView::date((int) $row['created_at']) . '</td>'
-            . ($withPlayer ? '<td class="adm-left">' . GmView::playerLink((int) $row['user_id'], $playerName) . '</td>' : '')
-            . '<td class="adm-gold">' . Html::escape(Sanctions::typeLabel((string) $row['type'])) . '</td>'
-            . '<td class="adm-left">' . Html::escape(Sanctions::label((string) $row['reason_code'])) . ((string) $row['reason'] !== '' ? '<br><span class="adm-muted">' . Html::escape((string) $row['reason']) . '</span>' : '') . '</td>'
-            . '<td class="adm-nowrap">' . ((int) $row['expires_at'] > 0 ? GmView::date((int) $row['expires_at']) : '-') . '</td>'
-            . '<td>' . Html::escape((string) $row['staff_name']) . '</td>'
-            . '<td>' . $state . '</td><td>' . $lift . '</td></tr>';
+        [$stateClass, $state] = (int) $row['lifted_at'] > 0
+            ? ['adm-no', $lang['gm_sanction_lifted'] . ' (' . $row['lifted_by'] . ')']
+            : ($running ? ['adm-bad', $lang['gm_sanction_running']] : ['adm-no', $lang['gm_sanction_over']]);
+        return Template::render('admin/sanction_row', [
+            'created' => GmView::date((int) $row['created_at']),
+            'with_player' => $withPlayer,
+            'player' => GmView::playerLink((int) $row['user_id'], $playerName),
+            'type' => Sanctions::typeLabel((string) $row['type']),
+            'reason_label' => Sanctions::label((string) $row['reason_code']),
+            'reason' => (string) $row['reason'],
+            'expires' => (int) $row['expires_at'] > 0 ? GmView::date((int) $row['expires_at']) : '-',
+            'staff' => (string) $row['staff_name'],
+            'state_class' => $stateClass,
+            'state' => $state,
+            // The lift button while the sanction runs.
+            'running' => $running,
+            'user_id' => (int) $row['user_id'],
+            'id' => (int) $row['id'],
+            'gm_sanction_lift' => $lang['gm_sanction_lift'],
+        ]);
     }
 
     private function post(array $user, array $lang): never

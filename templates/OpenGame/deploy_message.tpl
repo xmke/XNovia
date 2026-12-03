@@ -1,0 +1,1 @@
+{{{start}}}<a href="index.php?page=galaxy&amp;mode=3&amp;galaxy={{galaxy}}&amp;system={{system}}">{{{address}}}</a>{{{end}}}<br />{{{goods}}}

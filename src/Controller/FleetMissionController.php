@@ -13,9 +13,8 @@ use Xmke\Xnova\Game\Fleet\FleetCommanders;
 use Xmke\Xnova\Game\Fleet\FleetInsurance;
 use Xmke\Xnova\Game\Fleet\Navigation;
 use Xmke\Xnova\Game\Format;
-use Xmke\Xnova\Security\Csrf;
-use Xmke\Xnova\View\Html;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 
 final class FleetMissionController implements \Xmke\Xnova\Http\Controller
 {
@@ -129,161 +128,63 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         	$duration      = Navigation::duration( $GenFleetSpeed, $MaxFleetSpeed, $distance, $SpeedFactor );
         	$consumption   = Navigation::consumption($fleetarray, $SpeedFactor, $duration, $distance, $user);
 
-        	$MissionSelector  = "";
-        	if (!empty($missiontype)) {
-        		if ($planet == 16) {
-        			$MissionSelector .= "<tr height=\"20\">";
-        			$MissionSelector .= "<th>";
-        			$MissionSelector .= "<input type=\"radio\" name=\"mission\" value=\"15\" checked=\"checked\">". $lang['type_mission'][15] ."<br /><br />";
-        			$MissionSelector .= "<font color=\"red\">". $lang['fl_expe_warning'] ."</font>";
-        			$MissionSelector .= "</th>";
-        			$MissionSelector .= "</tr>";
-        		} else {
-        			$i = 0;
-        			foreach ($missiontype as $a => $b) {
-        				$MissionSelector .= "<tr height=\"20\">";
-        				$MissionSelector .= "<th>";
-        				$MissionSelector .= "<input id=\"inpuT_".$i."\" type=\"radio\" name=\"mission\" value=\"".$a."\"". ($mission == $a ? " checked=\"checked\"":"") .">";
-        				$MissionSelector .= "<label for=\"inpuT_".$i."\">".$b."</label><br>";
-        				$MissionSelector .= "</th>";
-        				$MissionSelector .= "</tr>";
-        				$i++;
-        			}
-        		}
-        	} else {
-        		$MissionSelector .= "<tr height=\"20\">";
-        		$MissionSelector .= "<th>";
-        		$MissionSelector .= "<font color=\"red\">". $lang['fl_bad_mission'] ."</font>";
-        		$MissionSelector .= "</th>";
-        		$MissionSelector .= "</tr>";
+        	$missions = [];
+        	foreach ($missiontype as $a => $b) {
+        		$missions[] = ['index' => count($missions), 'value' => $a, 'label' => $b, 'checked' => $mission == $a];
         	}
 
+        	$TableTitle = '';
         	if       ($_POST['thisplanettype'] == 1) {
-        		$TableTitle = "". $_POST['thisgalaxy'] .":". $_POST['thissystem'] .":". $_POST['thisplanet'] ." - ". $lang['fl_planet'] ."";
+        		$TableTitle = $_POST['thisgalaxy'] .":". $_POST['thissystem'] .":". $_POST['thisplanet'] ." - ". $lang['fl_planet'];
         	} elseif ($_POST['thisplanettype'] == 3) {
-        		$TableTitle = "". $_POST['thisgalaxy'] .":". $_POST['thissystem'] .":". $_POST['thisplanet'] ." - ". $lang['fl_moon'] ."";
+        		$TableTitle = $_POST['thisgalaxy'] .":". $_POST['thissystem'] .":". $_POST['thisplanet'] ." - ". $lang['fl_moon'];
         	}
 
-        	$page  = "<script src=\"scripts/fleets.js?v=" . \Xmke\Xnova\View\Asset::version() . "\">\n</script>";
-        	$page .= "<script nonce=\"" . \Xmke\Xnova\Security\ContentSecurityPolicy::nonce() . "\">\n";
-        	$page .= "function getStorageFaktor() {\n";
-        	$page .= "    return 1;\n";
-        	$page .= "}\n";
-        	$page .= "</script>\n";
-        	$page .= "<br><center>";
-        	$page .= "<form action=\"index.php?page=fleet_send\" method=\"post\">\n";
-            $page .= '<input type="hidden" name="csrf_token" value="' . Csrf::token() . '">';
-        	$page .= "<input type=\"hidden\" name=\"thisresource1\"  value=\"". floor($planetrow["metal"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"thisresource2\"  value=\"". floor($planetrow["crystal"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"thisresource3\"  value=\"". floor($planetrow["deuterium"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"consumption\"    value=\"". $consumption ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"dist\"           value=\"". $distance ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"thisgalaxy\"     value=\"". Html::escape($_POST["thisgalaxy"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"thissystem\"     value=\"". Html::escape($_POST["thissystem"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"thisplanet\"     value=\"". Html::escape($_POST["thisplanet"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"galaxy\"         value=\"". Html::escape($_POST["galaxy"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"system\"         value=\"". Html::escape($_POST["system"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"planet\"         value=\"". Html::escape($_POST["planet"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"thisplanettype\" value=\"". Html::escape($_POST["thisplanettype"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"planettype\"     value=\"". Html::escape($_POST["planettype"]) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"speed\"          value=\"". Html::escape($_POST['speed']) ."\" />\n";
-        	$page .= "<input type=\"hidden\" name=\"usedfleet\"      value=\"". Html::escape($_POST["usedfleet"]) ."\" />\n";
+        	$ships = [];
         	foreach ($fleetarray as $Ship => $Count) {
-        		$page .= "<input type=\"hidden\" name=\"ship". $Ship ."\"        value=\"". $Count ."\" />\n";
-        		$page .= "<input type=\"hidden\" name=\"capacity". $Ship ."\"    value=\"". $pricelist[$Ship]['capacity'] ."\" />\n";
-        		$page .= "<input type=\"hidden\" name=\"consumption". $Ship ."\" value=\"". Navigation::shipConsumption( $Ship, $user ) ."\" />\n";
-        		$page .= "<input type=\"hidden\" name=\"speed". $Ship ."\"       value=\"". Navigation::shipSpeed($Ship, $user ) ."\" />\n";
-
+        		$ships[] = [
+        			'id' => $Ship,
+        			'count' => $Count,
+        			'capacity' => $pricelist[$Ship]['capacity'],
+        			'consumption' => Navigation::shipConsumption($Ship, $user),
+        			'speed' => Navigation::shipSpeed($Ship, $user),
+        		];
         	}
-        	$page .= "<table border=\"0\" cellpadding=\"0\" cellspacing=\"1\" width=\"519\">\n";
-        	$page .= "<tbody>\n";
-        	$page .= "<tr align=\"left\" height=\"20\">\n";
-        	$page .= "<td class=\"c\" colspan=\"2\">". $TableTitle ."</td>\n";
-        	$page .= "</tr>\n";
-        	$page .= "<tr align=\"left\" valign=\"top\">\n";
-        	$page .= "<th width=\"50%\">\n";
-        	$page .= "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"259\">\n";
-        	$page .= "<tbody>\n";
-        	$page .= "<tr height=\"20\">\n";
-        	$page .= "<td class=\"c\" colspan=\"2\">". $lang['fl_mission'] ."</td>\n";
-        	$page .= "</tr>\n";
-        	$page .= $MissionSelector;
-        	$page .= "</tbody>\n";
-        	$page .= "</table>\n";
-        	$page .= "</th>\n";
-        	$page .= "<th>\n";
-        	$page .= "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"259\">\n";
-        	$page .= "<tbody>\n";
-        	$page .= "<tr height=\"20\">\n";
-        	$page .= "<td colspan=\"3\" class=\"c\">". $lang['fl_resources'] ."</td>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th>". $lang['Metal'] ."</th>\n";
-        	$page .= "<th><a href=\"#\" data-click=\"maxResource\" data-args=\"[&quot;1&quot;]\">". $lang['fl_selmax'] ."</a></th>\n";
-        	$page .= "<th><input name=\"resource1\" alt=\"". $lang['Metal'] ." ". floor($planetrow["metal"]) ."\" size=\"10\" data-change=\"calculateTransportCapacity\" type=\"text\"></th>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th>". $lang['Crystal'] ."</th>\n";
-        	$page .= "<th><a href=\"#\" data-click=\"maxResource\" data-args=\"[&quot;2&quot;]\">". $lang['fl_selmax'] ."</a></th>\n";
-        	$page .= "<th><input name=\"resource2\" alt=\"". $lang['Crystal'] ." ". floor($planetrow["crystal"]) ."\" size=\"10\" data-change=\"calculateTransportCapacity\" type=\"text\"></th>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th>". $lang['Deuterium'] ."</th>\n";
-        	$page .= "<th><a href=\"#\" data-click=\"maxResource\" data-args=\"[&quot;3&quot;]\">". $lang['fl_selmax'] ."</a></th>\n";
-        	$page .= "<th><input name=\"resource3\" alt=\"". $lang['Deuterium'] ." ". floor($planetrow["deuterium"]) ."\" size=\"10\" data-change=\"calculateTransportCapacity\" type=\"text\"></th>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th>". $lang['fl_space_left'] ."</th>\n";
-        	$page .= "<th colspan=\"2\"><div id=\"remainingresources\">-</div></th>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th colspan=\"3\"><a href=\"#\" data-click=\"maxResources\">". $lang['fl_allresources'] ."</a></th>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th colspan=\"3\">&nbsp;</th>\n";
-        	$page .= "</tr>\n";
 
+        	$stay = false;
         	if ($planet == 16) {
-        		$page .= "<tr height=\"20\">";
-        		$page .= "<td class=\"c\" colspan=\"3\">". $lang['fl_expe_staytime'] ."</td>";
-        		$page .= "</tr>";
-        		$page .= "<tr height=\"20\">";
-        		$page .= "<th colspan=\"3\">";
-        		$page .= "<select name=\"expeditiontime\" >";
-        		$page .= "<option value=\"1\">1</option>";
-        		$page .= "<option value=\"2\">2</option>";
-        		$page .= "</select>";
-        		$page .= $lang['fl_expe_hours'];
-        		$page .= "</th>";
-        		$page .= "</tr>";
-        	} elseif ( isset($missiontype[5]) && $missiontype[5] != '' ) {
-        		$page .= "<tr height=\"20\">";
-        		$page .= "<td class=\"c\" colspan=\"3\">". $lang['fl_expe_staytime'] ."</td>";
-        		$page .= "</tr>";
-        		$page .= "<tr height=\"20\">";
-        		$page .= "<th colspan=\"3\">";
-        		$page .= "<select name=\"holdingtime\" >";
-        		$page .= "<option value=\"0\">0</option>";
-        		$page .= "<option value=\"1\">1</option>";
-        		$page .= "<option value=\"2\">2</option>";
-        		$page .= "<option value=\"4\">4</option>";
-        		$page .= "<option value=\"8\">8</option>";
-        		$page .= "<option value=\"16\">16</option>";
-        		$page .= "<option value=\"32\">32</option>";
-        		$page .= "</select>";
-        		$page .= $lang['fl_expe_hours'];
-        		$page .= "</th>";
-        		$page .= "</tr>";
+        		$stay = ['field' => 'expeditiontime', 'hours' => [1, 2]];
+        	} elseif (isset($missiontype[5]) && $missiontype[5] != '') {
+        		$stay = ['field' => 'holdingtime', 'hours' => [0, 1, 2, 4, 8, 16, 32]];
         	}
-        	if ($planet != MAX_PLANET_IN_SYSTEM + 1 && \Xmke\Xnova\Game\Features::enabled('insurance')) {
-        		$page .= self::insuranceRows($user, $fleetarray, (int) ($destination['id_owner'] ?? 0));
-        	}
-        	if (\Xmke\Xnova\Game\Features::enabled('commanders')) {
-        		$page .= self::commanderRows((int) $user['id']);
-        	}
-        	$page .= "</tbody>\n";
-        	$page .= "</table>\n";
-        	$page .= "</th>\n";
-        	$page .= "</tr><tr height=\"20\">\n";
-        	$page .= "<th colspan=\"2\"><input accesskey=\"z\" value=\"". $lang['fl_continue'] ."\" type=\"submit\"></th>\n";
-        	$page .= "</tr>\n";
-        	$page .= "</tbody>\n";
-        	$page .= "</table>\n";
-        	$page .= "</form></center>\n";
+
+        	$page = Template::render('fleet_mission', array_replace($lang, [
+        		'metal' => floor($planetrow["metal"]),
+        		'crystal' => floor($planetrow["crystal"]),
+        		'deuterium' => floor($planetrow["deuterium"]),
+        		'consumption' => $consumption,
+        		'distance' => $distance,
+        		'this_galaxy' => $_POST["thisgalaxy"],
+        		'this_system' => $_POST["thissystem"],
+        		'this_planet' => $_POST["thisplanet"],
+        		'galaxy' => $_POST["galaxy"],
+        		'system' => $_POST["system"],
+        		'planet' => $_POST["planet"],
+        		'this_planet_type' => $_POST["thisplanettype"] ?? '',
+        		'planet_type' => $_POST["planettype"],
+        		'speed' => $_POST['speed'],
+        		'used_fleet' => $_POST["usedfleet"] ?? '',
+        		'ships' => $ships,
+        		'title' => $TableTitle,
+        		'expedition' => $missiontype !== [] && $planet == 16,
+        		'expedition_label' => $lang['type_mission'][15],
+        		'missions' => $missions,
+        		'stay' => $stay,
+        		'insurance' => $planet != MAX_PLANET_IN_SYSTEM + 1 && \Xmke\Xnova\Game\Features::enabled('insurance')
+        			? self::insurance($user, $fleetarray, (int) ($destination['id_owner'] ?? 0))
+        			: false,
+        		'commanders' => \Xmke\Xnova\Game\Features::enabled('commanders') ? self::commanders((int) $user['id']) : false,
+        	]));
 
         	Page::display($page, $lang['fl_title']);
 
@@ -292,7 +193,7 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
     }
 
     /** Choice of the commander leading the fleet (idle commanders only). */
-    private static function commanderRows(int $userId): string
+    private static function commanders(int $userId): array|false
     {
         global $lang;
 
@@ -300,43 +201,45 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         FleetCommanders::refresh($userId);
         $idle = FleetCommanders::idle($userId);
         if ($idle === []) {
-            return '';
+            return false;
         }
-        $options = '<option value="0">' . $lang['cmd_none'] . '</option>';
+        $list = [];
         foreach ($idle as $commander) {
             $bonus = FleetCommanders::bonus($commander);
-            $options .= '<option value="' . (int) $commander['id'] . '">' . Html::escape($commander['name']) . ' (' . sprintf(
-                $lang['cmd_option'],
-                FleetCommanders::level((int) $commander['xp']),
-                round($bonus['attack'] * 100), round($bonus['speed'] * 100), round($bonus['fuel'] * 100)
-            ) . ')</option>';
+            $list[] = [
+                'id' => (int) $commander['id'],
+                'name' => $commander['name'],
+                'details' => sprintf(
+                    $lang['cmd_option'],
+                    FleetCommanders::level((int) $commander['xp']),
+                    round($bonus['attack'] * 100), round($bonus['speed'] * 100), round($bonus['fuel'] * 100)
+                ),
+            ];
         }
-        return "<tr height=\"20\"><td class=\"c\" colspan=\"3\">" . $lang['cmd_commander'] . "</td></tr>"
-            . "<tr height=\"20\"><th colspan=\"3\"><select name=\"commander\">" . $options . "</select></th></tr>"
-            . "<tr height=\"20\"><th colspan=\"3\"><small>" . $lang['cmd_fleet_hint'] . "</small></th></tr>";
+        return ['list' => $list] + $lang;
     }
 
     /** Insurance offer of the fleet (premium quoted for this target, charged at departure). */
-    private static function insuranceRows(array $user, array $fleet, int $targetOwner): string
+    private static function insurance(array $user, array $fleet, int $targetOwner): array
     {
         global $lang;
 
         Language::load('insurance');
         $quote = FleetInsurance::quote((int) $user['id'], $fleet, $targetOwner, time());
         $premium = $quote['premium'];
-        $rows = "<tr height=\"20\"><td class=\"c\" colspan=\"3\">" . $lang['ins_title'] . "</td></tr>";
-        $rows .= "<tr height=\"20\"><th colspan=\"3\"><label><input type=\"checkbox\" name=\"insure\" value=\"1\"> "
-            . sprintf($lang['ins_subscribe'], FleetInsurance::coverage()) . "</label></th></tr>";
-        $rows .= "<tr height=\"20\"><th colspan=\"3\">" . sprintf(
-            $lang['ins_premium'],
-            FleetInsurance::formatRate($quote['rate']),
-            Format::number($premium['metal']), Format::number($premium['crystal']), Format::number($premium['deuterium'])
-        ) . "</th></tr>";
-        $rows .= "<tr height=\"20\"><th colspan=\"3\"><small>" . sprintf(
-            $lang['ins_factors'],
-            number_format($quote['history'], 2, ',', ''),
-            number_format($quote['target'], 2, ',', '')
-        ) . "</small></th></tr>";
-        return $rows;
+        return [
+            'ins_title' => $lang['ins_title'],
+            'subscribe' => sprintf($lang['ins_subscribe'], FleetInsurance::coverage()),
+            'premium' => sprintf(
+                $lang['ins_premium'],
+                FleetInsurance::formatRate($quote['rate']),
+                Format::number($premium['metal']), Format::number($premium['crystal']), Format::number($premium['deuterium'])
+            ),
+            'factors' => sprintf(
+                $lang['ins_factors'],
+                number_format($quote['history'], 2, ',', ''),
+                number_format($quote['target'], 2, ',', '')
+            ),
+        ];
     }
 }

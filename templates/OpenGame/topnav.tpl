@@ -44,7 +44,7 @@
 			<td class="header" align="center" width="140">{{{crystal}}}</td>
 			<td class="header" align="center" width="140">{{{deuterium}}}</td>
 			<td class="header" align="center" width="140">{{{energy}}}</td>
-			<td class="header" align="center" width="140">{{{message}}}</td>
+			<td class="header" align="center" width="140">{{#new_messages}}<a href="index.php?page=messages">[ {{new_messages}} ]</a>{{/new_messages}}{{^new_messages}}0{{/new_messages}}</td>
 		</tr>
 		</tbody>
 		</table>

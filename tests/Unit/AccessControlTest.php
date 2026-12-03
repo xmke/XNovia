@@ -60,7 +60,8 @@ final class AccessControlTest extends TestCase
     public function testStaffMassMessagesCannotCarryMarkup(): void
     {
         $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/Controller/Admin/MassMessageController.php');
-        self::assertStringContainsString("nl2br(Html::escape(\$game_config['message_text']))", $source);
+        self::assertStringContainsString("Html::lines((string) \$game_config['message_text'])", $source);
+        self::assertStringNotContainsString('{{{', (string) file_get_contents(dirname(__DIR__, 2) . '/templates/OpenGame/admin/mass_message.tpl'));
         self::assertStringContainsString("mb_substr((string) \$game_config['message_subject'], 0, 48)", $source);
     }
 

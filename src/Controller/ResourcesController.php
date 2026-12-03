@@ -117,15 +117,9 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     			$CurrRow                             = array();
     			$CurrRow['name']                     = $resource[$ProdID];
     			$CurrRow['percent']                  = $CurrentPlanet[$Field];
-    			$CurrRow['option'] = "";
+    			$CurrRow['options'] = [];
     			for ($Option = 10; $Option >= 0; $Option--) {
-    				$OptValue = $Option * 10;
-    				if ($Option == $CurrRow['percent']) {
-    					$OptSelected    = " selected=selected";
-    				} else {
-    					$OptSelected    = "";
-    				}
-    				$CurrRow['option'] .= "<option value=\"".$OptValue."\"".$OptSelected.">".$OptValue."%</option>";
+    				$CurrRow['options'][] = ['value' => $Option * 10, 'selected' => $Option == $CurrRow['percent']];
     			}
     			$CurrRow['type']                     = $lang['tech'][$ProdID];
     			$CurrRow['level']                    = ($ProdID > 200) ? $lang['quantity'] : $lang['level'];
@@ -166,26 +160,14 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
     	$parse['deuterium_basic_income'] = $game_config['deuterium_basic_income'] * $game_config['resource_multiplier'];
     	$parse['energy_basic_income']    = $game_config['energy_basic_income']    * $game_config['resource_multiplier'];
 
-    	if ($CurrentPlanet['metal_max'] < $CurrentPlanet['metal']) {
-    		$parse['metal_max']         = "<font color=\"#ff0000\">";
-    	} else {
-    		$parse['metal_max']         = "<font color=\"#00ff00\">";
-    	}
-    	$parse['metal_max']            .= Format::number($CurrentPlanet['metal_max'] / 1000) ." ". $lang['k']."</font>";
+    	$parse['metal_full']          = $CurrentPlanet['metal_max'] < $CurrentPlanet['metal'];
+    	$parse['metal_max']           = Format::number($CurrentPlanet['metal_max'] / 1000);
 
-    	if ($CurrentPlanet['crystal_max'] < $CurrentPlanet['crystal']) {
-    		$parse['crystal_max']       = "<font color=\"#ff0000\">";
-    	} else {
-    		$parse['crystal_max']       = "<font color=\"#00ff00\">";
-    	}
-    	$parse['crystal_max']          .= Format::number($CurrentPlanet['crystal_max'] / 1000) ." ". $lang['k']."</font>";
+    	$parse['crystal_full']          = $CurrentPlanet['crystal_max'] < $CurrentPlanet['crystal'];
+    	$parse['crystal_max']           = Format::number($CurrentPlanet['crystal_max'] / 1000);
 
-    	if ($CurrentPlanet['deuterium_max'] < $CurrentPlanet['deuterium']) {
-    		$parse['deuterium_max']     = "<font color=\"#ff0000\">";
-    	} else {
-    		$parse['deuterium_max']     = "<font color=\"#00ff00\">";
-    	}
-    	$parse['deuterium_max']        .= Format::number($CurrentPlanet['deuterium_max'] / 1000) ." ". $lang['k']."</font>";
+    	$parse['deuterium_full']          = $CurrentPlanet['deuterium_max'] < $CurrentPlanet['deuterium'];
+    	$parse['deuterium_max']           = Format::number($CurrentPlanet['deuterium_max'] / 1000);
 
     	$parse['metal_total']           = Format::signed( Format::number( floor( ( $CurrentPlanet['metal_perhour']     * 0.01 * $parse['production_level'] ) + $parse['metal_basic_income'])));
     	$parse['crystal_total']         = Format::signed( Format::number( floor( ( $CurrentPlanet['crystal_perhour']   * 0.01 * $parse['production_level'] ) + $parse['crystal_basic_income'])));

@@ -72,7 +72,7 @@ final class ResearchLabRuleTest extends TestCase
         $view = (string) file_get_contents("{$root}/src/View/BuildingQueueView.php");
         self::assertStringContainsString("\$lang['DelFirstQueue'], 'blc-cancel')", $view);
         // Hidden as soon as 0:00:00 is shown, not one second later.
-        self::assertMatchesRegularExpression("~if \\(left <= 0\\) \\{\\s*var cancel = document\\.getElementById\\('blc-cancel'\\);~", $view);
+        self::assertMatchesRegularExpression("~if \\(left <= 0\\) \\{\\s*var cancel = document\\.getElementById\\('blc-cancel'\\);~", (string) file_get_contents("{$root}/templates/OpenGame/building_queue_script.tpl"));
         self::assertStringContainsString("\$lang['DelFirstQueue'], 'blc-cancel')", (string) file_get_contents("{$root}/src/Controller/OverviewController.php"));
         self::assertStringContainsString('<form class="xn-link-form" id="blc-cancel" action=', \Xmke\Xnova\View\BuildingQueueView::actionForm('cancel', 1, 'x', 'blc-cancel'));
         self::assertStringStartsWith('<form class="xn-link-form" action=', \Xmke\Xnova\View\BuildingQueueView::actionForm('remove', 2, 'x'));

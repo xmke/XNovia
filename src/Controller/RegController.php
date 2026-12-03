@@ -61,7 +61,7 @@ final class RegController implements \Xmke\Xnova\Http\Controller
                 $errors[] = $lang['error_emailexist'];
             }
             if ($errors !== []) {
-                Page::message(implode('<br>', $errors), $lang['Register']);
+                Page::message(Template::render('register_errors', ['errors' => $errors]), $lang['Register']);
             }
 
             Database::query(
@@ -75,14 +75,12 @@ final class RegController implements \Xmke\Xnova\Http\Controller
             exit;
         }
 
-        $parse = $lang + ['captcha_code' => '', 'affiche' => ''];
-        $parse['servername'] = '<img src="images/xnova.png" align="top" border="0" >';
+        $parse = $lang + ['captcha' => false];
         if ($captcha) {
             $_SESSION['captcha_first'] = random_int(0, 50);
             $_SESSION['captcha_second'] = random_int(0, 50);
             $_SESSION['registration_captcha'] = $_SESSION['captcha_first'] + $_SESSION['captcha_second'];
-            $parse['captcha_code'] = '<th>Securite: </th>';
-            $parse['affiche'] = $_SESSION['captcha_first'] . ' + ' . $_SESSION['captcha_second'] . " = <input name='registration_captcha' size='3' maxlength='3' type='text'>";
+            $parse['captcha'] = ['first' => $_SESSION['captcha_first'], 'second' => $_SESSION['captcha_second']];
         }
         Page::display($MustacheEngine->render(Template::get('registry_form'), $parse), $lang['registry'], false);
     }

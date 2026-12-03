@@ -113,6 +113,6 @@ final class PlanetProduction
     private static function signed(float $value): string
     {
         $text = Format::number(floor($value));
-        return '<span class="' . ($value < 0 ? 'adm-bad' : ($value > 0 ? 'adm-yes' : 'adm-no')) . '">' . ($value > 0 ? '+' : '') . $text . '</span>';
+        return GmView::span($value < 0 ? 'adm-bad' : ($value > 0 ? 'adm-yes' : 'adm-no'), ($value > 0 ? '+' : '') . $text);
     }
 }

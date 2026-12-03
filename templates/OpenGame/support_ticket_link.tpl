@@ -1,0 +1,1 @@
+<a href="index.php?page=support&amp;id={{id}}">{{subject}}</a>
