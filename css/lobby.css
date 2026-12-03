@@ -527,3 +527,22 @@
     padding: 0 8px;
     font-weight: 700;
 }
+
+/* Groups of settings of the universe form (Game\Features). */
+.lobby-group-title {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--lobby-muted);
+}
+
+.lobby-group {
+    border: 1px solid rgba(255, 255, 255, .12);
+    padding: 6px 10px;
+    display: grid;
+    gap: 8px;
+}
+
+.lobby-group > summary {
+    cursor: pointer;
+    font-weight: 700;
+}

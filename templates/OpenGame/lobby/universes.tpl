@@ -34,9 +34,19 @@
 				<label class="lobby-field"><span>{{lobby_universe_name}}</span><input name="name" value="{{name}}" maxlength="64" required></label>
 				<label class="lobby-field"><span>{{lobby_opens_at}}</span><input name="opens_at" type="datetime-local" value="{{opens_at}}"></label>
 				<label class="lobby-field"><span>{{lobby_registration_open}}</span><span><input name="registration_open" type="checkbox"{{#registration_open}} checked{{/registration_open}}></span></label>
+				<h3 class="lobby-group-title">{{general_title}}</h3>
 				{{#fields}}
 				<label class="lobby-field"><span>{{label}}</span>{{#switch}}<span><input name="{{name}}" type="checkbox"{{#checked}} checked{{/checked}}></span>{{/switch}}{{^switch}}<input name="{{name}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" required>{{/switch}}</label>
 				{{/fields}}
+				{{#feature_groups}}
+				<details class="lobby-group">
+					<summary>{{title}}</summary>
+					<p class="lobby-muted">{{description}}</p>
+					{{#fields}}
+					<label class="lobby-field"><span>{{label}}</span>{{#switch}}<span><input name="{{name}}" type="checkbox"{{#checked}} checked{{/checked}}></span>{{/switch}}{{^switch}}<input name="{{name}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" title="{{default}}" required>{{/switch}}</label>
+					{{/fields}}
+				</details>
+				{{/feature_groups}}
 			</div>
 			{{^archived}}<div class="lobby-panel-actions"><input class="lobby-btn" type="submit" value="{{lobby_save}}"></div>{{/archived}}
 		</form>

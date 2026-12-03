@@ -34,6 +34,8 @@ $lang['Multiverse']   = '<b>XNova</b> Uni';
 
 $lang['Overview']     = 'Overview';
 $lang['Officers']    = 'Officers';
+$lang['Commanders']  = 'Commanders';
+$lang['Market']      = 'Galactic market';
 
 $lang['Buildings']    = 'Buildings';
 $lang['Research']     = 'Research';
@@ -212,6 +214,8 @@ $lang['adm_desc_announcements'] = 'Announcement banner shown to the players and 
 
 // Calendar of the events
 $lang['adm_events'] = 'Event calendar';
+$lang['adm_features'] = 'Game features';
+$lang['adm_desc_features'] = 'Settings of the fleet insurance, the commanders and the galactic market of this universe.';
 $lang['adm_desc_events'] = 'Scheduled production or speed bonuses, next to the sales.';
 
 // Statistics

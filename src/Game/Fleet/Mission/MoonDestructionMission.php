@@ -93,7 +93,8 @@ final class MoonDestructionMission implements FleetMission
              $starttime = microtime(true);
              $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
                 $attackerUnits,
-                CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser),
+                CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser)
+                        ->withAttackBonus(\Xmke\Xnova\Game\Fleet\FleetCommanders::bonus(\Xmke\Xnova\Game\Fleet\FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
                 $defenderUnits,
                 CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
              );
@@ -103,6 +104,10 @@ final class MoonDestructionMission implements FleetMission
              $FleetResult  = $combatResult->outcome->value;
              // Units destroyed in the battle (defenses repaired afterwards are not lost).
              (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUserID);
+             // Insured fleet: part of the ships destroyed is refunded.
+             \Xmke\Xnova\Game\Fleet\FleetInsurance::claim($FleetRow, $attackerUnits, $combatResult->attackerSurvivors, (int) $FleetRow['fleet_start_time']);
+             // Commander of the fleet: experience, or death or capture with the fleet.
+             \Xmke\Xnova\Game\Fleet\FleetCommanders::afterCombat($FleetRow, $combatResult->attackerSurvivors, (string) $FleetResult, (float) $combatResult->defenderLosses, (int) $TargetUserID, (int) $FleetRow['fleet_start_time']);
              (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
              $debris       = [
                 'metal' => $combatResult->debrisMetal,

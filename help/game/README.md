@@ -17,10 +17,13 @@ the player is offline.
 | [Shipyard and defense](shipyard-defense.md) | Ships, defenses, missiles, their characteristics and rapid fire. |
 | [Fleets](fleets.md) | Sending fleets, missions, distances, flight time, fuel, slots, expeditions, colonization. |
 | [Combat](combat.md) | Battles, debris, moons, looting, espionage, moon destruction, missile attacks. |
+| [Fleet insurance](fleet-insurance.md) | Policies on the fleets sent, premium, refund of the ships destroyed in combat. |
+| [Fleet commanders](fleet-commanders.md) | Admirals leading a fleet, experience, skills, death, capture and ransom. |
 | [Galaxy, moons and travel tools](galaxy.md) | Galaxy view, player status, phalanx, jump gate, missiles. |
 | [Alliances](alliances.md) | Creating, joining and running an alliance, ranks and rights. |
 | [Communication](communication.md) | Messages, reports, buddies, notes, announcements, search. |
 | [Officers and merchant](officers-merchant.md) | Experience, officer points, every officer, resource exchange. |
+| [Galactic market](market.md) | Offers between players, escrow, convoys carrying the goods, interception. |
 | [Stellar Exchange](stock-exchange.md) | Savings accounts of the planets, daily dividends (when enabled). |
 | [Statistics](statistics.md) | Points, ranks, records. |
 | [Account](account.md) | Registration, sign-in, options, vacation mode, deletion, bans, multi-accounts. |

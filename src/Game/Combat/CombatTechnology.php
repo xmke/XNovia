@@ -9,7 +9,8 @@ use Xmke\Xnova\Game\GameData;
 
 /**
  * Combat research of one side: +10 % per level of weapons, shielding and armour,
- * plus the admiral officer (+5 % per level on all three).
+ * plus the admiral officer (+5 % per level on all three) and the attack bonus of the commander
+ * leading the fleet (Game\Fleet\FleetCommanders).
  */
 final readonly class CombatTechnology
 {
@@ -18,6 +19,7 @@ final readonly class CombatTechnology
         public int $shielding = 0,
         public int $armour = 0,
         public int $admiral = 0,
+        public float $attackBonus = 0.0,
     ) {
     }
 
@@ -39,7 +41,13 @@ final readonly class CombatTechnology
 
     public function attackFactor(): float
     {
-        return 1 + 0.1 * $this->weapons + 0.05 * $this->admiral;
+        return 1 + 0.1 * $this->weapons + 0.05 * $this->admiral + $this->attackBonus;
+    }
+
+    /** The same research with the attack bonus of a fleet commander (fraction, 0.03 per point). */
+    public function withAttackBonus(float $bonus): self
+    {
+        return new self($this->weapons, $this->shielding, $this->armour, $this->admiral, $bonus);
     }
 
     public function shieldFactor(): float

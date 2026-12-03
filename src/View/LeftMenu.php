@@ -37,6 +37,8 @@ final class LeftMenu
             'enable_notes' => $game_config['enable_notes'] == 1,
             'enable_officers' => ($game_config['enable_officers'] ?? '1') == 1,
             'enable_stock' => ($game_config['stock_enabled'] ?? '0') === '1',
+            'enable_commanders' => \Xmke\Xnova\Game\Features::enabled('commanders'),
+            'enable_market' => \Xmke\Xnova\Game\Features::enabled('market'),
             'logout_query' => Csrf::query(),
         ] + $lang);
     }

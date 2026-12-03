@@ -61,6 +61,8 @@ $lang['type_mission'][7]  = $lang['mission_colonize'];
 $lang['type_mission'][8]  = $lang['mission_recycle'];
 $lang['type_mission'][9]  = $lang['mission_destroy'];
 $lang['type_mission'][15] = $lang['mission_expedition'];
+$lang['type_mission'][11] = "Intercepter";
+$lang['type_mission'][12] = "Convoi du marché";
 
 // Short names for fight report
 $lang['tech_rc'] = array (
