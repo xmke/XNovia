@@ -43,7 +43,10 @@ The installer steps:
    then the name, email and password of the first account (staff level 3) and the name of its home
    planet at 1:1:1.
 3. **Installation**: one request creates every table, the triggers, the foreign key and the
-   default settings, then the administrator account, and writes `config/config.php` last.
+   default settings, then the administrator account, and writes `config/config.php` last. The form
+   shows each step live in a log (`Creating table game_users ....[OK]`), including the rollback
+   when a step fails; without JavaScript, the result comes as one page at the end. Behind a proxy,
+   keep the response unbuffered (the installer sends `X-Accel-Buffering: no` for nginx).
 
 The installation is all or nothing. MySQL and MariaDB commit every `CREATE` at once, so a database
 transaction cannot cover it; instead the installer (`Install\Installation`):

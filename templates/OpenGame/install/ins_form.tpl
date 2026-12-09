@@ -1,4 +1,4 @@
-<tr>
+<tr data-install="form">
   <th colspan="2">
 <br><label for="server_language">{{ins_form_language}}:</label>
 <select id="server_language" data-change="navigate">
@@ -55,6 +55,24 @@
 <br>
 </th>
 </tr>
-<tr>
-  <th colspan="2"><input type="button" name="next" data-click="submit" value="{{ins_btn_inst}}" ></th>
+<tr data-install="form">
+  <th colspan="2"><input type="submit" name="next" value="{{ins_btn_inst}}" ></th>
+</tr>
+<tr data-install="progress" hidden>
+  <th colspan="2">
+<br>{{ins_log_title}}<br><br>
+<div id="install-log" role="log" aria-live="polite" data-unexpected="{{ins_log_unexpected}}"
+  style="height: 320px; overflow: auto; margin: 0 8px; padding: 6px; text-align: left; white-space: pre; font: 12px/1.4 Consolas, 'Courier New', monospace; background: #000; color: #ccc; border: 1px solid #555;"></div>
+<p id="install-message" style="margin: 10px 8px;"></p>
+</th>
+</tr>
+<tr data-install="done" hidden>
+  <th colspan="2">
+{{ins_tx_done2}}<br>
+{{{ins_tx_done3}}}<br><br>
+<input type="button" data-click="navigate" data-href="../" value="{{ins_btn_login}}">
+</th>
+</tr>
+<tr data-install="failed" hidden>
+  <th colspan="2"><input type="button" id="install-retry" value="{{ins_btn_retry}}"></th>
 </tr>

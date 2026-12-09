@@ -48,22 +48,34 @@ final class Installation
         #[SensitiveParameter] string $adminPassword,
         string $planetName,
         string $language,
+        ?Progress $progress = null,
     ): void {
-        $before = $this->tables();
-        if ($before !== []) {
-            throw new RuntimeException('Tables with this prefix already exist.', self::TABLES_EXIST);
-        }
+        $progress ??= Progress::silent();
+        $before = $progress->step('prefix', [$this->prefix], function (): array {
+            $tables = $this->tables();
+            if ($tables !== []) {
+                throw new RuntimeException('Tables with this prefix already exist.', self::TABLES_EXIST);
+            }
+            return $tables;
+        });
         $configExisted = is_file($configPath);
         try {
             Database::useConnection($this->connection, $this->prefix);
-            (new Migrator($this->connection, $this->prefix))->migrate();
-            AdminAccount::create($adminName, $adminEmail, $adminPassword, $planetName, $language);
-            if (!ConfigFile::write($configPath, $access['host'], $access['user'], $access['password'], $access['database'], $this->prefix)) {
-                throw new RuntimeException('The settings file could not be written.', self::CONFIG_NOT_WRITTEN);
-            }
+            $progress->section($progress->label('schema'));
+            (new Migrator($this->connection, $this->prefix))->migrate($progress->section(...));
+            $progress->section($progress->label('finish'));
+            $progress->step('admin', [$adminName], static function () use ($adminName, $adminEmail, $adminPassword, $planetName, $language): void {
+                AdminAccount::create($adminName, $adminEmail, $adminPassword, $planetName, $language);
+            });
+            $progress->step('config', [], function () use ($configPath, $access): void {
+                if (!ConfigFile::write($configPath, $access['host'], $access['user'], $access['password'], $access['database'], $this->prefix)) {
+                    throw new RuntimeException('The settings file could not be written.', self::CONFIG_NOT_WRITTEN);
+                }
+            });
         } catch (Throwable $error) {
+            $progress->section($progress->label('rollback'));
             if (!$configExisted && is_file($configPath)) {
-                @unlink($configPath);
+                $progress->step('remove_config', [], static fn (): bool => @unlink($configPath));
             }
             try {
                 $this->dropTablesCreatedSince($before);

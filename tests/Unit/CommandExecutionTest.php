@@ -33,7 +33,8 @@ final class CommandExecutionTest extends TestCase
         [$location] = explode(' ', $entry);
         [$path, $line] = explode(':', $location);
         $code = explode("\n", SourceScanTest::sources()[$path])[(int) $line - 1];
-        return (bool) preg_match('/(?<![>:\w])exec\s*\(/', $code);
+        // Not a method declaration either (a PDO subclass overriding exec()).
+        return (bool) preg_match('/(?<![>:\w])(?<!function )exec\s*\(/', $code);
     }
 
     public function testProcOpenIsOnlyUsedWithArgumentLists(): void

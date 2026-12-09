@@ -31,7 +31,12 @@ final class Database
     /** @var list<array{sql: string, ms: float}>|null */
     private static ?array $queryLog = null;
 
-    public static function connect(string $host, string $user, #[SensitiveParameter] string $password, string $database): PDO
+    /**
+     * @template T of PDO
+     * @param class-string<T> $class PDO or a subclass, such as the installer's TracedConnection
+     * @return T
+     */
+    public static function connect(string $host, string $user, #[SensitiveParameter] string $password, string $database, string $class = PDO::class): PDO
     {
         // Preserve the host:port form accepted by the installer.
         $port = 3306;
@@ -43,7 +48,7 @@ final class Database
             throw new InvalidArgumentException('Invalid database connection settings.');
         }
 
-        return new PDO(
+        return new $class(
             "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4",
             $user,
             $password,
