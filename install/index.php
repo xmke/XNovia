@@ -43,9 +43,7 @@ if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
 
 session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict',
     'cookie_secure' => \Xmke\Xnova\Security\Session::https()]);
-$configured = is_file($configPath) && filesize($configPath) > 0;
-$creatingAdmin = $mode === 'ins' && in_array($page, [3, 4], true);
-if ($configured ? (!$creatingAdmin || empty($_SESSION['installer_pending_admin'])) : $creatingAdmin) {
+if (is_file($configPath) && filesize($configPath) > 0) {
     http_response_code(404);
     exit;
 }
@@ -96,28 +94,32 @@ switch ($mode) {
 
     case 'ins':
         if ($page == 1) {
-            if (isset($_GET['error']) && intval($_GET['error']) == 1) {
-	            Page::adminMessage($lang['ins_error1'], $lang['ins_error']);
-            }
-            elseif (isset($_GET['error']) && intval($_GET['error']) == 2) {
-	            Page::adminMessage($lang['ins_error2'], $lang['ins_error']);
+            $errors = [1 => 'ins_error1', 2 => 'ins_error2', 3 => 'ins_error3', 4 => 'ins_error_tables_exist'];
+            $error = (int) ($_GET['error'] ?? 0);
+            if (isset($errors[$error])) {
+                Page::adminMessage($lang[$errors[$error]], $lang['ins_error']);
             }
 
             $subTpl = Template::get('install/ins_form');
-            $bloc   = $lang;
-            $frame  = Template::renderString($subTpl, $bloc);
-        } else if ($page == 2) {
-            $host   = $_POST['host'];
-            $user   = $_POST['user'];
-            $pass   = $_POST['passwort'];
-            $prefix = $_POST['prefix'];
-            $db     = $_POST['db'];
-            
+            $bloc = $lang;
+            $frame = Template::renderString($subTpl, $bloc);
+        } elseif ($page == 2) {
+            $fields = [];
+            foreach (['host', 'user', 'passwort', 'prefix', 'db', 'adm_user', 'adm_pass', 'adm_email', 'adm_planet'] as $field) {
+                $fields[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
+            }
+            foreach (['adm_user', 'adm_pass', 'adm_email', 'adm_planet'] as $field) {
+                if ($fields[$field] === '') {
+                    header("Location: ?mode=ins&page=1&error=3");
+                    exit();
+                }
+            }
+
             try {
-                if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+                if (!preg_match('/^[A-Za-z0-9_]*$/D', $fields['prefix'])) {
                     throw new InvalidArgumentException('Invalid database table prefix.');
                 }
-                $connection = Database::connect($host, $user, $pass, $db);
+                $connection = Database::connect($fields['host'], $fields['user'], $fields['passwort'], $fields['db']);
             } catch (PDOException | InvalidArgumentException $exception) {
                 header("Location: ?mode=ins&page=1&error=1");
                 exit();
@@ -129,11 +131,31 @@ switch ($mode) {
                 Page::adminMessage(sprintf($lang['ins_error_server_version'], $server->label(), \Xmke\Xnova\Install\DatabaseServer::requirements()), $lang['ins_error']);
             }
 
+            // All or nothing: on failure, the tables created and the settings file are removed.
             try {
-                (new \Xmke\Xnova\Install\Migrator($connection, $prefix))->migrate();
-            } catch (PDOException $exception) {
-                $code = (int) ($exception->errorInfo[1] ?? 0);
-                error_log("XNova installer schema failed (database error {$code}).");
+                (new \Xmke\Xnova\Install\Installation($connection, $fields['prefix']))->run(
+                    $configPath,
+                    ['host' => $fields['host'], 'user' => $fields['user'], 'password' => $fields['passwort'], 'database' => $fields['db']],
+                    $fields['adm_user'],
+                    $fields['adm_email'],
+                    $fields['adm_pass'],
+                    $fields['adm_planet'],
+                );
+            } catch (Throwable $exception) {
+                if ($exception instanceof RuntimeException && $exception->getCode() === \Xmke\Xnova\Install\Installation::TABLES_EXIST) {
+                    header("Location: ?mode=ins&page=1&error=4");
+                    exit();
+                }
+                if ($exception instanceof RuntimeException && $exception->getCode() === \Xmke\Xnova\Install\Installation::CONFIG_NOT_WRITTEN) {
+                    header("Location: ?mode=ins&page=1&error=2");
+                    exit();
+                }
+                $cause = $exception;
+                while (!$cause instanceof PDOException && $cause->getPrevious() !== null) {
+                    $cause = $cause->getPrevious();
+                }
+                $code = $cause instanceof PDOException ? (int) ($cause->errorInfo[1] ?? 0) : 0;
+                error_log("XNova installer failed (database error {$code}).");
                 http_response_code(500);
                 $message = match ($code) {
                     1419 => $lang['ins_error_trigger_binlog'],
@@ -142,64 +164,8 @@ switch ($mode) {
                 };
                 Page::adminMessage($message, $lang['ins_error']);
             }
-
-            if (!\Xmke\Xnova\Install\ConfigFile::write($configPath, $host, $user, $pass, $db, $prefix)) {
-	            header("Location: ?mode=ins&page=1&error=2");
-	            exit();
-            }
             session_regenerate_id(true);
-            $_SESSION['installer_pending_admin'] = true;
-
-            $subTpl = Template::get('install/ins_form_done');
-            $bloc   = $lang;
-            $frame  = Template::renderString($subTpl, $bloc );
-        } elseif ($page == 3) {
-            if (isset($_GET['error']) && intval($_GET['error']) == 3) {
-            Page::adminMessage($lang['ins_error3'], $lang['ins_error']);
-            }
-
-            $subTpl = Template::get('install/ins_acc');
-            $bloc   = $lang;
-            $frame  = Template::renderString($subTpl, $bloc );
-        } elseif ($page == 4) {
-            $adm_user = $_POST['adm_user'] ?? '';
-            $adm_pass = $_POST['adm_pass'] ?? '';
-            $adm_email = $_POST['adm_email'] ?? '';
-            $adm_planet = $_POST['adm_planet'] ?? '';
-
-            if (!is_string($_POST['adm_user'] ?? null) || $_POST['adm_user'] === '') {
-                header("Location: ?mode=ins&page=3&error=3");
-                exit();
-            }
-            if (!is_string($_POST['adm_pass'] ?? null) || $_POST['adm_pass'] === '') {
-                header("Location: ?mode=ins&page=3&error=3");
-                exit();
-            }
-            if (!is_string($_POST['adm_email'] ?? null) || $_POST['adm_email'] === '') {
-                header("Location: ?mode=ins&page=3&error=3");
-                exit();
-            }
-            if (!is_string($_POST['adm_planet'] ?? null) || $_POST['adm_planet'] === '') {
-                header("Location: ?mode=ins&page=3&error=3");
-                exit();
-            }
-
-            $config = include($configPath);
-            $db_host   = $config['global']['database']['options']['hostname'];
-            $db_user   = $config['global']['database']['options']['username'];
-            $db_pass   = $config['global']['database']['options']['password'];
-            $db_db     = $config['global']['database']['options']['database'];
-            $db_prefix = $config['global']['database']['table_prefix'];
-
-            try {
-                Database::connect($db_host, $db_user, $db_pass, $db_db);
-            } catch (PDOException | InvalidArgumentException $exception) {
-                header("Location: ?mode=ins&page=1&error=1");
-                exit();
-            }
-
-            \Xmke\Xnova\Install\AdminAccount::create($adm_user, $adm_email, $adm_pass, $adm_planet);
-            unset($_SESSION['installer_pending_admin'], $_SESSION['installer_csrf']);
+            unset($_SESSION['installer_csrf']);
 
             $subTpl = Template::get('install/ins_acc_done');
             $bloc   = $lang;

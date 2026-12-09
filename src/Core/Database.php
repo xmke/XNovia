@@ -57,6 +57,13 @@ final class Database
         );
     }
 
+    /** Use this connection instead of the settings file (the installer, before the file is written). */
+    public static function useConnection(PDO $connection, string $tablePrefix): void
+    {
+        self::$connection = $connection;
+        self::$tablePrefix = $tablePrefix;
+    }
+
     private static function connection(): PDO
     {
         if (self::$connection === null) {
@@ -108,7 +115,7 @@ final class Database
             }
         } catch (PDOException $exception) {
             xnovia_log('Database operation failed: ' . $exception->getMessage());
-            throw new RuntimeException('Database operation failed.');
+            throw new RuntimeException('Database operation failed.', 0, $exception);
         }
         if (self::$queryLog !== null) {
             self::$queryLog[] = ['sql' => preg_replace('/\s+/', ' ', $statement->queryString), 'ms' => (hrtime(true) - $start) / 1e6];

@@ -46,10 +46,12 @@ $lang['ins_mnu_quit']     = "esci";
 $lang['ins_error']        = "Errore";
 $lang['ins_error1']       = "La connessione al database e&grave fallita;";
 $lang['ins_error2']       = "Il file config.php non puO&grave essere sostituito";
-$lang['ins_error_trigger_binlog'] = "Il server del database ha rifiutato di creare i trigger perché il log binario è attivo. Chiedi al suo amministratore di impostare log_bin_trust_function_creators = 1 (MySQL e MariaDB) e riprova con lo stesso database e prefisso.";
-$lang['ins_error_schema_permissions'] = "L'account del database non ha i privilegi necessari per installare lo schema. Verifica i privilegi CREATE, ALTER, INDEX, TRIGGER e REFERENCES e riprova.";
-$lang['ins_error_schema'] = "Installazione dello schema non riuscita (errore del database %d). Controlla il log PHP e riprova con lo stesso database e prefisso.";
+$lang['ins_error_trigger_binlog'] = "Il server del database ha rifiutato di creare i trigger perché il log binario è attivo. L'installazione è stata annullata. Chiedi al suo amministratore di impostare log_bin_trust_function_creators = 1 (MySQL e MariaDB) e riprova l'installazione.";
+$lang['ins_error_schema_permissions'] = "L'account del database non ha i privilegi necessari per installare lo schema. L'installazione è stata annullata. Verifica i privilegi CREATE, ALTER, INDEX, TRIGGER e REFERENCES e riprova l'installazione.";
+$lang['ins_error_schema'] = "Installazione non riuscita (errore del database %d): è stata annullata. Controlla il log PHP e riprova l'installazione.";
 $lang['ins_error_server_version'] = "%s non è supportato. Il gioco richiede %s o una versione successiva.";
+$lang['ins_error3'] = "Compila tutti i campi dell'account amministratore.";
+$lang['ins_error_tables_exist'] = "Nel database esistono già tabelle con questo prefisso. Scegli un altro prefisso o svuota il database, poi riprova l'installazione.";
 
 $lang['ins_tx_welco']     = "Benvenuti alla installazione di XNova";
 $lang['ins_tx_intr1']     = "Il progetto XNova ti permette di installare un clone quasi perfetto ogame";

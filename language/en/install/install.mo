@@ -46,10 +46,12 @@ $lang['ins_mnu_quit']     = "Quitter";
 $lang['ins_error']        = "Erreur";
 $lang['ins_error1']       = "La connexion &agrave; la base de donn&eacute;e a &eacute;chou&eacute;";
 $lang['ins_error2']       = "Le fichier config.php ne pas &ecirc;tre remplacer";
-$lang['ins_error_trigger_binlog'] = "The database server refused to create the triggers because binary logging is enabled. Ask its administrator to set log_bin_trust_function_creators = 1 (MySQL and MariaDB), then retry with the same database and prefix.";
-$lang['ins_error_schema_permissions'] = "The database account lacks schema installation permissions. Check the CREATE, ALTER, INDEX, TRIGGER and REFERENCES privileges, then retry this step.";
-$lang['ins_error_schema'] = "Schema installation failed (database error %d). Check the PHP log, then retry with the same database and prefix.";
+$lang['ins_error_trigger_binlog'] = "The database server refused to create the triggers because binary logging is enabled. The installation was rolled back. Ask its administrator to set log_bin_trust_function_creators = 1 (MySQL and MariaDB), then retry the installation.";
+$lang['ins_error_schema_permissions'] = "The database account lacks schema installation permissions. The installation was rolled back. Check the CREATE, ALTER, INDEX, TRIGGER and REFERENCES privileges, then retry the installation.";
+$lang['ins_error_schema'] = "The installation failed (database error %d) and was rolled back. Check the PHP log, then retry the installation.";
 $lang['ins_error_server_version'] = "%s is not supported. The game needs %s or later.";
+$lang['ins_error3'] = "Fill in every field of the administrator account.";
+$lang['ins_error_tables_exist'] = "Tables with this prefix already exist in the database. Choose another prefix or empty the database, then retry the installation.";
 
 $lang['ins_tx_welco']     = "Bienvenue dans l'installation de XNova";
 $lang['ins_tx_intr1']     = "Le projet XNova vous permettra d'installer un clone d'ogame quasi parfait";

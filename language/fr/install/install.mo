@@ -46,10 +46,12 @@ $lang['ins_mnu_quit']     = "Quitter";
 $lang['ins_error']        = "Erreur";
 $lang['ins_error1']       = "La connexion à la base de donnée a échoué";
 $lang['ins_error2']       = "Le fichier config.php ne pas être remplacer";
-$lang['ins_error_trigger_binlog'] = "Le serveur de base de données refuse de créer les déclencheurs car la journalisation binaire est active. Demandez à son administrateur de régler log_bin_trust_function_creators = 1 (MySQL et MariaDB), puis relancez cette étape avec la même base et le même préfixe.";
-$lang['ins_error_schema_permissions'] = "Le compte de base de données ne possède pas les droits nécessaires pour installer le schéma. Vérifiez les droits CREATE, ALTER, INDEX, TRIGGER et REFERENCES, puis relancez cette étape.";
-$lang['ins_error_schema'] = "La création du schéma a échoué (code d'erreur %d). Consultez le journal PHP, puis relancez cette étape avec la même base et le même préfixe.";
+$lang['ins_error_trigger_binlog'] = "Le serveur de base de données refuse de créer les déclencheurs car la journalisation binaire est active. L'installation a été annulée. Demandez à son administrateur de régler log_bin_trust_function_creators = 1 (MySQL et MariaDB), puis relancez l'installation.";
+$lang['ins_error_schema_permissions'] = "Le compte de base de données ne possède pas les droits nécessaires pour installer le schéma. L'installation a été annulée. Vérifiez les droits CREATE, ALTER, INDEX, TRIGGER et REFERENCES, puis relancez l'installation.";
+$lang['ins_error_schema'] = "L'installation a échoué (code d'erreur %d) et a été annulée. Consultez le journal PHP, puis relancez l'installation.";
 $lang['ins_error_server_version'] = "%s n'est pas pris en charge. Le jeu nécessite %s ou une version plus récente.";
+$lang['ins_error3'] = "Remplissez tous les champs du compte administrateur.";
+$lang['ins_error_tables_exist'] = "Des tables portant ce préfixe existent déjà dans la base. Choisissez un autre préfixe ou videz la base, puis relancez l'installation.";
 
 $lang['ins_tx_welco']     = "Bienvenue dans l'installation de XNova";
 $lang['ins_tx_intr1']     = "Le projet XNova vous permettra d'installer un clone d'ogame quasi parfait";
