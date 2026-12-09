@@ -1,6 +1,13 @@
 <tr>
   <th colspan="2">
-<br>{{ins_tx_inst1}}<br /><br />
+<br><label for="server_language">{{ins_form_language}}:</label>
+<select id="server_language" data-change="navigate">
+{{#each languages}}
+  <option value="index.php?mode=ins&amp;page=1&amp;lang={{code}}"{{#if selected}} selected{{/if}}>{{name}}</option>
+{{/each}}
+</select><br />
+{{ins_tx_language}}<br /><br />
+{{ins_tx_inst1}}<br /><br />
 {{{ins_tx_inst2}}}<br /><br />
 {{ins_tx_inst3}}<br /><br />
 <table width="270" border="0" align="center" cellpadding="0" cellspacing="0">

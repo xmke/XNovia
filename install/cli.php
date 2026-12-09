@@ -142,7 +142,7 @@ if (!AdminAccount::exists()) {
     if ($adminName === null || $adminEmail === null || $adminPassword === null) {
         $fail('The universe has no account yet: set XNOVIA_ADMIN_NAME, XNOVIA_ADMIN_EMAIL and XNOVIA_ADMIN_PASSWORD.');
     }
-    AdminAccount::create($adminName, $adminEmail, $adminPassword, $setting('XNOVIA_ADMIN_PLANET', 'Homeworld'));
+    AdminAccount::create($adminName, $adminEmail, $adminPassword, $setting('XNOVIA_ADMIN_PLANET', 'Homeworld'), $setting('XNOVIA_LANGUAGE', 'en'));
     $say("Administrator account \"{$adminName}\" created.");
 }
 

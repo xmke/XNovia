@@ -32,6 +32,7 @@ services:
       XNOVIA_ADMIN_EMAIL: ${XNOVIA_ADMIN_EMAIL:-}
       XNOVIA_ADMIN_PASSWORD: ${XNOVIA_ADMIN_PASSWORD:-}
       XNOVIA_ADMIN_PLANET: ${XNOVIA_ADMIN_PLANET:-Homeworld}
+      XNOVIA_LANGUAGE: ${XNOVIA_LANGUAGE:-en}
       XNOVIA_OPEN_GAME: ${XNOVIA_OPEN_GAME:-}
       # Scheduled tasks in the container (docker/crontab); 0 disables them.
       XNOVIA_CRON: ${XNOVIA_CRON:-1}

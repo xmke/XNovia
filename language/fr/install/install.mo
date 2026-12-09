@@ -72,6 +72,8 @@ $lang['ins_tx_done2']     = "Le compte administrateur a correctement été cré�
 $lang['ins_tx_done3']     = "Il est conseillé de supprimer le dossier <i>install</i> si vous n'avez plus besoin de l'installateur!";
 $lang['ins_tx_done4']     = "Le transfère a été correctement effectué!";
 
+$lang['ins_form_language'] = "Langue du serveur";
+$lang['ins_tx_language']  = "La langue de l'installeur et la langue par défaut de chaque nouveau joueur.";
 $lang['ins_form_server']  = "Serveur SQL";
 $lang['ins_form_db']      = "Base de donnée";
 $lang['ins_form_prefix']  = "Préfix des tables";

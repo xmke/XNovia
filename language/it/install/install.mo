@@ -72,6 +72,8 @@ $lang['ins_tx_done2']     = "L'account Administrator è stato creato correttamen
 $lang['ins_tx_done3']     = "Si consiglia di rimuovere la cartella <i> installa </ i> se non hai bisogno di installazione!";
 $lang['ins_tx_done4']     = "Il trasferimento è stato fatto correttamente! ";
 
+$lang['ins_form_language'] = "Lingua del server";
+$lang['ins_tx_language']  = "La lingua del programma di installazione e la lingua predefinita di ogni nuovo giocatore.";
 $lang['ins_form_server']  = "Server SQL";
 $lang['ins_form_db']      = "Database";
 $lang['ins_form_prefix']  = "Tabelle prefisso";

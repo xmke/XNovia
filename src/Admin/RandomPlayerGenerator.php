@@ -148,15 +148,15 @@ final class RandomPlayerGenerator
         // Every player belongs to an account (lobby), with a random address that never receives mail.
         $this->passwordHash ??= Authentication::hash(bin2hex(random_bytes(32)));
         Database::query(
-            'INSERT INTO {{table}} (username, password, email, register_time, last_login, last_ip) VALUES (?, ?, ?, ?, ?, ?)',
+            'INSERT INTO {{table}} (username, password, email, lang, register_time, last_login, last_ip) VALUES (?, ?, ?, ?, ?, ?, ?)',
             'accounts',
-            [$username, $this->passwordHash, self::randomEmail($username), $registered, $online, '127.0.0.1'],
+            [$username, $this->passwordHash, self::randomEmail($username), \Xmke\Xnova\Common\Language::server(), $registered, $online, '127.0.0.1'],
         );
         $accountId = Database::lastInsertId();
         Database::query(
-            'INSERT INTO {{table}} SET universe_id = {{universe}}, `account_id` = ?, `username` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?;',
+            'INSERT INTO {{table}} SET universe_id = {{universe}}, `account_id` = ?, `username` = ?, `lang` = ?, `user_lastip` = ?, `register_time` = ?, `onlinetime` = ?;',
             'users',
-            [$accountId, $username, '127.0.0.1', $registered, $online],
+            [$accountId, $username, \Xmke\Xnova\Common\Language::server(), '127.0.0.1', $registered, $online],
         );
         $userId = Database::lastInsertId();
 

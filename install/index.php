@@ -76,7 +76,13 @@ define('NO_TEMPLATE_CACHE', true);
 
 
 include(ROOT_PATH . 'includes/constants.php');
-include(ROOT_PATH . 'language/' . Language::DEFAULT_LANGUAGE . '/lang_info.cfg');
+// Server language, chosen at step 1: that of the installer, then of every new player.
+$languages = Language::available();
+if (is_string($_GET['lang'] ?? null) && isset($languages[$_GET['lang']])) {
+    $_SESSION['installer_lang'] = $_GET['lang'];
+}
+Language::useServer((string) ($_SESSION['installer_lang'] ?? Language::DEFAULT_LANGUAGE));
+include(ROOT_PATH . 'language/' . Language::server() . '/lang_info.cfg');
 include(ROOT_PATH . 'includes/vars.php');
 
 include(ROOT_PATH . 'includes/migrateinfo.php');
@@ -102,6 +108,10 @@ switch ($mode) {
 
             $subTpl = Template::get('install/ins_form');
             $bloc = $lang;
+            $bloc['languages'] = [];
+            foreach ($languages as $code => $name) {
+                $bloc['languages'][] = ['code' => $code, 'name' => $name, 'selected' => $code === Language::server()];
+            }
             $frame = Template::renderString($subTpl, $bloc);
         } elseif ($page == 2) {
             $fields = [];
@@ -140,6 +150,7 @@ switch ($mode) {
                     $fields['adm_email'],
                     $fields['adm_pass'],
                     $fields['adm_planet'],
+                    Language::server(),
                 );
             } catch (Throwable $exception) {
                 if ($exception instanceof RuntimeException && $exception->getCode() === \Xmke\Xnova\Install\Installation::TABLES_EXIST) {

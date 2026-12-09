@@ -6,11 +6,13 @@ namespace Xmke\Xnova\Install;
 
 use SensitiveParameter;
 use Xmke\Xnova\Common\Authentication;
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 
 /**
  * First account of a new installation: lobby administrator, with a player in universe 1
- * (created by the lobby migration) whose home planet is at 1:1:1.
+ * (created by the lobby migration) whose home planet is at 1:1:1. It also records the server
+ * language (Common\Language::server()), that of the administrator and of every new player.
  */
 final class AdminAccount
 {
@@ -21,22 +23,34 @@ final class AdminAccount
         return Database::fetchColumn('SELECT 1 FROM {{table}} LIMIT 1', 'accounts') !== null;
     }
 
-    public static function create(string $name, string $email, #[SensitiveParameter] string $password, string $planetName): void
-    {
+    public static function create(
+        string $name,
+        string $email,
+        #[SensitiveParameter] string $password,
+        string $planetName,
+        string $language = Language::DEFAULT_LANGUAGE,
+    ): void {
         $now = time();
         $universe = self::UNIVERSE;
-        Database::transaction(static function () use ($name, $email, $password, $planetName, $now, $universe): void {
+        Language::useServer($language);
+        $language = Language::server();
+        Database::transaction(static function () use ($name, $email, $password, $planetName, $language, $now, $universe): void {
             Database::query(
-                'INSERT INTO {{table}} SET `username` = ?, `email` = ?, `password` = ?, `lobby_admin` = 1, `register_time` = ?',
+                'INSERT INTO {{table}} (universe_id, config_name, config_value) VALUES (0, ?, ?)
+                 ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)',
+                'config', [Language::SERVER_SETTING, $language]
+            );
+            Database::query(
+                'INSERT INTO {{table}} SET `username` = ?, `email` = ?, `password` = ?, `lang` = ?, `lobby_admin` = 1, `register_time` = ?',
                 'accounts',
-                [$name, $email, Authentication::hash($password), $now]
+                [$name, $email, Authentication::hash($password), $language, $now]
             );
             $accountId = Database::lastInsertId();
             Database::query(
-                "INSERT INTO {{table}} SET `universe_id` = {$universe}, `account_id` = ?, `username` = ?, `authlevel` = 3,
+                "INSERT INTO {{table}} SET `universe_id` = {$universe}, `account_id` = ?, `username` = ?, `lang` = ?, `authlevel` = 3,
                  `galaxy` = 1, `system` = 1, `planet` = 1, `register_time` = ?",
                 'users',
-                [$accountId, $name, $now]
+                [$accountId, $name, $language, $now]
             );
             $playerId = Database::lastInsertId();
             Database::query(

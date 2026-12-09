@@ -17,7 +17,7 @@ final class Config
     /** Settings shared by every universe. */
     public const array LOBBY_SETTINGS = [
         'schema_version', 'game_version', 'debug', 'game_name', 'COOKIE_NAME', 'registration_captcha',
-        'bot_name', 'bot_address', 'forum_url',
+        'bot_name', 'bot_address', 'forum_url', 'default_language',
     ];
 
     /** @var array<int, array<string, string>> settings by universe id (0: lobby only) */

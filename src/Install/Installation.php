@@ -47,6 +47,7 @@ final class Installation
         string $adminEmail,
         #[SensitiveParameter] string $adminPassword,
         string $planetName,
+        string $language,
     ): void {
         $before = $this->tables();
         if ($before !== []) {
@@ -56,7 +57,7 @@ final class Installation
         try {
             Database::useConnection($this->connection, $this->prefix);
             (new Migrator($this->connection, $this->prefix))->migrate();
-            AdminAccount::create($adminName, $adminEmail, $adminPassword, $planetName);
+            AdminAccount::create($adminName, $adminEmail, $adminPassword, $planetName, $language);
             if (!ConfigFile::write($configPath, $access['host'], $access['user'], $access['password'], $access['database'], $this->prefix)) {
                 throw new RuntimeException('The settings file could not be written.', self::CONFIG_NOT_WRITTEN);
             }
