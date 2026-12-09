@@ -25,10 +25,14 @@ php -r "var_dump(defined('PASSWORD_ARGON2ID'));"
 
 The installer creates the tables, five triggers on the users table and one foreign key. The account
 used by the game therefore needs, on its database: `SELECT`, `INSERT`, `UPDATE`, `DELETE`,
-`CREATE`, `ALTER`, `INDEX`, `DROP` (needed by `TRUNCATE` in the error log tool), `TRIGGER` and `REFERENCES`.
+`CREATE`, `ALTER`, `INDEX`, `DROP` (needed by `TRUNCATE` in the error log tool and by the web
+installer to remove its tables when an installation fails), `TRIGGER` and `REFERENCES`.
 
 When binary logging is enabled (the default on MySQL 8, optional on MariaDB), creating triggers
 without the `SUPER` privilege requires `log_bin_trust_function_creators = 1` on the server.
+Otherwise the installation stops with MySQL error 1419 and is rolled back. An administrator of the
+server sets it with `SET GLOBAL log_bin_trust_function_creators = 1;` (until the next restart) and,
+to keep it, `log_bin_trust_function_creators = 1` in the `[mysqld]` section of `my.cnf`/`my.ini`.
 
 The installers check the server version and refuse older servers (MySQL 5.7, MariaDB 10.5 and
 earlier). Differences between the two servers are described in
