@@ -39,11 +39,26 @@ The installer steps:
 
 1. **Introduction**: choose *Install* for a new universe, or *Upgrade* (`mode=goto`) to bring an
    existing database up to date.
-2. **Database**: host, user, password, database name and table prefix (default `game_`). The
-   installer checks the connection and writes `config/config.php`.
-3. **Tables**: creates every table, the triggers, the foreign key and the default settings.
-4. **Administrator**: name, email and password of the first account (staff level 3) and its home
+2. **Installation form**: host, user, password, database name and table prefix (default `game_`),
+   then the name, email and password of the first account (staff level 3) and the name of its home
    planet at 1:1:1.
+3. **Installation**: one request creates every table, the triggers, the foreign key and the
+   default settings, then the administrator account, and writes `config/config.php` last. The form
+   shows each step live in a log (`Creating table game_users ....[OK]`), including the rollback
+   when a step fails; without JavaScript, the result comes as one page at the end. Behind a proxy,
+   keep the response unbuffered (the installer sends `X-Accel-Buffering: no` for nginx).
+
+The installation is all or nothing. MySQL and MariaDB commit every `CREATE` at once, so a database
+transaction cannot cover it; instead the installer (`Install\Installation`):
+
+* refuses a prefix that already has tables in the database (choose another prefix or empty the
+  database), so everything it finds afterwards is its own;
+* on any error, drops the tables it created (their triggers go with them) and removes
+  `config/config.php`, then shows the error. Fix the cause and submit the form again: there is
+  nothing to clean up by hand.
+
+The most common error is *binary logging is enabled* (MySQL error 1419): see
+[requirements.md](requirements.md) for `log_bin_trust_function_creators`.
 
 ## 4. Open the game
 

@@ -31,7 +31,12 @@ final class Database
     /** @var list<array{sql: string, ms: float}>|null */
     private static ?array $queryLog = null;
 
-    public static function connect(string $host, string $user, #[SensitiveParameter] string $password, string $database): PDO
+    /**
+     * @template T of PDO
+     * @param class-string<T> $class PDO or a subclass, such as the installer's TracedConnection
+     * @return T
+     */
+    public static function connect(string $host, string $user, #[SensitiveParameter] string $password, string $database, string $class = PDO::class): PDO
     {
         // Preserve the host:port form accepted by the installer.
         $port = 3306;
@@ -43,7 +48,7 @@ final class Database
             throw new InvalidArgumentException('Invalid database connection settings.');
         }
 
-        return new PDO(
+        return new $class(
             "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4",
             $user,
             $password,
@@ -55,6 +60,13 @@ final class Database
                 \Pdo\Mysql::ATTR_MULTI_STATEMENTS => false,
             ]
         );
+    }
+
+    /** Use this connection instead of the settings file (the installer, before the file is written). */
+    public static function useConnection(PDO $connection, string $tablePrefix): void
+    {
+        self::$connection = $connection;
+        self::$tablePrefix = $tablePrefix;
     }
 
     private static function connection(): PDO
@@ -108,7 +120,7 @@ final class Database
             }
         } catch (PDOException $exception) {
             xnovia_log('Database operation failed: ' . $exception->getMessage());
-            throw new RuntimeException('Database operation failed.');
+            throw new RuntimeException('Database operation failed.', 0, $exception);
         }
         if (self::$queryLog !== null) {
             self::$queryLog[] = ['sql' => preg_replace('/\s+/', ' ', $statement->queryString), 'ms' => (hrtime(true) - $start) / 1e6];

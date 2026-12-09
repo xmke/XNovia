@@ -53,6 +53,7 @@ run it: a close is never paid twice.
 | `XNOVIA_DB_PREFIX` | `game_` | Table prefix. |
 | `XNOVIA_ADMIN_NAME`, `XNOVIA_ADMIN_EMAIL`, `XNOVIA_ADMIN_PASSWORD` | | First administrator (required on an empty database). |
 | `XNOVIA_ADMIN_PLANET` | `Homeworld` | Name of the administrator's planet. |
+| `XNOVIA_LANGUAGE` | `en` | Server language, set with the first administrator: a folder of `language/` (`en`, `fr`, `it`). Visitors and new players get it by default. |
 | `XNOVIA_OPEN_GAME` | empty | `1` opens the game, `0` closes it, empty leaves it alone. New universes start closed. |
 | `XNOVIA_HTTP_PORT` | `8080` | Port published on the host (Compose). |
 | `XNOVIA_IMAGE` | empty (images built from the folder, `xnovia`) | Published images to use instead: `maxkeb/xnovia`. |

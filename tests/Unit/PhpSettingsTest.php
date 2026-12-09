@@ -36,9 +36,13 @@ final class PhpSettingsTest extends TestCase
                 if (!is_array($token) || $token[0] !== T_STRING || !isset($disabled[strtolower($token[1])])) {
                     continue;
                 }
-                $previous = $tokens[$i - 1] ?? null;
+                $j = $i - 1;
+                while (is_array($tokens[$j] ?? null) && $tokens[$j][0] === T_WHITESPACE) {
+                    $j--;
+                }
+                $previous = $tokens[$j] ?? null;
                 if (is_array($previous) && in_array($previous[0], [T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NULLSAFE_OBJECT_OPERATOR, T_FUNCTION], true)) {
-                    continue; // a method such as PDO::exec()
+                    continue; // a method such as PDO::exec(), called or declared
                 }
                 self::fail("{$path}:{$token[2]} calls {$token[1]}()");
             }
