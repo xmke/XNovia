@@ -173,6 +173,8 @@ final class FleetMissionController implements \Xmke\Xnova\Http\Controller
         		'this_planet_type' => $_POST["thisplanettype"] ?? '',
         		'planet_type' => $_POST["planettype"],
         		'speed' => $_POST['speed'],
+        		// Read by scripts/fleets.js to compute the cargo left (maxResource, calculateTransportCapacity).
+        		'speed_factor' => $SpeedFactor,
         		'used_fleet' => $_POST["usedfleet"] ?? '',
         		'ships' => $ships,
         		'title' => $TableTitle,
