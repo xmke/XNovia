@@ -52,9 +52,6 @@ define('MAX_PLAYER_PLANETS'       , 9);
 define('MAX_BUILDING_QUEUE_SIZE'  , 5);
 // Maximum units in one shipyard queue entry.
 define('MAX_FLEET_OR_DEFS_PER_ROW', 100000000);
-// Multiplier for exceeding the storage limit.
-// 1.0 means 100%, 1.1 means 110%, and so on.
-define('MAX_OVERFLOW'             , 1.1);
 // Control whether administrators appear on the records page.
 // 0 includes administrators.
 // 1 excludes administrators.

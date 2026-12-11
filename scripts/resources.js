@@ -42,10 +42,11 @@
     };
 
     const estimate = (resource, seconds) => {
-        if (resource.amount > resource.limit) {
+        // Full storage: the resource is no longer produced.
+        if (resource.amount >= resource.max) {
             return resource.amount;
         }
-        return Math.max(0, Math.min(resource.limit, resource.amount + resource.rate * seconds));
+        return Math.max(0, Math.min(resource.max, resource.amount + resource.rate * seconds));
     };
 
     const render = () => {

@@ -36,11 +36,11 @@ final class ResourceUpdate
     }
 
     /**
-     * Resources, gain per second and storage limits (overflow included) of a planet that
+     * Resources, gain per second and storage capacity of a planet that
      * update() has just brought up to date: lets the browser estimate the resources between
      * two refreshes (scripts/resources.js).
      *
-     * @return array<string, array{amount: float, rate: float, max: float, limit: float}>
+     * @return array<string, array{amount: float, rate: float, max: float}>
      */
     public static function rates(array $planet): array
     {
@@ -55,7 +55,7 @@ final class ResourceUpdate
                 $rate = ($planet[$type . '_perhour'] / 3600) * (0.01 * $level)
                     + ((float) $game_config[$type . '_basic_income'] / 3600) * $game_config['resource_multiplier'];
             }
-            $rates[$type] = ['amount' => floor((float) $planet[$type]), 'rate' => $rate, 'max' => (float) $planet[$type . '_max'], 'limit' => $planet[$type . '_max'] * MAX_OVERFLOW];
+            $rates[$type] = ['amount' => floor((float) $planet[$type]), 'rate' => $rate, 'max' => (float) $planet[$type . '_max']];
         }
         return $rates;
     }
@@ -68,10 +68,10 @@ final class ResourceUpdate
         $CurrentPlanet['crystal_max']   = self::storageCapacity($CurrentPlanet[ $resource[23] ], $CurrentUser);
         $CurrentPlanet['deuterium_max'] = self::storageCapacity($CurrentPlanet[ $resource[24] ], $CurrentUser);
 
-        // Calculate storage limits, including allowed overflow.
-        $MaxMetalStorage                = $CurrentPlanet['metal_max']     * MAX_OVERFLOW;
-        $MaxCristalStorage              = $CurrentPlanet['crystal_max']   * MAX_OVERFLOW;
-        $MaxDeuteriumStorage            = $CurrentPlanet['deuterium_max'] * MAX_OVERFLOW;
+        // A resource is no longer produced once its storage is full.
+        $MaxMetalStorage                = $CurrentPlanet['metal_max'];
+        $MaxCristalStorage              = $CurrentPlanet['crystal_max'];
+        $MaxDeuteriumStorage            = $CurrentPlanet['deuterium_max'];
 
         // Calculate linear production by resource type.
         //$Caps is set to null to prevent NOTICE errors
@@ -117,7 +117,7 @@ final class ResourceUpdate
 
         $production_level = self::productionLevel($CurrentPlanet);
 
-        if ( $CurrentPlanet['metal'] <= $MaxMetalStorage ) {
+        if ( $CurrentPlanet['metal'] < $MaxMetalStorage ) {
             $MetalProduction = $ProductionTime * ($CurrentPlanet['metal_perhour'] / 3600) * (0.01 * $production_level);
             $MetalBaseProduction = (($ProductionTime * ($game_config['metal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
             $MetalTheoretical  = max(0, $CurrentPlanet['metal'] + $MetalProduction  +  $MetalBaseProduction);
@@ -128,7 +128,7 @@ final class ResourceUpdate
             }
         }
 
-        if ( $CurrentPlanet['crystal'] <= $MaxCristalStorage ) {
+        if ( $CurrentPlanet['crystal'] < $MaxCristalStorage ) {
             $CrystalProduction = $ProductionTime * ($CurrentPlanet['crystal_perhour'] / 3600) * (0.01 * $production_level);
             $CrystalBaseProduction = (($ProductionTime * ($game_config['crystal_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
             $CrystalTheoretical  = max(0, $CurrentPlanet['crystal'] + $CrystalProduction  +  $CrystalBaseProduction);
@@ -139,7 +139,7 @@ final class ResourceUpdate
             }
         }
 
-        if ( $CurrentPlanet['deuterium'] <= $MaxDeuteriumStorage ) {
+        if ( $CurrentPlanet['deuterium'] < $MaxDeuteriumStorage ) {
             $DeuteriumProduction = $ProductionTime * ($CurrentPlanet['deuterium_perhour'] / 3600) * (0.01 * $production_level);
             $DeuteriumBaseProduction = (($ProductionTime * ($game_config['deuterium_basic_income'] / 3600 )) * $game_config['resource_multiplier']);
             // The fusion reactor consumes deuterium: never below zero.
