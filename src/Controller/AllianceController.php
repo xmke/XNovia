@@ -86,20 +86,17 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         	if (!$allyrow) {
               Page::message($lang['ally_not_found'], $lang['ally_info_title']);
         	}
-            extract($allyrow, EXTR_SKIP);
-            $id = $allyrow['id'];
-
         	$page .= Template::render('alliance_ainfo', array_replace($lang, [
-        		'id' => (int) $id,
-        		'image' => UserText::url($ally_image ?? ''),
-        		'tag' => $ally_tag,
-        		'name' => $ally_name,
-        		'members' => $ally_members,
-        		'description' => UserText::alliance($ally_description ?? ''),
-        		'web' => UserText::url($ally_web ?? ''),
+        		'id' => (int) $allyrow['id'],
+        		'image' => UserText::url($allyrow['ally_image'] ?? ''),
+        		'tag' => $allyrow['ally_tag'],
+        		'name' => $allyrow['ally_name'],
+        		'members' => $allyrow['ally_members'],
+        		'description' => UserText::alliance($allyrow['ally_description'] ?? ''),
+        		'web' => UserText::url($allyrow['ally_web'] ?? ''),
         		'can_apply' => $user['ally_id'] == 0,
         	]));
-        	Page::display($page, str_replace('%s', htmlspecialchars((string) $ally_name), $lang['Info_of_Alliance']));
+        	Page::display($page, str_replace('%s', htmlspecialchars((string) $allyrow['ally_name']), $lang['Info_of_Alliance']));
         }
         // --[Alliance checks]-------------------------
         if ($user['ally_id'] == 0) { // Player without an alliance
@@ -179,11 +176,11 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         	}
 
         	if ($mode == 'apply' && $user['ally_request'] == 0) { // solicitudes
-        		if (!is_numeric($_GET['allyid']) || !$_GET['allyid'] || $user['ally_request'] != 0 || $user['ally_id'] != 0) {
+        		if (!is_numeric($_GET['allyid'] ?? null) || $allyid <= 0 || $user['ally_request'] != 0 || $user['ally_id'] != 0) {
         			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
         		}
         		// Fetch the alliance details.
-        		$allyrow = Database::fetch('SELECT ally_tag,ally_request,ally_request_notallow FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "alliance", [(intval($_GET['allyid']))]);
+        		$allyrow = Database::fetch('SELECT ally_tag,ally_request,ally_request_notallow FROM {{table}} WHERE universe_id = {{universe}} AND id=?', "alliance", [$allyid]);
 
         		if (!$allyrow) {
         			Page::message($lang['it_is_not_posible_to_apply'], $lang['it_is_not_posible_to_apply']);
@@ -193,7 +190,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         			Page::message($lang['No_allow_request'], $lang['it_is_not_posible_to_apply']);
         		}
 
-        		extract($allyrow);
+        		$ally_tag = (string) $allyrow['ally_tag'];
+        		$ally_request = $allyrow['ally_request'];
 
         		if (($_POST['further'] ?? '') == $lang['Send']) { // Same search as index.php?page=search
         			$applicationText = is_string($_POST['text'] ?? null) ? mb_substr(strip_tags($_POST['text']), 0, 5000) : '';
@@ -207,7 +205,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		}
 
         		$parse = $lang;
-        		$parse['allyid'] = intval($_GET['allyid']);
+        		$parse['allyid'] = $allyid;
         		$parse['chars_count'] = mb_strlen($text_apply, 'UTF-8');
         		$parse['text_apply'] = Html::escape($text_apply);
         		$parse['Write_to_alliance'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Write_to_alliance']);
@@ -221,8 +219,9 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         		// Look up the alliance tag.
         		$allyquery = Database::fetch('SELECT ally_tag FROM {{table}} WHERE universe_id = {{universe}} AND id=? ORDER BY `id`', "alliance", [(intval($user['ally_request']))]);
 
-        		extract($allyquery);
-        		if ($_POST['bcancel']) {
+        		// The alliance may have been disbanded since the application (fetch() returns null).
+        		$ally_tag = (string) ($allyquery['ally_tag'] ?? '');
+        		if (!empty($_POST['bcancel'])) {
         			Database::query('UPDATE {{table}} SET `ally_request`=0 WHERE universe_id = {{universe}} AND `id`=?', "users", [$user['id']]);
 
         			$lang['request_text'] = str_replace('%s', htmlspecialchars($ally_tag), $lang['Canceled_a_request_text']);

@@ -58,4 +58,10 @@ final class SourceScanTest extends TestCase
             'Bind request values as parameters.'
         );
     }
+
+    public function testNoExtract(): void
+    {
+        // extract() overwrites local variables silently and throws a TypeError on a missing row (null).
+        self::assertNoMatch('/(?<![\w>$:])extract\s*\(/i', 'Read the array keys explicitly.');
+    }
 }
