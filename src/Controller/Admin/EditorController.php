@@ -17,6 +17,8 @@ use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
+use Xmke\Xnova\Game\Player;
 
 /**
  * Editor of a planet (name, resources, buildings, ships, defenses) or of a player (research,
@@ -52,7 +54,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     {
         global $lang, $resource;
 
-        $planet = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]);
+        $planet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', [$id]);
         if ($planet === null) {
             Page::adminMessage($lang['gm_editor_unknown'], $lang['gm_editor_planet']);
         }
@@ -99,7 +101,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
             }
             if ($set !== []) {
                 $params[] = $id;
-                Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ' WHERE universe_id = {{universe}} AND id = ? LIMIT 1', 'planets', $params);
+                $columns = array_map(static fn (string $assignment): string => trim(explode('=', $assignment)[0], ' `'), $set);
+                Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', $params);
                 $fresh = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]);
                 PlanetFields::refresh($fresh);
                 if ($owner > 0) {
@@ -118,8 +121,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
         }
         $resources = array_shift($sections);
         $ownerRow = $owner > 0 ? Database::fetch(
-            'SELECT u.*, t.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
-             WHERE u.universe_id = {{universe}} AND u.id = ?', '', [$owner]
+            'SELECT u.*, t.*, ur.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id'
+            . Player::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?', '', [$owner]
         ) : null;
         $production = $ownerRow !== null ? PlanetProduction::view($planet, $ownerRow) + ['has_production' => true] : [];
         Page::display(Template::render('admin/editor', [
@@ -150,8 +153,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     {
         $id = (int) $planet['id'];
         $owner = Database::fetch(
-            'SELECT u.*, t.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
-             WHERE u.universe_id = {{universe}} AND u.id = ?', '', [(int) $planet['id_owner']]
+            'SELECT u.*, t.*, ur.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id'
+            . Player::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?', '', [(int) $planet['id_owner']]
         );
         if ($owner !== null) {
             ResourceUpdate::update($owner, $planet, time());
@@ -164,7 +167,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     {
         global $lang;
 
-        $player = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$id]);
+        $player = Player::withOfficers($id);
         $tech = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$id]);
         if ($player === null || $tech === null) {
             Page::adminMessage($lang['gm_editor_unknown'], $lang['gm_editor_player']);
@@ -175,7 +178,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
         if (Request::isPost()) {
             Csrf::requirePost();
             $changes = [];
-            foreach (['users_tech' => [$research, $tech, 'uid'], 'users' => [$officers, $player, 'id']] as $table => [$columns, $row, $key]) {
+            foreach (['users_tech' => [$research, $tech, 'uid'], 'users_rpg' => [$officers, $player, 'player_id']] as $table => [$columns, $row, $key]) {
                 $set = [];
                 $params = [];
                 foreach ($columns as $column) {
@@ -191,7 +194,9 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
                 }
                 if ($set !== []) {
                     $params[] = $id;
-                    Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . " WHERE universe_id = {{universe}} AND `{$key}` = ? LIMIT 1", $table, $params);
+                    // The player was read above with the universe filter; users_rpg has no universe_id.
+                    $universe = $table === 'users_tech' ? 'universe_id = {{universe}} AND ' : '';
+                    Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . " WHERE {$universe}`{$key}` = ?", $table, $params);
                 }
             }
             if ($changes !== []) {

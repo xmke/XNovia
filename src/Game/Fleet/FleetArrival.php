@@ -84,9 +84,10 @@ final class FleetArrival
             return;
         }
 
+        // Resources of the planet and its ships (planets_ships): one statement.
         Database::query(
-            'UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE universe_id = {{universe}} AND `id` = ?',
-            'planets', [...$parameters, $planet['id']]
+            'UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN_SHIPS . ' SET ' . implode(', ', $assignments) . ' WHERE p.universe_id = {{universe}} AND p.id = ?',
+            '', [...$parameters, $planet['id']]
         );
     }
 

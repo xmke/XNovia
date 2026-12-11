@@ -325,6 +325,14 @@ final class RandomPlayerGenerator
     private function updateColumns(string $table, string $key, int $id, array $columns): void
     {
         $assignments = implode(', ', array_map(static fn (string $column): string => Database::identifier($column) . ' = ?', array_keys($columns)));
+        if ($table === 'planets') {
+            // Buildings and resources of the planet, its ships and defenses: one statement.
+            Database::query(
+                'UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::updateTarget(array_keys($columns)) . " SET {$assignments} WHERE p.universe_id = {{universe}} AND p.id = ?",
+                '', [...array_values($columns), $id]
+            );
+            return;
+        }
         Database::query("UPDATE {{table}} SET {$assignments} WHERE universe_id = {{universe}} AND " . Database::identifier($key) . ' = ? LIMIT 1;', $table, [...array_values($columns), $id]);
     }
 

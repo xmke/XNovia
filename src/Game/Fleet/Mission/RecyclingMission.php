@@ -89,7 +89,7 @@ final class RecyclingMission implements FleetMission
 
     			$Message = sprintf($lang['sys_recy_gotten'], Format::number($RecycledGoods["metal"]), $lang['Metal'], Format::number($RecycledGoods["crystal"]), $lang['Crystal']);
     			Mailbox::send( $FleetRow['fleet_owner'], '', $FleetRow['fleet_start_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_recy_report'], $Message);
-    			Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + \'1\' WHERE universe_id = {{universe}} AND `id` = ?', 'users', [$FleetRow['fleet_owner']]);
+    			Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + 1 WHERE `player_id` = ?', 'users_mnl', [$FleetRow['fleet_owner']]);
 
     			$QryUpdateFleet  = "UPDATE {{table}} SET ";
                 $QryUpdateFleet .= "`fleet_resource_metal` = ?, ";

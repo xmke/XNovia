@@ -435,7 +435,7 @@ final class FleetSendController implements \Xmke\Xnova\Http\Controller
         		'ships' => $ships,
         	]));
 
-        	$planetrow = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentPlanet['id']]);
+        	$planetrow = Database::fetch('SELECT * FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `id` = ?', '', [$CurrentPlanet['id']]);
 
         	Page::display($page, $lang['fl_title']);
 

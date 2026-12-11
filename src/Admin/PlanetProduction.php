@@ -15,7 +15,7 @@ final class PlanetProduction
 {
     /**
      * @param array<string, mixed> $planet planets table row
-     * @param array<string, mixed> $owner  users row joined with users_tech (officers, energy technology)
+     * @param array<string, mixed> $owner  users row joined with users_tech and users_rpg (energy technology, officers)
      * @return array<string, mixed> template data: rows, totals, storage, production level
      */
     public static function view(array $planet, array $owner): array

@@ -13,6 +13,7 @@ use Xmke\Xnova\Game\Fleet\FleetArrival;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\Fleet\Mission\EspionageReport;
 use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
 
 /**
  * Spy on a planet with espionage probes.
@@ -45,14 +46,15 @@ final class EspionageMission implements FleetMission
 
     	$CurrentUserID = $FleetRow['fleet_owner'];
     	$CurrentUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUserID]));
-    	$TargetPlanet  = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+    	$TargetPlanet  = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
     	$CurrentPlanet = Database::fetch('SELECT `name`, `galaxy`, `system`, `planet` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
     	if ($TargetPlanet === null || $CurrentUser === null || empty($TargetPlanet['id_owner'])) {
     		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     		return;
     	}
     	$TargetUserID = $TargetPlanet['id_owner'];
-    	$TargetUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$TargetUserID]));
+    	// Officers for the production of the resources reported (Planet\ResourceUpdate).
+    	$TargetUser   = Player::withTechnology(Player::withOfficers($TargetUserID));
 
     	// Bring the target's resources up to date before reporting them.
     	ResourceUpdate::update($TargetUser, $TargetPlanet, time());

@@ -18,6 +18,8 @@ use Xmke\Xnova\Game\Planet\PlanetFactory;
 use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
 use Xmke\Xnova\Game\Fleet\FleetInsurance;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
+use Xmke\Xnova\Game\Player;
 
 /**
  * Attack a planet or moon; also used for each fleet of a group attack.
@@ -36,25 +38,19 @@ final class AttackMission implements FleetMission
                 if (!isset($CombatCaps[202]['sd'])) {
                     Page::alert($lang['sys_no_vars'], $lang['sys_error'], 'red', 'plain');
                 }
-                $QryTargetPlanet = "SELECT * FROM {{table}} ";
+                $QryTargetPlanet = "SELECT * FROM " . PlanetUnits::JOIN . " ";
                 $QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
                 $QryTargetPlanet .= "`galaxy` = ? AND ";
                 $QryTargetPlanet .= "`system` = ? AND ";
                 $QryTargetPlanet .= "`planet` = ? AND ";
                 $QryTargetPlanet .= "`planet_type` = ?;";
-                $TargetPlanet = Database::fetch($QryTargetPlanet, 'planets', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+                $TargetPlanet = Database::fetch($QryTargetPlanet, '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
                 $TargetUserID = $TargetPlanet['id_owner'];
 
-                $QryCurrentUser = "SELECT * FROM {{table}} ";
-                $QryCurrentUser .= "WHERE universe_id = {{universe}} AND ";
-                $QryCurrentUser .= "`id` = ?;";
-                $CurrentUser = Database::fetch($QryCurrentUser, 'users', [$FleetRow['fleet_owner']]);
+                $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
                 $CurrentUserID = $CurrentUser['id'];
 
-                $QryTargetUser = "SELECT * FROM {{table}} ";
-                $QryTargetUser .= "WHERE universe_id = {{universe}} AND ";
-                $QryTargetUser .= "`id` = ?;";
-                $TargetUser = Database::fetch($QryTargetUser, 'users', [$TargetUserID]);
+                $TargetUser = Player::withOfficers($TargetUserID);
 
                 // Update the planet's resources.
     //      		PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
@@ -125,7 +121,9 @@ final class AttackMission implements FleetMission
 
                 $TargetPlanetUpd = "";
                 $TargetPlanetParams = [];
+                $TargetColumns = [];
                 foreach ($TargetSet as $Ship => $Count) {
+                    $TargetColumns[] = $resource[$Ship];
                     $TargetPlanetUpd .= Database::identifier($resource[$Ship]) . " = ?, ";
                     // Shield domes are ENUM('0', '1') columns.
                     $TargetPlanetParams[] = (string) $Count;
@@ -167,19 +165,14 @@ final class AttackMission implements FleetMission
                 $Mining['metal'] = round($Mining['metal']);
                 $Mining['crystal'] = round($Mining['crystal']);
                 $Mining['deuterium_amount'] = round($Mining['deuterium_amount']);
-                // Update the attacked planet.
-                $QryUpdateTarget = "UPDATE {{table}} SET ";
+                // Update the attacked planet (read above by its coordinates) and its units.
+                $QryUpdateTarget = "UPDATE " . PlanetUnits::updateTarget($TargetColumns) . " SET ";
                 $QryUpdateTarget .= $TargetPlanetUpd;
                 $QryUpdateTarget .= "`metal` = GREATEST(`metal` - ?, 0), ";
                 $QryUpdateTarget .= "`crystal` = GREATEST(`crystal` - ?, 0), ";
                 $QryUpdateTarget .= "`deuterium` = GREATEST(`deuterium` - ?, 0) ";
-                $QryUpdateTarget .= "WHERE universe_id = {{universe}} AND ";
-                $QryUpdateTarget .= "`galaxy` = ? AND ";
-                $QryUpdateTarget .= "`system` = ? AND ";
-                $QryUpdateTarget .= "`planet` = ? AND ";
-                $QryUpdateTarget .= "`planet_type` = ? ";
-                $QryUpdateTarget .= "LIMIT 1;";
-                Database::query($QryUpdateTarget, 'planets', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+                $QryUpdateTarget .= "WHERE p.universe_id = {{universe}} AND p.id = ?";
+                Database::query($QryUpdateTarget, '', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $TargetPlanet['id']]);
                 // Update the debris field at the attacked planet.
                 $QryUpdateGalaxy = "UPDATE {{table}} SET ";
                 $QryUpdateGalaxy .= "`metal` = `metal` + ?, ";

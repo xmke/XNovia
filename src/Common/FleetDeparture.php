@@ -36,8 +36,9 @@ final class FleetDeparture
             $minimums[] = "`{$field}` >= ?";
         }
         $values = array_values($debits);
-        $debitSql = 'UPDATE {{table}} SET ' . implode(', ', $assignments)
-            . ' WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0 AND ' . implode(' AND ', $minimums);
+        // Cargo and fuel from the planet, ships from planets_ships: one statement.
+        $debitSql = 'UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN_SHIPS . ' SET ' . implode(', ', $assignments)
+            . ' WHERE p.universe_id = {{universe}} AND p.id = ? AND id_owner = ? AND destroyed = 0 AND ' . implode(' AND ', $minimums);
 
         try {
             return self::insert($owner, $origin, $destination, $mission, $times, $cargo, $targetOwner, $amount, $manifest, $debitSql, $values, $onLaunched);
@@ -78,7 +79,8 @@ final class FleetDeparture
                 || ($mission === 15 && ($expeditionLevel < 1 || $usage['expeditions'] >= 1 + intdiv($expeditionLevel, 3)))) {
                 return false;
             }
-            if (Database::query($debitSql, 'planets', [...$values, $origin['id'], $owner, ...$values])->rowCount() !== 1) {
+            // Rows changed in both tables are counted: none means a missing ship or resource.
+            if (Database::query($debitSql, '', [...$values, $origin['id'], $owner, ...$values])->rowCount() === 0) {
                 return false;
             }
             Database::query(

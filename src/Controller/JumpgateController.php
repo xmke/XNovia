@@ -12,6 +12,7 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\JumpGate;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
 
 final class JumpgateController implements \Xmke\Xnova\Http\Controller
 {
@@ -44,10 +45,10 @@ final class JumpgateController implements \Xmke\Xnova\Http\Controller
         $result = Database::transaction(static function () use ($target, $origin, $owner, $ships): string {
             $fields = implode(', ', array_map(static fn($field) => "`{$field}`", array_keys($ships)));
             $gates = Database::query(
-                "SELECT id, jump_gate, last_jump_time, {$fields} FROM {{table}}
-         WHERE universe_id = {{universe}} AND id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destroyed = 0 AND jump_gate > 0
-         ORDER BY id FOR UPDATE",
-                'planets', [$origin, $target, $owner]
+                "SELECT p.id, jump_gate, last_jump_time, {$fields} FROM " . PlanetUnits::JOIN_SHIPS . "
+         WHERE p.universe_id = {{universe}} AND p.id IN (?, ?) AND id_owner = ? AND planet_type = 3 AND destroyed = 0 AND jump_gate > 0
+         ORDER BY p.id FOR UPDATE",
+                '', [$origin, $target, $owner]
             )->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
             if (!isset($gates[$origin], $gates[$target])) {
                 return 'gate_no_dest_g';
@@ -72,8 +73,8 @@ final class JumpgateController implements \Xmke\Xnova\Http\Controller
             $now = time();
             foreach ([$origin => $source, $target => $destination] as $id => $changes) {
                 Database::query(
-                    'UPDATE {{table}} SET ' . implode(', ', $changes) . ', last_jump_time = ? WHERE universe_id = {{universe}} AND id = ? AND id_owner = ?',
-                    'planets', [...$counts, $now, $id, $owner]
+                    'UPDATE ' . PlanetUnits::JOIN_SHIPS . ' SET ' . implode(', ', $changes) . ', last_jump_time = ? WHERE p.universe_id = {{universe}} AND p.id = ? AND id_owner = ?',
+                    '', [...$counts, $now, $id, $owner]
                 );
             }
             Database::query('UPDATE {{table}} SET current_planet = ? WHERE universe_id = {{universe}} AND id = ?', 'users', [$target, $owner]);
