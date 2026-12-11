@@ -20,6 +20,46 @@ final class ResourceUpdate
         return 5000 * floor(2.5 * exp(20 * (int) $level / 33)) * (1 + ((int) ($user['rpg_storekeeper'] ?? 0) * 0.5));
     }
 
+    /**
+     * Percentage (0-100) at which the mines run: reduced when the energy does not cover their consumption.
+     */
+    public static function productionLevel(array $planet): int
+    {
+        // The mines' consumption is stored as a negative energy value.
+        $needed = abs((float) $planet['energy_used']);
+        if ($needed == 0 || $planet['energy_max'] >= $needed) {
+            return 100;
+        }
+        // Not enough energy (none at all in vacation mode): production is reduced proportionally.
+        // The basic income is paid in every case.
+        return (int) max(0, min(100, floor(($planet['energy_max'] / $needed) * 100)));
+    }
+
+    /**
+     * Resources, gain per second and storage limits (overflow included) of a planet that
+     * update() has just brought up to date: lets the browser estimate the resources between
+     * two refreshes (scripts/resources.js).
+     *
+     * @return array<string, array{amount: float, rate: float, max: float, limit: float}>
+     */
+    public static function rates(array $planet): array
+    {
+        global $game_config;
+
+        $level = self::productionLevel($planet);
+        $isMoon = $planet['planet_type'] == 3;
+        $rates = [];
+        foreach (['metal', 'crystal', 'deuterium'] as $type) {
+            $rate = 0.0;
+            if (!$isMoon) {
+                $rate = ($planet[$type . '_perhour'] / 3600) * (0.01 * $level)
+                    + ((float) $game_config[$type . '_basic_income'] / 3600) * $game_config['resource_multiplier'];
+            }
+            $rates[$type] = ['amount' => floor((float) $planet[$type]), 'rate' => $rate, 'max' => (float) $planet[$type . '_max'], 'limit' => $planet[$type . '_max'] * MAX_OVERFLOW];
+        }
+        return $rates;
+    }
+
     public static function update( $CurrentUser, &$CurrentPlanet, $UpdateTime, $Simulation = false ) {
         global $ProdGrid, $resource, $reslist, $game_config;
 
@@ -75,22 +115,7 @@ final class ResourceUpdate
         $ProductionTime               = ($UpdateTime - $CurrentPlanet['last_update']);
         $CurrentPlanet['last_update'] = $UpdateTime;
 
-        // The mines' consumption is stored as a negative energy value.
-        $EnergyNeeded = abs((float) $CurrentPlanet['energy_used']);
-        if ($EnergyNeeded == 0 || $CurrentPlanet['energy_max'] >= $EnergyNeeded) {
-            // Enough energy (or nothing to power): the mines run at their settings.
-            $production_level            = 100;
-        } else {
-            // Not enough energy (none at all in vacation mode): production is reduced proportionally.
-            // The basic income below is paid in every case.
-            $production_level            = floor(($CurrentPlanet['energy_max'] / $EnergyNeeded) * 100);
-        }
-        // Scale production values.
-        if       ($production_level > 100) {
-            $production_level = 100;
-        } elseif ($production_level < 0) {
-            $production_level = 0;
-        }
+        $production_level = self::productionLevel($CurrentPlanet);
 
         if ( $CurrentPlanet['metal'] <= $MaxMetalStorage ) {
             $MetalProduction = $ProductionTime * ($CurrentPlanet['metal_perhour'] / 3600) * (0.01 * $production_level);

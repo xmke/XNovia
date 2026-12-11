@@ -107,6 +107,7 @@ final class Routes
             'records' => new Route(Pages\RecordsController::class),
             'reg' => new Route(Pages\RegController::class, identity: Identity::None),
             'resources' => new Route(Pages\ResourcesController::class),
+            'resources_json' => new Route(Pages\ResourcesJsonController::class),
             'rules' => new Route(Pages\RulesController::class),
             'search' => new Route(Pages\SearchController::class),
             'stat' => new Route(Pages\StatController::class),

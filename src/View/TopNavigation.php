@@ -69,6 +69,10 @@ final class TopNavigation
                 $parse['deuterium'] = $deuterium;
             }
 
+            // Starting point of the live resource bar (scripts/resources.js).
+            $parse['planet_id'] = (int) $CurrentPlanet['id'];
+            $parse['resources_state'] = json_encode(ResourceUpdate::rates($CurrentPlanet), JSON_THROW_ON_ERROR);
+
             // Message
             if ($CurrentUser['new_message'] > 0) {
                 $parse['new_messages'] = (int) $CurrentUser['new_message'];
