@@ -75,7 +75,7 @@ seed)
     done
     $DC exec -T -u www-data app php /bench/seed.php finish --sessions=300
     cp bench/data/tokens.csv "bench/data/tokens-$scale.csv"
-    sql "ANALYZE TABLE game_users, game_planets, game_galaxy, game_moons, game_statpoints, game_messages, game_fleets, game_alliance, game_accounts" >/dev/null
+    sql "ANALYZE TABLE game_users, game_users_rpg, game_users_settings, game_planets, game_planets_ships, game_planets_defense, game_galaxy, game_moons, game_statpoints, game_messages, game_fleets, game_alliance, game_accounts" >/dev/null
     $DC stop app >/dev/null
     snapshot save "$scale"
     echo "snapshot xnovia-bench_snap_$scale ready"
@@ -93,7 +93,7 @@ run)
     $DC up -d --force-recreate db app loader >/dev/null
     wait_app   # the entrypoint applies the migrations of the image
     $DC exec -T -u www-data app php /bench/prepare.php $ranks
-    sql "ANALYZE TABLE game_users, game_planets, game_galaxy, game_moons, game_statpoints, game_messages, game_fleets, game_alliance, game_accounts" >/dev/null
+    sql "ANALYZE TABLE game_users, game_users_rpg, game_users_settings, game_planets, game_planets_ships, game_planets_defense, game_galaxy, game_moons, game_statpoints, game_messages, game_fleets, game_alliance, game_accounts" >/dev/null
     if [ "${PROFILE:-0}" = 1 ]; then
         # Analysis only (every statement is logged, timings are not comparable): PROFILE=1 bench/bench.sh run ...
         sql "SET GLOBAL log_output='TABLE'; SET GLOBAL long_query_time=0; TRUNCATE mysql.slow_log; SET GLOBAL slow_query_log=1;"
