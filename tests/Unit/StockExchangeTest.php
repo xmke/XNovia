@@ -96,7 +96,11 @@ final class StockExchangeTest extends TestCase
         $french = Language::strings('fr', ['tech', 'stockexchange']);
         self::assertSame(',', $french['stock_decimal_point']);
         self::assertSame('Métal', $french['Metal']);
-        self::assertSame('.', Language::strings('xx', ['stockexchange'])['stock_decimal_point']);
+        // An unknown code gets the server language, which a local database may set.
+        self::assertSame(
+            Language::strings(Language::server(), ['stockexchange'])['stock_decimal_point'],
+            Language::strings('xx', ['stockexchange'])['stock_decimal_point']
+        );
         self::assertSame($before, $GLOBALS['lang'] ?? null);
         $this->expectException(\InvalidArgumentException::class);
         Language::strings('fr', ['../config']);

@@ -47,7 +47,9 @@ final class FileInclusionTest extends TestCase
     public function testPlayerLanguageIsWhitelisted(): void
     {
         self::assertSame('fr', Language::resolve('fr'));
-        self::assertSame(Language::DEFAULT_LANGUAGE, Language::resolve('../../config'));
+        // An unknown code falls back to the server language, which a local database may set.
+        self::assertArrayHasKey(Language::server(), Language::available());
+        self::assertSame(Language::server(), Language::resolve('../../config'));
     }
 
     public function testGameDataTablesAreWhitelisted(): void
