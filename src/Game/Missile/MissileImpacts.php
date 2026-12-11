@@ -42,8 +42,13 @@ final class MissileImpacts
                     '', [$missile['target_id'], $missile['galaxy'], $missile['system'], $missile['planet']]
                 );
                 if ($target !== null && (int) $missile['missile_count'] > 0) {
-                    $defender = Database::fetch('SELECT defence_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$missile['target_id']]);
-                    $attacker = Database::fetch('SELECT military_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$missile['owner']]);
+                    // Defender and attacker technologies in one round trip.
+                    $techs = array_column(Database::fetchAll(
+                        'SELECT uid, defence_tech, military_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid IN (?, ?)',
+                        'users_tech', [$missile['target_id'], $missile['owner']]
+                    ), null, 'uid');
+                    $defender = $techs[$missile['target_id']] ?? null;
+                    $attacker = $techs[$missile['owner']] ?? null;
                     $defences = array_map(static fn($field) => (int) $target[$field], $fields);
                     $primary = (int) $missile['primary_target'];
                     $impact = MissileAttack::resolve(
