@@ -11,7 +11,7 @@ Only these paths are meant for browsers:
 * `css/`, `scripts/`, `skins/`, `images/`, `emoticones/`, `favicon.ico`, `robots.txt`;
 * `install/` from the server itself during installation.
 
-Everything else (`config/`, `src/`, `includes/`, `templates/`, `language/`, `cache/`, `db/`,
+Everything else (`config/`, `src/`, `includes/`, `templates/`, `language/`, `cache/`,
 `vendor/`, `.git/`, `composer.*`, `README.md`, `LICENCE`) must be denied.
 
 ## Apache

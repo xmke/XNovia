@@ -82,7 +82,6 @@ a page:
 | `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; the skin in use is the folder named by `DEFAULT_SKINPATH` (`skins/epicblue/`, see [development.md](development.md#skin)). |
 | `cache/` | Minified template cache and `config.json`; must be writable by the web server. |
 | `config/config.php` | Database settings written by the installer (denied to web clients). |
-| `db/mysql.php` | Loads the autoloader for the standalone scripts (installer tools, banner). |
 
 ## Main building blocks
 

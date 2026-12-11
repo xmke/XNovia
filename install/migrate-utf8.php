@@ -9,7 +9,6 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../db/mysql.php';
 
 if ($argc > 2 || ($argc === 2 && $argv[1] !== '--apply')) {
     fwrite(STDERR, "Usage: php install/migrate-utf8.php [--apply]\n");

@@ -4,7 +4,7 @@
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Install\AuthenticationSchema;
 if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
-    require_once __DIR__ . '/../db/mysql.php';
+    require_once dirname(__DIR__) . '/vendor/autoload.php';
     try {
         $config = \Xmke\Xnova\Core\Config::installation();
         $database = $config['global']['database'];

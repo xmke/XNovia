@@ -64,4 +64,10 @@ final class SourceScanTest extends TestCase
         // extract() overwrites local variables silently and throws a TypeError on a missing row (null).
         self::assertNoMatch('/(?<![\w>$:])extract\s*\(/i', 'Read the array keys explicitly.');
     }
+
+    public function testStandaloneScriptsLoadTheAutoloaderDirectly(): void
+    {
+        self::assertFileDoesNotExist(dirname(__DIR__, 2) . '/db/mysql.php');
+        self::assertNoMatch('~db/mysql\.php~', 'Require vendor/autoload.php.');
+    }
 }
