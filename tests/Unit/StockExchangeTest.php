@@ -22,6 +22,30 @@ final class StockExchangeTest extends TestCase
     protected function tearDown(): void
     {
         $GLOBALS['game_config'] = $this->savedConfig;
+        \Xmke\Xnova\Tests\Support\ScriptedPdo::reset();
+    }
+
+    public function testAClosePaysEachPlanetAndItsAccountInOneStatement(): void
+    {
+        $connection = \Xmke\Xnova\Tests\Support\ScriptedPdo::install([
+            '/FROM game_stock_accounts AS s\s+JOIN/' => [
+                ['planet_id' => 5, 'owner_id' => 1, 'metal' => 20000, 'crystal' => 0, 'deuterium' => 10000, 'name' => 'A', 'galaxy' => 1, 'system' => 1, 'planet' => 1],
+                ['planet_id' => 6, 'owner_id' => 2, 'metal' => 0, 'crystal' => 30000, 'deuterium' => 0, 'name' => 'B', 'galaxy' => 1, 'system' => 1, 'planet' => 2],
+            ],
+        ]);
+        $statements = [];
+        (new \ReflectionMethod(StockExchange::class, 'payOut'))->invokeArgs(null, [100, &$statements]);
+
+        $payments = $connection->matching('/^UPDATE .*game_planets\b/');
+        self::assertCount(2, $payments);
+        self::assertSame([], $connection->matching('/^UPDATE game_stock_accounts SET last_metal/'));
+        foreach ($payments as $sql) {
+            self::assertStringContainsString('p.metal = p.metal + ?', $sql);
+            self::assertStringContainsString('s.last_metal = s.last_metal + ?', $sql);
+        }
+        $first = array_values(array_filter($connection->statements, static fn (array $s): bool => $s['sql'] === $payments[0]))[0];
+        self::assertSame([200, 0, 100, 200, 0, 100, 5], array_values($first['parameters']));
+        self::assertSame(300, $statements[2][6]['crystal']);
     }
 
     public function testAccountLimitFollowsThePlanetLimit(): void

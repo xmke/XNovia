@@ -351,14 +351,14 @@ final class StockExchange
             if (array_sum($gains) === 0) {
                 continue;
             }
+            // The planet and its account (primary key universe_id, planet_id) in one statement.
             Database::query(
-                'UPDATE {{table}} SET metal = metal + ?, crystal = crystal + ?, deuterium = deuterium + ? WHERE universe_id = {{universe}} AND id = ?',
-                'planets', [$gains['metal'], $gains['crystal'], $gains['deuterium'], $planet]
-            );
-            Database::query(
-                'UPDATE {{table}} SET last_metal = last_metal + ?, last_crystal = last_crystal + ?, last_deuterium = last_deuterium + ?
-                 WHERE universe_id = {{universe}} AND planet_id = ?',
-                'stock_accounts', [$gains['metal'], $gains['crystal'], $gains['deuterium'], $planet]
+                'UPDATE {{table}}planets AS p
+                 JOIN {{table}}stock_accounts AS s ON s.universe_id = p.universe_id AND s.planet_id = p.id
+                 SET p.metal = p.metal + ?, p.crystal = p.crystal + ?, p.deuterium = p.deuterium + ?,
+                     s.last_metal = s.last_metal + ?, s.last_crystal = s.last_crystal + ?, s.last_deuterium = s.last_deuterium + ?
+                 WHERE p.universe_id = {{universe}} AND p.id = ?',
+                '', [$gains['metal'], $gains['crystal'], $gains['deuterium'], $gains['metal'], $gains['crystal'], $gains['deuterium'], $planet]
             );
         }
         Database::query(
