@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { page } from './helpers.js';
+
+const SOURCE = readFileSync(new URL('../../scripts/resources.js', import.meta.url), 'utf8');
+const STATE = { metal: { amount: 1000, rate: 1, max: 10000 }, crystal: { amount: 10000, rate: 1, max: 10000 } };
+
+// Resource bar with timers and fetch under the test's control.
+function bar(state = STATE, answer = null) {
+    const json = JSON.stringify(state).replace(/"/g, '&quot;');
+    const window = page(`<table id="resources" data-planet="1" data-resources="${json}"><tr>
+        <td data-resource="metal">1.000</td><td data-resource="crystal">10.000</td><td data-resource="energy">0/0</td></tr></table>`);
+    const timers = {};
+    window.setInterval = (callback, ms) => { timers[ms] = callback; };
+    let now = 0;
+    window.Date.now = () => now;
+    window.fetch = async () => ({
+        ok: true,
+        headers: { get: () => 'application/json' },
+        json: async () => answer,
+    });
+    window.eval(SOURCE);
+    const text = (type) => window.document.querySelector(`[data-resource="${type}"]`).textContent;
+    return { window, text, tick: (seconds) => { now += seconds * 1000; timers[1000]?.(); }, refresh: () => timers[30000]() };
+}
+
+test('the bar estimates the gains and stops at the capacity', () => {
+    const { text, tick } = bar();
+    tick(10);
+    assert.equal(text('metal'), '1.010');
+    assert.equal(text('crystal'), '10.000');
+});
+
+for (const [name, answer] of [
+    ['an answer without the storage capacity', { planet: 1, resources: { metal: { amount: 2000, rate: 1 } }, energy: { available: 0, max: 0 } }],
+    ['an answer without energy', { planet: 1, resources: { metal: { amount: 2000, rate: 1, max: 10000 } } }],
+    ['a non numeric value', { planet: 1, resources: { metal: { amount: '2000', rate: 1, max: 10000 } }, energy: { available: 0, max: 0 } }],
+    ['an empty answer', null],
+]) {
+    test(`${name} is ignored, never shown as NaN`, async () => {
+        const { text, tick, refresh } = bar(STATE, answer);
+        await refresh();
+        tick(5);
+        assert.equal(text('metal'), '1.005');
+        assert.doesNotMatch(text('energy'), /NaN/);
+    });
+}
+
+test('a valid answer replaces the estimate', async () => {
+    const { text, tick, refresh } = bar(STATE, { planet: 1, resources: { metal: { amount: 2000, rate: 1, max: 10000 } }, energy: { available: 5, max: 10 } });
+    await refresh();
+    tick(0);
+    assert.equal(text('metal'), '2.000');
+    assert.equal(text('energy'), '5/10');
+});
+
+test('an unreadable starting state leaves the server values', () => {
+    const window = page('<table id="resources" data-planet="1" data-resources="{oops"><tr><td data-resource="metal">1.000</td></tr></table>');
+    const timers = [];
+    window.setInterval = (callback) => timers.push(callback);
+    window.eval(SOURCE);
+    assert.equal(timers.length, 0);
+    assert.equal(window.document.querySelector('[data-resource="metal"]').textContent, '1.000');
+});

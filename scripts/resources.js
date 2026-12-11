@@ -21,7 +21,22 @@
     const cells = {};
     table.querySelectorAll('[data-resource]').forEach((cell) => { cells[cell.dataset.resource] = cell; });
 
-    let state = JSON.parse(table.dataset.resources);
+    const finite = (value) => typeof value === 'number' && Number.isFinite(value);
+    // Every value the bar computes with must be a number: otherwise "NaN" would be shown.
+    const validResources = (resources) => resources !== null && typeof resources === 'object'
+        && Object.values(resources).every((r) => r !== null && finite(r.amount) && finite(r.rate) && finite(r.max));
+    const validEnergy = (energy) => energy !== null && typeof energy === 'object' && finite(energy.available) && finite(energy.max);
+
+    let state;
+    try {
+        state = JSON.parse(table.dataset.resources);
+    } catch {
+        return;
+    }
+    // The server values stay shown when the estimate cannot be made.
+    if (!validResources(state)) {
+        return;
+    }
     let stateTime = Date.now();
 
     // Same format as Format::number(): floor, dots between thousands.
@@ -69,7 +84,8 @@
             }
             const data = await response.json();
             // Another planet was selected in another tab: this page keeps its own.
-            if (data.planet !== planet) {
+            // An incomplete answer is ignored: the estimate goes on until the next refresh.
+            if (data === null || data.planet !== planet || !validResources(data.resources) || !validEnergy(data.energy)) {
                 return;
             }
             state = data.resources;
