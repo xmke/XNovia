@@ -27,6 +27,6 @@ final class M0001Baseline implements Migration
     public function up(PDO $connection, string $prefix): void
     {
         $definitions = Schema::definitions();
-        Schema::install($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKey']);
+        Schema::install($connection, $prefix, $definitions['tables'], $definitions['seed'], $definitions['triggers'], $definitions['foreignKeys']);
     }
 }

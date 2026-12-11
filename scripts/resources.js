@@ -1,0 +1,91 @@
+/*
+ * Live resource bar (templates/OpenGame/topnav.tpl).
+ *
+ * The server values are read every 30 seconds from index.php?page=resources_json; in between,
+ * the gains are estimated every second from the production per second, as the server
+ * computes them (src/Game/Planet/ResourceUpdate.php): no growth above the storage limit,
+ * never below zero. A hidden tab sends no request.
+ */
+(() => {
+    'use strict';
+
+    const REFRESH_MS = 30000;
+    const TICK_MS = 1000;
+    const RED = '#FF0000';
+
+    const table = document.getElementById('resources');
+    if (!table || !table.dataset.resources) {
+        return;
+    }
+    const planet = Number(table.dataset.planet);
+    const cells = {};
+    table.querySelectorAll('[data-resource]').forEach((cell) => { cells[cell.dataset.resource] = cell; });
+
+    let state = JSON.parse(table.dataset.resources);
+    let stateTime = Date.now();
+
+    // Same format as Format::number(): floor, dots between thousands.
+    const format = (value) => Math.floor(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    const show = (cell, text, red) => {
+        if (!cell) {
+            return;
+        }
+        if (!red) {
+            cell.textContent = text;
+            return;
+        }
+        const font = document.createElement('font');
+        font.color = RED;
+        font.textContent = text;
+        cell.replaceChildren(font);
+    };
+
+    const estimate = (resource, seconds) => {
+        if (resource.amount > resource.limit) {
+            return resource.amount;
+        }
+        return Math.max(0, Math.min(resource.limit, resource.amount + resource.rate * seconds));
+    };
+
+    const render = () => {
+        const seconds = (Date.now() - stateTime) / 1000;
+        for (const [type, resource] of Object.entries(state)) {
+            const amount = estimate(resource, seconds);
+            show(cells[type], format(amount), amount > resource.max);
+        }
+    };
+
+    const refresh = async () => {
+        // Hidden tab: no request, the bar is refreshed when it is shown again.
+        if (document.hidden) {
+            return;
+        }
+        try {
+            const response = await fetch('index.php?page=resources_json', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+            if (!response.ok || !(response.headers.get('Content-Type') ?? '').includes('application/json')) {
+                return;
+            }
+            const data = await response.json();
+            // Another planet was selected in another tab: this page keeps its own.
+            if (data.planet !== planet) {
+                return;
+            }
+            state = data.resources;
+            stateTime = Date.now();
+            const energy = data.energy;
+            show(cells.energy, `${format(energy.available)}/${format(energy.max)}`, energy.available < 0);
+            render();
+        } catch {
+            // Network error: keep estimating until the next refresh.
+        }
+    };
+
+    setInterval(render, TICK_MS);
+    setInterval(refresh, REFRESH_MS);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - stateTime >= REFRESH_MS) {
+            refresh();
+        }
+    });
+})();

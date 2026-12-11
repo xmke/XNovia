@@ -14,9 +14,14 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 |---|---|
 | `accounts` | Lobby accounts: sign-in name, password hash, email and verified email, language, lobby administrator flag, lobby ban (`banned`, `banned_until`, `ban_reason`). |
 | `universes` | Universes of the lobby: name, creation and opening dates, registration open, archive date. Their settings are `config` rows with their `universe_id`. |
-| `users` | Players: one per account (`account_id`) and universe; name in the universe, staff level of the universe, current planet, options, vacation mode, ban flag, officers (`rpg_*`), officer experience (`xp_miner`, `xp_raid`, `lvl_miner`, `lvl_raid`, `rpg_points`), alliance and rank. |
+| `users` | Players: one per account (`account_id`) and universe; name in the universe, staff level of the universe, current planet, vacation mode, ban flag, officer experience (`xp_miner`, `xp_raid`, `lvl_miner`, `lvl_raid`), unread messages in total (`new_message`), alliance and rank. |
 | `users_tech` | One row per player (`uid`): the research levels. Created and deleted by triggers on `users`. |
-| `planets` | Planets **and** moon bodies (`planet_type` 1 = planet, 3 = moon): owner, coordinates, size, temperatures, resources, production levels, building levels, ships, defenses, building queue (`b_building_id`), shipyard queue (`b_hangar_id`), jump gate cooldown. |
+| `users_rpg` | One row per player (`player_id`): officers (`rpg_*`) and dark matter (`rpg_points`). |
+| `users_settings` | One row per player (`player_id`): account settings of the options page (`planet_sort`, `planet_sort_order`, `spy_probe_count`, `settings_*`). |
+| `users_mnl` | One row per player (`player_id`): unread messages per type (`mnl_*`); their total stays in `users.new_message`. |
+| `planets` | Planets **and** moon bodies (`planet_type` 1 = planet, 3 = moon): owner, coordinates, size, temperatures, resources, production levels, building levels, building queue (`b_building_id`), shipyard queue (`b_hangar_id`), jump gate cooldown. |
+| `planets_ships` | One row per planet or moon (`planet_id`): its ships, one column per ship (solar satellites included). |
+| `planets_defense` | One row per planet or moon (`planet_id`): its defenses and missiles, one column per element. |
 | `moons` | Moon records shown in the galaxy (name, coordinates, diameter, temperatures, destroyed flag), linked to the planet row of type 3. |
 | `galaxy` | One row per occupied position: planet id, moon id, debris field (`metal`, `crystal`). |
 | `fleets` | Fleets in flight: owner, mission, ships (`fleet_array`), start and end coordinates, start/stay/end times, cargo, state (`fleet_mess` 0 outbound, 1 returning), grouped attack id. |
@@ -41,12 +46,36 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 ## Universes
 
 Every game table (`Core\Database::UNIVERSE_TABLES`: every table above but `accounts`, `universes`,
-`config`, `errors`, `auth_*` and `migrations`) has a `universe_id` column without default value.
+`config`, `errors`, `auth_*`, `migrations` and the five tables split from `users` and `planets`) has a
+`universe_id` column without default value.
 Statements write `universe_id = {{universe}}`, which `Core\Database::query()` replaces by the
 universe of the request (`Core\Universe`, chosen in the lobby and kept in the session). A statement
 on a game table that does not name `universe_id` is refused before it reaches the database, and an
 insert that forgets it fails (no default value), so a universe never reads or changes the rows of
 another. Indexes on coordinates, times and names start with `universe_id`.
+
+`users_rpg`, `users_settings`, `users_mnl`, `planets_ships` and `planets_defense` have no
+`universe_id`: their key is the id of their player or planet. A statement reads or writes them
+through `users` or `planets` joined and filtered on the universe, or by an id the request has
+already read with the universe filter (current player, planet locked by the same transaction).
+
+## Split rows
+
+The officers, settings and message counters of a player, and the ships and defenses of a planet,
+are kept out of `users` and `planets` (migration `0026_split_players_and_planets`): the frequent
+writes of resources, queues and online time touch short rows, and pages that do not need units or
+officers read none. The columns keep their names, so a joined row is the former row:
+
+| Need | Statement (table argument `''`) |
+|---|---|
+| Current player (`Common\CurrentUser`) | `users AS u` + `users_tech AS t` + `Game\Player::JOIN` (`ur`, `us`): one query, primary key lookups; the messages page alone reads `users_mnl` |
+| Another player with officers (combat, production) | `Game\Player::withOfficers($id)` (`users` + `users_rpg`) |
+| Planets of the player (`Game\PlayerPlanets`) | `Game\Planet\PlanetUnits::JOIN`: `planets AS p` + `planets_ships AS ps` + `planets_defense AS pd` |
+| Update of resources and units | `UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ...`: only the unit tables holding a column set |
+
+The column names of the split tables appear in no other table, so unqualified columns (`id`,
+`universe_id`, `metal`, `light_fighter`...) stay valid in these joins. A multi-table `UPDATE` takes
+no `LIMIT` and its row count adds the rows changed in each table: test it with `> 0` or `=== 0`.
 
 ## Triggers and keys
 
@@ -57,15 +86,26 @@ On `users`:
 | `planets_rem_record` | Before a user is deleted, delete their planets. |
 | `stats_add_record` / `stats_rem_record` | Create / delete the user's `statpoints` row. |
 | `tech_add_record` / `tech_rem_record` | Create / delete the user's `users_tech` row. |
+| `player_rows_add` | Create the user's `users_rpg`, `users_settings` and `users_mnl` rows. |
 
-`users_tech.uid` references `users.id`.
+On `planets`:
+
+| Trigger | Effect |
+|---|---|
+| `planet_units_add` | Create the planet's `planets_ships` and `planets_defense` rows. |
+
+`users_tech.uid` references `users.id`. `users_rpg`, `users_settings` and `users_mnl.player_id`
+reference `users.id`, `planets_ships` and `planets_defense.planet_id` reference `planets.id`, all
+`ON DELETE CASCADE`: deleting a player or a planet deletes these rows.
 
 Backups must include the triggers (`mysqldump --triggers` or `mariadb-dump --triggers`, the
-default), otherwise new players get no research or statistics row.
+default), otherwise new players and planets get no research, statistics, officers, settings, ships
+or defenses row.
 
 ## Element columns
 
-Each building, research, ship and defense is a column. `includes/data/fields-alias.php` maps the
+Each building (`planets`), research (`users_tech`), ship (`planets_ships`), defense
+(`planets_defense`) and officer (`users_rpg`) is a column. `includes/data/fields-alias.php` maps the
 element identifier to its column (`1` → `metal_mine`, `202` → `small_ship_cargo`, `401` →
 `missile_launcher`...). Code reaches it with `Game\GameData::columns()` or the legacy `$resource`
 array and builds dynamic SQL only through `Database::identifier()`.

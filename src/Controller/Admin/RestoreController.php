@@ -134,8 +134,10 @@ final class RestoreController implements \Xmke\Xnova\Http\Controller
                 }
                 $set = [];
                 $params = [];
+                $columns = [];
                 foreach ($ships as $ship => $count) {
                     if (isset($resource[$ship])) {
+                        $columns[] = $resource[$ship];
                         $column = Database::identifier($resource[$ship]);
                         $set[] = "{$column} = {$column} + ?";
                         $params[] = $count;
@@ -143,7 +145,8 @@ final class RestoreController implements \Xmke\Xnova\Http\Controller
                 }
                 if ($set !== []) {
                     $params[] = $planetId;
-                    Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ' WHERE universe_id = {{universe}} AND id = ?', 'planets', $params);
+                    // Ships in planets_ships, defenses in planets_defense.
+                    Database::query('UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::updateTarget($columns) . ' SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', $params);
                     $done[] = [$playerId, $planetId, $ships];
                 }
             }

@@ -148,6 +148,16 @@ appended), administrators (staff level 3) become lobby administrators, and every
 (the Docker images do it at start) rather than from the administration page. Back up first: the
 migration moves the password and email columns out of `users`.
 
+## Split players and planets (migration 0026_split_players_and_planets)
+
+Migration `0026_split_players_and_planets` moves the officers (`rpg_*`), account settings and
+unread message counters (`mnl_*`) out of `users` into `users_rpg`, `users_settings` and
+`users_mnl`, and the ships and defenses out of `planets` into `planets_ships` and
+`planets_defense` (see [database.md](database.md#split-rows)). It copies every row, adds the
+foreign keys and the triggers `player_rows_add` and `planet_units_add`, then drops the moved
+columns: back up first, and apply it with the game closed (`php install/cli.php`). On a large
+universe the column drops rebuild `users` and `planets`.
+
 ## Updating an installation
 
 | Installation | Steps |

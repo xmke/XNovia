@@ -16,9 +16,27 @@
     const POPUP = 'resizable=yes,scrollbars=yes,menubar=no,toolbar=no,width=550,height=280,top=0,left=0';
     const byId = (id) => document.getElementById(String(id));
 
+    // Pages of the game only: an address written into the page (javascript:, data:, another site)
+    // cannot take the player elsewhere. Returns the absolute address, or null.
+    const gameUrl = (href) => {
+        try {
+            const url = new URL(href ?? '', window.location.href);
+            return url.origin === window.location.origin ? url.href : null;
+        } catch {
+            return null;
+        }
+    };
+    const refused = (href) => { console.warn('Refused address', href); return null; };
+
     const ACTIONS = {
         submit(element) { (element.form || element.closest('form'))?.submit(); },
-        navigate(element) { window.location.href = element.dataset.href ?? element.value; },
+        navigate(element) {
+            const href = element.dataset.href ?? element.value;
+            const url = gameUrl(href) ?? refused(href);
+            if (url !== null) {
+                window.location.href = url;
+            }
+        },
         back() { window.history.back(); },
         confirm(element, event) {
             if (!window.confirm(element.dataset.confirm ?? '')) {
@@ -28,7 +46,11 @@
         },
         popup(element, event) {
             event.preventDefault();
-            window.open(element.dataset.href ?? element.getAttribute('href'), '', POPUP)?.focus();
+            const href = element.dataset.href ?? element.getAttribute('href');
+            const url = href ? (gameUrl(href) ?? refused(href)) : null;
+            if (url !== null) {
+                window.open(url, '', POPUP)?.focus();
+            }
         },
         // Ship and resource fields showing 0 when empty.
         'clear-zero'(element) { if (element.value === '0') { element.value = ''; } },

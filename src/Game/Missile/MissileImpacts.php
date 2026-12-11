@@ -36,10 +36,10 @@ final class MissileImpacts
                 ];
                 $columns = implode(', ', $fields);
                 $target = Database::fetch(
-                    "SELECT id, name, {$columns} FROM {{table}}
-                     WHERE universe_id = {{universe}} AND id_owner = ? AND galaxy = ? AND `system` = ? AND planet = ? AND planet_type = 1 AND destroyed = 0
-                     ORDER BY id LIMIT 1 FOR UPDATE",
-                    'planets', [$missile['target_id'], $missile['galaxy'], $missile['system'], $missile['planet']]
+                    "SELECT p.id, name, {$columns} FROM " . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN_DEFENSE . "
+                     WHERE p.universe_id = {{universe}} AND id_owner = ? AND galaxy = ? AND `system` = ? AND planet = ? AND planet_type = 1 AND destroyed = 0
+                     ORDER BY p.id LIMIT 1 FOR UPDATE",
+                    '', [$missile['target_id'], $missile['galaxy'], $missile['system'], $missile['planet']]
                 );
                 if ($target !== null && (int) $missile['missile_count'] > 0) {
                     $defender = Database::fetch('SELECT defence_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$missile['target_id']]);
@@ -57,7 +57,8 @@ final class MissileImpacts
                         // MySQL interprets an integer bound to an ENUM as its ordinal.
                         $remaining[] = (string) (int) $impact['remaining'][$index];
                     }
-                    Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE universe_id = {{universe}} AND id = ?', 'planets', [...$remaining, $target['id']]);
+                    // Planet of the universe read and locked above.
+                    Database::query('UPDATE {{table}} SET ' . implode(', ', $assignments) . ' WHERE planet_id = ?', 'planets_defense', [...$remaining, $target['id']]);
                     $elements = array_flip(\Xmke\Xnova\Game\GameData::columns());
                     $before = $after = [];
                     foreach ($fields as $index => $field) {

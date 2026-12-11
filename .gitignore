@@ -25,3 +25,6 @@ cache/*
 
 # Database backups (install/backup.php)
 /backups
+
+# JavaScript test dependencies (tests/js)
+/tests/js/node_modules

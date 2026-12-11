@@ -1,579 +1,251 @@
-function speed() {
-	var sp;
-	sp = document.getElementsByName("speed")[0].value;
-
-	return(sp);
-}
-
-function target() {
-	var galaxy;
-	var system;
-	var planet;
-
-	galaxy = document.getElementsByName("galaxy")[0].value;
-	system = document.getElementsByName("system")[0].value;
-	planet = document.getElementsByName("planet")[0].value;
-
-	return("["+galaxy+":"+system+":"+planet+"]");
-}
-
-function setTarget(galaxy, solarsystem, planet, planettype) {
-	document.getElementsByName('galaxy')[0].value = galaxy;
-	document.getElementsByName('system')[0].value = solarsystem;
-	document.getElementsByName('planet')[0].value = planet;
-	document.getElementsByName('planettype')[0].value = planettype;
-}
-
-function setMission(mission) {
-	document.getElementsByName('order')[0].selectedIndex = mission;
-	return;
-}
-
-function setUnion(unionid) {
-	document.getElementsByName('union2')[0].selectedIndex = unionid;
-}
-
-function setTargetLong(galaxy, solarsystem, planet, planettype, mission, cnt) {
-	setTarget(galaxy, solarsystem, planet, planettype);
-	setMission(mission);
-	setUnions(cnt);
-}
-
-function min(a, b) {
-	a = a * 1;
-	b = b * 1;
-	if (a > b) {
-		return b;
-	} else {
-		return a;
-	}
-}
-
-function maxspeed() {
-	var msp = 1000000000;
-	for (i = 200; i < 220; i++) {
-		if (document.getElementsByName("ship" + i)[0]) {
-			if ((document.getElementsByName("speed" + i)[0].value * 1) >= 1
-			&& (document.getElementsByName("ship" + i)[0].value * 1) >= 1) {
-				msp = min(msp, document.getElementsByName("speed" + i)[0].value);
-			}
-		}
-	}
-
-	return(msp);
-}
-
-function distance() {
-	var thisGalaxy;
-	var thisSystem;
-	var thisPlanet;
-
-	var targetGalaxy;
-	var targetSystem;
-	var targetPlanet;
-
-	var dist;
-
-	thisGalaxy = document.getElementsByName("thisgalaxy")[0].value;
-	thisSystem = document.getElementsByName("thissystem")[0].value;
-	thisPlanet = document.getElementsByName("thisplanet")[0].value;
-
-	targetGalaxy = document.getElementsByName("galaxy")[0].value;
-	targetSystem = document.getElementsByName("system")[0].value;
-	targetPlanet = document.getElementsByName("planet")[0].value;
-
-	dist = 0;
-	if ((targetGalaxy - thisGalaxy) != 0) {
-		dist = Math.abs(targetGalaxy - thisGalaxy) * 20000;
-	} else if ((targetSystem - thisSystem) != 0) {
-		dist = Math.abs(targetSystem - thisSystem) * 5 * 19 + 2700;
-	} else if ((targetPlanet - thisPlanet) != 0) {
-		dist = Math.abs(targetPlanet - thisPlanet) * 5 + 1000;
-	} else {
-		dist = 5;
-	}
-
-	return(dist);
-}
-
-function duration() {
-	var speedfactor;
-
-	speedfactor = document.getElementsByName("speedfactor")[0].value;
-	msp = maxspeed();
-	sp = speed();
-	dist = distance();
-
-	ret = Math.round(((35000 / sp * Math.sqrt(dist * 10 / msp) + 10) / speedfactor ));
-	return ret;
-}
-
-function consumption2() {
-	var consumption;
-	var basicConsumption = 0;
-
-	for (i = 200; i < 220; i++) {
-		if (document.getElementsByName("ship" + i)[0]) {
-			basicConsumption = basicConsumption +
-			document.getElementsByName("consumption" + i)[0].value
-			* document.getElementsByName("ship" + i)[0].value;
-		}
-	}
-
-	speedfactor = document.getElementsByName("speedfactor")[0].value;
-	msp = maxspeed();
-	sp = speed();
-	dist = distance();
-
-	consumption = Math.floor(basicConsumption * dist / 35000 * ((sp / 10) + 1) * ((sp / 10) + 1)) + 1;
-
-	return(consumption);
-}
-
-function consumption() {
-	var consumption = 0;
-	var basicConsumption = 0;
-	var values;
-	var i;
-
-	msp = maxspeed();
-	sp = speed();
-	dist = distance();
-	dur = duration();
-	speedfactor = document.getElementsByName("speedfactor")[0].value;
-
-	for (i = 200; i < 220; i++) {
-		if (document.getElementsByName("ship" + i)[0]) {
-			shipspeed = document.getElementsByName("speed" + i)[0].value;
-			spd = 35000 / (dur * speedfactor - 10) * Math.sqrt(dist * 10 / shipspeed);
-
-			//spd = Math.max(msp / document.getElementsByName("speed" + i)[0].value, 0.1);
-			//spd = Math.min(spd, 1.0);
-			//spd = spd * sp;
-			//spd = 10;
-			basicConsumption = document.getElementsByName("consumption" + i)[0].value
-			* document.getElementsByName("ship" + i)[0].value;
-			consumption += basicConsumption * dist / 35000 * ((spd / 10) + 1) * ((spd / 10) + 1);
-			//      values = values + " " + spd;
-		}
-	}
-
-	consumption = Math.floor(consumption) + 1;
-
-	//  document.write(values);
-
-	return(consumption);
-}
-
-function probeConsumption() {
-	var consumption = 0;
-	var basicConsumption = 0;
-	var values;
-	var i;
-
-	msp = maxspeed();
-	sp = speed();
-	dist = distance();
-	dur = duration();
-	speedfactor = document.getElementsByName("speedfactor")[0].value;
-
-
-	if (document.getElementsByName("ship210")[0]) {
-		shipspeed = document.getElementsByName("speed210")[0].value;
-		spd = 35000 / (dur * speedfactor - 10) * Math.sqrt(dist * 10 / shipspeed);
-
-		basicConsumption = document.getElementsByName("consumption210")[0].value
-		* document.getElementsByName("ship210")[0].value;
-		consumption += basicConsumption * dist / 35000 * ((spd / 10) + 1) * ((spd / 10) + 1);
-	}
-
-
-	consumption = Math.floor(consumption) + 1;
-
-	//  document.write(values);
-
-	return(consumption);
-}
-
-function unusedProbeStorage() {
-
-	var storage = document.getElementsByName('capacity210')[0].value * document.getElementsByName('ship210')[0].value;
-	var stor =  storage - probeConsumption();
-	return (stor>0)?stor:0;
-
-}
-
-function storage() {
-	var storage = 0;
-
-	for (i = 200; i < 300; i++) {
-
-		if (document.getElementsByName("ship" + i)[0]) {
-			if ((document.getElementsByName("ship" + i)[0].value * 1) >= 1) {
-				storage
-				+= document.getElementsByName("ship" + i)[0].value
-				*  document.getElementsByName("capacity" + i)[0].value
-			}
-		}
-	}
-	storage  = storage * getStorageFaktor();
-	storage -= consumption();
-	if (document.getElementsByName("ship210")[0]) {
-		storage -= unusedProbeStorage();
-	}
-
-	return(storage);
-}
-
-
-function fleetInfo() {
-	document.getElementById("speed").innerHTML = speed() * 10 + "%";
-	document.getElementById("target").innerHTML = target();
-	document.getElementById("distance").innerHTML = distance();
-
-	var seconds = duration();
-	var hours = Math.floor(seconds / 3600);
-	seconds -= hours * 3600;
-
-	var minutes = Math.floor(seconds / 60);
-	seconds -= minutes * 60;
-
-	if (minutes < 10) minutes = "0" + minutes;
-	if (seconds < 10) seconds = "0" + seconds;
-
-	document.getElementById("duration").innerHTML = hours + ":" + minutes + ":" + seconds + " h";
-
-	var stor = storage();
-	var cons = consumption();
-	document.getElementById("maxspeed").innerHTML = tsdpkt(maxspeed());
-	if (stor >= 0) {
-		document.getElementById("consumption").innerHTML = '<font color="lime">'+cons+'</font>';
-		document.getElementById("storage").innerHTML = '<font color="lime">'+stor+'</font>';
-	} else {
-		document.getElementById("consumption").innerHTML = '<font color="red">'+cons+'</font>';
-		document.getElementById("storage").innerHTML = '<font color="red">'+stor+'</font>';
-	}
-	calculateTransportCapacity();
-}
-
-function shortInfo() {
-
-	document.getElementById("distance").innerHTML = tsdpkt(distance());
-	var seconds = duration();
-	var hours = Math.floor(seconds / 3600);
-	seconds -= hours * 3600;
-
-	var minutes = Math.floor(seconds / 60);
-	seconds -= minutes * 60;
-
-	if (minutes < 10) minutes = "0" + minutes;
-	if (seconds < 10) seconds = "0" + seconds;
-
-	document.getElementById("duration").innerHTML = hours + ":" + minutes + ":" + seconds + " h";
-	var stor = storage();
-	var cons = consumption();
-
-
-	document.getElementById("maxspeed").innerHTML = tsdpkt(maxspeed());
-	if (stor >= 0) {
-		document.getElementById("consumption").innerHTML = '<font color="lime">'+tsdpkt(cons)+'</font>';
-		document.getElementById("storage").innerHTML = '<font color="lime">'+tsdpkt(stor)+'</font>';
-	} else {
-		document.getElementById("consumption").innerHTML = '<font color="red">'+tsdpkt(cons)+'</font>';
-		document.getElementById("storage").innerHTML = '<font color="red">'+tsdpkt(stor)+'</font>';
-	}
-
-}
-
-
-function setResource(id, val) {
-	if (document.getElementsByName(id)[0]) {
-		document.getElementsByName("resource" + id)[0].value = val;
-	}
-}
-
-function maxResource(id) {
-	var thisresource = parseInt(document.getElementsByName("thisresource" + id)[0].value);
-	var thisresourcechosen = parseInt(document.getElementsByName("resource" + id)[0].value);
-
-	if (isNaN(thisresourcechosen)){
-		thisresourcechosen=0;
-	}
-	if (isNaN(thisresource)){
-		thisresource=0;
-	}
-
-	var storCap = storage();
-	if (id==3){
-		thisresource -= consumption();
-	}
-
-	var metalToTransport = parseInt(document.getElementsByName("resource1")[0].value);
-	var crystalToTransport = parseInt(document.getElementsByName("resource2")[0].value);
-	var deuteriumToTransport = parseInt(document.getElementsByName("resource3")[0].value);
-
-	if (isNaN(metalToTransport)){
-		metalToTransport=0;
-	}
-	if (isNaN(crystalToTransport)){
-		crystalToTransport=0;
-	}
-	if (isNaN(deuteriumToTransport)){
-		deuteriumToTransport=0;
-	}
-
-	var freeCapacity = Math.max(storCap - metalToTransport - crystalToTransport - deuteriumToTransport, 0);
-	var cargo = Math.min (freeCapacity + thisresourcechosen, thisresource);
-
-	if (document.getElementsByName("resource" + id)[0]) {
-		document.getElementsByName("resource" + id)[0].value = cargo;
-	}
-	calculateTransportCapacity();
-}
-
-function maxResources() {
-	var id;
-	var storCap = storage();
-	var metalToTransport = document.getElementsByName("thisresource1")[0].value;
-	var crystalToTransport = document.getElementsByName("thisresource2")[0].value;
-	var deuteriumToTransport = document.getElementsByName("thisresource3")[0].value - consumption();
-
-	var freeCapacity = storCap - metalToTransport - crystalToTransport - deuteriumToTransport;
-	if (freeCapacity < 0) {
-		metalToTransport = Math.min(metalToTransport, storCap);
-		crystalToTransport = Math.min(crystalToTransport, storCap - metalToTransport);
-		deuteriumToTransport = Math.min(deuteriumToTransport, storCap - metalToTransport - crystalToTransport);
-	}
-	document.getElementsByName("resource1")[0].value = Math.max(metalToTransport, 0);
-	document.getElementsByName("resource2")[0].value = Math.max(crystalToTransport, 0);
-	document.getElementsByName("resource3")[0].value = Math.max(deuteriumToTransport, 0);
-	calculateTransportCapacity();
-}
-
-function maxShip(id) {
-	if (document.getElementsByName(id)[0]) {
-		document.getElementsByName(id)[0].value = document.getElementsByName("max" + id)[0].value;
-	}
-}
-
-function maxShips() {
-	var id;
-	for (i = 200; i < 220; i++) {
-		id = "ship"+i;
-		maxShip(id);
-	}
-}
-
-
-function noShip(id) {
-	if (document.getElementsByName(id)[0]) {
-		document.getElementsByName(id)[0].value = 0;
-	}
-}
-
-
-function noShips (){
-	var id;
-	for (i = 200; i < 220; i++) {
-		id = "ship"+i;
-		noShip(id);
-	}
-}
-
-function calculateTransportCapacity() {
-	var metal = Math.abs(document.getElementsByName("resource1")[0].value);
-	var crystal = Math.abs(document.getElementsByName("resource2")[0].value);
-	var deuterium = Math.abs(document.getElementsByName("resource3")[0].value);
-
-	transportCapacity =  storage() - metal - crystal - deuterium;
-
-	if (transportCapacity < 0) {
-		document.getElementById("remainingresources").innerHTML="<font color=red>"+transportCapacity+"</font>";
-	} else {
-		document.getElementById("remainingresources").innerHTML="<font color=lime>"+transportCapacity+"</font>";
-	}
-	return transportCapacity;
-}
-
 /*
-function disableSome() {
-document.forms[0].mission[6].disabled = true;
-document.forms[0].mission[7].disabled = true;
-document.forms[0].mission[8].disabled = true;
-}
-*/
-function setPlanet(string) {
-	var splitstring = string.split(":");
-	document.getElementsByName('galaxy')[0].value = splitstring[0];
-	document.getElementsByName('system')[0].value = splitstring[1];
-	document.getElementsByName('planet')[0].value = splitstring[2];
-	document.getElementsByName('planettype')[0].value = splitstring[3];
-	setMission(splitstring[4]);
-}
+ * Fleet pages (templates/OpenGame/fleet*.tpl): distance, duration, fuel and free cargo of the
+ * chosen ships, and the "max" buttons of the ship and resource fields.
+ *
+ * The pages call the functions put on window from data-click / data-keyup (scripts/actions.js)
+ * and from their inline scripts; getStorageFaktor() is defined by the page. Each call reads the
+ * form once (flight()) and computes every value from that reading.
+ */
+(() => {
+	'use strict';
 
-function setUnions(cnt) {
-	galaxy = document.getElementsByName('galaxy')[0].value;
-	system = document.getElementsByName('system')[0].value;
-	planet =   document.getElementsByName('planet')[0].value;
-	planettype = document.getElementsByName('planettype')[0].value;
+	const field = (name) => document.getElementsByName(name)[0];
+	// Value of a field the page must have: a missing one fails as before.
+	const value = (name) => field(name).value;
 
-	thisgalaxy = document.getElementsByName("thisgalaxy")[0].value;
-	thissystem = document.getElementsByName("thissystem")[0].value;
-	thisplanet = document.getElementsByName("thisplanet")[0].value;
-	thisplanettype = document.getElementsByName("thisplanettype")[0].value;
-
-	spd = document.getElementsByName("speed")[0].value;
-	speedfactor = document.getElementsByName("speedfactor")[0].value;
-
-	for (i = 0; i < cnt; i++) {
-		//    alert ("set unions called "+ cnt);
-		var string = document.getElementById("union"+i).innerHTML;
-		time = document.getElementsByName('union'+i+'time')[0].value;
-		/* alert ("set unions called "+ time);*/
-		targetgalaxy = document.getElementsByName('union'+i+'galaxy')[0].value;
-		targetsystem = document.getElementsByName('union'+i+'system')[0].value;
-		targetplanet = document.getElementsByName('union'+i+'planet')[0].value;
-		targetplanettype = document.getElementsByName('union'+i+'planettype')[0].value;
-
-		if (targetgalaxy == galaxy && targetsystem == system
-		&& targetplanet == planet && targetplanettype == planettype){
-
-
-			inSpeedLimit = isInSpeedLimit(flightTime(thisgalaxy, thissystem, thisplanet,
-			targetgalaxy, targetsystem, targetplanet,
-			spd, speedfactor), time);
-			//      alert ("in here" + inSpeedLimit);
-			if (inSpeedLimit == 2) {
-				document.getElementById("union"+i).innerHTML =
-				'<font color="lime">'+string+'</font>';
-			} else if (inSpeedLimit == 1) {
-				document.getElementById("union"+i).innerHTML =
-				'<font color="orange">'+string+'</font>';
-			} else {
-				document.getElementById("union"+i).innerHTML =
-				'<font color="red">'+string+'</font>';
+	// Ships of the form, ids 200-299 (the cargo counts them all, speed and fuel only 200-219).
+	function fleetShips() {
+		const ships = [];
+		const seen = new Set();
+		// One query instead of a lookup per id; the first field of a name wins, as with getElementsByName.
+		for (const count of document.querySelectorAll('[name^="ship"]')) {
+			const id = Number(/^ship(2\d\d)$/.exec(count.getAttribute('name'))?.[1]);
+			if (id && !seen.has(id)) {
+				seen.add(id);
+				ships.push({
+					id,
+					count: count.value,
+					speed: field(`speed${id}`)?.value,
+					consumption: field(`consumption${id}`)?.value,
+					capacity: field(`capacity${id}`)?.value,
+				});
 			}
-		} else {
-			document.getElementById("union"+i).innerHTML =
-			'<font color="#00a0ff">'+string+'</font>';
-			//      alert("red"+i);
+		}
+		// By id, as the former loop added them: same order of the sums, same rounding.
+		return ships.sort((a, b) => a.id - b.id);
+	}
+
+	const engines = (ships) => ships.filter((ship) => ship.id < 220);
+
+	function topSpeed(ships) {
+		let slowest = 1000000000;
+		for (const ship of engines(ships)) {
+			if (ship.speed * 1 >= 1 && ship.count * 1 >= 1) {
+				slowest = Math.min(slowest, ship.speed * 1);
+			}
+		}
+		return slowest;
+	}
+
+	function flightDistance(from, to) {
+		if (to[0] - from[0] !== 0) {
+			return Math.abs(to[0] - from[0]) * 20000;
+		}
+		if (to[1] - from[1] !== 0) {
+			return Math.abs(to[1] - from[1]) * 5 * 19 + 2700;
+		}
+		if (to[2] - from[2] !== 0) {
+			return Math.abs(to[2] - from[2]) * 5 + 1000;
+		}
+		return 5;
+	}
+
+	const flightDuration = (dist, speed, top, speedfactor) => Math.round(((35000 / speed * Math.sqrt(dist * 10 / top) + 10) / speedfactor));
+
+	// Fuel of the given ships, each at the speed that makes it arrive with the slowest one.
+	function fuel(ships, dist, time, speedfactor) {
+		let total = 0;
+		for (const ship of ships) {
+			const spd = 35000 / (time * speedfactor - 10) * Math.sqrt(dist * 10 / ship.speed);
+			const basicConsumption = ship.consumption * ship.count;
+			total += basicConsumption * dist / 35000 * ((spd / 10) + 1) * ((spd / 10) + 1);
+		}
+		return Math.floor(total) + 1;
+	}
+
+	// Everything the values below need, read once.
+	function flight() {
+		const ships = fleetShips();
+		const speedfactor = value('speedfactor');
+		const top = topSpeed(ships);
+		const dist = distance();
+		const time = flightDuration(dist, value('speed'), top, speedfactor);
+		return { ships, speedfactor, top, dist, time, fuel: fuel(engines(ships), dist, time, speedfactor) };
+	}
+
+	// Free cargo: capacity minus the fuel; the probes carry nothing but their own fuel.
+	function cargoLeft(current) {
+		let cargo = 0;
+		for (const ship of current.ships) {
+			if (ship.count * 1 >= 1) {
+				cargo += ship.count * ship.capacity;
+			}
+		}
+		cargo = cargo * getStorageFaktor();
+		cargo -= current.fuel;
+		const probes = current.ships.find((ship) => ship.id === 210);
+		if (probes) {
+			const unused = probes.capacity * probes.count - fuel([probes], current.dist, current.time, current.speedfactor);
+			cargo -= unused > 0 ? unused : 0;
+		}
+		return cargo;
+	}
+
+	function setText(id, text) {
+		document.getElementById(id).textContent = text;
+	}
+
+	// <font color="..."> as the stylesheets of the skins expect it.
+	function setColored(id, text, color) {
+		const font = document.createElement('font');
+		font.color = color;
+		font.textContent = text;
+		document.getElementById(id).replaceChildren(font);
+	}
+
+	function clock(seconds) {
+		const pad = (part) => String(part).padStart(2, '0');
+		const hours = Math.floor(seconds / 3600);
+		const minutes = Math.floor((seconds - hours * 3600) / 60);
+		return `${hours}:${pad(minutes)}:${pad(seconds - hours * 3600 - minutes * 60)} h`;
+	}
+
+	// Same format as Format::number(): dots between thousands (the decimals, if any, are kept).
+	function tsdpkt(f) {
+		const [whole, decimals] = String(Math.abs(f)).split('.');
+		const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+		return (f < 0 ? '-' : '') + grouped + (decimals === undefined ? '' : `.${decimals}`);
+	}
+
+	function setTarget(galaxy, solarsystem, planet, planettype) {
+		field('galaxy').value = galaxy;
+		field('system').value = solarsystem;
+		field('planet').value = planet;
+		field('planettype').value = planettype;
+	}
+
+	function maxspeed() {
+		return topSpeed(fleetShips());
+	}
+
+	function distance() {
+		return flightDistance([value('thisgalaxy'), value('thissystem'), value('thisplanet')], [value('galaxy'), value('system'), value('planet')]);
+	}
+
+	function duration() {
+		return flight().time;
+	}
+
+	function consumption() {
+		return flight().fuel;
+	}
+
+	function storage() {
+		return cargoLeft(flight());
+	}
+
+	function shortInfo() {
+		// Ship choice pages (fleet.tpl, fleet_group.tpl): no target yet, nothing to show.
+		if (document.getElementById('distance') === null || !field('speedfactor')) {
+			return;
+		}
+		const current = flight();
+		const stor = cargoLeft(current);
+		const color = stor >= 0 ? 'lime' : 'red';
+		setText('distance', tsdpkt(current.dist));
+		setText('duration', clock(current.time));
+		setText('maxspeed', tsdpkt(current.top));
+		setColored('consumption', tsdpkt(current.fuel), color);
+		setColored('storage', tsdpkt(stor), color);
+	}
+
+	// Amount typed in a field, 0 when it is not a number.
+	function amount(name) {
+		const number = parseInt(value(name), 10);
+		return Number.isNaN(number) ? 0 : number;
+	}
+
+	function maxResource(id) {
+		let thisresource = amount(`thisresource${id}`);
+		const thisresourcechosen = amount(`resource${id}`);
+		const current = flight();
+		const storCap = cargoLeft(current);
+		if (Number(id) === 3) {
+			thisresource -= current.fuel;
+		}
+		const freeCapacity = Math.max(storCap - amount('resource1') - amount('resource2') - amount('resource3'), 0);
+		const cargo = Math.min(freeCapacity + thisresourcechosen, thisresource);
+		if (field(`resource${id}`)) {
+			field(`resource${id}`).value = cargo;
+		}
+		showRemaining(storCap);
+	}
+
+	function maxResources() {
+		const current = flight();
+		const storCap = cargoLeft(current);
+		let metalToTransport = value('thisresource1');
+		let crystalToTransport = value('thisresource2');
+		let deuteriumToTransport = value('thisresource3') - current.fuel;
+
+		const freeCapacity = storCap - metalToTransport - crystalToTransport - deuteriumToTransport;
+		if (freeCapacity < 0) {
+			metalToTransport = Math.min(metalToTransport, storCap);
+			crystalToTransport = Math.min(crystalToTransport, storCap - metalToTransport);
+			deuteriumToTransport = Math.min(deuteriumToTransport, storCap - metalToTransport - crystalToTransport);
+		}
+		field('resource1').value = Math.max(metalToTransport, 0);
+		field('resource2').value = Math.max(crystalToTransport, 0);
+		field('resource3').value = Math.max(deuteriumToTransport, 0);
+		showRemaining(storCap);
+	}
+
+	function maxShip(id) {
+		if (field(id)) {
+			field(id).value = value(`max${id}`);
 		}
 	}
-}
 
-function isInSpeedLimit(flightlength, eventtime) {
-	var time = new Date();
-	time = Math.round(time / 1000);
-	if (flightlength < ((eventtime - time) * (1 + 0.5))) {
-		return 2;
-	} else if (flightlength < ((eventtime - time) * 1)) {
-		return 1;
-	} else {
-		return 0;
+	function maxShips() {
+		for (let i = 200; i < 220; i++) {
+			maxShip(`ship${i}`);
+		}
 	}
-}
 
-function flightTime(galaxy, system, planet,
-targetgalaxy, targetsystem, targetplanet,
-spd, maxspeed, speedfactor) {
-	//    alert ("flighttime called 1"+galaxy+" "+system+" "+planet+" "+targetgalaxy+" "+targetsystem+" "+targetplanet);
-
-	if ((galaxy - targetgalaxy) != 0) {
-		dist = Math.abs(galaxy - targetgalaxy) * 20000;
-	} else if ((system - targetsystem) != 0) {
-		dist = Math.abs(system - targetsystem) * 5 * 19 + 2700;
-	} else if ((planet - targetplanet) != 0) {
-		dist = Math.abs(planet - targetplanet) * 5 + 1000;
-	} else {
-		dist = 5;
+	function noShips() {
+		for (let i = 200; i < 220; i++) {
+			const ship = field(`ship${i}`);
+			if (ship) {
+				ship.value = 0;
+			}
+		}
 	}
-	return Math.round(((35000 / spd * Math.sqrt(dist * 10 / maxspeed) + 10) / speedfactor));
-}
 
-function showCoords() {
-	document.getElementsByName('speed')[0].disabled = false;
-	document.getElementsByName('galaxy')[0].disabled = false;
-	document.getElementsByName('system')[0].disabled = false;
-	document.getElementsByName('planet')[0].disabled = false;
-	document.getElementsByName('planettype')[0].disabled = false;
-	document.getElementsByName('shortlinks')[0].disabled = false;
-}
-
-function hideCoords() {
-	document.getElementsByName('speed')[0].disabled = true;
-	document.getElementsByName('galaxy')[0].disabled = true;
-	document.getElementsByName('system')[0].disabled = true;
-	document.getElementsByName('planet')[0].disabled = true;
-	document.getElementsByName('planettype')[0].disabled = true;
-	document.getElementsByName('shortlinks')[0].disabled = true;
-}
-
-function showOrders() {
-	document.getElementsByName('order')[0].disabled = false;
-	return;
-}
-
-function hideOrders() {
-	document.getElementsByName('order')[0].disabled = true;
-}
-
-function showResources() {
-	document.getElementsByName('resource1')[0].disabled = false;
-	document.getElementsByName('resource2')[0].disabled = false;
-	document.getElementsByName('resource3')[0].disabled = false;
-	document.getElementsByName('holdingtime')[0].disabled = false;
-}
-
-function hideResources() {
-	document.getElementsByName('resource1')[0].disabled = true;
-	document.getElementsByName('resource2')[0].disabled = true;
-	document.getElementsByName('resource3')[0].disabled = true;
-	document.getElementsByName('holdingtime')[0].disabled = true;
-}
-
-function setShips(s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s27,s28,s29){
-
-	setNumber('202',s16);
-	setNumber('203',s17);
-	setNumber('204',s18);
-	setNumber('205',s19);
-	setNumber('206',s20);
-	setNumber('207',s21);
-	setNumber('208',s22);
-	setNumber('209',s23);
-	setNumber('210',s24);
-	setNumber('211',s25);
-	setNumber('213',s27);
-	setNumber('214',s28);
-	setNumber('215',s29);
-
-}
-
-function setNumber(name,number){
-	if (typeof document.getElementsByName('ship'+name)[0] != 'undefined'){
-		document.getElementsByName('ship'+name)[0].value=number;
+	// Cargo left once the chosen resources are loaded (negative amounts count as positive).
+	function showRemaining(cargo) {
+		const left = cargo - Math.abs(value('resource1')) - Math.abs(value('resource2')) - Math.abs(value('resource3'));
+		setColored('remainingresources', left, left < 0 ? 'red' : 'lime');
+		return left;
 	}
-}
 
-function tsdpkt(f) {
-  r = "";
-  vz = "";
-  if (f < 0) { vz = "-"; }
-  f = abs(f);
-  r = f % 1000;
-  while (f >= 1000){
-    k1 = "";
-    if ((f % 1000) < 100) { k1 = "0"; }
-    if ((f % 1000) < 10) { k1 = "00"; }
-    if ((f % 1000) == 0) { k1 = "00"; }
-    f = abs((f-(f % 1000)) / 1000);
-    r = f % 1000 + "." + k1 + r;
-  }
-  r = vz + r;
-  return r;
-}
+	function calculateTransportCapacity() {
+		return showRemaining(storage());
+	}
 
-function abs(a) {
-	if(a < 0) return -a;
-	return a;
-}
+	Object.assign(window, {
+		// Called by the pages.
+		shortInfo, calculateTransportCapacity, setTarget, maxShip, maxShips, noShips, maxResource, maxResources,
+		// Values of the current form.
+		maxspeed, distance, duration, consumption, storage, tsdpkt,
+	});
+})();

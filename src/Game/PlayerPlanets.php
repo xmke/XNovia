@@ -9,7 +9,7 @@ use Xmke\Xnova\Core\Database;
 
 /**
  * Planets and moons of a player, loaded once per request with one query
- * (planet rows joined with their galaxy slot for debris and moon data).
+ * (planet rows joined with their ships, defenses and galaxy slot for debris and moon data).
  * The current planet, the planet selector and the overview all read from it.
  */
 final class PlayerPlanets
@@ -24,8 +24,8 @@ final class PlayerPlanets
     {
         if (!isset(self::$cache[$userId])) {
             $statement = Database::query(
-                'SELECT p.*, g.metal AS metal_debris, g.crystal AS crystal_debris, g.id_moon, g.moon
-                 FROM {{table}}planets AS p
+                'SELECT p.*, ps.*, pd.*, g.metal AS metal_debris, g.crystal AS crystal_debris, g.id_moon, g.moon
+                 FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . '
                  LEFT JOIN {{table}}galaxy AS g ON g.id_planet = p.id AND g.universe_id = {{universe}}
                  WHERE p.universe_id = {{universe}} AND p.id_owner = ?
                  ORDER BY p.id',

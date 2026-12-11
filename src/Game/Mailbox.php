@@ -31,6 +31,11 @@ final class Mailbox
         );
         $counter = Database::identifier($messfields[$type]);
         $total = Database::identifier($messfields[100]);
-        Database::query("UPDATE {{table}} SET {$counter} = {$counter} + 1, {$total} = {$total} + 1 WHERE universe_id = {{universe}} AND `id` = ?", 'users', [(int) $Owner]);
+        // The counter of the type is in users_mnl, the total (new_message) in users: one statement.
+        Database::query(
+            "UPDATE {{table}}users AS u JOIN {{table}}users_mnl AS um ON um.player_id = u.id
+             SET {$counter} = {$counter} + 1, {$total} = {$total} + 1 WHERE u.universe_id = {{universe}} AND u.id = ?",
+            '', [(int) $Owner]
+        );
     }
 }

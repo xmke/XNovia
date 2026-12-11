@@ -151,22 +151,18 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                     $newLevelRaid = false;
                     if (($LvlUpMiner + $LvlUpRaid) <= 100) {
                         if ($XpMiner >= $XpMinerUp) {
-                            $QryUpdateUser = "UPDATE {{table}} SET ";
-                            $QryUpdateUser .= "`lvl_miner` = ?, ";
-                            $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
-                            $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-                            // Concurrent requests award the point once.
-                            $QryUpdateUser .= "`id` = ? AND `lvl_miner` = ?;";
-                            Database::query($QryUpdateUser, 'users', [$LvlUpMiner, $user['id'], $user['lvl_miner']]);
+                            // Concurrent requests award the point once (dark matter is in users_rpg).
+                            $QryUpdateUser = "UPDATE {{table}}users AS u JOIN {{table}}users_rpg AS ur ON ur.player_id = u.id ";
+                            $QryUpdateUser .= "SET u.lvl_miner = ?, ur.rpg_points = ur.rpg_points + 1 ";
+                            $QryUpdateUser .= "WHERE u.universe_id = {{universe}} AND u.id = ? AND u.lvl_miner = ?";
+                            Database::query($QryUpdateUser, '', [$LvlUpMiner, $user['id'], $user['lvl_miner']]);
                             $newLevelMiner = true;
                         }
                         if ($XPRaid >= $XpRaidUp) {
-                            $QryUpdateUser = "UPDATE {{table}} SET ";
-                            $QryUpdateUser .= "`lvl_raid` = ?, ";
-                            $QryUpdateUser .= "`rpg_points` = `rpg_points` + 1 ";
-                            $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-                            $QryUpdateUser .= "`id` = ? AND `lvl_raid` = ?;";
-                            Database::query($QryUpdateUser, 'users', [$LvlUpRaid, $user['id'], $user['lvl_raid']]);
+                            $QryUpdateUser = "UPDATE {{table}}users AS u JOIN {{table}}users_rpg AS ur ON ur.player_id = u.id ";
+                            $QryUpdateUser .= "SET u.lvl_raid = ?, ur.rpg_points = ur.rpg_points + 1 ";
+                            $QryUpdateUser .= "WHERE u.universe_id = {{universe}} AND u.id = ? AND u.lvl_raid = ?";
+                            Database::query($QryUpdateUser, '', [$LvlUpRaid, $user['id'], $user['lvl_raid']]);
                             $newLevelRaid = true;
                         }
                     }

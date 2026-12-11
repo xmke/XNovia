@@ -10,6 +10,7 @@ use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\View\Page;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
 
 final class RecordsController implements \Xmke\Xnova\Http\Controller
 {
@@ -65,13 +66,22 @@ final class RecordsController implements \Xmke\Xnova\Http\Controller
                     if($element >= 0 && $element <  100 || $element >= 200 && $element < 600)
                     {
 
+                        // Buildings are in planets, ships in planets_ships, defenses in planets_defense.
+                        $column = $resource[$element];
+                        $units = match (true) {
+                            in_array($column, PlanetUnits::SHIPS, true) => PlanetUnits::SHIPS_TABLE,
+                            in_array($column, PlanetUnits::DEFENSES, true) => PlanetUnits::DEFENSE_TABLE,
+                            default => null,
+                        };
+                        $join = $units === null ? '' : " JOIN {{table}}{$units} AS x ON x.planet_id = p.id";
+                        $join2 = $units === null ? '' : " JOIN {{table}}{$units} AS x2 ON x2.planet_id = p2.id";
+                        $alias = $units === null ? 'p' : 'x';
                         $record = Database::fetch(sprintf(
-                            'SELECT IF(COUNT(DISTINCT u.username)<=10,GROUP_CONCAT(DISTINCT u.username ORDER BY u.username DESC SEPARATOR ", "),"Plus de 10 joueurs ont ce record") AS players, p.%1$s AS level ' .
+                            'SELECT IF(COUNT(DISTINCT u.username)<=10,GROUP_CONCAT(DISTINCT u.username ORDER BY u.username DESC SEPARATOR ", "),"Plus de 10 joueurs ont ce record") AS players, %2$s.%1$s AS level ' .
                             'FROM {{table}}users AS u ' .
-                            'LEFT JOIN {{table}}planets AS p ON (u.id=p.id_owner) ' .
-                            'LEFT JOIN {{table}}users_tech AS t ON (u.id=t.uid) ' .
-                            'WHERE u.universe_id = {{universe}} AND p.universe_id = {{universe}} AND p.%1$s=(SELECT MAX(p2.%1$s) FROM {{table}}planets AS p2 WHERE p2.universe_id = {{universe}}) AND p.%1$s>0 ' .
-                            'GROUP BY p.%1$s ORDER BY players ASC', $resource[$element]), '');
+                            'JOIN {{table}}planets AS p ON (u.id=p.id_owner)' . $join . ' ' .
+                            'WHERE u.universe_id = {{universe}} AND p.universe_id = {{universe}} AND %2$s.%1$s=(SELECT MAX(%3$s.%1$s) FROM {{table}}planets AS p2' . $join2 . ' WHERE p2.universe_id = {{universe}}) AND %2$s.%1$s>0 ' .
+                            'GROUP BY %2$s.%1$s ORDER BY players ASC', $column, $alias, $units === null ? 'p2' : 'x2'), '');
                     }
                     else if($element >= 100 && $element < 200)
                     {

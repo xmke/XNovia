@@ -337,31 +337,6 @@ $QryTableFleetGroups         = "CREATE TABLE `{{table}}` ( ";
 	$QryTablePlanets    .= "`terraformer` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`ally_deposit` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`silo` int(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`small_ship_cargo` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`big_ship_cargo` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`light_fighter` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`heavy_fighter` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`cruiser` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`battleship` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`colony_ship` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`recycler` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`spy_probe` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`bomber` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`solar_satellite` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`destroyer` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`death_star` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`battlecruiser` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`supernova` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`missile_launcher` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`small_laser` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`big_laser` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`gauss_cannon` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`ion_cannon` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`plasma_cannon` bigint(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`small_protection_shield` enum('0', '1') NOT NULL default '0', ";
-	$QryTablePlanets    .= "`big_protection_shield` enum('0', '1') NOT NULL default '0', ";
-	$QryTablePlanets    .= "`interceptor_missile` int(11) NOT NULL default '0', ";
-	$QryTablePlanets    .= "`interplanetary_missile` int(11) NOT NULL default '0', ";
 	$QryTablePlanets    .= "`metal_mine_percent` int(11) NOT NULL default '10', ";
 	$QryTablePlanets    .= "`crystal_mine_percent` int(11) NOT NULL default '10', ";
 	$QryTablePlanets    .= "`deuterium_synthesizer_percent` int(11) NOT NULL default '10', ";
@@ -442,16 +417,6 @@ $QryTableFleetGroups         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsers      .= "`current_page` mediumtext, ";
 	$QryTableUsers      .= "`register_time` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`onlinetime` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`planet_sort` tinyint(1) NOT NULL default '0', ";
-	$QryTableUsers      .= "`planet_sort_order` tinyint(1) NOT NULL default '0', ";
-	$QryTableUsers      .= "`spy_probe_count` tinyint(4) NOT NULL default '1', ";
-	$QryTableUsers      .= "`settings_tooltiptime` tinyint(4) NOT NULL default '5', ";
-	$QryTableUsers      .= "`settings_fleetactions` tinyint(4) NOT NULL default '0', ";
-	$QryTableUsers      .= "`settings_allylogo` tinyint(4) NOT NULL default '0', ";
-	$QryTableUsers      .= "`settings_esp` tinyint(4) NOT NULL default '1', ";
-	$QryTableUsers      .= "`settings_wri` tinyint(4) NOT NULL default '1', ";
-	$QryTableUsers      .= "`settings_bud` tinyint(4) NOT NULL default '1', ";
-	$QryTableUsers      .= "`settings_mis` tinyint(4) NOT NULL default '1', ";
 	$QryTableUsers      .= "`vacation_mode` tinyint(4) NOT NULL default '0', ";
 	$QryTableUsers      .= "`vacation_until` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`delete_account` tinyint(4) NOT NULL default '0', ";
@@ -465,37 +430,12 @@ $QryTableFleetGroups         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsers      .= "`ally_register_time` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`ally_rank_id` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`current_moon` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_geologist` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_admiral` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_engineer` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_technocrat` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_spy` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_constructor` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_scientist` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_commander` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_points` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_storekeeper` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_defender` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_destroyer` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_general` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_bunker` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_raider` int(11) NOT NULL default '0', ";
-	$QryTableUsers      .= "`rpg_emperor` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`lvl_miner` int(11) NOT NULL default '1', ";
 	$QryTableUsers      .= "`lvl_raid` int(11) NOT NULL default '1', ";
 	$QryTableUsers      .= "`xp_raid` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`xp_miner` int(11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`raids` bigint(20) NOT NULL default '0', ";
 	$QryTableUsers      .= "`damage_inflicted` bigint(20) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_alliance` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_player` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_attack` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_spy` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_exploit` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_transport` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_expedition` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_general` INT( 11 ) NOT NULL default '0', ";
-	$QryTableUsers      .= "`mnl_buildlist` INT (11) NOT NULL default '0', ";
 	$QryTableUsers      .= "`banned` int(11) default NULL , ";
 	$QryTableUsers      .= "`multi_validated` int(11) default NULL , ";
 	$QryTableUsers      .= "`banned_until` int(11) default NULL , ";
@@ -570,7 +510,113 @@ $QryTableFleetGroups         = "CREATE TABLE `{{table}}` ( ";
 	$QryTableUsersTech .= "PRIMARY KEY  (`uid`) ";
 	$QryTableUsersTech .= ") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; ";
 
+	// Foreign keys added once the tables exist: table => [constraint, statement].
+	$QryForeignKeys = [];
 	$QryFKUsersTech  = "ALTER TABLE `{{table}}users_tech` ";
 	$QryFKUsersTech .= "ADD CONSTRAINT `{{table}}users_tech_ibfk_1` FOREIGN KEY (`uid`) REFERENCES `{{table}}users` (`id`); ";
+	$QryForeignKeys['users_tech'] = ['{{table}}users_tech_ibfk_1', $QryFKUsersTech];
+
+	// Officers and dark matter, account settings and unread message counters of a player,
+	// one row each (see Game\Player): created by the trigger player_rows_add, deleted with the player.
+	$QryTableUsersRpg = "CREATE TABLE `{{table}}` (" .
+		"`player_id` bigint UNSIGNED NOT NULL, " .
+		"`rpg_geologist` int NOT NULL DEFAULT '0', " .
+		"`rpg_admiral` int NOT NULL DEFAULT '0', " .
+		"`rpg_engineer` int NOT NULL DEFAULT '0', " .
+		"`rpg_technocrat` int NOT NULL DEFAULT '0', " .
+		"`rpg_spy` int NOT NULL DEFAULT '0', " .
+		"`rpg_constructor` int NOT NULL DEFAULT '0', " .
+		"`rpg_scientist` int NOT NULL DEFAULT '0', " .
+		"`rpg_commander` int NOT NULL DEFAULT '0', " .
+		"`rpg_points` int NOT NULL DEFAULT '0', " .
+		"`rpg_storekeeper` int NOT NULL DEFAULT '0', " .
+		"`rpg_defender` int NOT NULL DEFAULT '0', " .
+		"`rpg_destroyer` int NOT NULL DEFAULT '0', " .
+		"`rpg_general` int NOT NULL DEFAULT '0', " .
+		"`rpg_bunker` int NOT NULL DEFAULT '0', " .
+		"`rpg_raider` int NOT NULL DEFAULT '0', " .
+		"`rpg_emperor` int NOT NULL DEFAULT '0', " .
+		"PRIMARY KEY (`player_id`)" .
+		") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+
+	$QryTableUsersSettings = "CREATE TABLE `{{table}}` (" .
+		"`player_id` bigint UNSIGNED NOT NULL, " .
+		"`planet_sort` tinyint NOT NULL DEFAULT '0', " .
+		"`planet_sort_order` tinyint NOT NULL DEFAULT '0', " .
+		"`spy_probe_count` tinyint NOT NULL DEFAULT '1', " .
+		"`settings_tooltiptime` tinyint NOT NULL DEFAULT '5', " .
+		"`settings_fleetactions` tinyint NOT NULL DEFAULT '0', " .
+		"`settings_allylogo` tinyint NOT NULL DEFAULT '0', " .
+		"`settings_esp` tinyint NOT NULL DEFAULT '1', " .
+		"`settings_wri` tinyint NOT NULL DEFAULT '1', " .
+		"`settings_bud` tinyint NOT NULL DEFAULT '1', " .
+		"`settings_mis` tinyint NOT NULL DEFAULT '1', " .
+		"PRIMARY KEY (`player_id`)" .
+		") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+
+	$QryTableUsersMnl = "CREATE TABLE `{{table}}` (" .
+		"`player_id` bigint UNSIGNED NOT NULL, " .
+		"`mnl_alliance` int NOT NULL DEFAULT '0', " .
+		"`mnl_player` int NOT NULL DEFAULT '0', " .
+		"`mnl_attack` int NOT NULL DEFAULT '0', " .
+		"`mnl_spy` int NOT NULL DEFAULT '0', " .
+		"`mnl_exploit` int NOT NULL DEFAULT '0', " .
+		"`mnl_transport` int NOT NULL DEFAULT '0', " .
+		"`mnl_expedition` int NOT NULL DEFAULT '0', " .
+		"`mnl_general` int NOT NULL DEFAULT '0', " .
+		"`mnl_buildlist` int NOT NULL DEFAULT '0', " .
+		"PRIMARY KEY (`player_id`)" .
+		") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+
+	// Ships and defenses of a planet, one row each (see Game\Planet\PlanetUnits): created by the
+	// trigger planet_units_add, deleted with the planet.
+	$QryTablePlanetsShips = "CREATE TABLE `{{table}}` (" .
+		"`planet_id` bigint NOT NULL, " .
+		"`small_ship_cargo` bigint NOT NULL DEFAULT '0', " .
+		"`big_ship_cargo` bigint NOT NULL DEFAULT '0', " .
+		"`light_fighter` bigint NOT NULL DEFAULT '0', " .
+		"`heavy_fighter` bigint NOT NULL DEFAULT '0', " .
+		"`cruiser` bigint NOT NULL DEFAULT '0', " .
+		"`battleship` bigint NOT NULL DEFAULT '0', " .
+		"`colony_ship` bigint NOT NULL DEFAULT '0', " .
+		"`recycler` bigint NOT NULL DEFAULT '0', " .
+		"`spy_probe` bigint NOT NULL DEFAULT '0', " .
+		"`bomber` bigint NOT NULL DEFAULT '0', " .
+		"`solar_satellite` bigint NOT NULL DEFAULT '0', " .
+		"`destroyer` bigint NOT NULL DEFAULT '0', " .
+		"`death_star` bigint NOT NULL DEFAULT '0', " .
+		"`battlecruiser` bigint NOT NULL DEFAULT '0', " .
+		"`supernova` bigint NOT NULL DEFAULT '0', " .
+		"PRIMARY KEY (`planet_id`)" .
+		") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+
+	$QryTablePlanetsDefense = "CREATE TABLE `{{table}}` (" .
+		"`planet_id` bigint NOT NULL, " .
+		"`missile_launcher` bigint NOT NULL DEFAULT '0', " .
+		"`small_laser` bigint NOT NULL DEFAULT '0', " .
+		"`big_laser` bigint NOT NULL DEFAULT '0', " .
+		"`gauss_cannon` bigint NOT NULL DEFAULT '0', " .
+		"`ion_cannon` bigint NOT NULL DEFAULT '0', " .
+		"`plasma_cannon` bigint NOT NULL DEFAULT '0', " .
+		"`small_protection_shield` enum('0','1') NOT NULL DEFAULT '0', " .
+		"`big_protection_shield` enum('0','1') NOT NULL DEFAULT '0', " .
+		"`interceptor_missile` int NOT NULL DEFAULT '0', " .
+		"`interplanetary_missile` int NOT NULL DEFAULT '0', " .
+		"PRIMARY KEY (`planet_id`)" .
+		") ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;";
+
+	$QryForeignKeys['users_rpg'] = ['{{table}}users_rpg_parent', "ALTER TABLE `{{table}}users_rpg` ADD CONSTRAINT `{{table}}users_rpg_parent` FOREIGN KEY (`player_id`) REFERENCES `{{table}}users` (`id`) ON DELETE CASCADE"];
+	$QryForeignKeys['users_settings'] = ['{{table}}users_settings_parent', "ALTER TABLE `{{table}}users_settings` ADD CONSTRAINT `{{table}}users_settings_parent` FOREIGN KEY (`player_id`) REFERENCES `{{table}}users` (`id`) ON DELETE CASCADE"];
+	$QryForeignKeys['users_mnl'] = ['{{table}}users_mnl_parent', "ALTER TABLE `{{table}}users_mnl` ADD CONSTRAINT `{{table}}users_mnl_parent` FOREIGN KEY (`player_id`) REFERENCES `{{table}}users` (`id`) ON DELETE CASCADE"];
+	$QryForeignKeys['planets_ships'] = ['{{table}}planets_ships_parent', "ALTER TABLE `{{table}}planets_ships` ADD CONSTRAINT `{{table}}planets_ships_parent` FOREIGN KEY (`planet_id`) REFERENCES `{{table}}planets` (`id`) ON DELETE CASCADE"];
+	$QryForeignKeys['planets_defense'] = ['{{table}}planets_defense_parent', "ALTER TABLE `{{table}}planets_defense` ADD CONSTRAINT `{{table}}planets_defense_parent` FOREIGN KEY (`planet_id`) REFERENCES `{{table}}planets` (`id`) ON DELETE CASCADE"];
+
+	$QryTriggersUsers[5] = "CREATE TRIGGER `player_rows_add` AFTER INSERT ON `{{table}}users` FOR EACH ROW BEGIN "
+		. "INSERT INTO `{{table}}users_rpg` SET `player_id` = NEW.id; "
+		. "INSERT INTO `{{table}}users_settings` SET `player_id` = NEW.id; "
+		. "INSERT INTO `{{table}}users_mnl` SET `player_id` = NEW.id; END";
+	$QryTriggersUsers[6] = "CREATE TRIGGER `planet_units_add` AFTER INSERT ON `{{table}}planets` FOR EACH ROW BEGIN "
+		. "INSERT INTO `{{table}}planets_ships` SET `planet_id` = NEW.id; "
+		. "INSERT INTO `{{table}}planets_defense` SET `planet_id` = NEW.id; END";
 
 ?>

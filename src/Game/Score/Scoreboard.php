@@ -122,9 +122,16 @@ final class Scoreboard
             $scores[(int) $row['player_id']] = (new ScoreChange())->research($row);
         }
 
+        // Buildings of the planets with their ships and defenses: only the columns counted.
+        $counted = ['id_owner'];
+        foreach ([Element::TYPE_BUILDING, Element::TYPE_SHIP, Element::TYPE_DEFENSE] as $type) {
+            foreach (GameData::elementsOfType($type) as $element) {
+                $counted[] = Database::identifier((string) GameData::column($element));
+            }
+        }
         $planets = Database::query(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id_owner ' . ($userId === null ? '> 0' : '= ?'),
-            'planets',
+            'SELECT ' . implode(', ', $counted) . ' FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND id_owner ' . ($userId === null ? '> 0' : '= ?'),
+            '',
             $parameters
         );
         while ($planet = $planets->fetch(PDO::FETCH_ASSOC)) {

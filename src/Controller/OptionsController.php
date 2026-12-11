@@ -172,12 +172,13 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
             $leaving = $enabled('delete_account');
             $deleteAt = $leaving ? ((int) $current['delete_at'] ?: time() + \Xmke\Xnova\Game\PlayerCleanup::DELAY) : 0;
             Database::query(
-                'UPDATE {{table}} SET username = ?, planet_sort = ?, planet_sort_order = ?, spy_probe_count = ?,
+                'UPDATE {{table}}users AS u JOIN {{table}}users_settings AS us ON us.player_id = u.id
+             SET username = ?, planet_sort = ?, planet_sort_order = ?, spy_probe_count = ?,
              settings_tooltiptime = ?, settings_fleetactions = ?, settings_allylogo = ?,
              settings_esp = ?, settings_wri = ?, settings_bud = ?, settings_mis = ?,
              vacation_mode = ?, vacation_until = ?, delete_account = ?, delete_at = ?
-             WHERE universe_id = {{universe}} AND id = ?',
-                'users', [$username, $sort, $order, $number('spy_probe_count'),
+             WHERE u.universe_id = {{universe}} AND u.id = ?',
+                '', [$username, $sort, $order, $number('spy_probe_count'),
                     $number('settings_tooltiptime'), $number('settings_fleetactions'), $enabled('settings_allylogo'),
                     $enabled('settings_esp'), $enabled('settings_wri'), $enabled('settings_bud'), $enabled('settings_mis'),
                     $vacation, $vacation ? time() + 172800 : 0, $leaving, $deleteAt, $userId]

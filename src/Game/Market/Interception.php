@@ -130,7 +130,7 @@ final class Interception
                 break;
             }
             $ownerId = (int) $fleet['fleet_owner'];
-            $owner = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$ownerId]) ?? [];
+            $owner = \Xmke\Xnova\Game\Player::withOfficers($ownerId) ?? [];
             $research = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$ownerId]) ?? [];
             $attackerUnits = FleetArray::decode($fleet['fleet_array'], GameData::elementsOfType(Element::TYPE_SHIP));
             $technology = CombatTechnology::fromPlayer($research, $owner)

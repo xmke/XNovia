@@ -52,9 +52,9 @@ final class MissileAttackController implements \Xmke\Xnova\Http\Controller
                 return false;
             }
             $debit = Database::query(
-                'UPDATE {{table}} SET interplanetary_missile = interplanetary_missile - ?
-         WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND planet_type = 1 AND destroyed = 0 AND silo >= 4 AND interplanetary_missile >= ?',
-                'planets', [$count, $planetrow['id'], $user['id'], $count]
+                'UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN_DEFENSE . ' SET interplanetary_missile = interplanetary_missile - ?
+         WHERE p.universe_id = {{universe}} AND p.id = ? AND id_owner = ? AND planet_type = 1 AND destroyed = 0 AND silo >= 4 AND interplanetary_missile >= ?',
+                '', [$count, $planetrow['id'], $user['id'], $count]
             );
             if ($debit->rowCount() !== 1) {
                 return false;

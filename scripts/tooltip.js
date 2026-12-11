@@ -96,7 +96,14 @@
         current = options;
         const target = element();
         target.style.width = options.width > 0 ? `${options.width}px` : '';
-        target.innerHTML = (options.caption !== '' ? `<div class="xn-tooltip-caption">${options.caption}</div>` : '') + html;
+        // The HTML comes from the page; the caption is text.
+        target.innerHTML = html;
+        if (options.caption !== '') {
+            const caption = document.createElement('div');
+            caption.className = 'xn-tooltip-caption';
+            caption.textContent = options.caption;
+            target.prepend(caption);
+        }
         target.hidden = false;
         place();
         if (options.timeout > 0) {
@@ -135,11 +142,19 @@
         return true;
     };
 
+    // place() reads the size of the box (a layout): at most once per frame, not once per event.
+    const following = () => current !== null && !current.sticky && box !== null && !box.hidden;
+    let frame = 0;
     document.addEventListener('mousemove', (event) => {
         pointer.x = event.pageX;
         pointer.y = event.pageY;
-        if (current !== null && !current.sticky && box !== null && !box.hidden) {
-            place();
+        if (frame === 0 && following()) {
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                if (following()) {
+                    place();
+                }
+            });
         }
     }, { passive: true });
 

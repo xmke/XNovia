@@ -21,6 +21,7 @@ function getStorageFaktor() {
 <input type="hidden" name="thisplanettype" value="{{this_planet_type}}" />
 <input type="hidden" name="planettype" value="{{planet_type}}" />
 <input type="hidden" name="speed" value="{{speed}}" />
+<input type="hidden" name="speedfactor" value="{{speed_factor}}" />
 <input type="hidden" name="usedfleet" value="{{used_fleet}}" />
 {{#each ships}}
 <input type="hidden" name="ship{{id}}" value="{{count}}" />

@@ -23,7 +23,7 @@
 		</center>
 	</td>
 	<td class="header">
-		<table style="width: 508px;" class="header" id="resources" padding-right="30" border="0" cellpadding="0" cellspacing="0">
+		<table style="width: 508px;" class="header" id="resources" data-planet="{{planet_id}}" data-resources="{{resources_state}}" padding-right="30" border="0" cellpadding="0" cellspacing="0">
 		<tbody>
 		<tr class="header">
 			<td class="header" align="center" width="140"><img src="{{skin_path}}images/metall.gif" border="0" height="22" width="42"></td>
@@ -40,10 +40,10 @@
 			<td class="header" align="center" width="140"><i><b><span style="color:#ffffff">{{Message}}</span></b></i></td>
 		</tr>
 		<tr class="header">
-			<td class="header" align="center" width="140">{{{metal}}}</td>
-			<td class="header" align="center" width="140">{{{crystal}}}</td>
-			<td class="header" align="center" width="140">{{{deuterium}}}</td>
-			<td class="header" align="center" width="140">{{{energy}}}</td>
+			<td class="header" align="center" width="140" data-resource="metal">{{{metal}}}</td>
+			<td class="header" align="center" width="140" data-resource="crystal">{{{crystal}}}</td>
+			<td class="header" align="center" width="140" data-resource="deuterium">{{{deuterium}}}</td>
+			<td class="header" align="center" width="140" data-resource="energy">{{{energy}}}</td>
 			<td class="header" align="center" width="140">{{#if new_messages}}<a href="index.php?page=messages">[ {{new_messages}} ]</a>{{/if}}{{^new_messages}}0{{/new_messages}}</td>
 		</tr>
 		</tbody>
@@ -54,3 +54,4 @@
 </table>
 </center>
 </div>
+<script src="scripts/resources.js?v={{asset_v}}" defer></script>

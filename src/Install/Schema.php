@@ -43,15 +43,20 @@ final class Schema
                 'statpoints' => $QryTableStatPoints,
                 'users' => $QryTableUsers,
                 'users_tech' => $QryTableUsersTech,
+                'users_rpg' => $QryTableUsersRpg,
+                'users_settings' => $QryTableUsersSettings,
+                'users_mnl' => $QryTableUsersMnl,
+                'planets_ships' => $QryTablePlanetsShips,
+                'planets_defense' => $QryTablePlanetsDefense,
                 'multi' => $QryTableMulti,
             ],
             'seed' => $QryInsertConfig,
             'triggers' => $QryTriggersUsers,
-            'foreignKey' => $QryFKUsersTech,
+            'foreignKeys' => $QryForeignKeys,
         ];
     }
 
-    public static function install(PDO $connection, string $prefix, array $tables, string $seedConfig, array $triggers, string $foreignKey): void
+    public static function install(PDO $connection, string $prefix, array $tables, string $seedConfig, array $triggers, array $foreignKeys): void
     {
         \Xmke\Xnova\Core\Config::forgetCache();
         if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
@@ -73,12 +78,9 @@ final class Schema
             $connection->exec(str_replace('{{table}}', $prefix . 'config', $seedConfig));
         }
 
-        $existing = $connection->prepare(
-            'SELECT TRIGGER_NAME FROM information_schema.TRIGGERS
-             WHERE TRIGGER_SCHEMA = DATABASE() AND EVENT_OBJECT_TABLE = ?'
-        );
-        $existing->execute([$prefix . 'users']);
-        $triggerNames = $existing->fetchAll(PDO::FETCH_COLUMN);
+        $triggerNames = $connection
+            ->query('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()')
+            ->fetchAll(PDO::FETCH_COLUMN);
         foreach ($triggers as $definition) {
             preg_match('/^CREATE TRIGGER `([a-z_]+)`/', $definition, $matches);
             $name = $matches[1];
@@ -95,9 +97,12 @@ final class Schema
              WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ?
                AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = 'FOREIGN KEY'"
         );
-        $constraint->execute([$prefix . 'users_tech', $prefix . 'users_tech_ibfk_1']);
-        if ($constraint->fetchColumn() === false) {
-            $connection->exec(str_replace('{{table}}', $prefix, $foreignKey));
+        foreach ($foreignKeys as $table => [$name, $definition]) {
+            $constraint->execute([$prefix . $table, str_replace('{{table}}', $prefix, $name)]);
+            if ($constraint->fetchColumn() === false) {
+                $connection->exec(str_replace('{{table}}', $prefix, $definition));
+            }
+            $constraint->closeCursor();
         }
         PointsSchema::install($connection, $prefix);
         BannedSchema::install($connection, $prefix);

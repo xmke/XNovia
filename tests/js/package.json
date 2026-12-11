@@ -1,0 +1,13 @@
+{
+  "name": "xnovia-js-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests of the browser scripts in scripts/ (node:test + jsdom).",
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=../../scripts/**"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0"
+  }
+}

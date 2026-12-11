@@ -36,7 +36,7 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
 
     	// Check that the player has a non-negative point balance.
     	if ($CurrentUser['rpg_points'] < 0) {
-    		Database::query('UPDATE {{table}} SET `rpg_points` = \'0\' WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUser['id']]);
+    		Database::query('UPDATE {{table}} SET `rpg_points` = 0 WHERE `player_id` = ?', 'users_rpg', [$CurrentUser['id']]);
     	}
 
     	// Officer recruitment
@@ -55,8 +55,8 @@ final class OfficersController implements \Xmke\Xnova\Http\Controller
     					$recruited = Database::transaction(static function () use ($officer, $CurrentUser, $Selected, $resource, $spyBonus, $computerBonus): bool {
     						$updated = Database::query(
     							"UPDATE {{table}} SET `rpg_points` = `rpg_points` - 1, {$officer} = {$officer} + 1
-    							 WHERE universe_id = {{universe}} AND `id` = ? AND `rpg_points` >= 1 AND {$officer} = ?",
-    							'users', [$CurrentUser['id'], (int) $CurrentUser[$resource[$Selected]]]
+    							 WHERE `player_id` = ? AND `rpg_points` >= 1 AND {$officer} = ?",
+    							'users_rpg', [$CurrentUser['id'], (int) $CurrentUser[$resource[$Selected]]]
     						);
     						if ($updated->rowCount() !== 1) {
     							return false;

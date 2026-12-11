@@ -26,8 +26,9 @@ final class CurrentUser
         }
         // Technologies are joined in so that no page needs a second query for them.
         $light = \Xmke\Xnova\Http\Kernel::route()?->light ?? false;
-        $fields = $light ? 'u.id, u.account_id, u.username, u.authlevel, u.banned, u.banned_until, u.lang' : 'u.*, t.*';
-        $techJoin = $light ? '' : ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = {{universe}}';
+        // Officers and settings too (one primary key lookup per table).
+        $fields = $light ? 'u.id, u.account_id, u.username, u.authlevel, u.banned, u.banned_until, u.lang' : 'u.*, t.*, ur.*, us.*';
+        $techJoin = $light ? '' : ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = {{universe}}' . \Xmke\Xnova\Game\Player::JOIN;
         $userData = Database::fetch(
             "SELECT {$fields} FROM {{table}}users AS u{$techJoin} WHERE u.account_id = ? AND u.universe_id = {{universe}}",
             '', [$account['id']]

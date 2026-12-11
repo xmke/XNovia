@@ -43,6 +43,8 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         $TitleColor    = array (0 => '#FFFF00', 1 => '#FF6699', 2 => '#FF3300', 3 => '#FF9900', 4 => '#773399', 5 => '#009933', 15 => '#030070', 99 => '#007070', 100 => '#ABABAB', 97 => '#666666');
         $BackGndColor  = array (0 => '#663366', 1 => '#336666', 2 => '#000099', 3 => '#666666', 4 => '#999999', 5 => '#999999', 15 => '#999999', 99 => '#999999', 100 => '#999999', 97 => '#999999');
 
+        // Unread counters per type (users_mnl): read by this page only.
+        $user += Database::fetch('SELECT * FROM {{table}} WHERE player_id = ?', 'users_mnl', [$user['id']]) ?? [];
         foreach($MessageType as $MessType){
         	$WaitingMess[$MessType] = $user[$messfields[$MessType]];
         	$TotalMess[$MessType] = 0;
@@ -172,21 +174,19 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
         						$SubUpdateQry .= Database::identifier($messfields[$MessType]) . " = 0, ";
         					}
         				}
-        				$QryUpdateUser  = "UPDATE {{table}} SET ";
-        				$QryUpdateUser .= $SubUpdateQry;
-        				$QryUpdateUser .= "`id` = ? ";
-        				$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-        				$QryUpdateUser .= "`id` = ?;";
-        				Database::query($QryUpdateUser, 'users', [$user['id'], $user['id']]);
+        				// Counters of users_mnl and their total (new_message) of users.
+        				$QryUpdateUser  = "UPDATE {{table}}users AS u JOIN {{table}}users_mnl AS um ON um.player_id = u.id SET ";
+        				$QryUpdateUser .= rtrim($SubUpdateQry, ', ');
+        				$QryUpdateUser .= " WHERE u.universe_id = {{universe}} AND u.id = ?";
+        				Database::query($QryUpdateUser, '', [$user['id']]);
         			} else {
         				$UserMessages       = Database::query('SELECT message_id, message_time, message_from, message_subject, message_type, message_sender, message_text FROM {{table}} WHERE universe_id = {{universe}} AND `message_owner` = ? AND `message_type` = ? ORDER BY `message_time` DESC;', 'messages', [$user['id'], $MessCategory]);
         				if ($WaitingMess[$MessCategory] <> '') {
-        					$QryUpdateUser  = "UPDATE {{table}} SET ";
+        					$QryUpdateUser  = "UPDATE {{table}}users AS u JOIN {{table}}users_mnl AS um ON um.player_id = u.id SET ";
         					$QryUpdateUser .= Database::identifier($messfields[$MessCategory]) . " = 0, ";
         					$QryUpdateUser .= Database::identifier($messfields[100]) . ' = GREATEST(0, ' . Database::identifier($messfields[100]) . ' - ?) ';
-        					$QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-        					$QryUpdateUser .= "`id` = ?;";
-        					Database::query($QryUpdateUser, 'users', [$WaitingMess[$MessCategory], $user['id']]);
+        					$QryUpdateUser .= "WHERE u.universe_id = {{universe}} AND u.id = ?";
+        					Database::query($QryUpdateUser, '', [$WaitingMess[$MessCategory], $user['id']]);
         				}
         			}
         			$messages = [];

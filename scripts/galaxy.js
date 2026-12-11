@@ -10,7 +10,15 @@
 
     const script = document.currentScript;
     const token = script?.dataset.token || document.querySelector('meta[name="fleet-csrf"]')?.content || '';
-    const origin = { galaxy: 1, system: 1, planet: 1, type: 1, ...JSON.parse(script?.dataset.origin || '{}') };
+    // A malformed data-origin must not stop the page: the defaults are used.
+    const parsed = (() => {
+        try {
+            return JSON.parse(script?.dataset.origin || '{}');
+        } catch {
+            return {};
+        }
+    })();
+    const origin = { galaxy: 1, system: 1, planet: 1, type: 1, ...parsed };
 
     window.galaxy_submit = (value) => {
         document.getElementById('auto').name = value;

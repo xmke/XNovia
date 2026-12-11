@@ -4,6 +4,7 @@ namespace Xmke\Xnova\Game;
 
 use Xmke\Xnova\Core\Database;
 use PDO;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
 
 /**
  * Shipyard queue of a planet (ships and defenses): what can be built and the
@@ -76,35 +77,38 @@ final class Shipyard
 
     public function save()
     {
-        global $reslist, $resource;
+        global $resource;
 
         $this->_queue = array_values($this->_queue);
         $this->_currentPlanet['b_hangar_id'] = $this->_queue === [] ? '' : serialize($this->_queue);
 
-        $sql = "UPDATE {{table}} AS planet SET ";
+        // Only the units completed since the last save are written: the ships and defenses
+        // tables are joined only when the queue delivered some (Planet\PlanetUnits).
+        $columns = [];
+        $set = '';
         $parameters = [];
-
-        $fieldList = array_merge($reslist[Element::TYPE_SHIP], $reslist[Element::TYPE_DEFENSE]);
-        foreach ($fieldList as $field) {
-            $column = $resource[$field];
-            $sql .= "`{$column}`=?,";
-            $parameters[] = $this->_currentPlanet[$column];
+        foreach (array_keys($this->_built) as $element) {
+            $column = $resource[$element];
+            $columns[] = $column;
+            $set .= Database::identifier($column) . ' = ?, ';
+            $parameters[] = (string) $this->_currentPlanet[$column];
         }
 
         foreach ($this->_resourcesTypes as $field) {
-            $sql .= "`{$field}`=?,";
+            $set .= "`{$field}` = ?, ";
             $parameters[] = $this->_currentPlanet[$field];
         }
 
-$sql .=<<<SQL_EOF
+        $sql = 'UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $set . <<<SQL_EOF
   b_hangar_id = ?,
   b_hangar    = ?,
   last_update    = ?
-  WHERE planet.universe_id = {{universe}} AND planet.id=? AND b_hangar_id <=> ? AND b_hangar <=> ?
+  WHERE p.universe_id = {{universe}} AND p.id = ? AND b_hangar_id <=> ? AND b_hangar <=> ?
   /*save*/
 SQL_EOF;
         $this->_currentPlanet['b_hangar'] = $this->_start;
-        $saved = Database::query($sql, 'planets', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart])->rowCount() === 1;
+        // A joined update counts the rows changed in each table.
+        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart])->rowCount() > 0;
         // Units completed by another request at the same time are not counted twice.
         if ($saved && $this->_built !== []) {
             (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($this->_built)->apply((int) $this->_currentPlanet['id_owner']);

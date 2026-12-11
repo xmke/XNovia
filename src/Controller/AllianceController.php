@@ -435,8 +435,12 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         				$names[] = $u['username'];
         			}
 
-        			Database::query('UPDATE {{table}} SET `new_message`=new_message+1 WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
-        			Database::query('UPDATE {{table}} SET `mnl_alliance`=mnl_alliance+1 WHERE universe_id = {{universe}} AND ally_id=? AND ally_rank_id=?', "users", [$user['ally_id'], $_POST['r']]);
+        			Database::query(
+        				'UPDATE {{table}}users AS u JOIN {{table}}users_mnl AS um ON um.player_id = u.id
+        				 SET u.new_message = u.new_message + 1, um.mnl_alliance = um.mnl_alliance + 1
+        				 WHERE u.universe_id = {{universe}} AND u.ally_id = ? AND u.ally_rank_id = ?',
+        				'', [$user['ally_id'], $_POST['r']]
+        			);
         			/* Confirmation listing the recipients. */
         			$page = MessageBox::form($lang['Circular_sended'], Template::render('alliance_circular_recipients', ['ally_circular_recipients' => $lang['ally_circular_recipients'], 'names' => $names]), "index.php?page=alliance", $lang['Ok'], true);
         			Page::display($page, $lang['Send_circular_mail']);
