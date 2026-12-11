@@ -23,17 +23,17 @@
 		</table>
 		<div class="lobby-panel-actions"><a class="lobby-btn" href="index.php?page=lobby/universes&mode=new">+ {{lobby_new_universe}}</a></div>
 	</section>
-	{{#with editing}}
+	{{#if editing}}
 	<div class="lobby-panels">
 		<form class="lobby-panel" action="index.php?page=lobby/universes" method="post" accept-charset="UTF-8">
 			<input type="hidden" name="id" value="{{id}}">
-			<div class="lobby-strip">{{#if is_new}}{{../lobby_new_universe}}{{/if}}{{^is_new}}{{../lobby_edit}} : {{name}}{{/is_new}}</div>
+			<div class="lobby-strip">{{#if is_new}}{{lobby_new_universe}}{{/if}}{{^is_new}}{{lobby_edit}} : {{name}}{{/is_new}}</div>
 			<div class="lobby-panel-body">
 				{{#if error}}<p class="lobby-alert"><b>{{error}}</b></p>{{/if}}
-				{{#if archived}}<p class="lobby-warn">{{../lobby_archived_readonly}}</p>{{/if}}
-				<label class="lobby-field"><span>{{../lobby_universe_name}}</span><input name="name" value="{{name}}" maxlength="64" required></label>
-				<label class="lobby-field"><span>{{../lobby_opens_at}}</span><input name="opens_at" type="datetime-local" value="{{opens_at}}"></label>
-				<label class="lobby-field"><span>{{../lobby_registration_open}}</span><span><input name="registration_open" type="checkbox"{{#if registration_open}} checked{{/if}}></span></label>
+				{{#if archived}}<p class="lobby-warn">{{lobby_archived_readonly}}</p>{{/if}}
+				<label class="lobby-field"><span>{{lobby_universe_name}}</span><input name="name" value="{{name}}" maxlength="64" required></label>
+				<label class="lobby-field"><span>{{lobby_opens_at}}</span><input name="opens_at" type="datetime-local" value="{{opens_at}}"></label>
+				<label class="lobby-field"><span>{{lobby_registration_open}}</span><span><input name="registration_open" type="checkbox"{{#if registration_open}} checked{{/if}}></span></label>
 				<h3 class="lobby-group-title">{{general_title}}</h3>
 				{{#each fields}}
 				<label class="lobby-field"><span>{{label}}</span>{{#if switch}}<span><input name="{{name}}" type="checkbox"{{#if checked}} checked{{/if}}></span>{{/if}}{{^switch}}<input name="{{name}}" type="number" min="{{min}}" max="{{max}}" value="{{value}}" required>{{/switch}}</label>
@@ -48,20 +48,20 @@
 				</details>
 				{{/each}}
 			</div>
-			{{^archived}}<div class="lobby-panel-actions"><input class="lobby-btn" type="submit" value="{{../lobby_save}}"></div>{{/archived}}
+			{{^archived}}<div class="lobby-panel-actions"><input class="lobby-btn" type="submit" value="{{lobby_save}}"></div>{{/archived}}
 		</form>
 		{{^is_new}}{{^archived}}
 		<form class="lobby-panel is-danger" action="index.php?page=lobby/universes" method="post">
 			<input type="hidden" name="id" value="{{id}}">
 			<input type="hidden" name="action" value="archive">
-			<div class="lobby-strip">{{../lobby_archive}}</div>
+			<div class="lobby-strip">{{lobby_archive}}</div>
 			<div class="lobby-panel-body">
-				<p class="lobby-warn">{{../lobby_archive_warning}}</p>
-				<label class="lobby-check"><input name="confirm" type="checkbox"> {{../lobby_archive_confirm}}</label>
+				<p class="lobby-warn">{{lobby_archive_warning}}</p>
+				<label class="lobby-check"><input name="confirm" type="checkbox"> {{lobby_archive_confirm}}</label>
 			</div>
-			<div class="lobby-panel-actions"><input class="lobby-btn is-danger" type="submit" value="{{../lobby_archive}}"></div>
+			<div class="lobby-panel-actions"><input class="lobby-btn is-danger" type="submit" value="{{lobby_archive}}"></div>
 		</form>
 		{{/archived}}{{/is_new}}
 	</div>
-	{{/with}}
+	{{/if}}
 </div>
