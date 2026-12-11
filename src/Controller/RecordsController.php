@@ -14,11 +14,17 @@ use Xmke\Xnova\Game\Planet\PlanetUnits;
 
 final class RecordsController implements \Xmke\Xnova\Http\Controller
 {
+    /** Rendered records of one universe in one language (the page holds player names and translated text). */
+    public static function cacheFile(int $universe, string $language): string
+    {
+        return ROOT_PATH . 'cache/records-' . $universe . '-' . $language . '.json';
+    }
+
     public function handle(): void
     {
         global $lang, $resource;
 
-        $cacheFile = ROOT_PATH . 'cache/' . 'records.json';
+        $cacheFile = self::cacheFile(\Xmke\Xnova\Core\Universe::id(), Language::current());
         $timeDelay = 21600; // 21600s = 6h
         Language::load('records');
 

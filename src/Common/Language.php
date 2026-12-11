@@ -90,7 +90,7 @@ class Language
         if (is_readable($fallback)) {
             require_once $fallback;
         }
-        $localized = $directory . self::resolve($user['lang'] ?? \Xmke\Xnova\Lobby\Account::current()['lang'] ?? null) . '/' . $file . $extension;
+        $localized = $directory . self::current() . '/' . $file . $extension;
         if ($localized !== $fallback && is_readable($localized)) {
             require_once $localized;
         }
@@ -120,6 +120,13 @@ class Language
             }
         }
         return $lang;
+    }
+
+    /** Language of the request: the player's (universe), else the lobby account's, else the server's. */
+    public static function current(): string
+    {
+        global $user;
+        return self::resolve($user['lang'] ?? \Xmke\Xnova\Lobby\Account::current()['lang'] ?? null);
     }
 
     public static function resolve(mixed $code): string
