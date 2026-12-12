@@ -61,7 +61,7 @@ final class Kernel
         self::$route = $route;
         self::$routeName = $name;
         self::boot($route);
-        (new $route->controller())->handle();
+        (new $route->controller())->{$route->action}();
     }
 
     /** URL of a page of the game, e.g. Kernel::url('buildings', ['mode' => 'research']). */

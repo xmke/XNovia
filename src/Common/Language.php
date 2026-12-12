@@ -77,6 +77,14 @@ class Language
      * Load a language file (e.g. "overview", "admin/interface") into the global $lang:
      * the default language first, then the player's language over it.
      */
+    /** Loads several language files (.mo) in this order. */
+    public static function loadAll(string ...$files): void
+    {
+        foreach ($files as $file) {
+            self::load($file);
+        }
+    }
+
     public static function load(string $file, string $extension = '.mo'): void
     {
         global $lang, $user;

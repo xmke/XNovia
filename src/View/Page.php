@@ -92,6 +92,18 @@ final class Page
         self::display(Template::render('admin/message_body', ['tone' => $tone, 'is_' . $tone => true, 'title' => $title, 'mes' => $message]), $title, false, true);
     }
 
+    /**
+     * Stops a page opened by a staff member below $level ($admin: answer in the administration frame).
+     */
+    public static function requireLevel(int $level, bool $admin = false): void
+    {
+        global $user, $lang;
+
+        if ((int) ($user['authlevel'] ?? LEVEL_PLAYER) < $level) {
+            $admin ? self::adminMessage($lang['sys_noalloaw'], $lang['sys_noaccess']) : self::message($lang['sys_noalloaw'], $lang['sys_noaccess']);
+        }
+    }
+
     /** Administration page opened by a staff member: shown in the administration frame. */
     private static function isAdminRoute(): bool
     {

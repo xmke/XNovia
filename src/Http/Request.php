@@ -45,4 +45,18 @@ final class Request
             default => $_POST[$name] ?? $_GET[$name] ?? null,
         };
     }
+
+    /** Ends the request with this HTTP status. */
+    public static function abort(int $status): never
+    {
+        http_response_code($status);
+        exit;
+    }
+
+    /** Sends the browser to $url (303 See Other: after a form, the page is reloaded with GET). */
+    public static function redirect(string $url): never
+    {
+        header('Location: ' . $url, true, 303);
+        exit;
+    }
 }
