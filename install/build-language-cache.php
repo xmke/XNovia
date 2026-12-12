@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 /**
  * Compiles every language catalog (language/<code>/*.json) to PHP in cache/language/, served by
- * OPcache (see Common\LanguageCache). The Docker entrypoint runs it at every start, after emptying
- * the folder; on other servers, run it after an update (requests otherwise compile the catalogs
- * they need).
+ * OPcache (see Common\LanguageCache). install/build-cache.php does it too, with the templates:
+ * prefer that one after an update (requests otherwise compile what they need).
  *
  *   php install/build-language-cache.php     exit code 0 built, 1 failed
  */

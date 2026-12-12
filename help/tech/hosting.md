@@ -81,6 +81,13 @@ itself is never rewritten.
 | `memory_limit` | 128M is enough; the statistics rebuild of a large universe may need 256M |
 | `max_execution_time` | 30 s for web requests; the CLI has no limit |
 | `opcache.enable` | `1` |
+| `opcache.validate_timestamps` | `0` in production: no file is checked at each request (hard disks especially); then run `php install/build-cache.php` and restart PHP after every update |
+| `opcache.enable_file_override` | `1` with `validate_timestamps=0`: `is_file()` of a compiled template or catalog is answered from memory |
+| `realpath_cache_ttl` | `600` or more |
+| `session.save_path` | On a hard disk, a tmpfs folder (`/dev/shm/xnovia-sessions`, created at boot with mode `1733`): sessions are then kept in memory |
+
+On a hard disk, see also the measurements and settings of the Docker images in
+[docker.md](docker.md#hard-disks): the same settings apply to any server.
 
 ## HTTPS and cookies
 
@@ -114,10 +121,11 @@ None is required: fleets, queues and production are resolved by page requests. O
   language catalogs compiled to PHP in `cache/language`, settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
   the application changes the config table: after changing settings by hand in the database,
   delete `cache/config-*.json` on every server.
-* Translation catalogs are compiled to PHP in `cache/language/` (served by OPcache) by
-  `php install/build-language-cache.php`, or by the first request that needs one. With
-  `opcache.validate_timestamps=0`, run that script (or *Administration → Clear the template cache*)
-  after every update, otherwise the old texts stay in use. During a rolling deploy, each instance needs the matching PHP code, catalogs, templates
+* Templates and translation catalogs are compiled to PHP in `cache/templates/` and
+  `cache/language/` (served by OPcache) by `php install/build-cache.php`, or by the first request
+  that needs one. With `opcache.validate_timestamps=0`, run that script (or *Administration → Clear
+  the template cache*) after every update and restart PHP, otherwise the old texts, templates and
+  script versions (`cache/compiled/`) stay in use. During a rolling deploy, each instance needs the matching PHP code, catalogs, templates
   and browser scripts from its own release. Keep `language/` private on all nodes.
 * Each request opens its own connection to the database server. When the database is reached over
   TCP (another host or container), every closed connection keeps a local port for about 60 seconds

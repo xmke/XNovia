@@ -39,8 +39,16 @@ services:
       # Backup taken at start when the new image brings database migrations ("" disables it).
       XNOVIA_BACKUP_DIR: ${XNOVIA_BACKUP_DIR-/var/backups/xnovia}
     volumes:
-      - cache:/var/www/html/cache
       - backups:/var/backups/xnovia
+    # In memory, not on the disk: the caches (compiled templates and catalogs, settings), rebuilt
+    # at every start anyway, and the PHP sessions (an empty folder at start signs the players
+    # in again from their remember-me cookie). Hard disks then only serve the database.
+    tmpfs:
+      - /var/www/html/cache:uid=33,gid=33,mode=0770,size=128m
+      - /var/lib/php/sessions:mode=1733,size=128m
+    logging: &logging
+      # Binary, compressed and rotated container logs (json-file grows without limit).
+      driver: local
     # Each request opens its own database connection; a closed one keeps its local port ~60 s.
     # The default port range runs out beyond ~470 requests/s (see help/tech/hosting.md).
     sysctls:
@@ -67,6 +75,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${XNOVIA_DB_ROOT_PASSWORD:?set XNOVIA_DB_ROOT_PASSWORD in .env}
     volumes:
       - db:/var/lib/mysql
+    logging: *logging
     healthcheck:
       # mariadb-admin in MariaDB images, mysqladmin in MySQL images.
       test: ["CMD-SHELL", "$$(command -v mariadb-admin || command -v mysqladmin) ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
@@ -75,6 +84,5 @@ services:
       retries: 30
 
 volumes:
-  cache:
   db:
   backups:

@@ -20,15 +20,16 @@ Requirements: Docker Engine 24+ with Compose v2.24+ (Docker Desktop on Windows/m
 
 The web installer only answers requests from the server itself, which a browser outside the
 container is not. The image therefore installs itself at every start. The entrypoint first checks the
-folders PHP writes (`cache/`, `cache/templates/`, `cache/admin/`, `cache/language/`, `config/`): it creates the missing
-ones and gives them to `www-data` (mode `u+rwX,g+rwX,o-rwx`), because the `cache` volume keeps the
-folders and owners of the image that created it. A container started with `--user` cannot repair
+folders PHP writes (`cache/`, `cache/templates/`, `cache/admin/`, `cache/language/`, `cache/compiled/`, `config/`): it creates the missing
+ones and gives them to `www-data` (mode `u+rwX,g+rwX,o-rwx`), because a `cache` volume or bind mount keeps the
+folders and owners of the image that created it (`compose.yaml` mounts a tmpfs instead). A container started with `--user` cannot repair
 them: it only reports them in the logs. Then `php install/cli.php`:
 
-1. empties the caches left by the previous image: minified templates (`cache/*.tpl.cache`),
-   templates compiled to PHP by LightnCandy (`cache/templates/*.php`), language catalogs compiled
-   to PHP (`cache/language/`) and settings, then compiles the catalogs of the image again
-   (`php install/build-language-cache.php`, as `www-data`). This runs at every start, so every
+1. empties the caches left by the previous image: templates compiled to PHP by LightnCandy
+   (`cache/templates/*.php`), language catalogs compiled to PHP (`cache/language/`), values
+   computed from the game files (`cache/compiled/`), settings and the minified templates of older
+   versions (`cache/*.tpl.cache`), then compiles every template and catalog of the image again
+   (`php install/build-cache.php`, as `www-data`), so that no request compiles anything. This runs at every start, so every
    update of the container starts with fresh caches. Then writes
    `config/config.php` from the `XNOVIA_DB_*` variables;
 2. waits for the database (`XNOVIA_DB_WAIT` seconds, 60 by default, 90 in `compose.yaml`);
@@ -267,7 +268,7 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Logs (PHP errors included) | `docker compose logs -f app` |
 | Shell in the game container | `docker compose exec -u www-data app sh` |
 | Rebuild the points | `docker compose exec -u www-data app php index.php page=admin/statbuilder` |
-| Clear the caches | `docker compose exec app sh -c 'rm -f /var/www/html/cache/*.cache /var/www/html/cache/admin/*.cache /var/www/html/cache/config*.json /var/www/html/cache/templates/*.php && su -s /bin/sh www-data -c "php install/build-language-cache.php"'` (also done at every start) |
+| Clear the caches | `docker compose restart app` (the entrypoint empties and rebuilds them at every start; OPcache keeps the compiled files it holds until PHP restarts) |
 | Check and repair the permissions | `docker compose exec app xnovia-entrypoint --permissions` (same folders as the Health page of the administration) |
 | Back up the bundled database (MySQL or MariaDB) | `docker compose exec db sh -c '$(command -v mariadb-dump \|\| command -v mysqldump) --single-transaction --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > xnovia.sql` |
 | Restore it | `docker compose exec -T db sh -c '$(command -v mariadb \|\| command -v mysql) -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < xnovia.sql` |
@@ -275,12 +276,37 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Versions and migrations | `docker compose exec -u www-data app php install/cli.php --status` |
 | Pay the stock exchange closes now | `docker compose exec -u www-data app php install/stock-exchange.php` |
 | Back up now | `docker compose exec -u www-data app php -d disable_functions= install/backup.php /var/backups/xnovia` (the images disable `proc_open` and the other command functions for PHP) |
-| Stop / remove | `docker compose down` (add `-v` only for intentional permanent removal of the database, backups and cache volumes). |
+| Stop / remove | `docker compose down` (add `-v` only for intentional permanent removal of the database and backups volumes). |
 
-Volumes: `db` holds the bundled database files, `backups` the automatic backups, `cache` the
-template and settings cache (emptied at each start, its permissions repaired). The configuration file is rewritten from the environment at every start, so it needs no
-volume. The localization cache lives in each PHP request or CLI run. Deleting containers or
-the disposable cache volume requires no translation export or rebuild.
+Volumes: `db` holds the bundled database files, `backups` the automatic backups. The configuration file is rewritten from the environment at every start, so it needs no
+volume. `cache/` (compiled templates and catalogs, settings) and the PHP sessions
+(`/var/lib/php/sessions`) are tmpfs mounts, in memory: both are rebuilt at every start (players
+are signed in again by their remember-me cookie), and the disk only serves the database. Without
+`compose.yaml` (`docker run`), add `--tmpfs /var/www/html/cache:uid=33,gid=33,mode=0770
+--tmpfs /var/lib/php/sessions:mode=1733` for the same result; they are ordinary folders of the
+container otherwise.
+
+## Hard disks
+The images are tuned so that a page reads nothing from the disk but the PHP session. Measured
+with `strace` on the Apache image: about 27 file system calls per page against 200 to 340 before
+(the rest is Apache's own lookup of `index.php`, the settings cache and the database host name):
+* OPcache never checks the PHP files (`opcache.validate_timestamps=0`) and answers
+  `is_file()`/`file_exists()` for the scripts it holds (`opcache.enable_file_override=1`);
+  templates and catalogs are compiled to PHP files at start (`install/build-cache.php`), and the
+  values computed from the game files (version of the scripts and styles, list of languages) are
+  kept in `cache/compiled/` (`Common\CompiledFile`). Paths are resolved once per PHP process
+  (`realpath_cache_ttl`).
+* Composer's class map is authoritative: no file lookup to find a class.
+* Apache reads `.htaccess` once at start as part of its configuration (`AllowOverride None`);
+  nginx keeps the static files it opened (`open_file_cache`); both let browsers keep static files
+  7 days.
+* A session is written only by the requests that change it; the activity date is recorded once a
+  minute (`Security\Session::TOUCH`), and never as a bare date update of the file.
+* Container logs use the `local` driver (compressed, rotated) instead of `json-file`.
+* The database is the remaining disk user. MySQL writes its log at every commit
+  (`innodb_flush_log_at_trx_commit=1`): on a hard disk, `--innodb-flush-log-at-trx-commit=2
+  --sync-binlog=0` in the `command` of the `db` service makes commits much faster, at the price
+  of losing up to one second of transactions if the host crashes (not if only MySQL stops).
 
 ## Notes
 
@@ -291,5 +317,5 @@ the disposable cache volume requires no translation export or rebuild.
 * **Code changes**: OPcache does not check file timestamps in the images; rebuild the image (or
   restart the container) after changing PHP files. For development, use the PHP built-in server or
   XAMPP instead (see [development.md](development.md)).
-* The images run PHP as `www-data`; only `cache/` (with `cache/templates/`, `cache/admin/` and `cache/language/`) and
+* The images run PHP as `www-data`; only `cache/` (with `cache/templates/`, `cache/admin/`, `cache/language/` and `cache/compiled/`) and
   `config/` are writable, checked and repaired at every start.

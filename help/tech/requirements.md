@@ -62,5 +62,5 @@ Any current browser with JavaScript enabled. The client scripts are plain ES2017
 
 | Path | Why |
 |---|---|
-| `cache/` | Minified templates (`*.tpl.cache`) and the game settings cache `config.json`. |
+| `cache/` | Compiled templates and language catalogs, the game settings cache (`config-<universe>.json`) and values computed from the game files (`compiled/`). |
 | `config/` | Written once by the installer (`config/config.php`). Can be made read-only afterwards. |

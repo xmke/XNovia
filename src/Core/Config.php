@@ -41,7 +41,9 @@ final class Config
     {
         if (!isset(self::$values[$universe])) {
             $file = self::cacheFile($universe);
-            $cached = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
+            // One read, no stat before it: the file is missing only after a change of the settings.
+            $json = @file_get_contents($file);
+            $cached = $json !== false ? json_decode($json, true) : null;
             if (is_array($cached)) {
                 self::$values[$universe] = $cached;
             } else {
@@ -98,7 +100,9 @@ final class Config
     public static function exists(): bool
     {
         $file = self::path();
-        return is_file($file) && filesize($file) > 0;
+        // A script OPcache holds was included, hence not empty: no stat at every request.
+        return (function_exists('opcache_is_script_cached') && @opcache_is_script_cached($file))
+            || (is_file($file) && filesize($file) > 0);
     }
 
     /** @return array<string, mixed> installation settings */

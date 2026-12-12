@@ -78,7 +78,7 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         // Cache folders.
         $cacheDir = ROOT_PATH . 'cache';
         $cache = [];
-        foreach (['' => 'cache/', '/templates' => 'cache/templates/', '/admin' => 'cache/admin/', '/language' => 'cache/language/'] as $sub => $label) {
+        foreach (['' => 'cache/', '/templates' => 'cache/templates/', '/admin' => 'cache/admin/', '/language' => 'cache/language/', '/compiled' => 'cache/compiled/'] as $sub => $label) {
             [$files, $bytes] = self::folder($cacheDir . $sub, $sub === '/language');
             $cache[] = ['path' => $label, 'files' => Format::number($files), 'size' => self::bytes($bytes), 'writable' => is_dir($cacheDir . $sub) && is_writable($cacheDir . $sub)];
         }

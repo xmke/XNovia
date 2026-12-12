@@ -72,7 +72,7 @@ or use *Administration → Statistics* in the browser.
 
 | Cache | Clear it when | How |
 |---|---|---|
-| `cache/*.tpl.cache` | A template was edited and the change does not show | Rebuilt automatically when the template is newer; otherwise delete the files or use the template cache tool |
+| `cache/templates/` | A template was edited and the change does not show | Rebuilt automatically when the template is newer and OPcache checks timestamps; otherwise run `php install/build-cache.php` or use the template cache tool |
 | `cache/config.json` | The `config` table was edited by hand | Delete the file |
 | ICU translation catalogs | After a catalog edit | Reload the page or start a new CLI run. A running command uses its in-memory copy. |
 | Browser cache of scripts and styles | Never needed | `{{asset_v}}` adds the file modification time to every URL |

@@ -31,20 +31,20 @@ class Language
     public static function available(): array
     {
         static $available;
-        if ($available !== null) {
-            return $available;
-        }
-        $available = [];
-        foreach (glob(dirname(__DIR__, 2) . '/language/*', GLOB_ONLYDIR) ?: [] as $directory) {
-            $code = basename($directory);
-            if (!preg_match('~^[a-z]{2,3}$~D', $code) || !is_readable("{$directory}/lang_info.cfg") || !is_readable("{$directory}/options.json")) {
-                continue;
+        // Asked by every request: the folder is listed once per deployment when it cannot change (CompiledFile).
+        return $available ??= CompiledFile::remember('languages', static function (): array {
+            $available = [];
+            foreach (glob(dirname(__DIR__, 2) . '/language/*', GLOB_ONLYDIR) ?: [] as $directory) {
+                $code = basename($directory);
+                if (!preg_match('~^[a-z]{2,3}$~D', $code) || !is_readable("{$directory}/lang_info.cfg") || !is_readable("{$directory}/options.json")) {
+                    continue;
+                }
+                $langInfos = [];
+                include "{$directory}/lang_info.cfg";
+                $available[$code] = is_string($langInfos['NAME'] ?? null) ? $langInfos['NAME'] : strtoupper($code);
             }
-            $langInfos = [];
-            include "{$directory}/lang_info.cfg";
-            $available[$code] = is_string($langInfos['NAME'] ?? null) ? $langInfos['NAME'] : strtoupper($code);
-        }
-        return $available;
+            return $available;
+        });
     }
 
     /**
@@ -128,11 +128,12 @@ class Language
         $name = "{$language}/{$file}";
         if (!isset($catalogs[$name])) {
             $path = dirname(__DIR__, 2) . "/language/{$name}.json";
-            $catalogs[$name] = LanguageCache::read($name, $path) ?? [];
-            if ($catalogs[$name] === [] && is_file($path)) {
-                $catalogs[$name] = self::decode($name, $path);
-                LanguageCache::write($name, $catalogs[$name]);
+            $messages = LanguageCache::read($name, $path);
+            if ($messages === null && is_file($path)) {
+                $messages = self::decode($name, $path);
+                LanguageCache::write($name, $messages);
             }
+            $catalogs[$name] = $messages ?? [];
         }
         return $catalogs[$name];
     }

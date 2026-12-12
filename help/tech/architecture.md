@@ -80,7 +80,7 @@ a page:
 | `language/{en,fr,it}` | UTF-8 JSON catalogs with ICU MessageFormat strings. |
 | `scripts/` | Browser scripts (vanilla JavaScript, no build step). |
 | `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; the skin in use is the folder named by `DEFAULT_SKINPATH` (`skins/epicblue/`, see [development.md](development.md#skin)). |
-| `cache/` | Minified template cache and `config.json`; must be writable by the web server. |
+| `cache/` | Compiled templates and catalogs, settings cache, values computed from the game files (`cache/compiled/`); must be writable by the web server. |
 | `config/config.php` | Database settings written by the installer (denied to web clients). |
 
 ## Main building blocks
@@ -99,12 +99,13 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
 
 ### Views
 
-* Templates are Handlebars files read by `View\Template::get()`, which stores a minified copy
-  (`View\HtmlMinifier`) in `cache/<name>.tpl.cache` and rebuilds it when the source file is newer. Define
-  `NO_TEMPLATE_CACHE` to bypass the cache for a page (used by the work-in-progress `galaxy2` page).
-  LightnCandy compiles each template once to a PHP closure kept in `cache/templates` (file name =
-  hash of the minified source and of the compilation settings), so OPcache serves it instead of a
-  compilation per request; a renderer is reused by every later render of the same request. Without a
+* Templates are Handlebars files read by `View\Template::get()`, minified (`View\HtmlMinifier`) and
+  compiled once by LightnCandy to a PHP closure kept in `cache/templates` (file name = hash of the
+  minified source and of the compilation settings); `cache/templates/<name>.v<version>.php` maps a
+  template name to its minified source and closure, rebuilt when the source file is newer (only
+  checked when OPcache checks timestamps). OPcache serves both, so a page neither reads nor compiles
+  a template. Define `NO_TEMPLATE_CACHE` to bypass the cache for a page (used by the
+  work-in-progress `galaxy2` page); a renderer is reused by every later render of the same request. Without a
   writable folder templates are compiled on each request. Templates read names from the current
   context only (no Mustache lookup through the enclosing contexts) and say what each block does
   (`{{#if}}`, `{{#each}}`, `{{#with}}`): see [development.md](development.md#templates).
