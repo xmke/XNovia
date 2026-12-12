@@ -29,9 +29,6 @@ final class ConstructionPages
         global $lang, $resource, $reslist, $game_config;
 
         PlanetFields::refresh( $CurrentPlanet );
-        // The queue and the player are saved only when this page changed them.
-        $QueueBefore = [(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']];
-        $XpBefore    = $CurrentUser['xp_miner'];
 
         // Available buildings by planet type.
         $Allowed['1'] = array(  1,  2,  3,  4, 12, 14, 15, 21, 22, 23, 24, 31, 33, 34, 44);
@@ -67,43 +64,46 @@ final class ConstructionPages
                 $bDoItNow = true;
             }
             if ($bDoItNow == true) {
-                switch($TheCommand){
-                    case 'cancel':
-                        // Cancel the first building of the queue
-                        BuildingQueue::cancel( $CurrentPlanet, $CurrentUser );
-                        break;
-                    case 'remove':
-                        // Remove a queue entry (not the first one)
-
-                        BuildingQueue::remove( $CurrentPlanet, $CurrentUser, $ListID );
-                        break;
-                    case 'insert':
-                        // Add an item to the queue.
-                        BuildingQueue::add( $CurrentPlanet, $CurrentUser, $Element, true );
-                        break;
-                    case 'destroy':
-                        // Tear down a building already present on the planet
-                        BuildingQueue::add( $CurrentPlanet, $CurrentUser, $Element, false );
-                        break;
-                    default:
-                        break;
-                } // switch
+                // The queue worker completes and starts the entries at the same time: the action
+                // is saved only on the queue it was made on, otherwise read again and made again.
+                for ($attempt = 0; $attempt < 3; $attempt++) {
+                    $before = [(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']];
+                    switch($TheCommand){
+                        case 'cancel':
+                            // Cancel the first building of the queue (refund and queue saved together).
+                            BuildingQueue::cancel( $CurrentPlanet, $CurrentUser );
+                            break;
+                        case 'remove':
+                            // Remove a queue entry (not the first one)
+                            BuildingQueue::remove( $CurrentPlanet, $CurrentUser, $ListID );
+                            break;
+                        case 'insert':
+                            // Add an item to the queue (paid and started by the queue worker).
+                            BuildingQueue::add( $CurrentPlanet, $CurrentUser, $Element, true );
+                            break;
+                        case 'destroy':
+                            // Tear down a building already present on the planet
+                            BuildingQueue::add( $CurrentPlanet, $CurrentUser, $Element, false );
+                            break;
+                        default:
+                            break;
+                    } // switch
+                    $after = [(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']];
+                    if ($after !== $before && ($TheCommand === 'cancel' || BuildingQueue::savePlanet($CurrentPlanet, $before))) {
+                        break; // saved
+                    }
+                    if ($after === $before && $TheCommand !== 'cancel') {
+                        break; // nothing to do (queue full, no such entry)
+                    }
+                    self::reload($CurrentPlanet);
+                }
             } elseif ($bThisIsCheated == true) {
                 http_response_code(400);
                 exit;
             }
         }
 
-        BuildingQueue::startNext( $CurrentPlanet, $CurrentUser );
-
         $Queue = BuildingQueueView::render( $CurrentPlanet, $CurrentUser );
-
-        if ([(string) $CurrentPlanet['b_building_id'], (string) $CurrentPlanet['b_building']] !== $QueueBefore) {
-            BuildingQueue::savePlanet( $CurrentPlanet );
-        }
-        if ($CurrentUser['xp_miner'] != $XpBefore) {
-            BuildingQueue::saveUser( $CurrentUser );
-        }
 
         if ($Queue['lenght'] < MAX_BUILDING_QUEUE_SIZE) {
             $CanBuildElement = true;
@@ -402,6 +402,40 @@ final class ConstructionPages
         Page::display( $Page, $lang['Research'] );
     }
 
+    /** Reads the planet again (queues, levels, units, resources) after another request changed it. */
+    private static function reload(array &$planet): void
+    {
+        $fresh = Database::fetch('SELECT p.*, ps.*, pd.* FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', [$planet['id']]);
+        if ($fresh !== null) {
+            $planet = array_merge($planet, $fresh);
+        }
+    }
+
+    /**
+     * Puts the orders in the shipyard queue and saves them. The queue worker delivers units at
+     * the same time: an order saved on a queue that changed meanwhile is made again on the queue
+     * read again.
+     * @param array<int, int> $orders element => count
+     */
+    private static function order(array &$planet, array $user, array $orders): Shipyard
+    {
+        for ($attempt = 0; ; $attempt++) {
+            $shipyard = Shipyard::reload($planet, $user);
+            foreach ($orders as $shipId => $count) {
+                $shipyard->appendQueue($shipId, $count);
+            }
+            $saved = $shipyard->save();
+            if ($shipyard->saved) {
+                $planet = $saved;
+                return $shipyard;
+            }
+            self::reload($planet);
+            if ($attempt >= 2) {
+                return Shipyard::reload($planet, $user); // not saved: the page shows the stored queue
+            }
+        }
+    }
+
     public static function shipyard(&$currentPlanet, &$currentUser)
     {
         global $lang, $resource;
@@ -414,6 +448,7 @@ final class ConstructionPages
 
         $shipyard = Shipyard::factory($currentPlanet, $currentUser);
         if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
+            $orders = [];
             foreach ($_POST['fmenge'] as $shipId => $count) {
                 $shipId = intval($shipId);
                 if (in_array($shipId, $resource)) {
@@ -428,9 +463,9 @@ final class ConstructionPages
                     $count = $count * 2;
                 }
 
-                $shipyard->appendQueue($shipId, $count);
+                $orders[$shipId] = $count;
             }
-            $currentPlanet = $shipyard->save();
+            $shipyard = self::order($currentPlanet, $currentUser, $orders);
         }
 
         // -------------------------------------------------------------------------------------------------------
@@ -478,6 +513,7 @@ final class ConstructionPages
 
         $shipyard = Shipyard::factory($currentPlanet, $currentUser);
         if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
+            $orders = [];
             foreach ($_POST['fmenge'] as $shipId => $count) {
                 $shipId = intval($shipId);
                 if (in_array($shipId, $resource)) {
@@ -485,9 +521,9 @@ final class ConstructionPages
                 }
                 $count = intval($count);
 
-                $shipyard->appendQueue($shipId, $count);
+                $orders[$shipId] = $count;
             }
-            $currentPlanet = $shipyard->save();
+            $shipyard = self::order($currentPlanet, $currentUser, $orders);
         }
 
         // -------------------------------------------------------------------------------------------------------

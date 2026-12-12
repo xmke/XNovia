@@ -9,7 +9,7 @@ use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\PlayerPlanets;
-use Xmke\Xnova\Game\Shipyard;
+use Xmke\Xnova\Core\Database;
 
 /**
  * Resource bar and planet selector at the top of the pages.
@@ -21,9 +21,13 @@ final class TopNavigation
 
 
         if ($CurrentUser) {
-            // Units completed by the shipyard. The resources are counted by the background
-            // worker (Game\Planet\ResourceWorker): the page shows them as stored.
-            Shipyard::progress($CurrentPlanet, $CurrentUser);
+            // Resources, queues and units progress in the background workers (resource and queue
+            // workers): the page shows them as stored. Activity of the planet (galaxy view):
+            // written at most once a minute.
+            if ((int) $CurrentPlanet['last_update'] < time() - 60) {
+                $CurrentPlanet['last_update'] = time();
+                Database::query('UPDATE {{table}} SET last_update = ? WHERE universe_id = {{universe}} AND id = ? AND last_update < ?', 'planets', [$CurrentPlanet['last_update'], $CurrentPlanet['id'], $CurrentPlanet['last_update'] - 60]);
+            }
             $NavigationTPL       = Template::get('topnav');
 
             $parse               = $lang;

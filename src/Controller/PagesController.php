@@ -369,9 +369,8 @@ final class PagesController implements \Xmke\Xnova\Http\Controller
             if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 Csrf::requirePost();
             }
-        	// Update the construction queue when needed.
-        	BuildingQueue::update( $planetrow, $user );
-        	$IsWorking = ResearchQueue::handle( $planetrow, $user );
+        	// The queues progress in the queue worker (install/queue-worker.php): read only here.
+        	$IsWorking = ResearchQueue::status( $planetrow, $user );
         	$PageMode = isset($_GET["mode"]) ? $_GET["mode"] : "";
         	match ($PageMode) {
         		'fleet' => ConstructionPages::shipyard($planetrow, $user),

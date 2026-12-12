@@ -138,21 +138,14 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     }
 
     /**
-     * Brings the planet up to date: units completed by the shipyard, and storage and production
-     * per hour computed again from its buildings by the background worker at its next tick
-     * (Game\Planet\ResourceUpdate). Not written to the staff log: it only does what the game does.
+     * Brings the planet up to date: storage and production per hour computed again from its
+     * buildings by the resource worker at its next tick (Game\Planet\ResourceUpdate); the
+     * queue worker delivers the units. Not written to the staff log: it only does what the game does.
      * @param array<string, mixed> $planet
      */
     private function refresh(array $planet): never
     {
         $id = (int) $planet['id'];
-        $owner = Database::fetch(
-            'SELECT u.*, t.*, ur.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id'
-            . Player::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?', '', [(int) $planet['id_owner']]
-        );
-        if ($owner !== null) {
-            \Xmke\Xnova\Game\Shipyard::progress($planet, $owner);
-        }
         ResourceUpdate::invalidatePlanet($id);
         header('Location: index.php?page=admin/editor&planet=' . $id . '&refreshed=1', true, 303);
         exit;

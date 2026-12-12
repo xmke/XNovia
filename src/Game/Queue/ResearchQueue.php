@@ -34,44 +34,55 @@ use Xmke\Xnova\Game\Player;
 /** Research in progress: completion and laboratory availability. */
 final class ResearchQueue
 {
-    /** Completes the research of the player once its time has come; returns the planet researching (WorkOn) if any. */
-    public static function handle( &$CurrentPlanet, &$CurrentUser ) {
-        global $resource;
+    /**
+     * Research running for the player, read only (the queue worker completes it): the planet
+     * researching (WorkOn) and whether one runs (OnWork).
+     * @return array{WorkOn: array<string, mixed>|string, OnWork: bool}
+     */
+    public static function status($CurrentPlanet, $CurrentUser): array
+    {
         $Result = ['WorkOn' => '', 'OnWork' => false];
         if ($CurrentUser['b_tech_planet'] == 0) {
             return $Result;
         }
-        // Research is underway on one of the player's planets.
         $ThePlanet = $CurrentUser['b_tech_planet'] != $CurrentPlanet['id']
             ? Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']])
             : $CurrentPlanet;
-        if ($ThePlanet['b_tech'] <= time() && $ThePlanet['b_tech_id'] != 0) {
-            // The current research is complete.
-            $CurrentUser = Player::withTechnology($CurrentUser);
-            $column = $resource[$ThePlanet['b_tech_id']];
-            $CurrentUser[$column]++;
-            // Only the request that completes this research applies it (no double level or points).
-            if (Database::query("UPDATE {{table}} SET `b_tech` = '0', `b_tech_id` = '0' WHERE universe_id = {{universe}} AND `id` = ? AND `b_tech_id` = ?;", 'planets', [$ThePlanet['id'], $ThePlanet['b_tech_id']])->rowCount() !== 1) {
-                return $Result;
-            }
-            (new \Xmke\Xnova\Game\Score\ScoreChange())->levels((int) $ThePlanet['b_tech_id'], (int) $CurrentUser[$column] - 1, (int) $CurrentUser[$column])->apply((int) $CurrentUser['id']);
-            Database::query("UPDATE {{table}} SET `b_tech_planet` = '0' WHERE universe_id = {{universe}} AND `id` = ?;", 'users', [$CurrentUser['id']]);
-            Database::query('UPDATE {{table}} SET ' . Database::identifier($column) . ' = ? WHERE universe_id = {{universe}} AND `uid` = ?;', 'users_tech', [$CurrentUser[$column], $CurrentUser['id']]);
-            if ($column === 'energy_tech') {
-                // Fusion plants produce more energy: computed again by the background worker.
-                \Xmke\Xnova\Game\Planet\ResourceUpdate::invalidatePlayer((int) $CurrentUser['id']);
-            }
-            $ThePlanet['b_tech_id'] = 0;
-            if ($ThePlanet['id'] == $CurrentPlanet['id']) {
-                $CurrentPlanet = $ThePlanet;
-            }
-        } elseif ($ThePlanet['b_tech_id'] == 0) {
-            // No research is running although one was flagged (left over from an interrupted request): clear the flag.
-            Database::query("UPDATE {{table}} SET `b_tech_planet` = '0'  WHERE universe_id = {{universe}} AND `id` = ?;", 'users', [$CurrentUser['id']]);
-        } else {
+        if ($ThePlanet !== null && $ThePlanet['b_tech_id'] != 0) {
             $Result = ['WorkOn' => $ThePlanet, 'OnWork' => true];
         }
         return $Result;
+    }
+
+    /**
+     * Completes the research of a planet once its time has come (queue worker): level, points,
+     * production of the planets for the energy technology. Only one call applies it.
+     * @param array<string, mixed> $ThePlanet planets row
+     * @param array<string, mixed> $CurrentUser users row with users_tech
+     * @return bool whether this call completed it
+     */
+    public static function complete(array $ThePlanet, array $CurrentUser, int $now): bool
+    {
+        global $resource;
+        if ($ThePlanet['b_tech_id'] == 0 || $ThePlanet['b_tech'] > $now || !isset($resource[$ThePlanet['b_tech_id']])) {
+            return false;
+        }
+        $CurrentUser = Player::withTechnology($CurrentUser);
+        $column = $resource[$ThePlanet['b_tech_id']];
+        // Only the call that clears this research applies it (no double level or points).
+        if (Database::query("UPDATE {{table}} SET `b_tech` = '0', `b_tech_id` = '0', `b_tech_discount` = 0 WHERE universe_id = {{universe}} AND `id` = ? AND `b_tech_id` = ? AND `b_tech` = ?;", 'planets', [$ThePlanet['id'], $ThePlanet['b_tech_id'], $ThePlanet['b_tech']])->rowCount() !== 1) {
+            return false;
+        }
+        $level = (int) ($CurrentUser[$column] ?? 0);
+        // By difference: nothing else changes a research level meanwhile, but no value is overwritten.
+        Database::query('UPDATE {{table}} SET ' . Database::identifier($column) . ' = ' . Database::identifier($column) . ' + 1 WHERE universe_id = {{universe}} AND `uid` = ?;', 'users_tech', [$CurrentUser['id']]);
+        Database::query("UPDATE {{table}} SET `b_tech_planet` = '0' WHERE universe_id = {{universe}} AND `id` = ? AND `b_tech_planet` = ?;", 'users', [$CurrentUser['id'], $ThePlanet['id']]);
+        (new \Xmke\Xnova\Game\Score\ScoreChange())->levels((int) $ThePlanet['b_tech_id'], $level, $level + 1)->apply((int) $CurrentUser['id']);
+        if ($column === 'energy_tech') {
+            // Fusion plants produce more energy: computed again by the resource worker.
+            \Xmke\Xnova\Game\Planet\ResourceUpdate::invalidatePlayer((int) $CurrentUser['id']);
+        }
+        return true;
     }
 
     /**

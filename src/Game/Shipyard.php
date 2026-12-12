@@ -74,18 +74,28 @@ final class Shipyard
         return $this->_now;
     }
 
+    /** Whether the last save() was written (false: the queue changed meanwhile, nothing saved). */
+    public bool $saved = false;
+
     /**
-     * Brings the shipyard queue of a planet up to date (units completed) and saves it; the
-     * planet array receives the saved values.
+     * Time (Unix seconds) when the next unit of the queue is completed, or null when the queue
+     * is empty: the queue worker saves the queue once it has passed.
      */
-    public static function progress(array &$planet, $user): void
+    public function nextUnitAt(): ?float
     {
-        $shipyard = self::reload($planet, $user);
-        $shipyard->updateQueue();
-        $planet = $shipyard->save();
+        $first = reset($this->_queue);
+        if ($first === false) {
+            return null;
+        }
+        return $this->_start + (float) $this->getBuildTime($first['ship_id'], 1);
     }
 
-    public function save()
+    /**
+     * Saves the queue, the units completed and the orders paid, only if the stored queue is still
+     * the one read ($saved tells). $activity: the player is active on the planet (last_update,
+     * shown in the galaxy); not when the queue worker saves it.
+     */
+    public function save(bool $activity = true)
     {
         global $resource, $reslist;
         $this->_queue = array_values($this->_queue);
@@ -95,11 +105,18 @@ final class Shipyard
         $columns = [];
         $set = '';
         $parameters = [];
-        foreach (array_keys($this->_built) as $element) {
+        foreach ($this->_built as $element => $count) {
             $column = $resource[$element];
             $columns[] = $column;
-            $set .= Database::identifier($column) . ' = ?, ';
-            $parameters[] = (string) $this->_currentPlanet[$column];
+            $quoted = Database::identifier($column);
+            if (in_array((int) $element, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME], true)) {
+                // Shield domes are ENUM('0', '1') columns: built or not.
+                $set .= "{$quoted} = '1', ";
+                continue;
+            }
+            // By difference: fleets leave and land on the planet at the same time.
+            $set .= "{$quoted} = {$quoted} + ?, ";
+            $parameters[] = (int) $count;
         }
 
         // The orders are paid by difference: the background worker adds the production to the
@@ -117,18 +134,22 @@ final class Shipyard
             $set .= \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ', ';
         }
         // last_update: activity of the planet (galaxy view, administration).
-        $this->_currentPlanet['last_update'] = $this->_now();
+        if ($activity) {
+            $this->_currentPlanet['last_update'] = $this->_now();
+            $set .= 'last_update = ?, ';
+            $parameters[] = $this->_currentPlanet['last_update'];
+        }
 
         $sql = 'UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $set . <<<SQL_EOF
   b_hangar_id = ?,
-  b_hangar    = ?,
-  last_update    = ?
+  b_hangar    = ?
   WHERE p.universe_id = {{universe}} AND p.id = ? AND b_hangar_id <=> ? AND b_hangar <=> ?{$guard}
   /*save*/
 SQL_EOF;
         $this->_currentPlanet['b_hangar'] = $this->_start;
         // A joined update counts the rows changed in each table.
-        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart, ...$guardParameters])->rowCount() > 0;
+        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart, ...$guardParameters])->rowCount() > 0;
+        $this->saved = $saved;
         // Units completed by another request at the same time are not counted twice.
         if ($saved && $this->_built !== []) {
             (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($this->_built)->apply((int) $this->_currentPlanet['id_owner']);

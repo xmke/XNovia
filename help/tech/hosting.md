@@ -101,12 +101,12 @@ otherwise the cookie is not marked `Secure`.
 Password recovery and email verification use PHP's `mail()`. Configure `sendmail_path` (Linux) or
 `SMTP`/`smtp_port` (Windows), or a local relay such as msmtp or Postfix.
 
-## Background worker (required)
-
-The resources are produced by `install/resource-worker.php`, which must run all the time, as the
-web server account (see [maintenance.md](maintenance.md#resource-worker)). Without it the resources
-no longer grow. With systemd, for example `/etc/systemd/system/xnovia-worker.service`:
-
+## Background workers (required)
+The resources are produced by `install/resource-worker.php` and the queues (buildings, research,
+shipyard) progress in `install/queue-worker.php`. Both must run all the time, as the web server
+account (see [maintenance.md](maintenance.md#resource-worker)). Without them the resources no
+longer grow and nothing gets built. With systemd, for example `/etc/systemd/system/xnovia-worker.service`
+(and the same with `queue-worker.php` in `xnovia-queue-worker.service`):
 ```
 [Unit]
 Description=XNovia resource worker
@@ -123,11 +123,11 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-then `systemctl enable --now xnovia-worker`. The Docker images start it themselves.
+then `systemctl enable --now xnovia-worker xnovia-queue-worker`. The Docker images start both themselves.
 
 ## Scheduled tasks
 
-None is required: fleets and queues are resolved by page requests. Optional:
+None is required: fleets are resolved by page requests. Optional:
 * stock exchange closes on time even when nobody plays (otherwise the first page loaded after
   the close pays it): `php /var/www/xnovia/install/stock-exchange.php --quiet` every 5 minutes,
   as the web server account, e.g. `*/5 * * * * www-data php /var/www/xnovia/install/stock-exchange.php --quiet`
@@ -140,8 +140,8 @@ None is required: fleets and queues are resolved by page requests. Optional:
 
 * Every request processes the fleets that are due, inside a transaction with row locks, so two
   web servers can share the same database safely.
-* One resource worker works per database, whatever the number of web servers: the others started
-  stand by (MySQL lock) and take over when it stops.
+* One resource worker and one queue worker work per database, whatever the number of web servers:
+  the others started stand by (MySQL lock) and take over when one stops.
 * `cache/` holds per-server files (template cache, templates compiled by LightnCandy in `cache/templates`,
   language catalogs compiled to PHP in `cache/language`, settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
   the application changes the config table: after changing settings by hand in the database,

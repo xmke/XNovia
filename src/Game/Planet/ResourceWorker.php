@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game\Planet;
 
-use RuntimeException;
 use Xmke\Xnova\Admin\GameEvents;
+use Xmke\Xnova\Core\BackgroundWorker;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Core\Universe;
@@ -42,10 +42,6 @@ final class ResourceWorker
     public const int CHUNK = 500;
     /** Planets whose rates are computed per batch. */
     public const int RATES_BATCH = 500;
-    /** MySQL errors retried: deadlock, lock wait timeout. */
-    private const array RETRY = [1213, 1205];
-    /** MySQL/client errors of a lost connection. */
-    private const array GONE = [2006, 2013, 4031];
 
     /** @var array<int, string> universe => signature of the settings the rates depend on */
     private array $signatures = [];
@@ -63,14 +59,6 @@ final class ResourceWorker
         private readonly int $activeSeconds = 900,
         private readonly int $fleetLookahead = 120,
     ) {
-    }
-
-    /** Session settings of the worker's connection (after each new connection). */
-    public static function prepareSession(): void
-    {
-        Database::query('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED', '');
-        // Never stay behind a long transaction of a page: retried at the next tick instead.
-        Database::query('SET SESSION innodb_lock_wait_timeout = 5', '');
     }
 
     /**
@@ -140,14 +128,22 @@ final class ResourceWorker
      * Computes and stores the production of the marked planets (every planet on a sweep).
      * On a sweep, a planet whose values did not change is not written.
      */
-    public function rates(array $config, bool $sweep = false): void
+    public function rates(array $config, bool $sweep = false, ?array $ids = null): void
     {
+        if ($ids === []) {
+            return;
+        }
         $after = 0;
         do {
             $where = $sweep ? 'p.id > ?' : 'p.production_dirty > 0 AND p.id > ?';
+            $parameters = [$after];
+            if ($ids !== null) {
+                $where .= ' AND p.id IN (' . Database::placeholders(count($ids)) . ')';
+                array_push($parameters, ...$ids);
+            }
             $planets = $this->retry(static fn () => Database::fetchAll(
                 'SELECT p.*, ps.* FROM ' . PlanetUnits::JOIN_SHIPS . " WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND {$where} ORDER BY p.id LIMIT " . self::RATES_BATCH,
-                '', [$after]
+                '', $parameters
             ));
             if ($planets === []) {
                 return;
@@ -309,11 +305,28 @@ final class ResourceWorker
         )) as $row) {
             $planets[(int) $row['id']] = true;
         }
-        if ($planets === []) {
+        $this->creditIds(array_keys($planets), $now);
+    }
+
+    /**
+     * Brings the resources of these planets up to $now: their production computed if marked,
+     * then credited. For the queue worker, before a construction is paid.
+     * @param list<int> $ids
+     */
+    public function refreshPlanets(array $ids, array $config, float $now): void
+    {
+        $this->rates($config, false, $ids);
+        $this->creditIds($ids, $now);
+    }
+
+    /** @param list<int> $ids */
+    private function creditIds(array $ids, float $now): void
+    {
+        if ($ids === []) {
             return;
         }
         $set = self::creditSet();
-        foreach (array_chunk(array_keys($planets), self::CHUNK) as $chunk) {
+        foreach (array_chunk($ids, self::CHUNK) as $chunk) {
             sort($chunk);
             $statement = $this->retry(static fn () => Database::query(
                 "UPDATE {{table}} SET {$set}
@@ -327,43 +340,18 @@ final class ResourceWorker
     }
 
     /**
-     * Runs a statement again after a deadlock or a lock wait timeout (a few times), or after a
-     * lost connection (opened again once).
      * @template T
      * @param callable(): T $operation
      * @return T
      */
     private function retry(callable $operation): mixed
     {
-        $reconnected = false;
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                return $operation();
-            } catch (RuntimeException $error) {
-                $code = self::driverCode($error);
-                if (in_array($code, self::RETRY, true) && $attempt < 4) {
-                    usleep(20000 * $attempt);
-                    continue;
-                }
-                if (in_array($code, self::GONE, true) && !$reconnected) {
-                    $reconnected = true;
-                    Database::reset();
-                    self::prepareSession();
-                    continue;
-                }
-                throw $error;
-            }
-        }
+        return BackgroundWorker::retry($operation);
     }
 
-    /** MySQL error number of a failed statement (Database wraps the PDOException). */
-    public static function driverCode(\Throwable $error): int
+    /** Session settings of the worker's connection. */
+    public static function prepareSession(): void
     {
-        for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
-            if ($cause instanceof \PDOException) {
-                return (int) ($cause->errorInfo[1] ?? 0);
-            }
-        }
-        return 0;
+        BackgroundWorker::prepareSession();
     }
 }

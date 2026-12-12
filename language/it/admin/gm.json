@@ -293,6 +293,7 @@
   "gm_health_task_cleanup": "Pulizia dei giocatori",
   "gm_health_task_stock": "Chiusura della borsa",
   "gm_health_task_worker": "Risorse (worker in background)",
+  "gm_health_task_queue": "Code di costruzione (worker): scadenza più vecchia in ritardo",
   "gm_health_stopped": "Fermo",
   "gm_health_version": "Versione",
   "gm_health_extensions": "Estensioni",

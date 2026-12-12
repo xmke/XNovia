@@ -64,13 +64,33 @@ The resources are produced by one long-running process, `install/resource-worker
   lock `xnovia_resource_worker_<prefix>`); others wait as standbys.
 * *Administration → Health* shows whether the worker runs and its last credit.
 
+## Queues: background worker
+The building, research and shipyard queues progress in a second long-running process,
+`install/queue-worker.php` (`Game\Queue\QueueWorker`). The pages only change the queues: add,
+remove or cancel a building level, start or cancel a research, order ships and defenses.
+
+* Buildings: an entry added by the player waits until the worker pays it and starts it (or drops
+  it with a message when it cannot be paid); once its end time has passed the worker completes it
+  (`BuildingQueue::process()`): construction level + 1, demolition level - 1 (never below 0), used
+  fields, moon base fields, points, mining experience, and the production marked for the resource
+  worker. A cancelled entry is refunded only when it was started (paid).
+* Research: completed once its end time has passed (`ResearchQueue::complete()`); the pages read
+  the running research with `ResearchQueue::status()`.
+* Shipyard: ships, defenses and missiles are delivered as soon as each unit is ready
+  (`Shipyard::updateQueue()`, `save(false)`: no activity written for the player).
+* Concurrency: one planet per transaction, its row locked while the worker processes it; every
+  write is guarded on the queue state read (`b_building_id`/`b_building`, `b_tech_id`,
+  `b_hangar_id`/`b_hangar`). A page whose save finds the queue changed reads the planet again and
+  makes the action again (`BuildingQueue::savePlanet($planet, $before)`, `Shipyard::$saved`).
+  Levels, fields, units, resources, experience and points move by difference, so fleets, the
+  resource worker and the pages never overwrite each other. Before a construction is paid, the
+  worker credits the planet's resources up to now with the resource worker's statements.
+* Indexes of migration 0028 let it find the due planets in one range each per tick.
+
 ## Game state is resolved on demand
-
-Apart from the resources (above), time-based events are processed when someone loads a page
-(the optional cron job, `install/stock-exchange.php`, only pays the stock exchange closes on time):
-
-* the building and research queues finish their elements when their end time is passed
-  (`Game\Queue\BuildingQueue`, `Game\Queue\ResearchQueue`);
+Apart from the resources and the queues (above), time-based events are processed when someone
+loads a page (the optional cron job, `install/stock-exchange.php`, only pays the stock exchange
+closes on time):
 * fleets whose arrival, stay or return time is passed are resolved by any request, whatever the
   player (`Game\DueEvents`, `Game\Fleet\FleetProcessor`, the mission classes in
   `Game\Fleet\Mission`); one indexed query finds the due events, so a quiet request costs a

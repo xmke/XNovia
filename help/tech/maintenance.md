@@ -71,6 +71,18 @@ Only one worker works per database: another one started waits as a standby. It w
 database migrations are pending, and survives a database restart (it reconnects).
 *Administration → Health* shows whether it runs and when it last credited the planets.
 
+## Queue worker
+The building, research and shipyard queues progress in a second background process:
+
+```
+php install/queue-worker.php
+```
+
+It completes the constructions and demolitions, pays and starts the next entries, completes the
+research and delivers the ships, defenses and missiles. Same rules as the resource worker (run it
+all the time, as the web server account; one per database, others stand by), and the options
+`--interval`, `--universe`, `--once`, `--quiet` and `--max-runtime`. *Administration → Health*
+shows whether it runs and the oldest construction or research it has not completed yet.
 ## Stock exchange closes
 Closes are paid by the first page loaded after the close time, or by the command line (all
 universes, or one with `--universe=<id>`; `--quiet` prints only the closes paid):

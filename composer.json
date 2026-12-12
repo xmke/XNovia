@@ -40,6 +40,10 @@
             "Composer\\Config::disableProcessTimeout",
             "php install/resource-worker.php"
         ],
+        "queue-worker": [
+            "Composer\\Config::disableProcessTimeout",
+            "php install/queue-worker.php"
+        ],
         "test": "phpunit"
     },
     "require-dev": {

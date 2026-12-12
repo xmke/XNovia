@@ -52,9 +52,8 @@ final class EspionageMission implements FleetMission
     	$TargetUserID = $TargetPlanet['id_owner'];
     	// Officers for the production of the resources reported (Planet\ResourceUpdate).
     	$TargetUser   = Player::withTechnology(Player::withOfficers($TargetUserID));
-    	// Units completed by the target's shipyard; its resources are kept up to date by the
-    	// background worker (the planets targeted by a fleet are credited at every tick).
-    	\Xmke\Xnova\Game\Shipyard::progress($TargetPlanet, $TargetUser);
+    	// Resources and units of the target are kept up to date by the background workers (the
+    	// planets targeted by a fleet are credited at every tick).
 
     	$MaterialsInfo   = EspionageReport::section($TargetPlanet, 0, $lang['sys_spy_maretials']);
     	$PlanetFleetInfo = EspionageReport::section($TargetPlanet, 1, $lang['sys_spy_fleet']);

@@ -10,7 +10,7 @@ server (MySQL 8.0+, MariaDB 10.6+).
 | `compose.yaml` | The game (`app`, Apache) and an optional database (`db`, profile `db`): MySQL 8.4 by default, MariaDB with `XNOVIA_DB_IMAGE`. |
 | `compose.nginx.yaml` | Override: `app` becomes PHP-FPM and a `web` nginx container serves the game. |
 | `.env.example` | Settings to copy into `.env`. |
-| `docker/entrypoint.sh` | Runs `install/cli.php` (install or upgrade the database, first administrator), starts cron and the resource worker, then the server. |
+| `docker/entrypoint.sh` | Runs `install/cli.php` (install or upgrade the database, first administrator), starts cron and the background workers, then the server. |
 | `docker/crontab` | Scheduled tasks of the game container (`/etc/cron.d/xnovia`): stock exchange closes every 5 minutes. |
 | `docker/nginx.conf`, `docker/php.ini`, `docker/php-extensions.sh` | nginx site, PHP settings, PHP extensions. |
 
@@ -46,10 +46,12 @@ Then the entrypoint starts **cron** (unless `XNOVIA_CRON=0`), which runs `docker
 `www-data`. Its output goes to the container logs. Several game containers on one database may all
 run it: a close is never paid twice.
 
-It also starts the **resource worker** (unless `XNOVIA_WORKER=0`): `install/resource-worker.php`,
-as `www-data`, which produces the resources of every planet in real time (the pages only read
-them). It is restarted 5 seconds after it stops. Several game containers on one database may all
-start it: one works, the others stand by. See [maintenance.md](maintenance.md#resource-worker).
+It also starts the **background workers** (unless `XNOVIA_WORKER=0`), as `www-data`:
+`install/resource-worker.php`, which produces the resources of every planet in real time, and
+`install/queue-worker.php`, which completes the constructions, research and shipyard units (the
+pages only read and change them). Each one is restarted 5 seconds after it stops. Several game
+containers on one database may all start them: one of each works, the others stand by. See
+[maintenance.md](maintenance.md#resource-worker).
 ### Variables
 
 | Variable | Default | Meaning |
@@ -66,8 +68,8 @@ start it: one works, the others stand by. See [maintenance.md](maintenance.md#re
 | `XNOVIA_IMAGE` | empty (images built from the folder, `xnovia`) | Published images to use instead: `maxkeb/xnovia`. |
 | `XNOVIA_VERSION` | `latest` | Tag of the images: a version (`1.2.0`) or `latest`. |
 | `XNOVIA_CRON` | `1` | `0` disables the scheduled tasks in the container (the closes are then paid by the players' pages). |
-| `XNOVIA_WORKER` | `1` | `0` does not start the resource worker in the container: run `install/resource-worker.php` elsewhere, or the resources no longer grow. |
-| `XNOVIA_WORKER_INTERVAL` | `1` | Seconds between two ticks of the worker (planets of the players online). |
+| `XNOVIA_WORKER` | `1` | `0` does not start the background workers in the container: run `install/resource-worker.php` and `install/queue-worker.php` elsewhere, or the resources and queues no longer progress. |
+| `XNOVIA_WORKER_INTERVAL` | `1` | Seconds between two ticks of the workers. |
 | `XNOVIA_WORKER_IDLE_INTERVAL` | `30` | Every planet credited at least this often (players absent). |
 | `XNOVIA_BACKUP_DIR` | `/var/backups/xnovia` | Database backup taken at start when migrations are pending (volume `backups`); empty disables it. |
 | `XNOVIA_DB_IMAGE` | `mysql:8.4` | Image of the bundled database: `mysql:8.4`, `mysql:8.0`, `mariadb:11.4`, `mariadb:10.11`, `mariadb:10.6`... |
