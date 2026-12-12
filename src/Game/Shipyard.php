@@ -243,6 +243,9 @@ SQL_EOF;
     public function checkAvailability($shipId)
     {
         global $requirements, $resource, $reslist;
+        if (!TechTree::isAllowed((array) $this->_currentUser, (int) $shipId)) {
+            return false;
+        }
         if (!isset($requirements[$shipId]) || empty($requirements[$shipId])) {
             return true;
         }

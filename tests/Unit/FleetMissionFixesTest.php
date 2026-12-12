@@ -9,6 +9,8 @@ use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Fleet\Mission\AttackMission;
 use Xmke\Xnova\Game\Fleet\Mission\ExpeditionMission;
 use Xmke\Xnova\Game\GameData;
+use Xmke\Xnova\Game\Shipyard;
+use Xmke\Xnova\Game\TechTree;
 use Xmke\Xnova\Tests\Support\ScriptedPdo;
 
 /** Late fleet returns, expedition outcomes and the administrators' supernova. */
@@ -121,5 +123,14 @@ final class FleetMissionFixesTest extends TestCase
                 self::assertArrayHasKey($ship, $strings['info'], "$code info $ship");
             }
         }
+    }
+
+    public function testOnlyAdministratorsBuildTheSupernova(): void
+    {
+        foreach ([0 => false, 2 => false, 3 => true] as $authlevel => $allowed) {
+            self::assertSame($allowed, TechTree::isAllowed(['authlevel' => $authlevel], Element::ID_SHIP_SUPERNOVA));
+            self::assertSame($allowed, (new Shipyard(['id' => 1, 'b_hangar_id' => '', 'b_hangar' => 0, 'last_update' => time(), 'hangar' => 25], ['authlevel' => $authlevel, 'hyperspace_motor_tech' => 18, 'hyperspace_tech' => 14, 'graviton_tech' => 3]))->checkAvailability(Element::ID_SHIP_SUPERNOVA));
+        }
+        self::assertTrue(TechTree::isAllowed(['authlevel' => 0], Element::ID_SHIP_LIGHT_FIGHTER));
     }
 }
