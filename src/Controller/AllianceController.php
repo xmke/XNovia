@@ -207,7 +207,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         global $user, $lang;
         // The number of pending applications comes with the alliance row.
         $ally = Database::fetch(
-            'SELECT a.*, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.universe_id = {{universe}} AND r.ally_request = a.id) AS request_count
+            'SELECT a.id, a.ally_description, a.ally_image, a.ally_members, a.ally_name, a.ally_owner, a.ally_owner_range, a.ally_ranks, a.ally_request, a.ally_request_notallow, a.ally_tag, a.ally_text, a.ally_web, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.universe_id = {{universe}} AND r.ally_request = a.id) AS request_count
 		 FROM {{table}}alliance AS a WHERE a.universe_id = {{universe}} AND a.id = ?',
             '', [$user['ally_id']]
         );

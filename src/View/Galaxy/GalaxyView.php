@@ -136,11 +136,11 @@ final class GalaxyView
                     (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.universe_id = {{universe}} AND m.ally_id = a.id) AS alliance_members,
                     s.total_points, s.total_rank
              FROM {{table}}galaxy AS g
-             LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet
-             LEFT JOIN {{table}}moons AS l ON l.id = g.id_moon
-             LEFT JOIN {{table}}users AS u ON u.id = p.id_owner
-             LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id
-             LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.stat_type = 1 AND s.stat_code = 1
+             LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet AND p.universe_id = g.universe_id
+             LEFT JOIN {{table}}moons AS l ON l.id = g.id_moon AND l.universe_id = g.universe_id
+             LEFT JOIN {{table}}users AS u ON u.id = p.id_owner AND u.universe_id = p.universe_id
+             LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND a.universe_id = u.universe_id
+             LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.universe_id = u.universe_id AND s.stat_type = 1 AND s.stat_code = 1
              WHERE g.universe_id = {{universe}} AND g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
             '', [$Galaxy, $System]
         );

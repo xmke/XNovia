@@ -47,7 +47,8 @@ final class Account
     {
         $account = null;
         if (isset($_SESSION['account_id'], $_SESSION['password_version'])) {
-            $account = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'accounts', [$_SESSION['account_id']]);
+            $account = Database::fetch('SELECT id, username, password, email, verified_email, lang, banned, banned_until, lobby_admin
+                 FROM {{table}} WHERE id = ?', 'accounts', [$_SESSION['account_id']]);
             if ($account === null || !hash_equals(hash('sha256', $account['password']), (string) $_SESSION['password_version'])) {
                 $account = null;
                 unset($_SESSION['account_id'], $_SESSION['password_version'], $_SESSION['universe_id'], $_SESSION['csrf_token']);
@@ -56,7 +57,9 @@ final class Account
             $token = $_COOKIE[Authentication::REMEMBER_COOKIE] ?? null;
             if (Authentication::validToken($token)) {
                 $account = Database::fetch(
-                    "SELECT a.* FROM {{table}}auth_tokens AS t JOIN {{table}}accounts AS a ON a.id = t.account_id
+                    "SELECT a.id, a.username, a.password, a.email, a.verified_email, a.lang, a.banned, a.banned_until,
+                         a.lobby_admin
+                         FROM {{table}}auth_tokens AS t JOIN {{table}}accounts AS a ON a.id = t.account_id
                      WHERE t.purpose = 'remember' AND t.token_hash = ? AND t.expires_at > ?
                      AND t.password_version = SHA2(a.password, 256)",
                     '', [hash('sha256', $token), time()]

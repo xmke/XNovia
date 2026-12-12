@@ -39,7 +39,7 @@ final class AuthController implements \Xmke\Xnova\Http\Controller
             $username = $_POST['username'] ?? null;
             $password = $_POST['password'] ?? null;
             $login = is_string($username) && strlen($username) <= 256 && is_string($password) && strlen($password) <= 1024
-                ? Database::fetch('SELECT * FROM {{table}} WHERE username = ? LIMIT 1', 'accounts', [$username])
+                ? Database::fetch('SELECT id, password, banned, banned_until FROM {{table}} WHERE username = ? LIMIT 1', 'accounts', [$username])
                 : null;
             $bucket = $login === null ? 'unknown:' . (is_string($username) ? substr($username, 0, 256) : '') : 'id:' . $login['id'];
             if (!Authentication::allowLoginAttempt($bucket, $_SERVER['REMOTE_ADDR'] ?? '')) {
@@ -145,7 +145,7 @@ final class AuthController implements \Xmke\Xnova\Http\Controller
                 'accounts',
                 [$name, Authentication::hash($password), $email, Language::resolve(null), time(), time(), substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45)]
             );
-            $account = Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'accounts', [Database::lastInsertId()]);
+            $account = Database::fetch('SELECT id, password FROM {{table}} WHERE id = ?', 'accounts', [Database::lastInsertId()]);
             Authentication::startSession($account);
             \Xmke\Xnova\Http\Request::redirect(Kernel::url('lobby'));
         }

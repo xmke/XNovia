@@ -218,6 +218,11 @@ final class Kernel
         // Stock exchange close every 24 hours (no query in between).
         \Xmke\Xnova\Game\StockExchange::tick($dueAt);
 
+        // The administration has its own layout and reads the requested planet by ID.
+        if ($route->admin) {
+            return;
+        }
+
         // All planets and moons of the player in one query (current planet, planet selector,
         // overview).
         PlanetSelection::select($user);

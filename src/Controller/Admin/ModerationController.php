@@ -61,9 +61,10 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
         $list = new AdminList('admin/sanctions', ['created_at' => ['s.created_at', 's.id'], 'expires_at' => ['s.expires_at', 's.id'], 'player' => ['u.username', 's.id']],
             'created_at', 'desc', array_filter(['type' => $type, 'active' => $activeOnly ? '1' : '']));
         $from = "FROM {{table}}sanctions AS s LEFT JOIN {{table}}users AS u ON u.id = s.user_id AND u.universe_id = s.universe_id WHERE {$where}";
-        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) {$from}", '', $params));
+        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) FROM {{table}}sanctions AS s WHERE {$where}", '', $params));
         $rows = '';
-        foreach (Database::fetchAll("SELECT s.*, u.username {$from}" . $list->orderBy() . $list->limit(), '', $params) as $row) {
+        foreach (Database::fetchAll("SELECT s.id, s.user_id, s.type, s.reason_code, s.reason, s.staff_name, s.created_at, s.expires_at,
+             s.lifted_at, s.lifted_by, u.username {$from}" . $list->orderBy() . $list->limit(), '', $params) as $row) {
             $rows .= self::row($row, (string) ($row['username'] ?? ''), true);
         }
 
@@ -133,7 +134,8 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
         }
 
         $name = trim((string) ($_POST['player'] ?? ''));
-        $player = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND (username = ? OR id = ?)', 'users', [$name, ctype_digit($name) ? (int) $name : 0]);
+        $player = Database::fetch('SELECT id, username, authlevel
+             FROM {{table}} WHERE universe_id = {{universe}} AND (username = ? OR id = ?)', 'users', [$name, ctype_digit($name) ? (int) $name : 0]);
         if ($player === null) {
             Page::adminMessage($lang['gm_player_unknown'], $lang['adm_sanctions']);
         }
@@ -183,7 +185,7 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             array_filter(['status' => $status, 'category' => $category]));
         $from = "FROM {{table}}tickets AS t LEFT JOIN {{table}}users AS u ON u.id = t.user_id AND u.universe_id = t.universe_id
                  LEFT JOIN {{table}}users AS r ON r.id = t.reported_user_id AND r.universe_id = t.universe_id WHERE {$where}";
-        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) {$from}", '', $params));
+        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) FROM {{table}}tickets AS t WHERE {$where}", '', $params));
         $tickets = array_map(static fn (array $t): array => [
             'id' => (int) $t['id'], 'subject' => $t['subject'], 'player' => GmView::playerLink((int) $t['user_id'], (string) ($t['username'] ?? '')),
             'reported' => (int) $t['reported_user_id'] > 0 ? GmView::playerLink((int) $t['reported_user_id'], (string) ($t['reported_name'] ?? '')) : '',
@@ -191,7 +193,8 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             'status' => $lang['support_status_' . $t['status']] ?? $t['status'],
             'status_class' => ['open' => 'adm-bad', 'answered' => 'adm-gold', 'closed' => 'adm-no'][$t['status']] ?? '',
             'created' => GmView::date((int) $t['created_at']), 'updated' => GmView::date((int) $t['updated_at']),
-        ], Database::fetchAll("SELECT t.*, u.username, r.username AS reported_name {$from}" . $list->orderBy() . $list->limit(), '', $params));
+        ], Database::fetchAll("SELECT t.id, t.user_id, t.reported_user_id, t.category, t.subject, t.status, t.created_at, t.updated_at,
+             u.username, r.username AS reported_name {$from}" . $list->orderBy() . $list->limit(), '', $params));
 
         Page::display(Template::render('admin/tickets', $list->view() + [
             'tickets' => $tickets,
@@ -205,7 +208,9 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
     {
         global $user, $lang;
         $ticket = Database::fetch(
-            'SELECT t.*, u.username, r.username AS reported_name FROM {{table}}tickets AS t
+            'SELECT t.user_id, t.reported_user_id, t.category, t.subject, t.status, t.created_at, u.username,
+                 r.username AS reported_name
+                 FROM {{table}}tickets AS t
              LEFT JOIN {{table}}users AS u ON u.id = t.user_id AND u.universe_id = t.universe_id
              LEFT JOIN {{table}}users AS r ON r.id = t.reported_user_id AND r.universe_id = t.universe_id
              WHERE t.universe_id = {{universe}} AND t.id = ?', '', [$id]
@@ -275,11 +280,13 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             $where .= " AND (c.attacker_lost <> '[]' OR c.defender_lost <> '[]')";
         }
         $list = new AdminList('admin/restore', ['fought_at' => ['c.fought_at', 'c.id']], 'fought_at', 'desc', array_filter(['player' => $player, 'lost' => $_GET['lost'] ?? '']));
-        $from = "FROM {{table}}combat_log AS c
-                 LEFT JOIN {{table}}users AS a ON a.id = c.attacker_id AND a.universe_id = c.universe_id
-                 LEFT JOIN {{table}}users AS d ON d.id = c.defender_id AND d.universe_id = c.universe_id
+        $players = ' LEFT JOIN {{table}}users AS a ON a.id = c.attacker_id AND a.universe_id = c.universe_id
+                     LEFT JOIN {{table}}users AS d ON d.id = c.defender_id AND d.universe_id = c.universe_id';
+        $from = "FROM {{table}}combat_log AS c{$players}
                  LEFT JOIN {{table}}planets AS p ON p.id = c.planet_id AND p.universe_id = c.universe_id WHERE {$where}";
-        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) {$from}", '', $params));
+        $list->setTotal((int) Database::fetchColumn(
+            'SELECT COUNT(*) FROM {{table}}combat_log AS c' . ($player === '' ? '' : $players) . " WHERE {$where}", '', $params
+        ));
         $combats = array_map(fn (array $c): array => [
             'id' => (int) $c['id'], 'date' => GmView::date((int) $c['fought_at']),
             'attacker' => GmView::playerLink((int) $c['attacker_id'], (string) ($c['attacker_name'] ?? '')),
@@ -292,7 +299,9 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             'restored_label' => (int) $c['restored_at'] > 0 ? GmView::date((int) $c['restored_at']) . ' · ' . $c['restored_by'] : '',
             'report' => (string) $c['report_rid'],
         ], Database::fetchAll(
-            "SELECT c.*, a.username AS attacker_name, d.username AS defender_name, p.name AS planet_name, p.galaxy, p.system, p.planet {$from}" . $list->orderBy() . $list->limit(), '', $params
+            "SELECT c.id, c.attacker_id, c.defender_id, c.attacker_lost, c.defender_lost, c.fought_at, c.outcome,
+                 c.planet_id, c.report_rid, c.restored_at, c.restored_by, a.username AS attacker_name,
+                 d.username AS defender_name, p.name AS planet_name, p.galaxy, p.system, p.planet {$from}" . $list->orderBy() . $list->limit(), '', $params
         ));
 
         Page::display(Template::render('admin/restore', $list->view() + [
@@ -314,7 +323,9 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
     private function restore(int $combatId, string $side, array $lang): never
     {
         global $user, $resource;
-        $combat = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND restored_at = 0', 'combat_log', [$combatId]);
+        $combat = Database::fetch('SELECT id, attacker_id, defender_id, attacker_lost, defender_lost, fought_at, planet_id, start_galaxy,
+             start_system, start_planet, start_type
+             FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND restored_at = 0', 'combat_log', [$combatId]);
         if ($combat === null || !in_array($side, self::SIDES, true)) {
             Page::adminMessage($lang['gm_restore_invalid'], $lang['adm_restore']);
         }
@@ -408,7 +419,9 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             $id = (int) Database::fetchColumn('SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND username = ?', 'users', [(string) $_GET['name']]);
         }
         $player = $id > 0 ? Database::fetch(
-            'SELECT u.*, a.email, a.username AS account_name, a.verified_email, a.last_login, a.banned AS account_banned
+            'SELECT u.username, u.authlevel, u.id_planet, u.register_time, u.onlinetime, u.user_lastip, u.user_agent,
+                 u.ally_id, u.ally_name, u.vacation_mode, u.banned, u.banned_until, u.raids, u.raids_won, u.raids_lost,
+                 a.email, a.verified_email
              FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id
              WHERE u.universe_id = {{universe}} AND u.id = ?', '', [$id]
         ) : null;
@@ -425,7 +438,9 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
         // Planets and moons with their resources.
         $planets = [];
         $totals = ['metal' => 0, 'crystal' => 0, 'deuterium' => 0];
-        foreach (Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id_owner = ? ORDER BY galaxy, `system`, planet, planet_type', 'planets', [$id]) as $planet) {
+        foreach (Database::fetchAll('SELECT id, name, galaxy, `system`, planet, planet_type, metal, crystal, deuterium, energy_max, energy_used,
+             field_current, field_max, last_update
+             FROM {{table}} WHERE universe_id = {{universe}} AND id_owner = ? ORDER BY galaxy, `system`, planet, planet_type', 'planets', [$id]) as $planet) {
             foreach ($totals as $key => $sum) {
                 $totals[$key] = $sum + (float) $planet[$key];
             }
@@ -443,7 +458,11 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
         // Fleets of the player and fleets heading for the player.
         $fleets = [];
         foreach (Database::fetchAll(
-            'SELECT f.*, o.username AS owner_name, t.username AS target_name FROM {{table}}fleets AS f
+            'SELECT f.fleet_id, f.fleet_owner, f.fleet_target_owner, f.fleet_mission, f.fleet_start_time,
+                 f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium, f.fleet_start_galaxy,
+                 f.fleet_start_system, f.fleet_start_planet, f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet,
+                 f.fleet_amount, f.fleet_end_time, f.fleet_mess, o.username AS owner_name, t.username AS target_name
+                 FROM {{table}}fleets AS f
              LEFT JOIN {{table}}users AS o ON o.id = f.fleet_owner AND o.universe_id = f.universe_id
              LEFT JOIN {{table}}users AS t ON t.id = f.fleet_target_owner AND t.universe_id = f.universe_id
              WHERE f.universe_id = {{universe}} AND (f.fleet_owner = ? OR f.fleet_target_owner = ?) ORDER BY f.fleet_start_time',
@@ -463,7 +482,7 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             ];
         }
         // Research levels.
-        $techRow = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$id]) ?? [];
+        $techRow = Database::fetch('SELECT ' . \Xmke\Xnova\Game\Player::researchColumns() . ' FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$id]) ?? [];
         $research = [];
         foreach ($resource as $element => $column) {
             if ($element >= 100 && $element < 200 && isset($techRow[$column])) {
@@ -481,7 +500,8 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
         $bans = array_map(static fn (array $ban): array => [
             'date' => GmView::date((int) $ban['time']), 'until' => GmView::date((int) $ban['longer']), 'reason' => $ban['theme'],
             'author' => $ban['author'],
-        ], Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND who2 = ? ORDER BY time DESC LIMIT 20', 'banned', [$player['username']]));
+        ], Database::fetchAll('SELECT author, longer, theme, time
+             FROM {{table}} WHERE universe_id = {{universe}} AND who2 = ? ORDER BY time DESC LIMIT 20', 'banned', [$player['username']]));
         $sanctions = '';
         foreach (\Xmke\Xnova\Admin\Sanctions::forPlayer($id) as $row) {
             $sanctions .= self::row($row, (string) $player['username'], false);

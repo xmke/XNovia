@@ -58,11 +58,12 @@ final class Convoys
     public static function sellerPlanet(array $offer): ?array
     {
         $planet = Database::fetch(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0',
+            'SELECT id, galaxy, `system`, planet, planet_type FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0',
             'planets', [(int) $offer['planet_id'], (int) $offer['seller_id']]
         );
         return $planet ?? Database::fetch(
-            'SELECT p.* FROM {{table}}planets AS p JOIN {{table}}users AS u ON u.id_planet = p.id AND u.universe_id = p.universe_id
+            'SELECT p.id, p.galaxy, p.system, p.planet, p.planet_type
+                 FROM {{table}}planets AS p JOIN {{table}}users AS u ON u.id_planet = p.id AND u.universe_id = p.universe_id
              WHERE p.universe_id = {{universe}} AND u.id = ?',
             '', [(int) $offer['seller_id']]
         );
@@ -76,7 +77,8 @@ final class Convoys
     {
         return Database::transaction(static function () use ($buyerId, $buyerPlanetId, $offerId, $now): string {
             $offer = Database::fetch(
-                "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND status = 'open' FOR UPDATE",
+                "SELECT seller_id, planet_id, offer_amount, offer_resource, want_amount, want_resource
+                     FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND status = 'open' FOR UPDATE",
                 'market_offers', [$offerId]
             );
             if ($offer === null) {
@@ -86,7 +88,8 @@ final class Convoys
                 return 'own';
             }
             $buyerPlanet = Database::fetch(
-                'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0 FOR UPDATE',
+                'SELECT id, galaxy, `system`, planet, planet_type
+                     FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0 FOR UPDATE',
                 'planets', [$buyerPlanetId, $buyerId]
             );
             $sellerPlanet = self::sellerPlanet($offer);
@@ -151,7 +154,8 @@ final class Convoys
     {
         global $lang;
         $convoy = Database::fetch(
-            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'transit' FOR UPDATE",
+            "SELECT id, sender_id, recipient_id, recipient_planet_id, resource, amount
+                 FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'transit' FOR UPDATE",
             'market_convoys', [(int) $fleet['fleet_id']]
         );
         if ($convoy === null) {
@@ -204,8 +208,8 @@ final class Convoys
     {
         $mine = $userId === null ? '' : ' AND (c.sender_id = ? OR c.recipient_id = ?)';
         return Database::fetchAll(
-            "SELECT c.*, f.fleet_start_galaxy, f.fleet_start_system, f.fleet_start_planet, f.fleet_end_galaxy, f.fleet_end_system,
-                    f.fleet_end_planet, f.fleet_end_type, f.fleet_amount, f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium,
+            "SELECT c.fleet_id, c.sender_id, c.recipient_id, c.resource, c.arrival_at, f.fleet_start_galaxy, f.fleet_start_system, f.fleet_start_planet, f.fleet_end_galaxy, f.fleet_end_system,
+                    f.fleet_end_planet, f.fleet_amount, f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium,
                     s.username AS sender_name, r.username AS recipient_name
              FROM {{table}}market_convoys AS c
              JOIN {{table}}fleets AS f ON f.fleet_id = c.fleet_id AND f.universe_id = c.universe_id

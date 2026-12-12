@@ -96,7 +96,9 @@ final class StockExchange
     public static function accounts(int $userId): array
     {
         $rows = Database::fetchAll(
-            'SELECT s.*, p.name, p.galaxy, p.system, p.planet FROM {{table}}stock_accounts AS s
+            'SELECT s.metal, s.crystal, s.deuterium, s.metal_pending, s.crystal_pending, s.deuterium_pending, s.planet_id,
+                 s.last_metal, s.last_crystal, s.last_deuterium, p.name, p.galaxy, p.system, p.planet
+                 FROM {{table}}stock_accounts AS s
              JOIN {{table}}planets AS p ON p.universe_id = {{universe}} AND p.id = s.planet_id AND p.id_owner = s.owner_id AND p.destroyed = 0
              WHERE s.universe_id = {{universe}} AND s.owner_id = ? ORDER BY p.galaxy, p.system, p.planet',
             '', [$userId]
@@ -200,7 +202,8 @@ final class StockExchange
         }
         return Database::transaction(static function () use ($userId, $planetId, $amounts): string {
             $account = Database::fetch(
-                'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND planet_id = ? AND owner_id = ? FOR UPDATE',
+                'SELECT metal, crystal, deuterium, metal_pending, crystal_pending, deuterium_pending
+                     FROM {{table}} WHERE universe_id = {{universe}} AND planet_id = ? AND owner_id = ? FOR UPDATE',
                 'stock_accounts', [$planetId, $userId]
             );
             $owned = Database::fetchColumn(

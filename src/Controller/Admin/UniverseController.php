@@ -53,7 +53,8 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
             $this->postNews($isAdmin, $lang);
         }
 
-        $edit = isset($_GET['edit']) ? Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'news', [(int) $_GET['edit']]) : null;
+        $edit = isset($_GET['edit']) ? Database::fetch('SELECT id, title, body, level, starts_at, ends_at
+             FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'news', [(int) $_GET['edit']]) : null;
         $news = array_map(static function (array $row) use ($now, $lang): array {
             $state = $row['ends_at'] <= $now ? 'over' : ($row['starts_at'] > $now ? 'planned' : 'running');
             return [
@@ -62,7 +63,8 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
                 'ends' => GmView::date((int) $row['ends_at']), 'state' => $lang['gm_news_state_' . $state],
                 'state_class' => ['running' => 'adm-yes', 'planned' => 'adm-gold', 'over' => 'adm-no'][$state], 'author' => $row['created_by'],
             ];
-        }, Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} ORDER BY ends_at <= ' . $now . ', starts_at DESC LIMIT 50', 'news'));
+        }, Database::fetchAll('SELECT id, title, body, level, starts_at, ends_at, created_by
+             FROM {{table}} WHERE universe_id = {{universe}} ORDER BY ends_at <= ' . $now . ', starts_at DESC LIMIT 50', 'news'));
 
         $start = (int) ($game_config['maintenance_start'] ?? 0);
         $end = (int) ($game_config['maintenance_end'] ?? 0);
@@ -151,8 +153,10 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
         }
 
         $now = time();
-        $edit = isset($_GET['edit']) ? Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $_GET['edit']]) : null;
-        $events = Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} ORDER BY ends_at <= ' . $now . ', starts_at LIMIT 100', 'game_events');
+        $edit = isset($_GET['edit']) ? Database::fetch('SELECT id, title, type, factor, starts_at, ends_at
+             FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $_GET['edit']]) : null;
+        $events = Database::fetchAll('SELECT id, title, type, factor, starts_at, ends_at, created_by
+             FROM {{table}} WHERE universe_id = {{universe}} ORDER BY ends_at <= ' . $now . ', starts_at LIMIT 100', 'game_events');
         // Calendar: weeks from the Monday of this week, with the events and the sales of each day.
         $monday = strtotime('monday this week', $now);
         $salesEnd = Sales::anyActive($now) ? Sales::endsAt() : 0;
@@ -216,7 +220,8 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
     {
         global $user;
         if (isset($_POST['delete'])) {
-            $event = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $_POST['delete']]);
+            $event = Database::fetch('SELECT id, title, type, factor
+                 FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $_POST['delete']]);
             if ($event !== null) {
                 Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $event['id']]);
             \Xmke\Xnova\Core\Config::forgetCache(); // the pages read the schedule from the settings cache

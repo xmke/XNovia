@@ -405,7 +405,7 @@ final class ConstructionPages
     /** Reads the planet again (queues, levels, units, resources) after another request changed it. */
     private static function reload(array &$planet): void
     {
-        $fresh = Database::fetch('SELECT p.*, ps.*, pd.* FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', [$planet['id']]);
+        $fresh = Database::fetch('SELECT ' . \Xmke\Xnova\Game\PlayerPlanets::columns() . ' FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', [$planet['id']]);
         if ($fresh !== null) {
             $planet = array_merge($planet, $fresh);
         }

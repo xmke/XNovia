@@ -62,7 +62,7 @@ final class FleetDeparture
         ): bool {
             $player = Database::fetch(
                 'SELECT u.vacation_mode, t.computer_tech, t.expedition_tech
-                 FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id
+                 FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
                  WHERE u.universe_id = {{universe}} AND u.id = ? FOR UPDATE',
                 '', [$owner]
             );

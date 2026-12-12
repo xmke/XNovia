@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game\Planet;
 
+use Xmke\Xnova\Game\Element;
+use Xmke\Xnova\Game\GameData;
+
 /**
  * Units of a planet: the ships are in planets_ships and the defenses (missiles included) in
  * planets_defense, one row per planet keyed by planet_id (created by a trigger on planets,
@@ -19,6 +22,15 @@ final class PlanetUnits
 {
     public const string SHIPS_TABLE = 'planets_ships';
     public const string DEFENSE_TABLE = 'planets_defense';
+
+    public static function assets(): string
+    {
+        return GameData::selectColumns(Element::TYPE_BUILDING, Element::TYPE_SHIP, Element::TYPE_DEFENSE);
+    }
+
+    public const string PRODUCTION_PERCENTAGES = 'metal_mine_percent, crystal_mine_percent, deuterium_synthesizer_percent,
+        solar_plant_percent, fusion_plant_percent, solar_satellite_percent';
+
     /** Planets (alias p) with their ships (ps) only. */
     public const string JOIN_SHIPS = '{{table}}planets AS p JOIN {{table}}planets_ships AS ps ON ps.planet_id = p.id';
     /** Planets (alias p) with their defenses (pd) only. */

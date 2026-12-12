@@ -37,7 +37,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
             $MessCategory = $category($MessCategory);
         }
         // Unread counters per type (users_mnl): read by this page only.
-        $user += Database::fetch('SELECT * FROM {{table}} WHERE player_id = ?', 'users_mnl', [$user['id']]) ?? [];
+        $user += Database::fetch('SELECT ' . implode(', ', \Xmke\Xnova\Game\Player::MNL) . ' FROM {{table}} WHERE player_id = ?', 'users_mnl', [$user['id']]) ?? [];
         $waiting = [];
         $totals = [];
         foreach (self::TYPES as $type) {

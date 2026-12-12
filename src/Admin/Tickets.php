@@ -61,7 +61,8 @@ final class Tickets
     /** @return list<array<string, mixed>> */
     public static function messages(int $ticketId): array
     {
-        return Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND ticket_id = ? ORDER BY created_at, id', 'ticket_messages', [$ticketId]);
+        return Database::fetchAll('SELECT author_id, author_name, body, created_at, from_staff
+             FROM {{table}} WHERE universe_id = {{universe}} AND ticket_id = ? ORDER BY created_at, id', 'ticket_messages', [$ticketId]);
     }
 
     private static function addMessage(int $ticketId, array $author, bool $fromStaff, string $body, int $now): void

@@ -60,7 +60,11 @@ final class MissionDispatcher
     {
         foreach ($pending as $id) {
             Database::transaction(function () use ($id, $now): void {
-                $fleet = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? FOR UPDATE', 'fleets', [$id]);
+                $fleet = Database::fetch('SELECT fleet_id, fleet_mission, fleet_amount, fleet_array, fleet_start_time, fleet_end_time,
+                     fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_end_galaxy, fleet_end_system,
+                     fleet_end_planet, fleet_mess, fleet_owner, fleet_start_type, fleet_end_type, fleet_end_stay,
+                     fleet_resource_metal, fleet_resource_crystal, fleet_resource_deuterium
+                     FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? FOR UPDATE', 'fleets', [$id]);
                 if ($fleet === null) {
                     return;
                 }

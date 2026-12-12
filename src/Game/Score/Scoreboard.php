@@ -105,7 +105,7 @@ final class Scoreboard
 
         $scores = [];
         $players = Database::query(
-            "SELECT u.id AS player_id, t.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id{$filter}",
+            "SELECT u.id AS player_id, " . \Xmke\Xnova\Game\Player::researchColumns() . " FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id{$filter}",
             '',
             $parameters
         );
@@ -113,14 +113,8 @@ final class Scoreboard
             $scores[(int) $row['player_id']] = (new ScoreChange())->research($row);
         }
         // Buildings of the planets with their ships and defenses: only the columns counted.
-        $counted = ['id_owner'];
-        foreach ([Element::TYPE_BUILDING, Element::TYPE_SHIP, Element::TYPE_DEFENSE] as $type) {
-            foreach (GameData::elementsOfType($type) as $element) {
-                $counted[] = Database::identifier((string) GameData::column($element));
-            }
-        }
         $planets = Database::query(
-            'SELECT ' . implode(', ', $counted) . ' FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND id_owner ' . ($userId === null ? '> 0' : '= ?'),
+            'SELECT id_owner, ' . \Xmke\Xnova\Game\Planet\PlanetUnits::assets() . ' FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND id_owner ' . ($userId === null ? '> 0' : '= ?'),
             '',
             $parameters
         );

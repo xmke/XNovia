@@ -162,7 +162,7 @@ final class FleetCommanders
     {
         global $lang;
         $commander = Database::fetch(
-            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'assigned' LIMIT 1 FOR UPDATE",
+            "SELECT id, user_id, name, xp FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'assigned' LIMIT 1 FOR UPDATE",
             'fleet_commanders', [(int) $fleet['fleet_id']]
         );
         if ($commander === null) {
@@ -229,7 +229,7 @@ final class FleetCommanders
     public static function prisoners(int $captorId): array
     {
         return Database::fetchAll(
-            "SELECT c.*, u.username AS owner_name FROM {{table}}fleet_commanders AS c
+            "SELECT c.name, c.xp, c.captured_at, u.username AS owner_name FROM {{table}}fleet_commanders AS c
              JOIN {{table}}users AS u ON u.id = c.user_id AND u.universe_id = c.universe_id
              WHERE c.universe_id = {{universe}} AND c.captor_id = ? AND c.status = 'captured' AND c.captured_at > ?
              ORDER BY c.captured_at",
@@ -246,7 +246,8 @@ final class FleetCommanders
         global $lang;
         return Database::transaction(static function () use ($userId, $planetId, $id, $now, &$lang): string {
             $commander = Database::fetch(
-                "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'captured' AND captured_at > ? FOR UPDATE",
+                "SELECT captor_id, name, xp
+                     FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'captured' AND captured_at > ? FOR UPDATE",
                 'fleet_commanders', [$id, $userId, $now - self::captivity()]
             );
             if ($commander === null) {
@@ -285,7 +286,8 @@ final class FleetCommanders
     public static function all(int $userId): array
     {
         return Database::fetchAll(
-            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? AND status <> 'dead' ORDER BY id",
+            "SELECT id, name, status, xp, battles, attack, speed, fuel, fleet_id, captured_at
+                 FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? AND status <> 'dead' ORDER BY id",
             'fleet_commanders', [$userId]
         );
     }
@@ -300,7 +302,7 @@ final class FleetCommanders
     public static function findIdle(int $userId, int $id): ?array
     {
         return Database::fetch(
-            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'idle'",
+            "SELECT id, name, attack, speed, fuel FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'idle'",
             'fleet_commanders', [$id, $userId]
         );
     }
@@ -309,7 +311,7 @@ final class FleetCommanders
     public static function forFleet(int $fleetId): ?array
     {
         return Database::fetch(
-            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'assigned' LIMIT 1",
+            "SELECT attack, speed, fuel FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'assigned' LIMIT 1",
             'fleet_commanders', [$fleetId]
         );
     }
@@ -360,7 +362,8 @@ final class FleetCommanders
         }
         return Database::transaction(static function () use ($userId, $id, $skill): string {
             $commander = Database::fetch(
-                "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status IN ('idle', 'assigned') FOR UPDATE",
+                "SELECT xp, attack, speed, fuel
+                     FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status IN ('idle', 'assigned') FOR UPDATE",
                 'fleet_commanders', [$id, $userId]
             );
             if ($commander === null) {

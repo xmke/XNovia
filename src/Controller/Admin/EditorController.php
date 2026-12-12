@@ -58,7 +58,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     private function planet(int $id): never
     {
         global $lang, $resource;
-        $planet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', [$id]);
+        $planet = Database::fetch('SELECT p.id, p.name, p.id_owner, p.galaxy, p.system, p.planet, p.planet_type, p.last_update, p.temp_max, metal, crystal, deuterium, ' . PlanetUnits::PRODUCTION_PERCENTAGES . ', ' . PlanetUnits::assets() . ' FROM ' . PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', [$id]);
         if ($planet === null) {
             Page::adminMessage($lang['gm_editor_unknown'], $lang['gm_editor_planet']);
         }
@@ -106,7 +106,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
                 $columns = array_map(static fn (string $assignment): string => trim(explode('=', $assignment)[0], ' `'), $set);
                 // Levels, satellites or storage may change the production: computed again by the worker.
                 Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . implode(', ', $set) . ', ' . ResourceUpdate::INVALIDATE . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', $params);
-                $fresh = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]);
+                $fresh = Database::fetch('SELECT id, field_current, ' . GameData::selectColumns(Element::TYPE_BUILDING) . ' FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]);
                 PlanetFields::refresh($fresh);
                 if ($owner > 0) {
                     Scoreboard::recalculatePlayer($owner);
@@ -124,7 +124,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
         }
         $resources = array_shift($sections);
         $ownerRow = $owner > 0 ? Database::fetch(
-            'SELECT u.*, t.*, ur.* FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id'
+            'SELECT t.energy_tech, ur.rpg_geologist, ur.rpg_engineer, ur.rpg_storekeeper
+                 FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id'
             . Player::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?', '', [$owner]
         ) : null;
         $production = $ownerRow !== null ? PlanetProduction::view($planet, $ownerRow) + ['has_production' => true] : [];
@@ -155,7 +156,7 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     {
         global $lang;
         $player = Player::withOfficers($id);
-        $tech = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$id]);
+        $tech = Database::fetch('SELECT ' . Player::researchColumns() . ' FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$id]);
         if ($player === null || $tech === null) {
             Page::adminMessage($lang['gm_editor_unknown'], $lang['gm_editor_player']);
         }
@@ -299,7 +300,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     private function alliance(int $id): never
     {
         global $user, $lang;
-        $ally = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'alliance', [$id]);
+        $ally = Database::fetch('SELECT id, ally_name, ally_owner, ally_register_time, ally_tag, ally_web
+             FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'alliance', [$id]);
         if ($ally === null) {
             Page::adminMessage($lang['gm_ally_unknown'], $lang['adm_alliances']);
         }

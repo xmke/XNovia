@@ -149,7 +149,7 @@ final class CommunityController implements \Xmke\Xnova\Http\Controller
                     "SELECT s.id_owner, s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank,
                     a.ally_tag, a.ally_name, a.ally_members
              FROM {{table}}statpoints AS s
-             LEFT JOIN {{table}}alliance AS a ON a.id = s.id_owner
+             LEFT JOIN {{table}}alliance AS a ON a.id = s.id_owner AND a.universe_id = s.universe_id
              WHERE s.universe_id = {{universe}} AND s.stat_type = 2 AND s.stat_code = 1
              ORDER BY s.`{$Order}` DESC, s.id_owner LIMIT ?, 100",
                     '', [$offset]
@@ -177,7 +177,7 @@ final class CommunityController implements \Xmke\Xnova\Http\Controller
                     "SELECT s.`{$Order}` AS points, s.`{$Rank}` AS current_rank, s.`{$OldRank}` AS old_rank, s.stat_date,
                     u.username, u.id, u.ally_name
              FROM {{table}}statpoints AS s
-             LEFT JOIN {{table}}users AS u ON s.id_owner = u.id
+             LEFT JOIN {{table}}users AS u ON s.id_owner = u.id AND s.universe_id = u.universe_id
              WHERE s.universe_id = {{universe}} AND s.stat_type = 1 AND s.stat_code = 1
              ORDER BY s.`{$Order}` DESC, s.id_owner LIMIT ?, 100",
                     '', [$offset]
@@ -245,7 +245,7 @@ final class CommunityController implements \Xmke\Xnova\Http\Controller
                 }
                 $column = $resource[$element];
                 if ($element >= 100 && $element < 200) {
-                    $record = Database::fetch(sprintf('SELECT %2$s, t.%1$s AS level FROM {{table}}users AS u LEFT JOIN {{table}}users_tech AS t ON (u.id = t.uid)
+                    $record = Database::fetch(sprintf('SELECT %2$s, t.%1$s AS level FROM {{table}}users AS u JOIN {{table}}users_tech AS t ON u.id = t.uid AND t.universe_id = u.universe_id
                         WHERE u.universe_id = {{universe}} AND t.%1$s = (SELECT MAX(t2.%1$s) FROM {{table}}users_tech AS t2 WHERE t2.universe_id = {{universe}}) AND t.%1$s > 0
                         GROUP BY t.%1$s ORDER BY players ASC', $column, $players), '');
                 } else {

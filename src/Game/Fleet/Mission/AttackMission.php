@@ -137,13 +137,10 @@ final class AttackMission implements FleetMission
         global $pricelist, $resource, $game_config;
         // Locked for the battle (planet, ships, defenses): the queue worker delivers units before
         // or after it, and the survivors written below are those of the battle.
-        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? FOR UPDATE', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+        $TargetPlanet = Database::fetch('SELECT p.id, p.id_owner, p.diameter, metal, crystal, deuterium, ' . PlanetUnits::assets() . ' FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? FOR UPDATE', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
         $TargetUserID = $TargetPlanet['id_owner'];
-        $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
-        $TargetUser = Player::withOfficers($TargetUserID);
-        $technology = static fn ($id) => Database::fetch('SELECT `military_tech`, `defence_tech`, `shield_tech` FROM {{table}} WHERE universe_id = {{universe}} AND `uid` = ?;', 'users_tech', [$id]);
-        $TargetTechno = $technology($TargetUserID);
-        $CurrentTechno = $technology($CurrentUser['id']);
+        $CurrentUser = Player::combatProfile((int) $FleetRow['fleet_owner']);
+        $TargetUser = Player::combatProfile((int) $TargetUserID);
         $defenderUnits = [];
         for ($SetItem = 200; $SetItem < 500; $SetItem++) {
             if (isset($resource[$SetItem]) && ($TargetPlanet[$resource[$SetItem]] ?? 0) > 0) {
@@ -155,9 +152,9 @@ final class AttackMission implements FleetMission
         $starttime = microtime(true);
         $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
             $attackerUnits,
-            CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser)->withAttackBonus(FleetCommanders::bonus(FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
+            CombatTechnology::fromPlayer($CurrentUser, $CurrentUser)->withAttackBonus(FleetCommanders::bonus(FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
             $defenderUnits,
-            CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
+            CombatTechnology::fromPlayer($TargetUser, $TargetUser),
         );
         $totaltime = microtime(true) - $starttime;
         $FleetResult = $combatResult->outcome->value;

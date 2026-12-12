@@ -42,16 +42,15 @@ final class EspionageMission implements FleetMission
     	}
 
     	$CurrentUserID = $FleetRow['fleet_owner'];
-    	$CurrentUser   = Player::withTechnology(Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$CurrentUserID]));
-    	$TargetPlanet  = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+        $CurrentUser   = Database::fetch('SELECT spy_tech FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$CurrentUserID]);
+        $TargetPlanet  = Database::fetch('SELECT p.id, p.id_owner, p.name, p.galaxy, p.system, p.planet, metal, crystal, deuterium, energy_max, ' . PlanetUnits::assets() . ' FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
     	$CurrentPlanet = Database::fetch('SELECT `name`, `galaxy`, `system`, `planet` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
     	if ($TargetPlanet === null || $CurrentUser === null || empty($TargetPlanet['id_owner'])) {
     		Database::query('UPDATE {{table}} SET `fleet_mess` = 1 WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
     		return;
     	}
     	$TargetUserID = $TargetPlanet['id_owner'];
-    	// Officers for the production of the resources reported (Planet\ResourceUpdate).
-    	$TargetUser   = Player::withTechnology(Player::withOfficers($TargetUserID));
+        $TargetUser   = Player::withTechnology(['id' => $TargetUserID]);
     	// Resources and units of the target are kept up to date by the background workers (the
     	// planets targeted by a fleet are credited at every tick).
 

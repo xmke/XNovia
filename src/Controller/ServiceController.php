@@ -67,7 +67,8 @@ final class ServiceController implements \Xmke\Xnova\Http\Controller
 
         $data = $lang;
         if ($id > 0) {
-            $ticket = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ?', 'tickets', [$id, $userId]);
+            $ticket = Database::fetch('SELECT category, subject, status
+                 FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ?', 'tickets', [$id, $userId]);
             if ($ticket === null) {
                 http_response_code(404);
                 Page::message($lang['support_unknown'], $lang['support_title']);
@@ -91,7 +92,8 @@ final class ServiceController implements \Xmke\Xnova\Http\Controller
                     'id' => (int) $t['id'], 'subject' => $t['subject'], 'category' => $lang['support_cat_' . $t['category']] ?? $t['category'],
                     'status' => $lang['support_status_' . $t['status']] ?? $t['status'], 'answered' => $t['status'] === 'answered',
                     'date' => date('d/m/Y H:i', (int) $t['updated_at']),
-                ], Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? ORDER BY updated_at DESC LIMIT 50', 'tickets', [$userId])),
+                ], Database::fetchAll('SELECT id, category, subject, status, updated_at
+                     FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? ORDER BY updated_at DESC LIMIT 50', 'tickets', [$userId])),
                 'categories' => array_map(static fn (string $c): array => ['code' => $c, 'label' => $lang['support_cat_' . $c]], Tickets::CATEGORIES),
             ];
         }

@@ -65,7 +65,8 @@ final class StaffLog
     public static function forTarget(string $targetType, int $targetId, int $limit = 20): array
     {
         return Database::fetchAll(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND target_type = ? AND target_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $limit),
+            'SELECT staff_id, staff_name, action, target_type, target_id, target_label, details, ip, created_at
+                 FROM {{table}} WHERE universe_id = {{universe}} AND target_type = ? AND target_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $limit),
             'staff_log', [$targetType, $targetId]
         );
     }

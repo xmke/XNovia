@@ -176,7 +176,7 @@ final class FleetInsurance
     {
         global $lang;
         $policy = Database::fetch(
-            "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'active' FOR UPDATE",
+            "SELECT id, planet_id, user_id FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'active' FOR UPDATE",
             'fleet_insurances', [(int) $fleet['fleet_id']]
         );
         $lost = CombatLog::lost($before, $after);
@@ -212,25 +212,6 @@ final class FleetInsurance
             'deuterium' => Format::number($payout['deuterium']),
         ]));
         return $payout;
-    }
-
-    /**
-     * Policies of the player's fleets still in flight, by fleet id.
-     * @return array<int, array<string, mixed>>
-     */
-    public static function forFleets(int $userId): array
-    {
-        $policies = [];
-        $rows = Database::fetchAll(
-            'SELECT i.* FROM {{table}}fleet_insurances AS i
-             JOIN {{table}}fleets AS f ON f.fleet_id = i.fleet_id AND f.universe_id = i.universe_id
-             WHERE i.universe_id = {{universe}} AND i.user_id = ?',
-            '', [$userId]
-        );
-        foreach ($rows as $row) {
-            $policies[(int) $row['fleet_id']] = $row;
-        }
-        return $policies;
     }
 
     /** The origin planet if the player still owns it, else the home planet. */

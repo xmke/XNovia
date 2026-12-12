@@ -21,6 +21,11 @@ final class Player
     /** Join of the officers (ur) of users AS u. */
     public const string JOIN_RPG = ' JOIN {{table}}users_rpg AS ur ON ur.player_id = u.id';
 
+    public static function researchColumns(): string
+    {
+        return GameData::selectColumns(Element::TYPE_RESEARCH);
+    }
+
     /** @var list<string> columns of users_rpg */
     public const array RPG = [
         'rpg_geologist', 'rpg_admiral', 'rpg_engineer', 'rpg_technocrat', 'rpg_spy', 'rpg_constructor',
@@ -57,17 +62,29 @@ final class Player
         if (!is_array($player) || !isset($player['id']) || array_key_exists('spy_tech', $player)) {
             return $player;
         }
-        return $player + (Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `uid` = ? LIMIT 1;', 'users_tech', [$player['id']]) ?? []);
+        return $player + (Database::fetch('SELECT ' . self::researchColumns() . ' FROM {{table}} WHERE universe_id = {{universe}} AND `uid` = ? LIMIT 1;', 'users_tech', [$player['id']]) ?? []);
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function combatProfile(int $id): ?array
+    {
+        return Database::fetch(
+            'SELECT u.id, u.username, u.current_planet, u.xp_raid, u.raids, u.raids_won, u.raids_lost,
+                    ur.rpg_admiral, t.military_tech, t.defence_tech, t.shield_tech
+             FROM {{table}}users AS u' . self::JOIN_RPG . '
+             LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
+             WHERE u.universe_id = {{universe}} AND u.id = ?', '', [$id]
+        );
     }
 
     /**
-     * Player row with its officers (combat, production and cost bonuses), or null.
+     * Player and officer levels for the administration editor.
      * @return array<int|string, mixed>|null
      */
     public static function withOfficers(mixed $id): ?array
     {
         return Database::fetch(
-            'SELECT u.*, ur.* FROM {{table}}users AS u' . self::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?',
+            'SELECT u.id, u.username, ' . implode(', ', self::RPG) . ' FROM {{table}}users AS u' . self::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?',
             '', [$id]
         );
     }

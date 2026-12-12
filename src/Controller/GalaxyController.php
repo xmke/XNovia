@@ -88,18 +88,14 @@ final class GalaxyController implements \Xmke\Xnova\Http\Controller
         $query = <<<SQL_EOF
 SELECT 
     u.`username`,
-    u.`ally_id`,
     p.`name`,
     p.`id`,
     p.`id_owner`,
-    p.`galaxy`,
-    p.`system`,
     p.`planet`,
     p.`image`,
-    a.`ally_name`,
     a.`ally_tag`,
     g.`metal` AS metal_debris,
-    g.`crystal` AS cristal_debris,
+    g.`crystal` AS crystal_debris,
     l.`id_moon` AS moon_id,
     l.`name` AS moon_name,
     l.`temp_min` AS moon_temp_min,
@@ -108,9 +104,9 @@ SELECT
 FROM
     {{table}}planets p
         INNER JOIN
-    {{table}}users u ON p.id_owner = u.id
+    {{table}}users u ON p.id_owner = u.id AND u.universe_id = p.universe_id
         LEFT JOIN
-    {{table}}alliance a ON u.ally_id = a.id
+    {{table}}alliance a ON u.ally_id = a.id AND a.universe_id = u.universe_id
         LEFT JOIN
     {{table}}galaxy g ON g.universe_id = p.universe_id AND g.`galaxy` = p.`galaxy`
         AND g.`system` = p.`system`
@@ -236,7 +232,7 @@ SQL_EOF;
         $sent = Database::transaction(static function () use ($coordinates, $count, $primary, $flightTime, $planetrow, $user): bool {
             $target = Database::fetch(
                 'SELECT p.id_owner, u.vacation_mode FROM {{table}}planets AS p
-         JOIN {{table}}users AS u ON u.id = p.id_owner
+         JOIN {{table}}users AS u ON u.id = p.id_owner AND u.universe_id = p.universe_id
          WHERE p.universe_id = {{universe}} AND p.galaxy = ? AND p.system = ? AND p.planet = ? AND p.planet_type = 1 AND p.destroyed = 0',
                 '', $coordinates
             );

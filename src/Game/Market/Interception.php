@@ -43,7 +43,7 @@ final class Interception
     public static function send(array $user, array $planet, int $convoyFleetId, array $ships, int $speed, int $now): string
     {
         $convoy = Database::fetch(
-            "SELECT c.*, f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet, f.fleet_end_type
+            "SELECT c.arrival_at, c.recipient_id, c.sender_id, f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet, f.fleet_end_type
              FROM {{table}}market_convoys AS c JOIN {{table}}fleets AS f ON f.fleet_id = c.fleet_id AND f.universe_id = c.universe_id
              WHERE c.universe_id = {{universe}} AND c.fleet_id = ? AND c.status = 'transit'",
             '', [$convoyFleetId]
@@ -115,7 +115,10 @@ final class Interception
         global $pricelist;
         $time = (int) $convoyFleet['fleet_start_time'];
         $interceptors = Database::fetchAll(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_mission = ? AND fleet_target_fleet = ?
+            'SELECT fleet_id, fleet_owner, fleet_target_owner, fleet_array, fleet_resource_metal, fleet_resource_crystal,
+                 fleet_resource_deuterium, fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_end_galaxy,
+                 fleet_end_system, fleet_end_planet
+                 FROM {{table}} WHERE universe_id = {{universe}} AND fleet_mission = ? AND fleet_target_fleet = ?
              AND fleet_mess IN (0, 2) AND fleet_start_time <= ? ORDER BY fleet_start_time, fleet_id FOR UPDATE',
             'fleets', [self::MISSION, (int) $convoyFleet['fleet_id'], $time]
         );
@@ -126,10 +129,9 @@ final class Interception
                 break;
             }
             $ownerId = (int) $fleet['fleet_owner'];
-            $owner = \Xmke\Xnova\Game\Player::withOfficers($ownerId) ?? [];
-            $research = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND uid = ?', 'users_tech', [$ownerId]) ?? [];
+            $owner = \Xmke\Xnova\Game\Player::combatProfile($ownerId) ?? [];
             $attackerUnits = FleetArray::decode($fleet['fleet_array'], GameData::elementsOfType(Element::TYPE_SHIP));
-            $technology = CombatTechnology::fromPlayer($research, $owner)
+            $technology = CombatTechnology::fromPlayer($owner, $owner)
                 ->withAttackBonus(FleetCommanders::bonus(FleetCommanders::forFleet((int) $fleet['fleet_id']))['attack']);
             $result = (new BattleEngine(0.0, 0.0))->fight($attackerUnits, $technology, [Convoys::SHIP => $cargos], new CombatTechnology());
 

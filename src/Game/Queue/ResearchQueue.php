@@ -46,7 +46,8 @@ final class ResearchQueue
             return $Result;
         }
         $ThePlanet = $CurrentUser['b_tech_planet'] != $CurrentPlanet['id']
-            ? Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']])
+            ? Database::fetch('SELECT id, name, b_tech_id, b_tech, b_tech_discount, metal, crystal, deuterium, laboratory, energy_max
+                 FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentUser['b_tech_planet']])
             : $CurrentPlanet;
         if ($ThePlanet !== null && $ThePlanet['b_tech_id'] != 0) {
             $Result = ['WorkOn' => $ThePlanet, 'OnWork' => true];

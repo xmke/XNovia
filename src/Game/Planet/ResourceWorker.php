@@ -142,7 +142,10 @@ final class ResourceWorker
                 array_push($parameters, ...$ids);
             }
             $planets = $this->retry(static fn () => Database::fetchAll(
-                'SELECT p.*, ps.* FROM ' . PlanetUnits::JOIN_SHIPS . " WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND {$where} ORDER BY p.id LIMIT " . self::RATES_BATCH,
+                'SELECT p.id, p.id_owner, p.planet_type, p.production_dirty, p.temp_max, p.metal_store, p.crystal_store, p.deuterium_store,
+                p.metal_mine, p.crystal_mine, p.deuterium_synthesizer, p.solar_plant, p.fusion_plant, ps.solar_satellite,
+                p.metal_max, p.crystal_max, p.deuterium_max, p.energy_max, p.energy_used, p.metal_perhour, p.crystal_perhour,
+                p.deuterium_perhour, p.metal_rate, p.crystal_rate, p.deuterium_rate, ' . PlanetUnits::PRODUCTION_PERCENTAGES . ' FROM ' . PlanetUnits::JOIN_SHIPS . " WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND {$where} ORDER BY p.id LIMIT " . self::RATES_BATCH,
                 '', $parameters
             ));
             if ($planets === []) {

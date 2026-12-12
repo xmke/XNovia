@@ -45,6 +45,17 @@ final class SourceScanTest extends TestCase
         self::assertSame([], $found, $message);
     }
 
+    public function testSelectsNameTheirColumns(): void
+    {
+        $found = [];
+        foreach (self::sources() as $path => $source) {
+            if (preg_match('~\bSELECT\s+(?:DISTINCT\s+)?\*|(?:\bSELECT\s+|,\s*)\w+\.\*~i', $source)) {
+                $found[] = $path;
+            }
+        }
+        self::assertSame([], $found, 'Select only the columns consumed by the application.');
+    }
+
     public function testNoLegacyMysqlExtension(): void
     {
         self::assertNoMatch('/\b(mysql_[a-z_]+|mysqli_[a-z_]+)\s*\(|new\s+mysqli\b/i', 'Use Core\Database (PDO prepared statements).');
