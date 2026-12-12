@@ -41,4 +41,4 @@ $worker = new QueueWorker();
 exit($loop->run(static function (array $universes, float $now) use ($worker): array {
     $worker->tick($universes, $now);
     return ['building steps' => $worker->stats['buildings'], 'research completed' => $worker->stats['research'], 'shipyard deliveries' => $worker->stats['shipyards']];
-}));
+}, recordLastRun: true));

@@ -42,4 +42,4 @@ $worker = new FleetWorker();
 exit($loop->run(static function (array $universes, float $now) use ($worker): array {
     $worker->tick($universes, $now);
     return ['fleet events' => $worker->stats['fleets'], 'missile impacts' => $worker->stats['missiles']];
-}));
+}, recordLastRun: true));

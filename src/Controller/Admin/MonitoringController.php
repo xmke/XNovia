@@ -9,7 +9,9 @@ use Xmke\Xnova\Admin\GmChart;
 use Xmke\Xnova\Admin\GmView;
 use Xmke\Xnova\Admin\RandomPlayerGenerator;
 use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Core\BackgroundWorker;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Core\Universe;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Score\Scoreboard;
 use Xmke\Xnova\Install\Migrator;
@@ -63,7 +65,7 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         }
         // Background worker of the resources (install/resource-worker.php): holds a MySQL lock
         // while it runs; last credit of the planets of this universe.
-        $workerRunning = \Xmke\Xnova\Core\BackgroundWorker::isRunning('resource_worker');
+        $workerRunning = BackgroundWorker::isRunning('resource_worker');
         $credited = (int) Database::fetchColumn('SELECT MAX(produced_at) FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 1', 'planets');
         $workerLate = !$workerRunning || ($credited > 0 && $now - $credited > 120);
         $tasks[] = [
@@ -74,32 +76,35 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         ];
         // Background worker of the queues (install/queue-worker.php): oldest construction or
         // research whose end time has passed and that it has not completed yet.
-        $queueRunning = \Xmke\Xnova\Core\BackgroundWorker::isRunning('queue_worker');
+        $queueRunning = BackgroundWorker::isRunning('queue_worker');
+        $queueLast = BackgroundWorker::lastRun('queue_worker', Universe::id());
         $overdue = (int) Database::fetchColumn(
             'SELECT LEAST(COALESCE(MIN(NULLIF(b_building, 0)), ?), COALESCE(MIN(NULLIF(b_tech, 0)), ?)) FROM {{table}}
              WHERE universe_id = {{universe}} AND ((b_building BETWEEN 1 AND ?) OR (b_tech BETWEEN 1 AND ?))',
             'planets', [$now, $now, $now, $now]
         );
-        $queueLate = !$queueRunning || ($overdue > 0 && $now - $overdue > 120);
+        $queueLate = ($overdue > 0 && $now - $overdue > 120) || ($queueLast > 0 && $now - $queueLast > 120);
         $tasks[] = [
             'name' => $lang['gm_health_task_queue'], 'interval' => Format::duration(1),
-            'last' => $overdue > 0 && $overdue < $now ? GmView::date($overdue, true) : '-',
-            'ago' => $overdue > 0 && $overdue < $now ? Format::duration($now - $overdue) : '',
+            'last' => $queueLast > 0 ? GmView::date($queueLast, true) : '-',
+            'ago' => $queueLast > 0 ? Format::duration(max(0, $now - $queueLast)) : '',
             'state' => !$queueRunning ? $lang['gm_health_stopped'] : ($queueLate ? $lang['gm_health_late'] : $lang['gm_health_ok']),
             'state_class' => !$queueRunning ? 'adm-no' : ($queueLate ? 'adm-warn' : 'adm-yes'),
         ];
         // Background worker of the fleets (install/fleet-worker.php): oldest fleet event due and not run yet.
-        $fleetRunning = \Xmke\Xnova\Core\BackgroundWorker::isRunning('fleet_worker');
+        $fleetRunning = BackgroundWorker::isRunning('fleet_worker');
+        $fleetLast = BackgroundWorker::lastRun('fleet_worker', Universe::id());
         $fleetDue = (int) Database::fetchColumn(
             'SELECT MIN(IF(fleet_mess = 0, IF(fleet_mission = 15, fleet_end_stay, fleet_start_time), fleet_end_time)) FROM {{table}}
              WHERE universe_id = {{universe}} AND ((fleet_mess = 0 AND fleet_mission <> 15 AND fleet_start_time <= ?)
                 OR (fleet_mess = 0 AND fleet_mission = 15 AND fleet_end_stay <= ?) OR (fleet_mess <> 0 AND fleet_end_time <= ?))',
             'fleets', [$now, $now, $now]
         );
-        $fleetLate = !$fleetRunning || ($fleetDue > 0 && $now - $fleetDue > 120);
+        $fleetLate = ($fleetDue > 0 && $now - $fleetDue > 120) || ($fleetLast > 0 && $now - $fleetLast > 120);
         $tasks[] = [
             'name' => $lang['gm_health_task_fleet'], 'interval' => Format::duration(1),
-            'last' => $fleetDue > 0 ? GmView::date($fleetDue, true) : '-', 'ago' => $fleetDue > 0 ? Format::duration(max(0, $now - $fleetDue)) : '',
+            'last' => $fleetLast > 0 ? GmView::date($fleetLast, true) : '-',
+            'ago' => $fleetLast > 0 ? Format::duration(max(0, $now - $fleetLast)) : '',
             'state' => !$fleetRunning ? $lang['gm_health_stopped'] : ($fleetLate ? $lang['gm_health_late'] : $lang['gm_health_ok']),
             'state_class' => !$fleetRunning ? 'adm-no' : ($fleetLate ? 'adm-warn' : 'adm-yes'),
         ];
