@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\View;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Game\PlanetFields;
@@ -513,15 +514,11 @@ final class ConstructionPages
 
         $shipyard = Shipyard::factory($currentPlanet, $currentUser);
         if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
-            $orders = [];
-            foreach ($_POST['fmenge'] as $shipId => $count) {
-                $shipId = intval($shipId);
-                if (in_array($shipId, $resource)) {
-                    continue;
-                }
-                $count = intval($count);
-
-                $orders[$shipId] = $count;
+            $orders = self::quantities($_POST['fmenge']);
+            if ($orders === null) {
+                // Nothing is ordered: stock, resources and queue stay as they are.
+                http_response_code(400);
+                Page::message($lang['shipyard_invalid_quantity'], $lang['Defense']);
             }
             $shipyard = self::order($currentPlanet, $currentUser, $orders);
         }
@@ -556,7 +553,7 @@ final class ConstructionPages
 
         // Production queue (orders, units left, next unit, end times).
         $BuildQueue = ShipyardQueueView::render($shipyard, $currentPlanet, $lang);
-        $parse = $lang + ['csrf_token' => Csrf::token()];
+        $parse = $lang + ['csrf_token' => Csrf::token(), 'silo_status' => self::siloStatus($shipyard)];
         // The page markup is in $PageTable.
         $parse['buildlist']    = $PageTable;
         // The active construction queue is in $BuildQueue.
@@ -566,6 +563,48 @@ final class ConstructionPages
 
         Page::display($page, $lang['Defense']);
 
+    }
+
+    /**
+     * Quantities of a defense order (fmenge: element => count), each a whole number, zero or more
+     * (an empty field is 0); null when one is not: the order is refused as a whole.
+     * @return array<int, int>|null element => count, zeros left out
+     */
+    public static function quantities(mixed $input): ?array
+    {
+        if (!is_array($input)) {
+            return null;
+        }
+        $orders = [];
+        foreach ($input as $shipId => $count) {
+            $count = is_string($count) ? trim($count) : $count;
+            if ($count === '' || $count === null) {
+                continue;
+            }
+            $count = filter_var($count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if ($count === false || filter_var($shipId, FILTER_VALIDATE_INT) === false) {
+                return null;
+            }
+            if ($count > 0) {
+                $orders[(int) $shipId] = $count;
+            }
+        }
+        return $orders;
+    }
+
+    /** Capacity, slots taken (queue included), free slots and missiles of each type still possible. */
+    private static function siloStatus(Shipyard $shipyard): string
+    {
+        global $lang;
+        $silo = $shipyard->missileSilo();
+        if ($silo['capacity'] === 0 && $silo['used'] === 0) {
+            return '';
+        }
+        return Language::format($lang['shipyard_silo_status'] ?? '', [
+            'used' => Format::number($silo['used']), 'capacity' => Format::number($silo['capacity']), 'free' => Format::number($silo['free']),
+            'abm' => Format::number($silo['max'][Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE]),
+            'ipm' => Format::number($silo['max'][Element::ID_SPECIAL_INTERPLANETARY_MISSILE]),
+        ]);
     }
 
     /**

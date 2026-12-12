@@ -43,5 +43,7 @@
   "queue_end": "Finished at",
   "queue_total": "Whole queue",
   "shipyard_limit_reached": "Construction limit reached.",
-  "shipyard_silo_full": "Missile silo full."
+  "shipyard_silo_full": "Missile silo full.",
+  "shipyard_silo_status": "Missile silo: {used} / {capacity} slots taken (construction queue included), {free} free. At most {abm} anti-ballistic missiles or {ipm} interplanetary missiles (2 slots each).",
+  "shipyard_invalid_quantity": "Invalid quantity: enter a whole number, zero or more. No order was placed."
 }

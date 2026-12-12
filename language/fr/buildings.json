@@ -43,5 +43,7 @@
   "queue_end": "Fin prévue",
   "queue_total": "File complète",
   "shipyard_limit_reached": "Limite de construction atteinte.",
-  "shipyard_silo_full": "Silo plein."
+  "shipyard_silo_full": "Silo plein.",
+  "shipyard_silo_status": "Silo de missiles : {used} / {capacity} emplacements occupés (file de construction comprise), {free} libres. Au plus {abm} missiles d’interception ou {ipm} missiles interplanétaires (2 emplacements chacun).",
+  "shipyard_invalid_quantity": "Quantité invalide : indiquez un nombre entier positif ou nul. Aucune commande n’a été passée."
 }
