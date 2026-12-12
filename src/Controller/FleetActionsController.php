@@ -70,7 +70,9 @@ final class FleetActionsController implements \Xmke\Xnova\Http\Controller
             $reply('612', $lang['gs_c612']);
         }
         // Only espionage and recycling missions.
-        if (!($mission == 6 || $mission == 8)) {
+        // Espionage with probes of a planet or moon, recycling with recyclers of a debris field.
+        if (!($mission == 6 && isset($fleetArray[210]) && in_array((int) $_POST['planettype'], [1, 3], true))
+            && !($mission == 8 && isset($fleetArray[209]) && (int) $_POST['planettype'] === 2)) {
             $reply('618', $lang['gs_c618']);
         }
         foreach ($fleetArray as $ship => $count) {
