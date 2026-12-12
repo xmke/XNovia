@@ -296,21 +296,27 @@ SQL_EOF;
     public function remainingRoom($shipId): ?int
     {
         global $resource;
-        $silo = (int) ($this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] ?? 0);
-        $limits = [
-            Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1, Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1,
-            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => $silo * 10, Element::ID_SPECIAL_INTERPLANETARY_MISSILE => $silo * 5,
-        ];
-        if (!isset($limits[(int) $shipId])) {
+        // Slots each unit takes: a dome is alone in its slot; the missile silo has 10 slots per
+        // level shared by both missiles, an interplanetary missile taking two of them.
+        $slots = [
+            Element::ID_DEFENSE_SMALL_SHIELD_DOME => [Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1],
+            Element::ID_DEFENSE_LARGE_SHIELD_DOME => [Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1],
+            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => [Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => 1, Element::ID_SPECIAL_INTERPLANETARY_MISSILE => 2],
+            Element::ID_SPECIAL_INTERPLANETARY_MISSILE => [Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => 1, Element::ID_SPECIAL_INTERPLANETARY_MISSILE => 2],
+        ][(int) $shipId] ?? null;
+        if ($slots === null) {
             return null;
         }
-        $room = $limits[(int) $shipId] - (int) ($this->_currentPlanet[$resource[$shipId]] ?? 0);
-        foreach ($this->_queue as $element) {
-            if ($element['ship_id'] == $shipId) {
-                $room -= (int) $element['qty'];
-            }
+        $room = isset($slots[Element::ID_SPECIAL_INTERPLANETARY_MISSILE])
+            ? (int) ($this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] ?? 0) * 10
+            : 1;
+        foreach ($slots as $element => $size) {
+            $room -= $size * (int) ($this->_currentPlanet[$resource[$element]] ?? 0);
         }
-        return max(0, $room);
+        foreach ($this->_queue as $element) {
+            $room -= ($slots[(int) $element['ship_id']] ?? 0) * (int) $element['qty'];
+        }
+        return max(0, intdiv(max(0, $room), $slots[(int) $shipId]));
     }
 
     protected function _updateResources($shipId, $qty)
