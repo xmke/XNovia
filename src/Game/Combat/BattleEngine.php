@@ -13,8 +13,8 @@ use Xmke\Xnova\Game\GameData;
  * Each round every unit fires at a random enemy unit; with rapid fire R against
  * the target's type it fires again at a new random target with probability
  * (R - 1) / R. Shields regenerate each round, a shot weaker than 1 % of the
- * target's shield bounces off, and a unit whose hull falls under 70 % explodes
- * with probability 1 - hull / initial hull. Destroyed units still fire and can
+ * target's full shield bounces off. Each hit on a unit below 70 % hull risks
+ * explosion with probability 1 - hull / initial hull. Destroyed units still fire and can
  * still be targeted until the round ends. At most 6 rounds; afterwards each
  * destroyed defense is repaired with a 70 % chance.
  *
@@ -30,13 +30,10 @@ final class BattleEngine
     private const BOUNCE_RATIO = 0.01;
     private const EXPLOSION_THRESHOLD = 0.7;
 
-    private readonly int $randMax;
-
     public function __construct(private readonly float $fleetDebrisRate = 0.3, private readonly float $defenseDebrisRate = 0.0, ?int $seed = null) {
         if ($seed !== null) {
             mt_srand($seed);
         }
-        $this->randMax = mt_getrandmax();
     }
 
     /**
@@ -69,7 +66,7 @@ final class BattleEngine
 
         $outcome = match (true) {
             array_sum($defenderLeft) === 0 && array_sum($attackerLeft) > 0 => BattleOutcome::AttackerWins,
-            array_sum($attackerLeft) === 0 && array_sum($defenderLeft) > 0 => BattleOutcome::DefenderWins,
+            array_sum($attackerLeft) === 0 => BattleOutcome::DefenderWins,
             default => BattleOutcome::Draw,
         };
 
@@ -128,7 +125,7 @@ final class BattleEngine
             $side['bounce'][] = $maxShield * self::BOUNCE_RATIO;
             $side['explodeBelow'][] = $maxHull * self::EXPLOSION_THRESHOLD;
             // hull * hullScale compared with mt_rand(): explodes with probability 1 - hull / maxHull.
-            $side['hullScale'][] = $this->randMax / $maxHull;
+            $side['hullScale'][] = (mt_getrandmax() + 1) / $maxHull;
         }
         return $side;
     }
@@ -221,9 +218,10 @@ final class BattleEngine
                         $absorbed += $shield;
                         $hull -= $damage - $shield;
                         $shield = 0.0;
-                        if ($hull > 0 && $hull < $explodeBelow[$t] && mt_rand() > $hull * $hullScale[$t]) {
-                            $hull = 0.0;
-                        }
+                    }
+                    // A regenerated shield does not remove the risk from earlier hull damage.
+                    if ($hull > 0 && $hull < $explodeBelow[$t] && mt_rand() >= $hull * $hullScale[$t]) {
+                        $hull = 0.0;
                     }
                     $hulls[$t][$index] = $hull;
                     $shields[$t][$index] = $shield;
@@ -274,16 +272,10 @@ final class BattleEngine
     /** Each destroyed defense is repaired with a 70 % chance. */
     private function repairedCount(int $destroyed): int
     {
-        if ($destroyed > 1000) {
-            // Binomial distribution approximated by a normal one for large counts.
-            $deviation = sqrt($destroyed * self::DEFENSE_REPAIR_RATE * (1 - self::DEFENSE_REPAIR_RATE));
-            $gaussian = sqrt(-2 * log(max(1, mt_rand()) / $this->randMax)) * cos(2 * M_PI * mt_rand() / $this->randMax);
-            return max(0, min($destroyed, (int) round($destroyed * self::DEFENSE_REPAIR_RATE + $deviation * $gaussian)));
-        }
-        $threshold = (int) (self::DEFENSE_REPAIR_RATE * $this->randMax);
+        $threshold = (int) (self::DEFENSE_REPAIR_RATE * 100);
         $repaired = 0;
         for ($i = 0; $i < $destroyed; $i++) {
-            if (mt_rand() < $threshold) {
+            if (mt_rand(1, 100) <= $threshold) {
                 $repaired++;
             }
         }

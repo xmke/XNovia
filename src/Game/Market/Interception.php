@@ -198,7 +198,7 @@ final class Interception
         $rid = md5($report . $fleet['fleet_id']);
         Database::query(
             'INSERT INTO {{table}} SET universe_id = {{universe}}, `time` = ?, id_owner1 = ?, id_owner2 = ?, rid = ?, attacker_destroyed = ?, report = ?',
-            'combat_reports', [$time, (int) $fleet['fleet_owner'], (int) $fleet['fleet_target_owner'], $rid, (int) (array_sum($result->attackerSurvivors) === 0), addslashes($report)]
+            'combat_reports', [$time, (int) $fleet['fleet_owner'], (int) $fleet['fleet_target_owner'], $rid, (int) $result->lostContact(), addslashes($report)]
         );
         $summary = \Xmke\Xnova\View\Template::render('interception_summary', ['rid' => $rid, 'title' => Language::format($lang['mkt_intercept_title'], [
             'coordinates' => $place,
