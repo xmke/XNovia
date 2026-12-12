@@ -106,6 +106,7 @@ final class AttackMission implements FleetMission
             ]);
             Database::query("UPDATE {{table}} SET `fleet_amount` = ?, `fleet_array` = ?, `fleet_mess` = '1', `fleet_resource_metal` = ?, `fleet_resource_crystal` = ?, `fleet_resource_deuterium` = ? WHERE universe_id = {{universe}} AND fleet_id = ? LIMIT 1 ;", 'fleets',
                 [$battle['amount'], $battle['array'], $Mining['metal'] + $FleetRow['fleet_resource_metal'], $Mining['crystal'] + $FleetRow['fleet_resource_crystal'], $Mining['deuterium_amount'] + $FleetRow['fleet_resource_deuterium'], $FleetRow['fleet_id']]);
+            $battle['loot'] = $Mining;
             Mailbox::send($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
             // Raider experience point and raid counter.
             Database::query('UPDATE {{table}} SET `xp_raid` = ? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$CurrentUser['xp_raid'] + 1, $CurrentUserID]);
@@ -241,6 +242,11 @@ final class AttackMission implements FleetMission
             if (($battle['outcome'] ?? null) != 'w') {
                 if ($battle !== null) {
                     $FleetRow['fleet_array'] = FleetArray::encode($battle['survivors']);
+                    // A fleet already due home (late processing) unloads the loot too.
+                    $loot = $battle['loot'] ?? [];
+                    $FleetRow['fleet_resource_metal'] += $loot['metal'] ?? 0;
+                    $FleetRow['fleet_resource_crystal'] += $loot['crystal'] ?? 0;
+                    $FleetRow['fleet_resource_deuterium'] += $loot['deuterium_amount'] ?? 0;
                 }
                 FleetArrival::restore($FleetRow, true);
             }

@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xmke\Xnova\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Xmke\Xnova\Game\Fleet\Mission\AttackMission;
+use Xmke\Xnova\Game\GameData;
+use Xmke\Xnova\Tests\Support\ScriptedPdo;
+
+/** Late fleet returns, expedition outcomes and the administrators' supernova. */
+final class FleetMissionFixesTest extends TestCase
+{
+    private array $saved = [];
+
+    protected function setUp(): void
+    {
+        require_once dirname(__DIR__, 2) . '/includes/constants.php';
+        foreach (['lang', 'resource', 'reslist', 'pricelist', 'requirements', 'messfields'] as $name) {
+            $this->saved[$name] = $GLOBALS[$name] ?? null;
+        }
+        $GLOBALS['resource'] = GameData::columns();
+        $GLOBALS['reslist'] = GameData::types();
+        $GLOBALS['pricelist'] = GameData::prices();
+        $GLOBALS['requirements'] = GameData::requirements();
+        $GLOBALS['messfields'] = [0 => 'new_message', 15 => 'new_message', 100 => 'new_message'];
+        $GLOBALS['lang'] = ['sys_expe_report' => '', 'sys_mess_qg' => '', 'sys_expe_nothing_1' => 'nothing 1', 'sys_expe_nothing_2' => 'nothing 2',
+            'sys_expe_blackholl_1' => 'black hole', 'sys_expe_blackholl_2' => 'black hole', 'sys_expe_found_goods' => 'goods', 'sys_expe_found_ships' => 'ships',
+            'Metal' => '', 'Crystal' => '', 'Deuterium' => '', 'tech' => []];
+    }
+
+    protected function tearDown(): void
+    {
+        ScriptedPdo::reset();
+        foreach ($this->saved as $name => $value) {
+            $GLOBALS[$name] = $value;
+        }
+    }
+
+    private static function fleet(array $fields = []): array
+    {
+        return $fields + [
+            'fleet_id' => 5, 'fleet_owner' => 1, 'fleet_mission' => 1, 'fleet_mess' => 0, 'fleet_amount' => 4,
+            'fleet_array' => '202,4;', 'fleet_start_time' => time() - 20, 'fleet_end_time' => time() - 10, 'fleet_end_stay' => 0,
+            'fleet_start_galaxy' => 1, 'fleet_start_system' => 2, 'fleet_start_planet' => 3, 'fleet_start_type' => 1,
+            'fleet_end_galaxy' => 1, 'fleet_end_system' => 2, 'fleet_end_planet' => 4, 'fleet_end_type' => 1,
+            'fleet_resource_metal' => '100', 'fleet_resource_crystal' => '0', 'fleet_resource_deuterium' => '0',
+        ];
+    }
+
+    /** @return list<array{sql: string, parameters: array<int|string, mixed>}> */
+    private static function statements(ScriptedPdo $connection, string $pattern): array
+    {
+        return array_values(array_filter($connection->statements, static fn (array $s): bool => (bool) preg_match($pattern, $s['sql'])));
+    }
+
+    public function testALateFleetUnloadsItsLoot(): void
+    {
+        $connection = ScriptedPdo::install(['/FOR UPDATE/' => [['id' => 70, 'id_owner' => 1]]]);
+        $battle = ['outcome' => 'a', 'lost' => false, 'survivors' => [202 => 3], 'loot' => ['metal' => 500, 'crystal' => 40, 'deuterium_amount' => 7]];
+
+        AttackMission::returnHome(self::fleet(), $battle);
+
+        $unload = self::statements($connection, '/^UPDATE game_planets/');
+        self::assertCount(1, $unload);
+        // Ships, then metal, crystal and deuterium, then the planet id.
+        self::assertSame([3, 600, 40, 7, 70], array_map('intval', array_values($unload[0]['parameters'])));
+    }
+}
