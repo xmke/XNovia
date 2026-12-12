@@ -100,17 +100,18 @@ final class ServiceController implements \Xmke\Xnova\Http\Controller
 
     /**
      * Resources of the current planet as JSON, read every 30 seconds by scripts/resources.js
-     * to refresh the resource bar (the script estimates the gains in between).
+     * to refresh the resource bar (the script estimates the gains in between). Only reads the
+     * values the background worker stored (Game\Planet\ResourceWorker): no computation here.
+     * age: seconds since the worker counted them, for the estimate.
      */
     public function resourcesJson(): void
     {
-        global $user, $planetrow;
-        ResourceUpdate::update($user, $planetrow, time());
+        global $planetrow;
 
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: no-store');
         echo json_encode([
-            'planet' => (int) $planetrow['id'], 'resources' => ResourceUpdate::rates($planetrow),
+            'planet' => (int) $planetrow['id'], 'resources' => ResourceUpdate::rates($planetrow), 'age' => round(ResourceUpdate::age($planetrow), 3),
             'energy' => ['available' => (float) $planetrow['energy_max'] + (float) $planetrow['energy_used'], 'max' => (float) $planetrow['energy_max']],
         ], JSON_THROW_ON_ERROR);
         exit;

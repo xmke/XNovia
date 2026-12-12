@@ -84,7 +84,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
             Database::query(
                 'UPDATE {{table}} SET energy_used = 10, energy_max = 10, metal_mine_percent = 10,
              crystal_mine_percent = 10, deuterium_synthesizer_percent = 10, solar_plant_percent = 10,
-             fusion_plant_percent = 10, solar_satellite_percent = 10 WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
+             fusion_plant_percent = 10, solar_satellite_percent = 10, ' . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ' WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
                 'planets', [$userId]
             );
             return true;
@@ -148,7 +148,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
                     'UPDATE {{table}} SET metal_perhour = ?, crystal_perhour = ?, deuterium_perhour = ?,
                  energy_used = 0, energy_max = 0, metal_mine_percent = 0, crystal_mine_percent = 0,
                  deuterium_synthesizer_percent = 0, solar_plant_percent = 0, fusion_plant_percent = 0,
-                 solar_satellite_percent = 0 WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
+                 solar_satellite_percent = 0, ' . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ' WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
                     'planets', [$income, $income, $income, $userId]
                 );
             }

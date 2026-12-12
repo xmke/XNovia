@@ -5,10 +5,15 @@
 ```
 composer install
 composer serve             # php -S 127.0.0.1:8000 -t .
+composer worker            # resource worker, in a second terminal (Ctrl+C stops it)
 ```
-
 Then run the installer at `http://127.0.0.1:8000/install/`. XAMPP works too (project in
-`htdocs/xnovia`, browse `http://localhost/xnovia/`).
+`htdocs/xnovia`, browse `http://localhost/xnovia/`); start the worker from the project folder with
+`C:\xampp\php\php.exe install\resource-worker.php` (or `composer worker`).
+
+The resources grow only while the worker runs (see [maintenance.md](maintenance.md#resource-worker));
+it waits while database migrations are pending (`php install/cli.php`). `--once` runs a single
+tick, handy to check a change of production.
 
 Useful for testing:
 

@@ -24,6 +24,9 @@ final class Shipyard
     /** @var array<int, int> units completed since the last save, element => count */
     private array $_built = [];
 
+    /** @var array<string, float> resources paid by the orders since the last save */
+    private array $_spent = [];
+
     /** Queue and start time as stored, to detect a concurrent update before saving. */
     private ?string $_storedQueue = null;
     private mixed $_storedStart = null;
@@ -71,9 +74,20 @@ final class Shipyard
         return $this->_now;
     }
 
+    /**
+     * Brings the shipyard queue of a planet up to date (units completed) and saves it; the
+     * planet array receives the saved values.
+     */
+    public static function progress(array &$planet, $user): void
+    {
+        $shipyard = self::reload($planet, $user);
+        $shipyard->updateQueue();
+        $planet = $shipyard->save();
+    }
+
     public function save()
     {
-        global $resource;
+        global $resource, $reslist;
         $this->_queue = array_values($this->_queue);
         $this->_currentPlanet['b_hangar_id'] = $this->_queue === [] ? '' : serialize($this->_queue);
         // Only the units completed since the last save are written: the ships and defenses
@@ -88,26 +102,39 @@ final class Shipyard
             $parameters[] = (string) $this->_currentPlanet[$column];
         }
 
-        foreach ($this->_resourcesTypes as $field) {
-            $set .= "`{$field}` = ?, ";
-            $parameters[] = $this->_currentPlanet[$field];
+        // The orders are paid by difference: the background worker adds the production to the
+        // same row (Planet\ResourceWorker), and the resources must still be there.
+        $guard = '';
+        $guardParameters = [];
+        foreach ($this->_spent as $field => $amount) {
+            $set .= "`{$field}` = GREATEST(`{$field}` - ?, 0), ";
+            $parameters[] = $amount;
+            $guard .= " AND `{$field}` >= ?";
+            $guardParameters[] = $amount;
         }
+        // Solar satellites built: the energy of the planet changes.
+        if (array_intersect(array_keys($this->_built), $reslist['prod']) !== []) {
+            $set .= \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ', ';
+        }
+        // last_update: activity of the planet (galaxy view, administration).
+        $this->_currentPlanet['last_update'] = $this->_now();
 
         $sql = 'UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $set . <<<SQL_EOF
   b_hangar_id = ?,
   b_hangar    = ?,
   last_update    = ?
-  WHERE p.universe_id = {{universe}} AND p.id = ? AND b_hangar_id <=> ? AND b_hangar <=> ?
+  WHERE p.universe_id = {{universe}} AND p.id = ? AND b_hangar_id <=> ? AND b_hangar <=> ?{$guard}
   /*save*/
 SQL_EOF;
         $this->_currentPlanet['b_hangar'] = $this->_start;
         // A joined update counts the rows changed in each table.
-        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart])->rowCount() > 0;
+        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['last_update'], $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart, ...$guardParameters])->rowCount() > 0;
         // Units completed by another request at the same time are not counted twice.
         if ($saved && $this->_built !== []) {
             (new \Xmke\Xnova\Game\Score\ScoreChange())->unitSet($this->_built)->apply((int) $this->_currentPlanet['id_owner']);
         }
         $this->_built = [];
+        $this->_spent = [];
         $this->_storedQueue = $this->_currentPlanet['b_hangar_id'];
         $this->_storedStart = $this->_start;
 
@@ -149,6 +176,7 @@ SQL_EOF;
         foreach ($this->_resourcesTypes as $resourceType) {
             if(isset($this->_currentPlanet[$resourceType]) && isset($resourcesUsed[$resourceType])){
                 $this->_currentPlanet[$resourceType] = max(0, (float) $this->_currentPlanet[$resourceType] - $resourcesUsed[$resourceType]);
+                $this->_spent[$resourceType] = ($this->_spent[$resourceType] ?? 0) + $resourcesUsed[$resourceType];
             }
         }
 

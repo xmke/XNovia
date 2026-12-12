@@ -38,13 +38,37 @@ browser ──► index.php ──► Http\Kernel::run()
 * Addresses of the former one-script-per-page layout (`overview.php`, `admin/userlist.php`) are
   rewritten to `index.php?page=…` by `.htaccess`, so old bookmarks keep working.
 
+## Resources: background worker
+
+The resources are produced by one long-running process, `install/resource-worker.php`
+(`Game\Planet\ResourceWorker`), not by the pages: a page, the resource bar
+(`index.php?page=resources_json`) and the fleets only read them.
+
+* The worker stores the production of each planet (per hour, energy, storage, and per second in
+  `metal_rate`, `crystal_rate`, `deuterium_rate`), computed by `Game\Planet\ResourceUpdate::production()`.
+  Whatever changes it (a level, a production setting, satellites, an officer, the energy
+  technology, the vacation mode, an administrator's edit) adds 1 to `planets.production_dirty`
+  (`ResourceUpdate::INVALIDATE`, `invalidatePlanet()`, `invalidatePlayer()`); the worker computes
+  those planets again at its next tick, and every planet every 5 minutes in case a change was
+  not marked. A change of the production settings or a production event is seen at the next tick.
+* At each tick (1 second) the worker adds the production since `produced_at` to the planets of
+  the players seen in the last 15 minutes and to the targets of the fleets arriving within
+  2 minutes; every planet is credited at least every 30 seconds. `last_update` stays the activity
+  time shown in the galaxy.
+* Concurrency: every credit and every debit is relative (`metal = metal + ?`, `metal = metal - ?`)
+  and computed by the database from the row it locks, so nothing written by the game at the same
+  moment is lost. Debits check the resources in the same statement (`WHERE metal >= ?`) and the
+  state they change (queue, research), so a double click pays once. The worker runs in
+  READ COMMITTED with short autocommit statements (a few hundred rows), retries deadlocks and
+  lock wait timeouts, and opens a lost connection again. One worker works per database (MySQL
+  lock `xnovia_resource_worker_<prefix>`); others wait as standbys.
+* *Administration → Health* shows whether the worker runs and its last credit.
+
 ## Game state is resolved on demand
 
-There is no daemon and no mandatory cron job (the optional one, `install/stock-exchange.php`, only pays the stock exchange closes on time). Time-based events are processed when someone loads
-a page:
+Apart from the resources (above), time-based events are processed when someone loads a page
+(the optional cron job, `install/stock-exchange.php`, only pays the stock exchange closes on time):
 
-* resources of a planet are produced up to "now" when the planet is loaded
-  (`Game\Planet\ResourceUpdate`);
 * the building and research queues finish their elements when their end time is passed
   (`Game\Queue\BuildingQueue`, `Game\Queue\ResearchQueue`);
 * fleets whose arrival, stay or return time is passed are resolved by any request, whatever the

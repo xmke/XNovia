@@ -15,7 +15,6 @@ use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Market\Convoys;
 use Xmke\Xnova\Game\Market\Interception;
 use Xmke\Xnova\Game\Market\Market;
-use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\Game\StockExchange;
 use Xmke\Xnova\Http\Kernel;
@@ -50,7 +49,6 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
         global $user, $planetrow, $lang;
         Language::load('market');
         $userId = (int) $user['id'];
-        ResourceUpdate::update($user, $planetrow, time());
 
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $result = $this->post($userId, $planetrow);
@@ -201,9 +199,6 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
         Language::load('stockexchange');
         $userId = (int) $user['id'];
         $enabled = StockExchange::isEnabled();
-        // Production of the current planet up to now: stored before its resources move, and
-        // shown (with the "all" buttons) at the level of the top bar.
-        ResourceUpdate::update($user, $planetrow, time());
 
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Csrf::requirePost();
@@ -328,7 +323,6 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
         global $user, $planetrow, $lang;
         Language::load('commanders');
         $userId = (int) $user['id'];
-        ResourceUpdate::update($user, $planetrow, time());
         FleetCommanders::refresh($userId);
 
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {

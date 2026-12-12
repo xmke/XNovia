@@ -197,7 +197,7 @@ final class AttackMission implements FleetMission
             $params[] = (string) $Count;
         }
         // The target read by its coordinates (no row left when a moon was destroyed).
-        Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $assignments . '`metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0), `deuterium` = GREATEST(`deuterium` - ?, 0) WHERE p.universe_id = {{universe}} AND p.id = ?', '',
+        Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $assignments . '`metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0), `deuterium` = GREATEST(`deuterium` - ?, 0), ' . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '',
             [...$params, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $battle['target']['id']]);
         Database::query('UPDATE {{table}} SET `metal` = `metal` + ?, `crystal` = `crystal` + ? WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', 'galaxy',
             [$battle['debris']['metal'], $battle['debris']['crystal'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);

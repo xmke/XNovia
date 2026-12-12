@@ -45,6 +45,32 @@ delete `cache/config.json`.
 
 The full game rules that depend on these values are described in [../game/README.md](../game/README.md).
 
+## Resource worker
+
+The resources of the planets are produced by a background process, not by the pages:
+
+```
+php install/resource-worker.php
+```
+
+It runs until stopped (Ctrl+C, SIGTERM) and must always run (Docker: started by the container,
+`XNOVIA_WORKER`; elsewhere: a systemd service, see [hosting.md](hosting.md#background-worker-required)).
+Run it as the web server account: it reads and writes the settings cache. Options:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--interval=<s>` | `1` | Seconds between two ticks: planets of the players seen in the last 15 minutes and targets of the fleets arriving soon. |
+| `--idle-interval=<s>` | `30` | Every planet credited at least this often. |
+| `--sweep=<s>` | `300` | Every production computed again this often (changes not marked). |
+| `--universe=<id>` | all | One universe only. |
+| `--once` | | One tick, then exit (exit code 2 when database migrations are pending). |
+| `--quiet` | | Only start, stop, standby and errors. |
+| `--max-runtime=<s>` | `0` | Exit after this time (for a supervisor that restarts it). |
+
+Only one worker works per database: another one started waits as a standby. It waits as well while
+database migrations are pending, and survives a database restart (it reconnects).
+*Administration → Health* shows whether it runs and when it last credited the planets.
+
 ## Stock exchange closes
 Closes are paid by the first page loaded after the close time, or by the command line (all
 universes, or one with `--universe=<id>`; `--quiet` prints only the closes paid):

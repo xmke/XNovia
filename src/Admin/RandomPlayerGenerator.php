@@ -328,7 +328,7 @@ final class RandomPlayerGenerator
         if ($table === 'planets') {
             // Buildings and resources of the planet, its ships and defenses: one statement.
             Database::query(
-                'UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::updateTarget(array_keys($columns)) . " SET {$assignments} WHERE p.universe_id = {{universe}} AND p.id = ?",
+                'UPDATE ' . \Xmke\Xnova\Game\Planet\PlanetUnits::updateTarget(array_keys($columns)) . " SET {$assignments}, " . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . " WHERE p.universe_id = {{universe}} AND p.id = ?",
                 '', [...array_values($columns), $id]
             );
             return;

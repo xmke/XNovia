@@ -57,6 +57,10 @@ final class ResearchQueue
             (new \Xmke\Xnova\Game\Score\ScoreChange())->levels((int) $ThePlanet['b_tech_id'], (int) $CurrentUser[$column] - 1, (int) $CurrentUser[$column])->apply((int) $CurrentUser['id']);
             Database::query("UPDATE {{table}} SET `b_tech_planet` = '0' WHERE universe_id = {{universe}} AND `id` = ?;", 'users', [$CurrentUser['id']]);
             Database::query('UPDATE {{table}} SET ' . Database::identifier($column) . ' = ? WHERE universe_id = {{universe}} AND `uid` = ?;', 'users_tech', [$CurrentUser[$column], $CurrentUser['id']]);
+            if ($column === 'energy_tech') {
+                // Fusion plants produce more energy: computed again by the background worker.
+                \Xmke\Xnova\Game\Planet\ResourceUpdate::invalidatePlayer((int) $CurrentUser['id']);
+            }
             $ThePlanet['b_tech_id'] = 0;
             if ($ThePlanet['id'] == $CurrentPlanet['id']) {
                 $CurrentPlanet = $ThePlanet;

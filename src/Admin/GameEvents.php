@@ -42,6 +42,12 @@ final class GameEvents
         }
     }
 
+    /** Forget the events read by this process (long-running workers read them again). */
+    public static function forget(): void
+    {
+        self::$running = null;
+    }
+
     /** @return list<array<string, mixed>> */
     public static function running(int $now): array
     {

@@ -104,7 +104,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
             if ($set !== []) {
                 $params[] = $id;
                 $columns = array_map(static fn (string $assignment): string => trim(explode('=', $assignment)[0], ' `'), $set);
-                Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', $params);
+                // Levels, satellites or storage may change the production: computed again by the worker.
+                Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . implode(', ', $set) . ', ' . ResourceUpdate::INVALIDATE . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '', $params);
                 $fresh = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'planets', [$id]);
                 PlanetFields::refresh($fresh);
                 if ($owner > 0) {
@@ -137,9 +138,9 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
     }
 
     /**
-     * Brings the planet up to date: resources produced since its last update, storage and
-     * production per hour computed again from its buildings (Game\Planet\ResourceUpdate).
-     * Not written to the staff log: it only does what the game does when the owner plays.
+     * Brings the planet up to date: units completed by the shipyard, and storage and production
+     * per hour computed again from its buildings by the background worker at its next tick
+     * (Game\Planet\ResourceUpdate). Not written to the staff log: it only does what the game does.
      * @param array<string, mixed> $planet
      */
     private function refresh(array $planet): never
@@ -150,8 +151,9 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
             . Player::JOIN_RPG . ' WHERE u.universe_id = {{universe}} AND u.id = ?', '', [(int) $planet['id_owner']]
         );
         if ($owner !== null) {
-            ResourceUpdate::update($owner, $planet, time());
+            \Xmke\Xnova\Game\Shipyard::progress($planet, $owner);
         }
+        ResourceUpdate::invalidatePlanet($id);
         header('Location: index.php?page=admin/editor&planet=' . $id . '&refreshed=1', true, 303);
         exit;
     }
@@ -192,6 +194,8 @@ final class EditorController implements \Xmke\Xnova\Http\Controller
                 }
             }
             if ($changes !== []) {
+                // Officers and energy technology change the production of every planet.
+                ResourceUpdate::invalidatePlayer($id);
                 Scoreboard::recalculatePlayer($id);
                 StaffLog::record('edit_player', StaffLog::TARGET_PLAYER, $id, (string) $player['username'], implode("\n", $changes));
             }

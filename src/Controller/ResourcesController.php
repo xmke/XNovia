@@ -43,7 +43,6 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
                     $values[] = $value / 10;
                 }
             }
-            ResourceUpdate::update($player, $planet, time());
         }
 
         if ($planet['energy_max'] == 0 && $planet['energy_used'] > 0) {
@@ -120,7 +119,8 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         $parse['production_level_barcolor'] = '#00ff00';
         // Production percentages are written only when the form changed them.
         if ($values !== []) {
-            Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$values, $planet['id']]);
+            // The background worker computes the production again at its next tick.
+            Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ', ' . ResourceUpdate::INVALIDATE . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$values, $planet['id']]);
         }
         Page::display(Template::render('resources', $parse), $parse['Production_of_resources_in_the_planet']);
     }

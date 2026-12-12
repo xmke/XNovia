@@ -51,9 +51,9 @@ final class GmView
         return (string) ($lang['gm_act_' . $code] ?? $code);
     }
 
-    public static function date(int $time): string
+    public static function date(int $time, bool $seconds = false): string
     {
-        return $time > 0 ? date('d/m/Y H:i', $time) : '-';
+        return $time > 0 ? date($seconds ? 'd/m/Y H:i:s' : 'd/m/Y H:i', $time) : '-';
     }
 
     /** @param array<string, mixed> $row row of the staff_log table */

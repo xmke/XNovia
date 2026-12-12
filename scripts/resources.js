@@ -1,10 +1,10 @@
 /*
  * Live resource bar (templates/OpenGame/topnav.tpl).
  *
- * The server values are read every 30 seconds from index.php?page=resources_json; in between,
- * the gains are estimated every second from the production per second, as the server
- * computes them (src/Game/Planet/ResourceUpdate.php): no growth above the storage limit,
- * never below zero. A hidden tab sends no request.
+ * The server values are read every 30 seconds from index.php?page=resources_json, which only
+ * reads what the background worker stored (src/Game/Planet/ResourceWorker.php); in between,
+ * the gains are estimated every second from the production per second, as the worker counts
+ * them: no growth above the storage limit, never below zero. A hidden tab sends no request.
  */
 (() => {
     'use strict';
@@ -89,7 +89,8 @@
                 return;
             }
             state = data.resources;
-            stateTime = Date.now();
+            // The amounts are those of the worker's last pass, age seconds ago.
+            stateTime = Date.now() - (finite(data.age) && data.age > 0 ? Math.min(data.age, 3600) * 1000 : 0);
             const energy = data.energy;
             show(cells.energy, `${format(energy.available)}/${format(energy.max)}`, energy.available < 0);
             render();

@@ -9,6 +9,7 @@ use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\PlayerPlanets;
+use Xmke\Xnova\Game\Shipyard;
 
 /**
  * Resource bar and planet selector at the top of the pages.
@@ -20,8 +21,9 @@ final class TopNavigation
 
 
         if ($CurrentUser) {
-            // Update the planet's resources.
-            ResourceUpdate::update($CurrentUser, $CurrentPlanet, time());
+            // Units completed by the shipyard. The resources are counted by the background
+            // worker (Game\Planet\ResourceWorker): the page shows them as stored.
+            Shipyard::progress($CurrentPlanet, $CurrentUser);
             $NavigationTPL       = Template::get('topnav');
 
             $parse               = $lang;

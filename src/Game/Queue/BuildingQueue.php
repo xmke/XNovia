@@ -102,12 +102,23 @@ final class BuildingQueue
             }
             // Demolition costs half the construction price; the discount paid when the construction
             // started goes back (entries older than the sales: none).
+            $Needed = ['metal' => 0, 'crystal' => 0, 'deuterium' => 0];
             if ($Element != false) {
                 $Needed = ElementCost::price($CurrentUser, $CurrentPlanet, (int) $Element, true, $BuildMode == 'destroy', Sales::clamp($CanceledIDArray[5] ?? 0));
-                $CurrentPlanet['metal'] += $Needed['metal'];
-                $CurrentPlanet['crystal'] += $Needed['crystal'];
-                $CurrentPlanet['deuterium'] += $Needed['deuterium'];
             }
+            // Refunded by difference (the background worker adds the production to the same row)
+            // and once: only while the queue is still the one read here.
+            $refunded = Database::query(
+                'UPDATE {{table}} SET `metal` = `metal` + ?, `crystal` = `crystal` + ?, `deuterium` = `deuterium` + ?, `b_building_id` = ?, `b_building` = 0
+                 WHERE universe_id = {{universe}} AND `id` = ? AND `b_building_id` = ?',
+                'planets', [$Needed['metal'], $Needed['crystal'], $Needed['deuterium'], $NewQueue, $CurrentPlanet['id'], (string) $CurrentPlanet['b_building_id']]
+            )->rowCount() === 1;
+            if (!$refunded) {
+                return false;
+            }
+            $CurrentPlanet['metal'] += $Needed['metal'];
+            $CurrentPlanet['crystal'] += $Needed['crystal'];
+            $CurrentPlanet['deuterium'] += $Needed['deuterium'];
         }
         $CurrentPlanet['b_building_id'] = $NewQueue;
         $CurrentPlanet['b_building'] = '0';
@@ -159,6 +170,7 @@ final class BuildingQueue
         }
         $BuildEndTime = '0';
         $NewQueue = '0';
+        $Paid = ['metal' => 0, 'crystal' => 0, 'deuterium' => 0];
         if ($CurrentPlanet['b_building_id'] != 0) {
             $QueueArray = explode(';', $CurrentPlanet['b_building_id']);
             while ($QueueArray !== []) {
@@ -177,6 +189,7 @@ final class BuildingQueue
                     $CurrentPlanet['metal'] = max(0, $CurrentPlanet['metal'] - $Needed['metal']);
                     $CurrentPlanet['crystal'] = max(0, $CurrentPlanet['crystal'] - $Needed['crystal']);
                     $CurrentPlanet['deuterium'] = max(0, $CurrentPlanet['deuterium'] - $Needed['deuterium']);
+                    $Paid = $Needed;
                     $BuildEndTime = $ListIDArray[3];
                     $NewQueue = implode(';', $QueueArray) ?: '0';
                     break;
@@ -206,9 +219,23 @@ final class BuildingQueue
                 array_shift($QueueArray);
             }
         }
+        // Paid by difference (the background worker adds the production to the same row) and
+        // once: no construction may have started meanwhile, and the resources must still be there.
+        $started = Database::query(
+            'UPDATE {{table}} SET `metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0), `deuterium` = GREATEST(`deuterium` - ?, 0), `b_building` = ?, `b_building_id` = ?
+             WHERE universe_id = {{universe}} AND `id` = ? AND `b_building` = 0 AND `metal` >= ? AND `crystal` >= ? AND `deuterium` >= ?',
+            'planets', [$Paid['metal'], $Paid['crystal'], $Paid['deuterium'], $BuildEndTime, $NewQueue, $CurrentPlanet['id'], $Paid['metal'], $Paid['crystal'], $Paid['deuterium']]
+        )->rowCount() === 1;
+        if (!$started) {
+            // Changed by another request: the page goes on with the stored state.
+            $CurrentPlanet = array_merge($CurrentPlanet, Database::fetch(
+                'SELECT `metal`, `crystal`, `deuterium`, `b_building`, `b_building_id` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?',
+                'planets', [$CurrentPlanet['id']]
+            ) ?? []);
+            return;
+        }
         $CurrentPlanet['b_building'] = $BuildEndTime;
         $CurrentPlanet['b_building_id'] = $NewQueue;
-        Database::query('UPDATE {{table}} SET `metal` = ? , `crystal` = ? , `deuterium` = ? , `b_building` = ? , `b_building_id` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$CurrentPlanet['metal'], $CurrentPlanet['crystal'], $CurrentPlanet['deuterium'], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['id']]);
     }
 
     /** Applies the first entry once its end time has passed (level, fields, points, mining experience). */
@@ -251,7 +278,7 @@ final class BuildingQueue
         $CurrentPlanet['field_current'] = $current;
         $CurrentPlanet['field_max'] = $max;
         // Only the request that completes this queue entry applies it (no double level or points).
-        $completed = Database::query('UPDATE {{table}} SET ' . Database::identifier($resource[$Element]) . ' = ?, `b_building` = ? , `b_building_id` = ? , `field_current` = ?, `field_max` = ? WHERE universe_id = {{universe}} AND `id` = ? AND `b_building_id` = ?;', 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id'], $CurrentQueue])->rowCount() === 1;
+        $completed = Database::query('UPDATE {{table}} SET ' . Database::identifier($resource[$Element]) . ' = ?, `b_building` = ? , `b_building_id` = ? , `field_current` = ?, `field_max` = ?, ' . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ' WHERE universe_id = {{universe}} AND `id` = ? AND `b_building_id` = ?;', 'planets', [$CurrentPlanet[$resource[$Element]], $CurrentPlanet['b_building'], $CurrentPlanet['b_building_id'], $CurrentPlanet['field_current'], $CurrentPlanet['field_max'], $CurrentPlanet['id'], $CurrentQueue])->rowCount() === 1;
         if (!$completed) {
             return false;
         }

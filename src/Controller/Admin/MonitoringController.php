@@ -56,11 +56,23 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
             $late = $last > 0 && $now - $last > 3 * $interval;
             $tasks[] = [
                 'name' => $lang['gm_health_task_' . $label], 'interval' => Format::duration($interval),
-                'last' => $last > 0 ? GmView::date($last) : '-', 'ago' => $last > 0 ? Format::duration($now - $last) : '',
+                'last' => $last > 0 ? GmView::date($last, true) : '-', 'ago' => $last > 0 ? Format::duration($now - $last) : '',
                 'state' => $last === 0 ? $lang['gm_health_never'] : ($late ? $lang['gm_health_late'] : $lang['gm_health_ok']),
                 'state_class' => $last === 0 ? 'adm-no' : ($late ? 'adm-warn' : 'adm-yes'),
             ];
         }
+        // Background worker of the resources (install/resource-worker.php): holds a MySQL lock
+        // while it runs; last credit of the planets of this universe.
+        $prefix = (string) (\Xmke\Xnova\Core\Config::installation()['global']['database']['table_prefix'] ?? '');
+        $workerRunning = Database::fetchColumn('SELECT IS_USED_LOCK(?)', '', [substr('xnovia_resource_worker_' . $prefix, 0, 64)]) !== null;
+        $credited = (int) Database::fetchColumn('SELECT MAX(produced_at) FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 1', 'planets');
+        $workerLate = !$workerRunning || ($credited > 0 && $now - $credited > 120);
+        $tasks[] = [
+            'name' => $lang['gm_health_task_worker'], 'interval' => Format::duration(1),
+            'last' => $credited > 0 ? GmView::date($credited, true) : '-', 'ago' => $credited > 0 ? Format::duration(max(0, $now - $credited)) : '',
+            'state' => !$workerRunning ? $lang['gm_health_stopped'] : ($workerLate ? $lang['gm_health_late'] : $lang['gm_health_ok']),
+            'state_class' => !$workerRunning ? 'adm-no' : ($workerLate ? 'adm-warn' : 'adm-yes'),
+        ];
         // Fleets due for more than LATE_AFTER seconds (processed when an owner or a target loads a page).
         $lateFleets = Database::fetchAll(
             'SELECT f.fleet_id, f.fleet_owner, f.fleet_mission, f.fleet_mess, f.fleet_start_time, f.fleet_end_time, u.username

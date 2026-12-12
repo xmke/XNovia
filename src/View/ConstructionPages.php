@@ -273,22 +273,53 @@ final class ConstructionPages
                             break;
                     }
                     if ($UpdateData == true) {
-                        $QryUpdatePlanet  = "UPDATE {{table}} SET ";
-                        $QryUpdatePlanet .= "`b_tech_id` = ?, ";
-                        $QryUpdatePlanet .= "`b_tech` = ?, ";
-                        $QryUpdatePlanet .= "`b_tech_discount` = ?, ";
-                        $QryUpdatePlanet .= "`metal` = ?, ";
-                        $QryUpdatePlanet .= "`crystal` = ?, ";
-                        $QryUpdatePlanet .= "`deuterium` = ? ";
-                        $QryUpdatePlanet .= "WHERE universe_id = {{universe}} AND ";
-                        $QryUpdatePlanet .= "`id` = ?;";
-                        Database::query($QryUpdatePlanet, 'planets', [$WorkingPlanet['b_tech_id'], $WorkingPlanet['b_tech'], (int) ($WorkingPlanet['b_tech_discount'] ?? 0), $WorkingPlanet['metal'], $WorkingPlanet['crystal'], $WorkingPlanet['deuterium'], $WorkingPlanet['id']]);
-
-                        $QryUpdateUser  = "UPDATE {{table}} SET ";
-                        $QryUpdateUser .= "`b_tech_planet` = ? ";
-                        $QryUpdateUser .= "WHERE universe_id = {{universe}} AND ";
-                        $QryUpdateUser .= "`id` = ?;";
-                        Database::query($QryUpdateUser, 'users', [$CurrentUser['b_tech_planet'], $CurrentUser['id']]);
+                        // The resources move by difference (the background worker adds the
+                        // production to the same row), and only once: the research must still be
+                        // the one read above, and a start must find the resources it pays.
+                        $sign  = $TheCommand == 'cancel' ? 1 : -1;
+                        try {
+                        $saved = Database::transaction(static function () use ($WorkingPlanet, $CurrentUser, $costs, $sign, $ThePlanet): bool {
+                            $planetGuard = $sign > 0
+                                ? ' AND `b_tech_id` = ?'
+                                : ' AND `b_tech_id` = 0 AND `metal` >= ? AND `crystal` >= ? AND `deuterium` >= ?';
+                            $guardValues = $sign > 0
+                                ? [$ThePlanet['b_tech_id']]
+                                : [$costs['metal'], $costs['crystal'], $costs['deuterium']];
+                            $planet = Database::query(
+                                'UPDATE {{table}} SET `b_tech_id` = ?, `b_tech` = ?, `b_tech_discount` = ?, '
+                                . '`metal` = GREATEST(`metal` + ?, 0), `crystal` = GREATEST(`crystal` + ?, 0), `deuterium` = GREATEST(`deuterium` + ?, 0) '
+                                . 'WHERE universe_id = {{universe}} AND `id` = ?' . $planetGuard,
+                                'planets',
+                                [$WorkingPlanet['b_tech_id'], $WorkingPlanet['b_tech'], (int) ($WorkingPlanet['b_tech_discount'] ?? 0),
+                                 $sign * $costs['metal'], $sign * $costs['crystal'], $sign * $costs['deuterium'], $WorkingPlanet['id'], ...$guardValues]
+                            );
+                            if ($planet->rowCount() !== 1) {
+                                return false;
+                            }
+                            // One research at a time for the player.
+                            $user = Database::query(
+                                'UPDATE {{table}} SET `b_tech_planet` = ? WHERE universe_id = {{universe}} AND `id` = ?' . ($sign > 0 ? '' : ' AND `b_tech_planet` = 0'),
+                                'users', [$CurrentUser['b_tech_planet'], $CurrentUser['id']]
+                            );
+                            if ($user->rowCount() !== 1 && $sign < 0) {
+                                throw new \UnexpectedValueException('research already running', 409);
+                            }
+                            return true;
+                        });
+                        } catch (\UnexpectedValueException $refused) {
+                            if ($refused->getCode() !== 409) {
+                                throw $refused;
+                            }
+                            $saved = false;
+                        }
+                        if (!$saved) {
+                            // Changed by another request: the page shows the stored state.
+                            $WorkingPlanet = array_merge($WorkingPlanet, Database::fetch(
+                                'SELECT `b_tech_id`, `b_tech`, `b_tech_discount`, `metal`, `crystal`, `deuterium` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?',
+                                'planets', [$WorkingPlanet['id']]
+                            ) ?? []);
+                            $InResearch = $WorkingPlanet['b_tech_id'] != 0;
+                        }
                     }
                     if ( is_array ($ThePlanet) ) {
                         $ThePlanet     = $WorkingPlanet;

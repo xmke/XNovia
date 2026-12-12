@@ -11,7 +11,6 @@ use Xmke\Xnova\Game\Player;
 use Xmke\Xnova\View\Links;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
-use Xmke\Xnova\Game\Planet\ResourceUpdate;
 use Xmke\Xnova\Game\Fleet\Mission\EspionageReport;
 use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\Game\Planet\PlanetUnits;
@@ -53,8 +52,9 @@ final class EspionageMission implements FleetMission
     	$TargetUserID = $TargetPlanet['id_owner'];
     	// Officers for the production of the resources reported (Planet\ResourceUpdate).
     	$TargetUser   = Player::withTechnology(Player::withOfficers($TargetUserID));
-    	// Bring the target's resources up to date before reporting them.
-    	ResourceUpdate::update($TargetUser, $TargetPlanet, time());
+    	// Units completed by the target's shipyard; its resources are kept up to date by the
+    	// background worker (the planets targeted by a fleet are credited at every tick).
+    	\Xmke\Xnova\Game\Shipyard::progress($TargetPlanet, $TargetUser);
 
     	$MaterialsInfo   = EspionageReport::section($TargetPlanet, 0, $lang['sys_spy_maretials']);
     	$PlanetFleetInfo = EspionageReport::section($TargetPlanet, 1, $lang['sys_spy_fleet']);

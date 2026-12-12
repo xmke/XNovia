@@ -75,6 +75,15 @@ final class Config
     }
 
     /**
+     * Forget the settings read by this process (the cache files stay): a long-running process
+     * reads the settings again, from the cache file rewritten after a change.
+     */
+    public static function forgetMemory(): void
+    {
+        self::$values = [];
+    }
+
+    /**
      * Drop the cached settings (called after the config table changed).
      */
     public static function forgetCache(): void
