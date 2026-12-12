@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "97d3c4cb389f341a448a5c5ea0cc3e3d",
+    "content-hash": "f2318a3dc77317cc06d8459fe67ae5a8",
     "packages": [
         {
             "name": "zordius/lightncandy",
@@ -1941,6 +1941,7 @@
         "php": "~8.5.13",
         "ext-bcmath": "*",
         "ext-gd": "*",
+        "ext-intl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",

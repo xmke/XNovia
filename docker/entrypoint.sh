@@ -54,6 +54,9 @@ if [ "${1:-}" = "--permissions" ]; then
     exit $?
 fi
 
+# Catalogs ship with the image. Validate the runtime before clearing caches or migrating.
+php -r 'if (!extension_loaded("intl")) { fwrite(STDERR, "[xnovia] PHP extension intl is required for ICU catalogs.\n"); exit(1); }'
+
 # Caches of the previous version must not be reused: minified templates (*.tpl.cache), templates
 # compiled to PHP by LightnCandy (cache/templates/) and settings. Emptied at every start, hence
 # after every update of the container (the cache volume outlives the image).

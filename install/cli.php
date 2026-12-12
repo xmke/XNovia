@@ -36,6 +36,11 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+if (!extension_loaded('intl')) {
+    fwrite(STDERR, "XNovia requires the PHP intl extension for ICU catalogs.\n");
+    exit(1);
+}
+
 require dirname(__DIR__) . '/vendor/autoload.php';
 define('INSIDE', true);
 define('ROOT_PATH', dirname(__DIR__) . DIRECTORY_SEPARATOR);

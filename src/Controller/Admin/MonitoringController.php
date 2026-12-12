@@ -84,7 +84,7 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         }
         // PHP.
         $extensions = [];
-        foreach (['bcmath', 'gd', 'mbstring', 'pdo_mysql', 'Zend OPcache'] as $extension) {
+        foreach (['bcmath', 'gd', 'intl', 'mbstring', 'pdo_mysql', 'Zend OPcache'] as $extension) {
             $extensions[] = ['name' => $extension, 'loaded' => extension_loaded($extension)];
         }
         $diskFree = @disk_free_space(ROOT_PATH);

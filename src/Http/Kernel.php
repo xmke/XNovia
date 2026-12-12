@@ -60,6 +60,9 @@ final class Kernel
         }
         self::$route = $route;
         self::$routeName = $name;
+        if (!extension_loaded('intl')) {
+            throw new \RuntimeException('XNovia requires the PHP intl extension for ICU catalogs.');
+        }
         self::boot($route);
         (new $route->controller())->{$route->action}();
     }
