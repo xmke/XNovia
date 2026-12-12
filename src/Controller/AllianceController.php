@@ -344,7 +344,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             if ($this->ally['ally_owner'] == $u['id']) {
                 $u['ally_range'] = $this->ally['ally_owner_range'] == '' ? 'Leader' : $this->ally['ally_owner_range'];
             } else {
-                $u['ally_range'] = $this->ranks[$u['ally_rank_id']]['name'] ?? $lang['Novate'];
+                // Rank ids start at 1 (0: no rank), the ranks list at 0.
+                $u['ally_range'] = $this->ranks[(int) $u['ally_rank_id'] - 1]['name'] ?? $lang['Novate'];
             }
             $u['points'] = Format::number($u['total_points'] ?? 0);
             $u['ally_register_time'] = $u['ally_register_time'] > 0 ? date('Y-m-d h:i:s', $u['ally_register_time']) : '-';
