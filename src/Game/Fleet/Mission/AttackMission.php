@@ -2,320 +2,220 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
+use Xmke\Xnova\Admin\CombatLog;
 use Xmke\Xnova\Core\Database;
-use Xmke\Xnova\Game\Score\ScoreChange;
 use Xmke\Xnova\Game\Combat\BattleEngine;
 use Xmke\Xnova\Game\Combat\CombatReport;
 use Xmke\Xnova\Game\Combat\CombatTechnology;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Fleet\FleetArray;
-use Xmke\Xnova\Game\GameData;
-use Xmke\Xnova\View\Page;
-use Xmke\Xnova\Game\Format;
-use Xmke\Xnova\View\Html;
-use Xmke\Xnova\View\Template;
-use Xmke\Xnova\Game\Planet\PlanetFactory;
-use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
+use Xmke\Xnova\Game\Fleet\FleetCommanders;
 use Xmke\Xnova\Game\Fleet\FleetInsurance;
+use Xmke\Xnova\Game\Format;
+use Xmke\Xnova\Game\GameData;
+use Xmke\Xnova\Game\Mailbox;
+use Xmke\Xnova\Game\Planet\PlanetFactory;
 use Xmke\Xnova\Game\Planet\PlanetUnits;
 use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Game\Score\ScoreChange;
+use Xmke\Xnova\View\Html;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 
 /**
- * Attack a planet or moon; also used for each fleet of a group attack.
+ * Attack a planet or moon; also used for each fleet of a group attack. The battle itself is shared
+ * with the moon destruction (MoonDestructionMission).
  */
 final class AttackMission implements FleetMission
 {
     public function process(array $FleetRow): void
     {
-        global $pricelist, $lang, $resource, $CombatCaps, $game_config;
-
-        $FleetResult = null;
-        $CurrentSet = null;
-
-        if ($FleetRow['fleet_start_time'] <= time()) {
-            if ($FleetRow['fleet_mess'] == 0) {
-                if (!isset($CombatCaps[202]['sd'])) {
-                    Page::alert($lang['sys_no_vars'], $lang['sys_error'], 'red', 'plain');
-                }
-                $QryTargetPlanet = "SELECT * FROM " . PlanetUnits::JOIN . " ";
-                $QryTargetPlanet .= "WHERE universe_id = {{universe}} AND ";
-                $QryTargetPlanet .= "`galaxy` = ? AND ";
-                $QryTargetPlanet .= "`system` = ? AND ";
-                $QryTargetPlanet .= "`planet` = ? AND ";
-                $QryTargetPlanet .= "`planet_type` = ?;";
-                $TargetPlanet = Database::fetch($QryTargetPlanet, '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
-                $TargetUserID = $TargetPlanet['id_owner'];
-
-                $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
-                $CurrentUserID = $CurrentUser['id'];
-
-                $TargetUser = Player::withOfficers($TargetUserID);
-
-                // Update the planet's resources.
-    //      		PlanetResourceUpdate($TargetUser, $TargetPlanet, time());
-
-                $QryTargetTech = "SELECT ";
-                $QryTargetTech .= "`military_tech`, `defence_tech`, `shield_tech` ";
-                $QryTargetTech .= "FROM {{table}} ";
-                $QryTargetTech .= "WHERE universe_id = {{universe}} AND ";
-                $QryTargetTech .= "`uid` = ?;";
-
-                $TargetTechno = Database::fetch($QryTargetTech, 'users_tech', [$TargetUserID]);
-
-                $QryCurrentTech = "SELECT ";
-                $QryCurrentTech .= "`military_tech`, `defence_tech`, `shield_tech` ";
-                $QryCurrentTech .= "FROM {{table}} ";
-                $QryCurrentTech .= "WHERE universe_id = {{universe}} AND ";
-                $QryCurrentTech .= "`uid` = ?;";
-                $CurrentTechno = Database::fetch($QryCurrentTech, 'users_tech', [$CurrentUserID]);
-
-                $defenderUnits = [];
-                for ($SetItem = 200; $SetItem < 500; $SetItem++) {
-                    if (isset($resource[$SetItem]) && ($TargetPlanet[$resource[$SetItem]] ?? 0) > 0) {
-                        $defenderUnits[$SetItem] = (int) $TargetPlanet[$resource[$SetItem]];
-                    }
-                }
-                $attackerUnits = FleetArray::decode($FleetRow['fleet_array'], GameData::elementsOfType(Element::TYPE_SHIP));
-
-                $starttime = microtime(true);
-                $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
-                    $attackerUnits,
-                    CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser)
-                        ->withAttackBonus(\Xmke\Xnova\Game\Fleet\FleetCommanders::bonus(\Xmke\Xnova\Game\Fleet\FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
-                    $defenderUnits,
-                    CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
-                );
-                $totaltime = microtime(true) - $starttime;
-                $CurrentSet = array_filter($combatResult->attackerSurvivors);
-                $TargetSet = $combatResult->defenderSurvivors;
-                $FleetResult = $combatResult->outcome->value;
-                // Units destroyed in the battle (defenses repaired afterwards are not lost).
-                (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUserID);
-                // Insured fleet: part of the ships destroyed is refunded.
-                FleetInsurance::claim($FleetRow, $attackerUnits, $combatResult->attackerSurvivors, (int) $FleetRow['fleet_start_time']);
-                // Commander of the fleet: experience, or death or capture with the fleet.
-                \Xmke\Xnova\Game\Fleet\FleetCommanders::afterCombat($FleetRow, $combatResult->attackerSurvivors, (string) $FleetResult, (float) $combatResult->defenderLosses, (int) $TargetUserID, (int) $FleetRow['fleet_start_time']);
-                (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
-                $debris = [
-                    'metal' => $combatResult->debrisMetal,
-                    'crystal' => $combatResult->debrisCrystal,
-                    'attacker' => $combatResult->attackerLosses,
-                    'defender' => $combatResult->defenderLosses,
-                ];
-
-                $GottenMoon = "";
-
-                $FleetArray = "";
-                $FleetAmount = 0;
-                $FleetStorage = 0;
-                foreach ($CurrentSet as $Ship => $Count) {
-                    $FleetStorage += $pricelist[$Ship]["capacity"] * $Count;
-                    $FleetArray .= $Ship . "," . $Count . ";";
-                    $FleetAmount += $Count;
-                }
-                // Account for resources already carried by the attacking fleet.
-                $FleetStorage -= $FleetRow["fleet_resource_metal"];
-                $FleetStorage -= $FleetRow["fleet_resource_crystal"];
-                $FleetStorage -= $FleetRow["fleet_resource_deuterium"];
-
-                $TargetPlanetUpd = "";
-                $TargetPlanetParams = [];
-                $TargetColumns = [];
-                foreach ($TargetSet as $Ship => $Count) {
-                    $TargetColumns[] = $resource[$Ship];
-                    $TargetPlanetUpd .= Database::identifier($resource[$Ship]) . " = ?, ";
-                    // Shield domes are ENUM('0', '1') columns.
-                    $TargetPlanetParams[] = (string) $Count;
-                }
-                // Calculate the looted resources.
-                $Mining['metal'] = 0;
-                $Mining['crystal'] = 0;
-                $Mining['deuterium_amount'] = 0;
-                if ($FleetResult == "a") {
-                    if ($FleetStorage > 0) {
-                        $metal = $TargetPlanet['metal'] / 2;
-                        $crystal = $TargetPlanet['crystal'] / 2;
-                        $deuteriumAmount = $TargetPlanet["deuterium"] / 2;
-                        if (($metal) > $FleetStorage / 3) {
-                            $Mining['metal'] = $FleetStorage / 3;
-                            $FleetStorage = $FleetStorage - $Mining['metal'];
-                        } else {
-                            $Mining['metal'] = $metal;
-                            $FleetStorage = $FleetStorage - $Mining['metal'];
-                        }
-
-                        if (($crystal) > $FleetStorage / 2) {
-                            $Mining['crystal'] = $FleetStorage / 2;
-                            $FleetStorage = $FleetStorage - $Mining['crystal'];
-                        } else {
-                            $Mining['crystal'] = $crystal;
-                            $FleetStorage = $FleetStorage - $Mining['crystal'];
-                        }
-
-                        if (($deuteriumAmount) > $FleetStorage) {
-                            $Mining['deuterium_amount'] = $FleetStorage;
-                            $FleetStorage = $FleetStorage - $Mining['deuterium_amount'];
-                        } else {
-                            $Mining['deuterium_amount'] = $deuteriumAmount;
-                            $FleetStorage = $FleetStorage - $Mining['deuterium_amount'];
-                        }
-                    }
-                }
-                $Mining['metal'] = round($Mining['metal']);
-                $Mining['crystal'] = round($Mining['crystal']);
-                $Mining['deuterium_amount'] = round($Mining['deuterium_amount']);
-                // Update the attacked planet (read above by its coordinates) and its units.
-                $QryUpdateTarget = "UPDATE " . PlanetUnits::updateTarget($TargetColumns) . " SET ";
-                $QryUpdateTarget .= $TargetPlanetUpd;
-                $QryUpdateTarget .= "`metal` = GREATEST(`metal` - ?, 0), ";
-                $QryUpdateTarget .= "`crystal` = GREATEST(`crystal` - ?, 0), ";
-                $QryUpdateTarget .= "`deuterium` = GREATEST(`deuterium` - ?, 0) ";
-                $QryUpdateTarget .= "WHERE p.universe_id = {{universe}} AND p.id = ?";
-                Database::query($QryUpdateTarget, '', [...$TargetPlanetParams, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $TargetPlanet['id']]);
-                // Update the debris field at the attacked planet.
-                $QryUpdateGalaxy = "UPDATE {{table}} SET ";
-                $QryUpdateGalaxy .= "`metal` = `metal` + ?, ";
-                $QryUpdateGalaxy .= "`crystal` = `crystal` + ? ";
-                $QryUpdateGalaxy .= "WHERE universe_id = {{universe}} AND ";
-                $QryUpdateGalaxy .= "`galaxy` = ? AND ";
-                $QryUpdateGalaxy .= "`system` = ? AND ";
-                $QryUpdateGalaxy .= "`planet` = ? ";
-                $QryUpdateGalaxy .= "LIMIT 1;";
-                Database::query($QryUpdateGalaxy, 'galaxy', [$debris['metal'], $debris['crystal'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
-                // Calculate the chance of moon formation.
-                $FleetDebris = $debris['metal'] + $debris['crystal'];
-                $StrAttackerUnits = sprintf ($lang['sys_attacker_lostunits'], Format::number($debris["attacker"]));
-                $StrDefenderUnits = sprintf ($lang['sys_defender_lostunits'], Format::number($debris["defender"]));
-                $StrRuins = sprintf ($lang['sys_gcdrunits'], Format::number($debris["metal"]), $lang['Metal'], Format::number($debris['crystal']), $lang['Crystal']);
-                $DebrisField = [$StrAttackerUnits, $StrDefenderUnits, $StrRuins];
-                $MoonChance = $combatResult->moonChance();
-                if ($FleetDebris < 100000) {
-                    $UserChance = 0;
-                    $ChanceMoon = "";
-                } elseif ($FleetDebris >= 100000) {
-                    $UserChance = mt_rand(1, 100);
-                    $ChanceMoon = sprintf ($lang['sys_moonproba'], $MoonChance);
-                }
-
-                if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
-                    $TargetPlanetName = PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
-                    $GottenMoon = sprintf ($lang['sys_moonbuilt'], $TargetPlanetName, $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
-                } elseif ($UserChance = 0 or $UserChance > $MoonChance) {
-                    $GottenMoon = "";
-                }
-
-                $AttackDate = date("r", $FleetRow["fleet_start_time"]);
-                $title = sprintf ($lang['sys_attack_title'], $AttackDate);
-                $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
-                $AttackerData = sprintf ($lang['sys_attack_attacker_pos'], Html::escape($CurrentUser["username"]), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
-                $DefenderData = sprintf ($lang['sys_attack_defender_pos'], Html::escape($TargetUser["username"]), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
-                $rounds = (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds();
-                // Lines after the rounds, one per line of the report.
-                $lines = [];
-                switch ($FleetResult) {
-                    case "a":
-                        $Pillage = sprintf ($lang['sys_stolen_resources'], Format::number($Mining['metal']), $lang['Metal'], Format::number($Mining['crystal']), $lang['Crystal'], Format::number($Mining['deuterium_amount']), $lang['Deuterium']);
-                        $lines = [$lang['sys_attacker_won'], $Pillage, ...$DebrisField, $ChanceMoon, $GottenMoon];
-                        break;
-                    case "r":
-                        $lines = [$lang['sys_both_won'], ...$DebrisField, $ChanceMoon, $GottenMoon];
-                        break;
-                    case "w":
-                        $lines = [$lang['sys_defender_won'], ...$DebrisField, $ChanceMoon, $GottenMoon];
-                        Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow["fleet_id"]]);
-                        break;
-                    default:
-                        break;
-                }
-                $report = Template::render('combat_report_body', [
-                    'title' => $title,
-                    'rounds' => $rounds,
-                    'lines' => $lines,
-                    'build_time' => sprintf ($lang['sys_rapport_build_time'], $totaltime),
-                ]);
-
-                $rid = md5($report);
-                $QryInsertRapport = "INSERT INTO {{table}} SET universe_id = {{universe}}, ";
-                $QryInsertRapport .= "`time` = UNIX_TIMESTAMP(), ";
-                $QryInsertRapport .= "`id_owner1` = ?, ";
-                $QryInsertRapport .= "`id_owner2` = ?, ";
-                $QryInsertRapport .= "`rid` = ?, ";
-                $QryInsertRapport .= "`attacker_destroyed` = ?, ";
-                $QryInsertRapport .= "`report` = ?;";
-                Database::query($QryInsertRapport, 'combat_reports', [$FleetRow['fleet_owner'], $TargetUserID, $rid, $attackerDestroyed, addslashes ($report)]);
-                // Attack log (repeated raids, ships given back after a bug).
-                \Xmke\Xnova\Admin\CombatLog::record($FleetRow, (int) $TargetPlanet['id'], (int) $TargetUserID, $attackerUnits, $combatResult->attackerSurvivors, $defenderUnits, $combatResult->defenderSurvivors, (string) $FleetResult, $Mining, $rid);
-                // Report summary for the attacker.
-                $coordinates = $FleetRow['fleet_end_galaxy'] . ":" . $FleetRow['fleet_end_system'] . ":" . $FleetRow['fleet_end_planet'];
-                $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates, [
-                    'attacker_losses' => Format::number($debris["attacker"]),
-                    'defender_losses' => Format::number($debris["defender"]),
-                    'gain_metal' => Format::number($Mining['metal']),
-                    'gain_crystal' => Format::number($Mining['crystal']),
-                    'gain_deuterium' => Format::number($Mining['deuterium_amount']),
-                    'debris_metal' => Format::number($debris['metal']),
-                    'debris_crystal' => Format::number($debris['crystal']),
-                ]);
-
-                $Mining['metal'] = $Mining['metal'] + $FleetRow["fleet_resource_metal"];
-                $Mining['crystal'] = $Mining['crystal'] + $FleetRow["fleet_resource_crystal"];
-                $Mining['deuterium_amount'] = $Mining['deuterium_amount'] + $FleetRow["fleet_resource_deuterium"];
-
-                $QryUpdateFleet = "UPDATE {{table}} SET ";
-                $QryUpdateFleet .= "`fleet_amount` = ?, ";
-                $QryUpdateFleet .= "`fleet_array` = ?, ";
-                $QryUpdateFleet .= "`fleet_mess` = '1', ";
-                $QryUpdateFleet .= "`fleet_resource_metal` = ?, ";
-                $QryUpdateFleet .= "`fleet_resource_crystal` = ?, ";
-                $QryUpdateFleet .= "`fleet_resource_deuterium` = ? ";
-                $QryUpdateFleet .= "WHERE universe_id = {{universe}} AND fleet_id = ? ";
-                $QryUpdateFleet .= "LIMIT 1 ;";
-                Database::query($QryUpdateFleet, 'fleets', [$FleetAmount, $FleetArray, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $FleetRow['fleet_id']]);
-
-                Mailbox::send($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
-                // Raider experience point
-                $AddPoint = $CurrentUser['xp_raid'] + 1;
-
-                $QryUpdateOfficer = "UPDATE {{table}} SET ";
-                $QryUpdateOfficer .= "`xp_raid` = ? ";
-                $QryUpdateOfficer .= "WHERE universe_id = {{universe}} AND id = ? ";
-                $QryUpdateOfficer .= "LIMIT 1 ;";
-                Database::query($QryUpdateOfficer, 'users', [$AddPoint, $CurrentUserID]);
-                // Raid counter
-                $RaidsTotal = $CurrentUser['raids'] + 1;
-                if ($FleetResult == "a") {
-                    $RaidsWin = $CurrentUser['raids_won'] + 1;
-                    $QryUpdateRaidCounter = "UPDATE {{table}} SET ";
-                    $QryUpdateRaidCounter .= "`raids_won` =?, ";
-                    $QryUpdateRaidCounter .= "`raids` =? ";
-                    $QryUpdateRaidCounter .= "WHERE universe_id = {{universe}} AND id = ? ";
-                    $QryUpdateRaidCounter .= "LIMIT 1 ;";
-                    Database::query($QryUpdateRaidCounter, 'users', [$RaidsWin, $RaidsTotal, $CurrentUserID]);
-                } elseif ($FleetResult == "r" || $FleetResult == "w") {
-                    $RaidsLoose = $CurrentUser['raids_lost'] + 1;
-                    $QryUpdateRaidCounter = "UPDATE {{table}} SET ";
-                    $QryUpdateRaidCounter .= "`raids_won` =?, ";
-                    $QryUpdateRaidCounter .= "`raids` =? ";
-                    $QryUpdateRaidCounter .= "WHERE universe_id = {{universe}} AND id = ? ";
-                    $QryUpdateRaidCounter .= "LIMIT 1 ;";
-                    Database::query($QryUpdateRaidCounter, 'users', [$RaidsLoose, $RaidsTotal, $CurrentUserID]);
-                }
-                // Report summary for the defender (same colours as the attacker's).
-                $report2 = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates);
-
-                Mailbox::send($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
+        global $lang, $CombatCaps;
+        $battle = null;
+        if ($FleetRow['fleet_start_time'] > time()) {
+            return;
+        }
+        if ($FleetRow['fleet_mess'] == 0) {
+            if (!isset($CombatCaps[202]['sd'])) {
+                Page::alert($lang['sys_no_vars'], $lang['sys_error'], 'red', 'plain');
             }
-    			// Fleet return (whatever survived)
-    			if ($FleetRow['fleet_end_time'] <= time()) {
-    				Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow["fleet_id"]]);
-    				if (!($FleetResult == "w")) {
-    					if (!is_null($CurrentSet)) {
-    						$FleetRow['fleet_array'] = FleetArray::encode($CurrentSet);
-    					}
-    					FleetArrival::restore($FleetRow, true);
-    				}
-    			}
+            $battle = self::fight($FleetRow);
+            ['target' => $TargetPlanet, 'targetId' => $TargetUserID, 'attacker' => $CurrentUser, 'result' => $combatResult, 'outcome' => $FleetResult, 'debris' => $debris] = $battle;
+            $CurrentUserID = $CurrentUser['id'];
+            // Loot: half of each resource, as much as the cargo left can hold (metal, crystal then deuterium).
+            $FleetStorage = $battle['storage'] - $FleetRow['fleet_resource_metal'] - $FleetRow['fleet_resource_crystal'] - $FleetRow['fleet_resource_deuterium'];
+            $Mining = ['metal' => 0, 'crystal' => 0, 'deuterium_amount' => 0];
+            if ($FleetResult == 'a' && $FleetStorage > 0) {
+                foreach (['metal' => 3, 'crystal' => 2, 'deuterium_amount' => 1] as $key => $share) {
+                    $Mining[$key] = min($TargetPlanet[$key === 'deuterium_amount' ? 'deuterium' : $key] / 2, $FleetStorage / $share);
+                    $FleetStorage -= $Mining[$key];
+                }
+            }
+            $Mining = array_map('round', $Mining);
+            self::updateTarget($battle, $Mining);
+
+            $DebrisField = [
+                sprintf($lang['sys_attacker_lostunits'], Format::number($debris['attacker'])),
+                sprintf($lang['sys_defender_lostunits'], Format::number($debris['defender'])),
+                sprintf($lang['sys_gcdrunits'], Format::number($debris['metal']), $lang['Metal'], Format::number($debris['crystal']), $lang['Crystal']),
+            ];
+            // Moon formation.
+            $MoonChance = $combatResult->moonChance();
+            $UserChance = 0;
+            $ChanceMoon = $GottenMoon = '';
+            if ($debris['metal'] + $debris['crystal'] >= 100000) {
+                $UserChance = mt_rand(1, 100);
+                $ChanceMoon = sprintf($lang['sys_moonproba'], $MoonChance);
+            }
+            if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
+                $TargetPlanetName = PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
+                $GottenMoon = sprintf($lang['sys_moonbuilt'], $TargetPlanetName, $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
+            }
+            // Lines after the rounds, one per line of the report.
+            $lines = match ($FleetResult) {
+                'a' => [$lang['sys_attacker_won'], sprintf($lang['sys_stolen_resources'], Format::number($Mining['metal']), $lang['Metal'], Format::number($Mining['crystal']), $lang['Crystal'], Format::number($Mining['deuterium_amount']), $lang['Deuterium']), ...$DebrisField, $ChanceMoon, $GottenMoon],
+                'r' => [$lang['sys_both_won'], ...$DebrisField, $ChanceMoon, $GottenMoon],
+                'w' => [$lang['sys_defender_won'], ...$DebrisField, $ChanceMoon, $GottenMoon],
+                default => [],
+            };
+            if ($FleetResult == 'w') {
+                Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+            }
+            $rid = self::saveReport($battle, 'sys_attack_title', $lines);
+            // Attack log (repeated raids, ships given back after a bug).
+            CombatLog::record($FleetRow, (int) $TargetPlanet['id'], (int) $TargetUserID, $battle['attackerUnits'], $combatResult->attackerSurvivors, $battle['defenderUnits'], $combatResult->defenderSurvivors, (string) $FleetResult, $Mining, $rid);
+            // Report summary for the attacker.
+            $coordinates = $FleetRow['fleet_end_galaxy'] . ':' . $FleetRow['fleet_end_system'] . ':' . $FleetRow['fleet_end_planet'];
+            $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates, [
+                'attacker_losses' => Format::number($debris['attacker']), 'defender_losses' => Format::number($debris['defender']),
+                'gain_metal' => Format::number($Mining['metal']), 'gain_crystal' => Format::number($Mining['crystal']),
+                'gain_deuterium' => Format::number($Mining['deuterium_amount']), 'debris_metal' => Format::number($debris['metal']),
+                'debris_crystal' => Format::number($debris['crystal']),
+            ]);
+            Database::query("UPDATE {{table}} SET `fleet_amount` = ?, `fleet_array` = ?, `fleet_mess` = '1', `fleet_resource_metal` = ?, `fleet_resource_crystal` = ?, `fleet_resource_deuterium` = ? WHERE universe_id = {{universe}} AND fleet_id = ? LIMIT 1 ;", 'fleets',
+                [$battle['amount'], $battle['array'], $Mining['metal'] + $FleetRow['fleet_resource_metal'], $Mining['crystal'] + $FleetRow['fleet_resource_crystal'], $Mining['deuterium_amount'] + $FleetRow['fleet_resource_deuterium'], $FleetRow['fleet_id']]);
+            Mailbox::send($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
+            // Raider experience point and raid counter.
+            Database::query('UPDATE {{table}} SET `xp_raid` = ? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$CurrentUser['xp_raid'] + 1, $CurrentUserID]);
+            if (in_array($FleetResult, ['a', 'r', 'w'], true)) {
+                $counter = $FleetResult == 'a' ? $CurrentUser['raids_won'] + 1 : $CurrentUser['raids_lost'] + 1;
+                Database::query('UPDATE {{table}} SET `raids_won` =?, `raids` =? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$counter, $CurrentUser['raids'] + 1, $CurrentUserID]);
+            }
+            // Report summary for the defender (same colours as the attacker's).
+            $report2 = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates);
+            Mailbox::send($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
+        }
+        self::returnHome($FleetRow, $battle);
+    }
+
+    /**
+     * Battle at the target of the fleet: losses, insurance and commander settled, survivors of the
+     * attacker as fleet array, amount and cargo capacity.
+     */
+    public static function fight(array $FleetRow): array
+    {
+        global $pricelist, $resource, $game_config;
+        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+        $TargetUserID = $TargetPlanet['id_owner'];
+        $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
+        $TargetUser = Player::withOfficers($TargetUserID);
+        $technology = static fn ($id) => Database::fetch('SELECT `military_tech`, `defence_tech`, `shield_tech` FROM {{table}} WHERE universe_id = {{universe}} AND `uid` = ?;', 'users_tech', [$id]);
+        $TargetTechno = $technology($TargetUserID);
+        $CurrentTechno = $technology($CurrentUser['id']);
+        $defenderUnits = [];
+        for ($SetItem = 200; $SetItem < 500; $SetItem++) {
+            if (isset($resource[$SetItem]) && ($TargetPlanet[$resource[$SetItem]] ?? 0) > 0) {
+                $defenderUnits[$SetItem] = (int) $TargetPlanet[$resource[$SetItem]];
+            }
+        }
+        $attackerUnits = FleetArray::decode($FleetRow['fleet_array'], GameData::elementsOfType(Element::TYPE_SHIP));
+
+        $starttime = microtime(true);
+        $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
+            $attackerUnits,
+            CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser)->withAttackBonus(FleetCommanders::bonus(FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
+            $defenderUnits,
+            CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
+        );
+        $totaltime = microtime(true) - $starttime;
+        $FleetResult = $combatResult->outcome->value;
+        // Units destroyed in the battle (defenses repaired afterwards are not lost).
+        (new ScoreChange())->losses($attackerUnits, $combatResult->attackerSurvivors)->apply((int) $CurrentUser['id']);
+        // Insured fleet: part of the ships destroyed is refunded.
+        FleetInsurance::claim($FleetRow, $attackerUnits, $combatResult->attackerSurvivors, (int) $FleetRow['fleet_start_time']);
+        // Commander of the fleet: experience, or death or capture with the fleet.
+        FleetCommanders::afterCombat($FleetRow, $combatResult->attackerSurvivors, (string) $FleetResult, (float) $combatResult->defenderLosses, (int) $TargetUserID, (int) $FleetRow['fleet_start_time']);
+        (new ScoreChange())->losses($defenderUnits, $combatResult->defenderSurvivors)->apply((int) $TargetUserID);
+
+        $survivors = array_filter($combatResult->attackerSurvivors);
+        $FleetArray = '';
+        $FleetAmount = $FleetStorage = 0;
+        foreach ($survivors as $Ship => $Count) {
+            $FleetStorage += $pricelist[$Ship]['capacity'] * $Count;
+            $FleetArray .= $Ship . ',' . $Count . ';';
+            $FleetAmount += $Count;
+        }
+        return [
+            'fleet' => $FleetRow, 'target' => $TargetPlanet, 'targetId' => $TargetUserID, 'attacker' => $CurrentUser, 'defender' => $TargetUser,
+            'attackerUnits' => $attackerUnits, 'defenderUnits' => $defenderUnits, 'result' => $combatResult, 'outcome' => $FleetResult,
+            'survivors' => $survivors, 'array' => $FleetArray, 'amount' => $FleetAmount, 'storage' => $FleetStorage, 'time' => $totaltime,
+            'debris' => ['metal' => $combatResult->debrisMetal, 'crystal' => $combatResult->debrisCrystal, 'attacker' => $combatResult->attackerLosses, 'defender' => $combatResult->defenderLosses],
+        ];
+    }
+
+    /** Units left on the target, resources taken from it and the debris field. */
+    public static function updateTarget(array $battle, array $Mining): void
+    {
+        global $resource;
+        $FleetRow = $battle['fleet'];
+        $assignments = '';
+        $params = [];
+        $columns = [];
+        foreach ($battle['result']->defenderSurvivors as $Ship => $Count) {
+            $columns[] = $resource[$Ship];
+            $assignments .= Database::identifier($resource[$Ship]) . ' = ?, ';
+            // Shield domes are ENUM('0', '1') columns.
+            $params[] = (string) $Count;
+        }
+        // The target read by its coordinates (no row left when a moon was destroyed).
+        Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $assignments . '`metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0), `deuterium` = GREATEST(`deuterium` - ?, 0) WHERE p.universe_id = {{universe}} AND p.id = ?', '',
+            [...$params, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $battle['target']['id']]);
+        Database::query('UPDATE {{table}} SET `metal` = `metal` + ?, `crystal` = `crystal` + ? WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', 'galaxy',
+            [$battle['debris']['metal'], $battle['debris']['crystal'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
+    }
+
+    /** Stores the combat report (title language key, lines after the rounds); returns its id. */
+    public static function saveReport(array $battle, string $titleKey, array $lines): string
+    {
+        global $lang;
+        $FleetRow = $battle['fleet'];
+        $combatResult = $battle['result'];
+        $AttackerData = sprintf($lang['sys_attack_attacker_pos'], Html::escape($battle['attacker']['username']), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
+        $DefenderData = sprintf($lang['sys_attack_defender_pos'], Html::escape($battle['defender']['username']), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
+        $report = Template::render('combat_report_body', [
+            'title' => sprintf($lang[$titleKey], date('r', $FleetRow['fleet_start_time'])),
+            'rounds' => (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds(), 'lines' => $lines,
+            'build_time' => sprintf($lang['sys_rapport_build_time'], $battle['time']),
+        ]);
+        $rid = md5($report);
+        $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
+        Database::query('INSERT INTO {{table}} SET universe_id = {{universe}}, `time` = UNIX_TIMESTAMP(), `id_owner1` = ?, `id_owner2` = ?, `rid` = ?, `attacker_destroyed` = ?, `report` = ?;', 'combat_reports',
+            [$FleetRow['fleet_owner'], $battle['targetId'], $rid, $attackerDestroyed, addslashes($report)]);
+        return $rid;
+    }
+
+    /** Fleet return: whatever survived the battle comes home (nothing after a defeat). */
+    public static function returnHome(array $FleetRow, ?array $battle): void
+    {
+        if ($FleetRow['fleet_end_time'] <= time()) {
+            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
+            if (($battle['outcome'] ?? null) != 'w') {
+                if ($battle !== null) {
+                    $FleetRow['fleet_array'] = FleetArray::encode($battle['survivors']);
+                }
+                FleetArrival::restore($FleetRow, true);
+            }
         }
     }
 }

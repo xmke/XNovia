@@ -50,9 +50,9 @@ final class ResourceFloorTest extends TestCase
         foreach (['Metal', 'Crystal', 'Deuterium'] as $resource) {
             self::assertMatchesRegularExpression("~\\\${$resource}Theoretical  = max\\(0, ~", $production);
         }
-        foreach (['src/Game/Fleet/Mission/AttackMission.php', 'src/Game/Fleet/Mission/MoonDestructionMission.php'] as $path) {
-            self::assertSame(3, substr_count(self::source($path), '= GREATEST(`'), $path);
-        }
+        // The moon destruction updates its target with the attack's query.
+        self::assertSame(3, substr_count(self::source('src/Game/Fleet/Mission/AttackMission.php'), '= GREATEST(`'));
+        self::assertStringContainsString('AttackMission::updateTarget(', self::source('src/Game/Fleet/Mission/MoonDestructionMission.php'));
         self::assertSame(2, substr_count(self::source('src/Game/Fleet/Mission/RecyclingMission.php'), '= GREATEST(`'));
         self::assertSame(3, substr_count(self::source('src/Controller/Admin/PlayerToolsController.php'), '= GREATEST(`'));
         self::assertSame(3, substr_count(self::source('src/Game/Queue/BuildingQueue.php'), '= max(0, $CurrentPlanet['));
