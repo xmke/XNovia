@@ -68,9 +68,9 @@ final class Announcements
     /** @return list<array<string, mixed>> news shown now */
     public static function running(int $now): array
     {
-        return Database::fetchAll(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND starts_at <= ? AND ends_at > ? ORDER BY starts_at DESC LIMIT 5',
-            'news', [$now, $now]
-        );
+        // Kept with the settings (Config::NEWS): no query on the pages.
+        $news = \Xmke\Xnova\Core\Config::running(\Xmke\Xnova\Core\Config::NEWS, $now);
+        usort($news, static fn (array $a, array $b): int => [(int) $b['starts_at'], (int) $b['id']] <=> [(int) $a['starts_at'], (int) $a['id']]);
+        return array_slice($news, 0, 5);
     }
 }

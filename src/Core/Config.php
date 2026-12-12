@@ -71,7 +71,50 @@ final class Config
         foreach ($rows as $row) {
             $values[$row['config_name']] = $row['config_value'];
         }
+        if ($universe === 0) {
+            // Universes of the lobby: every page enters one (Lobby\Universes::find()).
+            try {
+                $values[self::UNIVERSES] = json_encode(Database::fetchAll('SELECT * FROM {{table}} ORDER BY id', 'universes'), JSON_THROW_ON_ERROR);
+            } catch (RuntimeException) {
+                // Database older than the lobby: Universes::find() reads the table.
+            }
+        }
+        if ($universe > 0) {
+            // Production events and news of the universe that are running or to come: the pages
+            // read them with the settings (no query); the administration empties this cache when
+            // it changes them (GameEvents::running(), Announcements::running()).
+            foreach ([self::EVENTS => 'game_events', self::NEWS => 'news'] as $key => $table) {
+                try {
+                    $values[$key] = json_encode(Database::fetchAll(
+                        'SELECT * FROM {{table}} WHERE universe_id = ? AND ends_at > ? ORDER BY starts_at, id', $table, [$universe, time()]
+                    ), JSON_THROW_ON_ERROR);
+                } catch (RuntimeException) {
+                    $values[$key] = '[]'; // database older than the table: the update is pending
+                }
+            }
+        }
         return $values;
+    }
+
+    /** Lobby settings key holding the universes (JSON), see load(). */
+    public const string UNIVERSES = '__universes';
+    /** Settings key holding the production events of the universe (JSON), see load(). */
+    public const string EVENTS = '__game_events';
+    /** Settings key holding the news of the universe (JSON), see load(). */
+    public const string NEWS = '__news';
+
+    /**
+     * Rows of a schedule kept with the settings (EVENTS, NEWS) running at $now.
+     * @return list<array<string, mixed>>
+     */
+    public static function running(string $key, int $now): array
+    {
+        $settings = self::all();
+        // A cache file written before these keys existed: read the table until it is rebuilt.
+        $rows = isset($settings[$key]) ? json_decode((string) $settings[$key], true) : Database::fetchAll(
+            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND ends_at > ?', $key === self::EVENTS ? 'game_events' : 'news', [$now]
+        );
+        return array_values(array_filter(is_array($rows) ? $rows : [], static fn (array $row): bool => (int) $row['starts_at'] <= $now && (int) $row['ends_at'] > $now));
     }
 
     /**

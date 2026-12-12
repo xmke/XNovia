@@ -37,7 +37,7 @@ New installations get their structure from `includes/databaseinfos.php` plus the
 | `announcements` | Trade announcements (announcements page). |
 | `banned` | Ban history: player, reason, author, start, end, email. |
 | `multi`, `declared` | Shared IP declarations. |
-| `config` | Settings (key/value) by `universe_id`: 0 for the lobby settings shared by every universe (`Core\Config::LOBBY_SETTINGS`), the universe id for the others; cached in `cache/config-<universe>.json`. |
+| `config` | Settings (key/value) by `universe_id`: 0 for the lobby settings shared by every universe (`Core\Config::LOBBY_SETTINGS`), the universe id for the others; cached in `cache/config-<universe>.json`, with the universes (lobby file), production events and news (`Core\Config::UNIVERSES`, `EVENTS`, `NEWS`). |
 | `errors` | Legacy error records, viewable in *Administration → Errors*. |
 | `auth_tokens` | Remember-me, password reset and email verification tokens (SHA-256 hashes). |
 | `auth_attempts` | Sign-in throttling buckets. |

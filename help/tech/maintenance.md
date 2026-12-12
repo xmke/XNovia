@@ -17,9 +17,11 @@ A staff member can only act on accounts of a lower level. Change a level in *Use
 
 ## Game settings
 
-*Administration → Settings* edits the `config` table. Values are cached in `cache/config.json`;
-the cache is cleared whenever the application writes to the table. After editing the table by hand,
-delete `cache/config.json`.
+*Administration → Settings* edits the `config` table. Values are cached in `cache/config-<universe>.json`;
+the cache is cleared whenever the application writes to the table. It also holds the universes (lobby
+file) and the production events and news of each universe, so that the pages read them without a
+query; the administration clears it when it changes them. After editing these tables by hand
+(`config`, `universes`, `game_events`, `news`), delete `cache/config-*.json`.
 
 | Key | Default | Effect |
 |---|---|---|

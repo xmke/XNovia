@@ -106,7 +106,18 @@ final class ServiceController implements \Xmke\Xnova\Http\Controller
      */
     public function resourcesJson(): void
     {
-        global $planetrow;
+        global $user;
+        // Light route: only the columns of the current planet the bar shows, one primary key lookup.
+        $planetrow = Database::fetch(
+            'SELECT id, metal, crystal, deuterium, metal_max, crystal_max, deuterium_max, metal_rate, crystal_rate, deuterium_rate,
+                produced_at, energy_used, energy_max
+             FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0',
+            'planets', [(int) ($user['current_planet'] ?? 0), (int) ($user['id'] ?? 0)]
+        );
+        if ($planetrow === null) {
+            http_response_code(404);
+            exit;
+        }
 
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: no-store');

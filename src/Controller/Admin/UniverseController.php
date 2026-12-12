@@ -87,6 +87,7 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
             $row = Database::fetch('SELECT title FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'news', [(int) $_POST['delete']]);
             if ($row !== null) {
                 Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'news', [(int) $_POST['delete']]);
+            \Xmke\Xnova\Core\Config::forgetCache(); // the pages read the schedule from the settings cache
                 StaffLog::record('news_delete', StaffLog::TARGET_UNIVERSE, 0, '', (string) $row['title']);
             }
         } elseif (isset($_POST['save_news'])) {
@@ -105,6 +106,7 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
                 Database::query('INSERT INTO {{table}} (universe_id, title, body, level, starts_at, ends_at, created_by, created_at) VALUES ({{universe}}, ?, ?, ?, ?, ?, ?, ?)',
                     'news', [$title, $body, $level, $starts, $ends, (string) $user['username'], time()]);
             }
+            \Xmke\Xnova\Core\Config::forgetCache(); // the pages read the schedule from the settings cache
             StaffLog::record($id > 0 ? 'news_edit' : 'news_add', StaffLog::TARGET_UNIVERSE, 0, '', $title . ' (' . date('d/m/Y H:i', $starts) . ' → ' . date('d/m/Y H:i', $ends) . ')');
         } elseif ($isAdmin && isset($_POST['save_maintenance'])) {
             $start = self::time($_POST['maintenance_start'] ?? '');
@@ -217,6 +219,7 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
             $event = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $_POST['delete']]);
             if ($event !== null) {
                 Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'game_events', [(int) $event['id']]);
+            \Xmke\Xnova\Core\Config::forgetCache(); // the pages read the schedule from the settings cache
                 StaffLog::record('event_delete', StaffLog::TARGET_UNIVERSE, 0, '', self::label($event, $lang));
             }
         } else {
@@ -238,6 +241,7 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
                 Database::query('INSERT INTO {{table}} (universe_id, type, factor, title, starts_at, ends_at, created_by, created_at) VALUES ({{universe}}, ?, ?, ?, ?, ?, ?, ?)',
                     'game_events', [$event['type'], $event['factor'], $event['title'], $starts, $ends, (string) $user['username'], time()]);
             }
+            \Xmke\Xnova\Core\Config::forgetCache(); // the pages read the schedule from the settings cache
             StaffLog::record($id > 0 ? 'event_edit' : 'event_add', StaffLog::TARGET_UNIVERSE, 0, '', self::label($event, $lang) . ' (' . date('d/m/Y H:i', $starts) . ' → ' . date('d/m/Y H:i', $ends) . ')');
         }
         Request::redirect('index.php?page=admin/events');

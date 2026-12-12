@@ -51,10 +51,13 @@ final class GameEvents
     /** @return list<array<string, mixed>> */
     public static function running(int $now): array
     {
-        return self::$running ??= Database::fetchAll(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND starts_at <= ? AND ends_at > ? ORDER BY ends_at',
-            'game_events', [$now, $now]
-        );
+        if (self::$running === null) {
+            // Kept with the settings (Config::EVENTS): no query on the pages.
+            $running = \Xmke\Xnova\Core\Config::running(\Xmke\Xnova\Core\Config::EVENTS, $now);
+            usort($running, static fn (array $a, array $b): int => [(int) $a['ends_at'], (int) $a['id']] <=> [(int) $b['ends_at'], (int) $b['id']]);
+            self::$running = $running;
+        }
+        return self::$running;
     }
 
     /** Banner lines of the running events, for the game pages. */

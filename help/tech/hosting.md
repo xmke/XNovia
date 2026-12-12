@@ -144,8 +144,8 @@ None is required. Optional:
   number of web servers: the others started stand by (MySQL lock) and take over when one stops.
 * `cache/` holds per-server files (template cache, templates compiled by LightnCandy in `cache/templates`,
   language catalogs compiled to PHP in `cache/language`, settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
-  the application changes the config table: after changing settings by hand in the database,
-  delete `cache/config-*.json` on every server.
+  the application changes the config table, the universes, the events or the news: after changing
+  them by hand in the database, delete `cache/config-*.json` on every server.
 * Templates and translation catalogs are compiled to PHP in `cache/templates/` and
   `cache/language/` (served by OPcache) by `php install/build-cache.php`, or by the first request
   that needs one. With `opcache.validate_timestamps=0`, run that script (or *Administration → Clear
