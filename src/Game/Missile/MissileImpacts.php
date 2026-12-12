@@ -74,12 +74,8 @@ final class MissileImpacts
                         'intercepted' => (int) ($impact['destroyed'][9]),
                         'destroyed' => (int) ($destroyed),
                     ]);
-                    Database::query(
-                        "INSERT INTO {{table}} (universe_id, message_owner, message_sender, message_time, message_type, message_from, message_subject, message_text)
-                         VALUES ({{universe}}, ?, 0, ?, 0, 'QG', 'Attaque de MIP', ?)",
-                        'messages', [$missile['target_id'], time(), $report]
-                    );
-                    Database::query('UPDATE {{table}} SET new_message = new_message + 1 WHERE universe_id = {{universe}} AND id = ?', 'users', [$missile['target_id']]);
+                    // Through the mailbox: the unread counter of the type goes up with the total.
+                    \Xmke\Xnova\Game\Mailbox::send($missile['target_id'], 0, time(), 0, 'QG', 'Attaque de MIP', $report);
                 }
                 Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'missile_attacks', [$id]);
             });
