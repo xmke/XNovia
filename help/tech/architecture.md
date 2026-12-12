@@ -116,8 +116,8 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
 * `Common\Language::load('<domain>')` fills `$lang` from `language/<code>/<domain>.json`.
   English supplies missing keys, including entries in nested maps. `Language::strings()` loads
   catalogs for another locale in isolation. PHP `MessageFormatter` renders named arguments and
-  plurals before template rendering. Decoded catalogs and formatters are cached within each
-  request or CLI run. See [Translations](development.md#translations).
+  plurals before template rendering. Catalogs are compiled to PHP in `cache/language/<code>/<domain>.php`
+  (`Common\LanguageCache`, served by OPcache) and formatters are cached within each request or CLI run. See [Translations](development.md#translations).
 
 ### Legacy globals
 

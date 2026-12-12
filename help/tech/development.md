@@ -65,6 +65,11 @@ Each UTF-8 JSON catalog contains ICU MessageFormat strings. The directory is the
 relative filename is the domain, such as `admin/interface`. Keep the existing keys stable.
 Nested maps such as `tech` and `info` retain the numeric game IDs used by PHP.
 
+Requests read the catalogs compiled to PHP in `cache/language/` (`Common\LanguageCache`, served by
+OPcache), not the JSON. A catalog older than its JSON is compiled again when OPcache checks
+timestamps (the default outside the Docker images). Otherwise run `php install/build-language-cache.php`
+or *Administration → Clear the template cache* after changing a catalog.
+
 Use named arguments such as `{endDate}`. For quantities use ICU plural branches, for example
 `{count, plural, =0 {No populated planets} =1 {# populated planet} other {# populated planets}}`.
 Use `Language::format()` with the pattern and a named argument array, as in

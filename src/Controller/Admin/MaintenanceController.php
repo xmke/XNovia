@@ -9,6 +9,7 @@ use Xmke\Xnova\Admin\PlayerProfile;
 use Xmke\Xnova\Admin\RandomPlayerGenerator;
 use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Common\Language;
+use Xmke\Xnova\Common\LanguageCache;
 use Xmke\Xnova\Common\SerializedArray;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Core\Universe;
@@ -171,6 +172,7 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
                 }
             }
         }
+        $deleted += LanguageCache::clear();
         StaffLog::record('cache', StaffLog::TARGET_UNIVERSE, 0, '', $deleted . ' files');
         Page::adminMessage(Language::format($lang['adm_cache_done'], ['files' => (int) $deleted]), $lang['adm_done'], 'lime');
     }

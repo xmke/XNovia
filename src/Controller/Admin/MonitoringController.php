@@ -78,8 +78,8 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         // Cache folders.
         $cacheDir = ROOT_PATH . 'cache';
         $cache = [];
-        foreach (['' => 'cache/', '/templates' => 'cache/templates/', '/admin' => 'cache/admin/'] as $sub => $label) {
-            [$files, $bytes] = self::folder($cacheDir . $sub);
+        foreach (['' => 'cache/', '/templates' => 'cache/templates/', '/admin' => 'cache/admin/', '/language' => 'cache/language/'] as $sub => $label) {
+            [$files, $bytes] = self::folder($cacheDir . $sub, $sub === '/language');
             $cache[] = ['path' => $label, 'files' => Format::number($files), 'size' => self::bytes($bytes), 'writable' => is_dir($cacheDir . $sub) && is_writable($cacheDir . $sub)];
         }
         // PHP.
@@ -125,12 +125,15 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         ] + $lang), $lang['adm_health'], false, true);
     }
 
-    /** @return array{int, int} number of files and bytes directly in the folder */
-    private static function folder(string $path): array
+    /** @return array{int, int} number of files and bytes in the folder (and its subfolders when recursive) */
+    private static function folder(string $path, bool $recursive = false): array
     {
         $files = 0;
         $bytes = 0;
-        foreach (is_dir($path) ? (new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS)) : [] as $file) {
+        $items = !is_dir($path) ? [] : ($recursive
+            ? new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS))
+            : new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS));
+        foreach ($items as $file) {
             if ($file->isFile()) {
                 $files++;
                 $bytes += $file->getSize();

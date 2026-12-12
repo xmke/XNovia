@@ -124,18 +124,57 @@ class Language
     /** @return array<string|int, mixed> */
     private static function catalog(string $language, string $file): array
     {
-        // Request-local only: no files to warm, invalidate or share between releases.
         static $catalogs = [];
         $name = "{$language}/{$file}";
         if (!isset($catalogs[$name])) {
             $path = dirname(__DIR__, 2) . "/language/{$name}.json";
-            $messages = is_file($path) ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR) : [];
-            if (!is_array($messages)) {
-                throw new \UnexpectedValueException("Language catalog {$name} is not a JSON object.");
+            $catalogs[$name] = LanguageCache::read($name, $path) ?? [];
+            if ($catalogs[$name] === [] && is_file($path)) {
+                $catalogs[$name] = self::decode($name, $path);
+                LanguageCache::write($name, $catalogs[$name]);
             }
-            $catalogs[$name] = $messages;
         }
         return $catalogs[$name];
+    }
+
+    /** @return array<string|int, mixed> */
+    private static function decode(string $name, string $path): array
+    {
+        $messages = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($messages)) {
+            throw new \UnexpectedValueException("Language catalog {$name} is not a JSON object.");
+        }
+        return $messages;
+    }
+
+    /**
+     * Compile every catalog of every language to LanguageCache::DIR.
+     *
+     * @return int number of catalogs written
+     * @throws \RuntimeException when the folder is not writable or a catalog cannot be written
+     */
+    public static function buildCache(): int
+    {
+        if (LanguageCache::directory() === '') {
+            throw new \RuntimeException(LanguageCache::DIR . ' is not writable.');
+        }
+        $root = dirname(__DIR__, 2) . '/language';
+        $written = 0;
+        foreach (array_keys(self::available()) as $code) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("{$root}/{$code}", \FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                $relative = str_replace('\\', '/', substr($file->getPathname(), strlen("{$root}/{$code}/")));
+                if (!preg_match('~^[a-z0-9_]+(?:/[a-z0-9_]+)?\.json$~D', $relative)) {
+                    continue;
+                }
+                $name = $code . '/' . substr($relative, 0, -5);
+                if (!LanguageCache::write($name, self::decode($name, $file->getPathname()))) {
+                    throw new \RuntimeException("Language catalog {$name} could not be compiled.");
+                }
+                $written++;
+            }
+        }
+        return $written;
     }
 
     /**

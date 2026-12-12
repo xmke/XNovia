@@ -29,7 +29,7 @@ COPY . /app
 COPY --from=vendor /app/vendor /app/vendor
 # Build contexts from Windows mark every file executable and the folder world-writable:
 # folders 755, files 644 (the PHP images then give cache/ and config/ to www-data only).
-RUN mkdir -p /app/cache/templates /app/cache/admin /app/config \
+RUN mkdir -p /app/cache/templates /app/cache/admin /app/cache/language /app/config \
  && find /app -type d -exec chmod 755 {} + \
  && find /app -type f -exec chmod 644 {} +
 

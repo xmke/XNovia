@@ -111,11 +111,13 @@ None is required: fleets, queues and production are resolved by page requests. O
 * Every request processes the fleets that are due, inside a transaction with row locks, so two
   web servers can share the same database safely.
 * `cache/` holds per-server files (template cache, templates compiled by LightnCandy in `cache/templates`,
-  settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
+  language catalogs compiled to PHP in `cache/language`, settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
   the application changes the config table: after changing settings by hand in the database,
   delete `cache/config-*.json` on every server.
-* Translation catalogs are read from the release files and cached only within each PHP request or
-  CLI run. During a rolling deploy, each instance needs the matching PHP code, catalogs, templates
+* Translation catalogs are compiled to PHP in `cache/language/` (served by OPcache) by
+  `php install/build-language-cache.php`, or by the first request that needs one. With
+  `opcache.validate_timestamps=0`, run that script (or *Administration → Clear the template cache*)
+  after every update, otherwise the old texts stay in use. During a rolling deploy, each instance needs the matching PHP code, catalogs, templates
   and browser scripts from its own release. Keep `language/` private on all nodes.
 * Each request opens its own connection to the database server. When the database is reached over
   TCP (another host or container), every closed connection keeps a local port for about 60 seconds

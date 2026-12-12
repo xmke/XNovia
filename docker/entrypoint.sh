@@ -6,7 +6,7 @@
 #   XNOVIA_SKIP_INSTALL=1   start the server without touching the database
 #   XNOVIA_BACKUP_DIR=dir   back up the database there before applying migrations ("" disables)
 # At every start it also checks, and when run as root repairs, the permissions of the folders
-# PHP writes (cache/, cache/templates/, cache/admin/, config/).
+# PHP writes (cache/, cache/templates/, cache/admin/, cache/language/, config/).
 set -eu
 
 export TZ="${TZ:-UTC}"
@@ -16,7 +16,7 @@ as_www() { su -s /bin/sh www-data -c "$1"; }
 echo "[xnovia] XNovia $(cat VERSION 2>/dev/null || echo unknown)"
 
 # Folders PHP writes (see Install\FilePermissions and the Health page of the administration).
-WRITABLE_DIRS="cache cache/templates cache/admin config"
+WRITABLE_DIRS="cache cache/templates cache/admin cache/language config"
 
 # The cache volume (or a bind mount) outlives the image: it keeps the folders and the owners of
 # the image that created it, which may lack a folder of this version or belong to root. Checked
@@ -58,13 +58,24 @@ fi
 php -r 'if (!extension_loaded("intl")) { fwrite(STDERR, "[xnovia] PHP extension intl is required for ICU catalogs.\n"); exit(1); }'
 
 # Caches of the previous version must not be reused: minified templates (*.tpl.cache), templates
-# compiled to PHP by LightnCandy (cache/templates/) and settings. Emptied at every start, hence
+# compiled to PHP by LightnCandy (cache/templates/), language catalogs compiled to PHP
+# (cache/language/, built again below) and settings. Emptied at every start, hence
 # after every update of the container (the cache volume outlives the image).
 find cache -type f \( -name '*.cache' -o -name 'config*.json' \) -delete 2>/dev/null || true
 find cache/templates -type f \( -name '*.php' -o -name '*.tmp' \) -delete 2>/dev/null || true
 # Compiled templates of the versions that used Mustache.
 rm -rf cache/mustache 2>/dev/null || true
-echo "[xnovia] Caches emptied (templates, compiled templates, settings)."
+find cache/language -mindepth 1 -delete 2>/dev/null || true
+echo "[xnovia] Caches emptied (templates, compiled templates, language catalogs, settings)."
+
+# Language catalogs of this image compiled to PHP (served by OPcache, which does not check
+# timestamps in the images). Requests compile a missing catalog themselves, so a failure only
+# costs speed.
+if [ "$(id -u)" = "0" ]; then
+    as_www 'php install/build-language-cache.php' || echo "[xnovia] Language catalogs not compiled: requests will compile them." >&2
+else
+    php install/build-language-cache.php || echo "[xnovia] Language catalogs not compiled: requests will compile them." >&2
+fi
 
 if [ "${XNOVIA_SKIP_INSTALL:-0}" != "1" ]; then
     if [ -n "${XNOVIA_BACKUP_DIR:-}" ]; then
