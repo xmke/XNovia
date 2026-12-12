@@ -294,6 +294,7 @@
   "gm_health_task_stock": "Stock exchange close",
   "gm_health_task_worker": "Resources (background worker)",
   "gm_health_task_queue": "Queues (background worker): oldest overdue entry",
+  "gm_health_task_fleet": "Fleets (background worker): oldest event due",
   "gm_health_stopped": "Stopped",
   "gm_health_version": "Version",
   "gm_health_extensions": "Extensions",

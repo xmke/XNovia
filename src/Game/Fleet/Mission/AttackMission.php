@@ -134,7 +134,9 @@ final class AttackMission implements FleetMission
     public static function fight(array $FleetRow): array
     {
         global $pricelist, $resource, $game_config;
-        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+        // Locked for the battle (planet, ships, defenses): the queue worker delivers units before
+        // or after it, and the survivors written below are those of the battle.
+        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? FOR UPDATE', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
         $TargetUserID = $TargetPlanet['id_owner'];
         $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
         $TargetUser = Player::withOfficers($TargetUserID);

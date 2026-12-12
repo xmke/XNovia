@@ -87,15 +87,28 @@ remove or cancel a building level, start or cancel a research, order ships and d
   worker credits the planet's resources up to now with the resource worker's statements.
 * Indexes of migration 0028 let it find the due planets in one range each per tick.
 
+## Fleets: background worker
+The fleet missions and the interplanetary missiles run in a third long-running process,
+`install/fleet-worker.php` (`Game\Fleet\FleetWorker`). The pages only send, recall and order
+fleets (flight times, fuel and cargo are checked and stored when the fleet leaves); the worker runs
+each event when its time comes (`DueEvents::find()`, `FleetProcessor`, the mission classes in
+`Game\Fleet\Mission`, `MissileImpacts`): combat, loot and debris, transport and deployment
+deliveries, espionage reports, colonization, recycling, moon destruction, expeditions, market
+convoys and interceptions, returns.
+
+* Concurrency: one fleet or missile per transaction, its row locked and its due time checked again
+  under the lock, so a recall at the same moment either turns the fleet back first or finds the
+  mission done (the recall itself is guarded on `fleet_mess = 0`). The target of a combat is
+  locked for the battle (planet, ships, defenses), so the queue worker delivers its units before
+  or after it. Loot, deliveries, returns and debris move by difference. Before running the due
+  events, the worker credits the resources of the planets they reach up to now (resource worker
+  statements), so loot and reports see the resources of the moment.
+
 ## Game state is resolved on demand
-Apart from the resources and the queues (above), time-based events are processed when someone
-loads a page (the optional cron job, `install/stock-exchange.php`, only pays the stock exchange
-closes on time):
-* fleets whose arrival, stay or return time is passed are resolved by any request, whatever the
-  player (`Game\DueEvents`, `Game\Fleet\FleetProcessor`, the mission classes in
-  `Game\Fleet\Mission`); one indexed query finds the due events, so a quiet request costs a
-  single query;
-* interplanetary missiles hit in the same way (`Game\Missile\MissileImpacts`);
+Apart from the resources, the queues and the fleets (above), time-based events are processed when
+someone loads a page (the optional cron job, `install/stock-exchange.php`, only pays the stock
+exchange closes on time):
+
 * points are updated with each game event (`Game\Score\ScoreChange`), ranks are recomputed every
   five minutes and a daily snapshot keeps the previous ranks (`Game\Score\Scoreboard`).
 

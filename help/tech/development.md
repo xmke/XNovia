@@ -7,13 +7,14 @@ composer install
 composer serve             # php -S 127.0.0.1:8000 -t .
 composer worker            # resource worker, in a second terminal (Ctrl+C stops it)
 composer queue-worker      # queue worker (buildings, research, shipyard), in a third terminal
+composer fleet-worker      # fleet worker (missions, missiles), in a fourth terminal
 ```
 Then run the installer at `http://127.0.0.1:8000/install/`. XAMPP works too (project in
 `htdocs/xnovia`, browse `http://localhost/xnovia/`); start the workers from the project folder with
-`C:\xampp\php\php.exe install\resource-worker.php` and `C:\xampp\php\php.exe install\queue-worker.php`
-(or `composer worker` and `composer queue-worker`).
+`C:\xampp\php\php.exe install\resource-worker.php`, `install\queue-worker.php` and `install\fleet-worker.php`
+(or `composer worker`, `composer queue-worker` and `composer fleet-worker`).
 
-The resources grow and the queues progress only while the workers run (see [maintenance.md](maintenance.md#resource-worker));
+The resources grow, the queues progress and the fleets fly only while the workers run (see [maintenance.md](maintenance.md#resource-worker));
 it waits while database migrations are pending (`php install/cli.php`). `--once` runs a single
 tick, handy to check a change of production.
 

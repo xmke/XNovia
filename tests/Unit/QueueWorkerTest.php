@@ -50,4 +50,20 @@ final class QueueWorkerTest extends TestCase
         self::assertStringContainsString('"{$quoted} = {$quoted} + ?, "', $shipyard);
         self::assertStringContainsString('b_hangar_id <=> ? AND b_hangar <=> ?', $shipyard);
     }
+
+    public function testPagesNeverRunTheFleets(): void
+    {
+        $missions = '~FleetProcessor::processDue\(|MissionDispatcher|MissileImpacts::process\(|DueEvents::find\(~';
+        $offenders = [];
+        foreach (SourceScanTest::sources() as $path => $source) {
+            $path = str_replace(chr(92), '/', $path);
+            if ((str_contains($path, 'src/Controller/') || str_contains($path, 'src/View/') || str_contains($path, 'src/Http/'))
+                && preg_match($missions, $source)) {
+                $offenders[] = $path;
+            }
+        }
+        self::assertSame([], $offenders);
+        // The target of a combat is locked for the battle (queue worker deliveries).
+        self::assertStringContainsString("`planet_type` = ? FOR UPDATE', ''", self::source('src/Game/Fleet/Mission/AttackMission.php'));
+    }
 }

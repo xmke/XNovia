@@ -83,6 +83,16 @@ research and delivers the ships, defenses and missiles. Same rules as the resour
 all the time, as the web server account; one per database, others stand by), and the options
 `--interval`, `--universe`, `--once`, `--quiet` and `--max-runtime`. *Administration → Health*
 shows whether it runs and the oldest construction or research it has not completed yet.
+
+## Fleet worker
+The fleet missions and the interplanetary missiles run in a third background process:
+
+```
+php install/fleet-worker.php
+```
+
+Same rules and options as the other workers. *Administration → Health* shows whether it runs and
+the oldest fleet event that is due; the list of the late fleets follows.
 ## Stock exchange closes
 Closes are paid by the first page loaded after the close time, or by the command line (all
 universes, or one with `--universe=<id>`; `--quiet` prints only the closes paid):

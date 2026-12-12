@@ -14,9 +14,6 @@ use Xmke\Xnova\Core\Universe;
 use Xmke\Xnova\Lobby\Account;
 use Xmke\Xnova\Lobby\Universes;
 use Xmke\Xnova\Lobby\UniverseSettings;
-use Xmke\Xnova\Game\DueEvents;
-use Xmke\Xnova\Game\Fleet\FleetProcessor;
-use Xmke\Xnova\Game\Missile\MissileImpacts;
 use Xmke\Xnova\Game\PlanetFields;
 use Xmke\Xnova\Game\PlayerPlanets;
 use Xmke\Xnova\Game\Score\Scoreboard;
@@ -208,13 +205,9 @@ final class Kernel
             return;
         }
 
-        // One query finds the due fleets and missiles; nothing else runs when none are due.
+        // Fleets and missiles are run by the fleet worker (install/fleet-worker.php), the
+        // resources and queues by their workers: the pages only read and change them.
         $dueAt = time();
-        $dueEvents = DueEvents::find($dueAt);
-        FleetProcessor::processDue($dueEvents['fleets'], $dueAt);
-        if ($dueEvents['missiles'] !== []) {
-            MissileImpacts::process($dueEvents['missiles'], $dueAt);
-        }
         // Ranks and alliance totals follow the points every few minutes (no query in between).
         Scoreboard::refreshRanks($dueAt);
         \Xmke\Xnova\Game\PlayerCleanup::run($dueAt);
@@ -222,7 +215,7 @@ final class Kernel
         \Xmke\Xnova\Game\StockExchange::tick($dueAt);
 
         // All planets and moons of the player in one query (current planet, planet selector,
-        // overview); loaded after the fleets so arrivals are included.
+        // overview).
         PlanetSelection::select($user);
         $planetrow = PlayerPlanets::find((int) $user['id'], (int) $user['current_planet']);
         if ($planetrow === null && $user['id_planet'] != $user['current_planet']) {
