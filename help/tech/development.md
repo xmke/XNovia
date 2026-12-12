@@ -23,7 +23,7 @@ Useful for testing:
 * *Administration → Random players* fills the universe with generated accounts;
 * *Administration → Add resources* / *Add moon*;
 * set `game_speed` and `fleet_speed` high (for example 250000) to finish queues and flights quickly;
-* `debug = 1` in the settings shows the number of SQL queries of each page to administrators.
+* Set `XNOVIA_SQL_DEBUG=1` in the root `.env` to show SQL statements and timings in the page footer for universe and lobby administrators. Bound values stay hidden. Use `0` to disable or leave empty to follow the `debug` game setting. Recreate the app container after changing `.env` with Docker Compose.
 
 ## Adding a page
 

@@ -11,9 +11,21 @@ final class TechTree
     public const OFFICER_AVAILABLE = 1;
     public const OFFICER_MAXED = -1;
 
+    /** Lowest authlevel allowed to build each restricted element (the supernova: administrators). */
+    public const array MIN_AUTHLEVEL = [Element::ID_SHIP_SUPERNOVA => 3];
+
+    /** Whether the player's authlevel lets him build $element. */
+    public static function isAllowed(array $user, int $element): bool
+    {
+        return (int) ($user['authlevel'] ?? 0) >= (self::MIN_AUTHLEVEL[$element] ?? 0);
+    }
+
     /** Whether every requirement of $element is met by the player's research or the planet's buildings. */
     public static function isAvailable(array $user, array $planet, int $element): bool
     {
+        if (!self::isAllowed($user, $element)) {
+            return false;
+        }
         foreach (GameData::requirements()[$element] ?? [] as $required => $level) {
             if (self::reachedLevel($user, $planet, (int) $required) < $level) {
                 return false;

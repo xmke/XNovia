@@ -36,8 +36,8 @@ final class CelestialList
             'position' => ['p.galaxy', 'p.system', 'p.planet'],
             'last_update' => ['p.last_update', 'p.id'],
         ], 'position', 'asc', $search !== '' ? ['q' => $search] : []);
-        $from = "FROM {{table}}planets AS p LEFT JOIN {{table}}users AS u ON u.id = p.id_owner WHERE {$where}";
-        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) {$from}", '', $params));
+        $from = "FROM {{table}}planets AS p LEFT JOIN {{table}}users AS u ON u.id = p.id_owner AND u.universe_id = p.universe_id WHERE {$where}";
+        $list->setTotal((int) Database::fetchColumn($search === '' ? "SELECT COUNT(*) FROM {{table}}planets AS p WHERE {$where}" : "SELECT COUNT(*) {$from}", '', $params));
 
         $rows = [];
         foreach (Database::fetchAll("SELECT p.id, p.name, p.galaxy, p.system, p.planet, p.last_update, p.id_owner, u.username {$from}" . $list->orderBy() . $list->limit(), '', $params) as $row) {

@@ -243,6 +243,9 @@ SQL_EOF;
     public function checkAvailability($shipId)
     {
         global $requirements, $resource, $reslist;
+        if (!TechTree::isAllowed((array) $this->_currentUser, (int) $shipId)) {
+            return false;
+        }
         if (!isset($requirements[$shipId]) || empty($requirements[$shipId])) {
             return true;
         }
@@ -293,21 +296,54 @@ SQL_EOF;
     public function remainingRoom($shipId): ?int
     {
         global $resource;
-        $silo = (int) ($this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] ?? 0);
-        $limits = [
-            Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1, Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1,
-            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => $silo * 10, Element::ID_SPECIAL_INTERPLANETARY_MISSILE => $silo * 5,
-        ];
-        if (!isset($limits[(int) $shipId])) {
+        $shipId = (int) $shipId;
+        if (isset(self::SILO_SLOTS[$shipId])) {
+            return $this->missileSilo()['max'][$shipId];
+        }
+        if (!in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME], true)) {
             return null;
         }
-        $room = $limits[(int) $shipId] - (int) ($this->_currentPlanet[$resource[$shipId]] ?? 0);
+        // A shield dome is built once.
+        $room = 1 - (int) ($this->_currentPlanet[$resource[$shipId]] ?? 0);
         foreach ($this->_queue as $element) {
-            if ($element['ship_id'] == $shipId) {
+            if ((int) $element['ship_id'] === $shipId) {
                 $room -= (int) $element['qty'];
             }
         }
         return max(0, $room);
+    }
+
+    /** Slots of the missile silo each missile takes. */
+    public const array SILO_SLOTS = [Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => 1, Element::ID_SPECIAL_INTERPLANETARY_MISSILE => 2];
+
+    /** Slots each level of the missile silo adds. */
+    public const int SILO_SLOTS_PER_LEVEL = 10;
+
+    /**
+     * Missile silo of the planet: the slots of its level are shared by both missiles, those owned
+     * and those in the queue (reserved), each counted once: a missile completed leaves the queue
+     * for the stock. A stock above the capacity (silo torn down) leaves no room and is kept.
+     * @return array{capacity: int, used: int, free: int, max: array<int, int>}
+     *   used: slots of the missiles owned and queued; max: missiles of each type that may still be
+     *   ordered (one type or the other: they share the free slots)
+     */
+    public function missileSilo(): array
+    {
+        global $resource;
+        $capacity = max(0, (int) ($this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] ?? 0)) * self::SILO_SLOTS_PER_LEVEL;
+        $used = 0;
+        foreach (self::SILO_SLOTS as $missile => $size) {
+            $used += $size * max(0, (int) ($this->_currentPlanet[$resource[$missile]] ?? 0));
+        }
+        foreach ($this->_queue as $element) {
+            $used += (self::SILO_SLOTS[(int) $element['ship_id']] ?? 0) * max(0, (int) $element['qty']);
+        }
+        $free = max(0, $capacity - $used);
+        $max = [];
+        foreach (self::SILO_SLOTS as $missile => $size) {
+            $max[$missile] = intdiv($free, $size);
+        }
+        return ['capacity' => $capacity, 'used' => $used, 'free' => $free, 'max' => $max];
     }
 
     protected function _updateResources($shipId, $qty)

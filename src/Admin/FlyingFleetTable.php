@@ -21,10 +21,14 @@ final class FlyingFleetTable
         $TableTPL     = Template::get('admin/fleet_rows');
         // Owner and target names come with the fleets (one query instead of 2 per fleet).
         $FlyingFleets = Database::query(
-            'SELECT f.*, o.username AS owner_name, t.username AS target_name
+            'SELECT f.fleet_id, f.fleet_owner, f.fleet_target_owner, f.fleet_mission, f.fleet_start_time,
+                 f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium, f.fleet_start_galaxy,
+                 f.fleet_start_system, f.fleet_start_planet, f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet,
+                 f.fleet_start_type, f.fleet_end_type, f.fleet_end_time, f.fleet_end_stay, f.fleet_mess, f.fleet_array,
+                 o.username AS owner_name, t.username AS target_name
              FROM {{table}}fleets AS f
-             LEFT JOIN {{table}}users AS o ON o.id = f.fleet_owner
-             LEFT JOIN {{table}}users AS t ON t.id = f.fleet_target_owner
+             LEFT JOIN {{table}}users AS o ON o.id = f.fleet_owner AND o.universe_id = f.universe_id
+             LEFT JOIN {{table}}users AS t ON t.id = f.fleet_target_owner AND t.universe_id = f.universe_id
              WHERE f.universe_id = {{universe}}
              ORDER BY f.fleet_end_time ASC',
             ''
@@ -50,7 +54,7 @@ final class FlyingFleetTable
             $Bloc['en_position'] = $CurrentFleet['fleet_end_galaxy'] .":". $CurrentFleet['fleet_end_system'] .":". $CurrentFleet['fleet_end_planet'];
             $Bloc['en_type']     = ( ($CurrentFleet['fleet_end_type'] == 1) ? "[P]": (($CurrentFleet['fleet_end_type'] == 2) ? "D" : "L"  ));
             if ($CurrentFleet['fleet_mission'] == 15) {
-                $Bloc['Wa_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_stay_time']);
+                $Bloc['Wa_Time']  = date('G:i:s d/n/Y', $CurrentFleet['fleet_end_stay']);
             } else {
                 $Bloc['Wa_Time']  = "";
             }

@@ -52,7 +52,7 @@ final class RecyclingMission implements FleetMission
         }
         $IncomingFleetGoods = $FleetRow['fleet_resource_metal'] + $FleetRow['fleet_resource_crystal'] + $FleetRow['fleet_resource_deuterium'];
         if ($IncomingFleetGoods > $OtherFleetCapacity) {
-            $RecyclerCapacity -= ($IncomingFleetGoods - $OtherFleetCapacity);
+            $RecyclerCapacity = max(0, $RecyclerCapacity - ($IncomingFleetGoods - $OtherFleetCapacity));
         }
         [$metal, $crystal] = [$debris['metal'], $debris['crystal']];
         if ($metal + $crystal <= $RecyclerCapacity) {

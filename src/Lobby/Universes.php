@@ -17,7 +17,8 @@ final class Universes
     /** @return list<array<string, mixed>> every universe, newest first */
     public static function all(): array
     {
-        return Database::fetchAll('SELECT * FROM {{table}} ORDER BY archived_at <> 0, id DESC', 'universes');
+        return Database::fetchAll('SELECT id, name, created_at, opens_at, registration_open, archived_at
+             FROM {{table}} ORDER BY archived_at <> 0, id DESC', 'universes');
     }
 
     /** @return array<string, mixed>|null */
@@ -29,7 +30,7 @@ final class Universes
         // Kept with the lobby settings (Config::UNIVERSES): no query on the pages.
         $cached = json_decode((string) (Config::forUniverse(0)[Config::UNIVERSES] ?? 'null'), true);
         if (!is_array($cached)) {
-            return Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'universes', [$id]);
+            return Database::fetch('SELECT id, name, opens_at, registration_open, archived_at FROM {{table}} WHERE id = ?', 'universes', [$id]);
         }
         foreach ($cached as $universe) {
             if ((int) $universe['id'] === $id) {

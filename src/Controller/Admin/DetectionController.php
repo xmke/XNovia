@@ -243,7 +243,10 @@ final class DetectionController implements \Xmke\Xnova\Http\Controller
         global $lang;
         $rows = [];
         foreach (Database::fetchAll(
-            'SELECT f.*, o.username AS owner_name, t.username AS target_name FROM {{table}}fleets AS f
+            'SELECT f.fleet_id, f.fleet_owner, f.fleet_target_owner, f.fleet_mission, f.fleet_start_time,
+                 f.fleet_resource_metal, f.fleet_resource_crystal, f.fleet_resource_deuterium, f.fleet_amount,
+                 o.username AS owner_name, t.username AS target_name
+                 FROM {{table}}fleets AS f
              JOIN {{table}}users AS o ON o.id = f.fleet_owner AND o.universe_id = f.universe_id
              JOIN {{table}}users AS t ON t.id = f.fleet_target_owner AND t.universe_id = f.universe_id
              WHERE f.universe_id = {{universe}} AND f.fleet_target_owner > 0 AND f.fleet_target_owner <> f.fleet_owner

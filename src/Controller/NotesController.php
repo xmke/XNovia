@@ -70,7 +70,7 @@ final class NotesController implements \Xmke\Xnova\Http\Controller
             if (isset([0 => 'lime', 1 => 'yellow', 2 => 'red'][$note['priority']])) {
                 $entry['NOTE_COLOR'] = [0 => 'lime', 1 => 'yellow', 2 => 'red'][$note['priority']];
             }
-            [$entry['NOTE_ID'], $entry['NOTE_TIME'], $entry['NOTE_TITLE'], $entry['NOTE_TEXT']] = [$note['id'], date('Y-m-d h:i:s', $note['time']), $note['title'], $note['text_length']];
+            [$entry['NOTE_ID'], $entry['NOTE_TIME'], $entry['NOTE_TITLE'], $entry['NOTE_TEXT']] = [$note['id'], date('Y-m-d H:i:s', $note['time']), $note['title'], $note['text_length']];
             $list .= Template::render('notes_body_entry', $entry);
         }
         Page::display(Template::render('notes_body', ['BODY_LIST' => $list] + $lang), $lang['Notes'], false);

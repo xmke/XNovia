@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game;
 
+use Xmke\Xnova\Core\Database;
+
 /** Static game tables (includes/data/*.php), each loaded once per request. */
 final class GameData
 {
@@ -60,6 +62,18 @@ final class GameData
     public static function isOfType(int $element, string $type): bool
     {
         return in_array($element, self::elementsOfType($type), true);
+    }
+
+    /** SQL columns read by loops over the element catalogue. */
+    public static function selectColumns(string ...$types): string
+    {
+        $columns = [];
+        foreach ($types as $type) {
+            foreach (self::elementsOfType($type) as $element) {
+                $columns[] = Database::identifier((string) self::column($element));
+            }
+        }
+        return implode(', ', $columns);
     }
 
     private static function load(string $name): array

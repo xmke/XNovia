@@ -43,5 +43,7 @@
   "queue_end": "Fine prevista",
   "queue_total": "Coda completa",
   "shipyard_limit_reached": "Limite di costruzione raggiunto.",
-  "shipyard_silo_full": "Silo missilistico pieno."
+  "shipyard_silo_full": "Silo missilistico pieno.",
+  "shipyard_silo_status": "Silo missilistico: {used} / {capacity} posti occupati (coda di costruzione compresa), {free} liberi. Al massimo {abm} missili anti-balistici o {ipm} missili interplanetari (2 posti ciascuno).",
+  "shipyard_invalid_quantity": "Quantità non valida: indica un numero intero, zero o più. Nessun ordine è stato effettuato."
 }

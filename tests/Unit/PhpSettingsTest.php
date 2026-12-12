@@ -63,6 +63,6 @@ final class PhpSettingsTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         self::assertStringContainsString('php -d disable_functions= install/backup.php', (string) file_get_contents("{$root}/docker/entrypoint.sh"));
-        self::assertStringContainsString('php -d allow_url_fopen=1 -r', (string) file_get_contents("{$root}/Dockerfile"));
+        self::assertStringContainsString("CMD curl -fsS -o /dev/null --max-time 4 'http://127.0.0.1/index.php?page=login'", (string) file_get_contents("{$root}/Dockerfile"));
     }
 }

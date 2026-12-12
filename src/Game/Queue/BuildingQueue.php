@@ -56,23 +56,23 @@ final class BuildingQueue
         $ActualCount = count($QueueArray);
         $QueueID = $ActualCount < MAX_BUILDING_QUEUE_SIZE ? $ActualCount + 1 : false;
         if ($QueueID != false) {
-            // Levels of the element already in the queue.
-            $InArray = 0;
+            // Levels the queued entries of the element add (constructions) or remove (demolitions).
+            $shift = 0;
             foreach ($QueueArray as $entry) {
-                if (explode(',', $entry)[0] == $Element) {
-                    $InArray++;
+                $queued = explode(',', $entry);
+                if ($queued[0] == $Element) {
+                    $shift += ($queued[4] ?? 'build') === 'destroy' ? -1 : 1;
                 }
             }
             $build = $AddMode == true;
             $ActualLevel = $CurrentPlanet[$resource[$Element]];
-            $BuildLevel = $build ? $ActualLevel + 1 + $InArray : $ActualLevel - 1 + $InArray;
+            $BuildLevel = $ActualLevel + $shift + ($build ? 1 : -1);
             // Duration computed at the level reached once the queued levels are done.
-            $shift = $build ? $InArray : -$InArray;
-            if ($InArray != 0) {
+            if ($shift != 0) {
                 $CurrentPlanet[$resource[$Element]] += $shift;
             }
             $BuildTime = $build ? ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element) : ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element) / 2;
-            if ($InArray != 0) {
+            if ($shift != 0) {
                 $CurrentPlanet[$resource[$Element]] -= $shift;
             }
             $BuildEndTime = $QueueID == 1 ? time() + $BuildTime : explode(',', $QueueArray[$ActualCount - 1])[3] + $BuildTime;
@@ -153,7 +153,11 @@ final class BuildingQueue
             $entry = explode(',', $QueueArray[$ID]);
             if ($Element == $entry[0]) {
                 $entry[1] = (int) $entry[1] + $LevelShift;
-                $entry[2] = ElementCost::buildTime($CurrentUser, $CurrentPlanet, $entry[0], $entry[1]);
+                // Same duration as add(): a demolition down to level N takes half the time of
+                // the level above the one it tears down (N + 2), like the information page.
+                $entry[2] = ($entry[4] ?? 'build') === 'destroy'
+                    ? ElementCost::buildTime($CurrentUser, $CurrentPlanet, (int) $entry[0], $entry[1] + 2) / 2
+                    : ElementCost::buildTime($CurrentUser, $CurrentPlanet, (int) $entry[0], $entry[1]);
             }
             $BuildEndTime += $entry[2];
             $entry[3] = $BuildEndTime;

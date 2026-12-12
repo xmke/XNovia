@@ -98,7 +98,8 @@ final class Market
     {
         return Database::transaction(static function () use ($userId, $offerId, $now): string {
             $offer = Database::fetch(
-                "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND seller_id = ? AND status = 'open' FOR UPDATE",
+                "SELECT planet_id, offer_amount, offer_resource
+                     FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND seller_id = ? AND status = 'open' FOR UPDATE",
                 'market_offers', [$offerId, $userId]
             );
             if ($offer === null) {
@@ -122,7 +123,8 @@ final class Market
         $filter = $offerResource !== null && in_array($offerResource, self::RESOURCES, true) ? ' AND o.offer_resource = ?' : '';
         $parameters = $filter === '' ? [$userId] : [$userId, $offerResource];
         return Database::fetchAll(
-            "SELECT o.*, u.username AS seller_name, p.galaxy, p.system, p.planet
+            "SELECT o.id, o.offer_resource, o.offer_amount, o.want_resource, o.want_amount, o.created_at,
+                 u.username AS seller_name, p.galaxy, p.system, p.planet
              FROM {{table}}market_offers AS o
              JOIN {{table}}users AS u ON u.id = o.seller_id AND u.universe_id = o.universe_id
              LEFT JOIN {{table}}planets AS p ON p.id = o.planet_id AND p.universe_id = o.universe_id
@@ -140,7 +142,9 @@ final class Market
     public static function ownOffers(int $userId): array
     {
         return Database::fetchAll(
-            "SELECT o.*, p.galaxy, p.system, p.planet FROM {{table}}market_offers AS o
+            "SELECT o.id, o.offer_resource, o.offer_amount, o.want_resource, o.want_amount, o.created_at, o.status,
+                 p.galaxy, p.system, p.planet
+                 FROM {{table}}market_offers AS o
              LEFT JOIN {{table}}planets AS p ON p.id = o.planet_id AND p.universe_id = o.universe_id
              WHERE o.universe_id = {{universe}} AND o.seller_id = ?
              ORDER BY o.status = 'open' DESC, o.id DESC LIMIT 25",

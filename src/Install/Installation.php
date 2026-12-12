@@ -80,7 +80,8 @@ final class Installation
             try {
                 $this->dropTablesCreatedSince($before);
             } catch (Throwable $cleanup) {
-                error_log('XNova installer could not drop the tables it created: ' . $cleanup->getMessage());
+                $database = \Xmke\Xnova\Core\DatabaseException::find($cleanup);
+                error_log('XNova installer could not drop the tables it created: ' . ($database ?? $cleanup)->getMessage());
             }
             Config::forgetCache();
             throw $error;

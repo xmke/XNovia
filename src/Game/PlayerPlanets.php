@@ -6,10 +6,12 @@ namespace Xmke\Xnova\Game;
 
 use PDO;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Planet\PlanetUnits;
+use Xmke\Xnova\Http\Kernel;
 
 /**
  * Planets and moons of a player, loaded once per request with one query
- * (planet rows joined with their ships, defenses and galaxy slot for debris and moon data).
+ * (planet rows joined with their ships and defenses, plus debris on the overview).
  * The current planet, the planet selector and the overview all read from it.
  */
 final class PlayerPlanets
@@ -17,20 +19,32 @@ final class PlayerPlanets
     /** @var array<int, array<int, array<int|string, mixed>>> user id => planet id => row */
     private static array $cache = [];
 
+    /** Shared by the initial load and the reload after a concurrent queue update. */
+    public static function columns(): string
+    {
+        return 'p.id, p.name, p.id_owner, p.galaxy, p.system, p.planet, p.planet_type, p.last_update, p.destroyed,
+            p.image, p.diameter, p.field_current, p.field_max, p.temp_min, p.temp_max, p.last_jump_time,
+            p.b_building, p.b_building_id, p.b_tech, p.b_tech_id, p.b_tech_discount, p.b_hangar, p.b_hangar_id,
+            p.metal, p.crystal, p.deuterium, p.metal_max, p.crystal_max, p.deuterium_max, p.energy_max, p.energy_used,
+            p.metal_perhour, p.crystal_perhour, p.deuterium_perhour, p.metal_rate, p.crystal_rate, p.deuterium_rate,
+            p.produced_at, ' . PlanetUnits::PRODUCTION_PERCENTAGES . ', ' . PlanetUnits::assets();
+    }
+
     /** @return array<int, array<int|string, mixed>> planet id => row, ordered by id */
     public static function all(int $userId): array
     {
         if (!isset(self::$cache[$userId])) {
+            $debris = Kernel::routeName() === 'overview';
             $statement = Database::query(
-                'SELECT p.*, ps.*, pd.*, g.metal AS metal_debris, g.crystal AS crystal_debris, g.id_moon, g.moon
-                 FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . '
-                 LEFT JOIN {{table}}galaxy AS g ON g.id_planet = p.id AND g.universe_id = {{universe}}
-                 WHERE p.universe_id = {{universe}} AND p.id_owner = ?
+                'SELECT ' . self::columns() . ($debris ? ', g.metal AS metal_debris, g.crystal AS crystal_debris' : '')
+                . ' FROM ' . PlanetUnits::JOIN
+                . ($debris ? ' LEFT JOIN {{table}}galaxy AS g ON g.id_planet = p.id AND g.universe_id = p.universe_id' : '')
+                . ' WHERE p.universe_id = {{universe}} AND p.id_owner = ?
                  ORDER BY p.id',
                 '', [$userId]
             );
             self::$cache[$userId] = [];
-            while ($row = $statement->fetch(PDO::FETCH_BOTH)) {
+            while ($row = $statement->fetch(PDO::FETCH_ASSOC)) {
                 self::$cache[$userId][(int) $row['id']] = $row;
             }
         }

@@ -136,11 +136,11 @@ final class GalaxyView
                     (SELECT COUNT(*) FROM {{table}}users AS m WHERE m.universe_id = {{universe}} AND m.ally_id = a.id) AS alliance_members,
                     s.total_points, s.total_rank
              FROM {{table}}galaxy AS g
-             LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet
-             LEFT JOIN {{table}}moons AS l ON l.id = g.id_moon
-             LEFT JOIN {{table}}users AS u ON u.id = p.id_owner
-             LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id
-             LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.stat_type = 1 AND s.stat_code = 1
+             LEFT JOIN {{table}}planets AS p ON p.id = g.id_planet AND p.universe_id = g.universe_id
+             LEFT JOIN {{table}}moons AS l ON l.id = g.id_moon AND l.universe_id = g.universe_id
+             LEFT JOIN {{table}}users AS u ON u.id = p.id_owner AND u.universe_id = p.universe_id
+             LEFT JOIN {{table}}alliance AS a ON a.id = u.ally_id AND a.universe_id = u.universe_id
+             LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.universe_id = u.universe_id AND s.stat_type = 1 AND s.stat_code = 1
              WHERE g.universe_id = {{universe}} AND g.galaxy = ? AND g.system = ? AND g.planet BETWEEN 1 AND 15',
             '', [$Galaxy, $System]
         );
@@ -211,7 +211,7 @@ final class GalaxyView
                 'ally_cell' => self::ally($alliance),
                 'actions' => self::actions($GalaxyRowPlanet, $GalaxyRowPlayer, $System, $context),
                 'player_id' => $GalaxyRowPlayer['id'] ?? 0,
-            ] + self::planetName($GalaxyRowPlanet, $GalaxyRowPlayer, $context);
+            ] + self::planetName($GalaxyRowPlanet, $GalaxyRowPlayer, $System, $context);
         }
 
         return [$result, $planetCount];
@@ -243,7 +243,7 @@ final class GalaxyView
         ];
     }
 
-    private static function planetName($GalaxyRowPlanet, $GalaxyRowUser, array $context): array
+    private static function planetName($GalaxyRowPlanet, $GalaxyRowUser, $System, array $context): array
     {
         global $user;
 
@@ -257,12 +257,9 @@ final class GalaxyView
 
         $data = ['name_cell' => false, 'destroyed' => false];
         if ($GalaxyRowPlanet && $GalaxyRowPlanet['destroyed'] == 0) {
-            $phalanx = false;
-            if ($context['phalanx'] <> 0 && $GalaxyRowPlanet['galaxy'] == $context['current_galaxy']) {
-                $range = \Xmke\Xnova\Game\Range::phalanx((int) $context['phalanx']);
-                $phalanx = $context['current_galaxy'] + $range <= $context['current_system']
-                    && $context['current_system'] >= $context['current_galaxy'] - $range;
-            }
+            // Same rule as the phalanx link of the planet image: another player's planet in range.
+            $phalanx = $context['phalanx'] <> 0 && $ownerId != $user['id']
+                && self::inRange($GalaxyRowPlanet, \Xmke\Xnova\Game\Range::phalanx((int) $context['phalanx']), $System, $context);
             $activity = '';
             if ($GalaxyRowPlanet['last_update'] > (time() - 59 * 60) && $ownerId != $user['id']) {
                 $activity = $GalaxyRowPlanet['last_update'] > (time() - 10 * 60)

@@ -36,12 +36,16 @@ services:
       XNOVIA_OPEN_GAME: ${XNOVIA_OPEN_GAME:-}
       # Scheduled tasks in the container (docker/crontab); 0 disables them.
       XNOVIA_CRON: ${XNOVIA_CRON:-1}
+      XNOVIA_SQL_DEBUG: ${XNOVIA_SQL_DEBUG:-}
       # Background workers (install/resource-worker.php, queue-worker.php, fleet-worker.php); 0 disables them.
       XNOVIA_WORKER: ${XNOVIA_WORKER:-1}
       XNOVIA_WORKER_INTERVAL: ${XNOVIA_WORKER_INTERVAL:-1}
       XNOVIA_WORKER_IDLE_INTERVAL: ${XNOVIA_WORKER_IDLE_INTERVAL:-30}
       # Backup taken at start when the new image brings database migrations ("" disables it).
       XNOVIA_BACKUP_DIR: ${XNOVIA_BACKUP_DIR-/var/backups/xnovia}
+      # Requests in progress at most (Apache image, docker/apache.conf); each holds one MySQL
+      # connection and ~10-20 MB of memory.
+      XNOVIA_APACHE_WORKERS: ${XNOVIA_APACHE_WORKERS:-150}
     volumes:
       - backups:/var/backups/xnovia
     # In memory, not on the disk: the caches (compiled templates and catalogs, settings), rebuilt
@@ -58,6 +62,14 @@ services:
     sysctls:
       net.ipv4.ip_local_port_range: "1024 65535"
       net.ipv4.tcp_tw_reuse: "1"
+      # Accept queue of the web server (ListenBacklog / listen.backlog 4096): bursts wait instead
+      # of being refused (older kernels default to 128).
+      net.core.somaxconn: "4096"
+    # Sockets (browsers, MySQL, PHP-FPM) and open files of the server processes.
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     depends_on:
       db:
         condition: service_healthy

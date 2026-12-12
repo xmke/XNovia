@@ -227,7 +227,9 @@ final class PlayerToolsController implements \Xmke\Xnova\Http\Controller
         for ($page = 1; $page <= $maxPage; $page++) {
             $parse['mlst_pages'][] = ['value' => $page, 'max' => $maxPage, 'selected' => $viewPage == $page];
         }
-        $rows = Database::fetchAll('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_type`, m.`message_text`, m.`message_time`, u.`username` AS owner_name FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` WHERE m.universe_id = {{universe}} AND m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$selected, max(0, ($viewPage - 1) * 25)]);
+        $rows = Database::fetchAll('SELECT m.`message_id`, m.`message_from`, m.`message_owner`, m.`message_type`, m.`message_text`,
+             m.`message_time`, u.`username` AS owner_name
+             FROM {{table}}messages AS m LEFT JOIN {{table}}users AS u ON u.`id` = m.`message_owner` AND u.universe_id = m.universe_id WHERE m.universe_id = {{universe}} AND m.`message_type` = ? ORDER BY m.`message_time` DESC LIMIT ?,25;', '', [$selected, max(0, ($viewPage - 1) * 25)]);
         foreach ($rows as $row) {
             $parse['mlst_data_rows'] .= Template::render('admin/messagelist_table_rows', [
                 'mlst_id' => $row['message_id'],

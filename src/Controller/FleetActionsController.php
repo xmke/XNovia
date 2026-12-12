@@ -49,7 +49,8 @@ final class FleetActionsController implements \Xmke\Xnova\Http\Controller
         $reply = static function (string $code, string $message) use (&$flying, $planetrow): never {
             die($code . ';' . $message . '|' . $flying . ' ' . $planetrow['spy_probe'] . ' ' . $planetrow['recycler'] . ' ' . $planetrow['interplanetary_missile']);
         };
-        if (intval($_POST['galaxy']) > 9 || intval($_POST['galaxy']) < 1 || intval($_POST['system']) > 499 || intval($_POST['system']) < 1 || intval($_POST['planet']) > 15 || intval($_POST['planet']) < 1) {
+        // Bounds of this universe (Lobby\UniverseSettings::defineSize()).
+        if (intval($_POST['galaxy']) > MAX_GALAXY_IN_WORLD || intval($_POST['galaxy']) < 1 || intval($_POST['system']) > MAX_SYSTEM_IN_GALAXY || intval($_POST['system']) < 1 || intval($_POST['planet']) > MAX_PLANET_IN_SYSTEM || intval($_POST['planet']) < 1) {
             $reply('602', $lang['gs_c602']);
         }
         if ($fleetArray === []) {
@@ -69,7 +70,9 @@ final class FleetActionsController implements \Xmke\Xnova\Http\Controller
             $reply('612', $lang['gs_c612']);
         }
         // Only espionage and recycling missions.
-        if (!($mission == 6 || $mission == 8)) {
+        // Espionage with probes of a planet or moon, recycling with recyclers of a debris field.
+        if (!($mission == 6 && isset($fleetArray[210]) && in_array((int) $_POST['planettype'], [1, 3], true))
+            && !($mission == 8 && isset($fleetArray[209]) && (int) $_POST['planettype'] === 2)) {
             $reply('618', $lang['gs_c618']);
         }
         foreach ($fleetArray as $ship => $count) {

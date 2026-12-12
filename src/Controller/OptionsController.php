@@ -143,13 +143,13 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
                     return 'options_vacation_blocked';
                 }
 
-                $income = $config['metal_basic_income'];
+                $income = [$config['metal_basic_income'], $config['crystal_basic_income'], $config['deuterium_basic_income']];
                 Database::query(
                     'UPDATE {{table}} SET metal_perhour = ?, crystal_perhour = ?, deuterium_perhour = ?,
                  energy_used = 0, energy_max = 0, metal_mine_percent = 0, crystal_mine_percent = 0,
                  deuterium_synthesizer_percent = 0, solar_plant_percent = 0, fusion_plant_percent = 0,
                  solar_satellite_percent = 0, ' . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ' WHERE universe_id = {{universe}} AND id_owner = ? AND planet_type = 1',
-                    'planets', [$income, $income, $income, $userId]
+                    'planets', [...$income, $userId]
                 );
             }
 

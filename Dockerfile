@@ -58,13 +58,21 @@ LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
 WORKDIR /var/www/html
+# PHP-FPM workers (pm = static, see docker/php-fpm.conf) and where PHP-FPM listens (a port, or
+# the path of a unix socket: compose.nginx.yaml).
+ENV XNOVIA_FPM_WORKERS=32 \
+    XNOVIA_FPM_LISTEN=9000
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-xnovia.ini
+COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-xnovia.conf
+# The image logs every request on stderr: nginx already logs them.
+RUN sed -i '/^access\.log/d' /usr/local/etc/php-fpm.d/docker.conf
 COPY --from=source --chown=root:www-data /app /var/www/html
 # The php images create /var/www/html world-writable (1777): only root may change the code.
 RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
  && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
  && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia \
- && install -d -m 1733 /var/lib/php/sessions
+ && install -d -m 1733 /var/lib/php/sessions \
+ && install -d -o www-data -g www-data -m 0755 /run/xnovia
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 COPY --chmod=0644 docker/crontab /etc/cron.d/xnovia
 ENTRYPOINT ["xnovia-entrypoint"]
@@ -78,12 +86,18 @@ LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
 # Host name of the fpm container, substituted into the configuration at start.
+# XNOVIA_FPM_SOCKET (path of PHP-FPM's unix socket) replaces it when set (docker/nginx-fpm.envsh).
 ENV XNOVIA_FPM_HOST=app
+COPY docker/nginx-main.conf /etc/nginx/nginx.conf
 COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
+COPY --chmod=0755 docker/nginx-fpm.envsh /docker-entrypoint.d/15-xnovia-fpm.envsh
 COPY --from=source /app /var/www/html
 # nginx only serves static files; PHP code and settings stay in the fpm container.
+# Styles, scripts and other text files are also stored gzip-compressed for gzip_static.
 RUN cd /var/www/html && rm -rf vendor src includes templates language config cache db install help backups \
-        composer.json composer.lock Dockerfile compose*.yaml docker
+        composer.json composer.lock Dockerfile compose*.yaml docker \
+ && find . -type f \( -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.txt' -o -name '*.ico' \) \
+        -size +1k -exec gzip -9 -k {} \;
 EXPOSE 80
 
 # --- apache (default) ----------------------------------------------------------
@@ -93,19 +107,18 @@ LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
 WORKDIR /var/www/html
-# The project's .htaccess (denied directories, legacy address rewriting) is read once at start
-# as part of the configuration: with AllowOverride None, Apache does not look for and parse
-# .htaccess files in the folders of every request (the php image allows them from /var/www/).
-# Static files are cached 7 days by browsers, as with the nginx image (scripts and stylesheets
-# carry a version, see View\Asset).
+# Settings in docker/apache.conf (.htaccess read once at start, cache headers, keep-alive,
+# prefork processes). Modules and configurations the game does not use are disabled (directory
+# listings, content negotiation, server-status, basic authentication, CGI).
+# XNOVIA_APACHE_WORKERS: requests in progress at most (MaxRequestWorkers).
+ENV XNOVIA_APACHE_WORKERS=150
+COPY docker/apache.conf /etc/apache2/conf-available/xnovia.conf
 RUN a2enmod rewrite headers expires \
- && printf '%s\n' '<Directory /var/www/>' '    AllowOverride None' '</Directory>' \
-        '<Directory /var/www/html/>' '    Include /var/www/html/.htaccess' '</Directory>' \
-        '<FilesMatch "(?i)\.(?:css|js|png|gif|jpe?g|ico|svg|webp)$">' '    ExpiresActive On' '    ExpiresDefault "access plus 7 days"' '</FilesMatch>' \
-        'ServerTokens Prod' 'ServerSignature Off' \
-        '# HTTPS seen by PHP when a TLS proxy in front sets X-Forwarded-Proto.' \
-        'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-available/xnovia.conf \
- && a2enconf xnovia
+ && a2dismod -f autoindex negotiation status auth_basic authn_file authz_user access_compat \
+ && a2disconf serve-cgi-bin other-vhosts-access-log \
+ && a2enconf xnovia \
+ && sed -i 's#^\(\s*CustomLog .*access\.log combined\)$#\1 env=!xnovia_static#' /etc/apache2/sites-available/000-default.conf \
+ && grep -q 'env=!xnovia_static' /etc/apache2/sites-available/000-default.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-xnovia.ini
 COPY --from=source --chown=root:www-data /app /var/www/html
 # The php images create /var/www/html world-writable (1777): only root may change the code.
@@ -115,8 +128,9 @@ RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
  && install -d -m 1733 /var/lib/php/sessions
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 COPY --chmod=0644 docker/crontab /etc/cron.d/xnovia
+# curl (in the php images) instead of a PHP CLI process started every 30 s.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
-    CMD php -d allow_url_fopen=1 -r 'exit(@file_get_contents("http://127.0.0.1/index.php?page=login") === false ? 1 : 0);'
+    CMD curl -fsS -o /dev/null --max-time 4 'http://127.0.0.1/index.php?page=login' || exit 1
 ENTRYPOINT ["xnovia-entrypoint"]
 CMD ["apache2-foreground"]
 EXPOSE 80

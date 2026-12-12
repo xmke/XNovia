@@ -106,6 +106,12 @@ final class BackgroundWorker
         }
     }
 
+    /** Whether the error is a deadlock or a lock wait timeout (retried, but still lost). */
+    public static function isLockConflict(Throwable $error): bool
+    {
+        return in_array(self::driverCode($error), self::RETRY, true);
+    }
+
     /** MySQL error number of a failed statement (Database wraps the PDOException). */
     public static function driverCode(Throwable $error): int
     {
@@ -211,14 +217,22 @@ final class BackgroundWorker
                 $busy += microtime(true) - $tickStart;
                 $errors = 0;
             } catch (Throwable $error) {
-                $errors++;
-                $hasLock = false;
-                $this->fail(get_class($error) . ': ' . $error->getMessage() . ($error->getPrevious() ? ' (' . $error->getPrevious()->getMessage() . ')' : ''));
+                // An SQL error was logged with its codes and statement under the reference of its message.
+                $database = DatabaseException::find($error);
+                $this->fail($database !== null ? "SQL error [{$database->reference}] {$database->summary()}"
+                    : get_class($error) . ': ' . $error->getMessage() . ($error->getPrevious() ? ' (' . $error->getPrevious()->getMessage() . ')' : ''));
                 if ($this->once) {
                     return 1;
                 }
-                $this->sleep(min(30, $errors * 2)); // the database may be restarting
-                continue;
+                if (!self::isLockConflict($error)) {
+                    $errors++;
+                    $hasLock = false;
+                    $this->sleep(min(30, $errors * 2)); // the database may be restarting
+                    continue;
+                }
+                // A row held too long by another transaction: the connection and the worker's
+                // lock are sound, so neither is dropped (a new connection, the lock taken again
+                // and a pause cost seconds without any tick); the next tick runs on time.
             }
 
             if ($this->once) {

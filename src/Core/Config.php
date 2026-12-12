@@ -23,6 +23,19 @@ final class Config
     /** @var array<int, array<string, string>> settings by universe id (0: lobby only) */
     private static array $values = [];
 
+    /** Compose passes the variable directly. Standalone PHP reads only this key from .env. */
+    public static function sqlDebugOverride(): ?bool
+    {
+        $value = getenv('XNOVIA_SQL_DEBUG');
+        $file = ROOT_PATH . '.env';
+        if ($value === false && is_file($file)) {
+            preg_match('/^\h*XNOVIA_SQL_DEBUG\h*=\h*([^#\r\n]*)/m', (string) file_get_contents($file), $match);
+            $value = trim($match[1] ?? '', " \t\"'");
+        }
+
+        return $value === false || $value === '' ? null : $value === '1';
+    }
+
     /**
      * Settings of the current universe merged over the lobby settings (only the lobby
      * settings when no universe is selected). They are read from a JSON cache file
@@ -74,7 +87,8 @@ final class Config
         if ($universe === 0) {
             // Universes of the lobby: every page enters one (Lobby\Universes::find()).
             try {
-                $values[self::UNIVERSES] = json_encode(Database::fetchAll('SELECT * FROM {{table}} ORDER BY id', 'universes'), JSON_THROW_ON_ERROR);
+                $values[self::UNIVERSES] = json_encode(Database::fetchAll('SELECT id, name, opens_at, registration_open, archived_at
+                     FROM {{table}} ORDER BY id', 'universes'), JSON_THROW_ON_ERROR);
             } catch (RuntimeException) {
                 // Database older than the lobby: Universes::find() reads the table.
             }
@@ -86,7 +100,7 @@ final class Config
             foreach ([self::EVENTS => 'game_events', self::NEWS => 'news'] as $key => $table) {
                 try {
                     $values[$key] = json_encode(Database::fetchAll(
-                        'SELECT * FROM {{table}} WHERE universe_id = ? AND ends_at > ? ORDER BY starts_at, id', $table, [$universe, time()]
+                        'SELECT ' . self::scheduleColumns($key) . ' FROM {{table}} WHERE universe_id = ? AND ends_at > ? ORDER BY starts_at, id', $table, [$universe, time()]
                     ), JSON_THROW_ON_ERROR);
                 } catch (RuntimeException) {
                     $values[$key] = '[]'; // database older than the table: the update is pending
@@ -103,6 +117,13 @@ final class Config
     /** Settings key holding the news of the universe (JSON), see load(). */
     public const string NEWS = '__news';
 
+    private static function scheduleColumns(string $key): string
+    {
+        return $key === self::EVENTS
+            ? 'type, factor, title, starts_at, ends_at'
+            : 'id, level, title, body, starts_at, ends_at';
+    }
+
     /**
      * Rows of a schedule kept with the settings (EVENTS, NEWS) running at $now.
      * @return list<array<string, mixed>>
@@ -112,7 +133,7 @@ final class Config
         $settings = self::all();
         // A cache file written before these keys existed: read the table until it is rebuilt.
         $rows = isset($settings[$key]) ? json_decode((string) $settings[$key], true) : Database::fetchAll(
-            'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND ends_at > ?', $key === self::EVENTS ? 'game_events' : 'news', [$now]
+            'SELECT ' . self::scheduleColumns($key) . ' FROM {{table}} WHERE universe_id = {{universe}} AND ends_at > ?', $key === self::EVENTS ? 'game_events' : 'news', [$now]
         );
         return array_values(array_filter(is_array($rows) ? $rows : [], static fn (array $row): bool => (int) $row['starts_at'] <= $now && (int) $row['ends_at'] > $now));
     }

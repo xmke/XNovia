@@ -28,7 +28,7 @@ final class MoonDestructionMission implements FleetMission
                 Page::alert($lang['sys_no_vars'], $lang['sys_error'], 'red', 'plain');
                 return;
             }
-            $DepPlanet = Database::fetch('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
+            $DepPlanet = Database::fetch('SELECT name FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', 'planets', [$FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], $FleetRow['fleet_start_type']]);
             $battle = AttackMission::fight($FleetRow);
             ['target' => $TargetPlanet, 'targetId' => $TargetUserID, 'attacker' => $CurrentUser, 'defender' => $TargetUser, 'outcome' => $FleetResult, 'debris' => $debris, 'survivors' => $CurrentSet] = $battle;
             $TargetSet = $battle['result']->defenderSurvivors;
@@ -58,17 +58,19 @@ final class MoonDestructionMission implements FleetMission
                     Database::query("UPDATE {{table}} SET `fleet_end_type` = '1' WHERE universe_id = {{universe}} AND `fleet_end_galaxy` = ? AND `fleet_end_system` = ? AND `fleet_end_planet` = ? ;", 'fleets', $end);
                     // A defender viewing the destroyed moon is moved to the planet.
                     if ($TargetUser['current_planet'] == $TargetPlanet['id']) {
-                        $Planet = Database::fetch("SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '1';", 'planets', $end);
+                        $Planet = Database::fetch("SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '1';", 'planets', $end);
                         Database::query('UPDATE {{table}} SET `current_planet` = ? WHERE universe_id = {{universe}} AND `id` = ? ;', 'users', [$Planet['id'], $TargetUserID]);
                     }
                 } else {
                     // The moon survived: the death stars may be lost.
                     $chance2 = (int) round(min(100.0, sqrt($diameter) / 2));
                     $deathStarLossChance = Language::format($lang['sys_destruc_rip'], ['chance' => $chance2]);
-                    if (mt_rand(0, 100) <= $chance2) {
+                    if (mt_rand(1, 100) <= $chance2) {
                         (new ScoreChange())->unitSet($CurrentSet, -1)->apply((int) $CurrentUser['id']);
                         $finalMessage = $lang['sys_destruc_echec'];
                         Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+                        // Nothing comes home, even when the fleet is already due back.
+                        $battle['lost'] = true;
                     } else {
                         $finalMessage = $lang['sys_destruc_null'];
                     }

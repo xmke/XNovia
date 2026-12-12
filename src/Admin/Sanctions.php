@@ -62,7 +62,8 @@ final class Sanctions
     /** Ends a sanction before its term (a ban also lifts the ban of the player). */
     public static function lift(array $staff, int $sanctionId): bool
     {
-        $sanction = Database::fetch('SELECT s.*, u.username FROM {{table}}sanctions AS s JOIN {{table}}users AS u ON u.id = s.user_id AND u.universe_id = s.universe_id
+        $sanction = Database::fetch('SELECT s.type, s.user_id, u.username
+             FROM {{table}}sanctions AS s JOIN {{table}}users AS u ON u.id = s.user_id AND u.universe_id = s.universe_id
             WHERE s.universe_id = {{universe}} AND s.id = ? AND s.lifted_at = 0', '', [$sanctionId]);
         if ($sanction === null || $sanction['type'] === self::WARNING) {
             return false;
@@ -145,7 +146,8 @@ final class Sanctions
      */
     public static function forPlayer(int $userId, int $limit = 30): array
     {
-        return Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $limit), 'sanctions', [$userId]);
+        return Database::fetchAll('SELECT id, user_id, type, reason_code, reason, staff_name, created_at, expires_at, lifted_at, lifted_by
+             FROM {{table}} WHERE universe_id = {{universe}} AND user_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $limit), 'sanctions', [$userId]);
     }
 
     /** Message to the player about a new sanction, in the player's language. */

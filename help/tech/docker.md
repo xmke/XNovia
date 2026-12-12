@@ -163,7 +163,13 @@ docker compose -f compose.yaml -f compose.nginx.yaml --profile db up -d --build
 
 * `web` (nginx) publishes `XNOVIA_HTTP_PORT`, serves images, styles and scripts, denies the
   internal directories and rewrites the former `name.php` addresses.
-* `app` (PHP-FPM) runs only PHP, on port 9000 of the internal network; it is not published.
+* `app` (PHP-FPM) runs only PHP. `compose.nginx.yaml` makes it listen on a unix socket in the
+  `fpm-socket` volume shared with `web` (`XNOVIA_FPM_LISTEN`, `XNOVIA_FPM_SOCKET`); without them
+  it listens on port 9000 of the internal network (`XNOVIA_FPM_HOST`), never published.
+* `XNOVIA_FPM_WORKERS` (32) PHP-FPM workers are all started with the container (`pm = static`,
+  `docker/php-fpm.conf`); `XNOVIA_APACHE_WORKERS` (150) caps the requests of the Apache image
+  (`docker/apache.conf`). Each request holds one MySQL connection and ~10-20 MB of memory
+  besides the shared OPcache: size them on the RAM and on `--max-connections`.
 
 ## 4. nginx + PHP-FPM + existing MySQL or MariaDB server
 
@@ -312,7 +318,13 @@ with `strace` on the Apache image: about 27 file system calls per page against 2
   7 days.
 * A session is written only by the requests that change it; the activity date is recorded once a
   minute (`Security\Session::TOUCH`), and never as a bare date update of the file.
-* Container logs use the `local` driver (compressed, rotated) instead of `json-file`.
+* Container logs use the `local` driver (compressed, rotated) instead of `json-file`. Static
+  files are not logged; nginx writes its log by blocks of 64 KiB; PHP-FPM does not log the
+  requests nginx already logs.
+* nginx keeps pages and request bodies in memory (`fastcgi_buffers`, `client_body_buffer_size`,
+  a tmpfs on `/var/cache/nginx`) instead of temporary files, and serves styles and scripts
+  compressed at build time (`gzip_static`). Scripts and styles requested with their version
+  (`?v=`) are kept one year by browsers (`immutable`).
 * The database is the remaining disk user. MySQL writes its log at every commit
   (`innodb_flush_log_at_trx_commit=1`): on a hard disk, `--innodb-flush-log-at-trx-commit=2
   --sync-binlog=0` in the `command` of the `db` service makes commits much faster, at the price

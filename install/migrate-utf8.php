@@ -2,6 +2,7 @@
 
 
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Core\DatabaseException;
 use Xmke\Xnova\Install\Schema;
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -33,6 +34,7 @@ try {
         echo "Preview only. Back up the database before running with --apply.\n";
     }
 } catch (PDOException $exception) {
-    fwrite(STDERR, 'Unicode migration failed (database error ' . ($exception->errorInfo[1] ?? $exception->getCode()) . ").\n");
+    $error = DatabaseException::fromPdo($exception);
+    fwrite(STDERR, "Unicode migration failed (database error {$error->driverCode}, reference {$error->reference}): {$error->summary()}\n");
     exit(1);
 }

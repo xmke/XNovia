@@ -52,12 +52,19 @@ final class ListsController implements \Xmke\Xnova\Http\Controller
         Language::load('admin/gm');
         $parse += $lang;
 
-        $rows = Database::fetchAll('SELECT u.`id`, u.`user_lastip`, u.`username`, u.`galaxy`, u.`system`, u.`planet`, u.`user_agent`, u.`current_page`, u.`ally_name`, a.`email`, u.`xp_raid`, u.`xp_miner`, u.`vacation_mode`, u.`banned`, u.`onlinetime` FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`onlinetime` >= ? ORDER BY ' . ($sort === 'email' ? 'a' : 'u') . '.`' . $sort . '` ASC;', '', [time() - 15 * 60]);
+        $rows = Database::fetchAll(
+            'SELECT u.id, u.user_lastip, u.username, u.galaxy, u.system, u.planet, u.user_agent, u.current_page,
+                    u.ally_name, a.email, u.xp_raid, u.xp_miner, u.vacation_mode, u.banned, u.onlinetime, s.total_points
+             FROM {{table}}users AS u
+             LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id
+             LEFT JOIN {{table}}statpoints AS s ON s.id_owner = u.id AND s.universe_id = u.universe_id AND s.stat_type = 1 AND s.stat_code = 1
+             WHERE u.universe_id = {{universe}} AND u.onlinetime >= ? ORDER BY '
+            . ($sort === 'email' ? 'a' : 'u') . '.' . Database::identifier($sort) . ' ASC', '', [time() - 15 * 60]
+        );
         $yesNo = static fn (bool $yes, string $class): string => $yes ? GmView::span($class, $lang['adm_ul_yes']) : GmView::span('adm-no', $lang['adm_ul_no']);
         $parse['adm_ov_data_table'] = '';
         $prevIp = '';
         foreach ($rows as $u) {
-            $points = Database::fetch('SELECT total_points FROM {{table}} WHERE universe_id = {{universe}} AND `stat_type` = \'1\' AND `stat_code` = \'1\' AND `id_owner` = ?;', 'statpoints', [$u['id']]);
             $parse['adm_ov_data_table'] .= Template::render('admin/overview_rows', [
                 'adm_ov_altpm' => $lang['adm_ov_altpm'], 'adm_ov_wrtpm' => $lang['adm_ov_wrtpm'],
                 'adm_ov_data_id' => $u['id'], 'adm_ov_data_name' => $u['username'], 'adm_ov_data_agen' => $u['user_agent'],
@@ -65,7 +72,7 @@ final class ListsController implements \Xmke\Xnova\Http\Controller
                 // Same address as the previous row (sorted by IP, the shared addresses follow each other).
                 'adm_ov_data_shared' => $prevIp !== '' && $prevIp === $u['user_lastip'],
                 'adm_ov_data_adip' => $u['user_lastip'], 'adm_ov_data_ally' => $u['ally_name'],
-                'adm_ov_data_point' => $points !== null ? Format::number($points['total_points']) : '0',
+                'adm_ov_data_point' => Format::number($u['total_points'] ?? 0),
                 'adm_ov_data_activ' => Format::duration(time() - $u['onlinetime']),
                 'adm_ov_data_pict' => 'm.gif',
                 'usr_email' => $u['email'], 'usr_xp_raid' => $u['xp_raid'], 'usr_xp_min' => $u['xp_miner'],
@@ -113,27 +120,36 @@ final class ListsController implements \Xmke\Xnova\Http\Controller
         }
 
         $result = $_GET['result'] ?? null;
-        $homeName = static fn ($planetId) => Database::fetch('SELECT `name` FROM {{table}} WHERE universe_id = {{universe}} AND `id` = ?;', 'planets', [$planetId]);
         if ($result === 'usr_level') {
             http_response_code(405);
             header('Allow: POST');
             exit;
         } elseif ($result === 'usr_search' || $result === 'usr_data') {
-            $selUser = Database::fetch('SELECT u.*, a.email FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE u.universe_id = {{universe}} AND u.`username` LIKE ? LIMIT 1;', '', [Database::containsPattern((string) ($_GET['player'] ?? ''))]);
+            $details = $result === 'usr_data';
+            $selUser = Database::fetch(
+                'SELECT u.id, u.username, u.authlevel, u.galaxy, u.system, u.planet, u.id_planet, u.user_lastip, a.email, p.name AS home'
+                . ($details ? ', ' . \Xmke\Xnova\Game\Player::researchColumns() : '') . '
+                 FROM {{table}}users AS u
+                 LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id
+                 LEFT JOIN {{table}}planets AS p ON p.id = u.id_planet AND p.universe_id = u.universe_id'
+                . ($details ? ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id' : '') . '
+                 WHERE u.universe_id = {{universe}} AND u.username LIKE ? LIMIT 1',
+                '', [Database::containsPattern((string) ($_GET['player'] ?? ''))]
+            );
             if ($selUser === null) {
                 Page::adminMessage($lang['adm_no_user'] ?? 'No matching player.', $lang['adm_panel_title'] ?? 'Error');
             }
-            $home = $homeName($selUser['id_planet']);
             $subPanel = 'admin/admin_panel_asw1';
             $parse[$result === 'usr_search' ? 'adm_sub_form2' : 'adm_sub_form1'] = Template::render($subPanel, [
                 'answer1' => $selUser['id'], 'answer2' => $selUser['username'], 'answer3' => $selUser['user_lastip'], 'answer4' => $selUser['email'],
                 'answer5' => $lang['adm_usr_level'][$selUser['authlevel']],
-                'answer6' => '[' . $selUser['id_planet'] . '] ' . Html::escape($home['name']),
+                'answer6' => '[' . $selUser['id_planet'] . '] ' . Html::escape($selUser['home'] ?? ''),
                 'answer7' => '[' . $selUser['galaxy'] . ':' . $selUser['system'] . ':' . $selUser['planet'] . '] ',
             ] + $lang);
-            if ($result === 'usr_data') {
+            if ($details) {
                 $colonies = [];
-                foreach (Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$selUser['id']]) as $colony) {
+                foreach (Database::fetchAll('SELECT id, name, galaxy, `system`, planet, planet_type
+                     FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? ORDER BY `galaxy` ASC, `planet` ASC, `system` ASC, `planet_type` ASC;', 'planets', [$selUser['id']]) as $colony) {
                     if ($colony['id'] != $selUser['id_planet']) {
                         $colonies[] = ['id' => $colony['id'], 'kind' => $colony['planet_type'] == 1 ? $lang['adm_planet'] : $lang['adm_moon'], 'galaxy' => $colony['galaxy'], 'system' => $colony['system'], 'planet' => $colony['planet'], 'name' => $colony['name']];
                     }
@@ -150,11 +166,15 @@ final class ListsController implements \Xmke\Xnova\Http\Controller
         } elseif ($result === 'ip_search') {
             $ip = $_GET['ip'] ?? '';
             $players = [];
-            foreach (Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `user_lastip` = ? LIMIT 10;', 'users', [$ip]) as $matched) {
+            foreach (Database::fetchAll(
+                'SELECT u.id, u.username, u.galaxy, u.system, u.planet, p.name AS home
+                 FROM {{table}}users AS u LEFT JOIN {{table}}planets AS p ON p.id = u.id_planet AND p.universe_id = u.universe_id
+                 WHERE u.universe_id = {{universe}} AND u.user_lastip = ? LIMIT 10', '', [$ip]
+            ) as $matched) {
                 $players[] = [
                     'link' => GmView::playerLink((int) $matched['id'], (string) $matched['username']),
                     'galaxy' => $matched['galaxy'], 'system' => $matched['system'], 'planet' => $matched['planet'],
-                    'home' => $homeName($matched['id_planet'])['name'] ?? '',
+                    'home' => $matched['home'] ?? '',
                 ];
             }
             $subPanel = 'admin/admin_panel_asw2';
@@ -182,7 +202,7 @@ final class ListsController implements \Xmke\Xnova\Http\Controller
         Page::requireLevel(LEVEL_OPERATOR);
         Language::load('admin/interface');
         $planets = [];
-        $query = Database::query('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', '', [time() - 15 * 60]);
+        $query = Database::query('SELECT p.name, p.galaxy, p.system, p.planet, p.last_update, ' . PlanetUnits::assets() . ' FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `last_update` >= ? AND `id_owner` > 0 ORDER BY `last_update` ASC', '', [time() - 15 * 60]);
         while ($planet = $query->fetch(PDO::FETCH_BOTH)) {
             $planets[] = [
                 'name' => $planet['name'], 'galaxy' => $planet['galaxy'], 'system' => $planet['system'], 'planet' => $planet['planet'],
@@ -226,7 +246,7 @@ final class ListsController implements \Xmke\Xnova\Http\Controller
             'register_time' => ['u.register_time', 'u.id'], 'onlinetime' => ['u.onlinetime', 'u.id'], 'banned' => ['u.banned', 'u.id'],
         ], 'id', 'asc', $search !== '' ? ['q' => $search] : []);
         $from = "FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id WHERE {$where}";
-        $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) {$from}", '', $params));
+        $list->setTotal((int) Database::fetchColumn($search === '' ? "SELECT COUNT(*) FROM {{table}}users AS u WHERE {$where}" : "SELECT COUNT(*) {$from}", '', $params));
         $rows = Database::fetchAll("SELECT u.`id`, u.`username`, a.`email`, u.`user_lastip`, u.`register_time`, u.`onlinetime`, u.`banned_until`, u.`banned`, u.authlevel {$from}" . $list->orderBy() . $list->limit(), '', $params);
 
         $table = '';

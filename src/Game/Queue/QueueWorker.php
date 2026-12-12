@@ -8,6 +8,8 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\BackgroundWorker;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Core\Universe;
+use Xmke\Xnova\Game\Element;
+use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Planet\PlanetUnits;
 use Xmke\Xnova\Game\Planet\ResourceWorker;
 use Xmke\Xnova\Game\Player;
@@ -90,7 +92,7 @@ final class QueueWorker
         $this->resources->refreshPlanets($ids, $config, microtime(true));
         foreach ($ids as $id) {
             $this->stats['buildings'] += BackgroundWorker::retry(fn (): int => Database::transaction(function () use ($id, $now): int {
-                [$planet, $player] = $this->load($id);
+                [$planet, $player] = $this->load($id, 'buildings');
                 if ($planet === null || $player === null) {
                     return 0;
                 }
@@ -108,7 +110,7 @@ final class QueueWorker
         )), 'id'));
         foreach ($ids as $id) {
             $this->stats['research'] += BackgroundWorker::retry(fn (): int => Database::transaction(function () use ($id, $now): int {
-                [$planet, $player] = $this->load($id);
+                [$planet, $player] = $this->load($id, 'research');
                 return $planet !== null && $player !== null && ResearchQueue::complete($planet, $player, $now) ? 1 : 0;
             }));
         }
@@ -118,25 +120,23 @@ final class QueueWorker
     public function shipyards(int $now): void
     {
         $planets = BackgroundWorker::retry(static fn () => Database::fetchAll(
-            'SELECT p.*, ps.*, pd.* FROM ' . PlanetUnits::JOIN . " WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND p.b_hangar_id > '' ORDER BY p.id LIMIT " . self::BATCH,
+            "SELECT p.id, p.b_hangar_id, p.b_hangar, p.hangar, p.nano_factory, ur.rpg_technocrat, ur.rpg_defender
+             FROM {{table}}planets AS p JOIN {{table}}users_rpg AS ur ON ur.player_id = p.id_owner
+             WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND p.b_hangar_id > '' ORDER BY p.id LIMIT " . self::BATCH,
             ''
         ));
         if ($planets === []) {
             return;
         }
-        $players = self::players(array_values(array_unique(array_map(static fn (array $planet): int => (int) $planet['id_owner'], $planets))));
         foreach ($planets as $planet) {
-            $player = $players[(int) $planet['id_owner']] ?? null;
-            if ($player === null) {
-                continue;
-            }
             // Read without a lock first: most queues have no unit ready at this tick.
-            $next = (new Shipyard($planet, $player))->nextUnitAt();
+            $bonuses = ['rpg_technocrat' => $planet['rpg_technocrat'], 'rpg_defender' => $planet['rpg_defender']];
+            $next = (new Shipyard($planet, $bonuses))->nextUnitAt();
             if ($next === null || $next > $now) {
                 continue;
             }
             $this->stats['shipyards'] += BackgroundWorker::retry(fn (): int => Database::transaction(function () use ($planet): int {
-                [$locked, $owner] = $this->load((int) $planet['id']);
+                [$locked, $owner] = $this->load((int) $planet['id'], 'shipyard');
                 if ($locked === null || $owner === null) {
                     return 0;
                 }
@@ -163,51 +163,45 @@ final class QueueWorker
     }
 
     /**
-     * The planet (with its units), locked until the end of the transaction, and its owner with
-     * technologies and officers; the messages in the owner's language.
+     * Lock only the planet and the unit tables needed by this queue. Read the owner separately
+     * so other planets of the same player can be processed concurrently.
+     * @param 'buildings'|'research'|'shipyard' $queue
      * @return array{0: array<string, mixed>|null, 1: array<string, mixed>|null}
      */
-    private function load(int $id): array
+    private function load(int $id, string $queue): array
     {
+        [$fields, $ownerFields, $ownerJoin] = match ($queue) {
+            'buildings' => [
+                'planet_type, b_building, b_building_id, field_current, field_max, metal, crystal, deuterium, '
+                    . GameData::selectColumns(Element::TYPE_BUILDING),
+                'u.lang, u.xp_miner', '',
+            ],
+            'research' => [
+                'b_tech, b_tech_id', Player::researchColumns(),
+                ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id',
+            ],
+            'shipyard' => [
+                'b_hangar, b_hangar_id, hangar, nano_factory, ' . implode(', ', [...PlanetUnits::SHIPS, ...PlanetUnits::DEFENSES]),
+                'ur.rpg_technocrat, ur.rpg_defender', Player::JOIN_RPG,
+            ],
+        };
+        $from = $queue === 'shipyard' ? PlanetUnits::JOIN : '{{table}}planets AS p';
         $planet = Database::fetch(
-            'SELECT p.*, ps.*, pd.* FROM ' . PlanetUnits::JOIN . ' WHERE p.universe_id = {{universe}} AND p.id = ? AND p.destroyed = 0 FOR UPDATE',
+            "SELECT p.id, p.id_owner, {$fields} FROM {$from} WHERE p.universe_id = {{universe}} AND p.id = ? AND p.destroyed = 0 FOR UPDATE",
             '', [$id]
         );
         if ($planet === null) {
             return [null, null];
         }
-        $player = self::players([(int) $planet['id_owner']])[(int) $planet['id_owner']] ?? null;
-        if ($player !== null) {
+        $player = Database::fetch(
+            "SELECT u.id, {$ownerFields} FROM {{table}}users AS u{$ownerJoin} WHERE u.universe_id = {{universe}} AND u.id = ?",
+            '', [(int) $planet['id_owner']]
+        );
+        if ($player !== null && $queue === 'buildings') {
             global $lang;
             $code = Language::resolve($player['lang'] ?? null);
             $lang = $this->languages[$code] ??= Language::strings($code, ['system', 'tech']);
         }
         return [$planet, $player];
-    }
-
-    /**
-     * Owners with their technologies and officers.
-     * @param list<int> $ids
-     * @return array<int, array<string, mixed>>
-     */
-    private static function players(array $ids): array
-    {
-        $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
-        if ($ids === []) {
-            return [];
-        }
-        $players = [];
-        foreach (array_chunk($ids, self::BATCH) as $chunk) {
-            foreach (Database::fetchAll(
-                'SELECT u.*, t.*, ur.* FROM {{table}}users AS u' . Player::JOIN_RPG . '
-                 LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id
-                 WHERE u.universe_id = {{universe}} AND u.id IN (' . Database::placeholders(count($chunk)) . ')',
-                '', $chunk
-            ) as $row) {
-                $row['id'] = $row['player_id'] ?? $row['id'];
-                $players[(int) $row['id']] = $row;
-            }
-        }
-        return $players;
     }
 }

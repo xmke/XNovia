@@ -106,6 +106,7 @@ final class AttackMission implements FleetMission
             ]);
             Database::query("UPDATE {{table}} SET `fleet_amount` = ?, `fleet_array` = ?, `fleet_mess` = '1', `fleet_resource_metal` = ?, `fleet_resource_crystal` = ?, `fleet_resource_deuterium` = ? WHERE universe_id = {{universe}} AND fleet_id = ? LIMIT 1 ;", 'fleets',
                 [$battle['amount'], $battle['array'], $Mining['metal'] + $FleetRow['fleet_resource_metal'], $Mining['crystal'] + $FleetRow['fleet_resource_crystal'], $Mining['deuterium_amount'] + $FleetRow['fleet_resource_deuterium'], $FleetRow['fleet_id']]);
+            $battle['loot'] = $Mining;
             Mailbox::send($CurrentUserID, $CurrentUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report);
             // Raider experience point and raid counter.
             Database::query('UPDATE {{table}} SET `xp_raid` = ? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$CurrentUser['xp_raid'] + 1, $CurrentUserID]);
@@ -137,13 +138,10 @@ final class AttackMission implements FleetMission
         global $pricelist, $resource, $game_config;
         // Locked for the battle (planet, ships, defenses): the queue worker delivers units before
         // or after it, and the survivors written below are those of the battle.
-        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? FOR UPDATE', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+        $TargetPlanet = Database::fetch('SELECT p.id, p.id_owner, p.diameter, metal, crystal, deuterium, ' . PlanetUnits::assets() . ' FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? FOR UPDATE', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
         $TargetUserID = $TargetPlanet['id_owner'];
-        $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
-        $TargetUser = Player::withOfficers($TargetUserID);
-        $technology = static fn ($id) => Database::fetch('SELECT `military_tech`, `defence_tech`, `shield_tech` FROM {{table}} WHERE universe_id = {{universe}} AND `uid` = ?;', 'users_tech', [$id]);
-        $TargetTechno = $technology($TargetUserID);
-        $CurrentTechno = $technology($CurrentUser['id']);
+        $CurrentUser = Player::combatProfile((int) $FleetRow['fleet_owner']);
+        $TargetUser = Player::combatProfile((int) $TargetUserID);
         $defenderUnits = [];
         for ($SetItem = 200; $SetItem < 500; $SetItem++) {
             if (isset($resource[$SetItem]) && ($TargetPlanet[$resource[$SetItem]] ?? 0) > 0) {
@@ -155,9 +153,9 @@ final class AttackMission implements FleetMission
         $starttime = microtime(true);
         $combatResult = (new BattleEngine((float) $game_config['fleet_debris_percentage'] / 100, (float) $game_config['defense_debris_percentage'] / 100))->fight(
             $attackerUnits,
-            CombatTechnology::fromPlayer($CurrentTechno, $CurrentUser)->withAttackBonus(FleetCommanders::bonus(FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
+            CombatTechnology::fromPlayer($CurrentUser, $CurrentUser)->withAttackBonus(FleetCommanders::bonus(FleetCommanders::forFleet((int) $FleetRow['fleet_id']))['attack']),
             $defenderUnits,
-            CombatTechnology::fromPlayer($TargetTechno, $TargetUser),
+            CombatTechnology::fromPlayer($TargetUser, $TargetUser),
         );
         $totaltime = microtime(true) - $starttime;
         $FleetResult = $combatResult->outcome->value;
@@ -180,7 +178,7 @@ final class AttackMission implements FleetMission
         return [
             'fleet' => $FleetRow, 'target' => $TargetPlanet, 'targetId' => $TargetUserID, 'attacker' => $CurrentUser, 'defender' => $TargetUser,
             'attackerUnits' => $attackerUnits, 'defenderUnits' => $defenderUnits, 'result' => $combatResult, 'outcome' => $FleetResult,
-            'survivors' => $survivors, 'array' => $FleetArray, 'amount' => $FleetAmount, 'storage' => $FleetStorage, 'time' => $totaltime,
+            'survivors' => $survivors, 'lost' => $FleetResult === 'w', 'array' => $FleetArray, 'amount' => $FleetAmount, 'storage' => $FleetStorage, 'time' => $totaltime,
             'debris' => ['metal' => $combatResult->debrisMetal, 'crystal' => $combatResult->debrisCrystal, 'attacker' => $combatResult->attackerLosses, 'defender' => $combatResult->defenderLosses],
         ];
     }
@@ -236,14 +234,19 @@ final class AttackMission implements FleetMission
         return $rid;
     }
 
-    /** Fleet return: whatever survived the battle comes home (nothing after a defeat). */
+    /** Fleet return: whatever survived the battle comes home (nothing once the fleet is lost). */
     public static function returnHome(array $FleetRow, ?array $battle): void
     {
         if ($FleetRow['fleet_end_time'] <= time()) {
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
-            if (($battle['outcome'] ?? null) != 'w') {
+            if (!($battle['lost'] ?? false)) {
                 if ($battle !== null) {
                     $FleetRow['fleet_array'] = FleetArray::encode($battle['survivors']);
+                    // A fleet already due home (late processing) unloads the loot too.
+                    $loot = $battle['loot'] ?? [];
+                    $FleetRow['fleet_resource_metal'] += $loot['metal'] ?? 0;
+                    $FleetRow['fleet_resource_crystal'] += $loot['crystal'] ?? 0;
+                    $FleetRow['fleet_resource_deuterium'] += $loot['deuterium_amount'] ?? 0;
                 }
                 FleetArrival::restore($FleetRow, true);
             }

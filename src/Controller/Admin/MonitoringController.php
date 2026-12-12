@@ -332,7 +332,8 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
         $list->setTotal((int) Database::fetchColumn("SELECT COUNT(*) FROM {{table}} WHERE {$where}", 'staff_log', $params));
 
         $rows = '';
-        foreach (Database::fetchAll("SELECT * FROM {{table}} WHERE {$where}" . $list->orderBy() . $list->limit(), 'staff_log', $params) as $row) {
+        foreach (Database::fetchAll("SELECT staff_id, staff_name, action, target_type, target_id, target_label, details, ip, created_at
+             FROM {{table}} WHERE {$where}" . $list->orderBy() . $list->limit(), 'staff_log', $params) as $row) {
             $rows .= GmView::logRow($row);
         }
 

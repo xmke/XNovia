@@ -95,4 +95,20 @@ final class ShipyardTest extends TestCase
         self::assertSame(20, $silo->remainingRoom(Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE));
         self::assertSame(10, $silo->remainingRoom(Element::ID_SPECIAL_INTERPLANETARY_MISSILE));
     }
+
+    public function testBothMissilesShareTheSlotsOfTheSilo(): void
+    {
+        // Level 4: 40 slots, 6 taken by 4 anti-ballistic missiles and 1 interplanetary missile.
+        $silo = self::shipyard(['silo' => 4, 'metal' => '10000000', 'crystal' => '10000000', 'deuterium' => '10000000',
+            'interceptor_missile' => '4', 'interplanetary_missile' => '1'], ['impulse_motor_tech' => 1]);
+        self::assertSame(34, $silo->remainingRoom(Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE));
+        self::assertSame(17, $silo->remainingRoom(Element::ID_SPECIAL_INTERPLANETARY_MISSILE));
+        // 3 interplanetary missiles queued take 6 more slots.
+        $silo->appendQueue(Element::ID_SPECIAL_INTERPLANETARY_MISSILE, 3);
+        self::assertSame(28, $silo->remainingRoom(Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE));
+        self::assertSame(14, $silo->remainingRoom(Element::ID_SPECIAL_INTERPLANETARY_MISSILE));
+        $silo->appendQueue(Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE, 50);
+        self::assertSame(28, $silo->getQueue()[1]['qty']);
+        self::assertSame(0, $silo->remainingRoom(Element::ID_SPECIAL_INTERPLANETARY_MISSILE));
+    }
 }

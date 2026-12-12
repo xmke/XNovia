@@ -85,6 +85,20 @@ final class TemplateTest extends TestCase
         self::assertSame('mine', Template::renderString('{{skin_path}}', ['skin_path' => 'mine']));
     }
 
+    public function testMessageListPostsToTheDeleteMode(): void
+    {
+        $html = Template::render('messages_list', ['category' => 100, 'messages' => [['id' => 7, 'text' => '']]]);
+        // MessagesController only deletes in mode=delete: any other action silently ignores the form.
+        self::assertMatchesRegularExpression('~<form action="index\.php\?page=messages&amp;mode=delete" method="post">~', $html);
+        self::assertStringContainsString('name="delmes7" type="checkbox"', $html);
+        self::assertStringContainsString('name="showmes7"', $html);
+        self::assertStringContainsString('name="category" value="100"', $html);
+        foreach (['deletemarked', 'deleteunmarked', 'deleteall'] as $choice) {
+            self::assertStringContainsString('<option value="' . $choice . '">', $html);
+        }
+        self::assertStringContainsString('name="deletemessages"', $html);
+    }
+
     public function testTemplateNamesCannotLeaveTheTheme(): void
     {
         $this->expectException(\InvalidArgumentException::class);

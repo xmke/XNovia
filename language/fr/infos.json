@@ -225,6 +225,10 @@
       "name": "Traqueur",
       "description": "Ce vaisseau au fuselage filiforme est ideal pour detruire des convois ennemis. Ses Armements laser nouvelle generation le rendent capable d'affronter un grand nombre de vaisseaux en meme temps. A cause de son fuselage etroit et de son armement important, les capacites disponibles pour le transport de ressources sont tres limitees. Ceci est compense par l'utilisation de reacteurs propulsion hyperespace, peu gourmands en carburant."
     },
+    "216": {
+      "name": "Supernova",
+      "description": "La supernova est le vaisseau ultime, construit par les admins pour punir les joueurs indisciplinés. Sa puissance et sa vitesse sont inégalables, seule une supernova peut battre une supernova."
+    },
     "401": {
       "name": "Lanceur de Missilles",
       "description": "Le Lanceur de missiles est une façon simple et bon marché de se défendre. Comme il n'est qu'une évolution d'Armements balistiques habituelles, il n'a pas besoin de recherche. Ses faibles frais de production permettent de s'en servir pour la défense contre des petites flottes, par contre au fur et à mesure il perd de son importance. Après il ne sert qu'à intercepter des missiles. Des rumeurs existent affirmant que les militaires sont en train de développer de nouveaux lanceurs. Les installations de défense sont désactivées dès qu'elles sont trop endommagées. Après une bataille, jusqu'à 70% des systèmes endommagés peuvent être réparés."

@@ -8,13 +8,13 @@ namespace Xmke\Xnova\Controller\Admin;
 use Xmke\Xnova\Admin\PlayerProfile;
 use Xmke\Xnova\Admin\RandomPlayerGenerator;
 use Xmke\Xnova\Admin\StaffLog;
+use Xmke\Xnova\Admin\UniverseReset;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\LanguageCache;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Common\SerializedArray;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Core\Universe;
-use Xmke\Xnova\Game\Planet\PlanetFactory;
 use Xmke\Xnova\Game\Score\Scoreboard;
 use Xmke\Xnova\Http\Request;
 use Xmke\Xnova\Lobby\Universes;
@@ -119,39 +119,30 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
         Page::adminMessage('Options changees avec succes !', 'Succes', 'lime');
     }
 
-    /** Resets this universe, keeping the players active during the last 15 days with their home planet name. */
+    /**
+     * Resets this universe, keeping the players active during the last 15 days with their home
+     * planet name; with "delete_accounts", only the administrators and their lobby accounts stay.
+     */
     public function resetUniverse(): void
     {
         global $lang;
         Language::load('admin/interface');
+        Page::requireLevel(LEVEL_ADMIN, true);
         if (($_POST['mode'] ?? '') !== 'reset') {
             Page::display(Template::render('admin/reset_body', ['csrf_token' => Csrf::token()] + $lang), $lang['adm_rz_ttle'], false, true);
         }
         Csrf::requirePost();
-        Page::requireLevel(LEVEL_ADMIN, true);
-        $keptUsers = Database::fetchAll(
-            'SELECT u.account_id, u.username, u.lang, u.authlevel, u.galaxy, u.`system`, u.planet, u.register_time, p.name AS planet_name
-		 FROM {{table}}users AS u JOIN {{table}}planets AS p ON p.id = u.id_planet AND p.universe_id = {{universe}}
-		 WHERE u.universe_id = {{universe}} AND u.onlinetime > ? AND p.name <> \'\'',
-            '', [time() - 15 * 24 * 60 * 60]
-        );
-        // Deleting the accounts fires the triggers that remove their planets, statistics and technologies.
-        foreach (['users', 'fleet_groups', 'alliance', 'announcements', 'banned', 'buddy', 'galaxy', 'fleets', 'missile_attacks', 'moons', 'messages', 'notes', 'combat_reports', 'statpoints', 'planets', 'multi', 'declared', 'stock_accounts'] as $table) {
-            Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}}', $table);
+        $deleteAccounts = ($_POST['delete_accounts'] ?? '') === '1';
+        // Thousands of players outlast max_execution_time: the reset runs to its end (one transaction).
+        set_time_limit(0);
+        ignore_user_abort(true);
+        $result = UniverseReset::run($deleteAccounts, time());
+        StaffLog::record('reset', StaffLog::TARGET_UNIVERSE, 0, '', $result['kept'] . ' players kept' . ($deleteAccounts ? ', ' . $result['accounts'] . ' accounts deleted' : ''));
+        $message = Language::format($lang['adm_rz_done'], ['players' => $result['kept']]);
+        if ($deleteAccounts) {
+            $message .= ' ' . Language::format($lang['adm_rz_accounts_done'], ['accounts' => $result['accounts']]);
         }
-        foreach ($keptUsers as $kept) {
-            Database::query(
-                'INSERT INTO {{table}} SET universe_id = {{universe}}, `account_id` = ?, `username` = ?, `lang` = ?, `id_planet` = 0, `authlevel` = ?, `galaxy` = ?, `system` = ?, `planet` = ?, `register_time` = ?;',
-                'users', [$kept['account_id'], $kept['username'], $kept['lang'], $kept['authlevel'], $kept['galaxy'], $kept['system'], $kept['planet'], $kept['register_time']]
-            );
-            $newUserId = Database::lastInsertId();
-            PlanetFactory::createPlanet($kept['galaxy'], $kept['system'], $kept['planet'], $newUserId, $kept['planet_name'], true);
-            $planet = Database::fetch('SELECT `id` FROM {{table}} WHERE universe_id = {{universe}} AND `id_owner` = ? LIMIT 1;', 'planets', [$newUserId]);
-            Database::query('UPDATE {{table}} SET `id_planet` = ?, `current_planet` = ? WHERE universe_id = {{universe}} AND `id` = ?;', 'users', [$planet['id'], $planet['id'], $newUserId]);
-        }
-        Database::query('UPDATE {{table}} SET `config_value` = ? WHERE universe_id = {{universe}} AND `config_name` = \'users_amount\' LIMIT 1;', 'config', [count($keptUsers)]);
-        StaffLog::record('reset', StaffLog::TARGET_UNIVERSE, 0, '', count($keptUsers) . ' players kept');
-        Page::adminMessage(count($keptUsers) . $lang['adm_rz_done'], $lang['adm_rz_ttle'], 'lime');
+        Page::adminMessage($message, $lang['adm_rz_ttle'], 'lime');
     }
 
     public function clearTemplateCache(): void

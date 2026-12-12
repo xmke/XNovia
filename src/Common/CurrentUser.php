@@ -7,6 +7,8 @@ namespace Xmke\Xnova\Common;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Game\Player;
+use Xmke\Xnova\Http\Kernel;
 use Xmke\Xnova\Lobby\Account;
 use Xmke\Xnova\View\Template;
 
@@ -25,11 +27,21 @@ final class CurrentUser
         if ($account === null) {
             return [];
         }
-        // Technologies are joined in so that no page needs a second query for them.
-        $light = \Xmke\Xnova\Http\Kernel::route()?->light ?? false;
-        // Officers and settings too (one primary key lookup per table).
-        $fields = $light ? 'u.id, u.account_id, u.username, u.authlevel, u.banned, u.banned_until, u.lang, u.current_planet' : 'u.*, t.*, ur.*, us.*';
-        $techJoin = $light ? '' : ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = {{universe}}' . \Xmke\Xnova\Game\Player::JOIN;
+        $route = Kernel::route();
+        $light = $route?->light ?? false;
+        $fields = 'u.id, u.account_id, u.username, u.authlevel, u.banned, u.banned_until, u.lang, u.current_planet';
+        $techJoin = '';
+        if (!$light) {
+            $fields .= ', u.user_lastip, u.user_agent, u.onlinetime';
+        }
+        // The administration loads the inspected player's data separately.
+        if (!$light && !$route?->admin) {
+            $fields .= ', u.id_planet, u.galaxy, u.system, u.planet, u.vacation_mode, u.vacation_until, u.delete_account,
+                u.new_message, u.fleet_shortcut, u.b_tech_planet, u.ally_id, u.ally_name, u.ally_request, u.ally_rank_id,
+                u.lvl_miner, u.lvl_raid, u.xp_raid, u.xp_miner, u.raids, u.raids_won, u.raids_lost, '
+                . Player::researchColumns() . ', ' . implode(', ', [...Player::RPG, ...Player::SETTINGS]);
+            $techJoin = ' LEFT JOIN {{table}}users_tech AS t ON t.uid = u.id AND t.universe_id = u.universe_id' . Player::JOIN;
+        }
         $userData = Database::fetch(
             "SELECT {$fields} FROM {{table}}users AS u{$techJoin} WHERE u.account_id = ? AND u.universe_id = {{universe}}",
             '', [$account['id']]

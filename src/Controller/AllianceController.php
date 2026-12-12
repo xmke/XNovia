@@ -207,7 +207,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         global $user, $lang;
         // The number of pending applications comes with the alliance row.
         $ally = Database::fetch(
-            'SELECT a.*, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.universe_id = {{universe}} AND r.ally_request = a.id) AS request_count
+            'SELECT a.id, a.ally_description, a.ally_image, a.ally_members, a.ally_name, a.ally_owner, a.ally_owner_range, a.ally_ranks, a.ally_request, a.ally_request_notallow, a.ally_tag, a.ally_text, a.ally_web, (SELECT COUNT(*) FROM {{table}}users AS r WHERE r.universe_id = {{universe}} AND r.ally_request = a.id) AS request_count
 		 FROM {{table}}alliance AS a WHERE a.universe_id = {{universe}} AND a.id = ?',
             '', [$user['ally_id']]
         );
@@ -344,10 +344,11 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             if ($this->ally['ally_owner'] == $u['id']) {
                 $u['ally_range'] = $this->ally['ally_owner_range'] == '' ? 'Leader' : $this->ally['ally_owner_range'];
             } else {
-                $u['ally_range'] = $this->ranks[$u['ally_rank_id']]['name'] ?? $lang['Novate'];
+                // Rank ids start at 1 (0: no rank), the ranks list at 0.
+                $u['ally_range'] = $this->ranks[(int) $u['ally_rank_id'] - 1]['name'] ?? $lang['Novate'];
             }
             $u['points'] = Format::number($u['total_points'] ?? 0);
-            $u['ally_register_time'] = $u['ally_register_time'] > 0 ? date('Y-m-d h:i:s', $u['ally_register_time']) : '-';
+            $u['ally_register_time'] = $u['ally_register_time'] > 0 ? date('Y-m-d H:i:s', $u['ally_register_time']) : '-';
             $list .= Template::render('alliance_memberslist_row', $u);
         }
         $s = $this->countedMembers($i);
@@ -375,11 +376,12 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 Database::query("INSERT INTO {{table}} SET universe_id = {{universe}}, `message_owner`=?, `message_sender`=?, `message_time`=?, `message_type`='2', `message_from`=?, `message_subject`=?, `message_text`=?", 'messages', [$u['id'], $user['id'], time(), $this->ally['ally_tag'], $user['username'], $_POST['text']]);
                 $names[] = $u['username'];
             }
+            // Unread counters of the same recipients: every member (rank 0) or those of the rank.
             Database::query(
                 'UPDATE {{table}}users AS u JOIN {{table}}users_mnl AS um ON um.player_id = u.id
                  SET u.new_message = u.new_message + 1, um.mnl_alliance = um.mnl_alliance + 1
-                 WHERE u.universe_id = {{universe}} AND u.ally_id = ? AND u.ally_rank_id = ?',
-                '', [$user['ally_id'], $_POST['r']]
+                 WHERE u.universe_id = {{universe}} AND u.ally_id = ?' . ($_POST['r'] == 0 ? '' : ' AND u.ally_rank_id = ?'),
+                '', $_POST['r'] == 0 ? [$user['ally_id']] : [$user['ally_id'], $_POST['r']]
             );
             Page::display(MessageBox::form($lang['Circular_sended'], Template::render('alliance_circular_recipients', ['ally_circular_recipients' => $lang['ally_circular_recipients'], 'names' => $names]), 'index.php?page=alliance', $lang['Ok'], true), $lang['Send_circular_mail']);
         }
@@ -422,7 +424,12 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         if (isset($d) && isset($ranks[$d])) {
             Csrf::requireToken();
             unset($ranks[$d]);
-            Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', 'alliance', [serialize($ranks), $this->ally['id']]);
+            $allyId = $this->ally['id'];
+            Database::transaction(static function () use ($ranks, $d, $allyId): void {
+                Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', 'alliance', [serialize($ranks), $allyId]);
+                // Its members lose the rank: a rank created later at the same place would give them its rights.
+                Database::query('UPDATE {{table}} SET ally_rank_id = 0 WHERE universe_id = {{universe}} AND ally_id = ? AND ally_rank_id = ?', 'users', [$allyId, $d + 1]);
+            });
         }
         $rows = [];
         foreach ($ranks as $a => $rank) {
@@ -518,7 +525,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         while ($u = $rows->fetch(PDO::FETCH_BOTH)) {
             $u['i'] = ++$i;
             $u['points'] = Format::number($u['total_points'] ?? 0);
-            $u['onlinetime'] = (intdiv(time() - (int) $u['onlinetime'], 3600) % 24) . ' d';
+            // Days since the last activity.
+            $u['onlinetime'] = intdiv(max(0, time() - (int) $u['onlinetime']), 86400) . ' d';
             if ($ally['ally_owner'] == $u['id']) {
                 $range = $ally['ally_owner_range'] == '' ? $lang['Founder'] : $ally['ally_owner_range'];
             } elseif ($u['ally_rank_id'] == 0 || !isset($this->ranks[$u['ally_rank_id'] - 1]['name'])) {
@@ -532,7 +540,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 'csrf_token' => Csrf::token(),
             ]);
             $u['ally_range'] = $rank != $u['id'] ? $range : '';
-            $u['ally_register_time'] = date('Y-m-d h:i:s', $u['ally_register_time']);
+            $u['ally_register_time'] = date('Y-m-d H:i:s', $u['ally_register_time']);
             $list .= Template::render('alliance_admin_members_row', $u);
             if ($rank == $u['id']) {
                 $ranks = [];
@@ -582,7 +590,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             if ($show !== 0 && $r['id'] == $show) {
                 $s = ['username' => Html::escape($r['username']), 'ally_request_text' => nl2br(htmlspecialchars($r['ally_request_text'])), 'id' => $r['id']];
             }
-            $parse['list'] .= Template::render('alliance_admin_request_row', ['time' => date('Y-m-d h:i:s', $r['ally_register_time']), 'username' => Html::escape($r['username'])] + $r);
+            $parse['list'] .= Template::render('alliance_admin_request_row', ['time' => date('Y-m-d H:i:s', $r['ally_register_time']), 'username' => Html::escape($r['username'])] + $r);
         }
         if ($show !== 0) {
             $s['Request_from'] = Language::format($lang['Request_from'], ['username' => $s['username']]);

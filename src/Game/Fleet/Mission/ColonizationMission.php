@@ -43,6 +43,8 @@ final class ColonizationMission implements FleetMission
             // The colony ship (208) stays on the new planet.
             (new ScoreChange())->units(208, -1)->apply((int) $FleetRow['fleet_owner']);
             if ($FleetRow['fleet_amount'] == 1) {
+                // No ship left to carry the cargo home: it is unloaded on the new colony.
+                FleetArrival::storeGoods(['fleet_end_type' => 1] + $FleetRow, false);
                 Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id=?', 'fleets', [$FleetRow['fleet_id']]);
             } else {
                 $NewFleet = '';

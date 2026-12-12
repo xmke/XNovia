@@ -28,17 +28,22 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
     /** Ships that can attack, hold or transport. */
     private const array COMBAT_SHIPS = [202, 203, 204, 205, 206, 207, 210, 211, 213, 214, 215, 216];
 
+    private const string FLIGHT_FIELDS = 'f.fleet_id, f.fleet_mission, f.fleet_amount, f.fleet_array, f.fleet_mess,
+        f.fleet_start_time, f.fleet_start_galaxy, f.fleet_start_system, f.fleet_start_planet,
+        f.fleet_end_time, f.fleet_end_galaxy, f.fleet_end_system, f.fleet_end_planet';
+
     /** Step 1: the fleets in flight and the ships of the planet. */
     public function handle(): void
     {
         global $user, $planetrow, $lang, $resource, $pricelist, $reslist;
         $user = Player::withTechnology($user);
         $fleets = Database::fetchAll(
-            'SELECT fleet_id, fleet_mission, fleet_amount, fleet_array, fleet_start_time, fleet_end_time,
-                fleet_start_galaxy, fleet_start_system, fleet_start_planet, fleet_end_galaxy,
-                fleet_end_system, fleet_end_planet, fleet_mess
-         FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner = ?',
-            'fleets', [$user['id']]
+            'SELECT ' . self::FLIGHT_FIELDS . ', i.fleet_id IS NOT NULL AS insured
+             FROM {{table}}fleets AS f
+             LEFT JOIN {{table}}fleet_insurances AS i
+                ON i.universe_id = f.universe_id AND i.fleet_id = f.fleet_id AND i.user_id = f.fleet_owner
+             WHERE f.universe_id = {{universe}} AND f.fleet_owner = ?',
+            '', [$user['id']]
         );
         // Active expeditions and their limit.
         $expeditionTech = $user[$resource[124]];
@@ -47,13 +52,12 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         $maxFleetSlots = 1 + $user[$resource[108]];
         PlanetFields::refresh($planetrow);
         Language::loadAll('fleet', 'insurance');
-        $insured = FleetInsurance::forFleets((int) $user['id']);
         $missions = self::missionNames([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 15]);
 
         $rows = [];
         foreach ($fleets as $f) {
             $rows[] = self::fleetRow($f, count($rows) + 1, $missions[$f['fleet_mission']] ?? '', ':') + [
-                'insured' => isset($insured[(int) $f['fleet_id']]),
+                'insured' => (bool) $f['insured'],
                 'orders' => $f['fleet_mess'] == 0 ? ['id' => (int) $f['fleet_id'], 'attack' => $f['fleet_mission'] == 1] : false,
             ];
         }
@@ -465,7 +469,10 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             'to' => $_POST['galaxy'] . ':' . $_POST['system'] . ':' . $_POST['planet'], 'start_time' => date('M D d H:i:s', $startTime),
             'end_time' => date('M D d H:i:s', $endTime), 'ships' => self::shipList($fleetarray),
         ]));
-        $planetrow = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `id` = ?', '', [$current['id']]);
+        $planetrow = array_replace($current, Database::fetch(
+            'SELECT metal, crystal, deuterium FROM {{table}} WHERE universe_id = {{universe}} AND id = ?',
+            'planets', [$current['id']]
+        ) ?? []);
         Page::display($page, $lang['fl_title']);
     }
 
@@ -506,13 +513,16 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         if ($group === null) {
             \Xmke\Xnova\Http\Request::abort(403);
         }
-        $fleetCount = Database::fetch('SELECT COUNT(*) AS total FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner = ?', 'fleets', [$user['id']])['total'];
         $missions = [1 => 'Attaquer', 2 => 'Zerst&ouml;ren', 3 => 'Transporter', 4 => 'Stationner', 5 => 'Halten', 6 => 'Espionner', 7 => 'Coloniser', 8 => 'Recycler', 9 => 'Coloniser'];
         $slots = '' . ++$user[$resource[108]];
         $fleets = [];
-        foreach (Database::fetchAll('SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_owner=?', 'fleets', [$user['id']]) as $f) {
+        foreach (Database::fetchAll(
+            'SELECT ' . self::FLIGHT_FIELDS . ' FROM {{table}}fleets AS f WHERE f.universe_id = {{universe}} AND f.fleet_owner = ?',
+            '', [$user['id']]
+        ) as $f) {
             $fleets[] = self::fleetRow($f, count($fleets) + 1, $missions[$f['fleet_mission']] ?? '', ': ') + ['recall' => $f['fleet_mess'] == 0 ? ['id' => (int) $f['fleet_id']] : false];
         }
+        $fleetCount = count($fleets);
         if (!$planetrow) {
             Page::message($lang['fl_error'], $lang['fl_error']);
         }
@@ -628,9 +638,9 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             'index' => $index, 'mission' => $mission, 'returning' => ($f['fleet_start_time'] + 1) == $f['fleet_end_time'], 'ships' => $details,
             'amount' => Format::number($f['fleet_amount']),
             'start' => $f['fleet_start_galaxy'] . ':' . $f['fleet_start_system'] . ':' . $f['fleet_start_planet'],
-            'start_time' => gmdate('d. M Y H:i:s', $f['fleet_start_time']),
+            'start_time' => date('d. M Y H:i:s', $f['fleet_start_time']),
             'end' => $f['fleet_end_galaxy'] . ':' . $f['fleet_end_system'] . ':' . $f['fleet_end_planet'],
-            'end_time' => gmdate('d. M Y H:i:s', $f['fleet_end_time']), 'back_in' => Format::duration(floor($f['fleet_end_time'] + 1 - time())),
+            'end_time' => date('d. M Y H:i:s', $f['fleet_end_time']), 'back_in' => Format::duration(floor($f['fleet_end_time'] + 1 - time())),
         ];
     }
 

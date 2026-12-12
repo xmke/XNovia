@@ -178,6 +178,7 @@
   "email_code_received": "Codice ricevuto via e-mail",
   "email_back_to_options": "Torna al mio account",
   "colony_fleet_in_flight": "Non puoi abbandonare la colonia mentre ci sono flotte in volo!",
+  "colony_research_running": "Non puoi abbandonare la colonia mentre vi è in corso una ricerca!",
   "ov_missiles_arrive": " arrivano sul pianeta ",
   "ov_missile_attack": "Attacco missilistico ({missiles}) da {origin}",
   "missile_attack_report": "Attacco di {missiles} missile(i) su {planet}. Intercettati: {intercepted}. Unità di difesa distrutte: {destroyed}.",

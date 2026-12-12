@@ -88,18 +88,14 @@ final class GalaxyController implements \Xmke\Xnova\Http\Controller
         $query = <<<SQL_EOF
 SELECT 
     u.`username`,
-    u.`ally_id`,
     p.`name`,
     p.`id`,
     p.`id_owner`,
-    p.`galaxy`,
-    p.`system`,
     p.`planet`,
     p.`image`,
-    a.`ally_name`,
     a.`ally_tag`,
     g.`metal` AS metal_debris,
-    g.`crystal` AS cristal_debris,
+    g.`crystal` AS crystal_debris,
     l.`id_moon` AS moon_id,
     l.`name` AS moon_name,
     l.`temp_min` AS moon_temp_min,
@@ -108,9 +104,9 @@ SELECT
 FROM
     {{table}}planets p
         INNER JOIN
-    {{table}}users u ON p.id_owner = u.id
+    {{table}}users u ON p.id_owner = u.id AND u.universe_id = p.universe_id
         LEFT JOIN
-    {{table}}alliance a ON u.ally_id = a.id
+    {{table}}alliance a ON u.ally_id = a.id AND a.universe_id = u.universe_id
         LEFT JOIN
     {{table}}galaxy g ON g.universe_id = p.universe_id AND g.`galaxy` = p.`galaxy`
         AND g.`system` = p.`system`
@@ -169,7 +165,8 @@ SQL_EOF;
             \Xmke\Xnova\Http\Request::abort(404);
         }
         $PhalanxRange = \Xmke\Xnova\Game\Range::phalanx((int) $PhalanxMoon[$resource[42]]);
-        if ($PhalanxRange < 1 || $Galaxy != $PhalanxMoon['galaxy'] || abs($System - $PhalanxMoon['system']) > $PhalanxRange || $TargetInfo['id_owner'] == $user['id']) {
+        // Level 1 (range 0) scans its own system.
+        if ((int) $PhalanxMoon[$resource[42]] < 1 || $Galaxy != $PhalanxMoon['galaxy'] || abs($System - $PhalanxMoon['system']) > $PhalanxRange || $TargetInfo['id_owner'] == $user['id']) {
             \Xmke\Xnova\Http\Request::abort(403);
         }
         $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
@@ -191,18 +188,20 @@ SQL_EOF;
                 $own = $FleetRow['fleet_owner'] == $TargetInfo['id_owner'];
                 $FleetRow['fleet_resource_metal'] = $FleetRow['fleet_resource_crystal'] = $FleetRow['fleet_resource_deuterium'] = 0;
                 if ($FleetRow['fleet_start_time'] > time()) {
-                    $fpage[$FleetRow['fleet_start_time']] = FleetEvents::row($FleetRow, 0, $own, 'fs', $Record);
+                    $fpage[$FleetRow['fleet_start_time']][] = FleetEvents::row($FleetRow, 0, $own, 'fs', $Record);
                 }
                 if ($FleetRow['fleet_mission'] <> 4) {
                     if ($FleetRow['fleet_end_stay'] > time()) {
-                        $fpage[$FleetRow['fleet_end_stay']] = FleetEvents::row($FleetRow, 1, $own, 'ft', $Record);
+                        $fpage[$FleetRow['fleet_end_stay']][] = FleetEvents::row($FleetRow, 1, $own, 'ft', $Record);
                     }
                     if ($own && $FleetRow['fleet_end_time'] > time()) {
-                        $fpage[$FleetRow['fleet_end_time']] = FleetEvents::row($FleetRow, 2, $own, 'fe', $Record);
+                        $fpage[$FleetRow['fleet_end_time']][] = FleetEvents::row($FleetRow, 2, $own, 'fe', $Record);
                     }
                 }
             }
+            // Several events may fall on the same second: a list per time.
             ksort($fpage);
+            $fpage = array_merge(...array_values($fpage));
         }
         $parse['phl_fleets_table'] = $fpage === [] ? '' : implode("\n", $fpage) . "\n";
         Page::display(Template::render('phalanx_body', $parse), $lang['sys_phalanx'], false);
@@ -236,7 +235,7 @@ SQL_EOF;
         $sent = Database::transaction(static function () use ($coordinates, $count, $primary, $flightTime, $planetrow, $user): bool {
             $target = Database::fetch(
                 'SELECT p.id_owner, u.vacation_mode FROM {{table}}planets AS p
-         JOIN {{table}}users AS u ON u.id = p.id_owner
+         JOIN {{table}}users AS u ON u.id = p.id_owner AND u.universe_id = p.universe_id
          WHERE p.universe_id = {{universe}} AND p.galaxy = ? AND p.system = ? AND p.planet = ? AND p.planet_type = 1 AND p.destroyed = 0',
                 '', $coordinates
             );

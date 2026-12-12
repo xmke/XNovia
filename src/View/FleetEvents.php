@@ -36,7 +36,7 @@ final class FleetEvents
                      WHERE p.universe_id = {{universe}} AND p.galaxy = f.fleet_end_galaxy AND p.system = f.fleet_end_system
                        AND p.planet = f.fleet_end_planet AND p.planet_type = f.fleet_end_type LIMIT 1) AS target_name,
                     u.username AS owner_name
-             FROM {{table}}fleets AS f LEFT JOIN {{table}}users AS u ON u.id = f.fleet_owner";
+             FROM {{table}}fleets AS f LEFT JOIN {{table}}users AS u ON u.id = f.fleet_owner AND u.universe_id = f.universe_id";
     }
 
     public static function query(string $condition, array $parameters): PDOStatement

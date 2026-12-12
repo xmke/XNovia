@@ -37,7 +37,7 @@ final class Colony
            $DeleteMoon = false;
            if ($planetrow["planet_type"]==1){
            //Check whether the colony being abandoned has a moon.
-              $QryWithMoon = "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND `destroyed` = '0' AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `id_owner` = ? ;";
+              $QryWithMoon = "SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND `destroyed` = '0' AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `id_owner` = ? ;";
               $IsMoon = Database::fetch($QryWithMoon, 'moons', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
               if($IsMoon){
               // The moon of the colony is removed as well
@@ -45,7 +45,7 @@ final class Colony
                 }
            //Mark the colony for destruction.
               $QryUpdatePlanet = "UPDATE {{table}} SET `destroyed` = ?, `id_owner` = '0' WHERE universe_id = {{universe}} AND `id` = ? LIMIT 1;";
-              $abandoned = Database::fetch('SELECT * FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `id` = ? AND `id_owner` = ?', '', [$user['current_planet'], $user['id']]);
+              $abandoned = Database::fetch('SELECT ' . PlanetUnits::assets() . ' FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `id` = ? AND `id_owner` = ?', '', [$user['current_planet'], $user['id']]);
               Database::query($QryUpdatePlanet, 'planets', [$destroyedAt, $user['current_planet']]);
               if ($abandoned !== null) {
                  (new \Xmke\Xnova\Game\Score\ScoreChange())->planet($abandoned, -1)->apply((int) $user['id']);
@@ -56,7 +56,7 @@ final class Colony
            }
 
            if ($DeleteMoon){
-              $moon = Database::fetch('SELECT * FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . " WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '3' AND `id_owner` = ?", '', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
+              $moon = Database::fetch('SELECT ' . PlanetUnits::assets() . ' FROM ' . \Xmke\Xnova\Game\Planet\PlanetUnits::JOIN . " WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = '3' AND `id_owner` = ?", '', [$planetrow['galaxy'], $planetrow['system'], $planetrow['planet'], $user['id']]);
               if ($moon !== null) {
                  (new \Xmke\Xnova\Game\Score\ScoreChange())->planet($moon, -1)->apply((int) $user['id']);
               }

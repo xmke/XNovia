@@ -42,7 +42,7 @@ query; the administration clears it when it changes them. After editing these ta
 | `stock_rate`, `stock_closed_at` | | Stock exchange: rate of the session in basis points (1 = 0.01 %) and time of the last close. Internal, do not edit. |
 | `forum_url`, `link_enable` / `link_name` / `link_url` | | Links in the left menu. |
 | `ban_duration` | | Default ban length proposed by the ban tool. |
-| `debug` | 0 | Shows the query count to administrators. |
+| `debug` | 0 | Shows SQL statements and timings to administrators unless overridden by `XNOVIA_SQL_DEBUG`. |
 | `stats_ranked_at`, `points_version`, `users_amount` | | Internal bookkeeping, do not edit. |
 
 The full game rules that depend on these values are described in [../game/README.md](../game/README.md).

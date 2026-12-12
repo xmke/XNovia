@@ -59,6 +59,7 @@ if ($writes && (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
 require realpath(dirname(dirname(__FILE__))) . '/vendor/autoload.php';
 
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Core\DatabaseException;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\Authentication;
 use Xmke\Xnova\View\Template;
@@ -178,6 +179,9 @@ switch ($mode) {
                     return Database::connect($fields['host'], $fields['user'], $fields['passwort'], $fields['db'], \Xmke\Xnova\Install\TracedConnection::class);
                 });
             } catch (PDOException | InvalidArgumentException $exception) {
+                if ($exception instanceof PDOException) {
+                    DatabaseException::fromPdo($exception); // logged with its error code
+                }
                 $fail($lang['ins_error1'], 1);
             }
 
@@ -215,12 +219,11 @@ switch ($mode) {
                 if ($exception instanceof RuntimeException && $exception->getCode() === \Xmke\Xnova\Install\Installation::CONFIG_NOT_WRITTEN) {
                     $fail($lang['ins_error2'], 2);
                 }
-                $cause = $exception;
-                while (!$cause instanceof PDOException && $cause->getPrevious() !== null) {
-                    $cause = $cause->getPrevious();
+                // An SQL error is logged with its codes and statement under a reference.
+                $code = DatabaseException::find($exception)?->driverCode ?? 0;
+                if ($code === 0) {
+                    xnovia_log('XNova installer failed: ' . $exception::class . ': ' . $exception->getMessage());
                 }
-                $code = $cause instanceof PDOException ? (int) ($cause->errorInfo[1] ?? 0) : 0;
-                error_log("XNova installer failed (database error {$code}).");
                 $fail(match ($code) {
                     1419 => $lang['ins_error_trigger_binlog'],
                     1142, 1227 => $lang['ins_error_schema_permissions'],
@@ -289,8 +292,7 @@ switch ($mode) {
                 Schema::applyUnicodeMigration($connection, Schema::unicodeMigrationPlan($connection, $prefix));
                 (new \Xmke\Xnova\Install\Migrator($connection, $prefix))->migrate();
             } catch (PDOException $exception) {
-                $code = (int) ($exception->errorInfo[1] ?? 0);
-                error_log("XNova legacy migration failed (database error {$code}).");
+                $code = DatabaseException::fromPdo($exception)->driverCode;
                 http_response_code(500);
                 Page::adminMessage(Language::format($lang['ins_error_schema'], ['errorCode' => (int) $code]), $lang['ins_error']);
             }
