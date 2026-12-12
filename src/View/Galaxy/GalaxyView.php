@@ -211,7 +211,7 @@ final class GalaxyView
                 'ally_cell' => self::ally($alliance),
                 'actions' => self::actions($GalaxyRowPlanet, $GalaxyRowPlayer, $System, $context),
                 'player_id' => $GalaxyRowPlayer['id'] ?? 0,
-            ] + self::planetName($GalaxyRowPlanet, $GalaxyRowPlayer, $context);
+            ] + self::planetName($GalaxyRowPlanet, $GalaxyRowPlayer, $System, $context);
         }
 
         return [$result, $planetCount];
@@ -243,7 +243,7 @@ final class GalaxyView
         ];
     }
 
-    private static function planetName($GalaxyRowPlanet, $GalaxyRowUser, array $context): array
+    private static function planetName($GalaxyRowPlanet, $GalaxyRowUser, $System, array $context): array
     {
         global $user;
 
@@ -257,12 +257,9 @@ final class GalaxyView
 
         $data = ['name_cell' => false, 'destroyed' => false];
         if ($GalaxyRowPlanet && $GalaxyRowPlanet['destroyed'] == 0) {
-            $phalanx = false;
-            if ($context['phalanx'] <> 0 && $GalaxyRowPlanet['galaxy'] == $context['current_galaxy']) {
-                $range = \Xmke\Xnova\Game\Range::phalanx((int) $context['phalanx']);
-                $phalanx = $context['current_galaxy'] + $range <= $context['current_system']
-                    && $context['current_system'] >= $context['current_galaxy'] - $range;
-            }
+            // Same rule as the phalanx link of the planet image: another player's planet in range.
+            $phalanx = $context['phalanx'] <> 0 && $ownerId != $user['id']
+                && self::inRange($GalaxyRowPlanet, \Xmke\Xnova\Game\Range::phalanx((int) $context['phalanx']), $System, $context);
             $activity = '';
             if ($GalaxyRowPlanet['last_update'] > (time() - 59 * 60) && $ownerId != $user['id']) {
                 $activity = $GalaxyRowPlanet['last_update'] > (time() - 10 * 60)
