@@ -1,249 +1,127 @@
 <?php
 
-// Page code moved from resources.php: values come from requests and the database as strings,
-// so the file keeps PHP's coercive typing mode.
+// Production of the current planet and its production settings. Values come from requests and
+// the database as strings, so the file keeps PHP's coercive typing mode.
 
 namespace Xmke\Xnova\Controller;
 
-use Xmke\Xnova\Core\Database;
-
 use Xmke\Xnova\Common\Language;
-use Xmke\Xnova\View\Template;
+use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Format;
-use Xmke\Xnova\View\Page;
 use Xmke\Xnova\Game\Planet\ResourceUpdate;
+use Xmke\Xnova\View\Page;
+use Xmke\Xnova\View\Template;
 
 final class ResourcesController implements \Xmke\Xnova\Http\Controller
 {
+    private const array RESOURCES = ['metal', 'crystal', 'deuterium'];
+
     public function handle(): void
     {
-        global $user, $planetrow, $lang;
+        global $user, $planetrow, $lang, $ProdGrid, $resource, $reslist, $game_config;
+        $player = $user;
+        $planet = $planetrow;
+        Language::load('resources');
+        // Moons do not produce resources.
+        if ($planet['planet_type'] == 3) {
+            foreach (self::RESOURCES as $name) {
+                $game_config[$name . '_basic_income'] = 0;
+            }
+        }
+        $set = [];
+        $values = [];
+        if ($_POST) {
+            foreach (['metal_mine', 'crystal_mine', 'deuterium_synthesizer', 'solar_plant', 'fusion_plant', 'solar_satellite'] as $field) {
+                $value = $_POST[$field] ?? null;
+                if ($value !== null && isset($planet[$field . '_percent'])) {
+                    if (!is_numeric($value) || !in_array((int) $value, range(0, 100, 10), true)) {
+                        header('Location: index.php?page=overview');
+                        exit;
+                    }
+                    $planet[$field . '_percent'] = $value / 10;
+                    $set[] = Database::identifier($field . '_percent') . ' = ?';
+                    $values[] = $value / 10;
+                }
+            }
+            ResourceUpdate::update($player, $planet, time());
+        }
 
-        $Page = self::BuildResourcePage ( $user, $planetrow );
-        	Page::display( $Page, $lang['Production_of_resources_in_the_planet'] );
-        
-    }
+        if ($planet['energy_max'] == 0 && $planet['energy_used'] > 0) {
+            $productionPercent = 0;
+        } elseif ($planet['energy_max'] > 0 && ($planet['energy_used'] + $planet['energy_max']) < 0) {
+            $productionPercent = min(100, floor($planet['energy_max'] / $planet['energy_used'] * 100));
+        } else {
+            $productionPercent = 100;
+        }
+        foreach (self::RESOURCES as $index => $name) {
+            $planet[$name . '_max'] = ResourceUpdate::storageCapacity($planet[$resource[22 + $index]], $player);
+            $planet[$name . '_perhour'] = 0;
+        }
+        $planet['energy_max'] = 0;
+        $planet['energy_used'] = 0;
+        $rows = '';
+        foreach ($reslist['prod'] as $id) {
+            if ($planet[$resource[$id]] > 0 && isset($ProdGrid[$id])) {
+                $level = $planet[$resource[$id]];
+                $formula = static fn (string $type) => $ProdGrid[$id]['formula'][$type]($level, $planet[$resource[$id] . '_percent'], $planet['temp_max'], (int) ($player['energy_tech'] ?? 0));
+                $made = [];
+                foreach (self::RESOURCES as $name) {
+                    $made[$name] = floor($formula($name) * $game_config['resource_multiplier'] * (1 + ($player['rpg_geologist'] * 0.05)));
+                    $planet[$name . '_perhour'] += $made[$name];
+                }
+                $made['energy'] = floor($formula('energy') * (float) ($game_config['energy_multiplier'] ?? 1) * (1 + ($player['rpg_engineer'] * 0.05)));
+                $planet[$made['energy'] > 0 ? 'energy_max' : 'energy_used'] += $made['energy'];
 
-    private static function BuildResourcePage( $CurrentUser, $CurrentPlanet ) {
-    	global $lang, $ProdGrid, $resource, $reslist, $game_config, $_POST;
+                $percent = $planet[$resource[$id] . '_percent'];
+                $row = [
+                    'name' => $resource[$id], 'percent' => $percent,
+                    'options' => array_map(static fn (int $option): array => ['value' => $option * 10, 'selected' => $option == $percent], range(10, 0)),
+                    'type' => $lang['tech'][$id], 'level' => $id > 200 ? $lang['quantity'] : $lang['level'], 'level_type' => $level,
+                ];
+                foreach ($made as $name => $amount) {
+                    $row[$name . '_type'] = Format::signed(Format::number($amount * 0.01 * $productionPercent));
+                }
+                $rows .= Template::render('resources_row', $row);
+            }
+        }
 
-    	Language::load('resources');
-
-    	$ResourceBodyTPL = Template::get('resources');
-    	$ResourceRowTPL  = Template::get('resources_row');
-
-    	// Moons do not produce resources.
-    	if ($CurrentPlanet['planet_type'] == 3) {
-    		$game_config['metal_basic_income']     = 0;
-    		$game_config['crystal_basic_income']   = 0;
-    		$game_config['deuterium_basic_income'] = 0;
-    	}
-
-    	$ValidList['percent'] = array (  0,  10,  20,  30,  40,  50,  60,  70,  80,  90, 100 );
-    	$SubQry               = "";
-    	$productionParameters = [];
-    	if ($_POST) {
-    		$ProductionFields = ['metal_mine', 'crystal_mine', 'deuterium_synthesizer', 'solar_plant', 'fusion_plant', 'solar_satellite'];
-    		foreach ($ProductionFields as $Field) {
-    			$FieldName = $Field . '_percent';
-    			$Value = $_POST[$Field] ?? null;
-    			if ($Value !== null && isset($CurrentPlanet[$FieldName])) {
-    				if (!is_numeric($Value) || !in_array((int) $Value, $ValidList['percent'], true)) {
-    					header("Location: index.php?page=overview");
-    					exit;
-    				}
-
-    				$Value                        = $Value / 10;
-    				$CurrentPlanet[ $FieldName ]  = $Value;
-    				$SubQry .= ", " . Database::identifier($FieldName) . " = ?";
-    				$productionParameters[] = $Value;
-    			}
-    		}
-    		ResourceUpdate::update( $CurrentUser, $CurrentPlanet, time() );
-    	}
-
-    	$parse  = $lang;
-
-    	$parse['production_level'] = 100;
-    	if       ($CurrentPlanet['energy_max'] == 0 &&
-    		$CurrentPlanet['energy_used'] > 0) {
-    		$productionPercent = 0;
-    	} elseif ($CurrentPlanet['energy_max'] >  0 &&
-    		($CurrentPlanet['energy_used'] + $CurrentPlanet['energy_max']) < 0 ) {
-    		$productionPercent = floor(($CurrentPlanet['energy_max']) / $CurrentPlanet['energy_used'] * 100);
-    	} else {
-    		$productionPercent = 100;
-    	}
-    	if ($productionPercent > 100) {
-    		$productionPercent = 100;
-    	}
-
-    	// -------------------------------------------------------------------------------------------------------
-    	// Update storage capacity.
-    	$CurrentPlanet['metal_max']     = ResourceUpdate::storageCapacity($CurrentPlanet[ $resource[22] ], $CurrentUser);
-    	$CurrentPlanet['crystal_max']   = ResourceUpdate::storageCapacity($CurrentPlanet[ $resource[23] ], $CurrentUser);
-    	$CurrentPlanet['deuterium_max'] = ResourceUpdate::storageCapacity($CurrentPlanet[ $resource[24] ], $CurrentUser);
-
-    	// -------------------------------------------------------------------------------------------------------
-    	$parse['resource_row']               = "";
-    	$CurrentPlanet['metal_perhour']      = 0;
-    	$CurrentPlanet['crystal_perhour']    = 0;
-    	$CurrentPlanet['deuterium_perhour']  = 0;
-    	$CurrentPlanet['energy_max']         = 0;
-    	$CurrentPlanet['energy_used']        = 0;
-    	$BuildTemp                           = $CurrentPlanet[ 'temp_max' ];
-    	foreach($reslist['prod'] as $ProdID) {
-    		if ($CurrentPlanet[$resource[$ProdID]] > 0 && isset($ProdGrid[$ProdID])) {
-    			$BuildLevelFactor                    = $CurrentPlanet[ $resource[$ProdID]."_percent" ];
-    			$BuildLevel                          = $CurrentPlanet[ $resource[$ProdID] ];
-    			$metal     = floor( $ProdGrid[$ProdID]['formula']['metal']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-    			$crystal   = floor( $ProdGrid[$ProdID]['formula']['crystal']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-    			$deuterium = floor( $ProdGrid[$ProdID]['formula']['deuterium']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * ( $game_config['resource_multiplier'] ) * ( 1 + ( $CurrentUser['rpg_geologist']  * 0.05 ) ) );
-    			$energy    = floor( $ProdGrid[$ProdID]['formula']['energy']($BuildLevel, $BuildLevelFactor, $BuildTemp, (int) ($CurrentUser['energy_tech'] ?? 0)) * (float) ( $game_config['energy_multiplier'] ?? 1 ) * ( 1 + ( $CurrentUser['rpg_engineer'] * 0.05 ) ) );
-    			if ($energy > 0) {
-    				$CurrentPlanet['energy_max']    += $energy;
-    			} else {
-    				$CurrentPlanet['energy_used']   += $energy;
-    			}
-    			$CurrentPlanet['metal_perhour']     += $metal;
-    			$CurrentPlanet['crystal_perhour']   += $crystal;
-    			$CurrentPlanet['deuterium_perhour'] += $deuterium;
-
-    			$metal                               = $metal     * 0.01 * $productionPercent;
-    			$crystal                             = $crystal   * 0.01 * $productionPercent;
-    			$deuterium                           = $deuterium * 0.01 * $productionPercent;
-    			$energy                              = $energy    * 0.01 * $productionPercent;
-    			$Field                               = $resource[$ProdID] ."_percent";
-    			$CurrRow                             = array();
-    			$CurrRow['name']                     = $resource[$ProdID];
-    			$CurrRow['percent']                  = $CurrentPlanet[$Field];
-    			$CurrRow['options'] = [];
-    			for ($Option = 10; $Option >= 0; $Option--) {
-    				$CurrRow['options'][] = ['value' => $Option * 10, 'selected' => $Option == $CurrRow['percent']];
-    			}
-    			$CurrRow['type']                     = $lang['tech'][$ProdID];
-    			$CurrRow['level']                    = ($ProdID > 200) ? $lang['quantity'] : $lang['level'];
-    			$CurrRow['level_type']               = $CurrentPlanet[ $resource[$ProdID] ];
-    			$CurrRow['metal_type']               = Format::number( $metal     );
-    			$CurrRow['crystal_type']             = Format::number( $crystal   );
-    			$CurrRow['deuterium_type']           = Format::number( $deuterium );
-    			$CurrRow['energy_type']              = Format::number( $energy    );
-    			$CurrRow['metal_type']               = Format::signed( $CurrRow['metal_type']     );
-    			$CurrRow['crystal_type']             = Format::signed( $CurrRow['crystal_type']   );
-    			$CurrRow['deuterium_type']           = Format::signed( $CurrRow['deuterium_type'] );
-    			$CurrRow['energy_type']              = Format::signed( $CurrRow['energy_type']    );
-
-    			$parse['resource_row']              .= Template::renderString($ResourceRowTPL, $CurrRow );
-    		}
-    	}
-
-    	$parse['Production_of_resources_in_the_planet'] =
-    	str_replace('%s', $CurrentPlanet['name'], $lang['Production_of_resources_in_the_planet']);
-    	if       ($CurrentPlanet['energy_max'] == 0 &&
-    		$CurrentPlanet['energy_used'] > 0) {
-    		$parse['production_level'] = 0;
-    	} elseif ($CurrentPlanet['energy_max']  > 0 &&
-    		abs($CurrentPlanet['energy_used']) > $CurrentPlanet['energy_max']) {
-    		$parse['production_level'] = floor(($CurrentPlanet['energy_max']) / $CurrentPlanet['energy_used'] * 100);
-    	} elseif ($CurrentPlanet['energy_max'] == 0 &&
-    		abs($CurrentPlanet['energy_used']) > $CurrentPlanet['energy_max']) {
-    		$parse['production_level'] = 0;
-    	} else {
-    		$parse['production_level'] = 100;
-    	}
-    	if ($parse['production_level'] > 100) {
-    		$parse['production_level'] = 100;
-    	}
-
-    	$parse['metal_basic_income']     = $game_config['metal_basic_income']     * $game_config['resource_multiplier'];
-    	$parse['crystal_basic_income']   = $game_config['crystal_basic_income']   * $game_config['resource_multiplier'];
-    	$parse['deuterium_basic_income'] = $game_config['deuterium_basic_income'] * $game_config['resource_multiplier'];
-    	$parse['energy_basic_income']    = $game_config['energy_basic_income']    * $game_config['resource_multiplier'];
-
-    	$parse['metal_full']          = $CurrentPlanet['metal_max'] < $CurrentPlanet['metal'];
-    	$parse['metal_max']           = Format::number($CurrentPlanet['metal_max'] / 1000);
-
-    	$parse['crystal_full']          = $CurrentPlanet['crystal_max'] < $CurrentPlanet['crystal'];
-    	$parse['crystal_max']           = Format::number($CurrentPlanet['crystal_max'] / 1000);
-
-    	$parse['deuterium_full']          = $CurrentPlanet['deuterium_max'] < $CurrentPlanet['deuterium'];
-    	$parse['deuterium_max']           = Format::number($CurrentPlanet['deuterium_max'] / 1000);
-
-    	$parse['metal_total']           = Format::signed( Format::number( floor( ( $CurrentPlanet['metal_perhour']     * 0.01 * $parse['production_level'] ) + $parse['metal_basic_income'])));
-    	$parse['crystal_total']         = Format::signed( Format::number( floor( ( $CurrentPlanet['crystal_perhour']   * 0.01 * $parse['production_level'] ) + $parse['crystal_basic_income'])));
-    	$parse['deuterium_total']       = Format::signed( Format::number( floor( ( $CurrentPlanet['deuterium_perhour'] * 0.01 * $parse['production_level'] ) + $parse['deuterium_basic_income'])));
-    	$parse['energy_total']          = Format::signed( Format::number( floor( ( $CurrentPlanet['energy_max'] + $parse['energy_basic_income']    ) + $CurrentPlanet['energy_used'] ) ) );
-
-    	$parse['daily_metal']           = floor($CurrentPlanet['metal_perhour']     * 24      * 0.01 * $parse['production_level'] + $parse['metal_basic_income']     * 24      );
-    	$parse['weekly_metal']          = floor($CurrentPlanet['metal_perhour']     * 24 * 7  * 0.01 * $parse['production_level'] + $parse['metal_basic_income']     * 24 * 7  );
-    	$parse['monthly_metal']         = floor($CurrentPlanet['metal_perhour']     * 24 * 30 * 0.01 * $parse['production_level'] + $parse['metal_basic_income']     * 24 * 30 );
-
-    	$parse['daily_crystal']         = floor($CurrentPlanet['crystal_perhour']   * 24      * 0.01 * $parse['production_level'] + $parse['crystal_basic_income']   * 24      );
-    	$parse['weekly_crystal']        = floor($CurrentPlanet['crystal_perhour']   * 24 * 7  * 0.01 * $parse['production_level'] + $parse['crystal_basic_income']   * 24 * 7  );
-    	$parse['monthly_crystal']       = floor($CurrentPlanet['crystal_perhour']   * 24 * 30 * 0.01 * $parse['production_level'] + $parse['crystal_basic_income']   * 24 * 30 );
-
-    	$parse['daily_deuterium']       = floor($CurrentPlanet['deuterium_perhour'] * 24      * 0.01 * $parse['production_level'] + $parse['deuterium_basic_income'] * 24      );
-    	$parse['weekly_deuterium']      = floor($CurrentPlanet['deuterium_perhour'] * 24 * 7  * 0.01 * $parse['production_level'] + $parse['deuterium_basic_income'] * 24 * 7  );
-    	$parse['monthly_deuterium']     = floor($CurrentPlanet['deuterium_perhour'] * 24 * 30 * 0.01 * $parse['production_level'] + $parse['deuterium_basic_income'] * 24 * 30 );
-
-    	$parse['daily_metal']           = Format::signed(Format::number($parse['daily_metal']));
-    	$parse['weekly_metal']          = Format::signed(Format::number($parse['weekly_metal']));
-    	$parse['monthly_metal']         = Format::signed(Format::number($parse['monthly_metal']));
-
-    	$parse['daily_crystal']         = Format::signed(Format::number($parse['daily_crystal']));
-    	$parse['weekly_crystal']        = Format::signed(Format::number($parse['weekly_crystal']));
-    	$parse['monthly_crystal']       = Format::signed(Format::number($parse['monthly_crystal']));
-
-    	$parse['daily_deuterium']       = Format::signed(Format::number($parse['daily_deuterium']));
-    	$parse['weekly_deuterium']      = Format::signed(Format::number($parse['weekly_deuterium']));
-    	$parse['monthly_deuterium']     = Format::signed(Format::number($parse['monthly_deuterium']));
-
-    	$parse['metal_storage']         = floor($CurrentPlanet['metal']     / $CurrentPlanet['metal_max']     * 100) . $lang['o/o'];
-    	$parse['crystal_storage']       = floor($CurrentPlanet['crystal']   / $CurrentPlanet['crystal_max']   * 100) . $lang['o/o'];
-    	$parse['deuterium_storage']     = floor($CurrentPlanet['deuterium'] / $CurrentPlanet['deuterium_max'] * 100) . $lang['o/o'];
-    	$parse['metal_storage_bar']     = floor(($CurrentPlanet['metal']     / $CurrentPlanet['metal_max']     * 100) * 2.5);
-    	$parse['crystal_storage_bar']   = floor(($CurrentPlanet['crystal']   / $CurrentPlanet['crystal_max']   * 100) * 2.5);
-    	$parse['deuterium_storage_bar'] = floor(($CurrentPlanet['deuterium'] / $CurrentPlanet['deuterium_max'] * 100) * 2.5);
-
-    	if ($parse['metal_storage_bar'] > (100 * 2.5)) {
-    		$parse['metal_storage_bar'] = 250;
-    		$parse['metal_storage_barcolor'] = '#C00000';
-    	} elseif ($parse['metal_storage_bar'] > (80 * 2.5)) {
-    		$parse['metal_storage_barcolor'] = '#C0C000';
-    	} else {
-    		$parse['metal_storage_barcolor'] = '#00C000';
-    	}
-
-    	if ($parse['crystal_storage_bar'] > (100 * 2.5)) {
-    		$parse['crystal_storage_bar'] = 250;
-    		$parse['crystal_storage_barcolor'] = '#C00000';
-    	} elseif ($parse['crystal_storage_bar'] > (80 * 2.5)) {
-    		$parse['crystal_storage_barcolor'] = '#C0C000';
-    	} else {
-    		$parse['crystal_storage_barcolor'] = '#00C000';
-    	}
-
-    	if ($parse['deuterium_storage_bar'] > (100 * 2.5)) {
-    		$parse['deuterium_storage_bar'] = 250;
-    		$parse['deuterium_storage_barcolor'] = '#C00000';
-    	} elseif ($parse['deuterium_storage_bar'] > (80 * 2.5)) {
-    		$parse['deuterium_storage_barcolor'] = '#C0C000';
-    	} else {
-    		$parse['deuterium_storage_barcolor'] = '#00C000';
-    	}
-
-    	$parse['production_level_bar'] = $parse['production_level'] * 2.5;
-    	$parse['production_level']     = "{$parse['production_level']}%";
-    	$parse['production_level_barcolor'] = '#00ff00';
-
-    	// Production percentages are written only when the form changed them
-    	// (this used to be an empty UPDATE on every display).
-    	if ($productionParameters !== []) {
-    		Database::query('UPDATE {{table}} SET ' . ltrim($SubQry, ', ') . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$productionParameters, $CurrentPlanet['id']]);
-    	}
-
-    	$page = Template::renderString($ResourceBodyTPL, $parse );
-
-    	return $page;
+        if ($planet['energy_max'] == 0 && $planet['energy_used'] > 0) {
+            $level = 0;
+        } elseif ($planet['energy_max'] > 0 && abs($planet['energy_used']) > $planet['energy_max']) {
+            $level = floor($planet['energy_max'] / $planet['energy_used'] * 100);
+        } elseif ($planet['energy_max'] == 0 && abs($planet['energy_used']) > $planet['energy_max']) {
+            $level = 0;
+        } else {
+            $level = 100;
+        }
+        $level = $level > 100 ? 100 : $level;
+        $parse = [
+            'resource_row' => $rows,
+            'Production_of_resources_in_the_planet' => str_replace('%s', $planet['name'], $lang['Production_of_resources_in_the_planet']),
+            'energy_basic_income' => $game_config['energy_basic_income'] * $game_config['resource_multiplier'],
+        ] + $lang;
+        foreach (self::RESOURCES as $name) {
+            $income = $game_config[$name . '_basic_income'] * $game_config['resource_multiplier'];
+            $parse[$name . '_basic_income'] = $income;
+            $parse[$name . '_full'] = $planet[$name . '_max'] < $planet[$name];
+            $parse[$name . '_max'] = Format::number($planet[$name . '_max'] / 1000);
+            $parse[$name . '_total'] = Format::signed(Format::number(floor(($planet[$name . '_perhour'] * 0.01 * $level) + $income)));
+            foreach (['daily' => 24, 'weekly' => 24 * 7, 'monthly' => 24 * 30] as $period => $hours) {
+                $parse[$period . '_' . $name] = Format::signed(Format::number(floor($planet[$name . '_perhour'] * $hours * 0.01 * $level + $income * $hours)));
+            }
+            $parse[$name . '_storage'] = floor($planet[$name] / $planet[$name . '_max'] * 100) . $lang['o/o'];
+            $bar = floor(($planet[$name] / $planet[$name . '_max'] * 100) * 2.5);
+            $parse[$name . '_storage_bar'] = $bar > 250 ? 250 : $bar;
+            $parse[$name . '_storage_barcolor'] = $bar > 250 ? '#C00000' : ($bar > 200 ? '#C0C000' : '#00C000');
+        }
+        $parse['energy_total'] = Format::signed(Format::number(floor(($planet['energy_max'] + $parse['energy_basic_income']) + $planet['energy_used'])));
+        $parse['production_level_bar'] = $level * 2.5;
+        $parse['production_level'] = "{$level}%";
+        $parse['production_level_barcolor'] = '#00ff00';
+        // Production percentages are written only when the form changed them.
+        if ($values !== []) {
+            Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$values, $planet['id']]);
+        }
+        Page::display(Template::render('resources', $parse), $lang['Production_of_resources_in_the_planet']);
     }
 }
