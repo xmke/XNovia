@@ -225,6 +225,10 @@
       "name": "Tracker",
       "description": "This vessel is the ideal elongated fuselage to destroy enemy convoys. Its new generation laser Armaments makes them capable of facing a large number of vessels at the same time. Because of its narrow body and its major weapon, the capacity available to transport resources are very limited. This is offset by the use of hyperspace propulsion reactors, fuel-efficient."
     },
+    "216": {
+      "name": "Supernova",
+      "description": "The supernova is the ultimate ship, built by the admins to punish unruly players. Its power and speed are unmatched: only a supernova can beat a supernova."
+    },
     "401": {
       "name": "Missle Launcher",
       "description": "The Rocket Launcher is a simple and cheap to defend themselves. As it is an evolution of Armaments Ballistic usual, he did not need research. Its low production cost can be used for defense against small fleets, with the cons as and when it loses its importance. After he serves only to intercept missiles. Rumors are saying that the military is currently developing new launchers. The defense facilities are disabled when they are too damaged. After a battle, up to 70% of damaged systems can be repaired."

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xmke\Xnova\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Fleet\Mission\AttackMission;
 use Xmke\Xnova\Game\Fleet\Mission\ExpeditionMission;
 use Xmke\Xnova\Game\GameData;
@@ -107,5 +108,18 @@ final class FleetMissionFixesTest extends TestCase
         $update = self::statements($connection, '/^UPDATE game_fleets SET `fleet_array` = \?, `fleet_amount` = \?/');
         self::assertCount(1, $update);
         self::assertSame(['202,1;216,1;', 2, 5], array_values($update[0]['parameters']));
+    }
+
+    public function testEveryLanguageNamesEveryShip(): void
+    {
+        foreach (['fr', 'en', 'it'] as $code) {
+            $strings = \Xmke\Xnova\Common\Language::strings($code, ['tech', 'infos', 'fleet']);
+            foreach (GameData::elementsOfType(Element::TYPE_SHIP) as $ship) {
+                // The tech tree lists $lang['tech'], its links open the infos page.
+                self::assertArrayHasKey($ship, $strings['tech'], "$code tech $ship");
+                self::assertArrayHasKey($ship, $strings['res']['descriptions'], "$code description $ship");
+                self::assertArrayHasKey($ship, $strings['info'], "$code info $ship");
+            }
+        }
     }
 }
