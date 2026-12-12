@@ -638,9 +638,9 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             'index' => $index, 'mission' => $mission, 'returning' => ($f['fleet_start_time'] + 1) == $f['fleet_end_time'], 'ships' => $details,
             'amount' => Format::number($f['fleet_amount']),
             'start' => $f['fleet_start_galaxy'] . ':' . $f['fleet_start_system'] . ':' . $f['fleet_start_planet'],
-            'start_time' => gmdate('d. M Y H:i:s', $f['fleet_start_time']),
+            'start_time' => date('d. M Y H:i:s', $f['fleet_start_time']),
             'end' => $f['fleet_end_galaxy'] . ':' . $f['fleet_end_system'] . ':' . $f['fleet_end_planet'],
-            'end_time' => gmdate('d. M Y H:i:s', $f['fleet_end_time']), 'back_in' => Format::duration(floor($f['fleet_end_time'] + 1 - time())),
+            'end_time' => date('d. M Y H:i:s', $f['fleet_end_time']), 'back_in' => Format::duration(floor($f['fleet_end_time'] + 1 - time())),
         ];
     }
 

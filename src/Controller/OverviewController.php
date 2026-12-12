@@ -108,7 +108,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                 $impactTime = (int) $fleet['fleet_start_time'];
                 $events[$impactTime][] = Template::render('overview_missile', [
                     'record' => $missileRecord,
-                    'impact' => gmdate('H:i:s', $impactTime + 3600),
+                    'impact' => date('H:i:s', $impactTime),
                     'attack' => Language::format($lang['ov_missile_attack'], [
                         'missiles' => (int) $fleet['fleet_array'],
                         'origin' => Html::escape($fleet['origin_name'] ?? ''),

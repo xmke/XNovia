@@ -16,7 +16,7 @@ final class EspionageReport
         if ($Mode == 0) {
             $String = Template::render('spy_report_resources', [
                 'title' => $TitleString, 'name' => $TargetPlanet['name'], 'galaxy' => $TargetPlanet['galaxy'], 'system' => $TargetPlanet['system'],
-                'planet' => $TargetPlanet['planet'], 'date' => gmdate("d-m-Y H:i:s", time() + 2 * 60 * 60),
+                'planet' => $TargetPlanet['planet'], 'date' => date("d-m-Y H:i:s"),
                 'metal' => Format::number($TargetPlanet['metal']), 'crystal' => Format::number($TargetPlanet['crystal']),
                 'deuterium' => Format::number($TargetPlanet['deuterium']), 'energy' => Format::number($TargetPlanet['energy_max']),
             ] + array_intersect_key($lang, array_flip(['Metal', 'Crystal', 'Deuterium', 'Energy'])));
