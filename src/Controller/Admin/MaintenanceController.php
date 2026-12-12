@@ -10,6 +10,7 @@ use Xmke\Xnova\Admin\RandomPlayerGenerator;
 use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\LanguageCache;
+use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Common\SerializedArray;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Core\Universe;
@@ -244,6 +245,9 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
         global $lang;
         Page::requireLevel(LEVEL_ADMIN, true);
         Language::load('admin/randomplayers');
+        if (Request::isPost() && ($_POST['mode'] ?? '') === 'fill') {
+            $this->fillUniverse();
+        }
         if (Request::isPost()) {
             $count = (int) ($_POST['count'] ?? 0);
             $profile = PlayerProfile::fromSlider((int) ($_POST['profile'] ?? -1));
@@ -265,12 +269,58 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
             StaffLog::record('random_players', StaffLog::TARGET_UNIVERSE, 0, '', $created . ' players');
             Page::adminMessage(Template::render('admin/lines', ['lines' => $lines]), $lang['rnd_title'], 'lime');
         }
+        $free = RandomPlayerGenerator::freeSlots();
         Page::display(Template::render('admin/random_players', [
             'max_players' => RandomPlayerGenerator::MAX_PER_RUN,
+            'free_slots' => Language::format($lang['rnd_free_slots'], ['total' => Format::number($free['total']), 'home' => Format::number($free['home'])]),
+            'can_fill' => $free['home'] > 0,
             'default_profile' => array_search(PlayerProfile::Random, PlayerProfile::SLIDER, true),
             'profile_labels' => implode('|', array_map(static fn (PlayerProfile $profile): string => $lang['rnd_profile_' . $profile->value], PlayerProfile::SLIDER)),
         ] + $lang), $lang['rnd_title'], false, true);
     }
+
+    /**
+     * Fills the free space of the universe with random players, by steps of FILL_STEP seconds:
+     * each step ends with a page that sends the next one (no request runs long enough to be cut
+     * by the web server), until no free home position is left.
+     */
+    private function fillUniverse(): never
+    {
+        global $lang;
+        $profile = PlayerProfile::fromSlider((int) ($_POST['profile'] ?? -1));
+        $total = max(0, (int) ($_POST['created'] ?? 0));
+        $started = (float) ($_POST['started'] ?? 0) ?: microtime(true);
+        set_time_limit(0);
+        $step = (new RandomPlayerGenerator())->fill($profile, self::FILL_STEP);
+        $total += $step['created'];
+        $free = RandomPlayerGenerator::freeSlots();
+        // Nothing created in a whole step: stop rather than loop.
+        if ($step['full'] || $step['created'] === 0) {
+            StaffLog::record('random_players', StaffLog::TARGET_UNIVERSE, 0, '', $total . ' players (fill)');
+            Page::adminMessage(Template::render('admin/lines', ['lines' => [
+                Language::format($lang['rnd_done'], [
+                    'players' => $total, 'profile' => $lang['rnd_profile_' . $profile->value],
+                    'seconds' => number_format(microtime(true) - $started, 1, '.', ''),
+                ]),
+                Language::format($lang['rnd_free_slots'], ['total' => Format::number($free['total']), 'home' => Format::number($free['home'])]),
+                $lang['rnd_universe_full'],
+                $lang['rnd_update_stats'],
+            ]]), $lang['rnd_title'], 'lime');
+        }
+        Page::display(Template::render('admin/random_players_fill', [
+            'progress' => Language::format($lang['rnd_fill_progress'], [
+                'players' => Format::number($total),
+                'seconds' => number_format(microtime(true) - $started, 0, '.', ''),
+            ]),
+            'free_slots' => Language::format($lang['rnd_free_slots'], ['total' => Format::number($free['total']), 'home' => Format::number($free['home'])]),
+            'profile' => (int) array_search($profile, PlayerProfile::SLIDER, true),
+            'created' => $total,
+            'started' => sprintf('%.3f', $started),
+        ] + $lang), $lang['rnd_title'], false, true);
+    }
+
+    /** Seconds of generation per request when the universe is filled. */
+    private const float FILL_STEP = 20.0;
 
     /**
      * Points follow each game event; this tool rebuilds them from the game state

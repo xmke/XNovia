@@ -108,10 +108,51 @@ final class RandomPlayerGenerator
 
     private const RESOURCES_AT_FULL_PROGRESS = 10_000_000;
     private const MOON_CHANCE_AT_FULL_PROGRESS = 0.4;
-    private const POSITION_ATTEMPTS = 200;
+    /** Positions where a home planet may be placed (as for the players who register). */
+    private const HOME_POSITIONS = [4, 12];
 
     /** Password hash shared by the generated accounts: nobody knows the password, so they cannot sign in. */
     private ?string $passwordHash = null;
+
+    /**
+     * Free positions of the universe, shuffled, read once per run: home positions (4 to 12) and
+     * the others. A planet takes the next one, so the universe fills up to its last slot.
+     * @var array{home: list<array{int, int, int}>, other: list<array{int, int, int}>}|null
+     */
+    private ?array $free = null;
+
+    /**
+     * Free planet positions of the current universe: all of them, and those where a home planet
+     * may be placed.
+     * @return array{total: int, home: int}
+     */
+    public static function freeSlots(): array
+    {
+        [$galaxies, $systems, $positions] = [(int) MAX_GALAXY_IN_WORLD, (int) MAX_SYSTEM_IN_GALAXY, (int) MAX_PLANET_IN_SYSTEM];
+        $row = Database::fetch(
+            'SELECT COUNT(*) AS total, COALESCE(SUM(planet BETWEEN ? AND ?), 0) AS home FROM (
+                SELECT DISTINCT `galaxy`, `system`, `planet` FROM {{table}}
+                WHERE universe_id = {{universe}} AND `galaxy` BETWEEN 1 AND ? AND `system` BETWEEN 1 AND ? AND `planet` BETWEEN 1 AND ?
+             ) AS used',
+            'planets', [self::HOME_POSITIONS[0], self::HOME_POSITIONS[1], $galaxies, $systems, $positions]
+        ) ?? ['total' => 0, 'home' => 0];
+        $homePositions = max(0, min($positions, self::HOME_POSITIONS[1]) - self::HOME_POSITIONS[0] + 1);
+        return [
+            'total' => max(0, $galaxies * $systems * $positions - (int) $row['total']),
+            'home' => max(0, $galaxies * $systems * $homePositions - (int) $row['home']),
+        ];
+    }
+
+    /**
+     * Creates players until the universe has no free home position left, or until $seconds have
+     * passed (the page continues in another request).
+     * @return array{created: int, full: bool}
+     */
+    public function fill(PlayerProfile $profile, float $seconds): array
+    {
+        $result = $this->run(null, $profile, microtime(true) + $seconds);
+        return ['created' => $result['created'], 'full' => $result['full'] || self::freeSlots()['home'] === 0];
+    }
 
 
     /**
@@ -119,21 +160,32 @@ final class RandomPlayerGenerator
      */
     public function generate(int $count, PlayerProfile $profile): int
     {
-        $count = max(0, min($count, self::MAX_PER_RUN));
+        return $this->run(max(0, min($count, self::MAX_PER_RUN)), $profile, null)['created'];
+    }
 
+    /**
+     * Creates up to $count players (no limit when null), until $until (microtime) when given, or
+     * until the universe has no free home position left.
+     * @return array{created: int, full: bool}
+     */
+    private function run(?int $count, PlayerProfile $profile, ?float $until): array
+    {
         $created = 0;
-        for ($i = 0; $i < $count; $i++) {
+        $full = false;
+        while (($count === null || $created < $count) && ($until === null || microtime(true) < $until)) {
             try {
                 Database::transaction(fn (): bool => $this->createPlayer($profile->resolve()));
             } catch (UniverseFullException) {
-                break; // the universe is full
+                $full = true;
+                break;
             }
             $created++;
         }
+        // One write of the settings per run (each one empties the settings cache).
         if ($created > 0) {
             Database::query("UPDATE {{table}} SET `config_value` = `config_value` + ? WHERE universe_id = {{universe}} AND `config_name` = 'users_amount' LIMIT 1;", 'config', [$created]);
         }
-        return $created;
+        return ['created' => $created, 'full' => $full];
     }
 
     private function createPlayer(PlayerProfile $profile): bool
@@ -198,17 +250,14 @@ final class RandomPlayerGenerator
      */
     private function createPlanet(int $userId, bool $homeWorld, array $user, array $buildings, float $progress): ?array
     {
-        for ($attempt = 0; $attempt < self::POSITION_ATTEMPTS; $attempt++) {
-            $galaxy = random_int(1, (int) MAX_GALAXY_IN_WORLD);
-            $system = random_int(1, (int) MAX_SYSTEM_IN_GALAXY);
-            $position = $homeWorld ? random_int(4, 12) : random_int(1, (int) MAX_PLANET_IN_SYSTEM);
-            if (PlanetFactory::createPlanet($galaxy, $system, $position, $userId, RandomName::planet(), $homeWorld)) {
-                break;
+        do {
+            $slot = $this->nextFreeSlot($homeWorld);
+            if ($slot === null) {
+                return null;
             }
-        }
-        if (!isset($position) || $attempt === self::POSITION_ATTEMPTS) {
-            return null;
-        }
+            [$galaxy, $system, $position] = $slot;
+            // Taken meanwhile (a player registered): the next free slot.
+        } while (!PlanetFactory::createPlanet($galaxy, $system, $position, $userId, RandomName::planet(), $homeWorld));
 
         $row = Database::fetch(
             'SELECT `id`, `field_max` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = 1 AND `id_owner` = ? LIMIT 1;',
@@ -241,6 +290,43 @@ final class RandomPlayerGenerator
             PlanetFactory::createMoon($galaxy, $system, $position, $userId, time(), '', random_int(1, 20));
         }
         return ['id' => (int) $row['id'], 'galaxy' => $galaxy, 'system' => $system, 'planet' => $position];
+    }
+
+    /**
+     * Next free position, at random: a home position for a home planet, any position for a colony.
+     * @return array{int, int, int}|null galaxy, system, position
+     */
+    private function nextFreeSlot(bool $homeWorld): ?array
+    {
+        if ($this->free === null) {
+            $used = [];
+            foreach (Database::fetchAll('SELECT DISTINCT `galaxy`, `system`, `planet` FROM {{table}} WHERE universe_id = {{universe}}', 'planets') as $row) {
+                $used[$row['galaxy'] . ':' . $row['system'] . ':' . $row['planet']] = true;
+            }
+            $this->free = ['home' => [], 'other' => []];
+            for ($galaxy = 1; $galaxy <= (int) MAX_GALAXY_IN_WORLD; $galaxy++) {
+                for ($system = 1; $system <= (int) MAX_SYSTEM_IN_GALAXY; $system++) {
+                    for ($position = 1; $position <= (int) MAX_PLANET_IN_SYSTEM; $position++) {
+                        if (!isset($used[$galaxy . ':' . $system . ':' . $position])) {
+                            $home = $position >= self::HOME_POSITIONS[0] && $position <= self::HOME_POSITIONS[1];
+                            $this->free[$home ? 'home' : 'other'][] = [$galaxy, $system, $position];
+                        }
+                    }
+                }
+            }
+            shuffle($this->free['home']);
+            shuffle($this->free['other']);
+        }
+        $homes = count($this->free['home']);
+        $others = count($this->free['other']);
+        if ($homeWorld) {
+            return array_pop($this->free['home']);
+        }
+        if ($homes + $others === 0) {
+            return null;
+        }
+        // A colony anywhere: each free slot equally likely.
+        return array_pop($this->free[random_int(1, $homes + $others) <= $homes ? 'home' : 'other']);
     }
 
     /**
