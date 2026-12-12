@@ -98,7 +98,7 @@ final class MoonDestructionMission implements FleetMission
             ];
             $MoonChance = $FleetDebris > 2000000 ? 20 : $FleetDebris / 100000;
             $UserChance = $FleetDebris < 100000 ? 0 : mt_rand(1, 100);
-            if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
+            if (($UserChance > 0) and ($UserChance <= $MoonChance) and !AttackMission::targetHasMoon($FleetRow)) {
                 PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
             }
             // Lines after the rounds, one per line of the report.

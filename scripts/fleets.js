@@ -62,15 +62,16 @@
 
 	const flightDuration = (dist, speed, top, speedfactor) => Math.round(((35000 / speed * Math.sqrt(dist * 10 / top) + 10) / speedfactor));
 
-	// Fuel of the given ships, each at the speed that makes it arrive with the slowest one.
-	function fuel(ships, dist, time, speedfactor) {
+	function fuel(ships, dist, speed, top) {
 		let total = 0;
 		for (const ship of ships) {
-			const spd = 35000 / (time * speedfactor - 10) * Math.sqrt(dist * 10 / ship.speed);
+			if (!(ship.count > 0 && ship.speed > 0)) {
+				continue;
+			}
 			const basicConsumption = ship.consumption * ship.count;
-			total += basicConsumption * dist / 35000 * ((spd / 10) + 1) * ((spd / 10) + 1);
+			total += basicConsumption * dist / 35000 * (1 + Math.sqrt(top / ship.speed)) ** 2;
 		}
-		return Math.floor(total) + 1;
+		return Math.floor(total * ((10 + speed) / 20) ** 2) + 1;
 	}
 
 	// Everything the values below need, read once.
@@ -79,11 +80,12 @@
 		const speedfactor = value('speedfactor');
 		const top = topSpeed(ships);
 		const dist = distance();
-		const time = flightDuration(dist, value('speed'), top, speedfactor);
-		return { ships, speedfactor, top, dist, time, fuel: fuel(engines(ships), dist, time, speedfactor) };
+		const speed = Number(value('speed'));
+		const time = flightDuration(dist, speed, top, speedfactor);
+		return { ships, top, dist, time, fuel: fuel(engines(ships), dist, speed, top) };
 	}
 
-	// Free cargo: capacity minus the fuel; the probes carry nothing but their own fuel.
+	// Free cargo: total capacity minus the fuel for the flight.
 	function cargoLeft(current) {
 		let cargo = 0;
 		for (const ship of current.ships) {
@@ -91,14 +93,7 @@
 				cargo += ship.count * ship.capacity;
 			}
 		}
-		cargo = cargo * getStorageFaktor();
-		cargo -= current.fuel;
-		const probes = current.ships.find((ship) => ship.id === 210);
-		if (probes) {
-			const unused = probes.capacity * probes.count - fuel([probes], current.dist, current.time, current.speedfactor);
-			cargo -= unused > 0 ? unused : 0;
-		}
-		return cargo;
+		return cargo * getStorageFaktor() - current.fuel;
 	}
 
 	function setText(id, text) {

@@ -198,7 +198,6 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             self::backToFleet();
         }
         $distance = Navigation::distance($_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet']);
-        $duration = Navigation::duration($_POST['speed'], min($fleetSpeeds), $distance, $speedFactor);
 
         $missions = [];
         foreach ($missiontype as $a => $b) {
@@ -220,7 +219,7 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             'metal' => floor($planetrow['metal']),
             'crystal' => floor($planetrow['crystal']),
             'deuterium' => floor($planetrow['deuterium']),
-            'consumption' => Navigation::consumption($fleetarray, $speedFactor, $duration, $distance, $user),
+            'consumption' => Navigation::consumption($fleetarray, $_POST['speed'], $distance, $user),
             'distance' => $distance,
             'this_galaxy' => $_POST['thisgalaxy'],
             'this_system' => $_POST['thissystem'],
@@ -395,10 +394,9 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         }
         $commanderBonus = FleetCommanders::bonus($commander);
         $distance = Navigation::distance($_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet']);
-        $baseDuration = Navigation::duration($speed, $maxFleetSpeed, $distance, $speedFactor);
         $maxFleetSpeed = $maxFleetSpeed * (1 + $commanderBonus['speed']);
         $duration = Navigation::duration($speed, $maxFleetSpeed, $distance, $speedFactor);
-        $consumption = max(1, (int) ceil(Navigation::consumption($fleetarray, $speedFactor, $baseDuration, $distance, $user) * (1 - $commanderBonus['fuel'])));
+        $consumption = max(1, (int) ceil(Navigation::consumption($fleetarray, $speed, $distance, $user) * (1 - $commanderBonus['fuel'])));
 
         $startTime = $duration + time();
         $hours = 0;

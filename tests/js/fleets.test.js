@@ -16,11 +16,12 @@ const values = (window) => [1, 2, 3].map((i) => window.document.getElementsByNam
 
 describe('flight values', () => {
     const cases = [
-        ['other planet', {}, [1020, 5009, 5000, 12, 49989]],
-        ['other system', { to: [1, 120, 9] }, [4600, 10626, 5000, 53, 49948]],
-        ['other galaxy', { to: [3, 100, 5] }, [40000, 31315, 5000, 461, 49543]],
-        ['same position', { to: [1, 100, 5] }, [5, 360, 5000, 1, 50000]],
-        ['speed 50 %, game speed 2', { speed: 5, speedfactor: 2 }, [1020, 5004, 5000, 7, 49994]],
+        ['other planet', {}, [1020, 5009, 5000, 12, 49988]],
+        ['other planet with flight time rounded to zero', { speedfactor: 20000 }, [1020, 0, 5000, 12, 49988]],
+        ['other system', { to: [1, 120, 9] }, [4600, 10626, 5000, 53, 49947]],
+        ['other galaxy', { to: [3, 100, 5] }, [40000, 31315, 5000, 461, 49539]],
+        ['same position', { to: [1, 100, 5] }, [5, 360, 5000, 1, 49999]],
+        ['speed 50 %, game speed 2', { speed: 5, speedfactor: 2 }, [1020, 5004, 5000, 7, 49993]],
         ['two ship types', { counts: { 202: 10, 203: 4 } }, [1020, 5009, 5000, 31, 149969]],
         ['no ship', { counts: {} }, [1020, 21, 1000000000, 1, -1]],
     ];
@@ -37,7 +38,7 @@ describe('shortInfo', () => {
         assert.equal(html(window, 'duration'), '1:23:29 h');
         assert.equal(html(window, 'maxspeed'), '5.000');
         assert.equal(html(window, 'consumption'), '<font color="lime">12</font>');
-        assert.equal(html(window, 'storage'), '<font color="lime">49.989</font>');
+        assert.equal(html(window, 'storage'), '<font color="lime">49.988</font>');
     });
 
     test('shows consumption and storage in red when the cargo is too small', () => {
@@ -72,7 +73,7 @@ describe('resources to load (fleet_mission.tpl)', () => {
     test('maxResource loads as much metal as fits', () => {
         const window = open(mission());
         window.maxResource('1');
-        assert.deepEqual(values(window), ['49989', '0', '0']);
+        assert.deepEqual(values(window), ['49988', '0', '0']);
         assert.equal(html(window, 'remainingresources'), '<font color="lime">0</font>');
     });
 
@@ -80,7 +81,7 @@ describe('resources to load (fleet_mission.tpl)', () => {
         const window = open(mission());
         window.maxResource('3');
         assert.deepEqual(values(window), ['0', '0', '19988']);
-        assert.equal(html(window, 'remainingresources'), '<font color="lime">30001</font>');
+        assert.equal(html(window, 'remainingresources'), '<font color="lime">30000</font>');
     });
 
     test('maxResource fills the space left by the other resources', () => {
@@ -94,7 +95,7 @@ describe('resources to load (fleet_mission.tpl)', () => {
     test('maxResources loads metal first when the cargo is too small', () => {
         const window = open(mission());
         window.maxResources();
-        assert.deepEqual(values(window), ['49989', '0', '0']);
+        assert.deepEqual(values(window), ['49988', '0', '0']);
     });
 
     test('maxResources loads everything when it fits', () => {
@@ -107,8 +108,8 @@ describe('resources to load (fleet_mission.tpl)', () => {
     test('calculateTransportCapacity counts negative amounts as positive, in red when over', () => {
         const window = open(mission());
         window.document.getElementsByName('resource1')[0].value = '-60000';
-        assert.equal(window.calculateTransportCapacity(), -10011);
-        assert.equal(html(window, 'remainingresources'), '<font color="red">-10011</font>');
+        assert.equal(window.calculateTransportCapacity(), -10012);
+        assert.equal(html(window, 'remainingresources'), '<font color="red">-10012</font>');
     });
 
     test('the mission page gives the speed factor: the buttons work', () => {

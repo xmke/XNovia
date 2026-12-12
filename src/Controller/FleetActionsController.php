@@ -96,7 +96,7 @@ final class FleetActionsController implements \Xmke\Xnova\Http\Controller
 
         $distance = Navigation::distance($_POST['thisgalaxy'], $_POST['galaxy'], $_POST['thissystem'], $_POST['system'], $_POST['thisplanet'], $_POST['planet']);
         $duration = Navigation::duration(10, min(Navigation::fleetSpeeds($fleetArray, $user)), $distance, Navigation::speedFactor());
-        $consumption = Navigation::consumption($fleetArray, Navigation::speedFactor(), $duration, $distance, $user);
+        $consumption = Navigation::consumption($fleetArray, 10, $distance, $user);
         $launched = FleetDeparture::launch((int) $user['id'], $planetrow, $fleetArray,
             [(int) $_POST['galaxy'], (int) $_POST['system'], (int) $_POST['planet'], (int) $_POST['planettype']],
             (int) $mission, [(int) ($duration + time()), (int) (($duration * 2) + time()), 0, time()], [0, 0, 0], (int) $consumption, (int) $targetOwner);
@@ -205,7 +205,7 @@ final class FleetActionsController implements \Xmke\Xnova\Http\Controller
         $distance = Navigation::distance($planetrow['galaxy'], $galaxy, $planetrow['system'], $system, $planetrow['planet'], $planet);
         $speedFactor = Navigation::speedFactor();
         $duration = Navigation::duration(10, $speed, $distance, $speedFactor);
-        $fuel = Navigation::consumption($fleetArray, $speedFactor, $duration, $distance, $user);
+        $fuel = Navigation::consumption($fleetArray, 10, $distance, $user);
         $now = time();
         if (!FleetDeparture::launch((int) $user['id'], $planetrow, $fleetArray, [$galaxy, $system, $planet, 2], 8, [(int) ($now + $duration), (int) ($now + 2 * $duration), 0, $now], [0, 0, 0], (int) $fuel)) {
             Page::message($lang['fl_fleet_err'], $lang['fl_error']);

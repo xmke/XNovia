@@ -344,7 +344,7 @@ return array(
         Element::SHIPS_CONSUMPTION_SECONDARY => 300,
         Element::SHIPS_CELERITY_PRIMARY      => 15000,
         Element::SHIPS_CELERITY_SECONDARY    => 15000,
-        Element::SHIPS_CAPACITY              => 800
+        Element::SHIPS_CAPACITY              => 850
         ),
 
     Element::ID_SHIP_BATTLESHIP => array(
@@ -370,7 +370,7 @@ return array(
         Element::SHIPS_CONSUMPTION_SECONDARY => 1000,
         Element::SHIPS_CELERITY_PRIMARY      => 2500,
         Element::SHIPS_CELERITY_SECONDARY    => 2500,
-        Element::SHIPS_CAPACITY              => 7500
+        Element::SHIPS_CAPACITY              => 8000
         ),
 
     Element::ID_SHIP_RECYCLER => array(
@@ -396,7 +396,7 @@ return array(
         Element::SHIPS_CONSUMPTION_SECONDARY => 1,
         Element::SHIPS_CELERITY_PRIMARY      => 100000000,
         Element::SHIPS_CELERITY_SECONDARY    => 100000000,
-        Element::SHIPS_CAPACITY              => 5
+        Element::SHIPS_CAPACITY              => 0
         ),
 
     Element::ID_SHIP_BOMBER => array(

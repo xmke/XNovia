@@ -122,7 +122,7 @@ final class BackgroundWorker
      * @param callable(list<int>, float): array<string, int|float> $tick one pass over the universes; returns counters
      * @return int exit code: 0 stopped, 1 error, 2 migrations pending (--once)
      */
-    public function run(callable $tick): int
+    public function run(callable $tick, bool $recordLastRun = false): int
     {
         if (!Config::exists()) {
             $this->fail('the game is not installed.');
@@ -198,6 +198,15 @@ final class BackgroundWorker
                 foreach ($tick($universes, $tickStart) as $key => $value) {
                     $totals[$key] = ($totals[$key] ?? 0) + $value;
                 }
+                if ($recordLastRun) {
+                    $completedAt = time();
+                    foreach ($universes as $universe) {
+                        $file = self::lastRunFile($this->name, $universe);
+                        if (!@touch($file, $completedAt)) {
+                            $this->fail("could not record the last run for universe {$universe}.");
+                        }
+                    }
+                }
                 $ticks++;
                 $busy += microtime(true) - $tickStart;
                 $errors = 0;
@@ -249,6 +258,18 @@ final class BackgroundWorker
     {
         $prefix = (string) (Config::installation()['global']['database']['table_prefix'] ?? '');
         return Database::fetchColumn('SELECT IS_USED_LOCK(?)', '', [self::lockName($name, $prefix)]) !== null;
+    }
+
+    public static function lastRun(string $name, int $universe): int
+    {
+        $file = self::lastRunFile($name, $universe);
+        clearstatcache(false, $file);
+        return (int) @filemtime($file);
+    }
+
+    private static function lastRunFile(string $name, int $universe): string
+    {
+        return dirname(__DIR__, 2) . "/cache/{$name}-{$universe}.heartbeat";
     }
 
     private function handleSignals(): void

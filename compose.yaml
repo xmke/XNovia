@@ -69,10 +69,31 @@ services:
     image: ${XNOVIA_DB_IMAGE:-mysql:8.4}
     profiles: [db]
     restart: unless-stopped
-    # Lets the game account create its triggers while binary logging is on (MySQL default).
-    # Minimal row images: the resource worker updates the resources of many (wide) planet rows,
-    # the binary log then keeps only the columns changed.
-    command: ["--log-bin-trust-function-creators=1", "--binlog-row-image=minimal"]
+    # Options understood by MySQL 8.4 and MariaDB 10.6+ alike (see help/tech/docker.md):
+    command:
+      # Lets the game account create its triggers while binary logging is on (MySQL default).
+      - --log-bin-trust-function-creators=1
+      # Minimal row images: the resource worker updates the resources of many (wide) planet rows,
+      # the binary log then keeps only the columns changed.
+      - --binlog-row-image=minimal
+      # Concurrency of the pages with the background workers (resources, queues, fleets):
+      # READ COMMITTED for every session, as the workers already use it: no gap locks, so a page
+      # locking a range of planets (FOR UPDATE) no longer blocks the worker's credit statements.
+      - --transaction-isolation=READ-COMMITTED
+      # A page waits at most 10 s for a row lock (50 s by default) while holding its own locks.
+      - --innodb-lock-wait-timeout=${XNOVIA_DB_LOCK_WAIT_TIMEOUT:-10}
+      # Idle connections closed after 10 min (8 h by default): a worker connection left over by a
+      # container killed abruptly frees its GET_LOCK, and the restarted worker takes over.
+      - --wait-timeout=600
+      # One connection per request plus the workers: beyond 151 (default), "Too many connections"
+      # also refuses the workers' reconnections. Apache alone runs up to 150 requests.
+      - --max-connections=${XNOVIA_DB_MAX_CONNECTIONS:-500}
+      # Data kept in memory (128M by default): fewer disk reads, hence shorter row locks.
+      - --innodb-buffer-pool-size=${XNOVIA_DB_BUFFER_POOL:-256M}
+      # No DNS lookup of the client at every connection (the accounts use host '%').
+      - --skip-name-resolve
+      # Every deadlock written to the database logs (docker compose logs db), not only the last.
+      - --innodb-print-all-deadlocks=ON
     environment:
       TZ: ${TZ:-UTC}
       MYSQL_DATABASE: ${XNOVIA_DB_NAME:-xnovia}

@@ -35,9 +35,20 @@ final class WikiFormulasTest extends TestCase
     {
         $prices = [202 => ['speed' => 5000, 'consumption' => 10]];
         $distance = Navigation::distance(1, 1, 1, 2, 1, 1); // 2795
-        $duration = Navigation::duration(10, 5000, $distance, 1.0);
         // 1 + floor(C * (2700 + 95 * ES) / 35000 * (P / 100 + 1)^2)
         $expected = 1 + (int) floor(10 * 2795 / 35000 * 4);
-        self::assertSame($expected, Navigation::consumption([202 => 1], 1.0, $duration, $distance, [], $prices));
+        self::assertSame($expected, Navigation::consumption([202 => 1], 10, $distance, [], $prices));
+    }
+
+    public function testFleetSpeedScalesMaximumConsumptionForMixedShips(): void
+    {
+        $prices = [
+            202 => ['speed' => 5000, 'consumption' => 10],
+            203 => ['speed' => 20000, 'consumption' => 20],
+        ];
+        $fleet = [202 => 100, 203 => 100];
+        self::assertSame(8501, Navigation::consumption($fleet, 10, 35000, [], $prices));
+        self::assertSame(4782, Navigation::consumption($fleet, 5, 35000, [], $prices));
+        self::assertSame(2572, Navigation::consumption($fleet, 1, 35000, [], $prices));
     }
 }

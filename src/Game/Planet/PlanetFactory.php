@@ -159,7 +159,7 @@ final class PlanetFactory
                 Database::query($QryUpdateMoonInGalaxy, 'galaxy', [$moonRow['id'], $Galaxy, $System, $Planet]);
 
                 $QryInsertMoonInPlanet = "INSERT INTO {{table}} SET universe_id = {{universe}}, `name` = ?, `id_owner` = ?, `galaxy` = ?, `system` = ?, `planet` = ?, `last_update` = ?, `planet_type` = '3', `image` = 'mond', `diameter` = ?, `field_max` = '1', `temp_min` = ?, `temp_max` = ?, `metal` = '0', `metal_perhour` = '0', `metal_max` = ?, `crystal` = '0', `crystal_perhour` = '0', `crystal_max` = ?, `deuterium` = '0', `deuterium_perhour` = '0', `deuterium_max` = ?;";
-                Database::query($QryInsertMoonInPlanet, 'planets', [$lang['sys_moon'], $Owner, $Galaxy, $System, $Planet, time(), $size, $maxtemp, $mintemp, BASE_STORAGE_SIZE, BASE_STORAGE_SIZE, BASE_STORAGE_SIZE]);
+                Database::query($QryInsertMoonInPlanet, 'planets', [$lang['sys_moon'], $Owner, $Galaxy, $System, $Planet, time(), $size, $mintemp, $maxtemp, BASE_STORAGE_SIZE, BASE_STORAGE_SIZE, BASE_STORAGE_SIZE]);
             }
         }
 

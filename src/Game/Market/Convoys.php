@@ -41,8 +41,9 @@ final class Convoys
     {
         $distance = Navigation::distance((int) $from['galaxy'], (int) $to['galaxy'], (int) $from['system'], (int) $to['system'], (int) $from['planet'], (int) $to['planet']);
         $factor = Navigation::speedFactor();
-        $duration = Navigation::duration(Features::int('mkt_convoy_speed'), Navigation::shipSpeed(self::SHIP, []), $distance, $factor);
-        $fuel = Navigation::consumption([self::SHIP => self::ships($amount)], $factor, $duration, $distance, []);
+        $speed = Features::int('mkt_convoy_speed');
+        $duration = Navigation::duration($speed, Navigation::shipSpeed(self::SHIP, []), $distance, $factor);
+        $fuel = Navigation::consumption([self::SHIP => self::ships($amount)], $speed, $distance, []);
         return ['duration' => $duration, 'fuel' => $fuel, 'distance' => $distance];
     }
 

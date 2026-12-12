@@ -74,7 +74,7 @@ final class AttackMission implements FleetMission
                 $UserChance = mt_rand(1, 100);
                 $ChanceMoon = Language::format($lang['sys_moonproba'], ['chance' => (int) $MoonChance]);
             }
-            if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
+            if (($UserChance > 0) and ($UserChance <= $MoonChance) and !self::targetHasMoon($FleetRow)) {
                 $TargetPlanetName = PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
                 $GottenMoon = Language::format($lang['sys_moonbuilt'], [
                     'name' => $TargetPlanetName,
@@ -117,14 +117,22 @@ final class AttackMission implements FleetMission
             // Raider experience point and raid counter.
             Database::query('UPDATE {{table}} SET `xp_raid` = ? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$CurrentUser['xp_raid'] + 1, $CurrentUserID]);
             if (in_array($FleetResult, ['a', 'r', 'w'], true)) {
-                $counter = $FleetResult == 'a' ? $CurrentUser['raids_won'] + 1 : $CurrentUser['raids_lost'] + 1;
-                Database::query('UPDATE {{table}} SET `raids_won` =?, `raids` =? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$counter, $CurrentUser['raids'] + 1, $CurrentUserID]);
+                $column = $FleetResult == 'a' ? 'raids_won' : 'raids_lost';
+                $counter = $CurrentUser[$column] + 1;
+                Database::query('UPDATE {{table}} SET `' . $column . '` =?, `raids` =? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$counter, $CurrentUser['raids'] + 1, $CurrentUserID]);
             }
             // Report summary for the defender (same colours as the attacker's).
             $report2 = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates);
             Mailbox::send($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
         }
         self::returnHome($FleetRow, $battle);
+    }
+
+    /** Whether the galaxy position targeted by the fleet already has a moon. */
+    public static function targetHasMoon(array $FleetRow): bool
+    {
+        $galaxyRow = Database::fetch('SELECT `id_moon` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
+        return !empty($galaxyRow['id_moon']);
     }
 
     /**
