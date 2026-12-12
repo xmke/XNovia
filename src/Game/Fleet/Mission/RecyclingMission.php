@@ -2,6 +2,7 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
 use Xmke\Xnova\Game\Format;
@@ -16,8 +17,16 @@ final class RecyclingMission implements FleetMission
         global $pricelist, $lang;
         if ($FleetRow['fleet_mess'] != '0') {
             if ($FleetRow['fleet_end_time'] <= time()) {
-                $Message = sprintf($lang['sys_tran_mess_owner'], $lang['Debris'] ?? '', Links::fleetTarget($FleetRow, ''),
-                    Format::number($FleetRow['fleet_resource_metal']), $lang['Metal'], Format::number($FleetRow['fleet_resource_crystal']), $lang['Crystal'], Format::number($FleetRow['fleet_resource_deuterium']), $lang['Deuterium']);
+                $Message = Language::format($lang['sys_tran_mess_owner'], [
+                    'target' => $lang['Debris'] ?? '',
+                    'targetLink' => Links::fleetTarget($FleetRow, ''),
+                    'metal' => Format::number($FleetRow['fleet_resource_metal']),
+                    'metalLabel' => $lang['Metal'],
+                    'crystal' => Format::number($FleetRow['fleet_resource_crystal']),
+                    'crystalLabel' => $lang['Crystal'],
+                    'deuterium' => Format::number($FleetRow['fleet_resource_deuterium']),
+                    'deuteriumLabel' => $lang['Deuterium'],
+                ]);
                 Mailbox::send($FleetRow['fleet_owner'], '', $FleetRow['fleet_end_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_mess_fleetback'], $Message);
                 FleetArrival::restore($FleetRow, true);
                 Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
@@ -57,7 +66,12 @@ final class RecyclingMission implements FleetMission
         }
         Database::query('UPDATE {{table}} SET `metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0) WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', 'galaxy', [$Recycled['metal'], $Recycled['crystal'], ...$position]);
         Mailbox::send($FleetRow['fleet_owner'], '', $FleetRow['fleet_start_time'], 4, $lang['sys_mess_spy_control'], $lang['sys_recy_report'],
-            sprintf($lang['sys_recy_gotten'], Format::number($Recycled['metal']), $lang['Metal'], Format::number($Recycled['crystal']), $lang['Crystal']));
+            Language::format($lang['sys_recy_gotten'], [
+                'metal' => Format::number($Recycled['metal']),
+                'metalLabel' => $lang['Metal'],
+                'crystal' => Format::number($Recycled['crystal']),
+                'crystalLabel' => $lang['Crystal'],
+            ]));
         Database::query('UPDATE {{table}} SET `mnl_exploit` = `mnl_exploit` + 1 WHERE `player_id` = ?', 'users_mnl', [$FleetRow['fleet_owner']]);
         Database::query("UPDATE {{table}} SET `fleet_resource_metal` = ?, `fleet_resource_crystal` = ?, `fleet_resource_deuterium` = ?, `fleet_mess` = '1' WHERE universe_id = {{universe}} AND `fleet_id` = ? LIMIT 1;", 'fleets',
             [$FleetRow['fleet_resource_metal'] + $Recycled['metal'], $FleetRow['fleet_resource_crystal'] + $Recycled['crystal'], $FleetRow['fleet_resource_deuterium'], $FleetRow['fleet_id']]);

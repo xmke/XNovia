@@ -26,7 +26,7 @@ final class TracedConnection extends PDO
         if ($step === null) {
             return parent::exec($statement);
         }
-        return $this->progress->step($step[0], [$step[1]], fn (): int|false => parent::exec($statement));
+        return $this->progress->step($step[0], ['object' => $step[1]], fn (): int|false => parent::exec($statement));
     }
 
     /**

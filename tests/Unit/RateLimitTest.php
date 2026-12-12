@@ -40,8 +40,7 @@ final class RateLimitTest extends TestCase
         $root = dirname(__DIR__, 2);
         self::assertStringContainsString('http_response_code(429)', (string) file_get_contents("{$root}/src/Security/RateLimit.php"));
         foreach (['en', 'fr', 'it'] as $language) {
-            $lang = [];
-            include "{$root}/language/{$language}/system.mo";
+            $lang = \Xmke\Xnova\Common\Language::strings($language, ['system']);
             self::assertNotEmpty($lang['sys_too_many_requests'] ?? null, $language);
             self::assertNotEmpty($lang['sys_too_many_requests_title'] ?? null, $language);
         }

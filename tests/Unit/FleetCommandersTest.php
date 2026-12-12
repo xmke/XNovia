@@ -88,7 +88,7 @@ final class FleetCommandersTest extends TestCase
     private static function strings(string $language): array
     {
         $lang = [];
-        include dirname(__DIR__, 2) . "/language/{$language}/commanders.mo";
+        $lang = \Xmke\Xnova\Common\Language::strings($language, ['commanders']);
         return $lang;
     }
 }

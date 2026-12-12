@@ -108,7 +108,7 @@
 			total += count;
 		});
 		var summary = document.querySelector('[data-sales-summary]');
-		summary.textContent = summary.getAttribute('data-template').replace('%d', total);
+		summary.textContent = summary.getAttribute('data-template').replaceAll('{count}', total);
 		summary.classList.toggle('is-on', total > 0);
 	}
 	document.querySelectorAll('[data-sales-card]').forEach(function (card) {

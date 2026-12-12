@@ -1,0 +1,21 @@
+{
+  "supp_header": "Suport",
+  "ticket_id": "#Ticket-ID",
+  "subject": "Subject",
+  "status": "Status",
+  "ticket_posted": "Posted in:",
+  "ticket_new": "New Ticket",
+  "input_text": "Send",
+  "answer_new": "Answer:",
+  "text": "Text:",
+  "message_a": "Message status:",
+  "sendit_a": "Your message was sent",
+  "message_t": "Ticket status:",
+  "sendit_t": "The ticket was sent.",
+  "close_t": "The ticket was closed.",
+  "sendit_error": "Error:",
+  "sendit_error_msg": "You didnt fill all the data!",
+  "supp_admin_system": "Support System Administration",
+  "close_ticket": "Close Ticket",
+  "player": "Player"
+}

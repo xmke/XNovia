@@ -38,12 +38,6 @@ final class FileInclusionTest extends TestCase
         Language::load($name);
     }
 
-    public function testRefusesOtherExtensions(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        Language::load('overview', '.php');
-    }
-
     public function testPlayerLanguageIsWhitelisted(): void
     {
         self::assertSame('fr', Language::resolve('fr'));

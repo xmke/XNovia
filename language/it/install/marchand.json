@@ -1,0 +1,13 @@
+{
+  "mod_ma_title": "Chiama un Mercante",
+  "mod_ma_type": "Chiama un Mercante che accetta",
+  "mod_ma_rates": "Il tasso di cambio &egrave; 2/1/0.5",
+  "mod_ma_button": "Chiama Mercante",
+  "mod_ma_not_enough": "Insufficiente",
+  "mod_ma_done": "Il cambio &egrave; stato effettuato con successo!",
+  "mod_ma_error": "Errore",
+  "mod_ma_done_title": "Cambio ok",
+  "mod_ma_exchange": "Cambio",
+  "mod_ma_exchange_rate": "Corso di cambio",
+  "mod_ma_quantity": "Un numero!!!"
+}

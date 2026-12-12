@@ -2,6 +2,7 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
 use Xmke\Xnova\Game\Format;
@@ -79,7 +80,14 @@ final class ExpeditionMission implements FleetMission
                 $FoundGoods = rand((int) ($FleetCapacity - 5000), (int) $FleetCapacity);
                 [$FoundMetal, $FoundCrystal, $FoundDeuterium] = [intval($FoundGoods / 2), intval($FoundGoods / 4), intval($FoundGoods / 6)];
                 Database::query("UPDATE {{table}} SET `fleet_resource_metal` = `fleet_resource_metal` + ?, `fleet_resource_crystal` = `fleet_resource_crystal` + ?, `fleet_resource_deuterium` = `fleet_resource_deuterium` + ?, `fleet_mess` = '1'  WHERE universe_id = {{universe}} AND `fleet_id` = ?;", 'fleets', [$FoundMetal, $FoundCrystal, $FoundDeuterium, $FleetRow['fleet_id']]);
-                $report(sprintf($lang['sys_expe_found_goods'], Format::number($FoundMetal), $lang['Metal'], Format::number($FoundCrystal), $lang['Crystal'], Format::number($FoundDeuterium), $lang['Deuterium']));
+                $report(Language::format($lang['sys_expe_found_goods'], [
+                    'metal' => Format::number($FoundMetal),
+                    'metalLabel' => $lang['Metal'],
+                    'crystal' => Format::number($FoundCrystal),
+                    'crystalLabel' => $lang['Crystal'],
+                    'deuterium' => Format::number($FoundDeuterium),
+                    'deuteriumLabel' => $lang['Deuterium'],
+                ]));
             }
         } elseif ($RandomRoll < 11) {
             // Ships found.

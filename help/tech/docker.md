@@ -175,6 +175,17 @@ and start with `docker compose --profile db up -d` (no `--build`). The nginx set
 
 ## Updating
 
+The Apache and PHP-FPM images build PHP `intl` against ICU and check the extension at startup
+before database migrations. Rebuild custom PHP images or install `intl` in the base image
+before switching to this release. The JSON catalogs are read from the application image.
+The nginx image continues to serve static assets only.
+
+Switch to the new image to migrate the application’s localization. This change has no database
+migration. Saved language codes and previously rendered messages stay in the database. Keep
+the existing volumes for the update. For a rollback of the localization change, switch back to
+the previous complete image. Follow the normal database rollback procedure if your upgrade also
+applied schema migrations.
+
 Updating a container replaces the game code (new image) and updates the database (the new
 container backs it up and applies the pending migrations at start). Run from the project folder:
 
@@ -262,11 +273,12 @@ Without Docker at all, follow [hosting.md](hosting.md).
 | Versions and migrations | `docker compose exec -u www-data app php install/cli.php --status` |
 | Pay the stock exchange closes now | `docker compose exec -u www-data app php install/stock-exchange.php` |
 | Back up now | `docker compose exec -u www-data app php -d disable_functions= install/backup.php /var/backups/xnovia` (the images disable `proc_open` and the other command functions for PHP) |
-| Stop / remove | `docker compose down` (add `-v` to **delete** the database and cache volumes). |
+| Stop / remove | `docker compose down` (add `-v` only for intentional permanent removal of the database, backups and cache volumes). |
 
 Volumes: `db` holds the bundled database files, `backups` the automatic backups, `cache` the
 template and settings cache (emptied at each start, its permissions repaired). The configuration file is rewritten from the environment at every start, so it needs no
-volume.
+volume. The localization cache lives in each PHP request or CLI run. Deleting containers or
+the disposable cache volume requires no translation export or rebuild.
 
 ## Notes
 

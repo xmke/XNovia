@@ -179,14 +179,20 @@ final class Convoys
         $place = "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}";
         $lost = (int) $convoy['amount'] - $amount;
         if ($amount <= 0) {
-            $message = sprintf($lang['mkt_destroyed_message'], $place);
+            $message = Language::format($lang['mkt_destroyed_message'], ['destination' => $place]);
             Mailbox::send($recipientId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_destroyed_subject'], $message);
             Mailbox::send($senderId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_destroyed_subject'], $message);
             return;
         }
-        $note = $lost > 0 ? sprintf($lang['mkt_convoy_short'], Format::number($lost)) : '';
-        Mailbox::send($recipientId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_delivered_subject'], sprintf($lang['mkt_delivered_message'], $goods, $place) . $note);
-        Mailbox::send($senderId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_delivered_subject'], sprintf($lang['mkt_shipped_message'], $goods, $place) . $note);
+        $note = $lost > 0 ? Language::format($lang['mkt_convoy_short'], ['units' => Format::number($lost)]) : '';
+        Mailbox::send($recipientId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_delivered_subject'], Language::format($lang['mkt_delivered_message'], [
+            'goods' => $goods,
+            'coordinates' => $place,
+        ]) . $note);
+        Mailbox::send($senderId, 0, $time, 5, $lang['mkt_company'], $lang['mkt_delivered_subject'], Language::format($lang['mkt_shipped_message'], [
+            'goods' => $goods,
+            'coordinates' => $place,
+        ]) . $note);
     }
 
     /**

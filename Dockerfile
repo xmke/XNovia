@@ -34,7 +34,7 @@ RUN mkdir -p /app/cache/templates /app/cache/admin /app/config \
  && find /app -type f -exec chmod 644 {} +
 
 # --- PHP with the extensions the game needs ------------------------------------
-# pdo_mysql (database), gd (banner image), bcmath (large numbers), opcache.
+# pdo_mysql (database), gd (banner image), bcmath (large numbers), intl (ICU messages), opcache.
 # mbstring, json and Argon2id password hashing are built into the official images.
 FROM php:${PHP_VERSION}-apache AS apache-php
 ENV TZ=UTC

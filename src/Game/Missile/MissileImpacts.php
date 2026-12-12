@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Game\Missile;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 
 /** Interplanetary missiles reaching their target: defenses destroyed, points and report. */
@@ -67,10 +68,12 @@ final class MissileImpacts
                     }
                     (new \Xmke\Xnova\Game\Score\ScoreChange())->losses($before, $after)->apply((int) $missile['target_id']);
                     $destroyed = array_sum(array_slice($impact['destroyed'], 0, 9));
-                    $report = sprintf(
-                        $lang['missile_attack_report'],
-                        $missile['missile_count'], htmlspecialchars($target['name'] ?? ''), $impact['destroyed'][9], $destroyed
-                    );
+                    $report = Language::format($lang['missile_attack_report'], [
+                        'missiles' => (int) ($missile['missile_count']),
+                        'planet' => htmlspecialchars($target['name'] ?? ''),
+                        'intercepted' => (int) ($impact['destroyed'][9]),
+                        'destroyed' => (int) ($destroyed),
+                    ]);
                     Database::query(
                         "INSERT INTO {{table}} (universe_id, message_owner, message_sender, message_time, message_type, message_from, message_subject, message_text)
                          VALUES ({{universe}}, ?, 0, ?, 0, 'QG', 'Attaque de MIP', ?)",

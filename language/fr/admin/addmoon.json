@@ -1,0 +1,11 @@
+{
+  "addm_title": "Ajouter une lune",
+  "addm_addform": "Formulaire d'ajout",
+  "addm_playerid": "ID de la planète mère",
+  "addm_moonname": "Nom de la lune",
+  "addm_moongala": "Choisir une galaxie",
+  "addm_moonsyst": "Choisir une système",
+  "addm_moonplan": "Choisir une position",
+  "addm_moondoit": "Ajouter",
+  "addm_done": "Ajout OK"
+}

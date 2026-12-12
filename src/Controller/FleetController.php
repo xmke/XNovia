@@ -458,7 +458,11 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         $page = Template::render('fleet_send', array_replace($lang, [
             'mission' => $lang['type_mission'][$fleetmission], 'distance' => Format::number($distance), 'speed' => Format::number($maxFleetSpeed),
             'consumption' => Format::number($consumption), 'commander' => $commander['name'] ?? false,
-            'insurance' => $quote === null ? false : sprintf($lang['ins_paid'], Format::number($quote['premium']['metal']), Format::number($quote['premium']['crystal']), Format::number($quote['premium']['deuterium'])),
+            'insurance' => $quote === null ? false : Language::format($lang['ins_paid'], [
+                'metal' => Format::number($quote['premium']['metal']),
+                'crystal' => Format::number($quote['premium']['crystal']),
+                'deuterium' => Format::number($quote['premium']['deuterium']),
+            ]),
             'from' => $_POST['thisgalaxy'] . ':' . $_POST['thissystem'] . ':' . $_POST['thisplanet'],
             'to' => $_POST['galaxy'] . ':' . $_POST['system'] . ':' . $_POST['planet'], 'start_time' => date('M D d H:i:s', $startTime),
             'end_time' => date('M D d H:i:s', $endTime), 'ships' => self::shipList($fleetarray),
@@ -653,7 +657,12 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             $bonus = FleetCommanders::bonus($commander);
             $list[] = [
                 'id' => (int) $commander['id'], 'name' => $commander['name'],
-                'details' => sprintf($lang['cmd_option'], FleetCommanders::level((int) $commander['xp']), round($bonus['attack'] * 100), round($bonus['speed'] * 100), round($bonus['fuel'] * 100)),
+                'details' => Language::format($lang['cmd_option'], [
+                    'level' => FleetCommanders::level((int) $commander['xp']),
+                    'attack' => round($bonus['attack'] * 100),
+                    'speed' => round($bonus['speed'] * 100),
+                    'fuel' => round($bonus['fuel'] * 100),
+                ]),
             ];
         }
         return ['list' => $list] + $lang;
@@ -667,9 +676,17 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         $quote = FleetInsurance::quote((int) $user['id'], $fleet, $targetOwner, time());
         $premium = $quote['premium'];
         return [
-            'ins_title' => $lang['ins_title'], 'subscribe' => sprintf($lang['ins_subscribe'], FleetInsurance::coverage()),
-            'premium' => sprintf($lang['ins_premium'], FleetInsurance::formatRate($quote['rate']), Format::number($premium['metal']), Format::number($premium['crystal']), Format::number($premium['deuterium'])),
-            'factors' => sprintf($lang['ins_factors'], number_format($quote['history'], 2, ',', ''), number_format($quote['target'], 2, ',', '')),
+            'ins_title' => $lang['ins_title'], 'subscribe' => Language::format($lang['ins_subscribe'], ['coverage' => FleetInsurance::coverage()]),
+            'premium' => Language::format($lang['ins_premium'], [
+                'rate' => FleetInsurance::formatRate($quote['rate']),
+                'metal' => Format::number($premium['metal']),
+                'crystal' => Format::number($premium['crystal']),
+                'deuterium' => Format::number($premium['deuterium']),
+            ]),
+            'factors' => Language::format($lang['ins_factors'], [
+                'history' => number_format($quote['history'], 2, ',', ''),
+                'target' => number_format($quote['target'], 2, ',', ''),
+            ]),
         ];
     }
 }

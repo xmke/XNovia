@@ -112,7 +112,12 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
             'can_intercept' => $targets !== [] && $ships !== [] && Features::enabled('intercept'),
             'speeds' => array_map(static fn (int $speed): array => ['value' => $speed, 'percent' => $speed * 10], range(10, 1)),
             'planet' => htmlspecialchars((string) $planetrow['name'], ENT_QUOTES, 'UTF-8') . " [{$planetrow['galaxy']}:{$planetrow['system']}:{$planetrow['planet']}]",
-            'rules' => sprintf($lang['mkt_rules'], Format::number(Market::minAmount()), Market::maxOpen(), Features::int('mkt_min_ratio'), Features::int('mkt_max_ratio')),
+            'rules' => Language::format($lang['mkt_rules'], [
+                'minAmount' => Format::number(Market::minAmount()),
+                'maxOffers' => Market::maxOpen(),
+                'minRatio' => Features::int('mkt_min_ratio'),
+                'maxRatio' => Features::int('mkt_max_ratio'),
+            ]),
             'result' => $result === '' ? '' : $lang['mkt_result_' . $result], 'result_ok' => in_array($result, self::MARKET_SUCCESS, true),
         ]);
         Page::display($page, $lang['mkt_title']);
@@ -253,11 +258,10 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
                 ];
             }
             if ($nextClose > 0 && ((int) $account['metal_pending'] + (int) $account['crystal_pending'] + (int) $account['deuterium_pending']) > 0) {
-                $row['pending_hint'] = sprintf(
-                    $lang['stock_pending_hint'],
-                    date('d/m/Y H:i', $nextClose),
-                    date('d/m/Y H:i', $nextClose + StockExchange::PERIOD)
-                );
+                $row['pending_hint'] = Language::format($lang['stock_pending_hint'], [
+                    'activation' => date('d/m/Y H:i', $nextClose),
+                    'dividend' => date('d/m/Y H:i', $nextClose + StockExchange::PERIOD),
+                ]);
             }
             $rows[] = $row;
         }
@@ -293,17 +297,15 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
             'accounts' => $rows,
             'has_accounts' => $rows !== [],
             'totals' => $totalRows,
-            'buy_title' => sprintf(
-                $lang['stock_buy_title'],
-                htmlspecialchars((string) $planetrow['name'], ENT_QUOTES, 'UTF-8'),
-                "{$planetrow['galaxy']}:{$planetrow['system']}:{$planetrow['planet']}"
-            ),
-            'rule_index' => sprintf(
-                $lang['stock_rule_index'],
-                StockExchange::formatRate(StockExchange::MIN_RATE, $point),
-                StockExchange::formatRate(StockExchange::MAX_RATE, $point)
-            ),
-            'rule_accounts' => sprintf($lang['stock_rule_accounts'], $max),
+            'buy_title' => Language::format($lang['stock_buy_title'], [
+                'planet' => htmlspecialchars((string) $planetrow['name'], ENT_QUOTES, 'UTF-8'),
+                'coordinates' => "{$planetrow['galaxy']}:{$planetrow['system']}:{$planetrow['planet']}",
+            ]),
+            'rule_index' => Language::format($lang['stock_rule_index'], [
+                'minimum' => StockExchange::formatRate(StockExchange::MIN_RATE, $point),
+                'maximum' => StockExchange::formatRate(StockExchange::MAX_RATE, $point),
+            ]),
+            'rule_accounts' => Language::format($lang['stock_rule_accounts'], ['maximum' => $max]),
             'available' => $available,
             'can_deposit' => $enabled && $isPlanet && $canOpen,
             'is_moon' => !$isPlanet,
@@ -387,7 +389,14 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
             'enabled' => Features::enabled('commanders'), 'can_recruit' => $alive < FleetCommanders::max(),
             'cost_metal' => Format::number($cost['metal']), 'cost_crystal' => Format::number($cost['crystal']),
             'cost_deuterium' => Format::number($cost['deuterium']),
-            'rules' => sprintf($lang['cmd_rules'], FleetCommanders::bonusPerPoint('attack'), FleetCommanders::bonusPerPoint('speed'), FleetCommanders::bonusPerPoint('fuel'), FleetCommanders::maxPoints(), FleetCommanders::maxLevel(), Features::int('cmd_capture_chance')),
+            'rules' => Language::format($lang['cmd_rules'], [
+                'attack' => FleetCommanders::bonusPerPoint('attack'),
+                'speed' => FleetCommanders::bonusPerPoint('speed'),
+                'fuel' => FleetCommanders::bonusPerPoint('fuel'),
+                'maxPoints' => FleetCommanders::maxPoints(),
+                'maxLevel' => FleetCommanders::maxLevel(),
+                'captureChance' => Features::int('cmd_capture_chance'),
+            ]),
             'result' => $result === '' ? '' : $lang['cmd_result_' . $result],
             'result_ok' => in_array($result, ['recruited', 'trained', 'dismissed', 'ransomed'], true), 'prisoners' => $prisoners,
             'has_prisoners' => $prisoners !== [],
@@ -424,8 +433,8 @@ final class EconomyController implements \Xmke\Xnova\Http\Controller
     {
         global $lang;
         return match ($commander['status']) {
-            'assigned' => sprintf($lang['cmd_status_assigned'], $destinations[(int) $commander['fleet_id']] ?? '?'),
-            'captured' => sprintf($lang['cmd_status_captured'], date('d/m/Y H:i', (int) $commander['captured_at'] + FleetCommanders::captivity())),
+            'assigned' => Language::format($lang['cmd_status_assigned'], ['destination' => $destinations[(int) $commander['fleet_id']] ?? '?']),
+            'captured' => Language::format($lang['cmd_status_captured'], ['endDate' => date('d/m/Y H:i', (int) $commander['captured_at'] + FleetCommanders::captivity())]),
             default => $lang['cmd_status_idle'],
         };
     }

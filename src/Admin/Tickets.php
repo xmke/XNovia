@@ -82,6 +82,6 @@ final class Tickets
         $strings = Language::strings($language, ['support']);
         $link = \Xmke\Xnova\View\Template::render('support_ticket_link', ['id' => $ticketId, 'subject' => $subject]);
         Mailbox::send($userId, 0, time(), 97, (string) ($strings['support_notify_from'] ?? 'Support'), (string) ($strings['support_notify_subject'] ?? 'Support'),
-            sprintf((string) ($strings['support_notify_text'] ?? '%s'), $link));
+            Language::format((string) ($strings['support_notify_text'] ?? '{link}'), ['link' => $link], Language::resolve($language)));
     }
 }

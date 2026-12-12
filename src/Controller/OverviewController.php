@@ -110,7 +110,10 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                 $events[$impactTime] = Template::render('overview_missile', [
                     'record' => $missileRecord,
                     'impact' => gmdate('H:i:s', $impactTime + 3600),
-                    'attack' => sprintf($lang['ov_missile_attack'], (int) $fleet['fleet_array'], Html::escape($fleet['origin_name'] ?? '')),
+                    'attack' => Language::format($lang['ov_missile_attack'], [
+                        'missiles' => (int) $fleet['fleet_array'],
+                        'origin' => Html::escape($fleet['origin_name'] ?? ''),
+                    ]),
                     'arrive' => $lang['ov_missiles_arrive'],
                     'target_name' => $fleet['target_name'] ?? '',
                     'from_galaxy' => $fleet['fleet_start_galaxy'], 'from_system' => $fleet['fleet_start_system'], 'from_planet' => $fleet['fleet_start_planet'],

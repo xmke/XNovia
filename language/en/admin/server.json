@@ -1,0 +1,7 @@
+{
+  "server_information": "Server information",
+  "serverip": "Server IP address",
+  "server_software": "Server software",
+  "server_system": " Server operating system",
+  "php_version": "PHP version"
+}

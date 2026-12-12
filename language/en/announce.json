@@ -1,0 +1,21 @@
+{
+  "add_announce": "Add an trade",
+  "metal": "Metal",
+  "crystal": "Crystal",
+  "deuterium": "Deuterium",
+  "Resources_to_be_sold": "Resources to be sold",
+  "Desired_resources": "Wanted resources",
+  "send": "Send",
+  "Your_announce_was_recorded": "Your trade was sent successfully",
+  "return_to_announce": "Return to trade",
+  "Classifieds": "Published trade",
+  "Action": "Action",
+  "Galaxy": "Galaxy",
+  "Solar_system": "Solar system",
+  "Infos_of_delivery": "trader information",
+  "Salesman": "User",
+  "Delete": "Delete",
+  "announce_status": "Announce status",
+  "Your_announce_not_recorded": "Your trade was not sent",
+  "Your_announce_was_deleted": "Your trade was successfully deleted"
+}

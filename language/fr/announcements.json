@@ -1,0 +1,8 @@
+{
+  "news_maintenance_planned": "Maintenance prévue le {startDate}.",
+  "news_maintenance_until": "Fin estimée le {endDate}.",
+  "news_event": "Événement en cours",
+  "news_event_production": "Production des mines ×{factor} jusqu'au {endDate}.",
+  "news_event_fleet": "Vitesse des flottes ×{factor} jusqu'au {endDate}.",
+  "news_event_build": "Vitesse de construction et de recherche ×{factor} jusqu'au {endDate}."
+}

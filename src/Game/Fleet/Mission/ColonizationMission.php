@@ -2,6 +2,7 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Fleet\FleetArrival;
 use Xmke\Xnova\Game\Mailbox;
@@ -23,7 +24,11 @@ final class ColonizationMission implements FleetMission
             return;
         }
         $report = static fn (string $text, $time) => Mailbox::send($FleetRow['fleet_owner'], 1, $time, 0, $lang['sys_colo_mess_from'], $lang['sys_colo_mess_report'],
-            $lang['sys_colo_arrival'] . sprintf($lang['sys_adress_planet'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']) . $text);
+            $lang['sys_colo_arrival'] . Language::format($lang['sys_adress_planet'], [
+                'galaxy' => $FleetRow['fleet_end_galaxy'],
+                'system' => $FleetRow['fleet_end_system'],
+                'planet' => $FleetRow['fleet_end_planet'],
+            ]) . $text);
         $sendBack = static fn () => Database::query('UPDATE {{table}} SET `fleet_mess` = \'1\' WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
         $iGalaxyPlace = Database::fetch('SELECT count(*) FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ?;', 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
         if ($iGalaxyPlace[0] != 0) {

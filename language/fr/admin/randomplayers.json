@@ -1,0 +1,16 @@
+{
+  "rnd_title": "Joueurs aléatoires",
+  "rnd_form": "Générer des joueurs",
+  "rnd_count": "Nombre de joueurs",
+  "rnd_profile": "Profil des joueurs",
+  "rnd_profile_veteran": "Joueurs très expérimentés",
+  "rnd_profile_casual": "Joueurs occasionnels",
+  "rnd_profile_newcomer": "Nouveaux joueurs",
+  "rnd_profile_random": "Aléatoire",
+  "rnd_help": "Chaque joueur reçoit des planètes aléatoires (noms, bâtiments, ressources, vaisseaux et défenses) et des technologies aléatoires, cohérentes avec l'arbre technologique. Ces comptes ne peuvent pas se connecter.",
+  "rnd_submit": "Générer",
+  "rnd_bad_count": "Choisissez entre 1 et {maximum} joueurs.",
+  "rnd_done": "{players} joueur(s) créé(s) ({profile}) en {seconds} s.",
+  "rnd_universe_full": "L'univers n'a plus d'emplacement de planète libre.",
+  "rnd_update_stats": "Mettez à jour les statistiques pour classer les nouveaux joueurs."
+}

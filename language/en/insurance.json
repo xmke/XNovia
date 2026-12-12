@@ -1,0 +1,13 @@
+{
+  "ins_company": "Orion Mutual Insurance",
+  "ins_title": "Fleet insurance",
+  "ins_subscribe": "Insure the fleet: {coverage} % of the ships destroyed in combat refunded",
+  "ins_premium": "Premium ({rate} of the ships' cost): {metal} metal, {crystal} crystal, {deuterium} deuterium",
+  "ins_factors": "Loss history ×{history}, target score ×{target}. Paid at departure, never refunded.",
+  "ins_paid": "Premium paid: {metal} metal, {crystal} crystal, {deuterium} deuterium",
+  "ins_no_funds": "Not enough resources on the planet to pay the insurance premium as well.",
+  "ins_insured": "[insured]",
+  "ins_insured_title": "Part of the ships destroyed in combat will be refunded",
+  "ins_claim_subject": "Insurance claim settled",
+  "ins_claim_message": "Commander, our assessors have examined the combat at [{coordinates}]. Ships destroyed: {ships}.<br>As provided by your policy, {coverage} % of their cost has been delivered to your planet: <b>{metal}</b> metal, <b>{crystal}</b> crystal, <b>{deuterium}</b> deuterium.<br><i>Orion Mutual Insurance &mdash; covering the void since the first jump</i>"
+}

@@ -1,0 +1,15 @@
+{
+  "imperium_vision": "Visione dell'impero",
+  "name": "Nome",
+  "coordinates": "Coordinate",
+  "fields": "Spazi",
+  "resources": "Risorse",
+  "metal": "Metallo",
+  "crystal": "Cristallo",
+  "deuterium": "Deuterio",
+  "energy": "Energia",
+  "buildings": "Strutture",
+  "investigation": "Ricerca",
+  "ships": "Flotta",
+  "defense": "Difese"
+}

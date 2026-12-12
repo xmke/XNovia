@@ -6,7 +6,7 @@
 |---|---|
 | Operating system | Linux or Windows |
 | PHP | 8.5.13 or a later 8.5 patch release (`composer.json` requires `~8.5.13`) |
-| PHP extensions | `pdo`, `pdo_mysql`, `mbstring`, `json`, `bcmath`, `gd` (banner image) |
+| PHP extensions | `pdo`, `pdo_mysql`, `mbstring`, `json`, `bcmath`, `gd` (banner image), `intl` (ICU translations) |
 | Password hashing | PHP built with Argon2id support (`password_hash(..., PASSWORD_ARGON2ID)`) |
 | Database | MySQL 8.0+ or MariaDB 10.6+ (tested: MySQL 8.0, 8.4; MariaDB 10.6, 11.4), `utf8mb4` |
 | Web server | Apache 2.4 with `mod_rewrite`, or nginx with PHP-FPM |
@@ -18,8 +18,14 @@ Check the PHP side with:
 ```
 php -v
 php -m
+php --ri intl
 php -r "var_dump(defined('PASSWORD_ARGON2ID'));"
 ```
+
+On Debian-based hosts, install the `php-intl` package for the PHP version used by the game.
+On Windows/XAMPP, enable `extension=intl` in the active `php.ini`. Verify it for CLI and the web
+SAPI, then restart Apache or PHP-FPM so web requests use the extension. The Apache and PHP-FPM
+Docker images include it.
 
 ## Database account
 

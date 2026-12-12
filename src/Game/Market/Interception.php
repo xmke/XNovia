@@ -174,11 +174,25 @@ final class Interception
         global $lang;
         Language::load('market');
         $place = "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}";
-        $attacker = sprintf($lang['sys_attack_attacker_pos'] ?? '%s (%s:%s:%s)', Html::escape((string) ($owner['username'] ?? '')), $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet']);
-        $defender = sprintf($lang['sys_attack_defender_pos'] ?? '%s (%s:%s:%s)', $lang['mkt_company'], $fleet['fleet_end_galaxy'], $fleet['fleet_end_system'], $fleet['fleet_end_planet']);
-        $outcome = sprintf($lang['mkt_intercept_result'], Format::number($spilled), Format::number($loot), $lang[ucfirst($resource)] ?? $resource);
+        $attacker = Language::format($lang['sys_attack_attacker_pos'] ?? '{name} ({galaxy}:{system}:{planet})', [
+            'name' => Html::escape((string) ($owner['username'] ?? '')),
+            'galaxy' => $fleet['fleet_start_galaxy'],
+            'system' => $fleet['fleet_start_system'],
+            'planet' => $fleet['fleet_start_planet'],
+        ]);
+        $defender = Language::format($lang['sys_attack_defender_pos'] ?? '{name} ({galaxy}:{system}:{planet})', [
+            'name' => $lang['mkt_company'],
+            'galaxy' => $fleet['fleet_end_galaxy'],
+            'system' => $fleet['fleet_end_system'],
+            'planet' => $fleet['fleet_end_planet'],
+        ]);
+        $outcome = Language::format($lang['mkt_intercept_result'], [
+            'spilled' => Format::number($spilled),
+            'recovered' => Format::number($loot),
+            'resource' => $lang[ucfirst($resource)] ?? $resource,
+        ]);
         $report = \Xmke\Xnova\View\Template::render('interception_report', [
-            'title' => sprintf($lang['mkt_intercept_title'], $place, date('r', $time)),
+            'title' => Language::format($lang['mkt_intercept_title'], ['coordinates' => $place, 'date' => date('r', $time)]),
             'rounds' => (new CombatReport($result, $attacker, $defender))->rounds(), 'result' => $outcome,
         ]);
         $rid = md5($report . $fleet['fleet_id']);
@@ -186,7 +200,10 @@ final class Interception
             'INSERT INTO {{table}} SET universe_id = {{universe}}, `time` = ?, id_owner1 = ?, id_owner2 = ?, rid = ?, attacker_destroyed = ?, report = ?',
             'combat_reports', [$time, (int) $fleet['fleet_owner'], (int) $fleet['fleet_target_owner'], $rid, (int) (array_sum($result->attackerSurvivors) === 0), addslashes($report)]
         );
-        $summary = \Xmke\Xnova\View\Template::render('interception_summary', ['rid' => $rid, 'title' => sprintf($lang['mkt_intercept_title'], $place, date('d/m H:i:s', $time)), 'result' => $outcome]);
+        $summary = \Xmke\Xnova\View\Template::render('interception_summary', ['rid' => $rid, 'title' => Language::format($lang['mkt_intercept_title'], [
+            'coordinates' => $place,
+            'date' => date('d/m H:i:s', $time),
+        ]), 'result' => $outcome]);
         Mailbox::send((int) $fleet['fleet_owner'], 0, $time, 3, $lang['mkt_company'], $lang['mkt_intercept_subject'], $summary);
     }
 }

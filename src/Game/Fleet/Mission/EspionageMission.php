@@ -2,6 +2,7 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Score\ScoreChange;
 use PDO;
@@ -74,7 +75,7 @@ final class EspionageMission implements FleetMission
     	$MessageEnd    = Template::render('spy_report_footer', [
     		'galaxy' => (int) $FleetRow['fleet_end_galaxy'], 'system' => (int) $FleetRow['fleet_end_system'],
     		'planet' => (int) $FleetRow['fleet_end_planet'], 'type' => (int) $FleetRow['fleet_end_type'], 'mission' => $lang['type_mission'][1],
-    		'destroyed' => $ProbesLost, 'text' => $ProbesLost ? $lang['sys_mess_spy_destroyed'] : sprintf($lang['sys_mess_spy_lostproba'], $TargetChances),
+            'destroyed' => $ProbesLost, 'text' => $ProbesLost ? $lang['sys_mess_spy_destroyed'] : Language::format($lang['sys_mess_spy_lostproba'], ['chance' => (int) $TargetChances]),
     	]);
     	// Report depth depends on the probe count and the espionage technology gap.
     	$CurrentSpyLvl = (int) $CurrentUser['spy_tech'];

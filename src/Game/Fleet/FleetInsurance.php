@@ -203,13 +203,14 @@ final class FleetInsurance
         foreach ($lost as $ship => $count) {
             $ships[] = Format::number($count) . ' ' . ($lang['tech'][$ship] ?? (string) $ship);
         }
-        Mailbox::send($userId, 0, $time, 3, $lang['ins_company'], $lang['ins_claim_subject'], sprintf(
-            $lang['ins_claim_message'],
-            "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}",
-            implode(', ', $ships),
-            self::coverage(),
-            Format::number($payout['metal']), Format::number($payout['crystal']), Format::number($payout['deuterium'])
-        ));
+        Mailbox::send($userId, 0, $time, 3, $lang['ins_company'], $lang['ins_claim_subject'], Language::format($lang['ins_claim_message'], [
+            'coordinates' => "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}",
+            'ships' => implode(', ', $ships),
+            'coverage' => self::coverage(),
+            'metal' => Format::number($payout['metal']),
+            'crystal' => Format::number($payout['crystal']),
+            'deuterium' => Format::number($payout['deuterium']),
+        ]));
         return $payout;
     }
 

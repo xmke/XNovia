@@ -398,8 +398,8 @@ final class StockExchange
                 $rows[] = ['name' => $line['name'], 'coordinates' => $line['coordinates'], 'amounts' => $amounts];
             }
             $text = \Xmke\Xnova\View\Template::render('stock_statement', [
-                'intro' => sprintf($lang['stock_statement_intro'], $paid),
-                'outro' => sprintf($lang['stock_statement_outro'], self::formatRate($nextRate, $point) . ' %'), 'planets' => $rows,
+                'intro' => Language::format($lang['stock_statement_intro'], ['rate' => $paid], $code),
+                'outro' => Language::format($lang['stock_statement_outro'], ['rate' => self::formatRate($nextRate, $point) . ' %'], $code), 'planets' => $rows,
                 'totals' => array_map(static fn (string $resource): string => Format::number($total[$resource]), self::RESOURCES),
             ] + array_intersect_key($lang, array_flip(['stock_planet', 'Metal', 'Crystal', 'Deuterium', 'stock_total'])));
             Mailbox::send($owner, 0, $now, self::MESSAGE_TYPE, $lang['stock_name'], $lang['stock_statement_subject'], $text);

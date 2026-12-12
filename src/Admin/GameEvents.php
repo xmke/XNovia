@@ -63,7 +63,10 @@ final class GameEvents
         Language::load('announcements');
         $items = [];
         foreach ($events as $event) {
-            $text = sprintf($lang['news_event_' . $event['type']] ?? '%s', rtrim(rtrim(number_format((float) $event['factor'], 2, ',', ''), '0'), ','), date('d/m/Y H:i', (int) $event['ends_at']));
+            $text = Language::format($lang['news_event_' . $event['type']] ?? '{factor}', [
+                'factor' => rtrim(rtrim(number_format((float) $event['factor'], 2, ',', ''), '0'), ','),
+                'endDate' => date('d/m/Y H:i', (int) $event['ends_at']),
+            ]);
             $items[] = ['level' => 'event', 'title' => (string) ($event['title'] !== '' ? $event['title'] : ($lang['news_event'] ?? '')), 'title_br' => true, 'lines' => [['text' => $text, 'br' => false]]];
         }
         return \Xmke\Xnova\View\Template::render('news_items', ['items' => $items]);

@@ -44,7 +44,7 @@ final class MarketTest extends TestCase
     private static function strings(string $language): array
     {
         $lang = [];
-        include dirname(__DIR__, 2) . "/language/{$language}/market.mo";
+        $lang = \Xmke\Xnova\Common\Language::strings($language, ['market']);
         return $lang;
     }
 }

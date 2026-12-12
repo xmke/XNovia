@@ -172,7 +172,7 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
             }
         }
         StaffLog::record('cache', StaffLog::TARGET_UNIVERSE, 0, '', $deleted . ' files');
-        Page::adminMessage(sprintf($lang['adm_cache_done'], $deleted), $lang['adm_done'], 'lime');
+        Page::adminMessage(Language::format($lang['adm_cache_done'], ['files' => (int) $deleted]), $lang['adm_done'], 'lime');
     }
 
     /** Empties the shipyard queues holding more units than a row may. */
@@ -242,12 +242,16 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
             $count = (int) ($_POST['count'] ?? 0);
             $profile = PlayerProfile::fromSlider((int) ($_POST['profile'] ?? -1));
             if ($count < 1 || $count > RandomPlayerGenerator::MAX_PER_RUN) {
-                Page::adminMessage(sprintf($lang['rnd_bad_count'], RandomPlayerGenerator::MAX_PER_RUN), $lang['rnd_title']);
+                Page::adminMessage(Language::format($lang['rnd_bad_count'], ['maximum' => RandomPlayerGenerator::MAX_PER_RUN]), $lang['rnd_title']);
             }
             set_time_limit(0);
             $started = microtime(true);
             $created = (new RandomPlayerGenerator())->generate($count, $profile);
-            $lines = [sprintf($lang['rnd_done'], $created, $lang['rnd_profile_' . $profile->value], microtime(true) - $started)];
+            $lines = [Language::format($lang['rnd_done'], [
+                'players' => (int) $created,
+                'profile' => $lang['rnd_profile_' . $profile->value],
+                'seconds' => number_format(microtime(true) - $started, 1, '.', ''),
+            ])];
             if ($created < $count) {
                 $lines[] = $lang['rnd_universe_full'];
             }
@@ -292,6 +296,6 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
             $players = Scoreboard::recalculateAll();
         }
         StaffLog::record('statbuilder', StaffLog::TARGET_UNIVERSE, 0, '', $players . ' players');
-        Page::adminMessage(sprintf($lang['adm_stat_done'], $players), $lang['adm_stat_title'], 'lime');
+        Page::adminMessage(Language::format($lang['adm_stat_done'], ['players' => (int) $players]), $lang['adm_stat_title'], 'lime');
     }
 }

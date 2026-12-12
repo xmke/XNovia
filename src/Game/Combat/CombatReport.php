@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game\Combat;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Format;
@@ -30,15 +31,23 @@ final readonly class CombatReport
                     $this->side($this->defenderHeading, $this->result->defenderTechnology, $round->defenderUnits),
                 ],
                 'fire' => $round->isFinal() ? false : [
-                    'attack' => sprintf($lang['sys_attack_attack_wave'], Format::number($round->attackerFire->shots), Format::number(floor($round->attackerFire->damage)), Format::number(floor($round->attackerFire->absorbed))),
-                    'defend' => sprintf($lang['sys_attack_defend_wave'], Format::number($round->defenderFire->shots), Format::number(floor($round->defenderFire->damage)), Format::number(floor($round->defenderFire->absorbed))),
+                    'attack' => Language::format($lang['sys_attack_attack_wave'], [
+                        'shots' => Format::number($round->attackerFire->shots),
+                        'damage' => Format::number(floor($round->attackerFire->damage)),
+                        'absorbed' => Format::number(floor($round->attackerFire->absorbed)),
+                    ]),
+                    'defend' => Language::format($lang['sys_attack_defend_wave'], [
+                        'shots' => Format::number($round->defenderFire->shots),
+                        'damage' => Format::number(floor($round->defenderFire->damage)),
+                        'absorbed' => Format::number(floor($round->defenderFire->absorbed)),
+                    ]),
                 ],
             ];
         }
         return Template::render('combat_report_rounds', [
             'rounds' => $rounds,
             'repaired' => $this->result->repairedDefenses === [] ? false
-                : sprintf($lang['sys_defense_repaired'], Format::number(array_sum($this->result->repairedDefenses))),
+                : Language::format($lang['sys_defense_repaired'], ['defences' => Format::number(array_sum($this->result->repairedDefenses))]),
             'sys_destroyed' => $lang['sys_destroyed'],
         ]);
     }
@@ -93,7 +102,11 @@ final readonly class CombatReport
         }
         return [
             'heading' => $heading,
-            'technologies' => sprintf($lang['sys_attack_techologies'], $tech->weapons * 10, $tech->shielding * 10, $tech->armour * 10),
+            'technologies' => Language::format($lang['sys_attack_techologies'], [
+                'weapons' => (int) ($tech->weapons * 10),
+                'shields' => (int) ($tech->shielding * 10),
+                'armour' => (int) ($tech->armour * 10),
+            ]),
             'rows' => $rows,
         ];
     }

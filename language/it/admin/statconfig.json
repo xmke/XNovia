@@ -1,0 +1,8 @@
+{
+  "adm_delay_actu_stats": "Durata del trattamento:",
+  "adm_mem_start": "Memoria consumata presto :",
+  "adm_peak_mem": "Picco di memoria:",
+  "adm_mem_finish": "Memoria consumata alla fine :",
+  "adm_units": "Ko",
+  "adm_new_line": "<br />"
+}

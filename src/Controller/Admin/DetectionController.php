@@ -49,7 +49,7 @@ final class DetectionController implements \Xmke\Xnova\Http\Controller
             'fleets' => $this->bigFleets(),
         };
 
-        $this->tabbed('admin/anomalies', 'gm_anom_tab_', self::ANOMALY_TABS, $tab, sprintf($lang['gm_anom_explain_' . $tab], self::RAIDS_LIMIT) . ($note !== '' ? ' ' . $note : ''), [1, 3, 7], $days, $headers, $rows, $lang['adm_anomalies']);
+        $this->tabbed('admin/anomalies', 'gm_anom_tab_', self::ANOMALY_TABS, $tab, Language::format($lang['gm_anom_explain_' . $tab], ['raidLimit' => self::RAIDS_LIMIT]) . ($note !== '' ? ' ' . $note : ''), [1, 3, 7], $days, $headers, $rows, $lang['adm_anomalies']);
     }
 
     /** Biggest gains of points since the snapshot taken $days days ago (or the oldest one after). */
@@ -63,7 +63,7 @@ final class DetectionController implements \Xmke\Xnova\Http\Controller
         $note = '';
         if ($reference === 0) {
             $reference = (int) Database::fetchColumn('SELECT COALESCE(MIN(taken_at), 0) FROM {{table}} WHERE universe_id = {{universe}}', 'points_history');
-            $note = $reference > 0 ? sprintf($lang['gm_anom_points_since'], GmView::date($reference)) : $lang['gm_anom_points_none'];
+            $note = $reference > 0 ? Language::format($lang['gm_anom_points_since'], ['referenceDate' => GmView::date($reference)]) : $lang['gm_anom_points_none'];
         }
         // Median gain: a gain is flagged when it is far above the usual one.
         $rows = Database::fetchAll(
@@ -158,7 +158,7 @@ final class DetectionController implements \Xmke\Xnova\Http\Controller
                 GmView::date((int) $fleet['fleet_start_time']),
             ];
         }
-        return [['ID', $lang['gm_sanction_player'], $lang['gm_mission'], $lang['gm_to'], $lang['gm_ships'], $lang['gm_anom_value'], $lang['gm_anom_vs_median'], $lang['gm_arrival']], $cells, $fleets === [] ? '' : sprintf($lang['gm_anom_fleets_median'], Format::number($median))];
+        return [['ID', $lang['gm_sanction_player'], $lang['gm_mission'], $lang['gm_to'], $lang['gm_ships'], $lang['gm_anom_value'], $lang['gm_anom_vs_median'], $lang['gm_arrival']], $cells, $fleets === [] ? '' : Language::format($lang['gm_anom_fleets_median'], ['median' => Format::number($median)])];
     }
 
     /**

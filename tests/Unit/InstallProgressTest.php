@@ -26,11 +26,11 @@ final class InstallProgressTest extends TestCase
     public function testStepsReportTheirResultOnceEvenWhenNested(): void
     {
         $events = [];
-        $progress = new Progress(['outer' => 'Outer %s', 'inner' => 'Inner'], static function (array $event) use (&$events): void {
+        $progress = new Progress(['outer' => 'Outer {detail}', 'inner' => 'Inner'], static function (array $event) use (&$events): void {
             $events[] = $event;
         });
         $progress->section('Heading');
-        self::assertSame(3, $progress->step('outer', ['x'], static fn (): int => $progress->step('inner', [], static fn (): int => 3)));
+        self::assertSame(3, $progress->step('outer', ['detail' => 'x'], static fn (): int => $progress->step('inner', [], static fn (): int => 3)));
         $progress->step('hidden', [], static fn (): null => null);
         try {
             $progress->step('inner', [], static fn () => throw new RuntimeException('no'));

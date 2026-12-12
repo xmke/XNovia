@@ -18,7 +18,7 @@ final class SensitiveFilesTest extends TestCase
         foreach ([
             '/.env', '/.git/config', '/.github/workflows/docker-publish.yml', '/config/config.php', '/composer.json',
             '/composer.lock', '/vendor/autoload.php', '/src/Core/Database.php', '/includes/constants.php',
-            '/templates/OpenGame/layout.tpl', '/language/en/system.mo', '/cache/config.json', '/backups/x.sql.gz',
+            '/templates/OpenGame/layout.tpl', '/language/en/system.json', '/cache/config.json', '/backups/x.sql.gz',
             '/tests/bootstrap.php', '/phpunit.xml.dist', '/Dockerfile', '/compose.yaml', '/compose.nginx.yaml',
             '/docker/php.ini', '/help/tech/security.md', '/README.md', '/VERSION', '/LICENCE', '/logs/error.log',
             '/index.php.bak', '/index.php~', '/dump.sql',

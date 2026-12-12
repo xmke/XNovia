@@ -1,0 +1,5 @@
+{
+  "restore_notify_from": "Team",
+  "restore_notify_subject": "Navi restituite",
+  "restore_notify_text": "In seguito a un problema tecnico durante il combattimento del {date}, il team ti ha restituito le navi perse su {planet}: {ships}."
+}

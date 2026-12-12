@@ -1,0 +1,329 @@
+{
+  "nfo_page_title": "Information",
+  "nfo_title_head": "Information regarding",
+  "nfo_name": "Name",
+  "nfo_destroy": "Destroy",
+  "nfo_level": "Level",
+  "nfo_range": "Phalanx range",
+  "nfo_used_energy": "Consumption of Energy",
+  "nfo_used_deuter": "Consumption of Deuterium",
+  "nfo_prod_energy": "Production of Energy",
+  "nfo_difference": "Difference",
+  "nfo_prod_p_hour": "Production/hour",
+  "nfo_needed": "Nessecary",
+  "nfo_dest_durati": "Time until Destruction",
+  "nfo_struct_pt": "Structure",
+  "nfo_shielf_pt": "Shield Power",
+  "nfo_attack_pt": "Attack Power",
+  "nfo_rf_again": "Rapidfire against",
+  "nfo_rf_from": "Rapidfire from",
+  "nfo_capacity": "Cargo Capacity",
+  "nfo_units": "Units",
+  "nfo_base_speed": "Base Speed",
+  "nfo_consumption": "Fuel Consumption (Deuterium)",
+  "gate_start_moon": "Moon Departure",
+  "gate_dest_moon": "Destination moon:",
+  "gate_use_gate": "Use the Jump Gate",
+  "gate_ship_sel": "Selection of ship's",
+  "gate_ship_dispo": "available",
+  "gate_jump_btn": "Jump",
+  "gate_jump_done": "The jump was finished.  Next jump ready in: ",
+  "gate_wait_dest": "Please wait while the jump gate charges.  Next jump ready in: ",
+  "gate_no_dest_g": "There is no jump gate on planet that you want to jump to.",
+  "gate_wait_star": "Shipment of energy has not arrived at the jumpgate : ",
+  "gate_wait_data": "Error, there is no data for the jump!",
+  "info": {
+    "1": {
+      "name": "Metal Mine",
+      "description": "\t\nThe metal used in building construction, the raw material is the cheapest but it is indispensable. Its production uses little energy."
+    },
+    "2": {
+      "name": "Crystal Mine",
+      "description": "All construction requires crystal, its extraction requires great energy. Its production is interdependent with the metal."
+    },
+    "3": {
+      "name": "Deuterium Synthesizer",
+      "description": "Deuterium is the fuel for ships. It has great economic value, its production generates profits that serve the research it provides for."
+    },
+    "4": {
+      "name": "Solar Power",
+      "description": "Solar radiation is converted into energy. Thermal power plants are the main producers of electricity for operation of the industry."
+    },
+    "12": {
+      "name": "Fusion Power Plant",
+      "description": "The higher the level of your plant, the more you produce energy. Attention your fusion power planet will consume dueterium!"
+    },
+    "14": {
+      "name": "Robotics Factory",
+      "description": "The development of this building will improve the speed of construction of buildings, ships, defense and research."
+    },
+    "15": {
+      "name": "Nanite Factory",
+      "description": "Improved twice as powerful robot that divides in half the time of construction of buildings and ships at each level."
+    },
+    "21": {
+      "name": "Shipyard",
+      "description": "Investiment in the shipyard will give you more ship's and defence and also reduce build time for current one's."
+    },
+    "22": {
+      "name": "Metal Storage",
+      "description": "Investing in the metal storage tank will allow for more stored metal and your tanks will not be over loaded and hault production of resource's."
+    },
+    "23": {
+      "name": "Crystal Storage",
+      "description": "Investing in the crystal storage tank will allow for more stored crystal and your tanks will not be over loaded and hault production of resource's."
+    },
+    "24": {
+      "name": "Deuterium Tank",
+      "description": "Investing in the deuterium tank will allow for more stored deuterium and you tanks will not be over loaded and hault production of resource's."
+    },
+    "31": {
+      "name": "Research Center",
+      "description": "The research center is needed to develop new technologies. By constructing the upper levels of the building you accelerate time to build your technology."
+    },
+    "33": {
+      "name": "Terraformer",
+      "description": "The continued development of the planets has rapidly raised the issue of limited living space. The construction methods and groundwater surface proved insufficient. A small group of physicists and engineers energy technology Nanite finally found the solution: terraforming. <br> Terraformer can make it habitable whole countries or even continents using huge amounts of energy. Nanite of specially developed, ensuring consistent quality of the soil, are produced continuously in this building. <br> Once built, the Terraformer can not be destroyed."
+    },
+    "34": {
+      "name": "Alliance Depot",
+      "description": "The supply depot parking permits extended fleet of other alliance members or fleet members to your friends list to enhance the defense of a planet. The fleets remain in orbit and receive the necessary fuel. Each level of deposit can deliver 10,000 units of deuterium with additional ships in orbit."
+    },
+    "41": {
+      "name": "Lunar Base",
+      "description": "A moon with no atmosphere, a lunar base is needed to begin colonization. This creates an atmosphere and artificial gravity and keeps the atmosphere at a temperature bearable. A larger base increases the surface area covered by the biosphere. For each level of lunar base, three fields can be exploited to the maximum size of the moon. <br> Once built, the lunar base can not be destroyed."
+    },
+    "42": {
+      "name": "Sensor Phalanx",
+      "description": "Sensors of high definition scan the full spectrum of frequencies of all the radiation reaching the phalanx. The high-performance computers combine tiny energy fluctuations and thereby gain information about the movement of vessels on distant planets. This scanner requires energy as deuterium."
+    },
+    "43": {
+      "name": "Jump Gate",
+      "description": "The Jump Gate are huge emitters to carry ships through the galaxy without loss of time. This tranmission requires high technology and an enormous amount of energy."
+    },
+    "44": {
+      "name": "Missle Silo's",
+      "description": "Missle Silo is used to store missle's. Each silo can hold ten Anti-ballistic Missle's or five Inplentary Missle's."
+    },
+    "106": {
+      "name": "Espoinage Technology",
+      "description": "The technology of espionage focuses primarily on the comprehensive review of new sensors more efficient. This technique is more developed, more players may have information on what is happening in its environment. To the polls, the difference between the own level of intelligence and level opponent is crucial. A technical espionage higher allows more information in his report but also to have a lower probability of being discovered spying. By sending a large amount of probes, it increases the chance to discover the details but also the danger of being discovered. The technique also improves the intelligence of the fleets enemy observation. Only the level of intelligence is crucial. At level 2, the display of an attack includes the number of vessels attackers. Level 4 can see the type of vessels attackers and the total number of vessels, the level 8 the number of ships of each type. This technology is essential for the stiffness, because it allows us to see if the victim is given the means to defend the attack. It is best to develop this technology from the beginning, just after the detection of smaller carriers."
+    },
+    "108": {
+      "name": "Computer Techonology",
+      "description": "The technology allows computers to develop your IT infrastructure, systems become more effective and efficient. The speed and computing performance increase, thereby affording control over both fleets. Each level of computer technology increases the number of total fleet orders. A greater number of fleets allows you to raid more and therefore gain more resources. Naturally this technology serves as the merchants, they can handle more merchant fleets. Therefore it is recommended to further develop this technology throughout the course of the game"
+    },
+    "109": {
+      "name": "Weapon Techonology",
+      "description": "The weapons technology focuses primarily on the development of weapons systems already exist. The main aim is to supply systems with more energy and focus it. This makes the weapon systems more efficient and more destructive. Each level of weapons technology increases the power of weapons units per 10% of the baseline. The weapons technology is important to keep its units competitive in the long term. An ongoing development is recommended."
+    },
+    "110": {
+      "name": "Shielding Techonology",
+      "description": "The shield technology focuses primarily on developing new opportunities to supply shields with energy and can therefore make them more efficient and resilient. Each level increases the efficiency of shields for every 10%."
+    },
+    "111": {
+      "name": "Armor Techonology",
+      "description": "Special alloys make spacecraft more resistant. Once a powerful alloy is developed, the molecular structure of the vessels is transformed by radiation and developed with the best alloy. The effectiveness of the protection increases to 10% level achieved."
+    },
+    "113": {
+      "name": "Energy Techonology",
+      "description": "The energy technology focuses primarily on the development of networks and energy storage. Such a well-developed technology can store more energy and more efficient transportation."
+    },
+    "114": {
+      "name": "Hyperspace Techonologu",
+      "description": "The integration of the 4th and 5th dimension allows the development of a new type of propulsion more powerful and effective."
+    },
+    "115": {
+      "name": "Combustion Drive",
+      "description": "The combustion engines operate by the principle approved of the reaction. Of matter at very high temperature is delayed and propels the ship in the opposite direction. The scope of these reactors is rather limited, but they are cheap, reliable and need little maintenance. In addition they require less space and are thus often on small vessels. The development of these reactors makes the ships faster but each level only increases speed by 10%. As the internal combustion engine are the basis of astronautics, it is best to develop them as soon as possible. After it is very important to improve for the carrier type vessels and recyclers faster."
+    },
+    "117": {
+      "name": "Impulse Drive",
+      "description": "The reactor pulse is based on the reaction principle saying that most of the mass of the radius is gained as a byproduct of the fusion of atoms used to produce energy required. The extra mass can be initiated."
+    },
+    "118": {
+      "name": "Hyperspace Drive",
+      "description": "In a spatial and temporal distortion in the environment of spacecraft, space is compressed which can travel long distances in a short time. A hyperspace propulsion highly developed allows to compress the space even more, which increases the speed of vessels of 30% per level. Requires: Hyperspace Technology (Level 3) Research Laboratory (Level 7)"
+    },
+    "120": {
+      "name": "Laser Techonology",
+      "description": "The Laser (Light Capacity) creates a rich and intense beam energy of coherent light. These facilities are used in many areas, p. e. optical computers, laser weapons that can destroy the protection of a ship without problems and others. Laser technology is an important basis for developing other technologies for weapons. Requires: Research Lab (Level 1) Energy Technology (Level 2)"
+    },
+    "121": {
+      "name": "Ion Techonology",
+      "description": "Death Ray consists of accelerated ions. By touching an object, it causes serious damage."
+    },
+    "122": {
+      "name": "Plasma Techonology",
+      "description": "A ray of evolving technology ions with devastating power."
+    },
+    "123": {
+      "name": "Intergalatic Research Network",
+      "description": "Researchers from several planets use this network to communicate. <br> Laboratory is added to the network for each search level. The most developed laboratories will be interconnected."
+    },
+    "124": {
+      "name": "Expedition Techonology",
+      "description": "Technology shipment contains various scanning technologies, allowing vessels of different sizes to be equipped with research modules. These contain a database and a small mobile laboratory. In order not to jeopardize the safety of the ship, the search is equipped with its own power and energy of an energy field generator which includes the search in case of emergency."
+    },
+    "199": {
+      "name": "Graviton Techonology",
+      "description": "The graviton is an energy field that allows a minimal gravity and movement easier."
+    },
+    "202": {
+      "name": "Small Cargo",
+      "description": "Smaller carriers have approximately the same size as the hunters, but not powerful propulsion or weapons, to have more space for cargo. The ship type small carrier can carry 5000 units of resources. The large carrier can carry five times more cargo. At the same time its protection and propulsion are more powerful. Because of their limited firepower, the type of vessels are often small carrier escorted by other vessels. <br> The development of the reactor pulse at 5 allows retool the small carrier with such reactors, while significantly accelerating the ship"
+    },
+    "203": {
+      "name": "Large Cargo",
+      "description": "This vessel has little weapons or other technologies on board. It is therefore preferable to provide an escort who can take advantage of all its cargo capacity. With combustion engine high-performance, large carrier used for rapid transport of resources between the planets and of course he accompanied the fleet during their attacks on other planets in order to conquer maximum number of resources."
+    },
+    "204": {
+      "name": "Light Fighter",
+      "description": "The light fighter is very maneuverable ship that is stationed on almost all the planets. The costs are not very important, but the power of the shield and the cargo capacity is very limited."
+    },
+    "205": {
+      "name": "Heavy Fighter",
+      "description": "The conventionally powered no longer sufficient for the development of heavy fighter. To make future ships faster, the engineers resorted to the reactor pulse. This increases Admittedly, the costs of production, but expands the possibilities. The arrival of this propulsion can use more energy to weapons and protection, yet these vessels are produced with materials of better quality. This improves the structural integrity and firepower. The heavy fighter is a vessel much more threatening than his little brother, the light fighter. This change makes heavy fighter technology for technology cruisers."
+    },
+    "206": {
+      "name": "Crusier",
+      "description": "The development of lasers and heavy ion cannon sounded the death knell for the era of hunters. Despite many changes, the power of arms and the protection could not be improved enough to be able to beat those guns for defense. It was therefore decided to construct a new class of vessels with more protection and firepower. The Cruiser was created. The Cruisers have protection almost three times greater than that of hunters and their heavy firepower is more than twice as powerful. Moreover, they are very fast. There is no weapon more powerful defense against average. The Cruisers have dominated the area for nearly a century. The appearance of the electromagnetic artillery launchers and plasma ended their rule. Yet they still often used in battles against units of hunters."
+    },
+    "207": {
+      "name": "Battleship",
+      "description": "The Battleship play a central role in the fleet. With their heavy artillery, their considerable speed and large cargo capacity, they are respectable opponents."
+    },
+    "208": {
+      "name": "Colony Ship",
+      "description": "This vessel is well protected to conquer new planets, which is crucial for an empire ambitious. To colonize a new planet, the ship is dismantled and the materials used as resources for the conquest of the planet. For each empire the maximum number of planets can be colonized by more than the mother planet is 8."
+    },
+    "209": {
+      "name": "Recycler",
+      "description": "The dimensions of the space battles are constantly expanded. Thousands of vessels have been built, but the fields of debris appeared to be lost forever. The cargo could not approach the field of debris without the risk of being significantly damaged by debris. A new development in the technology shields helped build this new class of vessel comparable to large freighters, the recycler. Thanks to the recycler, the resources seemed to be lost can still be exploited. Even small debris did not threaten them with their new shields. Unfortunately these plants need space which limits cargo capacity of 20,000 units."
+    },
+    "210": {
+      "name": "Espionage Probe",
+      "description": "The probes are small spy drones to spy operable even planets at large distances. Their high performance engines allow them to travel long distances in a few seconds. Once they reach the orbit of a planet they settled there and spying. During this activity, the enemy can easily find and attack. To limit their size, they have no protection or shield of arms, that is why we can easily destroy them."
+    },
+    "211": {
+      "name": "Bomber",
+      "description": "Bombardier has been developed in order to destroy the defense facilities of the planets. With a telescope it launches laser plasma bombs targeted on the surface of planets and causing devastating damage. <br> Destroys Defense warming. <br> The development of the hyperspace propulsion at 8 allows the retrofit of Bombardier with this type of propellant, while significantly accelerating the ship."
+    },
+    "212": {
+      "name": "Solar Satellite",
+      "description": "The solar satellites are positioned in a geostationary orbit around a planet. They collect sunlight and transmit laser to the base station. The efficiency of solar satellites depends on sunlight. Naturally the amount of energy is greater when the orbit is close to the sun. With efficiency, solar satellites are the solution to the energy problems of many planets. Warning: The solar satellites can be destroyed during a battle."
+    },
+    "213": {
+      "name": "Destructer",
+      "description": "The Destroyer is the king of warships. His feats of war with artillery ion plasma and electromagnetic can, through its sensors target of hunters quick touch with almost 99% certainty. As they are very large, their ability to maneuver is very limited. During a battle they are therefore more comparable to a resort than a war ship of war. Their consumption of hydrogen is as great as their strength in battle."
+    },
+    "214": {
+      "name": "Death Star",
+      "description": "The Death Star is equipped with artillery giant gravitons which can destroy ships of the size of shredders or even a moon. As this requires a huge amount of energy it consists almost entirely of generators. A vessel of this size and that power requires a huge amount of resources and workers who can be provided only by large empires space."
+    },
+    "215": {
+      "name": "Tracker",
+      "description": "This vessel is the ideal elongated fuselage to destroy enemy convoys. Its new generation laser Armaments makes them capable of facing a large number of vessels at the same time. Because of its narrow body and its major weapon, the capacity available to transport resources are very limited. This is offset by the use of hyperspace propulsion reactors, fuel-efficient."
+    },
+    "401": {
+      "name": "Missle Launcher",
+      "description": "The Rocket Launcher is a simple and cheap to defend themselves. As it is an evolution of Armaments Ballistic usual, he did not need research. Its low production cost can be used for defense against small fleets, with the cons as and when it loses its importance. After he serves only to intercept missiles. Rumors are saying that the military is currently developing new launchers. The defense facilities are disabled when they are too damaged. After a battle, up to 70% of damaged systems can be repaired."
+    },
+    "402": {
+      "name": "Light Laser",
+      "description": "To offset the huge developments in technology vessels, the researchers had to develop a defense system capable of beating larger vessels and better equipped. This was the birth of the light blaster. The concentrated bombardment of photons can cause damage far more important than usual ballistic weapons. In addition, we also equipped with a shield more powerful to resist the new classes of vessels. To keep production costs reasonable, the structure has been strengthened. The laser light provides a significant performance from the low cost and is therefore very interesting, even for more developed civilizations. The defense facilities are disabled when they are too damaged. After a battle, up to 70% of damaged systems can be repaired."
+    },
+    "403": {
+      "name": "Large Laser",
+      "description": "The heavy laser blaster is the consistent evolution of laser blaster leger. The structure is reinforced and enhanced with new materials. The structure is stronger. At the same time were also improved the energy system and the target computer, allowing to focus more energy on an object. The defense facilities are disabled when they are too damaged. After a battle up to 70% of damaged systems can be repaired."
+    },
+    "404": {
+      "name": "Guass Cannon",
+      "description": "For years it was thought that projectile weapons are like the fusion technology and energy, development of the hyperspace propulsion and the development of improved protections remain ancient until the Energy Technology, who was ousted at the time, handed them in. The principle was already known 20iè me and the 21st century - the principle of particle acceleration. A barrel of Gauss (Canon electromagnetic) is in fact nothing but a much larger version of the gun. Projectiles weighing tons are magnetically accelerated and at a speed such that the particles of dirt around the projectile and burn down the earth shook. Even the modern protections and shields are struggling to resist this force, it is not uncommon for a projectile passes completely through an object. The defense facilities are disabled when they are too damaged. After a battle, up to 70% of damaged systems can be repaired."
+    },
+    "405": {
+      "name": "Ion Cannon",
+      "description": "In the 21th century there was something that was called EMP. The EMP is electromagnetic pulse that caused additional tension in each circuit, causing numerous incidents blocking all sensitive equipment. at the time, the EMP was based on missiles and bombs, among others in connection with atomic bombs. Then, the EMP has been enhanced to make things incapable of acting without destroying them and then take them back. Today, artillery ion is the newest version of the EMP. It launches a wave of ions on the subject, this destabilizes the shields and electronic parts - so there is no electronic shield. Its kinetic power is not important. The Cruisers also use technology ion is also the only type of vessel, the other lacking the necessary amounts of energy. It is often helpful not to destroy a ship but to paralyze. Defense systems to deactivate when they are too damaged. After a battle up to 70% of damaged systems can be repaired."
+    },
+    "406": {
+      "name": "Plasma Turret",
+      "description": "The laser technology was then perfected, the technology of ion reached its final phase. We thought it would be impossible to make weapon systems more efficient. The possibility of combining the two systems has changed the situation. Already known to the fusion technology of laser heating of particles (usually Hydrogen) to extreme heat, sometimes up to millions of degrees. The technology allows the ion electric charge of particles, the network stability and particle acceleration. In the heating load, putting pressure and radiation, there by accelerating the launch into space towards an object. The plasma ball is blue and visually fascinating, by cons it is difficult to imagine that the crew of the ship target is very happy to see ... The launcher is a plasma Armaments most threatening, but this technology is quite expensive. Defense systems to deactivate when they are too damaged. After a battle up to 70% of damaged systems can be repaired."
+    },
+    "407": {
+      "name": "Small Sheild",
+      "description": "Long before the install shield generators on the ships, generators already existed on the surface of giant planets. These could cover the planet with fields impassable who could absorb tremendous amounts before collapsing. Small fleets of attacks often fail against these shields. These shields can be improved. Then we can even build a large shield that is more powerful. For each planet you can not build a single shield."
+    },
+    "408": {
+      "name": "Large Shield",
+      "description": "Improving the small shield. It is based on the same technology but can use significantly more energy to defend themselves."
+    },
+    "502": {
+      "name": "Anti-Ballistic Missle's",
+      "description": "The missile interceptor missile destroyed the enemy. Each interceptor missile destroyed a missile interplanetary."
+    },
+    "503": {
+      "name": "Interplanetary",
+      "description": "The interplanetary missiles destroy the enemy's defense. The defense systems destroyed by interplanetary missiles did not repair."
+    },
+    "601": {
+      "name": "Geologist",
+      "description": "The geologist is a recognized expert in astrominéralogie and astrocristallographie. With its team of experts in metallurgy and chemical engineering, he attended the interplanetary governments in finding new sources of raw materials and optimizing refining them. <br> <br> +5% of production. Max. Level : 20"
+    },
+    "602": {
+      "name": "Admiral",
+      "description": "Admiral of the Fleet is a veteran strategist and feared. Even when the fight is hard, it retains the necessary composure to dominate the situation and is in constant contact with admirals under his command. An emperor can not be responsible without the admiral of the fleet to coordinate its attacks and can make him so confident that he can send more combat fleets. <br> 5% of shield protection weapons on ships and vessels. Max. Level: 20"
+    },
+    "603": {
+      "name": "Engineer",
+      "description": "The engineer is a specialist in energy management. In peacetime, it optimizes the efficiency of energy networks of settlements. <br> 5% of energy. Max. Level: 10"
+    },
+    "604": {
+      "name": "Technocrat",
+      "description": "Guilds technocrats are recognized scientific genius. They are found in areas where technology reaches its limits. Nobody will succeed in deciphering the encryption of a technocrat, his mere presence inspires researchers across the empire. <br> -5% Of time to ship building. Max Level: 10"
+    },
+    "605": {
+      "name": "Constructer",
+      "description": "The manufacturer is a new type of builder. His DNA has been altered to give him superhuman strength. One of the \"man \" can build an entire city. <br> -10% Of construction time. Level High. : 3"
+    },
+    "606": {
+      "name": "Scientific",
+      "description": "Scientists are part of a guild competitor than technocrats. They specialize in improving technology. <br> -10% Research time. Max. Level: 3"
+    },
+    "607": {
+      "name": "Stocker",
+      "description": "The storage is part of the ancient brotherhood of the planet Hsac. His motto is to save up for it but it needs significant storage space. Therefore, using the manufacturer has developed a new storage technique. <br> 50% of storage. Max Level: 2"
+    },
+    "608": {
+      "name": "Defender",
+      "description": "The defender is a member of the imperial army. His zeal in his work allows him to build a formidable defense in a short time in the hostile colonies. <br> -50% Of construction time for the defense."
+    },
+    "609": {
+      "name": "Bunker",
+      "description": "The Emperor noticed the impressive work that you provide to his empire. Thank you for it offers you the chance to become Bunker. The Bunker is the highest award of the mining section of the Imperial Army. <br> Unblocking Planetary Protector"
+    },
+    "610": {
+      "name": "Spy",
+      "description": "The spy is an enigmatic person. Nobody has ever seen his real face, unless a breakfast &ageave; death. <br> 5 Lvl espionage. Max. Level: 2"
+    },
+    "611": {
+      "name": "Commander",
+      "description": "The commander of the Imperial Army has mastered the art of handling fleets. His brain can calculate the trajectories of many fleet, more than a normal human. <br> 3 slots fleets. Max. Level: 3"
+    },
+    "612": {
+      "name": "Destructer",
+      "description": "The destroyer is a ruthless officer. He massacred entire planets just for fun. He is currently developing a new method of producing the stars of death. <br> 2 RIP built instead of one. Max. Level: 1"
+    },
+    "613": {
+      "name": "General",
+      "description": "The General is a venerable person who has served many years in the army. The constructor worker vessels occur faster in its presence. <br> 25% speed vessels. Max. Level: 3"
+    },
+    "614": {
+      "name": "Raider",
+      "description": "The Emperor has found qualities in you conquérent undeniable. It offers you to become stiff. The stiffness is the highest degree of stiffness branch of the imperial army <br> Unlocking the SuperNova"
+    },
+    "615": {
+      "name": "Emperor",
+      "description": "You showed that you were the greatest conqueror of the universe. It is for you to take your rightful place. <br> Unblocking Destroyer Planetary"
+    }
+  }
+}

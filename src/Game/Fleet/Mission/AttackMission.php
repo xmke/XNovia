@@ -2,6 +2,7 @@
 
 namespace Xmke\Xnova\Game\Fleet\Mission;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Admin\CombatLog;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\Combat\BattleEngine;
@@ -56,9 +57,14 @@ final class AttackMission implements FleetMission
             self::updateTarget($battle, $Mining);
 
             $DebrisField = [
-                sprintf($lang['sys_attacker_lostunits'], Format::number($debris['attacker'])),
-                sprintf($lang['sys_defender_lostunits'], Format::number($debris['defender'])),
-                sprintf($lang['sys_gcdrunits'], Format::number($debris['metal']), $lang['Metal'], Format::number($debris['crystal']), $lang['Crystal']),
+                Language::format($lang['sys_attacker_lostunits'], ['losses' => Format::number($debris['attacker'])]),
+                Language::format($lang['sys_defender_lostunits'], ['losses' => Format::number($debris['defender'])]),
+                Language::format($lang['sys_gcdrunits'], [
+                    'metal' => Format::number($debris['metal']),
+                    'metalLabel' => $lang['Metal'],
+                    'crystal' => Format::number($debris['crystal']),
+                    'crystalLabel' => $lang['Crystal'],
+                ]),
             ];
             // Moon formation.
             $MoonChance = $combatResult->moonChance();
@@ -66,15 +72,27 @@ final class AttackMission implements FleetMission
             $ChanceMoon = $GottenMoon = '';
             if ($debris['metal'] + $debris['crystal'] >= 100000) {
                 $UserChance = mt_rand(1, 100);
-                $ChanceMoon = sprintf($lang['sys_moonproba'], $MoonChance);
+                $ChanceMoon = Language::format($lang['sys_moonproba'], ['chance' => (int) $MoonChance]);
             }
             if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
                 $TargetPlanetName = PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
-                $GottenMoon = sprintf($lang['sys_moonbuilt'], $TargetPlanetName, $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
+                $GottenMoon = Language::format($lang['sys_moonbuilt'], [
+                    'name' => $TargetPlanetName,
+                    'galaxy' => (int) $FleetRow['fleet_end_galaxy'],
+                    'system' => (int) $FleetRow['fleet_end_system'],
+                    'planet' => (int) $FleetRow['fleet_end_planet'],
+                ]);
             }
             // Lines after the rounds, one per line of the report.
             $lines = match ($FleetResult) {
-                'a' => [$lang['sys_attacker_won'], sprintf($lang['sys_stolen_resources'], Format::number($Mining['metal']), $lang['Metal'], Format::number($Mining['crystal']), $lang['Crystal'], Format::number($Mining['deuterium_amount']), $lang['Deuterium']), ...$DebrisField, $ChanceMoon, $GottenMoon],
+                'a' => [$lang['sys_attacker_won'], Language::format($lang['sys_stolen_resources'], [
+                    'metal' => Format::number($Mining['metal']),
+                    'metalLabel' => $lang['Metal'],
+                    'crystal' => Format::number($Mining['crystal']),
+                    'crystalLabel' => $lang['Crystal'],
+                    'deuterium' => Format::number($Mining['deuterium_amount']),
+                    'deuteriumLabel' => $lang['Deuterium'],
+                ]), ...$DebrisField, $ChanceMoon, $GottenMoon],
                 'r' => [$lang['sys_both_won'], ...$DebrisField, $ChanceMoon, $GottenMoon],
                 'w' => [$lang['sys_defender_won'], ...$DebrisField, $ChanceMoon, $GottenMoon],
                 default => [],
@@ -191,12 +209,22 @@ final class AttackMission implements FleetMission
         global $lang;
         $FleetRow = $battle['fleet'];
         $combatResult = $battle['result'];
-        $AttackerData = sprintf($lang['sys_attack_attacker_pos'], Html::escape($battle['attacker']['username']), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet']);
-        $DefenderData = sprintf($lang['sys_attack_defender_pos'], Html::escape($battle['defender']['username']), $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']);
+        $AttackerData = Language::format($lang['sys_attack_attacker_pos'], [
+            'name' => Html::escape($battle['attacker']['username']),
+            'galaxy' => $FleetRow['fleet_start_galaxy'],
+            'system' => $FleetRow['fleet_start_system'],
+            'planet' => $FleetRow['fleet_start_planet'],
+        ]);
+        $DefenderData = Language::format($lang['sys_attack_defender_pos'], [
+            'name' => Html::escape($battle['defender']['username']),
+            'galaxy' => $FleetRow['fleet_end_galaxy'],
+            'system' => $FleetRow['fleet_end_system'],
+            'planet' => $FleetRow['fleet_end_planet'],
+        ]);
         $report = Template::render('combat_report_body', [
-            'title' => sprintf($lang[$titleKey], date('r', $FleetRow['fleet_start_time'])),
+            'title' => Language::format($lang[$titleKey], ['date' => date('r', $FleetRow['fleet_start_time'])]),
             'rounds' => (new CombatReport($combatResult, $AttackerData, $DefenderData))->rounds(), 'lines' => $lines,
-            'build_time' => sprintf($lang['sys_rapport_build_time'], $battle['time']),
+            'build_time' => Language::format($lang['sys_rapport_build_time'], ['seconds' => $battle['time']]),
         ]);
         $rid = md5($report);
         $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);

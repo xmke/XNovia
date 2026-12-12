@@ -138,8 +138,7 @@ SQL_EOF;
         $parse = ['ExpeditionPosition' => MAX_PLANET_IN_SYSTEM + 1, 'leftG' => $Position_Galaxy - 1, 'rightG' => $Position_Galaxy + 1, 'leftS' => $Position_System == 1 ? 1 : $Position_System - 1,
             'rightS' => $Position_System + 1, 'ViewGalaxy' => $Position_Galaxy, 'ViewSystem' => $Position_System, 'ViewData' => $GalaxyViewData] + $lang;
         $NumberOfPlanets = array_count_values(array_column($GalaxyViewData, 'count'))['true'] ?? '0';
-        $PopulatedPlanetsLabel = $NumberOfPlanets == 1 ? $lang['gf_cntmone'] : ($NumberOfPlanets > 1 ? $lang['gf_cntmsome'] : $lang['gf_cntmnone']);
-        $parse['lbl_ColonizedPlanets'] = sprintf($PopulatedPlanetsLabel, $NumberOfPlanets);
+        $parse['lbl_ColonizedPlanets'] = Language::format($lang['gf_planet_count'], ['count' => (int) $NumberOfPlanets]);
         $page  = str_replace('{fleet_csrf}', Csrf::token(), Template::get('ng_galaxy_scripts'));
         $page .= Template::get('ng_galaxy_body');
         $page  = Template::renderString($page, $parse);

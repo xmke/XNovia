@@ -22,6 +22,7 @@
         "php": "~8.5.13",
         "ext-bcmath": "*",
         "ext-gd": "*",
+        "ext-intl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",

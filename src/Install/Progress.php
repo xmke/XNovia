@@ -6,6 +6,7 @@ namespace Xmke\Xnova\Install;
 
 use Closure;
 use Throwable;
+use Xmke\Xnova\Common\Language;
 
 /**
  * Progress of an installation, step by step, for a live log such as "Creating table x....[OK]".
@@ -20,7 +21,7 @@ final class Progress
     private int $depth = 0;
 
     /**
-     * @param array<string, string> $labels key => sprintf format of the step, e.g. 'create_table' => 'Creating table %s'
+     * @param array<string, string> $labels key => ICU pattern of the step
      * @param Closure(array<string, mixed>): void $emit
      */
     public function __construct(
@@ -36,10 +37,10 @@ final class Progress
         });
     }
 
-    /** Formatted label of $key, or null when it is not shown. */
-    public function label(string $key, string ...$arguments): ?string
+    /** @param array<string, string> $arguments Named ICU arguments. */
+    public function label(string $key, array $arguments = []): ?string
     {
-        return isset($this->labels[$key]) ? vsprintf($this->labels[$key], $arguments) : null;
+        return isset($this->labels[$key]) ? Language::format($this->labels[$key], $arguments, Language::server()) : null;
     }
 
     public function section(?string $text): void
@@ -53,13 +54,13 @@ final class Progress
      * Run $work as the step $key: its label before, then [OK] or [FAIL].
      *
      * @template T
-     * @param list<string> $arguments
+     * @param array<string, string> $arguments
      * @param callable(): T $work
      * @return T
      */
     public function step(string $key, array $arguments, callable $work): mixed
     {
-        $label = $this->depth === 0 ? $this->label($key, ...$arguments) : null;
+        $label = $this->depth === 0 ? $this->label($key, $arguments) : null;
         if ($label === null) {
             return $work();
         }

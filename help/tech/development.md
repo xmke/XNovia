@@ -55,9 +55,39 @@ Useful for testing:
    to be processed or the planet to be loaded.
 
 3. Add the template `templates/OpenGame/example_body.tpl`.
-4. Add the texts to `language/en/example.mo`, `language/fr/example.mo` and `language/it/example.mo`.
-   Every language must define the same keys.
+4. Add the texts to `language/en/example.json`, `language/fr/example.json` and `language/it/example.json`.
+   Keep the same keys and argument names in every locale. English supplies missing translations.
 5. Link to it with `index.php?page=example` (`Http\Kernel::url('example', [...])` builds the URL).
+
+## Translations
+
+Each UTF-8 JSON catalog contains ICU MessageFormat strings. The directory is the locale and the
+relative filename is the domain, such as `admin/interface`. Keep the existing keys stable.
+Nested maps such as `tech` and `info` retain the numeric game IDs used by PHP.
+
+Use named arguments such as `{endDate}`. For quantities use ICU plural branches, for example
+`{count, plural, =0 {No populated planets} =1 {# populated planet} other {# populated planets}}`.
+Use `Language::format()` with the pattern and a named argument array, as in
+`Language::format($lang['gf_planet_count'], ['count' => $count])`. Pass the recipient's locale as
+the third argument for messages written in another player's language. Pass preformatted dates or
+game quantities when the display has an established format.
+
+PHP templates still receive plain labels and rendered messages. Escape arguments according to
+the output context. Existing catalog entries can include HTML or entities used by the PHP
+views. Add new messages as plain text where possible. The live clock and the sales counter in
+the current browser UI interpolate simple named arguments in text. Keep `clock_text`
+(`{date}`, `{time}`) and `adm_sales_active` (`{count}`) within that subset.
+
+A React build can import the same JSON files. Flatten nested keys with their domain, for example
+`tech.tech.202`, to create stable React Intl message IDs. Use `en` as `defaultLocale` and
+supply the English entry as `defaultMessage` for fallback. For legacy strings with HTML,
+`IntlMessageFormat` supports `ignoreTag: true`, which returns the markup as text. Convert
+such entries to text or explicit React components when porting the corresponding views.
+Keep the source catalogs under the existing server directory restrictions and bundle the
+catalogs needed by the client when building React.
+[PHP MessageFormatter](https://www.php.net/manual/en/class.messageformatter.php) ·
+[React Intl](https://formatjs.github.io/docs/react-intl/api/#formatmessage) ·
+[FormatJS IntlMessageFormat](https://formatjs.github.io/docs/intl-messageformat/)
 
 ## Conventions
 
@@ -79,7 +109,7 @@ Useful for testing:
 * **Shell**: the application does not run external commands; keep it that way.
 * **Game data**: change prices, production, requirements or combat values in `includes/data/*.php`,
   not in the controllers. A new element needs an identifier, a database column (installer and
-  migration), entries in the data files, texts in `tech.mo` and `infos.mo` in every language and
+  migration), entries in the data files, texts in `tech.json` and `infos.json` in every language and
   images in `skins/*/gebaeude/`.
 * **Database changes**: write a migration in `src/Install/Migration` and register it in
   `Install\Migrator::all()` ([versions.md](versions.md#writing-a-migration)). New installations

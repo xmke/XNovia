@@ -1,0 +1,13 @@
+{
+  "ins_company": "Mutuelle d'Orion",
+  "ins_title": "Assurance de flotte",
+  "ins_subscribe": "Assurer la flotte : {coverage} % des vaisseaux détruits en combat remboursés",
+  "ins_premium": "Prime ({rate} du coût des vaisseaux) : {metal} métal, {crystal} cristal, {deuterium} deutérium",
+  "ins_factors": "Historique de pertes ×{history}, score de la cible ×{target}. Payée au départ, jamais remboursée.",
+  "ins_paid": "Prime payée : {metal} métal, {crystal} cristal, {deuterium} deutérium",
+  "ins_no_funds": "Ressources insuffisantes sur la planète pour payer aussi la prime d'assurance.",
+  "ins_insured": "[assurée]",
+  "ins_insured_title": "Une partie des vaisseaux détruits en combat sera remboursée",
+  "ins_claim_subject": "Sinistre indemnisé",
+  "ins_claim_message": "Commandant, nos experts ont examiné le combat en [{coordinates}]. Vaisseaux détruits : {ships}.<br>Comme le prévoit votre police, {coverage} % de leur coût ont été livrés sur votre planète : <b>{metal}</b> métal, <b>{crystal}</b> cristal, <b>{deuterium}</b> deutérium.<br><i>Mutuelle d'Orion &mdash; elle couvre le vide depuis le premier saut</i>"
+}

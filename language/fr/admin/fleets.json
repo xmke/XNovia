@@ -1,0 +1,13 @@
+{
+  "flt_id": "ID",
+  "flt_fleet": "Flotte",
+  "flt_mission": "Mission",
+  "flt_owner": "Départ",
+  "flt_planet": "Planète",
+  "flt_time_st": "H. départ",
+  "flt_e_owner": "Arrivée",
+  "flt_time_en": "H. arrivée",
+  "flt_staying": "Stat.",
+  "flt_action": "Action",
+  "flt_title": "Flottes en vol"
+}

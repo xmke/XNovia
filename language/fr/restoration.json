@@ -1,0 +1,5 @@
+{
+  "restore_notify_from": "Équipe",
+  "restore_notify_subject": "Vaisseaux rendus",
+  "restore_notify_text": "Suite à un problème technique lors du combat du {date}, l'équipe vous a rendu les vaisseaux perdus sur {planet} : {ships}."
+}

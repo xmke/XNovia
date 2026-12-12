@@ -182,7 +182,11 @@ final class FleetCommanders
             );
             $level = self::level($xp);
             if ($level > self::level((int) $commander['xp'])) {
-                Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_level_subject'], sprintf($lang['cmd_level_message'], $name, $place, $level));
+                Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_level_subject'], Language::format($lang['cmd_level_message'], [
+                    'commander' => $name,
+                    'coordinates' => $place,
+                    'level' => $level,
+                ]));
                 return 'level';
             }
             return 'gained';
@@ -194,15 +198,27 @@ final class FleetCommanders
                 'fleet_commanders', [$enemyId, $time, $id]
             );
             $ownerName = Html::escape((string) Database::fetchColumn('SELECT username FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$owner]));
-            Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_captured_subject'], sprintf($lang['cmd_captured_message'], $name, $place, Features::int('cmd_captivity_days')));
-            Mailbox::send($enemyId, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_prisoner_subject'], sprintf($lang['cmd_prisoner_message'], $name, $ownerName, $place, Features::int('cmd_captivity_days')));
+            Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_captured_subject'], Language::format($lang['cmd_captured_message'], [
+                'commander' => $name,
+                'coordinates' => $place,
+                'days' => Features::int('cmd_captivity_days'),
+            ]));
+            Mailbox::send($enemyId, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_prisoner_subject'], Language::format($lang['cmd_prisoner_message'], [
+                'commander' => $name,
+                'owner' => $ownerName,
+                'coordinates' => $place,
+                'days' => Features::int('cmd_captivity_days'),
+            ]));
             return 'captured';
         }
         Database::query(
             "UPDATE {{table}} SET status = 'dead', fleet_id = 0, battles = battles + 1 WHERE universe_id = {{universe}} AND id = ?",
             'fleet_commanders', [$id]
         );
-        Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_dead_subject'], sprintf($lang['cmd_dead_message'], $name, $place));
+        Mailbox::send($owner, 0, $time, 3, $lang['cmd_academy'], $lang['cmd_dead_subject'], Language::format($lang['cmd_dead_message'], [
+            'commander' => $name,
+            'coordinates' => $place,
+        ]));
         return 'dead';
     }
 
@@ -252,11 +268,12 @@ final class FleetCommanders
                 'fleet_commanders', [$id]
             );
             Language::load('commanders');
-            Mailbox::send($captor, 0, $now, 3, $lang['cmd_academy'], $lang['cmd_ransom_subject'], sprintf(
-                $lang['cmd_ransom_message'],
-                Html::escape($commander['name']),
-                Format::number($ransom['metal']), Format::number($ransom['crystal']), Format::number($ransom['deuterium'])
-            ));
+            Mailbox::send($captor, 0, $now, 3, $lang['cmd_academy'], $lang['cmd_ransom_subject'], Language::format($lang['cmd_ransom_message'], [
+                'commander' => Html::escape($commander['name']),
+                'metal' => Format::number($ransom['metal']),
+                'crystal' => Format::number($ransom['crystal']),
+                'deuterium' => Format::number($ransom['deuterium']),
+            ]));
             return '';
         });
     }
