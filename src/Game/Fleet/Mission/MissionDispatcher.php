@@ -6,9 +6,7 @@ namespace Xmke\Xnova\Game\Fleet\Mission;
 
 use Xmke\Xnova\Core\Database;
 
-/**
- * Routes a due fleet to the handler of its mission.
- */
+/** Routes a due fleet to the handler of its mission. */
 final class MissionDispatcher
 {
     public const ATTACK = 1;
@@ -31,8 +29,8 @@ final class MissionDispatcher
         // instead of being deleted with its ships.
         self::GROUP_ATTACK => AttackMission::class,
         self::TRANSPORT => TransportMission::class,
-        self::DEPLOY => DeployMission::class,
-        self::HOLD => HoldMission::class,
+        self::DEPLOY => TransportMission::class,
+        self::HOLD => TransportMission::class,
         self::ESPIONAGE => EspionageMission::class,
         self::COLONIZATION => ColonizationMission::class,
         self::RECYCLING => RecyclingMission::class,
@@ -56,12 +54,8 @@ final class MissionDispatcher
         ($this->instances[$handler] ??= new $handler())->process($fleet);
     }
 
-    /**
-     * Process every fleet event that is due, oldest first (100 per request).
-     */
-    /**
-     * @param list<int> $pending ids of the due fleets (see \Xmke\Xnova\Game\DueEvents)
-     */
+    /** Process every fleet event that is due, oldest first (100 per request). */
+    /** @param list<int> $pending ids of the due fleets (see \Xmke\Xnova\Game\DueEvents) */
     public function processDueFleets(int $now, array $pending): void
     {
         foreach ($pending as $id) {

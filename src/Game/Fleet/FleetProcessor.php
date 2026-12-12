@@ -7,14 +7,10 @@ namespace Xmke\Xnova\Game\Fleet;
 
 use Xmke\Xnova\Game\Fleet\Mission\MissionDispatcher;
 
-/**
- * Runs the fleets whose arrival or return time has come.
- */
+/** Runs the fleets whose arrival or return time has come. */
 final class FleetProcessor
 {
-    /**
-     * @param list<int> $fleetIds due fleets found by \Xmke\Xnova\Game\DueEvents::find()
-     */
+    /** @param list<int> $fleetIds due fleets found by \Xmke\Xnova\Game\DueEvents::find() */
     public static function processDue(array $fleetIds, ?int $now = null): void
     {
         if ($fleetIds !== []) {

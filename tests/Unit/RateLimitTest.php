@@ -12,12 +12,12 @@ final class RateLimitTest extends TestCase
     /** @return iterable<array{string, string}> controller => bucket prefix that must be counted */
     public static function limitedActions(): iterable
     {
-        yield ['LoginController', 'Authentication::allowLoginAttempt('];
-        yield ['LostpasswordController', "'pwreset:address:'"];
-        yield ['LostpasswordController', "'pwreset:account:'"];
-        yield ['Lobby/AccountController', "'password-check:account:'"];
+        yield ['AuthController', 'Authentication::allowLoginAttempt('];
+        yield ['AuthController', "'pwreset:address:'"];
+        yield ['AuthController', "'pwreset:account:'"];
+        yield ['Lobby/LobbyController', "'password-check:account:'"];
         yield ['Lobby/LobbyController', "'join:account:'"];
-        yield ['RegController', "'register:address:'"];
+        yield ['AuthController', "'register:address:'"];
         yield ['MessagesController', "'message:'"];
     }
 

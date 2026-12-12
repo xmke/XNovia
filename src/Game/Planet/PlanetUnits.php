@@ -19,6 +19,10 @@ final class PlanetUnits
 {
     public const string SHIPS_TABLE = 'planets_ships';
     public const string DEFENSE_TABLE = 'planets_defense';
+    /** Planets (alias p) with their ships (ps) only. */
+    public const string JOIN_SHIPS = '{{table}}planets AS p JOIN {{table}}planets_ships AS ps ON ps.planet_id = p.id';
+    /** Planets (alias p) with their defenses (pd) only. */
+    public const string JOIN_DEFENSE = '{{table}}planets AS p JOIN {{table}}planets_defense AS pd ON pd.planet_id = p.id';
 
     /** @var list<string> columns of planets_ships */
     public const array SHIPS = [
@@ -38,17 +42,10 @@ final class PlanetUnits
         . ' JOIN {{table}}planets_ships AS ps ON ps.planet_id = p.id'
         . ' JOIN {{table}}planets_defense AS pd ON pd.planet_id = p.id';
 
-    /** Planets (alias p) with their ships (ps) only. */
-    public const string JOIN_SHIPS = '{{table}}planets AS p JOIN {{table}}planets_ships AS ps ON ps.planet_id = p.id';
-
-    /** Planets (alias p) with their defenses (pd) only. */
-    public const string JOIN_DEFENSE = '{{table}}planets AS p JOIN {{table}}planets_defense AS pd ON pd.planet_id = p.id';
-
     /**
      * Table reference of an UPDATE that sets these columns (table argument ''): planets (alias p)
      * joined only to the unit tables that hold one of them. Unqualified column names stay valid.
      * A multi-table UPDATE takes no LIMIT, and its row count adds the rows changed in each table.
-     *
      * @param iterable<string> $columns
      */
     public static function updateTarget(iterable $columns): string

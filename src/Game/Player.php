@@ -18,6 +18,9 @@ use Xmke\Xnova\Core\Database;
  */
 final class Player
 {
+    /** Join of the officers (ur) of users AS u. */
+    public const string JOIN_RPG = ' JOIN {{table}}users_rpg AS ur ON ur.player_id = u.id';
+
     /** @var list<string> columns of users_rpg */
     public const array RPG = [
         'rpg_geologist', 'rpg_admiral', 'rpg_engineer', 'rpg_technocrat', 'rpg_spy', 'rpg_constructor',
@@ -37,9 +40,6 @@ final class Player
         'mnl_expedition', 'mnl_general', 'mnl_buildlist',
     ];
 
-    /** Join of the officers (ur) of users AS u. */
-    public const string JOIN_RPG = ' JOIN {{table}}users_rpg AS ur ON ur.player_id = u.id';
-
     /**
      * Joins of the officers (ur) and settings (us) of users AS u: what the pages read on every
      * request. The message counters (users_mnl) are read by the messages page alone (self::MNL).
@@ -49,7 +49,6 @@ final class Player
 
     /**
      * The player row completed with its research levels (users_tech) when they are missing.
-     *
      * @param array<string, mixed>|mixed $player
      * @return array<string, mixed>|mixed
      */
@@ -63,7 +62,6 @@ final class Player
 
     /**
      * Player row with its officers (combat, production and cost bonuses), or null.
-     *
      * @return array<int|string, mixed>|null
      */
     public static function withOfficers(mixed $id): ?array

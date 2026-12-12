@@ -28,11 +28,7 @@ final class Shipyard
     private ?string $_storedQueue = null;
     private mixed $_storedStart = null;
 
-    protected $_resourcesTypes = array(
-        Element::RESOURCE_METAL,
-        Element::RESOURCE_CRYSTAL,
-        Element::RESOURCE_DEUTERIUM
-        );
+    protected $_resourcesTypes = array(Element::RESOURCE_METAL, Element::RESOURCE_CRYSTAL, Element::RESOURCE_DEUTERIUM);
 
     protected static $_instances = array();
 
@@ -78,10 +74,8 @@ final class Shipyard
     public function save()
     {
         global $resource;
-
         $this->_queue = array_values($this->_queue);
         $this->_currentPlanet['b_hangar_id'] = $this->_queue === [] ? '' : serialize($this->_queue);
-
         // Only the units completed since the last save are written: the ships and defenses
         // tables are joined only when the queue delivered some (Planet\PlanetUnits).
         $columns = [];
@@ -123,7 +117,6 @@ SQL_EOF;
     public function appendQueue($shipId, $qty)
     {
         global $reslist;
-
         $qty = (int) $qty;
         if ($qty <= 0) {
             return $this;
@@ -136,7 +129,6 @@ SQL_EOF;
         if (!$this->checkAvailability($shipId)) {
             return $this;
         }
-
         // Never more than the resources of the planet pay for: no resource goes below zero.
         $qty = $this->_checkMaximumQuantity($shipId, $qty);
 
@@ -148,17 +140,11 @@ SQL_EOF;
         }
 
         $resourcesUsed = $this->_updateResources($shipId, $qty);
-
         // An empty queue starts now (b_hangar may hold the end of an old order).
         if ($this->_queue === []) {
             $this->_start = $this->_now();
         }
-        $this->_queue[] = array(
-            'ship_id'    => $shipId,
-            'qty'        => $qty,
-            'created_at' => $this->_now(),
-            'updated_at' => $this->_now()
-            );
+        $this->_queue[] = array('ship_id' => $shipId, 'qty' => $qty, 'created_at' => $this->_now(), 'updated_at' => $this->_now());
 
         foreach ($this->_resourcesTypes as $resourceType) {
             if(isset($this->_currentPlanet[$resourceType]) && isset($resourcesUsed[$resourceType])){
@@ -172,7 +158,6 @@ SQL_EOF;
     public function updateQueue()
     {
         global $resource;
-
         // Seconds spent since the start of the unit in progress (b_hangar).
         $elapsedTime = (float) max(0, $this->_now() - $this->_start);
 
@@ -195,7 +180,6 @@ SQL_EOF;
             break;
         }
         unset($element);
-
         // The time already spent on the unit in progress is kept for the next update.
         $this->_start = $this->_queue === [] ? $this->_now() : $this->_now() - (int) floor($elapsedTime);
 
@@ -210,30 +194,18 @@ SQL_EOF;
     public function checkAvailability($shipId)
     {
         global $requirements, $resource, $reslist;
-
         if (!isset($requirements[$shipId]) || empty($requirements[$shipId])) {
             return true;
         }
 
         foreach ($requirements[$shipId] as $requirement => $level) {
-            if (in_array($requirement, $reslist[Element::TYPE_BUILDING]) &&
-                isset($this->_currentPlanet[$resource[$requirement]]) &&
-                $this->_currentPlanet[$resource[$requirement]] >= $level) {
-                continue;
-            } else if (in_array($requirement, $reslist[Element::TYPE_RESEARCH]) &&
-                isset($this->_currentUser[$resource[$requirement]]) &&
-                $this->_currentUser[$resource[$requirement]] >= $level) {
-                continue;
-            } else if (in_array($requirement, $reslist[Element::TYPE_DEFENSE]) &&
-                isset($this->_currentPlanet[$resource[$requirement]]) &&
-                $this->_currentPlanet[$resource[$requirement]] >= $level) {
-                continue;
-            } else if (in_array($requirement, $reslist[Element::TYPE_SHIP]) &&
-                isset($this->_currentPlanet[$resource[$requirement]]) &&
-                $this->_currentPlanet[$resource[$requirement]] >= $level) {
-                continue;
+            // Research levels are the player's, the others the planet's.
+            $owner = in_array($requirement, $reslist[Element::TYPE_RESEARCH]) ? $this->_currentUser : $this->_currentPlanet;
+            $known = in_array($requirement, $reslist[Element::TYPE_BUILDING]) || in_array($requirement, $reslist[Element::TYPE_RESEARCH])
+                || in_array($requirement, $reslist[Element::TYPE_DEFENSE]) || in_array($requirement, $reslist[Element::TYPE_SHIP]);
+            if (!$known || !isset($owner[$resource[$requirement]]) || $owner[$resource[$requirement]] < $level) {
+                return false;
             }
-            return false;
         }
         return true;
     }
@@ -246,7 +218,6 @@ SQL_EOF;
     public function getMaximumBuildableElementsCount($shipId)
     {
         global $pricelist, $resource;
-
         // As many units as the scarcest resource pays for (energy is not a stock and costs nothing here).
         $qty = null;
         foreach ($this->_resourcesTypes as $resourceId) {
@@ -273,13 +244,10 @@ SQL_EOF;
     public function remainingRoom($shipId): ?int
     {
         global $resource;
-
         $silo = (int) ($this->_currentPlanet[$resource[Element::ID_BUILDING_MISSILE_SILO]] ?? 0);
         $limits = [
-            Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1,
-            Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1,
-            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => $silo * 10,
-            Element::ID_SPECIAL_INTERPLANETARY_MISSILE => $silo * 5,
+            Element::ID_DEFENSE_SMALL_SHIELD_DOME => 1, Element::ID_DEFENSE_LARGE_SHIELD_DOME => 1,
+            Element::ID_SPECIAL_ANTIBALLISTIC_MISSILE => $silo * 10, Element::ID_SPECIAL_INTERPLANETARY_MISSILE => $silo * 5,
         ];
         if (!isset($limits[(int) $shipId])) {
             return null;
@@ -296,7 +264,6 @@ SQL_EOF;
     protected function _updateResources($shipId, $qty)
     {
         global $pricelist;
-
         $resourcesUsed = array();
         foreach ($this->_resourcesTypes as $resourceId) {
             $price = $this->_unitPrice($shipId, $resourceId);
@@ -312,14 +279,12 @@ SQL_EOF;
     protected function _unitPrice($shipId, string $resourceId): float
     {
         global $pricelist;
-
         return Sales::apply((float) ($pricelist[$shipId][$resourceId] ?? 0), Sales::discount((int) $shipId));
     }
 
     public function getBuildTime($shipId, $qty)
     {
         global $pricelist, $resource, $reslist, $game_config;
-
         $scale = 30;
 
         $totalCost = bcmul(bcadd($pricelist[$shipId][Element::RESOURCE_METAL], $pricelist[$shipId][Element::RESOURCE_CRYSTAL]), $qty, $scale);
@@ -329,14 +294,11 @@ SQL_EOF;
         $naniteSpeedup = bcpow(.5, $this->_currentPlanet[$resource[Element::ID_BUILDING_NANITE_FACTORY]], $scale);
         $structuresSpeedup = bcmul($shipyardSpeedup, $naniteSpeedup, $scale);
 
-        $officerSpeedup = 1;
-        if (in_array($shipId, $reslist[Element::TYPE_SHIP])) {
-            $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrat'] * .05);
-        } else if (in_array($shipId, $reslist[Element::TYPE_SPECIAL])) {
-            $officerSpeedup = 1 - ($this->_currentUser['rpg_technocrat'] * .05);
-        } else if (in_array($shipId, $reslist[Element::TYPE_DEFENSE])) {
-            $officerSpeedup = 1 - ($this->_currentUser['rpg_defender'] * .375);
-        }
+        $officerSpeedup = match (true) {
+            in_array($shipId, $reslist[Element::TYPE_SHIP]), in_array($shipId, $reslist[Element::TYPE_SPECIAL]) => 1 - ($this->_currentUser['rpg_technocrat'] * .05),
+            in_array($shipId, $reslist[Element::TYPE_DEFENSE]) => 1 - ($this->_currentUser['rpg_defender'] * .375),
+            default => 1,
+        };
 
         $baseTime = ($totalCost / $speedFactor) * $structuresSpeedup;
 

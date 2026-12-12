@@ -28,7 +28,6 @@ final class StockExchange
     public const array RESOURCES = ['metal', 'crystal', 'deuterium'];
     /** Type of the statement messages (resource reports). */
     public const int MESSAGE_TYPE = 4;
-
     public const string RATE = 'stock_rate';
     public const string CLOSED_AT = 'stock_closed_at';
 
@@ -79,7 +78,6 @@ final class StockExchange
     /**
      * Part of a withdrawal taken from the pending amount (first) and from the invested amount,
      * or null when the account does not hold it.
-     *
      * @return array{int, int}|null
      */
     public static function split(int $amount, int $pending, int $invested): ?array
@@ -93,7 +91,6 @@ final class StockExchange
 
     /**
      * Accounts of a player with their planet, by planet id.
-     *
      * @return array<int, array<string, mixed>>
      */
     public static function accounts(int $userId): array
@@ -119,7 +116,6 @@ final class StockExchange
 
     /**
      * Valid amounts of a form: resource => whole number >= 0, or null when one is invalid.
-     *
      * @return array<string, int>|null
      */
     public static function amounts(array $input): ?array
@@ -142,7 +138,6 @@ final class StockExchange
     /**
      * Buy shares with resources of the planet (resources up to date). Returns '' or the code
      * of the refusal.
-     *
      * @param array<string, mixed> $user
      * @param array<string, mixed> $planet
      * @param array<string, int> $amounts
@@ -196,7 +191,6 @@ final class StockExchange
     /**
      * Sell shares: the resources go back to the planet of the account, which is closed once
      * empty. $amounts null sells everything. Returns '' or the code of the refusal.
-     *
      * @param array<string, int>|null $amounts
      */
     public static function withdraw(int $userId, int $planetId, ?array $amounts): string
@@ -262,7 +256,6 @@ final class StockExchange
     public static function tick(int $now): int
     {
         global $game_config;
-
         if (!self::isEnabled()) {
             return 0;
         }
@@ -320,7 +313,6 @@ final class StockExchange
 
     /**
      * One close: pay $rate on the invested amounts, then the pending amounts become invested.
-     *
      * @param array<int, array<int, array<string, mixed>>> $statements owner => planet => gains, filled
      */
     private static function payOut(int $rate, array &$statements): void
@@ -371,7 +363,6 @@ final class StockExchange
 
     /**
      * One message per player with the gains of every account, in the player's language.
-     *
      * @param array<int, array<int, array<string, mixed>>> $statements
      * @param list<int> $rates rates paid, oldest first
      */
@@ -408,8 +399,7 @@ final class StockExchange
             }
             $text = \Xmke\Xnova\View\Template::render('stock_statement', [
                 'intro' => sprintf($lang['stock_statement_intro'], $paid),
-                'outro' => sprintf($lang['stock_statement_outro'], self::formatRate($nextRate, $point) . ' %'),
-                'planets' => $rows,
+                'outro' => sprintf($lang['stock_statement_outro'], self::formatRate($nextRate, $point) . ' %'), 'planets' => $rows,
                 'totals' => array_map(static fn (string $resource): string => Format::number($total[$resource]), self::RESOURCES),
             ] + array_intersect_key($lang, array_flip(['stock_planet', 'Metal', 'Crystal', 'Deuterium', 'stock_total'])));
             Mailbox::send($owner, 0, $now, self::MESSAGE_TYPE, $lang['stock_name'], $lang['stock_statement_subject'], $text);

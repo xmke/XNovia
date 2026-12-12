@@ -14,9 +14,11 @@ namespace Xmke\Xnova\Game;
  */
 final class Features
 {
+    /** Settings shown together, by feature. */
+    public const array GROUPS = ['insurance' => 'ins_', 'commanders' => 'cmd_', 'market' => 'mkt_'];
+
     /**
      * name => [default, minimum, maximum]; switches have no range (0 or 1).
-     *
      * @var array<string, array{0: int, 1?: int, 2?: int}>
      */
     public const array SETTINGS = [
@@ -64,9 +66,6 @@ final class Features
         'mkt_intercept' => [1],
     ];
 
-    /** Settings shown together, by feature. */
-    public const array GROUPS = ['insurance' => 'ins_', 'commanders' => 'cmd_', 'market' => 'mkt_'];
-
     /** Values of a new universe (merged into Lobby\UniverseSettings::DEFAULTS). */
     public const array DEFAULTS = [
         'ins_enabled' => '1', 'ins_coverage' => '50', 'ins_base_rate' => '500', 'ins_min_rate' => '100', 'ins_max_rate' => '3000',
@@ -99,7 +98,6 @@ final class Features
     public static function int(string $name): int
     {
         global $game_config;
-
         $setting = self::SETTINGS[$name] ?? throw new \InvalidArgumentException("Unknown feature setting {$name}.");
         $value = $game_config[$name] ?? null;
         if (!is_numeric($value)) {
@@ -121,7 +119,6 @@ final class Features
 
     /**
      * Settings of one feature, in the order of SETTINGS.
-     *
      * @return list<string>
      */
     public static function group(string $group): array
@@ -143,7 +140,6 @@ final class Features
 
     /**
      * Form fields of the feature settings, by group, for the lobby and the admin page.
-     *
      * @param array<string, string> $values current values (missing: default)
      * @param array<string, mixed> $lang
      * @return list<array{key: string, title: string, description: string, fields: list<array<string, mixed>>}>
@@ -157,20 +153,13 @@ final class Features
                 $range = self::EDITABLE[$name];
                 $value = (string) ($values[$name] ?? self::DEFAULTS[$name]);
                 $fields[] = [
-                    'name' => $name,
-                    'label' => $lang['feat_' . $name] ?? $name,
-                    'switch' => $range === null,
-                    'checked' => $range === null && ($value === '1' || $value === 'on'),
-                    'value' => $value,
-                    'min' => $range[0] ?? 0,
-                    'max' => $range[1] ?? 1,
-                    'default' => self::DEFAULTS[$name],
+                    'name' => $name, 'label' => $lang['feat_' . $name] ?? $name, 'switch' => $range === null,
+                    'checked' => $range === null && ($value === '1' || $value === 'on'), 'value' => $value, 'min' => $range[0] ?? 0,
+                    'max' => $range[1] ?? 1, 'default' => self::DEFAULTS[$name],
                 ];
             }
             $groups[] = [
-                'key' => $group,
-                'title' => $lang['feat_group_' . $group] ?? $group,
-                'description' => $lang['feat_desc_' . $group] ?? '',
+                'key' => $group, 'title' => $lang['feat_group_' . $group] ?? $group, 'description' => $lang['feat_desc_' . $group] ?? '',
                 'fields' => $fields,
             ];
         }
@@ -180,7 +169,6 @@ final class Features
     /**
      * Settings that do not fit together, '' when the values are consistent (each one already
      * within its range). Returns the name of the setting to correct.
-     *
      * @param array<string, string|int> $values
      */
     public static function inconsistent(array $values): string

@@ -21,7 +21,6 @@ final class Sales
     public const string ENDS_AT = 'sale_ends_at';
     /** Highest discount: nothing is ever free. */
     public const int MAX = 95;
-
     /** Element types that can be on sale, in the order of the administration page (missiles are defenses). */
     public const array TYPES = [Element::TYPE_BUILDING, Element::TYPE_RESEARCH, Element::TYPE_SHIP, Element::TYPE_DEFENSE];
 

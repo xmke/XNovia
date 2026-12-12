@@ -7,9 +7,7 @@ namespace Xmke\Xnova\Game;
 
 use Xmke\Xnova\Core\Database;
 
-/**
- * Messages sent by the game and the players.
- */
+/** Messages sent by the game and the players. */
 final class Mailbox
 {
     /**
@@ -19,7 +17,6 @@ final class Mailbox
     public static function send($Owner, $Sender, $Time, $Type, $From, $Subject, $Message): void
     {
         global $messfields;
-
         $type = (int) $Type;
         if (!isset($messfields[$type])) {
             $type = 0;

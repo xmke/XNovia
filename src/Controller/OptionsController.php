@@ -18,12 +18,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
     public function handle(): void
     {
         global $user, $lang, $game_config;
-
         Language::load('options');
-
-
-
-
 
         $mode = $_GET['mode'] ?? '';
         $languages = Language::available();
@@ -35,8 +30,7 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
             if (is_string($requested) && isset($languages[$requested])) {
                 \Xmke\Xnova\Lobby\AccountSettings::setLanguage((int) $user['account_id'], $requested);
                 $_SESSION['options_language_saved'] = true;
-                header('Location: index.php?page=options', true, 303);
-                exit;
+                \Xmke\Xnova\Http\Request::redirect('index.php?page=options');
             }
             http_response_code(400);
             $languageError = true;
@@ -63,26 +57,16 @@ final class OptionsController implements \Xmke\Xnova\Http\Controller
         unset($_SESSION['options_language_saved']);
         $parse['language_form'] = Template::render('options_language', $parse);
 
-        $parse['opt_usern_data'] = $user['username'];
-        $parse['opt_probe_data'] = $user['spy_probe_count'];
-        $parse['opt_toolt_data'] = $user['settings_tooltiptime'];
-        $parse['opt_fleet_data'] = $user['settings_fleetactions'];
-        $parse['opt_allyl_data'] = (bool) $user['settings_allylogo'];
-        $parse['opt_delac_data'] = (bool) $user['delete_account'];
-        $parse['user_settings_esp'] = (bool) $user['settings_esp'];
-        $parse['user_settings_wri'] = (bool) $user['settings_wri'];
-        $parse['user_settings_mis'] = (bool) $user['settings_mis'];
-        $parse['user_settings_bud'] = (bool) $user['settings_bud'];
-        $parse['planetsort_id'] = (int) $user['planet_sort'] === 0;
-        $parse['planetsort_name'] = (int) $user['planet_sort'] === 1;
-        $parse['planetsort_coords'] = (int) $user['planet_sort'] === 2;
-        $parse['planetsortorder_desc'] = (int) $user['planet_sort_order'] === 1;
-        $parse['planetsortorder_asc'] = (int) $user['planet_sort_order'] === 0;
-        $parse['vacation_until'] = date('d.m.Y G:i:s', (int) $user['vacation_until']);
-        $parse['vacation_can_exit'] = (int) $user['vacation_until'] <= time();
+        $parse = [
+            'opt_usern_data' => $user['username'], 'opt_probe_data' => $user['spy_probe_count'], 'opt_toolt_data' => $user['settings_tooltiptime'],
+            'opt_fleet_data' => $user['settings_fleetactions'], 'opt_allyl_data' => (bool) $user['settings_allylogo'], 'opt_delac_data' => (bool) $user['delete_account'],
+            'user_settings_esp' => (bool) $user['settings_esp'], 'user_settings_wri' => (bool) $user['settings_wri'], 'user_settings_mis' => (bool) $user['settings_mis'], 'user_settings_bud' => (bool) $user['settings_bud'],
+            'planetsort_id' => (int) $user['planet_sort'] === 0, 'planetsort_name' => (int) $user['planet_sort'] === 1, 'planetsort_coords' => (int) $user['planet_sort'] === 2,
+            'planetsortorder_desc' => (int) $user['planet_sort_order'] === 1, 'planetsortorder_asc' => (int) $user['planet_sort_order'] === 0,
+            'vacation_until' => date('d.m.Y G:i:s', (int) $user['vacation_until']), 'vacation_can_exit' => (int) $user['vacation_until'] <= time(),
+        ] + $parse;
         $template = $user['vacation_mode'] ? 'options_body_vmode' : 'options_body';
-        Page::display(Template::renderString(Template::get($template), $parse), $lang['Options'], false);
-        
+        Page::display(Template::render($template, $parse), $lang['Options'], false);
     }
 
     private static function endPlayerVacation(int $userId): bool

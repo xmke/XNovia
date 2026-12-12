@@ -10,10 +10,6 @@ namespace Xmke\Xnova\Game\Combat;
  */
 final readonly class FireStatistics
 {
-    public function __construct(
-        public int $shots,
-        public float $damage,
-        public float $absorbed,
-    ) {
+    public function __construct(public int $shots, public float $damage, public float $absorbed) {
     }
 }

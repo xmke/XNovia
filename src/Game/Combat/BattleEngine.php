@@ -32,11 +32,7 @@ final class BattleEngine
 
     private readonly int $randMax;
 
-    public function __construct(
-        private readonly float $fleetDebrisRate = 0.3,
-        private readonly float $defenseDebrisRate = 0.0,
-        ?int $seed = null,
-    ) {
+    public function __construct(private readonly float $fleetDebrisRate = 0.3, private readonly float $defenseDebrisRate = 0.0, ?int $seed = null) {
         if ($seed !== null) {
             mt_srand($seed);
         }
@@ -108,7 +104,6 @@ final class BattleEngine
 
     /**
      * Per type (indexed 0..n-1): base stats with technologies, intact count and damaged units.
-     *
      * @param array<int, int> $units
      */
     private function deploy(array $units, CombatTechnology $tech): array
@@ -142,7 +137,6 @@ final class BattleEngine
     /**
      * mt_rand() thresholds: a shooter of index s fires again after hitting target index t
      * when mt_rand() < $thresholds[s][t].
-     *
      * @param list<int> $shooters
      * @param list<int> $targets
      * @return array<int, array<int, int>>
@@ -166,7 +160,6 @@ final class BattleEngine
     /**
      * Hot loop: every shooter alive at the start of the round fires, then keeps
      * firing while rapid fire triggers.
-     *
      * @param list<int> $shooterCounts index => units alive at the start of the round
      */
     private function fire(array $shooterCounts, array $shooters, array &$target): FireStatistics
@@ -219,7 +212,6 @@ final class BattleEngine
                     $t = $low;
                     $index = $low === 0 ? $pick : $pick - $cumulative[$low - 1];
                     $damageDone += $damage;
-
                     // Damaged units occupy indexes [0, damaged); the intact ones follow.
                     $damaged = count($hulls[$t]);
                     if ($index < $damaged) {
@@ -264,9 +256,7 @@ final class BattleEngine
         return new FireStatistics($shots, $damageDone, $absorbed);
     }
 
-    /**
-     * Remove the destroyed units and regenerate the shields of the others.
-     */
+    /** Remove the destroyed units and regenerate the shields of the others. */
     private static function endRound(array &$side): void
     {
         foreach ($side['hull'] as $t => $hulls) {
@@ -304,9 +294,7 @@ final class BattleEngine
         return $side['types'] === [] ? [] : array_combine($side['types'], $counts);
     }
 
-    /**
-     * Each destroyed defense is repaired with a 70 % chance.
-     */
+    /** Each destroyed defense is repaired with a 70 % chance. */
     private function repairedCount(int $destroyed): int
     {
         if ($destroyed > 1000) {
@@ -327,7 +315,6 @@ final class BattleEngine
 
     /**
      * Value of the lost units (metal + crystal + deuterium) and the debris they leave.
-     *
      * @param array<int, int> $before
      * @param array<int, int> $after
      * @return array{float, array{float, float}}

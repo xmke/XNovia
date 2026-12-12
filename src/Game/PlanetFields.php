@@ -6,9 +6,7 @@ namespace Xmke\Xnova\Game;
 
 use Xmke\Xnova\Core\Database;
 
-/**
- * Building fields of a planet: how many exist and how many the buildings use.
- */
+/** Building fields of a planet: how many exist and how many the buildings use. */
 final class PlanetFields
 {
     /** Buildings that take one field per level. */
@@ -16,7 +14,6 @@ final class PlanetFields
 
     /**
      * Usable fields of a planet, including the terraformer bonus.
-     *
      * @param array<string, mixed> $planet planets table row
      */
     public static function max(array $planet): int
@@ -26,7 +23,6 @@ final class PlanetFields
 
     /**
      * Recount the used fields and store the count when it changed.
-     *
      * @param array<string, mixed>|null $planet planets table row, updated in place
      */
     public static function refresh(?array &$planet): void

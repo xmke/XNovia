@@ -9,22 +9,13 @@ use PDO;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Game\VacationMode;
 
-/**
- * Prices and construction times of buildings, research, ships and defenses.
- */
+/** Prices and construction times of buildings, research, ships and defenses. */
 final class ElementCost
 {
     /** Resources an element can cost, in display order. */
-    public const RESOURCES = [
-        Element::RESOURCE_METAL,
-        Element::RESOURCE_CRYSTAL,
-        Element::RESOURCE_DEUTERIUM,
-        'energy_max',
-    ];
+    public const RESOURCES = [Element::RESOURCE_METAL, Element::RESOURCE_CRYSTAL, Element::RESOURCE_DEUTERIUM, 'energy_max'];
 
-    /**
-     * Current level of $element: the planet's building or the player's research.
-     */
+    /** Current level of $element: the planet's building or the player's research. */
     public static function level(?array $user, ?array $planet, int $element): int
     {
         $column = GameData::column($element);
@@ -39,7 +30,6 @@ final class ElementCost
 
     /**
      * Price of the next level ($incremental) or of one unit; demolishing costs half.
-     *
      * @return array{metal: float, crystal: float, deuterium: float, energy_max: float}
      */
     public static function cost(?array $user, ?array $planet, int $element, bool $incremental = true, bool $forDestroy = false): array
@@ -60,7 +50,6 @@ final class ElementCost
      * (Sales). Demolitions are not on sale. $discount: a discount already paid (refunds).
      *
      * cost() stays the value of the element (points, experience).
-     *
      * @return array{metal: float, crystal: float, deuterium: float, energy_max: float}
      */
     public static function price(?array $user, ?array $planet, int $element, bool $incremental = true, bool $forDestroy = false, ?int $discount = null): array
@@ -73,9 +62,7 @@ final class ElementCost
         return $cost;
     }
 
-    /**
-     * Whether the planet holds enough resources to pay price() (exact arithmetic for very high levels).
-     */
+    /** Whether the planet holds enough resources to pay price() (exact arithmetic for very high levels). */
     public static function isBuyable(array $user, array $planet, int $element, bool $incremental = true, bool $forDestroy = false): bool
     {
         $discount = $forDestroy ? 0 : Sales::discount($element);
@@ -105,9 +92,7 @@ final class ElementCost
         return true;
     }
 
-    /**
-     * Construction time in seconds of the next level, or of $level when given.
-     */
+    /** Construction time in seconds of the next level, or of $level when given. */
     public static function buildTime(array $user, array $planet, int $element, ?int $level = null): int
     {
         $price = GameData::prices()[$element] ?? [];

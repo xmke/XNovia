@@ -17,9 +17,7 @@ final class PlayerPlanets
     /** @var array<int, array<int, array<int|string, mixed>>> user id => planet id => row */
     private static array $cache = [];
 
-    /**
-     * @return array<int, array<int|string, mixed>> planet id => row, ordered by id
-     */
+    /** @return array<int, array<int|string, mixed>> planet id => row, ordered by id */
     public static function all(int $userId): array
     {
         if (!isset(self::$cache[$userId])) {
@@ -44,9 +42,7 @@ final class PlayerPlanets
         return self::all($userId)[$planetId] ?? null;
     }
 
-    /**
-     * Moon orbiting the given planet, if the player owns one.
-     */
+    /** Moon orbiting the given planet, if the player owns one. */
     public static function moonOf(array $planet): ?array
     {
         foreach (self::all((int) $planet['id_owner']) as $row) {
@@ -61,7 +57,6 @@ final class PlayerPlanets
     /**
      * Planets and moons in the order chosen in the options
      * (planet_sort: 0 = id, 1 = name, 2 = coordinates; planet_sort_order: 1 = descending).
-     *
      * @return list<array<int|string, mixed>>
      */
     public static function sorted(array $user): array
@@ -76,9 +71,7 @@ final class PlayerPlanets
         return (int) ($user['planet_sort_order'] ?? 0) === 1 ? array_reverse($planets) : $planets;
     }
 
-    /**
-     * Replace the cached copy of a planet (after it was modified in memory and saved).
-     */
+    /** Replace the cached copy of a planet (after it was modified in memory and saved). */
     public static function remember(array $planet): void
     {
         $userId = (int) $planet['id_owner'];
@@ -87,9 +80,7 @@ final class PlayerPlanets
         }
     }
 
-    /**
-     * Drop the cache after planets were created, deleted or renamed.
-     */
+    /** Drop the cache after planets were created, deleted or renamed. */
     public static function forget(int $userId): void
     {
         unset(self::$cache[$userId]);

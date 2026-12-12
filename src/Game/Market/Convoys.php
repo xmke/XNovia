@@ -33,7 +33,6 @@ final class Convoys
 
     /**
      * Flight of a convoy between two planets.
-     *
      * @param array<string, mixed> $from planets row (galaxy, system, planet)
      * @param array<string, mixed> $to
      * @return array{duration: int, fuel: int, distance: int}
@@ -47,9 +46,7 @@ final class Convoys
         return ['duration' => $duration, 'fuel' => $fuel, 'distance' => $distance];
     }
 
-    /**
-     * Deuterium the buyer pays for both convoys of an offer delivered to $buyerPlanet.
-     */
+    /** Deuterium the buyer pays for both convoys of an offer delivered to $buyerPlanet. */
     public static function shipping(array $offer, array $sellerPlanet, array $buyerPlanet): int
     {
         return self::flight($sellerPlanet, $buyerPlanet, (int) $offer['offer_amount'])['fuel']
@@ -147,13 +144,11 @@ final class Convoys
     /**
      * A convoy reaches its destination: what it still carries goes to the recipient's planet (or
      * home planet), both sides get a message, the fleet leaves the game.
-     *
      * @param array<string, mixed> $fleet fleets row (locked)
      */
     public static function deliver(array $fleet): void
     {
         global $lang;
-
         $convoy = Database::fetch(
             "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'transit' FOR UPDATE",
             'market_convoys', [(int) $fleet['fleet_id']]
@@ -196,7 +191,6 @@ final class Convoys
 
     /**
      * Convoys in flight, soonest arrival first; with $userId, only those it sends or receives.
-     *
      * @return list<array<string, mixed>>
      */
     public static function inTransit(?int $userId = null): array

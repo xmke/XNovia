@@ -36,7 +36,6 @@ final class Interception
     /**
      * Send a fleet of the current planet against a convoy in flight. '' or an error code:
      * convoy, own, ships, speed, late, launch.
-     *
      * @param array<string, mixed> $user users row with the research (Player::withTechnology)
      * @param array<string, mixed> $planet planets row of the departure
      * @param array<int|string, mixed> $ships ship id => count
@@ -98,7 +97,6 @@ final class Interception
 
     /**
      * Arrival time of the fleet sent at $speed (for the form).
-     *
      * @param array<int, int> $fleet
      */
     public static function travelTime(array $user, array $planet, array $target, array $fleet, int $speed): int
@@ -109,14 +107,12 @@ final class Interception
 
     /**
      * The convoy arrives: every fleet waiting for it fights it in turn, earliest first.
-     *
      * @param array<string, mixed> $convoyFleet fleets row of the convoy (locked)
      * @return array<string, mixed> the convoy after the interceptions
      */
     public static function resolve(array $convoyFleet, string $resource): array
     {
         global $pricelist;
-
         $time = (int) $convoyFleet['fleet_start_time'];
         $interceptors = Database::fetchAll(
             'SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_mission = ? AND fleet_target_fleet = ?
@@ -176,7 +172,6 @@ final class Interception
     private static function report(array $fleet, array $owner, \Xmke\Xnova\Game\Combat\BattleResult $result, int $loot, int $spilled, string $resource, int $time): void
     {
         global $lang;
-
         Language::load('market');
         $place = "{$fleet['fleet_end_galaxy']}:{$fleet['fleet_end_system']}:{$fleet['fleet_end_planet']}";
         $attacker = sprintf($lang['sys_attack_attacker_pos'] ?? '%s (%s:%s:%s)', Html::escape((string) ($owner['username'] ?? '')), $fleet['fleet_start_galaxy'], $fleet['fleet_start_system'], $fleet['fleet_start_planet']);
@@ -184,8 +179,7 @@ final class Interception
         $outcome = sprintf($lang['mkt_intercept_result'], Format::number($spilled), Format::number($loot), $lang[ucfirst($resource)] ?? $resource);
         $report = \Xmke\Xnova\View\Template::render('interception_report', [
             'title' => sprintf($lang['mkt_intercept_title'], $place, date('r', $time)),
-            'rounds' => (new CombatReport($result, $attacker, $defender))->rounds(),
-            'result' => $outcome,
+            'rounds' => (new CombatReport($result, $attacker, $defender))->rounds(), 'result' => $outcome,
         ]);
         $rid = md5($report . $fleet['fleet_id']);
         Database::query(

@@ -17,20 +17,17 @@ final class Element
     const TYPE_SPECIAL    = 'special';
     const TYPE_OFFICER    = 'officer';
     const TYPE_PRODUCTION = 'prod';
-
     const RESOURCE_METAL      = 'metal';
     const RESOURCE_CRYSTAL    = 'crystal';
     const RESOURCE_DEUTERIUM  = 'deuterium';
     const RESOURCE_ENERGY     = 'energy';
     const RESOURCE_MULTIPLIER = 'factor';
     const RESOURCE_FORMULA    = 'formula';
-
     const SHIPS_CONSUMPTION_PRIMARY   = 'consumption';
     const SHIPS_CELERITY_PRIMARY      = 'speed';
     const SHIPS_CONSUMPTION_SECONDARY = 'consumption2';
     const SHIPS_CELERITY_SECONDARY    = 'speed2';
     const SHIPS_CAPACITY              = 'capacity';
-
     const ID_BUILDING_METAL_MINE            = 1;
     const ID_BUILDING_CRYSTAL_MINE          = 2;
     const ID_BUILDING_DEUTERIUM_SYNTHESIZER = 3;
@@ -49,7 +46,6 @@ final class Element
     const ID_BUILDING_SENSOR_PHALANX        = 42;
     const ID_BUILDING_JUMP_GATE             = 43;
     const ID_BUILDING_MISSILE_SILO          = 44;
-
     const ID_RESEARCH_ESPIONAGE_TECHNOLOGY           = 106;
     const ID_RESEARCH_COMPUTER_TECHNOLOGY            = 108;
     const ID_RESEARCH_WEAPON_TECHNOLOGY              = 109;
@@ -67,7 +63,6 @@ final class Element
     const ID_RESEARCH_EXPEDITION_TECHNOLOGY          = 124;
     const ID_RESEARCH_ASTROPHYSICS                   = 124;
     const ID_RESEARCH_GRAVITON_TECHNOLOGY            = 199;
-
     const ID_SHIP_LIGHT_TRANSPORT = 202;
     const ID_SHIP_LARGE_TRANSPORT = 203;
     const ID_SHIP_LIGHT_FIGHTER   = 204;
@@ -83,7 +78,6 @@ final class Element
     const ID_SHIP_DEATH_STAR      = 214;
     const ID_SHIP_BATTLECRUISER   = 215;
     const ID_SHIP_SUPERNOVA       = 216;
-
     const ID_DEFENSE_ROCKET_LAUNCHER   = 401;
     const ID_DEFENSE_LIGHT_LASER       = 402;
     const ID_DEFENSE_HEAVY_LASER       = 403;
@@ -92,10 +86,8 @@ final class Element
     const ID_DEFENSE_PLASMA_TURRET     = 406;
     const ID_DEFENSE_SMALL_SHIELD_DOME = 407;
     const ID_DEFENSE_LARGE_SHIELD_DOME = 408;
-
     const ID_SPECIAL_ANTIBALLISTIC_MISSILE  = 502;
     const ID_SPECIAL_INTERPLANETARY_MISSILE = 503;
-
     const ID_COMBAT_SHIELDS    = 'shield';
     const ID_COMBAT_FIREPOWER  = 'attack';
     const ID_COMBAT_RAPID_FIRE = 'sd';

@@ -19,7 +19,6 @@ final class PlayerCleanup
     public static function run(int $now): void
     {
         global $game_config;
-
         // Not due according to the settings of the request: no query (any claim clears the
         // settings cache, so the stored value is never older than this one).
         if ((int) ($game_config['players_cleaned_at'] ?? 0) > $now - self::INTERVAL) {

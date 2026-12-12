@@ -15,15 +15,12 @@ use Xmke\Xnova\Game\Fleet\Mission\EspionageReport;
 use Xmke\Xnova\Game\Mailbox;
 use Xmke\Xnova\Game\Planet\PlanetUnits;
 
-/**
- * Spy on a planet with espionage probes.
- */
+/** Spy on a planet with espionage probes. */
 final class EspionageMission implements FleetMission
 {
     public function process(array $FleetRow): void
     {
     	global $lang, $resource;
-
     	if ($FleetRow['fleet_mess'] == 1) {
     		// Probes on their way back home.
     		if ($FleetRow['fleet_end_time'] <= time()) {
@@ -55,7 +52,6 @@ final class EspionageMission implements FleetMission
     	$TargetUserID = $TargetPlanet['id_owner'];
     	// Officers for the production of the resources reported (Planet\ResourceUpdate).
     	$TargetUser   = Player::withTechnology(Player::withOfficers($TargetUserID));
-
     	// Bring the target's resources up to date before reporting them.
     	ResourceUpdate::update($TargetUser, $TargetPlanet, time());
 
@@ -70,22 +66,16 @@ final class EspionageMission implements FleetMission
     	$PlanetDefense   = $PlanetFleet . $PlanetDefenInfo['String'];
     	$PlanetBuildings = $PlanetDefense . $PlanetBuildInfo['String'];
     	$TargetTechnos   = $PlanetBuildings . $TargetTechnInfo['String'];
-
     	// Chance for the defending fleet to shoot the probes down.
     	$TargetForce   = min(100, ($PlanetFleetInfo['Count'] * $LS) / 4);
     	$TargetChances = rand(0, (int) $TargetForce);
     	$SpyerChances  = rand(0, 100);
     	$ProbesLost    = $TargetChances >= $SpyerChances;
     	$MessageEnd    = Template::render('spy_report_footer', [
-    		'galaxy' => (int) $FleetRow['fleet_end_galaxy'],
-    		'system' => (int) $FleetRow['fleet_end_system'],
-    		'planet' => (int) $FleetRow['fleet_end_planet'],
-    		'type' => (int) $FleetRow['fleet_end_type'],
-    		'mission' => $lang['type_mission'][1],
-    		'destroyed' => $ProbesLost,
-    		'text' => $ProbesLost ? $lang['sys_mess_spy_destroyed'] : sprintf($lang['sys_mess_spy_lostproba'], $TargetChances),
+    		'galaxy' => (int) $FleetRow['fleet_end_galaxy'], 'system' => (int) $FleetRow['fleet_end_system'],
+    		'planet' => (int) $FleetRow['fleet_end_planet'], 'type' => (int) $FleetRow['fleet_end_type'], 'mission' => $lang['type_mission'][1],
+    		'destroyed' => $ProbesLost, 'text' => $ProbesLost ? $lang['sys_mess_spy_destroyed'] : sprintf($lang['sys_mess_spy_lostproba'], $TargetChances),
     	]);
-
     	// Report depth depends on the probe count and the espionage technology gap.
     	$CurrentSpyLvl = (int) $CurrentUser['spy_tech'];
     	$TargetSpyLvl  = (int) $TargetUser['spy_tech'];

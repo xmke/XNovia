@@ -59,7 +59,7 @@ final class AccessControlTest extends TestCase
 
     public function testStaffMassMessagesCannotCarryMarkup(): void
     {
-        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/Controller/Admin/MassMessageController.php');
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/Controller/Admin/PlayerToolsController.php');
         self::assertStringContainsString("Html::lines((string) \$game_config['message_text'])", $source);
         self::assertStringNotContainsString('{{{', (string) file_get_contents(dirname(__DIR__, 2) . '/templates/OpenGame/admin/mass_message.tpl'));
         self::assertStringContainsString("mb_substr((string) \$game_config['message_subject'], 0, 48)", $source);
@@ -69,7 +69,7 @@ final class AccessControlTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         self::assertStringContainsString("min(2, max(0, \Xmke\Xnova\Http\Request::int('u', 1, 'post')))", (string) file_get_contents("{$root}/src/Controller/NotesController.php"));
-        self::assertStringContainsString("Request::int('id', 0, 'post')", (string) file_get_contents("{$root}/src/Controller/Admin/AddMoneyController.php"));
+        self::assertStringContainsString("Request::int('id', 0, 'post')", (string) file_get_contents("{$root}/src/Controller/Admin/PlayerToolsController.php"));
     }
 
     public function testNoGameLogicRunsWhileMigrationsArePending(): void

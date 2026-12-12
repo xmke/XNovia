@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game;
 
-/**
- * Jump gate cooldown: one jump per hour divided by the gate level.
- */
+/** Jump gate cooldown: one jump per hour divided by the gate level. */
 final class JumpGate
 {
     /**
      * Seconds left before the gate of $moon can be used again, and the same as text (" 12m 3s" or "").
-     *
      * @param array<string, mixed> $moon planets row of the moon
      * @return array{string: string, value: int}
      */
