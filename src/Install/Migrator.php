@@ -37,6 +37,7 @@ use Xmke\Xnova\Install\Migration\M0025SenderAndTagIndexes;
 use Xmke\Xnova\Install\Migration\M0026SplitPlayersAndPlanets;
 use Xmke\Xnova\Install\Migration\M0027BackgroundProduction;
 use Xmke\Xnova\Install\Migration\M0028QueueIndexes;
+use Xmke\Xnova\Install\Migration\M0029WideProduction;
 use Xmke\Xnova\Version;
 
 /**
@@ -99,6 +100,7 @@ final class Migrator
             new M0026SplitPlayersAndPlanets(),
             new M0027BackgroundProduction(),
             new M0028QueueIndexes(),
+            new M0029WideProduction(),
         ];
     }
 
