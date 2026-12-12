@@ -317,6 +317,16 @@ with `strace` on the Apache image: about 27 file system calls per page against 2
   (`innodb_flush_log_at_trx_commit=1`): on a hard disk, `--innodb-flush-log-at-trx-commit=2
   --sync-binlog=0` in the `command` of the `db` service makes commits much faster, at the price
   of losing up to one second of transactions if the host crashes (not if only MySQL stops).
+* The bundled database is tuned for the pages running beside the background workers (`command`
+  of the `db` service, same options for MySQL and MariaDB): `READ COMMITTED` for every session
+  (no gap locks: a page locking planets no longer blocks the resource worker's credits), row lock
+  waits of 10 s instead of 50 (`XNOVIA_DB_LOCK_WAIT_TIMEOUT`), 500 connections instead of 151
+  (`XNOVIA_DB_MAX_CONNECTIONS`), a 256 MB buffer pool (`XNOVIA_DB_BUFFER_POOL`, up to about half
+  the memory of a host dedicated to the game), idle connections closed after 10 minutes (a
+  worker's lock left over by a killed container is freed), no DNS lookup per connection, and every
+  deadlock written to `docker compose logs db`. A stalled worker: `docker compose logs app`
+  shows its errors or "standing by"; `SELECT * FROM sys.innodb_lock_waits` (MySQL) shows who
+  holds the rows it waits for.
 
 ## Notes
 
