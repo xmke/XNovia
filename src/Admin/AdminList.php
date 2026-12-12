@@ -118,7 +118,11 @@ final class AdminList
             'has_pages' => $pages > 1,
             'prev_url' => $this->page > 1 ? $this->url(['p' => $this->page - 1]) : null,
             'next_url' => $this->page < $pages ? $this->url(['p' => $this->page + 1]) : null,
-            'range' => sprintf($lang['adm_pg_range'] ?? '%d-%d / %d', $first, min($this->total, $this->page * $this->perPage), $this->total),
+            'range' => Language::format($lang['adm_pg_range'] ?? '{first}-{last} / {total}', [
+                'first' => (int) $first,
+                'last' => (int) (min($this->total, $this->page * $this->perPage)),
+                'total' => (int) $this->total,
+            ]),
             'per_page' => array_map(fn (int $count): array => ['count' => $count, 'url' => $this->url(['per' => $count, 'p' => 1]), 'current' => $count === $this->perPage], self::PER_PAGE),
         ] + $lang);
 

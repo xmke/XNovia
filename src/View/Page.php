@@ -34,8 +34,8 @@ final class Page
         $footer = '';
         if (!defined('IN_INSTALL')) {
             $seconds = round(microtime(true) - (float) $StartPageGeneration, 3);
-            $format = $lang['sys_page_generated'] ?? 'Page generated in %s seconds with %d queries.';
-            $footer = sprintf($format, $seconds, Database::queryCount());
+            $format = $lang['sys_page_generated'] ?? 'Page generated in {seconds} seconds with {queries} queries.';
+            $footer = Language::format($format, ['seconds' => $seconds, 'queries' => Database::queryCount()]);
             if (($GLOBALS['game_config']['debug'] ?? '0') === '1' && (int) ($user['authlevel'] ?? 0) >= LEVEL_ADMIN) {
                 $footer .= self::queryLogTable();
             }

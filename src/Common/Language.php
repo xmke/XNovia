@@ -84,7 +84,14 @@ class Language
     public static function load(string $file): void
     {
         global $lang;
-        $lang = array_replace_recursive($lang ?? [], self::strings(self::current(), [$file]));
+        static $loaded = [];
+        self::validateCatalogName($file);
+        foreach (array_unique([self::DEFAULT_LANGUAGE, self::current()]) as $locale) {
+            if (!isset($loaded[$locale][$file])) {
+                $lang = array_replace_recursive($lang ?? [], self::catalog($locale, $file));
+                $loaded[$locale][$file] = true;
+            }
+        }
     }
 
     /**
@@ -97,9 +104,7 @@ class Language
     {
         $messages = [];
         foreach ($files as $file) {
-            if (!preg_match('~^[a-z0-9_]+(?:/[a-z0-9_]+)?$~D', $file)) {
-                throw new \InvalidArgumentException('Invalid language catalog name.');
-            }
+            self::validateCatalogName($file);
         }
         foreach (array_unique([self::DEFAULT_LANGUAGE, self::resolve($code)]) as $language) {
             foreach ($files as $file) {
@@ -107,6 +112,13 @@ class Language
             }
         }
         return $messages;
+    }
+
+    private static function validateCatalogName(string $file): void
+    {
+        if (!preg_match('~^[a-z0-9_]+(?:/[a-z0-9_]+)?$~D', $file)) {
+            throw new \InvalidArgumentException('Invalid language catalog name.');
+        }
     }
 
     /** @return array<string|int, mixed> */
@@ -122,6 +134,27 @@ class Language
                 : [];
         }
         return $catalogs[$name];
+    }
+
+    /**
+     * Format an ICU pattern with named arguments. Callers handle escaping for their output context.
+     *
+     * @param array<string, string|int|float|null> $arguments
+     */
+    public static function format(string $pattern, array $arguments, ?string $locale = null): string
+    {
+        if ($pattern === '') {
+            return '';
+        }
+
+        static $formatters = [];
+        $locale ??= self::current();
+        $formatter = $formatters[$locale][$pattern] ??= new \MessageFormatter($locale, $pattern);
+        $message = $formatter->format($arguments);
+        if ($message === false) {
+            throw new \RuntimeException($formatter->getErrorMessage());
+        }
+        return $message;
     }
 
     /** Language of the request: the player's (universe), else the lobby account's, else the server's. */

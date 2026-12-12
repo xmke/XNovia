@@ -27,6 +27,7 @@
 
 namespace Xmke\Xnova\Game\Queue;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use Xmke\Xnova\Game\ElementCost;
 use Xmke\Xnova\Game\Format;
@@ -182,13 +183,24 @@ final class BuildingQueue
                 }
                 $ElementName = $lang['tech'][$Element];
                 if ($HaveNoMoreLevel == true) {
-                    $Message = sprintf($lang['sys_nomore_level'], $ElementName);
+                    $Message = Language::format($lang['sys_nomore_level'], ['building' => $ElementName]);
                 } else {
                     $Needed = ElementCost::cost($CurrentUser, $CurrentPlanet, $Element, true, $ForDestroy);
-                    $Message = sprintf($lang['sys_notenough_money'], $ElementName,
-                        Format::number($CurrentPlanet['metal']), $lang['Metal'], Format::number($CurrentPlanet['crystal']), $lang['Crystal'],
-                        Format::number($CurrentPlanet['deuterium']), $lang['Deuterium'], Format::number($Needed['metal']), $lang['Metal'],
-                        Format::number($Needed['crystal']), $lang['Crystal'], Format::number($Needed['deuterium']), $lang['Deuterium']);
+                    $Message = Language::format($lang['sys_notenough_money'], [
+                        'building' => $ElementName,
+                        'metal' => Format::number($CurrentPlanet['metal']),
+                        'metalLabel' => $lang['Metal'],
+                        'crystal' => Format::number($CurrentPlanet['crystal']),
+                        'crystalLabel' => $lang['Crystal'],
+                        'deuterium' => Format::number($CurrentPlanet['deuterium']),
+                        'deuteriumLabel' => $lang['Deuterium'],
+                        'costMetal' => Format::number($Needed['metal']),
+                        'costMetalLabel' => $lang['Metal'],
+                        'costCrystal' => Format::number($Needed['crystal']),
+                        'costCrystalLabel' => $lang['Crystal'],
+                        'costDeuterium' => Format::number($Needed['deuterium']),
+                        'costDeuteriumLabel' => $lang['Deuterium'],
+                    ]);
                 }
                 Mailbox::send($CurrentUser['id'], 1, time(), 99, $lang['sys_buildlist'], $lang['sys_buildlist_fail'], $Message);
                 array_shift($QueueArray);

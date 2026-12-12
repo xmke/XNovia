@@ -51,7 +51,7 @@
   "gm_launch": "Lancio dei missili su",
   "gm_send": "Invia",
   "gm_target": "Obiettivo:",
-  "gm_restmi": "Numero di missili (<b>%d</b> rimanenti):",
+  "gm_restmi": "Numero di missili (<b>{count}</b> rimanenti):",
   "gl_spy": "Spia",
   "gl_mipattack": "Attacco con missili interplanetari",
   "gl_with": "con",
@@ -84,12 +84,10 @@
   "gs_sending": "Invio di",
   "gs_to": "verso",
   "Sending": "Invio",
-  "gf_cntmone": "%d Pianeti conquistati",
-  "gf_cntmnone": "Nessun pianeta abitato.",
-  "gf_cntmsome": "%d Pianeti abitati.",
   "gf_mi_title": "Missili interplanetari",
   "gf_fleetslt": "Slot di flotta utilizzati",
   "gf_rc_title": "Riciclatrici disponibili",
   "gf_sp_title": "Sonde spia disponibili",
-  "gf_unknowsp": "Spazi infiniti"
+  "gf_unknowsp": "Spazi infiniti",
+  "gf_planet_count": "{count, plural, =0 {Nessun pianeta abitato.} =1 {# Pianeti conquistati} other {# Pianeti abitati.}}"
 }

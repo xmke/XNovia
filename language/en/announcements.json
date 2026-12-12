@@ -1,8 +1,8 @@
 {
-  "news_maintenance_planned": "Maintenance planned on %s.",
-  "news_maintenance_until": "Expected end on %s.",
+  "news_maintenance_planned": "Maintenance planned on {startDate}.",
+  "news_maintenance_until": "Expected end on {endDate}.",
   "news_event": "Event running",
-  "news_event_production": "Mine production ×%s until %s.",
-  "news_event_fleet": "Fleet speed ×%s until %s.",
-  "news_event_build": "Construction and research speed ×%s until %s."
+  "news_event_production": "Mine production ×{factor} until {endDate}.",
+  "news_event_fleet": "Fleet speed ×{factor} until {endDate}.",
+  "news_event_build": "Construction and research speed ×{factor} until {endDate}."
 }

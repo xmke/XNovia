@@ -39,7 +39,7 @@ final class MoonDestructionMission implements FleetMission
                 $destructionPower = ($CurrentSet[Element::ID_SHIP_DEATH_STAR] ?? 0) + 4 * ($CurrentSet[Element::ID_SHIP_SUPERNOVA] ?? 0);
                 $diameter = max(1.0, (float) $TargetPlanet['diameter']);
                 $chances = max(0.0, min(100.0, (100 - sqrt($diameter)) * sqrt($destructionPower)));
-                $moonDestructionChance = sprintf($lang['sys_destruc_lune'], (int) $chances);
+                $moonDestructionChance = Language::format($lang['sys_destruc_lune'], ['chance' => (int) $chances]);
                 $destroyed = mt_rand(1, 10000) / 100 <= $chances;
                 if ($destroyed) {
                     $finalMessage = $lang['sys_destruc_reussi'];
@@ -64,7 +64,7 @@ final class MoonDestructionMission implements FleetMission
                 } else {
                     // The moon survived: the death stars may be lost.
                     $chance2 = (int) round(min(100.0, sqrt($diameter) / 2));
-                    $deathStarLossChance = sprintf($lang['sys_destruc_rip'], $chance2);
+                    $deathStarLossChance = Language::format($lang['sys_destruc_rip'], ['chance' => $chance2]);
                     if (mt_rand(0, 100) <= $chance2) {
                         (new ScoreChange())->unitSet($CurrentSet, -1)->apply((int) $CurrentUser['id']);
                         $finalMessage = $lang['sys_destruc_echec'];
@@ -74,14 +74,27 @@ final class MoonDestructionMission implements FleetMission
                     }
                 }
             }
-            $destructionIntro = sprintf($lang['sys_destruc_mess'], Html::escape($DepPlanet['name']), $FleetRow['fleet_start_galaxy'], $FleetRow['fleet_start_system'], $FleetRow['fleet_start_planet'], ...$end);
+            $destructionIntro = Language::format($lang['sys_destruc_mess'], [
+                'origin' => Html::escape($DepPlanet['name']),
+                'galaxy' => (int) $FleetRow['fleet_start_galaxy'],
+                'system' => (int) $FleetRow['fleet_start_system'],
+                'planet' => (int) $FleetRow['fleet_start_planet'],
+                'targetGalaxy' => (int) $end[0],
+                'targetSystem' => (int) $end[1],
+                'targetPlanet' => (int) $end[2],
+            ]);
             // Moon destruction missions do not plunder.
             AttackMission::updateTarget($battle, ['metal' => 0, 'crystal' => 0, 'deuterium_amount' => 0]);
             // Moon formation from the debris.
             $FleetDebris = $debris['metal'] + $debris['crystal'];
             $DebrisField = [
-                sprintf($lang['sys_attacker_lostunits'], $debris['attacker']), sprintf($lang['sys_defender_lostunits'], $debris['defender']),
-                sprintf($lang['sys_gcdrunits'], $debris['metal'], $lang['Metal'], $debris['crystal'], $lang['Crystal']),
+                Language::format($lang['sys_attacker_lostunits'], ['losses' => $debris['attacker']]), Language::format($lang['sys_defender_lostunits'], ['losses' => $debris['defender']]),
+                Language::format($lang['sys_gcdrunits'], [
+                    'metal' => $debris['metal'],
+                    'metalLabel' => $lang['Metal'],
+                    'crystal' => $debris['crystal'],
+                    'crystalLabel' => $lang['Crystal'],
+                ]),
             ];
             $MoonChance = $FleetDebris > 2000000 ? 20 : $FleetDebris / 100000;
             $UserChance = $FleetDebris < 100000 ? 0 : mt_rand(1, 100);

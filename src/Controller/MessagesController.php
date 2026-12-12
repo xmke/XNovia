@@ -135,7 +135,7 @@ final class MessagesController implements \Xmke\Xnova\Http\Controller
             if ($mutedUntil > 0) {
                 Language::load('sanctions');
                 $error++;
-                $errorLabel = sprintf($lang['sanction_muted'], date('d/m/Y H:i', $mutedUntil));
+                $errorLabel = Language::format($lang['sanction_muted'], ['endDate' => date('d/m/Y H:i', $mutedUntil)]);
             }
             if ($error == 0 && !RateLimit::hit(['message:' . (int) $user['id'] => 30], 600)) {
                 RateLimit::refuse(600);

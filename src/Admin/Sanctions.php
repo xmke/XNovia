@@ -151,12 +151,12 @@ final class Sanctions
     /** Message to the player about a new sanction, in the player's language. */
     private static function notify(array $player, string $type, string $reasonCode, string $reason, int $expires): void
     {
-        $strings = self::strings((int) $player['id']);
-        $text = sprintf(
-            $strings['gm_notify_' . $type] ?? '%s',
-            Html::escape((string) ($strings['gm_reason_' . $reasonCode] ?? $reasonCode)),
-            date('d/m/Y H:i', $expires)
-        );
+        $language = self::language((int) $player['id']);
+        $strings = Language::strings($language, ['sanctions']);
+        $text = Language::format($strings['gm_notify_' . $type] ?? '{reason}', [
+            'reason' => Html::escape((string) ($strings['gm_reason_' . $reasonCode] ?? $reasonCode)),
+            'endDate' => date('d/m/Y H:i', $expires),
+        ], $language);
         $text = \Xmke\Xnova\View\Template::render('admin/sanction_notice', ['text' => $text, 'has_reason' => $reason !== '', 'reason' => Html::lines($reason)]);
         self::send((int) $player['id'], $strings, 'gm_notify_subject_' . $type, $text);
     }
@@ -164,15 +164,16 @@ final class Sanctions
     /** Message to a player banned from the former ban page (free reason). */
     public static function notifyBan(int $userId, string $reason, int $until): void
     {
-        $strings = self::strings($userId);
-        $text = sprintf($strings['gm_notify_ban'] ?? '%s', Html::escape($reason), date('d/m/Y H:i', $until));
+        $language = self::language($userId);
+        $strings = Language::strings($language, ['sanctions']);
+        $text = Language::format($strings['gm_notify_ban'] ?? '{reason}', ['reason' => Html::escape($reason), 'endDate' => date('d/m/Y H:i', $until)], $language);
         self::send($userId, $strings, 'gm_notify_subject_ban', $text);
     }
 
     /** Message to the player whose ban or muted messaging was lifted ($type: ban or mute). */
     public static function notifyLift(int $userId, string $type): void
     {
-        $strings = self::strings($userId);
+        $strings = Language::strings(self::language($userId), ['sanctions']);
         self::send($userId, $strings, 'gm_notify_subject_un' . $type, (string) ($strings['gm_notify_un' . $type] ?? ''));
     }
 
@@ -185,15 +186,13 @@ final class Sanctions
     /**
      * Sanction strings in the language of the player: the language of the lobby account
      * (chosen by the player), else the one of the player of the universe.
-     *
-     * @return array<string|int, mixed>
      */
-    private static function strings(int $userId): array
+    private static function language(int $userId): string
     {
         $language = Database::fetchColumn(
             "SELECT COALESCE(NULLIF(a.lang, ''), u.lang) FROM {{table}}users AS u LEFT JOIN {{table}}accounts AS a ON a.id = u.account_id
              WHERE u.universe_id = {{universe}} AND u.id = ?", '', [$userId]
         );
-        return Language::strings($language, ['sanctions']);
+        return Language::resolve($language);
     }
 }

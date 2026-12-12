@@ -45,11 +45,11 @@
   "feat_mkt_max_ratio": "Value offered / value asked: maximum (%)",
   "feat_mkt_convoy_speed": "Speed of the convoys (1 to 10, 10 = 100 %)",
   "feat_mkt_intercept": "Interception of the convoys",
-  "feat_inconsistent": "Inconsistent values: check « %s » (minimum above maximum, fuel saving of 90 %% or more, more points than can be earned, or a market ratio that excludes the merchant's rates).",
+  "feat_inconsistent": "Inconsistent values: check « {setting} » (minimum above maximum, fuel saving of 90 % or more, more points than can be earned, or a market ratio that excludes the merchant's rates).",
   "adm_features_explain": "Settings of the current universe. They apply at once; when a feature is switched off, what is in progress (policies, commanders on duty, offers and convoys) is still settled. The lobby administration offers the same settings when it creates a universe.",
   "adm_features_saved": "Settings saved.",
   "adm_features_reset": "Default values",
   "adm_features_default": "default:",
   "adm_features_save": "Save",
-  "adm_features_invalid": "Invalid value for « %s »: a whole number between %s and %s."
+  "adm_features_invalid": "Invalid value for « {setting} »: a whole number between {minimum} and {maximum}."
 }

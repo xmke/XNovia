@@ -363,7 +363,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             $mutedUntil = \Xmke\Xnova\Admin\Sanctions::mutedUntil((int) $user['id']);
             if ($mutedUntil > 0) {
                 Language::load('sanctions');
-                Page::message(sprintf($lang['sanction_muted'], date('d/m/Y H:i', $mutedUntil)), $lang['Send_circular_mail']);
+                Page::message(Language::format($lang['sanction_muted'], ['endDate' => date('d/m/Y H:i', $mutedUntil)]), $lang['Send_circular_mail']);
             }
             $_POST['r'] = intval($_POST['r']);
             $_POST['text'] = strip_tags($_POST['text']);

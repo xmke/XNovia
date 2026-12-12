@@ -295,13 +295,17 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
         foreach (Features::EDITABLE as $name => $range) {
             $value = UniverseSettings::clean($name, $_POST[$name] ?? '0');
             if ($value === null) {
-                return [[], sprintf($lang['adm_features_invalid'], $lang['feat_' . $name] ?? $name, $range[0] ?? 0, $range[1] ?? 1)];
+                return [[], Language::format($lang['adm_features_invalid'], [
+                    'setting' => $lang['feat_' . $name] ?? $name,
+                    'minimum' => $range[0] ?? 0,
+                    'maximum' => $range[1] ?? 1,
+                ])];
             }
             $values[$name] = $value;
         }
         $inconsistent = Features::inconsistent($values);
         if ($inconsistent !== '') {
-            return [[], sprintf($lang['feat_inconsistent'], $lang['feat_' . $inconsistent] ?? $inconsistent)];
+            return [[], Language::format($lang['feat_inconsistent'], ['setting' => $lang['feat_' . $inconsistent] ?? $inconsistent])];
         }
         return [$values, ''];
     }
@@ -398,19 +402,19 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
         $endsAt = Sales::endsAt();
         $configured = max(array_map($value, $items)) > 0;
         if (Sales::isRunning()) {
-            $status = sprintf($lang['adm_sales_running'], date('d/m/Y H:i', $endsAt));
+            $status = Language::format($lang['adm_sales_running'], ['endDate' => date('d/m/Y H:i', $endsAt)]);
         } elseif ($endsAt > 0 && $configured) {
-            $status = sprintf($lang['adm_sales_ended'], date('d/m/Y H:i', $endsAt));
+            $status = Language::format($lang['adm_sales_ended'], ['endDate' => date('d/m/Y H:i', $endsAt)]);
         } else {
             $status = $lang['adm_sales_none'];
         }
         $active = array_sum(array_column($groups, 'active'));
         $page = Template::render('admin/sales', $lang + [
-            'groups' => $groups, 'max' => Sales::MAX, 'explain' => sprintf($lang['adm_sales_explain'], Sales::MAX),
+            'groups' => $groups, 'max' => Sales::MAX, 'explain' => Language::format($lang['adm_sales_explain'], ['maximum' => Sales::MAX]),
             'all_discount' => $value(Sales::ALL), 'all_active' => $value(Sales::ALL) > 0,
             'ends_at' => $typedEnd ?? ($endsAt > 0 ? date(self::DATE_FORMAT, $endsAt) : ''), 'min_date' => date(self::DATE_FORMAT, time() + 60),
             'status' => $status, 'running' => Sales::isRunning(), 'active_count' => $active,
-            'active_label' => sprintf($lang['adm_sales_active'], $active), 'active_template' => $lang['adm_sales_active'],
+            'active_label' => Language::format($lang['adm_sales_active'], ['count' => $active]), 'active_template' => $lang['adm_sales_active'],
             'saved' => ($_GET['saved'] ?? '') === '1' && $error === '', 'error' => $error,
         ]);
         Page::display($page, $lang['adm_sales_title'], false, true);
@@ -455,10 +459,13 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
                 $applied = $migrator->migrate();
             } catch (PDOException | RuntimeException $exception) {
                 xnovia_log('XNovia migration failed: ' . $exception->getMessage());
-                Page::adminMessage(sprintf($lang['adm_mig_failed'], Html::escape($exception->getMessage())), $lang['sys_error_title'] ?? 'Error');
+                Page::adminMessage(Language::format($lang['adm_mig_failed'], ['error' => Html::escape($exception->getMessage())]), $lang['sys_error_title'] ?? 'Error');
             }
             StaffLog::record('migrations', StaffLog::TARGET_UNIVERSE, 0, '', implode(', ', array_map('strval', $applied)));
-            Page::adminMessage(sprintf($lang['adm_mig_done'], count($applied), Html::escape(Version::current())), $lang['adm_done'], 'lime');
+            Page::adminMessage(Language::format($lang['adm_mig_done'], [
+                'migrations' => count($applied),
+                'version' => Html::escape(Version::current()),
+            ]), $lang['adm_done'], 'lime');
         }
 
         $done = $migrator->applied();

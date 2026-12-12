@@ -76,6 +76,11 @@ define('NO_TEMPLATE_CACHE', true);
 
 
 include(ROOT_PATH . 'includes/constants.php');
+if (!extension_loaded('intl')) {
+    http_response_code(503);
+    exit('XNovia requires the PHP intl extension for ICU catalogs.');
+}
+
 // Server language, chosen at step 1: that of the installer, then of every new player.
 $languages = Language::available();
 if (is_string($_GET['lang'] ?? null) && isset($languages[$_GET['lang']])) {
@@ -178,13 +183,16 @@ switch ($mode) {
 
             $server = \Xmke\Xnova\Install\DatabaseServer::detect($connection);
             try {
-                $progress->step('server', [$server->label()], static function () use ($server): void {
+                $progress->step('server', ['server' => $server->label()], static function () use ($server): void {
                     if (!$server->isSupported()) {
                         throw new RuntimeException('Unsupported database server.');
                     }
                 });
             } catch (RuntimeException $exception) {
-                $fail(sprintf($lang['ins_error_server_version'], $server->label(), \Xmke\Xnova\Install\DatabaseServer::requirements()));
+                $fail(Language::format($lang['ins_error_server_version'], [
+                    'server' => $server->label(),
+                    'requirements' => \Xmke\Xnova\Install\DatabaseServer::requirements(),
+                ]));
             }
             $connection->trace($progress);
 
@@ -216,7 +224,7 @@ switch ($mode) {
                 $fail(match ($code) {
                     1419 => $lang['ins_error_trigger_binlog'],
                     1142, 1227 => $lang['ins_error_schema_permissions'],
-                    default => sprintf($lang['ins_error_schema'], $code),
+                    default => Language::format($lang['ins_error_schema'], ['errorCode' => (int) $code]),
                 });
             }
             unset($_SESSION['installer_csrf']);
@@ -268,7 +276,10 @@ switch ($mode) {
             $server = \Xmke\Xnova\Install\DatabaseServer::detect($connection);
             if (!$server->isSupported()) {
                 http_response_code(500);
-                Page::adminMessage(sprintf($lang['ins_error_server_version'], $server->label(), \Xmke\Xnova\Install\DatabaseServer::requirements()), $lang['ins_error']);
+                Page::adminMessage(Language::format($lang['ins_error_server_version'], [
+                    'server' => $server->label(),
+                    'requirements' => \Xmke\Xnova\Install\DatabaseServer::requirements(),
+                ]), $lang['ins_error']);
             }
 
             try {
@@ -281,7 +292,7 @@ switch ($mode) {
                 $code = (int) ($exception->errorInfo[1] ?? 0);
                 error_log("XNova legacy migration failed (database error {$code}).");
                 http_response_code(500);
-                Page::adminMessage(sprintf($lang['ins_error_schema'], $code), $lang['ins_error']);
+                Page::adminMessage(Language::format($lang['ins_error_schema'], ['errorCode' => (int) $code]), $lang['ins_error']);
             }
 
             if (!\Xmke\Xnova\Install\ConfigFile::write($configPath, $host, $user, $pass, $db, $prefix)) {

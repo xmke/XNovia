@@ -386,7 +386,11 @@ final class ModerationController implements \Xmke\Xnova\Http\Controller
             $list[] = Html::escape((string) ($strings['tech'][$ship] ?? $ship)) . ' ×' . Format::number($count);
         }
         Mailbox::send($playerId, 0, time(), 97, (string) ($strings['restore_notify_from'] ?? 'Staff'), (string) ($strings['restore_notify_subject'] ?? ''),
-            sprintf((string) ($strings['restore_notify_text'] ?? '%s %s %s'), date('d/m/Y H:i', $foughtAt), StaffLog::planetLabel($planetId), implode(', ', $list)));
+            Language::format((string) ($strings['restore_notify_text'] ?? '{date} {planet} {ships}'), [
+                'date' => date('d/m/Y H:i', $foughtAt),
+                'planet' => StaffLog::planetLabel($planetId),
+                'ships' => implode(', ', $list),
+            ], Language::resolve($language)));
     }
 
     /**

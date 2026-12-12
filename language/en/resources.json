@@ -1,5 +1,5 @@
 {
-  "Production_of_resources_in_the_planet": "Production of raw materials on the planet \"%s\"",
+  "Production_of_resources_in_the_planet": "Production of raw materials on the planet \"{planet}\"",
   "Production_level": "Level of production",
   "Basic_income": "Basic Income",
   "quantity": "Quantity",

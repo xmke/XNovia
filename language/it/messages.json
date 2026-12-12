@@ -39,5 +39,5 @@
   "mess_date": "Data",
   "mess_answer": "Rispondi",
   "mess_answer_prefix": "Re:",
-  "Player_say": "<font color=\"#7f7f7f\">Il giocatore</font> %s <font color=\"#7f7f7f\">ha inviato il seguente messaggio:</font><br>"
+  "Player_say": "<font color=\"#7f7f7f\">Il giocatore</font> {player} <font color=\"#7f7f7f\">ha inviato il seguente messaggio:</font><br>"
 }

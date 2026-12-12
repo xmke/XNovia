@@ -51,7 +51,7 @@
   "gm_launch": "Launching Missles",
   "gm_send": "Send",
   "gm_target": "Target: ",
-  "gm_restmi": "Number of missle's (<b>%d</b> remaining): ",
+  "gm_restmi": "Number of missle's (<b>{count}</b> remaining): ",
   "gl_spy": "Spy",
   "gl_mipattack": "Attack with inplanetary missles",
   "gl_with": "with",
@@ -84,12 +84,10 @@
   "gs_sending": "Shipping",
   "gs_to": "toward",
   "Sending": "Send",
-  "gf_cntmone": "%d populated planet",
-  "gf_cntmnone": "No populated planets",
-  "gf_cntmsome": "%d populated planets",
   "gf_mi_title": "Interplanetary Missile",
   "gf_fleetslt": "Fleet used slots",
   "gf_rc_title": "Recycler Available",
   "gf_sp_title": "Espionage Probe's available",
-  "gf_unknowsp": "Infinate Space"
+  "gf_unknowsp": "Infinate Space",
+  "gf_planet_count": "{count, plural, =0 {No populated planets} =1 {# populated planet} other {# populated planets}}"
 }

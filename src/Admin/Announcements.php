@@ -43,8 +43,8 @@ final class Announcements
         $end = (int) ($config['maintenance_end'] ?? 0);
         if ($start > $now && $start - $now <= self::MAINTENANCE_NOTICE) {
             Language::load('announcements');
-            $text = sprintf($lang['news_maintenance_planned'] ?? '%s', date('d/m/Y H:i', $start))
-                . ($end > $start ? ' ' . sprintf($lang['news_maintenance_until'] ?? '%s', date('d/m/Y H:i', $end)) : '');
+            $text = Language::format($lang['news_maintenance_planned'] ?? '{startDate}', ['startDate' => date('d/m/Y H:i', $start)])
+                . ($end > $start ? ' ' . Language::format($lang['news_maintenance_until'] ?? '{endDate}', ['endDate' => date('d/m/Y H:i', $end)]) : '');
             $reason = trim((string) ($config['maintenance_reason'] ?? ''));
             $items[] = ['level' => 'warning', 'title' => $text, 'title_br' => $reason !== '', 'lines' => Html::lines($reason)];
         }

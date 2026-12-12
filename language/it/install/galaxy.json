@@ -51,7 +51,7 @@
   "gm_launch": "Lancio dei missili su",
   "gm_send": "Invia",
   "gm_target": "Obiettivo:",
-  "gm_restmi": "Numero di missili (<b>%d</b> rimanenti):",
+  "gm_restmi": "Numero di missili (<b>{count}</b> rimanenti):",
   "gl_spy": "Spia",
   "gl_mipattack": "Attacco con missili interplanetari",
   "gl_with": "con",

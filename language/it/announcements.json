@@ -1,8 +1,8 @@
 {
-  "news_maintenance_planned": "Manutenzione prevista il %s.",
-  "news_maintenance_until": "Fine prevista il %s.",
+  "news_maintenance_planned": "Manutenzione prevista il {startDate}.",
+  "news_maintenance_until": "Fine prevista il {endDate}.",
   "news_event": "Evento in corso",
-  "news_event_production": "Produzione delle miniere ×%s fino al %s.",
-  "news_event_fleet": "Velocità delle flotte ×%s fino al %s.",
-  "news_event_build": "Velocità di costruzione e ricerca ×%s fino al %s."
+  "news_event_production": "Produzione delle miniere ×{factor} fino al {endDate}.",
+  "news_event_fleet": "Velocità delle flotte ×{factor} fino al {endDate}.",
+  "news_event_build": "Velocità di costruzione e ricerca ×{factor} fino al {endDate}."
 }

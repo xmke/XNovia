@@ -1,6 +1,6 @@
 /*
  * Live clock of the overview page. The sentence comes from the data-template
- * attribute ("%s" is replaced by the date, then by the time).
+ * attribute with named ICU arguments.
  */
 (() => {
     'use strict';
@@ -14,7 +14,8 @@
         const now = new Date();
         const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
         const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        clock.textContent = (clock.dataset.template || '%s %s').replace('%s', date).replace('%s', time);
+        const values = {date, time};
+        clock.textContent = (clock.dataset.template || '{date} {time}').replace(/\{(date|time)\}/g, (_, key) => values[key]);
         setTimeout(update, 1000);
     };
     window.addEventListener('DOMContentLoaded', update);

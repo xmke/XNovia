@@ -9,8 +9,8 @@
   "rnd_profile_random": "Casuale",
   "rnd_help": "Ogni giocatore riceve pianeti casuali (nomi, edifici, risorse, navi e difese) e ricerche casuali, coerenti con l'albero tecnologico. Questi account non possono accedere.",
   "rnd_submit": "Genera",
-  "rnd_bad_count": "Scegli tra 1 e %d giocatori.",
-  "rnd_done": "%d giocatore/i creato/i (%s) in %.1f s.",
+  "rnd_bad_count": "Scegli tra 1 e {maximum} giocatori.",
+  "rnd_done": "{players} giocatore/i creato/i ({profile}) in {seconds} s.",
   "rnd_universe_full": "L'universo non ha più posizioni libere per i pianeti.",
   "rnd_update_stats": "Aggiorna le statistiche per classificare i nuovi giocatori."
 }

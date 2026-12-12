@@ -28,5 +28,5 @@
   "support_status_closed": "Closed",
   "support_notify_from": "Support",
   "support_notify_subject": "Answer of the team",
-  "support_notify_text": "The team answered your request: %s."
+  "support_notify_text": "The team answered your request: {link}."
 }

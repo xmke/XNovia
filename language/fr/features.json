@@ -45,11 +45,11 @@
   "feat_mkt_max_ratio": "Valeur proposée / valeur demandée : maximum (%)",
   "feat_mkt_convoy_speed": "Vitesse des convois (1 à 10, 10 = 100 %)",
   "feat_mkt_intercept": "Interception des convois",
-  "feat_inconsistent": "Valeurs incohérentes : vérifiez « %s » (minimum au-dessus du maximum, économie de carburant de 90 %% ou plus, plus de points que l'on peut gagner, ou ratio du marché qui exclut les cours du marchand).",
+  "feat_inconsistent": "Valeurs incohérentes : vérifiez « {setting} » (minimum au-dessus du maximum, économie de carburant de 90 % ou plus, plus de points que l'on peut gagner, ou ratio du marché qui exclut les cours du marchand).",
   "adm_features_explain": "Réglages de l'univers actuel. Ils s'appliquent tout de suite ; quand une fonctionnalité est coupée, ce qui est en cours (polices, commandants en mission, offres et convois) est quand même réglé. L'administration du lobby propose les mêmes réglages à la création d'un univers.",
   "adm_features_saved": "Réglages enregistrés.",
   "adm_features_reset": "Valeurs par défaut",
   "adm_features_default": "défaut :",
   "adm_features_save": "Enregistrer",
-  "adm_features_invalid": "Valeur invalide pour « %s » : un nombre entier entre %s et %s."
+  "adm_features_invalid": "Valeur invalide pour « {setting} » : un nombre entier entre {minimum} et {maximum}."
 }

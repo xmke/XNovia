@@ -116,7 +116,7 @@
   "adm_pg_next": "Successiva",
   "adm_pg_pages": "Pagine",
   "adm_pg_per_page": "Per pagina:",
-  "adm_pg_range": "da %d a %d su %d",
+  "adm_pg_range": "da {first} a {last} su {total}",
   "adm_pg_search": "Filtra",
   "adm_pg_owner": "Proprietario",
   "adm_pg_position": "Posizione",

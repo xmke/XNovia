@@ -51,7 +51,7 @@
   "gm_launch": "Lancement de missiles sur",
   "gm_send": "Envoyer",
   "gm_target": "Cible:",
-  "gm_restmi": "Nombre de missiles (<b>%d</b> restant):",
+  "gm_restmi": "Nombre de missiles (<b>{count}</b> restant):",
   "gl_spy": "Espionner",
   "gl_mipattack": "Attaque avec missiles interplanetaires",
   "gl_with": "avec",
@@ -84,12 +84,10 @@
   "gs_sending": "Envois de",
   "gs_to": "vers",
   "Sending": "Envoie",
-  "gf_cntmone": "%d planète peuplée.",
-  "gf_cntmnone": "Aucune planète peuplée.",
-  "gf_cntmsome": "%d planètes peuplées.",
   "gf_mi_title": "Missiles Interplanètaires",
   "gf_fleetslt": "Slots de Flottes utilisé",
   "gf_rc_title": "Recycleur Disponibles",
   "gf_sp_title": "Sondes D'espionnage Disponibles",
-  "gf_unknowsp": "Espaces infinis"
+  "gf_unknowsp": "Espaces infinis",
+  "gf_planet_count": "{count, plural, =0 {Aucune planète peuplée.} =1 {# planète peuplée.} other {# planètes peuplées.}}"
 }

@@ -108,7 +108,7 @@ final class PlayerToolsController implements \Xmke\Xnova\Http\Controller
             if ($targetId > 0) {
                 Sanctions::notifyLift($targetId, 'ban');
             }
-            Page::adminMessage(sprintf($lang['adm_unban_done'], Html::escape($playerName)), 'Information', 'lime');
+            Page::adminMessage(Language::format($lang['adm_unban_done'], ['player' => Html::escape($playerName)]), 'Information', 'lime');
         }
         Page::display(Template::render('admin/unbanned', $parse), 'Overview', false, true);
     }

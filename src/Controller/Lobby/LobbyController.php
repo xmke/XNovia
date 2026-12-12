@@ -449,17 +449,17 @@ final class LobbyController implements \Xmke\Xnova\Http\Controller
         foreach (UniverseSettings::EDITABLE as $setting => $range) {
             $value = UniverseSettings::clean($setting, $_POST[$setting] ?? '0');
             if ($value === null) {
-                return sprintf($lang['lobby_error_setting'], $lang['lobby_setting_' . $setting] ?? $lang['feat_' . $setting] ?? $setting);
+                return Language::format($lang['lobby_error_setting'], ['setting' => $lang['lobby_setting_' . $setting] ?? $lang['feat_' . $setting] ?? $setting]);
             }
             // Planets already placed must stay inside the universe.
             if (in_array($setting, UniverseSettings::SIZE, true) && isset($current[$setting]) && (int) $value < (int) $current[$setting]) {
-                return sprintf($lang['lobby_error_shrink'], $lang['lobby_setting_' . $setting] ?? $setting);
+                return Language::format($lang['lobby_error_shrink'], ['setting' => $lang['lobby_setting_' . $setting] ?? $setting]);
             }
             $settings[$setting] = $value;
         }
         $inconsistent = Features::inconsistent($settings);
         if ($inconsistent !== '') {
-            return sprintf($lang['feat_inconsistent'], $lang['feat_' . $inconsistent] ?? $inconsistent);
+            return Language::format($lang['feat_inconsistent'], ['setting' => $lang['feat_' . $inconsistent] ?? $inconsistent]);
         }
         $open = ($_POST['registration_open'] ?? '') === 'on';
         if ($universe === null) {

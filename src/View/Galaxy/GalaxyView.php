@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\View\Galaxy;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 use PDO;
 
@@ -85,17 +86,11 @@ final class GalaxyView
             $missile = [
                 'current' => (int) $planetRow['id'],
                 'planet' => (int) $missilePlanet,
-                'missiles_left' => sprintf($lang['gm_restmi'], (int) $context['missiles']),
+                'missiles_left' => Language::format($lang['gm_restmi'], ['count' => (int) $context['missiles']]),
                 'targets' => $targets,
             ];
         }
-        if ($planetCount == 1) {
-            $planetCountMessage = $planetCount . ' ' . $lang['gf_cntmone'];
-        } elseif ($planetCount == 0) {
-            $planetCountMessage = $lang['gf_cntmnone'];
-        } else {
-            $planetCountMessage = $planetCount . ' ' . $lang['gf_cntmsome'];
-        }
+        $planetCountMessage = Language::format($lang['gf_planet_count'], ['count' => $planetCount]);
 
         return array_replace($lang, $missions, [
             // The quick fleet actions (scripts/galaxy.js) leave from the current planet.

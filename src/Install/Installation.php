@@ -51,7 +51,7 @@ final class Installation
         ?Progress $progress = null,
     ): void {
         $progress ??= Progress::silent();
-        $before = $progress->step('prefix', [$this->prefix], function (): array {
+        $before = $progress->step('prefix', ['prefix' => $this->prefix], function (): array {
             $tables = $this->tables();
             if ($tables !== []) {
                 throw new RuntimeException('Tables with this prefix already exist.', self::TABLES_EXIST);
@@ -64,7 +64,7 @@ final class Installation
             $progress->section($progress->label('schema'));
             (new Migrator($this->connection, $this->prefix))->migrate($progress->section(...));
             $progress->section($progress->label('finish'));
-            $progress->step('admin', [$adminName], static function () use ($adminName, $adminEmail, $adminPassword, $planetName, $language): void {
+            $progress->step('admin', ['username' => $adminName], static function () use ($adminName, $adminEmail, $adminPassword, $planetName, $language): void {
                 AdminAccount::create($adminName, $adminEmail, $adminPassword, $planetName, $language);
             });
             $progress->step('config', [], function () use ($configPath, $access): void {
