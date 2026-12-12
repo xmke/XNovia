@@ -6,16 +6,16 @@ namespace Xmke\Xnova\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Xmke\Xnova\Common\Language;
-use Xmke\Xnova\Controller\RecordsController;
+use Xmke\Xnova\Controller\CommunityController;
 
 final class RecordsCacheTest extends TestCase
 {
     public function testEachUniverseAndLanguageHasItsOwnCache(): void
     {
-        $file = RecordsController::cacheFile(1, 'fr');
+        $file = CommunityController::cacheFile(1, 'fr');
         self::assertStringStartsWith(ROOT_PATH . 'cache/', $file);
-        self::assertNotSame($file, RecordsController::cacheFile(2, 'fr'));
-        self::assertNotSame($file, RecordsController::cacheFile(1, 'en'));
+        self::assertNotSame($file, CommunityController::cacheFile(2, 'fr'));
+        self::assertNotSame($file, CommunityController::cacheFile(1, 'en'));
     }
 
     public function testCurrentLanguageIsThePlayersWhitelistedLanguage(): void
