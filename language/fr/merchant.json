@@ -1,0 +1,13 @@
+{
+  "mod_ma_title": "Appeler un marchand",
+  "mod_ma_type": "Appeler un marchand qui achète du",
+  "mod_ma_rates": "Le taux d'échange est de 2/1/0.5",
+  "mod_ma_button": "Appeler le Marchand",
+  "mod_ma_not_enough": "Pas Assez de",
+  "mod_ma_done": "L'échange s'est déroulé avec succès !",
+  "mod_ma_error": "Erreur",
+  "mod_ma_done_title": "Echange Ok",
+  "mod_ma_exchange": "Echanger",
+  "mod_ma_exchange_rate": "Cours d'échange",
+  "mod_ma_quantity": "Un nombre !!!"
+}

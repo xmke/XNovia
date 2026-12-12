@@ -1,0 +1,11 @@
+{
+  "ban_title": "List of banned player's",
+  "ban_name": "Name",
+  "ban_reason": "Reason for ban",
+  "ban_from": "From",
+  "ban_to": "To",
+  "ban_by": "By",
+  "ban_no": "There are no players banned",
+  "ban_thereare": "There is",
+  "ban_players": "player(s) banned"
+}

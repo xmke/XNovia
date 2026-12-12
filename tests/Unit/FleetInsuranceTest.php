@@ -69,7 +69,7 @@ final class FleetInsuranceTest extends TestCase
     private static function strings(string $language): array
     {
         $lang = [];
-        include dirname(__DIR__, 2) . "/language/{$language}/insurance.mo";
+        $lang = \Xmke\Xnova\Common\Language::strings($language, ['insurance']);
         return $lang;
     }
 }

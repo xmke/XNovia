@@ -99,7 +99,7 @@ final class FeaturesTest extends TestCase
     {
         foreach (['en', 'fr'] as $language) {
             $lang = [];
-            include dirname(__DIR__, 2) . "/language/{$language}/features.mo";
+            $lang = \Xmke\Xnova\Common\Language::strings($language, ['features']);
             foreach (array_keys(Features::SETTINGS) as $name) {
                 self::assertArrayHasKey('feat_' . $name, $lang, "{$language} {$name}");
             }

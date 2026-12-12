@@ -1,0 +1,11 @@
+{
+  "ban_title": "Lista giocatori bannati",
+  "ban_name": "Nome",
+  "ban_reason": "Motivazione",
+  "ban_from": "Da",
+  "ban_to": "A",
+  "ban_by": "Per",
+  "ban_no": "Non ci sono giocatori bannati",
+  "ban_thereare": "C'&egrave;",
+  "ban_players": "Giocatori bannati"
+}

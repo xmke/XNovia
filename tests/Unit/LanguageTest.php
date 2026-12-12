@@ -16,7 +16,7 @@ final class LanguageTest extends TestCase
 
     public function testAvailableLanguagesAreTheFoldersOfTheLanguageDirectory(): void
     {
-        $folders = array_map(static fn (string $file): string => basename(dirname($file)), glob(dirname(__DIR__, 2) . '/language/*/options.mo') ?: []);
+        $folders = array_map(static fn (string $file): string => basename(dirname($file)), glob(dirname(__DIR__, 2) . '/language/*/options.json') ?: []);
         sort($folders);
         $codes = array_keys(Language::available());
         sort($codes);

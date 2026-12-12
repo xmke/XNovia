@@ -1,0 +1,4 @@
+The translation catalogs contain material from XNova:Legacies.
+Copyright (c) 2009-Present, XNova Support Team <http://www.xnova-ng.org/>
+Licensed under the GNU General Public License, version 3 or later.
+See https://www.gnu.org/licenses/gpl-3.0.html.

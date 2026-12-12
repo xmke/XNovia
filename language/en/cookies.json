@@ -1,0 +1,7 @@
+{
+  "cookies": {
+    "Error1": "Error cookies! There are several uses of the name! <a href=index.php?page=login> Login </ a> Please delete your cookies. In case of problems contact the admin",
+    "Error2": "Error cookies! Your cookie does not match with the user! <a href=index.php?page=login> Login </ a> Please delete your cookies. In case of problems contact the admin",
+    "Error3": "Error cookies! Session error, you must reconnect! <a href=index.php?page=login> Login </ a> Please delete your cookies. In case of problems contact the admin"
+  }
+}

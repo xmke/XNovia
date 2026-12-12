@@ -1,0 +1,21 @@
+{
+  "stat_title": "Statistics",
+  "stat_show": "Rankings",
+  "stat_by": "by",
+  "stat_range": "Place",
+  "stat_player": "Players",
+  "stat_allys": "Alliances",
+  "stat_main": "General",
+  "stat_fleet": "Fleet",
+  "stat_research": "Research",
+  "stat_building": "Building",
+  "stat_defenses": "Defense",
+  "Position": "Place",
+  "Difference": "Diff.",
+  "Player": "Player",
+  "Alliance": "Alliance",
+  "Points": "Points",
+  "Members": "Members",
+  "PerMember": "Per Membres",
+  "Write_message": "Write a message"
+}

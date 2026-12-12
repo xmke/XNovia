@@ -1,0 +1,13 @@
+{
+  "mod_ma_title": "Call a merchant",
+  "mod_ma_type": "Call a merchant who buys",
+  "mod_ma_rates": "The exchange rate is 2/1/0.5",
+  "mod_ma_button": "Call Merchant",
+  "mod_ma_not_enough": "Not Enough",
+  "mod_ma_done": "The exchange was completed succesfully!",
+  "mod_ma_error": "Error",
+  "mod_ma_done_title": "Trade Ok",
+  "mod_ma_exchange": "Exchange",
+  "mod_ma_exchange_rate": "Course Exchange",
+  "mod_ma_quantity": "A number !!!"
+}

@@ -1,0 +1,21 @@
+{
+  "stat_title": "Statistiche",
+  "stat_show": "Mostra",
+  "stat_by": "per",
+  "stat_range": "nelle posizioni",
+  "stat_player": "Giocatore",
+  "stat_allys": "Alleanza",
+  "stat_main": "Generale",
+  "stat_fleet": "Flotta",
+  "stat_research": "Ricerca",
+  "stat_building": "Costruzione",
+  "stat_defenses": "Difese",
+  "Position": "Posizione",
+  "Difference": "Diff.",
+  "Player": "Giocatore",
+  "Alliance": "Alleanza",
+  "Points": "Punti",
+  "Members": "Membri",
+  "PerMember": "Per membro",
+  "Write_message": "Scrivi messaggio"
+}

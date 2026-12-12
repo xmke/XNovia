@@ -5,6 +5,7 @@
 
 namespace Xmke\Xnova\Controller;
 
+use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Common\JsonArray;
 use Xmke\Xnova\Game\GameData;
 
@@ -112,7 +113,7 @@ final class CalcController implements \Xmke\Xnova\Http\Controller
         }
         $types = GameData::types();
         $prices = GameData::prices();
-        require ROOT_PATH . 'language/en/tech.mo';
+        $lang = Language::strings(Language::ENGLISH, ['tech']);
         foreach ($types[['edf.txt' => 'build', 'inv.txt' => 'tech', 'han.txt' => 'fleet', 'def.txt' => 'defense'][$file]] as $id) {
             $cost = $prices[$id] ?? null;
             if ($cost !== null) {

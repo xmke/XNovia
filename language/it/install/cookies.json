@@ -1,0 +1,7 @@
+{
+  "cookies": {
+    "Error1": "Errore nei cookie, c'&egrave; pi&ugrave; di un utente con lo stesso nome !<a href=index.php?page=login>Login</a> eliminare i cookie. In caso di problemi contattare l'admin",
+    "Error2": "Errore nei cookie ! Il cookie non corrisponde all'utente !<a href=index.php?page=login>Login</a> Veuillez supprimer vos cookies. eliminare i cookie. In caso di problemi contattare l'admin",
+    "Error3": "Erreur nei cookie ! Errore di sessione, provare a connettersi nuovamente !<a href=index.php?page=login>Login</a> eliminare i cookie. In caso di problemi contattare l'admin"
+  }
+}

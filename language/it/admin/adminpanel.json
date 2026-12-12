@@ -1,0 +1,38 @@
+{
+  "adm_usr_level": {
+    "0": "Gioco",
+    "2": "Game Operator",
+    "1": "Moderatore",
+    "3": "Amministratore"
+  },
+  "adm_usr_genre": {
+    "M": "Maschio",
+    "F": "Femmina"
+  },
+  "panel_mainttl": "Pannello amministrazione",
+  "adm_panel_mnu": "Ricerca giocatore",
+  "adm_panel_ttl": "Tipo di ricerca",
+  "adm_search_pl": "Cerca giocatore",
+  "adm_search_ip": "Cerca IP",
+  "adm_stat_play": "Statistiche giocatore",
+  "adm_mod_level": "Modifica accesso",
+  "adm_player_nm": "Nome giocatore",
+  "adm_ip": "Giocatori utilizzanti",
+  "adm_plyer_wip": "Giocatori con IP",
+  "adm_frm1_id": "ID",
+  "adm_frm1_name": "Nome",
+  "adm_frm1_ip": "IP",
+  "adm_frm1_mail": "Email",
+  "adm_frm1_acc": "Accesso",
+  "adm_frm1_gen": "Genere",
+  "adm_frm1_main": "ID pianeta",
+  "adm_frm1_gpos": "Posizione",
+  "adm_mess_lvl1": "Il livello d'accesso di",
+  "adm_mess_lvl2": "è ora ",
+  "adm_colony": "Colonie",
+  "adm_planet": "Pianeta",
+  "adm_moon": "Luna",
+  "adm_technos": "Ricerca e sviluppo",
+  "adm_bt_search": "Cerca",
+  "adm_bt_change": "Modifica"
+}

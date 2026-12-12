@@ -37,7 +37,7 @@ class Language
         $available = [];
         foreach (glob(dirname(__DIR__, 2) . '/language/*', GLOB_ONLYDIR) ?: [] as $directory) {
             $code = basename($directory);
-            if (!preg_match('~^[a-z]{2,3}$~D', $code) || !is_readable("{$directory}/lang_info.cfg") || !is_readable("{$directory}/options.mo")) {
+            if (!preg_match('~^[a-z]{2,3}$~D', $code) || !is_readable("{$directory}/lang_info.cfg") || !is_readable("{$directory}/options.json")) {
                 continue;
             }
             $langInfos = [];
@@ -73,11 +73,7 @@ class Language
         self::$server = isset(self::available()[$code]) ? $code : self::DEFAULT_LANGUAGE;
     }
 
-    /**
-     * Load a language file (e.g. "overview", "admin/interface") into the global $lang:
-     * the default language first, then the player's language over it.
-     */
-    /** Loads several language files (.mo) in this order. */
+    /** Load catalogs in the given order into the legacy view data. */
     public static function loadAll(string ...$files): void
     {
         foreach ($files as $file) {
@@ -85,49 +81,47 @@ class Language
         }
     }
 
-    public static function load(string $file, string $extension = '.mo'): void
+    public static function load(string $file): void
     {
-        global $lang, $user;
-
-        // Only names of the language folder ("overview", "admin/interface"): no "..", no absolute path.
-        if (!preg_match('~^[a-z0-9_]+(?:/[a-z0-9_]+)?$~D', $file) || !in_array($extension, ['.mo', '.cfg'], true)) {
-            throw new \InvalidArgumentException('Invalid language file name.');
-        }
-        $directory = dirname(__DIR__, 2) . '/language/';
-        $fallback = $directory . self::DEFAULT_LANGUAGE . '/' . $file . $extension;
-        if (is_readable($fallback)) {
-            require_once $fallback;
-        }
-        $localized = $directory . self::current() . '/' . $file . $extension;
-        if ($localized !== $fallback && is_readable($localized)) {
-            require_once $localized;
-        }
+        global $lang;
+        $lang = array_replace_recursive($lang ?? [], self::strings(self::current(), [$file]));
     }
 
     /**
-     * Strings of language files in the language $code (the default language underneath),
-     * without changing the global $lang: messages written for another player than the one
-     * of the request (or from the command line).
+     * Load catalogs without changing the request language or global view data.
      *
-     * @param list<string> $files names of .mo files, e.g. ['tech', 'stockexchange']
+     * @param list<string> $files catalog names, e.g. ['tech', 'admin/interface']
      * @return array<string|int, mixed>
      */
     public static function strings(mixed $code, array $files): array
     {
-        $lang = [];
-        $directory = dirname(__DIR__, 2) . '/language/';
-        foreach (array_unique([self::DEFAULT_LANGUAGE, self::resolve($code)]) as $language) {
-            foreach ($files as $file) {
-                if (!preg_match('~^[a-z0-9_]+$~D', $file)) {
-                    throw new \InvalidArgumentException('Invalid language file name.');
-                }
-                $path = "{$directory}{$language}/{$file}.mo";
-                if (is_readable($path)) {
-                    include $path; // the file fills the local $lang
-                }
+        $messages = [];
+        foreach ($files as $file) {
+            if (!preg_match('~^[a-z0-9_]+(?:/[a-z0-9_]+)?$~D', $file)) {
+                throw new \InvalidArgumentException('Invalid language catalog name.');
             }
         }
-        return $lang;
+        foreach (array_unique([self::DEFAULT_LANGUAGE, self::resolve($code)]) as $language) {
+            foreach ($files as $file) {
+                $messages = array_replace_recursive($messages, self::catalog($language, $file));
+            }
+        }
+        return $messages;
+    }
+
+    /** @return array<string|int, mixed> */
+    private static function catalog(string $language, string $file): array
+    {
+        // Request-local only: no files to warm, invalidate or share between releases.
+        static $catalogs = [];
+        $name = "{$language}/{$file}";
+        if (!isset($catalogs[$name])) {
+            $path = dirname(__DIR__, 2) . "/language/{$name}.json";
+            $catalogs[$name] = is_file($path)
+                ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR)
+                : [];
+        }
+        return $catalogs[$name];
     }
 
     /** Language of the request: the player's (universe), else the lobby account's, else the server's. */

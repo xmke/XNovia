@@ -1,0 +1,38 @@
+{
+  "adm_usr_level": {
+    "0": "Player",
+    "2": "Operator",
+    "1": "Moderator",
+    "3": "Administrator"
+  },
+  "adm_usr_genre": {
+    "M": "Male",
+    "F": "Female"
+  },
+  "panel_mainttl": "Admin Panel",
+  "adm_panel_mnu": "Find a player",
+  "adm_panel_ttl": "Search Type",
+  "adm_search_pl": "Search by Name",
+  "adm_search_ip": "Search by IP",
+  "adm_stat_play": "Player Statistics",
+  "adm_mod_level": "Modify Player Access",
+  "adm_player_nm": "Player Name",
+  "adm_ip": "Player IP",
+  "adm_plyer_wip": "Player's with IP",
+  "adm_frm1_id": "ID",
+  "adm_frm1_name": "Name",
+  "adm_frm1_ip": "IP",
+  "adm_frm1_mail": "E-Mail",
+  "adm_frm1_acc": "Access",
+  "adm_frm1_gen": "Gender",
+  "adm_frm1_main": "Planet ID",
+  "adm_frm1_gpos": "Position",
+  "adm_mess_lvl1": "Level of access",
+  "adm_mess_lvl2": "is now ",
+  "adm_colony": "Colonies",
+  "adm_planet": "planet",
+  "adm_moon": "Moon",
+  "adm_technos": "Research and development",
+  "adm_bt_search": "Search",
+  "adm_bt_change": "Change"
+}

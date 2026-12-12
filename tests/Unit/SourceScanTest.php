@@ -23,7 +23,7 @@ final class SourceScanTest extends TestCase
         foreach (['src', 'includes', 'install', 'language'] as $directory) {
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("{$root}/{$directory}", \FilesystemIterator::SKIP_DOTS));
             foreach ($files as $file) {
-                if (in_array($file->getExtension(), ['php', 'mo', 'cfg'], true)) {
+                if (in_array($file->getExtension(), ['php', 'cfg'], true)) {
                     $sources[substr($file->getPathname(), strlen($root) + 1)] = (string) file_get_contents($file->getPathname());
                 }
             }

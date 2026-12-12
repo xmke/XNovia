@@ -1,0 +1,15 @@
+{
+  "imperium_vision": "General oversight of the empire",
+  "name": "Name",
+  "coordinates": "Coordinates",
+  "fields": "Fields",
+  "resources": "Resources",
+  "metal": "Metal",
+  "crystal": "Crystal",
+  "deuterium": "Deuterium",
+  "energy": "Energy",
+  "buildings": "Buildings",
+  "investigation": "Laboratory",
+  "ships": "Fleet",
+  "defense": "Defense"
+}

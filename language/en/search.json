@@ -1,0 +1,21 @@
+{
+  "Position": "Position",
+  "Player": "Player",
+  "Name": "Name",
+  "Player_name": "Player Name",
+  "Planet": "Planet",
+  "Planet_name": "Planet Name",
+  "Alliance": "Alliance",
+  "Alliance_name": "Alliance Name",
+  "Tag": "Tag",
+  "Alliance_tag": "Alliance Tag",
+  "Members": "Members",
+  "Points": "Points",
+  "PerMember": "Per membres",
+  "Coordinated": "Coordinates",
+  "Search": "Search",
+  "Search_in_all_game": "Search the server",
+  "Back": "Back",
+  "write_a_messege": "Write a message",
+  "buddy_request": "Request to be friend"
+}

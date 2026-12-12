@@ -1,0 +1,18 @@
+{
+  "ip_ban_sys": "IP banning system",
+  "nr": "Number",
+  "IP": "IP",
+  "cause": "Reason",
+  "ban_time": "Duration",
+  "ip_ban": "IP Ban",
+  "add_ip_ban_ok": "The IP address %s was successfully banned.",
+  "add_ip_ban": "Add IP address",
+  "addb": "Add",
+  "rem_ip_ban_ok": "The IP address %s was successfully removed.",
+  "rem_ip_ban": "Remove IP address",
+  "remb": "Remove",
+  "error": "Error",
+  "add_no_ip": "You should add at least one IP address",
+  "rem_no_ip": "You should select which IP address to remove",
+  "no_admin": "You are not an administrator or you dont have the right permissions."
+}

@@ -1,0 +1,15 @@
+{
+  "imperium_vision": "Vision générale de l'empire",
+  "name": "Nom",
+  "coordinates": "Coordonnées",
+  "fields": "Cases",
+  "resources": "Ressources",
+  "metal": "Métal",
+  "crystal": "Cristal",
+  "deuterium": "Deuterium",
+  "energy": "Energie",
+  "buildings": "Bâtiments",
+  "investigation": "Laboratoire",
+  "ships": "Flotte",
+  "defense": "Défense"
+}
