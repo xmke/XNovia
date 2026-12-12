@@ -10,7 +10,7 @@ new_win.focus();
 <td></td>
 <td>
 <table width="519">
-<form action="index.php?page=messages" method="post"><table>
+<form action="index.php?page=messages&amp;mode=delete" method="post"><table>
 <tr>
 <td></td>
 <td>
