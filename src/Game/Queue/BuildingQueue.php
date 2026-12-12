@@ -56,23 +56,23 @@ final class BuildingQueue
         $ActualCount = count($QueueArray);
         $QueueID = $ActualCount < MAX_BUILDING_QUEUE_SIZE ? $ActualCount + 1 : false;
         if ($QueueID != false) {
-            // Levels of the element already in the queue.
-            $InArray = 0;
+            // Levels the queued entries of the element add (constructions) or remove (demolitions).
+            $shift = 0;
             foreach ($QueueArray as $entry) {
-                if (explode(',', $entry)[0] == $Element) {
-                    $InArray++;
+                $queued = explode(',', $entry);
+                if ($queued[0] == $Element) {
+                    $shift += ($queued[4] ?? 'build') === 'destroy' ? -1 : 1;
                 }
             }
             $build = $AddMode == true;
             $ActualLevel = $CurrentPlanet[$resource[$Element]];
-            $BuildLevel = $build ? $ActualLevel + 1 + $InArray : $ActualLevel - 1 + $InArray;
+            $BuildLevel = $ActualLevel + $shift + ($build ? 1 : -1);
             // Duration computed at the level reached once the queued levels are done.
-            $shift = $build ? $InArray : -$InArray;
-            if ($InArray != 0) {
+            if ($shift != 0) {
                 $CurrentPlanet[$resource[$Element]] += $shift;
             }
             $BuildTime = $build ? ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element) : ElementCost::buildTime($CurrentUser, $CurrentPlanet, $Element) / 2;
-            if ($InArray != 0) {
+            if ($shift != 0) {
                 $CurrentPlanet[$resource[$Element]] -= $shift;
             }
             $BuildEndTime = $QueueID == 1 ? time() + $BuildTime : explode(',', $QueueArray[$ActualCount - 1])[3] + $BuildTime;
