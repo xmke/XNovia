@@ -111,8 +111,12 @@ final class Kernel
         }
 
         // Lobby settings; the settings of the universe are merged in once it is known.
+        $sqlDebug = Config::sqlDebugOverride();
+        if ($sqlDebug === true) {
+            Database::enableQueryLog();
+        }
         $game_config = Config::all();
-        if (($game_config['debug'] ?? '0') === '1') {
+        if ($sqlDebug === null && ($game_config['debug'] ?? '0') === '1') {
             Database::enableQueryLog();
         }
         $migrationsPending = \Xmke\Xnova\Install\Migrator::isPending($game_config);

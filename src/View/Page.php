@@ -8,6 +8,7 @@ use Xmke\Xnova\Http\Kernel;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Lobby\Account;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\TopNavigation;
 
@@ -31,19 +32,19 @@ final class Page
         } else {
             $page = self::header('simple_header', $title, $menu === null ? '' : 'xn-shell');
         }
+        $main = !$adminShell && $topNavigation ? TopNavigation::render($user, $planetrow) : '';
         $footer = '';
         if (!defined('IN_INSTALL')) {
             $seconds = round(microtime(true) - (float) $StartPageGeneration, 3);
             $format = $lang['sys_page_generated'] ?? 'Page generated in {seconds} seconds with {queries} queries.';
             $footer = Language::format($format, ['seconds' => $seconds, 'queries' => Database::queryCount()]);
-            if (($GLOBALS['game_config']['debug'] ?? '0') === '1' && (int) ($user['authlevel'] ?? 0) >= LEVEL_ADMIN) {
+            if ((int) ($user['authlevel'] ?? 0) === LEVEL_ADMIN || Account::isLobbyAdmin()) {
                 $footer .= self::queryLogTable();
             }
         }
         if ($adminShell) {
             $page .= AdminLayout::render($user, $content, $title, $footer);
         } else {
-            $main = $topNavigation ? TopNavigation::render($user, $planetrow) : '';
             // News banner and coming maintenance on the game pages of a signed-in player.
             if ($menu !== null && !defined('IN_INSTALL')) {
                 $main .= \Xmke\Xnova\Admin\Announcements::banner($GLOBALS['game_config'] ?? [], time());
@@ -145,6 +146,6 @@ final class Page
     private static function queryLogTable(): string
     {
         $queries = array_map(static fn (array $entry): array => ['ms' => number_format($entry['ms'], 2), 'sql' => $entry['sql']], Database::queryLog());
-        return Template::render('debug_queries', ['queries' => $queries]);
+        return $queries === [] ? '' : Template::render('debug_queries', ['queries' => $queries]);
     }
 }

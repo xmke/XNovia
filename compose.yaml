@@ -36,6 +36,7 @@ services:
       XNOVIA_OPEN_GAME: ${XNOVIA_OPEN_GAME:-}
       # Scheduled tasks in the container (docker/crontab); 0 disables them.
       XNOVIA_CRON: ${XNOVIA_CRON:-1}
+      XNOVIA_SQL_DEBUG: ${XNOVIA_SQL_DEBUG:-}
       # Background workers (install/resource-worker.php, queue-worker.php, fleet-worker.php); 0 disables them.
       XNOVIA_WORKER: ${XNOVIA_WORKER:-1}
       XNOVIA_WORKER_INTERVAL: ${XNOVIA_WORKER_INTERVAL:-1}

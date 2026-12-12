@@ -23,6 +23,19 @@ final class Config
     /** @var array<int, array<string, string>> settings by universe id (0: lobby only) */
     private static array $values = [];
 
+    /** Compose passes the variable directly. Standalone PHP reads only this key from .env. */
+    public static function sqlDebugOverride(): ?bool
+    {
+        $value = getenv('XNOVIA_SQL_DEBUG');
+        $file = ROOT_PATH . '.env';
+        if ($value === false && is_file($file)) {
+            preg_match('/^\h*XNOVIA_SQL_DEBUG\h*=\h*([^#\r\n]*)/m', (string) file_get_contents($file), $match);
+            $value = trim($match[1] ?? '', " \t\"'");
+        }
+
+        return $value === false || $value === '' ? null : $value === '1';
+    }
+
     /**
      * Settings of the current universe merged over the lobby settings (only the lobby
      * settings when no universe is selected). They are read from a JSON cache file
