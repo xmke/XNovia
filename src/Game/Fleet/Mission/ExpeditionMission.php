@@ -71,24 +71,23 @@ final class ExpeditionMission implements FleetMission
                 (new ScoreChange())->unitSet($LostShips, -1)->apply((int) $FleetOwner);
                 $report($lang['sys_expe_blackholl_1']);
             }
-        } elseif ($RandomRoll == 3 || $RandomRoll == 7) {
+        } elseif ($RandomRoll == 3 || $RandomRoll == 7 || ($RandomRoll < 7 && $FleetCapacity <= 5000)) {
+            // Nothing found; resources without room for them count as nothing (the roll is not drawn again).
             $back();
-            $report($lang[$RandomRoll == 3 ? 'sys_expe_nothing_1' : 'sys_expe_nothing_2']);
+            $report($lang[$RandomRoll == 7 ? 'sys_expe_nothing_2' : 'sys_expe_nothing_1']);
         } elseif ($RandomRoll < 7) {
             // Resources found.
-            if ($FleetCapacity > 5000) {
-                $FoundGoods = rand((int) ($FleetCapacity - 5000), (int) $FleetCapacity);
-                [$FoundMetal, $FoundCrystal, $FoundDeuterium] = [intval($FoundGoods / 2), intval($FoundGoods / 4), intval($FoundGoods / 6)];
-                Database::query("UPDATE {{table}} SET `fleet_resource_metal` = `fleet_resource_metal` + ?, `fleet_resource_crystal` = `fleet_resource_crystal` + ?, `fleet_resource_deuterium` = `fleet_resource_deuterium` + ?, `fleet_mess` = '1'  WHERE universe_id = {{universe}} AND `fleet_id` = ?;", 'fleets', [$FoundMetal, $FoundCrystal, $FoundDeuterium, $FleetRow['fleet_id']]);
-                $report(Language::format($lang['sys_expe_found_goods'], [
-                    'metal' => Format::number($FoundMetal),
-                    'metalLabel' => $lang['Metal'],
-                    'crystal' => Format::number($FoundCrystal),
-                    'crystalLabel' => $lang['Crystal'],
-                    'deuterium' => Format::number($FoundDeuterium),
-                    'deuteriumLabel' => $lang['Deuterium'],
-                ]));
-            }
+            $FoundGoods = rand((int) ($FleetCapacity - 5000), (int) $FleetCapacity);
+            [$FoundMetal, $FoundCrystal, $FoundDeuterium] = [intval($FoundGoods / 2), intval($FoundGoods / 4), intval($FoundGoods / 6)];
+            Database::query("UPDATE {{table}} SET `fleet_resource_metal` = `fleet_resource_metal` + ?, `fleet_resource_crystal` = `fleet_resource_crystal` + ?, `fleet_resource_deuterium` = `fleet_resource_deuterium` + ?, `fleet_mess` = '1'  WHERE universe_id = {{universe}} AND `fleet_id` = ?;", 'fleets', [$FoundMetal, $FoundCrystal, $FoundDeuterium, $FleetRow['fleet_id']]);
+            $report(Language::format($lang['sys_expe_found_goods'], [
+                'metal' => Format::number($FoundMetal),
+                'metalLabel' => $lang['Metal'],
+                'crystal' => Format::number($FoundCrystal),
+                'crystalLabel' => $lang['Crystal'],
+                'deuterium' => Format::number($FoundDeuterium),
+                'deuteriumLabel' => $lang['Deuterium'],
+            ]));
         } elseif ($RandomRoll < 11) {
             // Ships found.
             $FoundShip = [];

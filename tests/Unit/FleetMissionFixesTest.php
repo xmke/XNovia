@@ -6,12 +6,16 @@ namespace Xmke\Xnova\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Xmke\Xnova\Game\Fleet\Mission\AttackMission;
+use Xmke\Xnova\Game\Fleet\Mission\ExpeditionMission;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Tests\Support\ScriptedPdo;
 
 /** Late fleet returns, expedition outcomes and the administrators' supernova. */
 final class FleetMissionFixesTest extends TestCase
 {
+    /** mt_srand() seeds for which rand(0, 10) draws the expedition roll given. */
+    private const array ROLL_SEED = [1 => 29, 4 => 9];
+
     private array $saved = [];
 
     protected function setUp(): void
@@ -77,5 +81,18 @@ final class FleetMissionFixesTest extends TestCase
 
         self::assertCount(1, $connection->matching('/^DELETE FROM game_fleets/'));
         self::assertSame([], $connection->matching('/^UPDATE game_planets/'));
+    }
+
+    public function testResourcesWithoutRoomEndTheExpedition(): void
+    {
+        $connection = ScriptedPdo::install();
+        mt_srand(self::ROLL_SEED[4]);
+
+        // One espionage probe: no room for resources.
+        (new ExpeditionMission())->process(self::fleet(['fleet_mission' => 15, 'fleet_array' => '210,1;', 'fleet_amount' => 1, 'fleet_end_stay' => time() - 5, 'fleet_end_time' => time() + 600]));
+
+        self::assertCount(1, $connection->matching("/^UPDATE game_fleets SET `fleet_mess` = '1'/"));
+        self::assertSame([], $connection->matching('/fleet_resource_metal/'));
+        self::assertCount(1, self::statements($connection, '/^INSERT INTO game_messages/'));
     }
 }
