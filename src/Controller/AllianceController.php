@@ -348,7 +348,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 $u['ally_range'] = $this->ranks[(int) $u['ally_rank_id'] - 1]['name'] ?? $lang['Novate'];
             }
             $u['points'] = Format::number($u['total_points'] ?? 0);
-            $u['ally_register_time'] = $u['ally_register_time'] > 0 ? date('Y-m-d h:i:s', $u['ally_register_time']) : '-';
+            $u['ally_register_time'] = $u['ally_register_time'] > 0 ? date('Y-m-d H:i:s', $u['ally_register_time']) : '-';
             $list .= Template::render('alliance_memberslist_row', $u);
         }
         $s = $this->countedMembers($i);
@@ -534,7 +534,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 'csrf_token' => Csrf::token(),
             ]);
             $u['ally_range'] = $rank != $u['id'] ? $range : '';
-            $u['ally_register_time'] = date('Y-m-d h:i:s', $u['ally_register_time']);
+            $u['ally_register_time'] = date('Y-m-d H:i:s', $u['ally_register_time']);
             $list .= Template::render('alliance_admin_members_row', $u);
             if ($rank == $u['id']) {
                 $ranks = [];
@@ -584,7 +584,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             if ($show !== 0 && $r['id'] == $show) {
                 $s = ['username' => Html::escape($r['username']), 'ally_request_text' => nl2br(htmlspecialchars($r['ally_request_text'])), 'id' => $r['id']];
             }
-            $parse['list'] .= Template::render('alliance_admin_request_row', ['time' => date('Y-m-d h:i:s', $r['ally_register_time']), 'username' => Html::escape($r['username'])] + $r);
+            $parse['list'] .= Template::render('alliance_admin_request_row', ['time' => date('Y-m-d H:i:s', $r['ally_register_time']), 'username' => Html::escape($r['username'])] + $r);
         }
         if ($show !== 0) {
             $s['Request_from'] = Language::format($lang['Request_from'], ['username' => $s['username']]);
