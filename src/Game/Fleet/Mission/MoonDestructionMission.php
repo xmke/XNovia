@@ -69,6 +69,8 @@ final class MoonDestructionMission implements FleetMission
                         (new ScoreChange())->unitSet($CurrentSet, -1)->apply((int) $CurrentUser['id']);
                         $finalMessage = $lang['sys_destruc_echec'];
                         Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
+                        // Nothing comes home, even when the fleet is already due back.
+                        $battle['lost'] = true;
                     } else {
                         $finalMessage = $lang['sys_destruc_null'];
                     }

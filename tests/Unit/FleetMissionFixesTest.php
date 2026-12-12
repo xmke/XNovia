@@ -67,4 +67,15 @@ final class FleetMissionFixesTest extends TestCase
         // Ships, then metal, crystal and deuterium, then the planet id.
         self::assertSame([3, 600, 40, 7, 70], array_map('intval', array_values($unload[0]['parameters'])));
     }
+
+    public function testALostFleetDoesNotComeHome(): void
+    {
+        $connection = ScriptedPdo::install(['/FOR UPDATE/' => [['id' => 70, 'id_owner' => 1]]]);
+
+        // Death stars lost after a failed moon destruction: the battle itself was won.
+        AttackMission::returnHome(self::fleet(), ['outcome' => 'a', 'lost' => true, 'survivors' => [214 => 2]]);
+
+        self::assertCount(1, $connection->matching('/^DELETE FROM game_fleets/'));
+        self::assertSame([], $connection->matching('/^UPDATE game_planets/'));
+    }
 }

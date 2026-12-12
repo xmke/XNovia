@@ -178,7 +178,7 @@ final class AttackMission implements FleetMission
         return [
             'fleet' => $FleetRow, 'target' => $TargetPlanet, 'targetId' => $TargetUserID, 'attacker' => $CurrentUser, 'defender' => $TargetUser,
             'attackerUnits' => $attackerUnits, 'defenderUnits' => $defenderUnits, 'result' => $combatResult, 'outcome' => $FleetResult,
-            'survivors' => $survivors, 'array' => $FleetArray, 'amount' => $FleetAmount, 'storage' => $FleetStorage, 'time' => $totaltime,
+            'survivors' => $survivors, 'lost' => $FleetResult === 'w', 'array' => $FleetArray, 'amount' => $FleetAmount, 'storage' => $FleetStorage, 'time' => $totaltime,
             'debris' => ['metal' => $combatResult->debrisMetal, 'crystal' => $combatResult->debrisCrystal, 'attacker' => $combatResult->attackerLosses, 'defender' => $combatResult->defenderLosses],
         ];
     }
@@ -234,12 +234,12 @@ final class AttackMission implements FleetMission
         return $rid;
     }
 
-    /** Fleet return: whatever survived the battle comes home (nothing after a defeat). */
+    /** Fleet return: whatever survived the battle comes home (nothing once the fleet is lost). */
     public static function returnHome(array $FleetRow, ?array $battle): void
     {
         if ($FleetRow['fleet_end_time'] <= time()) {
             Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?', 'fleets', [$FleetRow['fleet_id']]);
-            if (($battle['outcome'] ?? null) != 'w') {
+            if (!($battle['lost'] ?? false)) {
                 if ($battle !== null) {
                     $FleetRow['fleet_array'] = FleetArray::encode($battle['survivors']);
                     // A fleet already due home (late processing) unloads the loot too.
