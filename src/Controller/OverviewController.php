@@ -106,7 +106,7 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
             if ($fleet['is_missile']) {
                 $missileRecord++;
                 $impactTime = (int) $fleet['fleet_start_time'];
-                $events[$impactTime] = Template::render('overview_missile', [
+                $events[$impactTime][] = Template::render('overview_missile', [
                     'record' => $missileRecord,
                     'impact' => gmdate('H:i:s', $impactTime + 3600),
                     'attack' => Language::format($lang['ov_missile_attack'], [
@@ -122,28 +122,30 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
             } elseif ($fleet['fleet_owner'] != $user['id']) {
                 $hostileRecord++;
                 if ($fleet['fleet_start_time'] > $now) {
-                    $events[$fleet['fleet_start_time']] = FleetEvents::row($fleet, 0, false, 'ofs', $hostileRecord);
+                    $events[$fleet['fleet_start_time']][] = FleetEvents::row($fleet, 0, false, 'ofs', $hostileRecord);
                 }
                 if ($fleet['fleet_mission'] == 5 && $fleet['fleet_end_stay'] > $now) {
-                    $events[$fleet['fleet_end_stay']] = FleetEvents::row($fleet, 1, false, 'oft', $hostileRecord);
+                    $events[$fleet['fleet_end_stay']][] = FleetEvents::row($fleet, 1, false, 'oft', $hostileRecord);
                 }
             } else {
                 $record++;
                 // Outbound, holding and returning fleet.
                 if ($fleet['fleet_start_time'] > time()) {
-                    $events[$fleet['fleet_start_time']] = FleetEvents::row($fleet, 0, true, 'fs', $record);
+                    $events[$fleet['fleet_start_time']][] = FleetEvents::row($fleet, 0, true, 'fs', $record);
                 }
                 if ($fleet['fleet_mission'] != 4) {
                     if ($fleet['fleet_end_stay'] > time()) {
-                        $events[$fleet['fleet_end_stay']] = FleetEvents::row($fleet, 1, true, 'ft', $record);
+                        $events[$fleet['fleet_end_stay']][] = FleetEvents::row($fleet, 1, true, 'ft', $record);
                     }
                     if ($fleet['fleet_end_time'] > time() && $fleet['fleet_mission'] != 7) {
-                        $events[$fleet['fleet_end_time']] = FleetEvents::row($fleet, 2, true, 'fe', $record);
+                        $events[$fleet['fleet_end_time']][] = FleetEvents::row($fleet, 2, true, 'fe', $record);
                     }
                 }
             }
         }
+        // Several events may fall on the same second (fleets of a group attack): a list per time.
         ksort($events);
+        $events = array_merge(...array_values($events));
         // Other planets (no moons), in the order chosen in the options, two per row.
         $otherPlanets = [];
         foreach (PlayerPlanets::sorted($user) as $other) {

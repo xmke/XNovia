@@ -187,18 +187,20 @@ SQL_EOF;
                 $own = $FleetRow['fleet_owner'] == $TargetInfo['id_owner'];
                 $FleetRow['fleet_resource_metal'] = $FleetRow['fleet_resource_crystal'] = $FleetRow['fleet_resource_deuterium'] = 0;
                 if ($FleetRow['fleet_start_time'] > time()) {
-                    $fpage[$FleetRow['fleet_start_time']] = FleetEvents::row($FleetRow, 0, $own, 'fs', $Record);
+                    $fpage[$FleetRow['fleet_start_time']][] = FleetEvents::row($FleetRow, 0, $own, 'fs', $Record);
                 }
                 if ($FleetRow['fleet_mission'] <> 4) {
                     if ($FleetRow['fleet_end_stay'] > time()) {
-                        $fpage[$FleetRow['fleet_end_stay']] = FleetEvents::row($FleetRow, 1, $own, 'ft', $Record);
+                        $fpage[$FleetRow['fleet_end_stay']][] = FleetEvents::row($FleetRow, 1, $own, 'ft', $Record);
                     }
                     if ($own && $FleetRow['fleet_end_time'] > time()) {
-                        $fpage[$FleetRow['fleet_end_time']] = FleetEvents::row($FleetRow, 2, $own, 'fe', $Record);
+                        $fpage[$FleetRow['fleet_end_time']][] = FleetEvents::row($FleetRow, 2, $own, 'fe', $Record);
                     }
                 }
             }
+            // Several events may fall on the same second: a list per time.
             ksort($fpage);
+            $fpage = array_merge(...array_values($fpage));
         }
         $parse['phl_fleets_table'] = $fpage === [] ? '' : implode("\n", $fpage) . "\n";
         Page::display(Template::render('phalanx_body', $parse), $lang['sys_phalanx'], false);
