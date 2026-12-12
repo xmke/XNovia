@@ -83,7 +83,7 @@ final class EspionageMission implements FleetMission
     	} elseif ($CurrentSpyLvl > $TargetSpyLvl) {
     		$ST = $LS + pow($CurrentSpyLvl - $TargetSpyLvl, 2);
     	} else {
-    		$ST = $CurrentSpyLvl;
+    		$ST = $LS;
     	}
     	$Report = match (true) {
     		$ST <= 1 => $Materials,
