@@ -424,7 +424,12 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         if (isset($d) && isset($ranks[$d])) {
             Csrf::requireToken();
             unset($ranks[$d]);
-            Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', 'alliance', [serialize($ranks), $this->ally['id']]);
+            $allyId = $this->ally['id'];
+            Database::transaction(static function () use ($ranks, $d, $allyId): void {
+                Database::query('UPDATE {{table}} SET `ally_ranks`=? WHERE universe_id = {{universe}} AND `id`=?', 'alliance', [serialize($ranks), $allyId]);
+                // Its members lose the rank: a rank created later at the same place would give them its rights.
+                Database::query('UPDATE {{table}} SET ally_rank_id = 0 WHERE universe_id = {{universe}} AND ally_id = ? AND ally_rank_id = ?', 'users', [$allyId, $d + 1]);
+            });
         }
         $rows = [];
         foreach ($ranks as $a => $rank) {
