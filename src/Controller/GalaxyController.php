@@ -165,7 +165,8 @@ SQL_EOF;
             \Xmke\Xnova\Http\Request::abort(404);
         }
         $PhalanxRange = \Xmke\Xnova\Game\Range::phalanx((int) $PhalanxMoon[$resource[42]]);
-        if ($PhalanxRange < 1 || $Galaxy != $PhalanxMoon['galaxy'] || abs($System - $PhalanxMoon['system']) > $PhalanxRange || $TargetInfo['id_owner'] == $user['id']) {
+        // Level 1 (range 0) scans its own system.
+        if ((int) $PhalanxMoon[$resource[42]] < 1 || $Galaxy != $PhalanxMoon['galaxy'] || abs($System - $PhalanxMoon['system']) > $PhalanxRange || $TargetInfo['id_owner'] == $user['id']) {
             \Xmke\Xnova\Http\Request::abort(403);
         }
         $parse['phl_er_deuter'] = $lang['phl_no_deuter'];
