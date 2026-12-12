@@ -1,6 +1,6 @@
 <header id="header_top">
     <div class="xn-planet">
-        <img src="{{skin_path}}planeten/small/s_{{image}}.jpg" height="44" width="44" alt="">
+        <img src="{{skin_path}}planeten/small/s_{{image}}.jpg" height="50" width="50" alt="">
         <select data-change="navigate" aria-label="{{Planet}}">
             {{#each planetlist}}
             <option {{#if currentSelectedPlanet}}selected="selected"{{/if}} value="index.php?page={{../current_page}}&amp;cp={{id}}&amp;re=0">{{name}} [{{galaxy}}:{{system}}:{{planet}}]</option>
