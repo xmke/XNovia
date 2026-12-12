@@ -14,15 +14,15 @@ final class Asset
 
     public static function version(): string
     {
-        if (self::$version === null) {
+        // Every page asks for it: the folders are listed once per deployment when they cannot change (Common\CompiledFile).
+        return self::$version ??= \Xmke\Xnova\Common\CompiledFile::remember('asset-version', static function (): string {
             $root = dirname(__DIR__, 2);
             $latest = 0;
             foreach ([...glob($root . '/scripts/*.js') ?: [], ...glob($root . '/css/*.css') ?: [], ...glob($root . '/skins/*/*.css') ?: []] as $file) {
                 $latest = max($latest, (int) filemtime($file));
             }
-            self::$version = base_convert((string) $latest, 10, 36);
-        }
-        return self::$version;
+            return base_convert((string) $latest, 10, 36);
+        });
     }
 
     /** e.g. Asset::url('scripts/fleets.js') = 'scripts/fleets.js?v=t1x2y3' */

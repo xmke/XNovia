@@ -168,11 +168,15 @@ final class MaintenanceController implements \Xmke\Xnova\Http\Controller
             foreach (glob($pattern) ?: [] as $file) {
                 if (is_file($file)) {
                     unlink($file);
+                    // OPcache would otherwise keep serving the deleted file when it does not check timestamps.
+                    if (function_exists('opcache_invalidate')) {
+                        @opcache_invalidate($file, true);
+                    }
                     $deleted++;
                 }
             }
         }
-        $deleted += LanguageCache::clear();
+        $deleted += LanguageCache::clear() + \Xmke\Xnova\Common\CompiledFile::clear();
         StaffLog::record('cache', StaffLog::TARGET_UNIVERSE, 0, '', $deleted . ' files');
         Page::adminMessage(Language::format($lang['adm_cache_done'], ['files' => (int) $deleted]), $lang['adm_done'], 'lime');
     }

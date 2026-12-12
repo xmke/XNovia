@@ -21,7 +21,12 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 # The composer image has its own PHP version; the platform is the runtime image below.
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist \
-        --optimize-autoloader --no-scripts --ignore-platform-reqs
+        --no-autoloader --no-scripts --ignore-platform-reqs
+# Authoritative class map of the dependencies and of src/: a class is found by one array lookup,
+# never by looking for files (the code of an image does not change, every class is in the map).
+COPY src ./src
+RUN composer dump-autoload --no-dev --no-interaction --classmap-authoritative --no-scripts \
+ && rm -rf src
 
 # --- Application files (see .dockerignore) ------------------------------------
 FROM busybox:stable AS source
@@ -29,7 +34,7 @@ COPY . /app
 COPY --from=vendor /app/vendor /app/vendor
 # Build contexts from Windows mark every file executable and the folder world-writable:
 # folders 755, files 644 (the PHP images then give cache/ and config/ to www-data only).
-RUN mkdir -p /app/cache/templates /app/cache/admin /app/cache/language /app/config \
+RUN mkdir -p /app/cache/templates /app/cache/admin /app/cache/language /app/cache/compiled /app/config \
  && find /app -type d -exec chmod 755 {} + \
  && find /app -type f -exec chmod 644 {} +
 
@@ -58,7 +63,8 @@ COPY --from=source --chown=root:www-data /app /var/www/html
 # The php images create /var/www/html world-writable (1777): only root may change the code.
 RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
  && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
- && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
+ && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia \
+ && install -d -m 1733 /var/lib/php/sessions
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 COPY --chmod=0644 docker/crontab /etc/cron.d/xnovia
 ENTRYPOINT ["xnovia-entrypoint"]
@@ -87,9 +93,15 @@ LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
 WORKDIR /var/www/html
-# Allow the project's .htaccess (denied directories, legacy address rewriting).
-RUN a2enmod rewrite headers \
- && printf '%s\n' '<Directory /var/www/html/>' '    AllowOverride Options FileInfo AuthConfig' '</Directory>' \
+# The project's .htaccess (denied directories, legacy address rewriting) is read once at start
+# as part of the configuration: with AllowOverride None, Apache does not look for and parse
+# .htaccess files in the folders of every request (the php image allows them from /var/www/).
+# Static files are cached 7 days by browsers, as with the nginx image (scripts and stylesheets
+# carry a version, see View\Asset).
+RUN a2enmod rewrite headers expires \
+ && printf '%s\n' '<Directory /var/www/>' '    AllowOverride None' '</Directory>' \
+        '<Directory /var/www/html/>' '    Include /var/www/html/.htaccess' '</Directory>' \
+        '<FilesMatch "(?i)\.(?:css|js|png|gif|jpe?g|ico|svg|webp)$">' '    ExpiresActive On' '    ExpiresDefault "access plus 7 days"' '</FilesMatch>' \
         'ServerTokens Prod' 'ServerSignature Off' \
         '# HTTPS seen by PHP when a TLS proxy in front sets X-Forwarded-Proto.' \
         'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-available/xnovia.conf \
@@ -99,7 +111,8 @@ COPY --from=source --chown=root:www-data /app /var/www/html
 # The php images create /var/www/html world-writable (1777): only root may change the code.
 RUN chown root:www-data /var/www/html && chmod 0755 /var/www/html \
  && chown -R www-data:www-data cache config && chmod -R u+rwX,g+rwX,o-rwx cache config \
- && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia
+ && install -d -o www-data -g www-data -m 0750 /var/backups/xnovia \
+ && install -d -m 1733 /var/lib/php/sessions
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 COPY --chmod=0644 docker/crontab /etc/cron.d/xnovia
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \

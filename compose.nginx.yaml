@@ -21,3 +21,5 @@ services:
       XNOVIA_FPM_HOST: app
     depends_on:
       - app
+    logging:
+      driver: local

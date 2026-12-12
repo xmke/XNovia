@@ -24,6 +24,20 @@ final class SessionTest extends TestCase
         self::assertSame($now - 3600, $_SESSION['started_at']);
     }
 
+    public function testActivityIsRecordedOncePerTouchPeriod(): void
+    {
+        $now = 1_000_000;
+        $session = ['user_id' => 7, 'started_at' => $now - 3600, 'last_seen' => $now - Session::TOUCH + 1];
+        $_SESSION = $session;
+        Session::expire($now);
+        // Unchanged: the request does not write the session file.
+        self::assertSame($session, $_SESSION);
+
+        $_SESSION = [];
+        Session::expire($now);
+        self::assertSame(['started_at' => $now, 'last_seen' => $now], $_SESSION);
+    }
+
     public function testIdleSessionsAreEmptied(): void
     {
         $now = 1_000_000;

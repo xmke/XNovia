@@ -14,10 +14,9 @@ final class Version
 
     public static function current(): string
     {
-        if (self::$current === null) {
+        return self::$current ??= Common\CompiledFile::remember('version', static function (): string {
             $version = trim((string) @file_get_contents(dirname(__DIR__) . '/VERSION'));
-            self::$current = preg_match('/^\d+\.\d+\.\d+$/D', $version) ? $version : '0.0.0';
-        }
-        return self::$current;
+            return preg_match('/^\d+\.\d+\.\d+$/D', $version) ? $version : '0.0.0';
+        });
     }
 }

@@ -67,7 +67,7 @@ Nested maps such as `tech` and `info` retain the numeric game IDs used by PHP.
 
 Requests read the catalogs compiled to PHP in `cache/language/` (`Common\LanguageCache`, served by
 OPcache), not the JSON. A catalog older than its JSON is compiled again when OPcache checks
-timestamps (the default outside the Docker images). Otherwise run `php install/build-language-cache.php`
+timestamps (the default outside the Docker images). Otherwise run `php install/build-cache.php`
 or *Administration → Clear the template cache* after changing a catalog.
 
 Use named arguments such as `{endDate}`. For quantities use ICU plural branches, for example
@@ -149,8 +149,10 @@ features below. Render one with `Template::render('name', $data)`, a source with
 * Names `log`, `if`, `each`, `with`, `unless`, `lookup` are helpers of LightnCandy: do not use them
   as values.
 * Compiled templates are kept in `cache/templates/<hash>.php` (hash of the minified source and of the
-  compilation settings), served by OPcache. A changed template gets a new file; delete the folder
-  (or use *Administration → Clear the template cache*) after changing `View\Template` or
+  compilation settings) and `cache/templates/<name>.v<version>.php` (minified source and renderer of a
+  named template), served by OPcache. A template newer than its file is compiled again when OPcache
+  checks timestamps; delete the folder (or use *Administration → Clear the template cache*, or
+  `php install/build-cache.php`) after changing `View\Template`, `View\HtmlMinifier` or
   `View\TemplateRuntime`. Without a writable folder, templates are compiled on each request.
 
 ## Skin

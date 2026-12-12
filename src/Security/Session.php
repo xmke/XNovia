@@ -18,6 +18,12 @@ final class Session
 {
     public const IDLE = 7200;
     public const ABSOLUTE = 43200;
+    /**
+     * Seconds between two records of the activity (last_seen). A request that changes nothing
+     * else then leaves the session file untouched (no write, not even a new date): on a hard
+     * disk most requests do not write at all. The idle end may come up to this much earlier.
+     */
+    public const TOUCH = 60;
 
     private const OPTIONS = [
         'use_strict_mode' => 1,
@@ -41,9 +47,10 @@ final class Session
         }
         self::$started = true;
         session_start(self::OPTIONS + ['cookie_secure' => self::https()]);
+        $read = $_SESSION;
         self::expire(time());
         Csrf::token();
-        self::release();
+        self::release($_SESSION !== $read);
         // Shutdown functions run before the output buffers are sent: headers are still open.
         ob_start();
         register_shutdown_function(self::save(...));
@@ -99,10 +106,15 @@ final class Session
         return $stored;
     }
 
-    private static function release(): void
+    /**
+     * Unlock the session; it is written only when it changed. session_write_close() would
+     * otherwise still update the date of the file (session.lazy_write): a write on the disk
+     * at every request. The date is kept recent enough for the garbage collector by TOUCH.
+     */
+    private static function release(bool $changed): void
     {
         self::$saved = $_SESSION;
-        session_write_close();
+        $changed ? session_write_close() : session_abort();
     }
 
     /** Empty an expired session and record the activity of a valid one. */
@@ -116,9 +128,12 @@ final class Session
                 session_regenerate_id(true);
             }
             $started = $now;
+            $last = $now - self::TOUCH;
         }
         $_SESSION['started_at'] = $started;
-        $_SESSION['last_seen'] = $now;
+        if ($now - $last >= self::TOUCH || !isset($_SESSION['last_seen'])) {
+            $_SESSION['last_seen'] = $now;
+        }
     }
 
     public static function https(): bool
