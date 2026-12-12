@@ -95,4 +95,17 @@ final class FleetMissionFixesTest extends TestCase
         self::assertSame([], $connection->matching('/fleet_resource_metal/'));
         self::assertCount(1, self::statements($connection, '/^INSERT INTO game_messages/'));
     }
+
+    public function testABlackHoleUpdatesTheShipCount(): void
+    {
+        $connection = ScriptedPdo::install();
+        mt_srand(self::ROLL_SEED[1]);
+
+        // 67 % lost: 2 of the 3 light cargos, none of the single supernova.
+        (new ExpeditionMission())->process(self::fleet(['fleet_mission' => 15, 'fleet_array' => '202,3;216,1;', 'fleet_amount' => 4, 'fleet_end_stay' => time() - 5, 'fleet_end_time' => time() + 600]));
+
+        $update = self::statements($connection, '/^UPDATE game_fleets SET `fleet_array` = \?, `fleet_amount` = \?/');
+        self::assertCount(1, $update);
+        self::assertSame(['202,1;216,1;', 2, 5], array_values($update[0]['parameters']));
+    }
 }
