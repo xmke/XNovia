@@ -74,7 +74,7 @@ final class AttackMission implements FleetMission
                 $UserChance = mt_rand(1, 100);
                 $ChanceMoon = Language::format($lang['sys_moonproba'], ['chance' => (int) $MoonChance]);
             }
-            if (($UserChance > 0) and ($UserChance <= $MoonChance) and $galenemyrow['id_moon'] == 0) {
+            if (($UserChance > 0) and ($UserChance <= $MoonChance) and !self::targetHasMoon($FleetRow)) {
                 $TargetPlanetName = PlanetFactory::createMoon($FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $TargetUserID, $FleetRow['fleet_start_time'], '', $MoonChance);
                 $GottenMoon = Language::format($lang['sys_moonbuilt'], [
                     'name' => $TargetPlanetName,
@@ -126,6 +126,13 @@ final class AttackMission implements FleetMission
             Mailbox::send($TargetUserID, $TargetUserID, $FleetRow['fleet_start_time'], 3, $lang['sys_mess_tower'], $lang['sys_mess_attack_report'], $report2);
         }
         self::returnHome($FleetRow, $battle);
+    }
+
+    /** Whether the galaxy position targeted by the fleet already has a moon. */
+    public static function targetHasMoon(array $FleetRow): bool
+    {
+        $galaxyRow = Database::fetch('SELECT `id_moon` FROM {{table}} WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', 'galaxy', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);
+        return !empty($galaxyRow['id_moon']);
     }
 
     /**
