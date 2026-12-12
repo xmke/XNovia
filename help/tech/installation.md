@@ -2,6 +2,9 @@
 
 ## 1. Get the code and its dependencies
 
+Enable PHP `intl` for the CLI and web server before installing the Composer dependencies.
+See [Requirements](requirements.md#server).
+
 ```
 git clone <repository> xnovia
 cd xnovia

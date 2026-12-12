@@ -114,6 +114,9 @@ None is required: fleets, queues and production are resolved by page requests. O
   settings cache); each web server can keep its own copy. The settings cache is only rebuilt when
   the application changes the config table: after changing settings by hand in the database,
   delete `cache/config-*.json` on every server.
+* Translation catalogs are read from the release files and cached only within each PHP request or
+  CLI run. During a rolling deploy, each instance needs the matching PHP code, catalogs, templates
+  and browser scripts from its own release. Keep `language/` private on all nodes.
 * Each request opens its own connection to the database server. When the database is reached over
   TCP (another host or container), every closed connection keeps a local port for about 60 seconds
   (`TIME_WAIT`): with Linux's default range (32768–60999) a web server runs out of ports beyond

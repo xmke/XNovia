@@ -74,6 +74,7 @@ or use *Administration → Statistics* in the browser.
 |---|---|---|
 | `cache/*.tpl.cache` | A template was edited and the change does not show | Rebuilt automatically when the template is newer; otherwise delete the files or use the template cache tool |
 | `cache/config.json` | The `config` table was edited by hand | Delete the file |
+| ICU translation catalogs | After a catalog edit | Reload the page or start a new CLI run. A running command uses its in-memory copy. |
 | Browser cache of scripts and styles | Never needed | `{{asset_v}}` adds the file modification time to every URL |
 
 ## Backups
@@ -104,6 +105,16 @@ To restore on another server, read [database.md](database.md#moving-a-database-t
 4. Apply the database migrations: `php install/cli.php`, or *Administration → Database migrations*.
    Until then players see a "game being updated" page. `php install/cli.php --status` lists the
    applied and pending migrations.
+
+For the ICU transition, enable `intl` in the web and CLI PHP runtimes before switching the
+release. Deploy code, catalogs, templates and scripts together. Carry local translation changes
+from the old PHP arrays into the corresponding JSON catalogs, using named ICU arguments.
+A clean release checkout removes tracked `.mo` files. For an in-place copy, archive your custom
+translations and remove obsolete `.mo` files from the deployed tree once ported. Clear the
+template cache when promoting or rolling back the release and reload PHP when OPcache
+validates no timestamps. The database, stored language choices and existing messages require no
+conversion for this change. To remove an installation, treat the app and its cache as
+disposable and retain the database, backups and any custom JSON catalogs you want to restore.
 
 Versions and migrations are explained in [versions.md](versions.md); Docker installations update
 with `docker/update.sh` ([docker.md](docker.md#updating)).

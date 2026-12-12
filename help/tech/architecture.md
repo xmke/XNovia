@@ -77,7 +77,7 @@ a page:
 | `includes/databaseinfos.php` | `CREATE TABLE` statements and default settings used by the installer. |
 | `install/` | Web installer (loopback only), `cli.php` (unattended install and migrations), `backup.php`, older migration scripts. |
 | `templates/OpenGame` | Handlebars templates (`*.tpl`, compiled by LightnCandy), `admin/` for the administration. |
-| `language/{en,fr,it}` | Texts as PHP arrays (`*.mo` files despite the extension). |
+| `language/{en,fr,it}` | UTF-8 JSON catalogs with ICU MessageFormat strings. |
 | `scripts/` | Browser scripts (vanilla JavaScript, no build step). |
 | `css/`, `skins/`, `images/`, `emoticones/` | Styles and images; the skin in use is the folder named by `DEFAULT_SKINPATH` (`skins/epicblue/`, see [development.md](development.md#skin)). |
 | `cache/` | Minified template cache and `config.json`; must be writable by the web server. |
@@ -113,8 +113,11 @@ See [../game/README.md](../game/README.md) for the rules these classes implement
   token to every rendered `<form>`.
 * The `{{asset_v}}` value (added to the data of every template) appends a version derived from the file modification time to
   scripts and style sheets, so browsers reload them after an update.
-* Texts come from `$lang`, filled by `Common\Language::load('<file>')` from
-  `language/<code>/<file>.mo`.
+* `Common\Language::load('<domain>')` fills `$lang` from `language/<code>/<domain>.json`.
+  English supplies missing keys, including entries in nested maps. `Language::strings()` loads
+  catalogs for another locale in isolation. PHP `MessageFormatter` renders named arguments and
+  plurals before template rendering. Decoded catalogs and formatters are cached within each
+  request or CLI run. See [Translations](development.md#translations).
 
 ### Legacy globals
 

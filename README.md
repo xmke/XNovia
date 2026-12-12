@@ -23,7 +23,7 @@ The [`help/`](help/README.md) folder documents the project:
 ## Prerequisites
 
 - A server running Linux or Windows
-- PHP 8.5.13 or a later PHP 8.5 patch release (with `bcmath`, `gd`, `mbstring` and `pdo_mysql` enabled)
+- PHP 8.5.13 or a later PHP 8.5 patch release (with `bcmath`, `gd`, `intl`, `mbstring` and `pdo_mysql` enabled)
 - MySQL 8.0+ or MariaDB 10.6+ (both are supported and tested: MySQL 8.0 and 8.4, MariaDB 10.6 and 11.4)
 - Apache2 or nginx webserver
 ... and that's all! See [help/tech/requirements.md](help/tech/requirements.md) for the details.
