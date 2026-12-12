@@ -9,7 +9,6 @@ use LogicException;
 use PDO;
 use PDOException;
 use PDOStatement;
-use RuntimeException;
 use SensitiveParameter;
 use Throwable;
 
@@ -96,6 +95,7 @@ final class Database
     {
         self::$queryCount++;
         $start = self::$queryLog !== null ? hrtime(true) : 0;
+        $prepared = '';
         try {
             $connection = self::connection();
             $identifier = self::$tablePrefix . $table;
@@ -107,7 +107,8 @@ final class Database
                 // An integer from the session, never from the request: safe to inline.
                 $sql = str_replace('{{universe}}', (string) Universe::id(), $sql);
             }
-            $statement = $connection->prepare(str_replace('{{table}}', $identifier, $sql));
+            $prepared = str_replace('{{table}}', $identifier, $sql);
+            $statement = $connection->prepare($prepared);
             foreach ($parameters as $position => $value) {
                 $type = match (true) {
                     $value === null => PDO::PARAM_NULL,
@@ -125,8 +126,8 @@ final class Database
                 Config::forgetCache();
             }
         } catch (PDOException $exception) {
-            xnovia_log('Database operation failed: ' . $exception->getMessage());
-            throw new RuntimeException('Database operation failed.', 0, $exception);
+            // Logged with its SQLSTATE, MySQL error code, statement and calling line.
+            throw DatabaseException::fromPdo($exception, $prepared, $parameters);
         }
         if (self::$queryLog !== null) {
             self::$queryLog[] = ['sql' => preg_replace('/\s+/', ' ', $statement->queryString), 'ms' => (hrtime(true) - $start) / 1e6];
@@ -185,15 +186,28 @@ final class Database
 
     public static function transaction(callable $operation): mixed
     {
-        $connection = self::connection();
-        $connection->beginTransaction();
+        try {
+            $connection = self::connection();
+            $connection->beginTransaction();
+        } catch (PDOException $exception) {
+            throw DatabaseException::fromPdo($exception, 'START TRANSACTION');
+        }
         try {
             $result = $operation();
-            $connection->commit();
+            try {
+                $connection->commit();
+            } catch (PDOException $exception) {
+                throw DatabaseException::fromPdo($exception, 'COMMIT');
+            }
             return $result;
         } catch (Throwable $error) {
-            if ($connection->inTransaction()) {
-                $connection->rollBack();
+            try {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
+            } catch (PDOException $exception) {
+                // Logged; the error that caused the rollback is the one thrown.
+                DatabaseException::fromPdo($exception, 'ROLLBACK');
             }
             throw $error;
         }
@@ -232,7 +246,11 @@ final class Database
 
     public static function lastInsertId(): int
     {
-        return (int) self::connection()->lastInsertId();
+        try {
+            return (int) self::connection()->lastInsertId();
+        } catch (PDOException $exception) {
+            throw DatabaseException::fromPdo($exception, 'LAST_INSERT_ID()');
+        }
     }
 
     public static function queryCount(): int
@@ -246,6 +264,12 @@ final class Database
     public static function enableQueryLog(): void
     {
         self::$queryLog ??= [];
+    }
+
+    /** Debug mode: administrators see statements and the details of SQL errors. */
+    public static function queryLogEnabled(): bool
+    {
+        return self::$queryLog !== null;
     }
 
     /**

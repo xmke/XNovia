@@ -13,6 +13,7 @@ use Xmke\Xnova\Admin\StaffLog;
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Core\DatabaseException;
 use Xmke\Xnova\Game\Features;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Sales;
@@ -467,8 +468,12 @@ final class UniverseController implements \Xmke\Xnova\Http\Controller
             try {
                 $applied = $migrator->migrate();
             } catch (PDOException | RuntimeException $exception) {
-                xnovia_log('XNovia migration failed: ' . $exception->getMessage());
-                Page::adminMessage(Language::format($lang['adm_mig_failed'], ['error' => Html::escape($exception->getMessage())]), $lang['sys_error_title'] ?? 'Error');
+                // An SQL error is logged with its codes and statement; its message holds the reference.
+                $error = DatabaseException::find($exception);
+                if ($error === null) {
+                    xnovia_log('XNovia migration failed: ' . $exception->getMessage());
+                }
+                Page::adminMessage(Language::format($lang['adm_mig_failed'], ['error' => Html::escape(($error ?? $exception)->getMessage())]), $lang['sys_error_title'] ?? 'Error');
             }
             StaffLog::record('migrations', StaffLog::TARGET_UNIVERSE, 0, '', implode(', ', array_map('strval', $applied)));
             Page::adminMessage(Language::format($lang['adm_mig_done'], [

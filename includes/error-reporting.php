@@ -19,31 +19,70 @@ function xnovia_log(string $message): void
     error_log(substr((string) $message, 0, 8000));
 }
 
-function xnovia_fail(string $summary): void
+/**
+ * Log an error under a reference and give the visitor a generic page with that reference.
+ * $details (SQL error, see Core\DatabaseException) are shown on the command line, and on the
+ * page only to administrators in SQL debug mode (XNOVIA_SQL_DEBUG or the debug setting).
+ *
+ * @param list<string> $details
+ */
+function xnovia_fail(string $summary, ?string $reference = null, array $details = []): void
 {
-    $reference = bin2hex(random_bytes(6));
+    $reference ??= bin2hex(random_bytes(6));
     $request = PHP_SAPI === 'cli'
         ? 'cli ' . implode(' ', array_slice($_SERVER['argv'] ?? [], 0, 3))
         : ($_SERVER['REQUEST_METHOD'] ?? '?') . ' ' . preg_replace('/(csrf_token|token|code)=[^&]*/i', '$1=...', (string) ($_SERVER['REQUEST_URI'] ?? ''));
     xnovia_log("XNovia error [{$reference}] {$request}: {$summary}");
     if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, "Error [{$reference}], see the PHP error log.\n");
+        fwrite(STDERR, "Error [{$reference}], see the PHP error log.
+" . implode('', array_map(static fn (string $line): string => "  {$line}
+", $details)));
         return;
     }
+    $page = xnovia_error_page($reference, xnovia_error_details_allowed() ? $details : []);
     if (!headers_sent()) {
         http_response_code(500);
-        header('Content-Type: text/html; charset=UTF-8');
+        header('Content-Type: ' . ($page === null ? 'text/plain' : 'text/html') . '; charset=UTF-8');
         header('Cache-Control: no-store');
     }
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Error</title></head><body>'
-        . '<p>An internal error occurred. Please try again later.</p>'
-        . '<p><small>Reference: ' . $reference . '</small></p></body></html>';
+    echo $page ?? "An internal error occurred. Please try again later.
+Reference: {$reference}
+";
+}
+
+/**
+ * The error page (template error_page), or null when the templates cannot be used.
+ * @param list<string> $details
+ */
+function xnovia_error_page(string $reference, array $details): ?string
+{
+    if (!defined('TEMPLATE_DIR') || !class_exists(\Xmke\Xnova\View\Template::class)) {
+        return null;
+    }
+    try {
+        return \Xmke\Xnova\View\Template::render('error_page', ['reference' => $reference, 'details' => $details]);
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/** Administrator (of the universe or of the lobby) with the SQL debug mode on. */
+function xnovia_error_details_allowed(): bool
+{
+    if (!class_exists(\Xmke\Xnova\Core\Database::class, false) || !\Xmke\Xnova\Core\Database::queryLogEnabled()) {
+        return false;
+    }
+    return (defined('LEVEL_ADMIN') && (int) ($GLOBALS['user']['authlevel'] ?? 0) === LEVEL_ADMIN)
+        || (class_exists(\Xmke\Xnova\Lobby\Account::class, false) && \Xmke\Xnova\Lobby\Account::isLobbyAdmin());
 }
 
 set_exception_handler(static function (Throwable $exception): void {
     $trace = str_replace(dirname(__DIR__) . DIRECTORY_SEPARATOR, '', $exception->getTraceAsString());
+    // An SQL error was logged with its codes and statement: the page shows that reference.
+    $database = class_exists(\Xmke\Xnova\Core\DatabaseException::class) ? \Xmke\Xnova\Core\DatabaseException::find($exception) : null;
     xnovia_fail(sprintf('%s: %s at %s:%d | %s', $exception::class, $exception->getMessage(),
-        str_replace(dirname(__DIR__) . DIRECTORY_SEPARATOR, '', $exception->getFile()), $exception->getLine(), $trace));
+        str_replace(dirname(__DIR__) . DIRECTORY_SEPARATOR, '', $exception->getFile()), $exception->getLine(), $trace),
+        $database?->reference, $database?->details() ?? []);
     exit(1);
 });
 

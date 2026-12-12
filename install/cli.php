@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Core\DatabaseException;
 use Xmke\Xnova\Install\AdminAccount;
 use Xmke\Xnova\Install\ConfigFile;
 use Xmke\Xnova\Install\DatabaseServer;
@@ -92,7 +93,8 @@ while (true) {
         break;
     } catch (PDOException $exception) {
         if (time() >= $deadline) {
-            $fail('Cannot connect to the database (' . ($exception->errorInfo[1] ?? $exception->getCode()) . ').');
+            $error = DatabaseException::fromPdo($exception);
+            $fail("Cannot connect to the database (error {$error->driverCode}, reference {$error->reference}).");
         }
         $say('Waiting for the database...');
         sleep(2);
@@ -127,12 +129,13 @@ if (in_array('--status', $argv, true)) {
 try {
     $applied = $migrator->migrate($say);
 } catch (PDOException $exception) {
-    $code = (int) ($exception->errorInfo[1] ?? 0);
+    $error = DatabaseException::fromPdo($exception);
+    $code = $error->driverCode;
     $fail(match ($code) {
         1419 => 'Creating triggers needs log_bin_trust_function_creators=1 or the SUPER privilege.',
         1142, 1227 => 'The database account lacks a privilege (CREATE, ALTER, INDEX, TRIGGER, REFERENCES...).',
         default => "Schema installation failed (database error {$code}).",
-    });
+    } . " Reference {$error->reference}: {$error->summary()}");
 } catch (RuntimeException $exception) {
     $fail($exception->getMessage());
 }

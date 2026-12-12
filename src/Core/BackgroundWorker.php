@@ -217,7 +217,10 @@ final class BackgroundWorker
                 $busy += microtime(true) - $tickStart;
                 $errors = 0;
             } catch (Throwable $error) {
-                $this->fail(get_class($error) . ': ' . $error->getMessage() . ($error->getPrevious() ? ' (' . $error->getPrevious()->getMessage() . ')' : ''));
+                // An SQL error was logged with its codes and statement under the reference of its message.
+                $database = DatabaseException::find($error);
+                $this->fail($database !== null ? "SQL error [{$database->reference}] {$database->summary()}"
+                    : get_class($error) . ': ' . $error->getMessage() . ($error->getPrevious() ? ' (' . $error->getPrevious()->getMessage() . ')' : ''));
                 if ($this->once) {
                     return 1;
                 }
