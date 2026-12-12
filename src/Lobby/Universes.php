@@ -23,7 +23,20 @@ final class Universes
     /** @return array<string, mixed>|null */
     public static function find(int $id): ?array
     {
-        return $id > 0 ? Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'universes', [$id]) : null;
+        if ($id <= 0) {
+            return null;
+        }
+        // Kept with the lobby settings (Config::UNIVERSES): no query on the pages.
+        $cached = json_decode((string) (Config::forUniverse(0)[Config::UNIVERSES] ?? 'null'), true);
+        if (!is_array($cached)) {
+            return Database::fetch('SELECT * FROM {{table}} WHERE id = ?', 'universes', [$id]);
+        }
+        foreach ($cached as $universe) {
+            if ((int) $universe['id'] === $id) {
+                return $universe;
+            }
+        }
+        return null;
     }
 
     public static function isArchived(array $universe): bool
@@ -67,7 +80,7 @@ final class Universes
      */
     public static function create(string $name, int $opensAt, bool $registrationOpen, array $settings): int
     {
-        return Database::transaction(static function () use ($name, $opensAt, $registrationOpen, $settings): int {
+        $id = Database::transaction(static function () use ($name, $opensAt, $registrationOpen, $settings): int {
             Database::query(
                 'INSERT INTO {{table}} (name, created_at, opens_at, registration_open) VALUES (?, ?, ?, ?)',
                 'universes', [$name, time(), $opensAt, (int) $registrationOpen]
@@ -82,6 +95,8 @@ final class Universes
             }
             return $id;
         });
+        Config::forgetCache(); // the universes are kept with the lobby settings
+        return $id;
     }
 
     /** @param array<string, string> $settings */
@@ -101,12 +116,14 @@ final class Universes
         foreach ($settings as $setting => $value) {
             Config::set($setting, $value, $id);
         }
+        Config::forgetCache(); // the universes are kept with the lobby settings
     }
 
     /** Close a universe for good: the lobby only shows its final ranking. */
     public static function archive(int $id): void
     {
         Database::query('UPDATE {{table}} SET archived_at = ?, registration_open = 0 WHERE id = ? AND archived_at = 0', 'universes', [time(), $id]);
+        Config::forgetCache(); // the universes are kept with the lobby settings
     }
 
     /**

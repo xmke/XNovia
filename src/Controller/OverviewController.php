@@ -14,7 +14,6 @@ use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\Game\Planet\Colony;
 use Xmke\Xnova\Game\PlanetFields;
 use Xmke\Xnova\Game\PlayerPlanets;
-use Xmke\Xnova\Game\Queue\BuildingQueue;
 use Xmke\Xnova\Game\Shipyard;
 use Xmke\Xnova\Game\StockExchange;
 use Xmke\Xnova\Lobby\Account;
@@ -150,15 +149,10 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
         foreach (PlayerPlanets::sorted($user) as $other) {
             if ($other['id'] != $user['current_planet'] && $other['planet_type'] != 3) {
                 $entry = ['id' => $other['id'], 'name' => $other['name'], 'image' => $other['image'], 'build_name' => false];
+                // Constructions progress in the queue worker: shown as stored.
                 if ($other['b_building'] != 0) {
-                    //TODO: Avoid updating every planet when rendering the list.
-                    BuildingQueue::update($other, $user);
-                    if ($other['b_building'] != 0) {
-                        $build = explode(',', explode(';', $other['b_building_id'])[0]);
-                        [$entry['build_name'], $entry['build_level'], $entry['build_time']] = [$lang['tech'][$build[0]], $build[1], Format::duration((int) $build[3] - time())];
-                    } else {
-                        PlanetFields::refresh($other);
-                    }
+                    $build = explode(',', explode(';', $other['b_building_id'])[0]);
+                    [$entry['build_name'], $entry['build_level'], $entry['build_time']] = [$lang['tech'][$build[0]], $build[1], Format::duration(max(0, (int) $build[3] - time()))];
                 }
                 $otherPlanets[] = $entry;
             }
@@ -225,18 +219,16 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
             'recycle_string' => $lang['type_mission'][8],
             'building' => false,
         ] + $parse;
+        // Constructions progress in the queue worker: shown as stored.
         if ($planetrow['b_building'] != 0) {
-            BuildingQueue::update($planetrow, $user);
-            if ($planetrow['b_building'] != 0) {
-                $build = explode(',', explode(';', $planetrow['b_building_id'])[0]);
-                $restTime = $planetrow['b_building'] - time();
-                $parse = [
-                    'building' => true, 'building_script' => BuildingQueueView::script('overview', $lang),
-                    'building_name' => $lang['tech'][$build[0]], 'building_level' => $build[1], 'building_duration' => Format::duration($restTime),
-                    'building_seconds' => (int) $restTime,
-                    'building_form' => BuildingQueueView::actionForm('cancel', 1, $lang['DelFirstQueue'], 'blc-cancel'),
-                ] + $parse;
-            }
+            $build = explode(',', explode(';', $planetrow['b_building_id'])[0]);
+            $restTime = max(0, $planetrow['b_building'] - time());
+            $parse = [
+                'building' => true, 'building_script' => BuildingQueueView::script('overview', $lang),
+                'building_name' => $lang['tech'][$build[0]], 'building_level' => $build[1], 'building_duration' => Format::duration($restTime),
+                'building_seconds' => (int) $restTime,
+                'building_form' => BuildingQueueView::actionForm('cancel', 1, $lang['DelFirstQueue'], 'blc-cancel'),
+            ] + $parse;
         }
         $parse = [
             'NumberMembersOnline' => max(1, (int) ($stats['online_players'] ?? 1)),

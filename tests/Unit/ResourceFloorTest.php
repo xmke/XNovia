@@ -46,10 +46,8 @@ final class ResourceFloorTest extends TestCase
 
     public function testCodeDebitsStopAtZero(): void
     {
-        $production = self::source('src/Game/Planet/ResourceUpdate.php');
-        foreach (['Metal', 'Crystal', 'Deuterium'] as $resource) {
-            self::assertMatchesRegularExpression("~\\\${$resource}Theoretical  = max\\(0, ~", $production);
-        }
+        // The background worker credits the production: never below zero (fusion plants).
+        self::assertStringContainsString('GREATEST(0, `{$type}` + (? - produced_at) * `{$type}_rate`)', self::source('src/Game/Planet/ResourceWorker.php'));
         // The moon destruction updates its target with the attack's query.
         self::assertSame(3, substr_count(self::source('src/Game/Fleet/Mission/AttackMission.php'), '= GREATEST(`'));
         self::assertStringContainsString('AttackMission::updateTarget(', self::source('src/Game/Fleet/Mission/MoonDestructionMission.php'));

@@ -134,7 +134,9 @@ final class AttackMission implements FleetMission
     public static function fight(array $FleetRow): array
     {
         global $pricelist, $resource, $game_config;
-        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ?;', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
+        // Locked for the battle (planet, ships, defenses): the queue worker delivers units before
+        // or after it, and the survivors written below are those of the battle.
+        $TargetPlanet = Database::fetch('SELECT * FROM ' . PlanetUnits::JOIN . ' WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? AND `planet_type` = ? FOR UPDATE', '', [$FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet'], $FleetRow['fleet_end_type']]);
         $TargetUserID = $TargetPlanet['id_owner'];
         $CurrentUser = Player::withOfficers($FleetRow['fleet_owner']);
         $TargetUser = Player::withOfficers($TargetUserID);
@@ -197,7 +199,7 @@ final class AttackMission implements FleetMission
             $params[] = (string) $Count;
         }
         // The target read by its coordinates (no row left when a moon was destroyed).
-        Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $assignments . '`metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0), `deuterium` = GREATEST(`deuterium` - ?, 0) WHERE p.universe_id = {{universe}} AND p.id = ?', '',
+        Database::query('UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $assignments . '`metal` = GREATEST(`metal` - ?, 0), `crystal` = GREATEST(`crystal` - ?, 0), `deuterium` = GREATEST(`deuterium` - ?, 0), ' . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . ' WHERE p.universe_id = {{universe}} AND p.id = ?', '',
             [...$params, $Mining['metal'], $Mining['crystal'], $Mining['deuterium_amount'], $battle['target']['id']]);
         Database::query('UPDATE {{table}} SET `metal` = `metal` + ?, `crystal` = `crystal` + ? WHERE universe_id = {{universe}} AND `galaxy` = ? AND `system` = ? AND `planet` = ? LIMIT 1;', 'galaxy',
             [$battle['debris']['metal'], $battle['debris']['crystal'], $FleetRow['fleet_end_galaxy'], $FleetRow['fleet_end_system'], $FleetRow['fleet_end_planet']]);

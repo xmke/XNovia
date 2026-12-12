@@ -376,6 +376,8 @@ final class CommunityController implements \Xmke\Xnova\Http\Controller
                             return true;
                         });
                         if ($recruited) {
+                            // Geologist, engineer, storekeeper: production computed again by the background worker.
+                            \Xmke\Xnova\Game\Planet\ResourceUpdate::invalidatePlayer((int) $user['id']);
                             $user[$resource[$Selected]] += 1;
                             $user['rpg_points'] -= 1;
                             $user['spy_tech'] += $spyBonus;

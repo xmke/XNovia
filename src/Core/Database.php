@@ -69,6 +69,12 @@ final class Database
         self::$tablePrefix = $tablePrefix;
     }
 
+    /** Close the connection: the next statement opens a new one (long-running workers). */
+    public static function reset(): void
+    {
+        self::$connection = null;
+    }
+
     private static function connection(): PDO
     {
         if (self::$connection === null) {

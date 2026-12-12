@@ -12,5 +12,12 @@
   "rnd_bad_count": "Scegli tra 1 e {maximum} giocatori.",
   "rnd_done": "{players} giocatore/i creato/i ({profile}) in {seconds} s.",
   "rnd_universe_full": "L'universo non ha più posizioni libere per i pianeti.",
-  "rnd_update_stats": "Aggiorna le statistiche per classificare i nuovi giocatori."
+  "rnd_update_stats": "Aggiorna le statistiche per classificare i nuovi giocatori.",
+  "rnd_fill": "Riempi l'universo",
+  "rnd_fill_label": "Riempi lo spazio rimanente con giocatori casuali",
+  "rnd_fill_help": "Il riempimento crea giocatori finché non resta più nessuna posizione libera per un pianeta madre (da 4 a 12); le colonie occupano le altre posizioni. Procede per fasi di 20 secondi: tieni la pagina aperta.",
+  "rnd_free_slots": "Posizioni libere: {total} (posizioni per pianeta madre: {home}).",
+  "rnd_fill_progress": "{players} giocatore/i creato/i in {seconds} s, il riempimento continua…",
+  "rnd_fill_wait": "Tieni aperta questa pagina: la fase successiva parte da sola.",
+  "rnd_fill_continue": "Continua"
 }

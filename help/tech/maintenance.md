@@ -17,9 +17,11 @@ A staff member can only act on accounts of a lower level. Change a level in *Use
 
 ## Game settings
 
-*Administration → Settings* edits the `config` table. Values are cached in `cache/config.json`;
-the cache is cleared whenever the application writes to the table. After editing the table by hand,
-delete `cache/config.json`.
+*Administration → Settings* edits the `config` table. Values are cached in `cache/config-<universe>.json`;
+the cache is cleared whenever the application writes to the table. It also holds the universes (lobby
+file) and the production events and news of each universe, so that the pages read them without a
+query; the administration clears it when it changes them. After editing these tables by hand
+(`config`, `universes`, `game_events`, `news`), delete `cache/config-*.json`.
 
 | Key | Default | Effect |
 |---|---|---|
@@ -45,6 +47,54 @@ delete `cache/config.json`.
 
 The full game rules that depend on these values are described in [../game/README.md](../game/README.md).
 
+## Resource worker
+
+The resources of the planets are produced by a background process, not by the pages:
+
+```
+php install/resource-worker.php
+```
+
+It runs until stopped (Ctrl+C, SIGTERM) and must always run (Docker: started by the container,
+`XNOVIA_WORKER`; elsewhere: a systemd service, see [hosting.md](hosting.md#background-worker-required)).
+Run it as the web server account: it reads and writes the settings cache. Options:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--interval=<s>` | `1` | Seconds between two ticks: planets of the players seen in the last 15 minutes and targets of the fleets arriving soon. |
+| `--idle-interval=<s>` | `30` | Every planet credited at least this often. |
+| `--sweep=<s>` | `300` | Every production computed again this often (changes not marked). |
+| `--universe=<id>` | all | One universe only. |
+| `--once` | | One tick, then exit (exit code 2 when database migrations are pending). |
+| `--quiet` | | Only start, stop, standby and errors. |
+| `--max-runtime=<s>` | `0` | Exit after this time (for a supervisor that restarts it). |
+
+Only one worker works per database: another one started waits as a standby. It waits as well while
+database migrations are pending, and survives a database restart (it reconnects).
+*Administration → Health* shows whether it runs and when it last credited the planets.
+
+## Queue worker
+The building, research and shipyard queues progress in a second background process:
+
+```
+php install/queue-worker.php
+```
+
+It completes the constructions and demolitions, pays and starts the next entries, completes the
+research and delivers the ships, defenses and missiles. Same rules as the resource worker (run it
+all the time, as the web server account; one per database, others stand by), and the options
+`--interval`, `--universe`, `--once`, `--quiet` and `--max-runtime`. *Administration → Health*
+shows whether it runs and the oldest construction or research it has not completed yet.
+
+## Fleet worker
+The fleet missions and the interplanetary missiles run in a third background process:
+
+```
+php install/fleet-worker.php
+```
+
+Same rules and options as the other workers. *Administration → Health* shows whether it runs and
+the oldest fleet event that is due; the list of the late fleets follows.
 ## Stock exchange closes
 Closes are paid by the first page loaded after the close time, or by the command line (all
 universes, or one with `--universe=<id>`; `--quiet` prints only the closes paid):

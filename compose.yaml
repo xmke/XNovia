@@ -36,6 +36,10 @@ services:
       XNOVIA_OPEN_GAME: ${XNOVIA_OPEN_GAME:-}
       # Scheduled tasks in the container (docker/crontab); 0 disables them.
       XNOVIA_CRON: ${XNOVIA_CRON:-1}
+      # Background workers (install/resource-worker.php, queue-worker.php, fleet-worker.php); 0 disables them.
+      XNOVIA_WORKER: ${XNOVIA_WORKER:-1}
+      XNOVIA_WORKER_INTERVAL: ${XNOVIA_WORKER_INTERVAL:-1}
+      XNOVIA_WORKER_IDLE_INTERVAL: ${XNOVIA_WORKER_IDLE_INTERVAL:-30}
       # Backup taken at start when the new image brings database migrations ("" disables it).
       XNOVIA_BACKUP_DIR: ${XNOVIA_BACKUP_DIR-/var/backups/xnovia}
     volumes:
@@ -66,7 +70,9 @@ services:
     profiles: [db]
     restart: unless-stopped
     # Lets the game account create its triggers while binary logging is on (MySQL default).
-    command: ["--log-bin-trust-function-creators=1"]
+    # Minimal row images: the resource worker updates the resources of many (wide) planet rows,
+    # the binary log then keeps only the columns changed.
+    command: ["--log-bin-trust-function-creators=1", "--binlog-row-image=minimal"]
     environment:
       TZ: ${TZ:-UTC}
       MYSQL_DATABASE: ${XNOVIA_DB_NAME:-xnovia}

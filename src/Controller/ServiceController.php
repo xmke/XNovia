@@ -100,17 +100,29 @@ final class ServiceController implements \Xmke\Xnova\Http\Controller
 
     /**
      * Resources of the current planet as JSON, read every 30 seconds by scripts/resources.js
-     * to refresh the resource bar (the script estimates the gains in between).
+     * to refresh the resource bar (the script estimates the gains in between). Only reads the
+     * values the background worker stored (Game\Planet\ResourceWorker): no computation here.
+     * age: seconds since the worker counted them, for the estimate.
      */
     public function resourcesJson(): void
     {
-        global $user, $planetrow;
-        ResourceUpdate::update($user, $planetrow, time());
+        global $user;
+        // Light route: only the columns of the current planet the bar shows, one primary key lookup.
+        $planetrow = Database::fetch(
+            'SELECT id, metal, crystal, deuterium, metal_max, crystal_max, deuterium_max, metal_rate, crystal_rate, deuterium_rate,
+                produced_at, energy_used, energy_max
+             FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND id_owner = ? AND destroyed = 0',
+            'planets', [(int) ($user['current_planet'] ?? 0), (int) ($user['id'] ?? 0)]
+        );
+        if ($planetrow === null) {
+            http_response_code(404);
+            exit;
+        }
 
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: no-store');
         echo json_encode([
-            'planet' => (int) $planetrow['id'], 'resources' => ResourceUpdate::rates($planetrow),
+            'planet' => (int) $planetrow['id'], 'resources' => ResourceUpdate::rates($planetrow), 'age' => round(ResourceUpdate::age($planetrow), 3),
             'energy' => ['available' => (float) $planetrow['energy_max'] + (float) $planetrow['energy_used'], 'max' => (float) $planetrow['energy_max']],
         ], JSON_THROW_ON_ERROR);
         exit;

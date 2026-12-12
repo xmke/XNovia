@@ -107,7 +107,8 @@ final class Routes
             'records' => new Route(Pages\CommunityController::class, action: 'records'),
             'reg' => new Route(Pages\AuthController::class, identity: Identity::None, action: 'register'),
             'resources' => new Route(Pages\ResourcesController::class),
-            'resources_json' => new Route(Pages\ServiceController::class, action: 'resourcesJson'),
+            // Polled every 30 seconds by every open page: light (no planet list, no periodic tasks).
+            'resources_json' => new Route(Pages\ServiceController::class, light: true, action: 'resourcesJson'),
             'rules' => new Route(Pages\PagesController::class, action: 'rules'),
             'search' => new Route(Pages\PagesController::class, action: 'search'),
             'stat' => new Route(Pages\CommunityController::class, action: 'stat'),

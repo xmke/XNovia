@@ -12,5 +12,12 @@
   "rnd_bad_count": "Choose between 1 and {maximum} players.",
   "rnd_done": "{players} player(s) created ({profile}) in {seconds} s.",
   "rnd_universe_full": "The universe has no free planet slot left.",
-  "rnd_update_stats": "Update the statistics to rank the new players."
+  "rnd_update_stats": "Update the statistics to rank the new players.",
+  "rnd_fill": "Fill the universe",
+  "rnd_fill_label": "Fill the remaining space with random players",
+  "rnd_fill_help": "Filling the universe creates players until no free home position (4 to 12) is left; colonies take the other positions. It runs by steps of 20 seconds: keep the page open.",
+  "rnd_free_slots": "Free positions: {total} (home positions: {home}).",
+  "rnd_fill_progress": "{players} player(s) created in {seconds} s, filling continues…",
+  "rnd_fill_wait": "Keep this page open: the next step starts by itself.",
+  "rnd_fill_continue": "Continue"
 }

@@ -38,20 +38,77 @@ browser ──► index.php ──► Http\Kernel::run()
 * Addresses of the former one-script-per-page layout (`overview.php`, `admin/userlist.php`) are
   rewritten to `index.php?page=…` by `.htaccess`, so old bookmarks keep working.
 
+## Resources: background worker
+
+The resources are produced by one long-running process, `install/resource-worker.php`
+(`Game\Planet\ResourceWorker`), not by the pages: a page, the resource bar
+(`index.php?page=resources_json`) and the fleets only read them.
+
+* The worker stores the production of each planet (per hour, energy, storage, and per second in
+  `metal_rate`, `crystal_rate`, `deuterium_rate`), computed by `Game\Planet\ResourceUpdate::production()`.
+  Whatever changes it (a level, a production setting, satellites, an officer, the energy
+  technology, the vacation mode, an administrator's edit) adds 1 to `planets.production_dirty`
+  (`ResourceUpdate::INVALIDATE`, `invalidatePlanet()`, `invalidatePlayer()`); the worker computes
+  those planets again at its next tick, and every planet every 5 minutes in case a change was
+  not marked. A change of the production settings or a production event is seen at the next tick.
+* At each tick (1 second) the worker adds the production since `produced_at` to the planets of
+  the players seen in the last 15 minutes and to the targets of the fleets arriving within
+  2 minutes; every planet is credited at least every 30 seconds. `last_update` stays the activity
+  time shown in the galaxy.
+* Concurrency: every credit and every debit is relative (`metal = metal + ?`, `metal = metal - ?`)
+  and computed by the database from the row it locks, so nothing written by the game at the same
+  moment is lost. Debits check the resources in the same statement (`WHERE metal >= ?`) and the
+  state they change (queue, research), so a double click pays once. The worker runs in
+  READ COMMITTED with short autocommit statements (a few hundred rows), retries deadlocks and
+  lock wait timeouts, and opens a lost connection again. One worker works per database (MySQL
+  lock `xnovia_resource_worker_<prefix>`); others wait as standbys.
+* *Administration → Health* shows whether the worker runs and its last credit.
+
+## Queues: background worker
+The building, research and shipyard queues progress in a second long-running process,
+`install/queue-worker.php` (`Game\Queue\QueueWorker`). The pages only change the queues: add,
+remove or cancel a building level, start or cancel a research, order ships and defenses.
+
+* Buildings: an entry added by the player waits until the worker pays it and starts it (or drops
+  it with a message when it cannot be paid); once its end time has passed the worker completes it
+  (`BuildingQueue::process()`): construction level + 1, demolition level - 1 (never below 0), used
+  fields, moon base fields, points, mining experience, and the production marked for the resource
+  worker. A cancelled entry is refunded only when it was started (paid).
+* Research: completed once its end time has passed (`ResearchQueue::complete()`); the pages read
+  the running research with `ResearchQueue::status()`.
+* Shipyard: ships, defenses and missiles are delivered as soon as each unit is ready
+  (`Shipyard::updateQueue()`, `save(false)`: no activity written for the player).
+* Concurrency: one planet per transaction, its row locked while the worker processes it; every
+  write is guarded on the queue state read (`b_building_id`/`b_building`, `b_tech_id`,
+  `b_hangar_id`/`b_hangar`). A page whose save finds the queue changed reads the planet again and
+  makes the action again (`BuildingQueue::savePlanet($planet, $before)`, `Shipyard::$saved`).
+  Levels, fields, units, resources, experience and points move by difference, so fleets, the
+  resource worker and the pages never overwrite each other. Before a construction is paid, the
+  worker credits the planet's resources up to now with the resource worker's statements.
+* Indexes of migration 0028 let it find the due planets in one range each per tick.
+
+## Fleets: background worker
+The fleet missions and the interplanetary missiles run in a third long-running process,
+`install/fleet-worker.php` (`Game\Fleet\FleetWorker`). The pages only send, recall and order
+fleets (flight times, fuel and cargo are checked and stored when the fleet leaves); the worker runs
+each event when its time comes (`DueEvents::find()`, `FleetProcessor`, the mission classes in
+`Game\Fleet\Mission`, `MissileImpacts`): combat, loot and debris, transport and deployment
+deliveries, espionage reports, colonization, recycling, moon destruction, expeditions, market
+convoys and interceptions, returns.
+
+* Concurrency: one fleet or missile per transaction, its row locked and its due time checked again
+  under the lock, so a recall at the same moment either turns the fleet back first or finds the
+  mission done (the recall itself is guarded on `fleet_mess = 0`). The target of a combat is
+  locked for the battle (planet, ships, defenses), so the queue worker delivers its units before
+  or after it. Loot, deliveries, returns and debris move by difference. Before running the due
+  events, the worker credits the resources of the planets they reach up to now (resource worker
+  statements), so loot and reports see the resources of the moment.
+
 ## Game state is resolved on demand
+Apart from the resources, the queues and the fleets (above), time-based events are processed when
+someone loads a page (the optional cron job, `install/stock-exchange.php`, only pays the stock
+exchange closes on time):
 
-There is no daemon and no mandatory cron job (the optional one, `install/stock-exchange.php`, only pays the stock exchange closes on time). Time-based events are processed when someone loads
-a page:
-
-* resources of a planet are produced up to "now" when the planet is loaded
-  (`Game\Planet\ResourceUpdate`);
-* the building and research queues finish their elements when their end time is passed
-  (`Game\Queue\BuildingQueue`, `Game\Queue\ResearchQueue`);
-* fleets whose arrival, stay or return time is passed are resolved by any request, whatever the
-  player (`Game\DueEvents`, `Game\Fleet\FleetProcessor`, the mission classes in
-  `Game\Fleet\Mission`); one indexed query finds the due events, so a quiet request costs a
-  single query;
-* interplanetary missiles hit in the same way (`Game\Missile\MissileImpacts`);
 * points are updated with each game event (`Game\Score\ScoreChange`), ranks are recomputed every
   five minutes and a daily snapshot keeps the previous ranks (`Game\Score\Scoreboard`).
 

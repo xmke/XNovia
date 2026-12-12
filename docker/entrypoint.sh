@@ -5,6 +5,7 @@
 # both the game code and the database.
 #   XNOVIA_SKIP_INSTALL=1   start the server without touching the database
 #   XNOVIA_BACKUP_DIR=dir   back up the database there before applying migrations ("" disables)
+#   XNOVIA_WORKER=0         do not start the background workers (resources, queues, fleets) in this container
 # At every start it also checks, and when run as root repairs, the permissions of the folders
 # PHP writes (cache/, cache/templates/, cache/admin/, cache/language/, cache/compiled/, config/).
 set -eu
@@ -108,6 +109,39 @@ fi
 if [ "${XNOVIA_CRON:-1}" = "1" ] && [ "$(id -u)" = "0" ] && command -v cron >/dev/null 2>&1; then
     cron
     echo "[xnovia] Scheduled tasks started (cron)."
+fi
+
+# Background workers: install/resource-worker.php adds the production of every planet in real
+# time, install/queue-worker.php completes the constructions, research and shipyard units,
+# install/fleet-worker.php runs the fleet missions and missiles; the pages only read and change them. Each one is restarted when it stops; output goes to the
+# container logs. XNOVIA_WORKER=0 leaves them to another container or the host. Several
+# containers on one database may all start them: one of each works, the others stand by.
+start_worker() {
+    script="$1"
+    args="$2"
+    (
+        while :; do
+            status=0
+            if [ "$(id -u)" = "0" ]; then
+                as_www "php install/$script $args" || status=$?
+            else
+                php install/$script $args || status=$?
+            fi
+            echo "[xnovia] $script stopped (exit $status): restarting in 5 seconds." >&2
+            sleep 5
+        done
+    ) &
+}
+if [ "${XNOVIA_WORKER:-1}" = "1" ]; then
+    worker_interval="${XNOVIA_WORKER_INTERVAL:-1}"
+    worker_idle="${XNOVIA_WORKER_IDLE_INTERVAL:-30}"
+    # Numbers only: the values end up in a shell command.
+    case "$worker_interval" in ''|*[!0-9.]*) worker_interval=1 ;; esac
+    case "$worker_idle" in ''|*[!0-9.]*) worker_idle=30 ;; esac
+    start_worker resource-worker.php "--quiet --interval=$worker_interval --idle-interval=$worker_idle"
+    start_worker queue-worker.php "--quiet --interval=$worker_interval"
+    start_worker fleet-worker.php "--quiet --interval=$worker_interval"
+    echo "[xnovia] Resource, queue and fleet workers started (tick $worker_interval s)."
 fi
 
 exec "$@"
