@@ -376,11 +376,12 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 Database::query("INSERT INTO {{table}} SET universe_id = {{universe}}, `message_owner`=?, `message_sender`=?, `message_time`=?, `message_type`='2', `message_from`=?, `message_subject`=?, `message_text`=?", 'messages', [$u['id'], $user['id'], time(), $this->ally['ally_tag'], $user['username'], $_POST['text']]);
                 $names[] = $u['username'];
             }
+            // Unread counters of the same recipients: every member (rank 0) or those of the rank.
             Database::query(
                 'UPDATE {{table}}users AS u JOIN {{table}}users_mnl AS um ON um.player_id = u.id
                  SET u.new_message = u.new_message + 1, um.mnl_alliance = um.mnl_alliance + 1
-                 WHERE u.universe_id = {{universe}} AND u.ally_id = ? AND u.ally_rank_id = ?',
-                '', [$user['ally_id'], $_POST['r']]
+                 WHERE u.universe_id = {{universe}} AND u.ally_id = ?' . ($_POST['r'] == 0 ? '' : ' AND u.ally_rank_id = ?'),
+                '', $_POST['r'] == 0 ? [$user['ally_id']] : [$user['ally_id'], $_POST['r']]
             );
             Page::display(MessageBox::form($lang['Circular_sended'], Template::render('alliance_circular_recipients', ['ally_circular_recipients' => $lang['ally_circular_recipients'], 'names' => $names]), 'index.php?page=alliance', $lang['Ok'], true), $lang['Send_circular_mail']);
         }
