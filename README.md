@@ -57,7 +57,7 @@ The version is in `VERSION`; database changes are versioned migrations applied b
 
 ## Code structure
 - `index.php` is the only script at the root: every page is `index.php?page=<name>`. `Xmke\Xnova\Http\Kernel` prepares the request (settings, session, player, due fleets, current planet) and runs the controller listed in `Xmke\Xnova\Http\Routes`.
-- `src/Controller` holds one controller per page (`src/Controller/Admin` for the administration); the game logic lives in the other namespaces of `src/` (Game, View, Common, Admin, Install, Security).
+- `src/Controller` holds the page controllers, grouped by domain with one method per page (`src/Http/Routes.php` maps each page to its controller and method; `src/Controller/Admin` for the administration); the game logic lives in the other namespaces of `src/` (Game, View, Common, Admin, Install, Security).
 - `templates/OpenGame` holds the templates (Handlebars, compiled to PHP by LightnCandy), `scripts` the browser scripts and `language` the texts (en, fr, it).
 - The installation settings are stored in `config/config.php`, which is not reachable from the web.
 - Addresses of the former one-script-per-page layout (`overview.php`, `admin/userlist.php`...) are redirected to the front controller by `.htaccess` (Apache `mod_rewrite`).
