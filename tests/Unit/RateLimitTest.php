@@ -15,7 +15,7 @@ final class RateLimitTest extends TestCase
         yield ['AuthController', 'Authentication::allowLoginAttempt('];
         yield ['AuthController', "'pwreset:address:'"];
         yield ['AuthController', "'pwreset:account:'"];
-        yield ['Lobby/AccountController', "'password-check:account:'"];
+        yield ['Lobby/LobbyController', "'password-check:account:'"];
         yield ['Lobby/LobbyController', "'join:account:'"];
         yield ['AuthController', "'register:address:'"];
         yield ['MessagesController', "'message:'"];
