@@ -2,7 +2,7 @@
 const SHIPS = [
     { id: 202, speed: 5000, consumption: 10, capacity: 5000, max: 30 },
     { id: 203, speed: 7500, consumption: 50, capacity: 25000, max: 8 },
-    { id: 210, speed: 100000000, consumption: 1, capacity: 5, max: 40 },
+    { id: 210, speed: 100000000, consumption: 1, capacity: 0, max: 40 },
 ];
 
 const hidden = (name, value) => `<input type="hidden" name="${name}" value="${value}">`;

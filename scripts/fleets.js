@@ -82,10 +82,10 @@
 		const dist = distance();
 		const speed = Number(value('speed'));
 		const time = flightDuration(dist, speed, top, speedfactor);
-		return { ships, speed, top, dist, time, fuel: fuel(engines(ships), dist, speed, top) };
+		return { ships, top, dist, time, fuel: fuel(engines(ships), dist, speed, top) };
 	}
 
-	// Free cargo: capacity minus the fuel; the probes carry nothing but their own fuel.
+	// Free cargo: total capacity minus the fuel for the flight.
 	function cargoLeft(current) {
 		let cargo = 0;
 		for (const ship of current.ships) {
@@ -93,14 +93,7 @@
 				cargo += ship.count * ship.capacity;
 			}
 		}
-		cargo = cargo * getStorageFaktor();
-		cargo -= current.fuel;
-		const probes = current.ships.find((ship) => ship.id === 210);
-		if (probes) {
-			const unused = probes.capacity * probes.count - fuel([probes], current.dist, current.speed, current.top);
-			cargo -= unused > 0 ? unused : 0;
-		}
-		return cargo;
+		return cargo * getStorageFaktor() - current.fuel;
 	}
 
 	function setText(id, text) {
