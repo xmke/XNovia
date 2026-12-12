@@ -51,6 +51,13 @@ final class CommunityController implements \Xmke\Xnova\Http\Controller
             // New buddy request.
             $uid = $user['id'];
             $u = intval($_POST['u']);
+            // Same checks as the request form: another player of the universe.
+            if ($u == $uid) {
+                Page::message($lang['You_cannot_ask_yourself_for_a_request'], $lang['Buddy_request']);
+            }
+            if (Database::fetchColumn('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND id = ?', 'users', [$u]) === null) {
+                \Xmke\Xnova\Http\Request::abort(404);
+            }
             if (Database::fetch('SELECT 1 FROM {{table}} WHERE universe_id = {{universe}} AND (sender=? AND owner=? OR sender=? AND owner=?)', 'buddy', [$uid, $u, $u, $uid])) {
                 Page::message($lang['A_request_exists_already_for_this_user'], $lang['Buddy_request']);
             }
