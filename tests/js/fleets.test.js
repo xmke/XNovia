@@ -17,6 +17,7 @@ const values = (window) => [1, 2, 3].map((i) => window.document.getElementsByNam
 describe('flight values', () => {
     const cases = [
         ['other planet', {}, [1020, 5009, 5000, 12, 49989]],
+        ['other planet with flight time rounded to zero', { speedfactor: 20000 }, [1020, 0, 5000, 12, 49989]],
         ['other system', { to: [1, 120, 9] }, [4600, 10626, 5000, 53, 49948]],
         ['other galaxy', { to: [3, 100, 5] }, [40000, 31315, 5000, 461, 49543]],
         ['same position', { to: [1, 100, 5] }, [5, 360, 5000, 1, 50000]],

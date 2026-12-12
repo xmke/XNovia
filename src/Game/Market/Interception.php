@@ -78,7 +78,7 @@ final class Interception
         $distance = Navigation::distance((int) $planet['galaxy'], (int) $convoy['fleet_end_galaxy'], (int) $planet['system'], (int) $convoy['fleet_end_system'], (int) $planet['planet'], (int) $convoy['fleet_end_planet']);
         $factor = Navigation::speedFactor();
         $duration = Navigation::duration($speed, min(Navigation::fleetSpeeds($fleet, $user)), $distance, $factor);
-        $fuel = Navigation::consumption($fleet, $factor, $duration, $distance, $user);
+        $fuel = Navigation::consumption($fleet, $speed, $distance, $user);
         $meeting = (int) $convoy['arrival_at'];
         if ($now + $duration >= $meeting) {
             return 'late';

@@ -94,22 +94,28 @@ final class Navigation
     }
 
     /**
-     * Deuterium needed for the whole trip.
+     * Deuterium needed for the whole trip. $speedPercent is 1..10 (10 = 100 %).
      * @param array<int, int> $fleet [shipId => count]
      */
-    public static function consumption(array $fleet, float $speedFactor, int|float $duration, int|float $distance, array $player, ?array $prices = null): int
+    public static function consumption(array $fleet, int|float $speedPercent, int|float $distance, array $player, ?array $prices = null): int
     {
         $prices ??= GameData::prices();
-        $consumption = 0.0;
+        $speeds = self::fleetSpeeds($fleet, $player, $prices);
+        $flyableSpeeds = array_filter($speeds, static fn (float $speed): bool => $speed > 0);
+        if ($flyableSpeeds === []) {
+            return 1;
+        }
+        $maxFleetSpeed = min($flyableSpeeds);
+        $maxConsumption = 0.0;
         foreach ($fleet as $ship => $count) {
             $ship = (int) $ship;
-            $shipSpeed = self::shipSpeed($ship, $player, $prices);
+            $shipSpeed = $speeds[$ship];
             if ($ship <= 0 || $shipSpeed <= 0) {
                 continue;
             }
-            $speed = 35000 / ($duration * $speedFactor - 10) * sqrt($distance * 10 / $shipSpeed);
-            $consumption += self::shipConsumption($ship, $player, $prices) * $count * $distance / 35000 * (($speed / 10) + 1) ** 2;
+            $maxConsumption += self::shipConsumption($ship, $player, $prices) * $count * $distance / 35000
+                * (1 + sqrt($maxFleetSpeed / $shipSpeed)) ** 2;
         }
-        return (int) floor($consumption) + 1;
+        return (int) floor($maxConsumption * ((10 + $speedPercent) / 20) ** 2) + 1;
     }
 }
