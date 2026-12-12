@@ -24,9 +24,15 @@ use Xmke\Xnova\Game\Player;
  *  - every credit is relative (metal = metal + produced) and computed by the database from the
  *    row it locks, so a debit or a credit made by the game at the same moment (metal = metal - ?)
  *    is never lost, and the game no longer writes absolute resource values;
- *  - the worker's session uses READ COMMITTED and short statements in autocommit: a statement
- *    locks only the rows it changes, for a few milliseconds; a deadlock or a lock wait timeout
+ *  - the worker's session uses READ COMMITTED and short transactions: a chunk locks only the
+ *    rows it changes, for a few milliseconds, in id order; a deadlock or a lock wait timeout
  *    is retried, and a lost connection opened again;
+ *  - the worker never waits for a planet another transaction holds (a battle locks its target
+ *    while it is computed, a page while it pays): its chunks lock their rows with SKIP LOCKED
+ *    and leave a held planet to the next tick (produced_at keeps its credit exact). Otherwise
+ *    one held planet stopped the whole tick for up to innodb_lock_wait_timeout per attempt.
+ *    refreshPlanets() (queue and fleet workers, before a payment) waits instead: it must see
+ *    the planet up to date;
  *  - a planet marked while its rates are computed stays marked (production_dirty is cleared only
  *    when it still holds the value read), and is not credited until its rates are computed:
  *    the time since its last credit is then counted with the new production, as the pages did.
@@ -128,7 +134,7 @@ final class ResourceWorker
      * Computes and stores the production of the marked planets (every planet on a sweep).
      * On a sweep, a planet whose values did not change is not written.
      */
-    public function rates(array $config, bool $sweep = false, ?array $ids = null): void
+    public function rates(array $config, bool $sweep = false, ?array $ids = null, bool $skipLocked = true): void
     {
         if ($ids === []) {
             return;
@@ -162,16 +168,33 @@ final class ResourceWorker
                 $rows[] = [(int) $planet['id'], (int) $planet['production_dirty'], $values];
             }
             if ($rows !== []) {
-                $this->storeRates($rows);
+                $this->storeRates($rows, $skipLocked);
             }
         } while (count($planets) === self::RATES_BATCH);
     }
 
     /**
-     * Stores the production of a batch of planets in one statement (one commit).
+     * Stores the production of a batch of planets in one statement (one commit). With
+     * $skipLocked, a planet held by another transaction stays marked: computed at the next tick.
      * @param list<array{0: int, 1: int, 2: array<string, float|int>}> $rows id, production_dirty read, values
      */
-    private function storeRates(array $rows): void
+    private function storeRates(array $rows, bool $skipLocked = true): void
+    {
+        if (!$skipLocked) {
+            $this->retry(fn () => $this->updateRates($rows));
+            return;
+        }
+        $this->retry(fn () => Database::transaction(function () use ($rows): void {
+            $free = array_flip(self::lockFree(array_map(static fn (array $row): int => $row[0], $rows)));
+            $rows = array_values(array_filter($rows, static fn (array $row): bool => isset($free[$row[0]])));
+            if ($rows !== []) {
+                $this->updateRates($rows);
+            }
+        }));
+    }
+
+    /** @param list<array{0: int, 1: int, 2: array<string, float|int>}> $rows */
+    private function updateRates(array $rows): void
     {
         $columns = array_keys($rows[0][2]);
         $select = [];
@@ -192,11 +215,12 @@ final class ResourceWorker
         $set[] = 'p.production_dirty = IF(p.production_dirty = v.dirty, 0, p.production_dirty)';
         $set[] = 'p.produced_at = IF(p.produced_at = 0, COALESCE(p.last_update, ?), p.produced_at)';
         $parameters[] = time();
-        $this->retry(static fn () => Database::query(
+        // Run inside the caller's transaction, or retried alone (autocommit).
+        Database::query(
             'UPDATE {{table}}planets AS p JOIN (' . implode(' UNION ALL ', $select) . ') AS v ON v.id = p.id
              SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}}',
             '', $parameters
-        ));
+        );
         $this->stats['rates'] += count($rows);
         $this->stats['statements']++;
     }
@@ -264,16 +288,16 @@ final class ResourceWorker
         if ($bounds === null || $bounds['low'] === null) {
             return;
         }
-        $set = self::creditSet();
         for ($low = (int) $bounds['low'], $high = (int) $bounds['high']; $low <= $high; $low += self::CHUNK) {
-            $statement = $this->retry(static fn () => Database::query(
-                "UPDATE {{table}} SET {$set}
-                 WHERE universe_id = {{universe}} AND id BETWEEN ? AND ? AND planet_type = 1 AND destroyed = 0
-                   AND production_dirty = 0 AND produced_at < ?",
-                'planets', [$now, $now, $now, $now, $low, $low + self::CHUNK - 1, $now]
-            ));
-            $this->stats['credited'] += $statement->rowCount();
-            $this->stats['statements']++;
+            $this->stats['credited'] += $this->retry(fn (): int => Database::transaction(function () use ($low, $now): int {
+                // Due planets of the range not held by another transaction, locked in id order.
+                $ids = array_map('intval', array_column(Database::fetchAll(
+                    'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND id BETWEEN ? AND ? AND planet_type = 1
+                       AND destroyed = 0 AND production_dirty = 0 AND produced_at < ? ORDER BY id FOR UPDATE SKIP LOCKED',
+                    'planets', [$low, $low + self::CHUNK - 1, $now]
+                ), 'id'));
+                return $ids === [] ? 0 : $this->credit($ids, $now);
+            }));
         }
     }
 
@@ -318,28 +342,62 @@ final class ResourceWorker
      */
     public function refreshPlanets(array $ids, array $config, float $now): void
     {
-        $this->rates($config, false, $ids);
-        $this->creditIds($ids, $now);
+        $this->rates($config, false, $ids, false);
+        $this->creditIds($ids, $now, false);
     }
 
-    /** @param list<int> $ids */
-    private function creditIds(array $ids, float $now): void
+    /**
+     * @param list<int> $ids
+     * @param bool $skipLocked leave the planets held by another transaction to the next tick
+     */
+    private function creditIds(array $ids, float $now, bool $skipLocked = true): void
+    {
+        $ids = array_values(array_unique($ids));
+        sort($ids); // stable lock order
+        foreach (array_chunk($ids, self::CHUNK) as $chunk) {
+            $this->stats['credited'] += $skipLocked
+                ? $this->retry(fn (): int => Database::transaction(function () use ($chunk, $now): int {
+                    $free = self::lockFree($chunk);
+                    return $free === [] ? 0 : $this->credit($free, $now);
+                }))
+                : $this->retry(fn (): int => $this->credit($chunk, $now));
+        }
+    }
+
+    /**
+     * Locks the given planets that no other transaction holds (call inside a transaction), in
+     * id order, without waiting for the others.
+     * @param list<int> $ids
+     * @return list<int> ids locked
+     */
+    private static function lockFree(array $ids): array
     {
         if ($ids === []) {
-            return;
+            return [];
         }
-        $set = self::creditSet();
-        foreach (array_chunk($ids, self::CHUNK) as $chunk) {
-            sort($chunk);
-            $statement = $this->retry(static fn () => Database::query(
-                "UPDATE {{table}} SET {$set}
-                 WHERE universe_id = {{universe}} AND id IN (" . Database::placeholders(count($chunk)) . ')
-                   AND destroyed = 0 AND production_dirty = 0 AND produced_at < ?',
-                'planets', [$now, $now, $now, $now, ...$chunk, $now]
-            ));
-            $this->stats['credited'] += $statement->rowCount();
-            $this->stats['statements']++;
-        }
+        return array_map('intval', array_column(Database::fetchAll(
+            'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND id IN (' . Database::placeholders(count($ids)) . ')
+             ORDER BY id FOR UPDATE SKIP LOCKED',
+            'planets', $ids
+        ), 'id'));
+    }
+
+    /**
+     * Adds the production up to $now to these planets (guarded: a marked or already credited
+     * planet is left as it is).
+     * @param list<int> $ids
+     * @return int planets credited
+     */
+    private function credit(array $ids, float $now): int
+    {
+        $statement = Database::query(
+            'UPDATE {{table}} SET ' . self::creditSet() . '
+             WHERE universe_id = {{universe}} AND id IN (' . Database::placeholders(count($ids)) . ')
+               AND destroyed = 0 AND production_dirty = 0 AND produced_at < ?',
+            'planets', [$now, $now, $now, $now, ...$ids, $now]
+        );
+        $this->stats['statements']++;
+        return $statement->rowCount();
     }
 
     /**
