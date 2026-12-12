@@ -1,7 +1,8 @@
 # Combat
 
 A battle happens when an attack (or moon destruction) fleet arrives at a planet or moon. The
-defender fights with the ships and defenses present on the target, plus fleets holding there.
+defender fights with the ships and defenses present on the target. Each attacking fleet fights
+separately. The rules follow the [OGame combat guide](https://ogame.fandom.com/fr/wiki/Combat).
 
 ## Unit values
 
@@ -19,10 +20,10 @@ The battle lasts at most **6 rounds**, and stops earlier when one side has no un
 
 In each round, every unit of both sides fires once at a random enemy unit:
 
-1. If the shot is weaker than 1 % of the target's current shield, it bounces off and does nothing.
+1. If the shot is weaker than 1 % of the target's full shield, it bounces off and does nothing.
 2. Otherwise it removes shield first, then hull with the remainder.
-3. If the target's hull falls under 70 % of its initial value, it explodes with probability
-   `1 − hull / initial hull`.
+3. If the target has less than 70 % hull left, each hit can trigger an explosion with probability
+   `1 − hull / initial hull`, even when the regenerated shield absorbs the entire hit.
 4. With rapid fire `R` against the target's type, the shooter fires again at a new random target
    with probability `(R − 1) / R`.
 
@@ -34,7 +35,7 @@ the survivors are fully restored; hull damage stays.
 | Outcome | Condition |
 |---|---|
 | Attacker wins | All defending units are destroyed. |
-| Defender wins | All attacking units are destroyed. |
+| Defender wins | All attacking units are destroyed, including when both sides are wiped out. |
 | Draw | Both sides still have units after 6 rounds. The attacker returns without loot. |
 
 After the battle:
@@ -42,7 +43,8 @@ After the battle:
 * each destroyed **defense** is repaired with a 70 % chance;
 * **debris**: 30 % of the metal and crystal of every destroyed ship and 0 % of destroyed defenses
   (universe settings) form a debris field at the position, collected with recyclers;
-* both players receive the combat report, also available on the *combat report* page.
+* both players receive the combat report. If the attacker loses the entire fleet in the first
+  round, the attacker sees only the lost-contact notice when opening the report.
 
 ## Looting
 
@@ -53,7 +55,8 @@ When the attacker wins, the surviving ships take resources, limited by their fre
 2. crystal: up to half of the space left;
 3. deuterium: the rest of the space;
 
-each step limited by half of the planet's stock of that resource.
+Each step is limited to half the stock, rounded down. Remaining space is filled in the same
+resource order, up to those limits.
 
 ## Moon creation
 

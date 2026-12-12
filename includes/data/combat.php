@@ -6,6 +6,8 @@ use Xmke\Xnova\Game\Element;
  * Combat capacities: base shield and weapon points, and rapid fire.
  * Rapid fire R against a target type: after hitting such a target the unit fires
  * again with probability (R - 1) / R. Types without rapid fire are omitted.
+ * Source: comparison table at https://ogame.fandom.com/fr/wiki/Feu_rapide
+ * (takes precedence over individual descriptions). Supernova is game-specific.
  * The hull is (metal + crystal) / 10 and comes from the price table.
  */
 return array(
@@ -38,7 +40,6 @@ return array(
         Element::ID_COMBAT_SHIELDS   => 25,
         Element::ID_COMBAT_FIREPOWER => 150,
         Element::ID_COMBAT_RAPID_FIRE => array(
-            Element::ID_SHIP_LIGHT_TRANSPORT => 3,
             Element::ID_SHIP_SPY_DRONE       => 5,
             Element::ID_SHIP_SOLAR_SATELLITE => 5
             )
@@ -91,7 +92,9 @@ return array(
             Element::ID_DEFENSE_ROCKET_LAUNCHER => 20,
             Element::ID_DEFENSE_LIGHT_LASER     => 20,
             Element::ID_DEFENSE_HEAVY_LASER     => 10,
-            Element::ID_DEFENSE_ION_CANNON      => 10
+            Element::ID_DEFENSE_GAUSS_CANNON    => 5,
+            Element::ID_DEFENSE_ION_CANNON      => 10,
+            Element::ID_DEFENSE_PLASMA_TURRET   => 5
             )
         ),
     Element::ID_SHIP_SOLAR_SATELLITE => array(

@@ -46,14 +46,7 @@ final class AttackMission implements FleetMission
             $CurrentUserID = $CurrentUser['id'];
             // Loot: half of each resource, as much as the cargo left can hold (metal, crystal then deuterium).
             $FleetStorage = $battle['storage'] - $FleetRow['fleet_resource_metal'] - $FleetRow['fleet_resource_crystal'] - $FleetRow['fleet_resource_deuterium'];
-            $Mining = ['metal' => 0, 'crystal' => 0, 'deuterium_amount' => 0];
-            if ($FleetResult == 'a' && $FleetStorage > 0) {
-                foreach (['metal' => 3, 'crystal' => 2, 'deuterium_amount' => 1] as $key => $share) {
-                    $Mining[$key] = min($TargetPlanet[$key === 'deuterium_amount' ? 'deuterium' : $key] / 2, $FleetStorage / $share);
-                    $FleetStorage -= $Mining[$key];
-                }
-            }
-            $Mining = array_map('round', $Mining);
+            $Mining = $combatResult->loot((int) $FleetStorage, (int) $TargetPlanet['metal'], (int) $TargetPlanet['crystal'], (int) $TargetPlanet['deuterium']);
             self::updateTarget($battle, $Mining);
 
             $DebrisField = [
@@ -105,7 +98,7 @@ final class AttackMission implements FleetMission
             CombatLog::record($FleetRow, (int) $TargetPlanet['id'], (int) $TargetUserID, $battle['attackerUnits'], $combatResult->attackerSurvivors, $battle['defenderUnits'], $combatResult->defenderSurvivors, (string) $FleetResult, $Mining, $rid);
             // Report summary for the attacker.
             $coordinates = $FleetRow['fleet_end_galaxy'] . ':' . $FleetRow['fleet_end_system'] . ':' . $FleetRow['fleet_end_planet'];
-            $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates, [
+            $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates, $combatResult->lostContact() ? null : [
                 'attacker_losses' => Format::number($debris['attacker']), 'defender_losses' => Format::number($debris['defender']),
                 'gain_metal' => Format::number($Mining['metal']), 'gain_crystal' => Format::number($Mining['crystal']),
                 'gain_deuterium' => Format::number($Mining['deuterium_amount']), 'debris_metal' => Format::number($debris['metal']),
@@ -237,7 +230,7 @@ final class AttackMission implements FleetMission
             'build_time' => Language::format($lang['sys_rapport_build_time'], ['seconds' => $battle['time']]),
         ]);
         $rid = md5($report);
-        $attackerDestroyed = (int) (array_sum($combatResult->attackerSurvivors) === 0 && count($combatResult->rounds) <= 2);
+        $attackerDestroyed = (int) $combatResult->lostContact();
         Database::query('INSERT INTO {{table}} SET universe_id = {{universe}}, `time` = UNIX_TIMESTAMP(), `id_owner1` = ?, `id_owner2` = ?, `rid` = ?, `attacker_destroyed` = ?, `report` = ?;', 'combat_reports',
             [$FleetRow['fleet_owner'], $battle['targetId'], $rid, $attackerDestroyed, addslashes($report)]);
         return $rid;

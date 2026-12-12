@@ -114,7 +114,7 @@ final class MoonDestructionMission implements FleetMission
             $rid = AttackMission::saveReport($battle, 'sys_destruc_title', $lines);
             // Report summaries for the attacker and the defender.
             $coordinates = implode(':', $end);
-            $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_destruc_report'], $coordinates, [
+            $report = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_destruc_report'], $coordinates, $battle['result']->lostContact() ? null : [
                 'attacker_losses' => $debris['attacker'], 'defender_losses' => $debris['defender'], 'debris_metal' => $debris['metal'],
                 'debris_crystal' => $debris['crystal'],
             ]);
