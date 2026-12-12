@@ -7,9 +7,7 @@ namespace Xmke\Xnova\Game\Score;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\GameData;
 
-/**
- * Ranking category of an element; the value is the column prefix in the statpoints table.
- */
+/** Ranking category of an element; the value is the column prefix in the statpoints table. */
 enum ScoreCategory: string
 {
     case Research = 'tech';

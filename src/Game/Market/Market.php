@@ -24,6 +24,7 @@ final class Market
     /** Value of each resource in metal (the merchant's rates). */
     public const array VALUE = ['metal' => 1, 'crystal' => 2, 'deuterium' => 4];
     public const int MAX_AMOUNT = 1000000000;
+
     public static function minAmount(): int
     {
         return Features::int('mkt_min_amount');
@@ -41,9 +42,7 @@ final class Market
         return $offerAmount * self::VALUE[$offerResource] / max(1, $wantAmount * self::VALUE[$wantResource]);
     }
 
-    /**
-     * Error code of an offer, '' when it is valid: resource, amount, ratio.
-     */
+    /** Error code of an offer, '' when it is valid: resource, amount, ratio. */
     public static function validate(string $offerResource, int $offerAmount, string $wantResource, int $wantAmount): string
     {
         if (!in_array($offerResource, self::RESOURCES, true) || !in_array($wantResource, self::RESOURCES, true) || $offerResource === $wantResource) {
@@ -116,7 +115,6 @@ final class Market
 
     /**
      * Open offers of the other players, best rate first for the buyer (cheapest per unit).
-     *
      * @return list<array<string, mixed>>
      */
     public static function openOffers(int $userId, ?string $offerResource = null, int $limit = 50): array
@@ -137,7 +135,6 @@ final class Market
 
     /**
      * The player's offers, open first, then the 20 last closed.
-     *
      * @return list<array<string, mixed>>
      */
     public static function ownOffers(int $userId): array
@@ -153,7 +150,6 @@ final class Market
 
     /**
      * Add resources to a planet of the player, or to his home planet if he no longer owns it.
-     *
      * @param array<string, int> $amounts
      */
     public static function credit(int $userId, int $planetId, array $amounts): void

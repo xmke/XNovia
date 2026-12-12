@@ -72,9 +72,7 @@ final class ScoreChange
         return $this->add($category, self::unitPrice($element) * $count, $count);
     }
 
-    /**
-     * @param array<int, int|float|string> $units element => count
-     */
+    /** @param array<int, int|float|string> $units element => count */
     public function unitSet(array $units, int $sign = 1): self
     {
         foreach ($units as $element => $count) {
@@ -85,7 +83,6 @@ final class ScoreChange
 
     /**
      * Units destroyed or consumed: what was there before minus what is left.
-     *
      * @param array<int, int|float|string> $before element => count
      * @param array<int, int|float|string> $after element => count (missing types count as 0)
      */
@@ -99,7 +96,6 @@ final class ScoreChange
 
     /**
      * Everything standing on a planet or moon: building levels, ships and defenses.
-     *
      * @param array<string, mixed> $planet planets table row
      */
     public function planet(array $planet, int $sign = 1): self
@@ -123,7 +119,6 @@ final class ScoreChange
 
     /**
      * Research levels of a player.
-     *
      * @param array<string, mixed> $technologies users_tech row
      */
     public function research(array $technologies): self

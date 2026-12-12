@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game\Combat;
 
-/**
- * Outcome of a battle: survivors, losses (metal + crystal + deuterium), debris and rounds.
- */
+/** Outcome of a battle: survivors, losses (metal + crystal + deuterium), debris and rounds. */
 final readonly class BattleResult
 {
     /**

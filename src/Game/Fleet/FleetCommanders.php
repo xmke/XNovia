@@ -23,6 +23,7 @@ final class FleetCommanders
 {
     public const array RESOURCES = ['metal', 'crystal', 'deuterium'];
     public const array SKILLS = ['attack', 'speed', 'fuel'];
+
     // Every number below is a setting of the universe (Game\Features, cmd_*).
 
     /** Commanders alive (idle, assigned or captured) per player. */
@@ -56,7 +57,6 @@ final class FleetCommanders
 
     /**
      * Amounts of a cost setting (cmd_cost_*, cmd_ransom_*).
-     *
      * @return array{metal: int, crystal: int, deuterium: int}
      */
     private static function amounts(string $prefix): array
@@ -92,7 +92,6 @@ final class FleetCommanders
     /**
      * Cost of a new commander when the player already has $alive: the base cost, times the
      * growth for each commander alive.
-     *
      * @return array{metal: int, crystal: int, deuterium: int}
      */
     public static function recruitCost(int $alive): array
@@ -103,7 +102,6 @@ final class FleetCommanders
 
     /**
      * Bonuses of a commander, as fractions (no commander: none).
-     *
      * @return array{attack: float, speed: float, fuel: float}
      */
     public static function bonus(?array $commander): array
@@ -130,9 +128,7 @@ final class FleetCommanders
         return $base + (int) min(Features::int('cmd_xp_bonus_max'), floor(max(0.0, $enemyLosses) / Features::int('cmd_xp_resources')));
     }
 
-    /**
-     * @return array{metal: int, crystal: int, deuterium: int}
-     */
+    /** @return array{metal: int, crystal: int, deuterium: int} */
     public static function ransom(array $commander): array
     {
         $factor = self::level((int) $commander['xp']) + 1;
@@ -158,7 +154,6 @@ final class FleetCommanders
     /**
      * After a combat of the fleet he leads: experience, or death or capture when the whole fleet
      * is destroyed (half and half; captured by the enemy player, killed when there is none).
-     *
      * @param array<string, mixed> $fleet fleets row
      * @param array<int, int> $survivors ships of the fleet left after the combat
      * @return string|null what happened (gained, level, dead, captured), null without commander
@@ -166,7 +161,6 @@ final class FleetCommanders
     public static function afterCombat(array $fleet, array $survivors, string $outcome, float $enemyLosses, int $enemyId, int $time): ?string
     {
         global $lang;
-
         $commander = Database::fetch(
             "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'assigned' LIMIT 1 FOR UPDATE",
             'fleet_commanders', [(int) $fleet['fleet_id']]
@@ -214,7 +208,6 @@ final class FleetCommanders
 
     /**
      * Commanders the player holds prisoner, with the name of their owner.
-     *
      * @return list<array<string, mixed>>
      */
     public static function prisoners(int $captorId): array
@@ -235,7 +228,6 @@ final class FleetCommanders
     public static function payRansom(int $userId, int $planetId, int $id, int $now): string
     {
         global $lang;
-
         return Database::transaction(static function () use ($userId, $planetId, $id, $now, &$lang): string {
             $commander = Database::fetch(
                 "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND id = ? AND user_id = ? AND status = 'captured' AND captured_at > ? FOR UPDATE",
@@ -271,7 +263,6 @@ final class FleetCommanders
 
     /**
      * The player's commanders alive, oldest first.
-     *
      * @return list<array<string, mixed>>
      */
     public static function all(int $userId): array
@@ -308,7 +299,6 @@ final class FleetCommanders
 
     /**
      * Commander of each of the player's fleets in flight, by fleet id.
-     *
      * @return array<int, array<string, mixed>>
      */
     public static function byFleet(int $userId): array
@@ -322,9 +312,7 @@ final class FleetCommanders
         return $commanders;
     }
 
-    /**
-     * Recruit a commander, paid by the planet. '' or an error code: max, funds.
-     */
+    /** Recruit a commander, paid by the planet. '' or an error code: max, funds. */
     public static function recruit(int $userId, int $planetId, int $now): string
     {
         return Database::transaction(static function () use ($userId, $planetId, $now): string {
@@ -389,9 +377,7 @@ final class FleetCommanders
         )->rowCount() === 1;
     }
 
-    /**
-     * @param array<string, int> $cost
-     */
+    /** @param array<string, int> $cost */
     private static function debit(int $userId, int $planetId, array $cost): bool
     {
         return Database::query(

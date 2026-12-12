@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Xmke\Xnova\Game;
 
-/**
- * Static game tables (includes/data/*.php), each loaded once per request.
- */
+/** Static game tables (includes/data/*.php), each loaded once per request. */
 final class GameData
 {
     /** @var array<string, array> */

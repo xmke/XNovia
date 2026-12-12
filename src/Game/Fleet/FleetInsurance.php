@@ -24,6 +24,7 @@ use Xmke\Xnova\Game\Mailbox;
 final class FleetInsurance
 {
     public const array RESOURCES = ['metal', 'crystal', 'deuterium'];
+
     /** Share of the destroyed ships' cost refunded, in percent. */
     public static function coverage(): int
     {
@@ -32,7 +33,6 @@ final class FleetInsurance
 
     /**
      * Cost of the ships, per resource.
-     *
      * @param array<int, int> $ships
      * @return array{metal: int, crystal: int, deuterium: int}
      */
@@ -120,7 +120,6 @@ final class FleetInsurance
 
     /**
      * Premium of a fleet sent to a position owned by $targetOwner (0: free position).
-     *
      * @param array<int, int> $ships
      * @return array{rate: int, value: array<string, int>, premium: array<string, int>, history: float, target: float}
      */
@@ -168,7 +167,6 @@ final class FleetInsurance
 
     /**
      * Refund the ships of an insured fleet destroyed in a combat (once per policy).
-     *
      * @param array<string, mixed> $fleet fleets row
      * @param array<int, int> $before ships before the combat
      * @param array<int, int> $after survivors
@@ -177,7 +175,6 @@ final class FleetInsurance
     public static function claim(array $fleet, array $before, array $after, int $time): ?array
     {
         global $lang;
-
         $policy = Database::fetch(
             "SELECT * FROM {{table}} WHERE universe_id = {{universe}} AND fleet_id = ? AND status = 'active' FOR UPDATE",
             'fleet_insurances', [(int) $fleet['fleet_id']]
@@ -218,7 +215,6 @@ final class FleetInsurance
 
     /**
      * Policies of the player's fleets still in flight, by fleet id.
-     *
      * @return array<int, array<string, mixed>>
      */
     public static function forFleets(int $userId): array

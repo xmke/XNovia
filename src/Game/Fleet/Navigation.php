@@ -7,9 +7,7 @@ namespace Xmke\Xnova\Game\Fleet;
 use Xmke\Xnova\Core\Config;
 use Xmke\Xnova\Game\GameData;
 
-/**
- * Distances, flight times, speeds and fuel consumption (OGame formulas).
- */
+/** Distances, flight times, speeds and fuel consumption (OGame formulas). */
 final class Navigation
 {
     /** Ship ids grouped by the drive technology that boosts them. */
@@ -31,9 +29,7 @@ final class Navigation
         return 5;
     }
 
-    /**
-     * One-way flight time in seconds. $speedPercent is 1..10 (10 = 100 %).
-     */
+    /** One-way flight time in seconds. $speedPercent is 1..10 (10 = 100 %). */
     public static function duration(int|float $speedPercent, int|float $maxFleetSpeed, int|float $distance, float $speedFactor): int
     {
         return (int) round((35000 / $speedPercent * sqrt($distance * 10 / $maxFleetSpeed) + 10) / $speedFactor);
@@ -50,9 +46,7 @@ final class Navigation
         return (float) $fleetSpeed / 2500;
     }
 
-    /**
-     * Speed of one ship type with the player's drive technologies (0 if it cannot fly).
-     */
+    /** Speed of one ship type with the player's drive technologies (0 if it cannot fly). */
     public static function shipSpeed(int $ship, array $player, ?array $prices = null): float
     {
         $prices ??= GameData::prices();
@@ -101,7 +95,6 @@ final class Navigation
 
     /**
      * Deuterium needed for the whole trip.
-     *
      * @param array<int, int> $fleet [shipId => count]
      */
     public static function consumption(array $fleet, float $speedFactor, int|float $duration, int|float $distance, array $player, ?array $prices = null): int

@@ -14,9 +14,7 @@ final class DueEvents
 {
     public const LIMIT = 100;
 
-    /**
-     * @return array{fleets: list<int>, missiles: list<int>}
-     */
+    /** @return array{fleets: list<int>, missiles: list<int>} */
     public static function find(int $now): array
     {
         $rows = Database::fetchAll(

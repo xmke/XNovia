@@ -21,13 +21,11 @@ final class Scoreboard
 {
     public const int RANK_INTERVAL = 300;
     public const int SNAPSHOT_INTERVAL = 86400;
-
     /** Bumped when the way points are counted changes: every game then recalculates them once. */
     public const string POINTS_VERSION = '1';
 
     /**
      * Rebuild every player's points from what they own (repair tool), then refresh the ranks.
-     *
      * @return int number of players recalculated
      */
     public static function recalculateAll(): int
@@ -43,13 +41,10 @@ final class Scoreboard
         self::recalculate($userId);
     }
 
-    /**
-     * Refresh alliance totals and ranks when RANK_INTERVAL has elapsed (or when forced).
-     */
+    /** Refresh alliance totals and ranks when RANK_INTERVAL has elapsed (or when forced). */
     public static function refreshRanks(int $now, bool $force = false): void
     {
         global $game_config;
-
         if (($game_config['points_version'] ?? '0') !== self::POINTS_VERSION && self::claimVersion()) {
             self::recalculate(null);
             $force = true;
@@ -87,9 +82,7 @@ final class Scoreboard
         Database::query("UPDATE {{table}} SET config_value = ? WHERE universe_id = {{universe}} AND config_name = 'stats'", 'config', [date('d M Y - H:i:s', $now)]);
     }
 
-    /**
-     * Convert the stored points after the "resources per point" setting changed.
-     */
+    /** Convert the stored points after the "resources per point" setting changed. */
     public static function rescale(float $oldResourcesPerPoint, float $newResourcesPerPoint): void
     {
         if ($oldResourcesPerPoint <= 0 || $newResourcesPerPoint <= 0 || $oldResourcesPerPoint == $newResourcesPerPoint) {
@@ -104,9 +97,7 @@ final class Scoreboard
         Database::query('UPDATE {{table}} SET ' . implode(', ', $columns) . ' WHERE universe_id = {{universe}}', 'statpoints', array_fill(0, count($columns), $ratio));
     }
 
-    /**
-     * @return array<int, ScoreChange> player id => recalculated points
-     */
+    /** @return array<int, ScoreChange> player id => recalculated points */
     private static function recalculate(?int $userId): array
     {
         $filter = ' WHERE u.universe_id = {{universe}}' . ($userId === null ? '' : ' AND u.id = ?');
@@ -121,7 +112,6 @@ final class Scoreboard
         while ($row = $players->fetch(PDO::FETCH_ASSOC)) {
             $scores[(int) $row['player_id']] = (new ScoreChange())->research($row);
         }
-
         // Buildings of the planets with their ships and defenses: only the columns counted.
         $counted = ['id_owner'];
         foreach ([Element::TYPE_BUILDING, Element::TYPE_SHIP, Element::TYPE_DEFENSE] as $type) {
@@ -137,7 +127,6 @@ final class Scoreboard
         while ($planet = $planets->fetch(PDO::FETCH_ASSOC)) {
             $scores[(int) $planet['id_owner']]?->planet($planet);
         }
-
         // Ships in flight still belong to their owner.
         $ships = GameData::elementsOfType(Element::TYPE_SHIP);
         $fleets = Database::query(
@@ -160,9 +149,7 @@ final class Scoreboard
         return $scores;
     }
 
-    /**
-     * Alliance rows hold the sum of their members; their previous ranks are kept.
-     */
+    /** Alliance rows hold the sum of their members; their previous ranks are kept. */
     private static function refreshAlliances(int $now): void
     {
         $sums = [];

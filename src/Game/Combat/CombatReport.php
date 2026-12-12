@@ -9,26 +9,19 @@ use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Format;
 use Xmke\Xnova\View\Template;
 
-/**
- * HTML body of a combat report: one table per side and round, then the shots of the round.
- */
+/** HTML body of a combat report: one table per side and round, then the shots of the round. */
 final readonly class CombatReport
 {
     /**
      * @param string $attackerHeading already formatted "Attacker NAME (x:y:z)"
      * @param string $defenderHeading already formatted "Defender NAME (x:y:z)"
      */
-    public function __construct(
-        private BattleResult $result,
-        private string $attackerHeading,
-        private string $defenderHeading,
-    ) {
+    public function __construct(private BattleResult $result, private string $attackerHeading, private string $defenderHeading) {
     }
 
     public function rounds(): string
     {
         global $lang;
-
         $rounds = [];
         foreach ($this->result->rounds as $round) {
             $rounds[] = [
@@ -58,16 +51,11 @@ final readonly class CombatReport
     public static function summary(string $rid, string $color, string $label, string $coordinates, ?array $details = null): string
     {
         global $lang;
-
         if ($details !== null) {
             $details['gain'] = isset($details['gain_metal']);
         }
         return Template::render('combat_report_summary', [
-            'rid' => $rid,
-            'color' => $color,
-            'label' => $label,
-            'coordinates' => $coordinates,
-            'details' => $details ?? false,
+            'rid' => $rid, 'color' => $color, 'label' => $label, 'coordinates' => $coordinates, 'details' => $details ?? false,
         ] + array_intersect_key($lang, array_flip(['sys_perte_attaquant', 'sys_defender_losses', 'sys_gain', 'sys_debris', 'Metal', 'Crystal', 'Deuterium'])));
     }
 
@@ -86,7 +74,6 @@ final readonly class CombatReport
     private function side(string $heading, CombatTechnology $tech, array $units): array
     {
         global $lang;
-
         $rows = [];
         $units = array_filter($units);
         if ($units !== []) {

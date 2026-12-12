@@ -7,18 +7,13 @@ namespace Xmke\Xnova\Game\Missile;
 
 use Xmke\Xnova\Core\Database;
 
-/**
- * Interplanetary missiles reaching their target: defenses destroyed, points and report.
- */
+/** Interplanetary missiles reaching their target: defenses destroyed, points and report. */
 final class MissileImpacts
 {
-    /**
-     * @param list<int|string> $ids missile_attacks rows due (from DueEvents::find())
-     */
+    /** @param list<int|string> $ids missile_attacks rows due (from DueEvents::find()) */
     public static function process(array $ids, int $dueAt): void
     {
         global $lang;
-
         foreach ($ids as $id) {
             Database::transaction(static function () use ($id, $dueAt, $lang): void {
                 $missile = Database::fetch(
