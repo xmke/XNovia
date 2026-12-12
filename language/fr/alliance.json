@@ -109,7 +109,10 @@
   "Search": "Chercher",
   "Request_responde": "Réaction à cette demande",
   "Motive_optional": "Raisons (facultatif)",
-  "Go_out_welldone": "Voulez vous vraiment sortir de cette alliance ?",
-  "Want_go_out": "Voulez vous sortir de cette alliance ?",
-  "Denied_access": "Vous ne disposez pas des droits nécessaires !"
+  "Go_out_welldone": "Vous avez quitté l'alliance {alliance}.",
+  "Want_go_out": "Voulez-vous vraiment quitter l'alliance {alliance} ?",
+  "Denied_access": "Vous ne disposez pas des droits nécessaires !",
+  "You_are_sure_want_kick_to": "Voulez-vous vraiment exclure {username} ?",
+  "Rank_for": "Rang de {username}",
+  "Request_from": "Candidature de {username}"
 }

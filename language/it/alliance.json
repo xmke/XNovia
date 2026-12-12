@@ -109,7 +109,10 @@
   "Search": "Cerca",
   "Request_responde": "Rispondi alla domanda",
   "Motive_optional": "Motivazione (facoltativa)",
-  "Go_out_welldone": "Vuoi veramente cancellare l\\alleanza?",
-  "Want_go_out": "Vuoi veramente uscire dall'alleanza?",
-  "Denied_access": "Non si dispone dei diritti necessari!"
+  "Go_out_welldone": "Hai lasciato l'alleanza {alliance}.",
+  "Want_go_out": "Vuoi veramente uscire dall'alleanza {alliance}?",
+  "Denied_access": "Non si dispone dei diritti necessari!",
+  "You_are_sure_want_kick_to": "Vuoi davvero espellere {username}?",
+  "Rank_for": "Grado di {username}",
+  "Request_from": "Richiesta di {username}"
 }

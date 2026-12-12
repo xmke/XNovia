@@ -129,9 +129,11 @@ class Language
         $name = "{$language}/{$file}";
         if (!isset($catalogs[$name])) {
             $path = dirname(__DIR__, 2) . "/language/{$name}.json";
-            $catalogs[$name] = is_file($path)
-                ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR)
-                : [];
+            $messages = is_file($path) ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR) : [];
+            if (!is_array($messages)) {
+                throw new \UnexpectedValueException("Language catalog {$name} is not a JSON object.");
+            }
+            $catalogs[$name] = $messages;
         }
         return $catalogs[$name];
     }

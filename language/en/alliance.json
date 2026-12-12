@@ -117,5 +117,8 @@
   "Want_go_out": "Do you really want to leave the alliance {alliance}?",
   "Owner_cant_go_out": "The founder cannot leave the alliance: transfer or disband it first.",
   "Alliance": "Alliance",
-  "Denied_access": "You do not have the rights necessary!"
+  "Denied_access": "You do not have the rights necessary!",
+  "You_are_sure_want_kick_to": "Do you really want to expel {username}?",
+  "Rank_for": "Rank of {username}",
+  "Request_from": "Application from {username}"
 }

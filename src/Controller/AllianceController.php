@@ -95,7 +95,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             'name' => $allyrow['ally_name'], 'members' => $allyrow['ally_members'],
             'description' => UserText::alliance($allyrow['ally_description'] ?? ''), 'web' => UserText::url($allyrow['ally_web'] ?? ''),
             'can_apply' => $user['ally_id'] == 0,
-        ])), str_replace('%s', htmlspecialchars((string) $allyrow['ally_name']), $lang['Info_of_Alliance']));
+        ])), Language::format($lang['Info_of_Alliance'], ['alliance' => htmlspecialchars((string) $allyrow['ally_name'])]));
     }
 
     /** Create, search or apply to an alliance; an application waiting for an answer. */
@@ -115,9 +115,9 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         $allyTag = htmlspecialchars((string) (Database::fetch('SELECT ally_tag FROM {{table}} WHERE universe_id = {{universe}} AND id=? ORDER BY `id`', 'alliance', [intval($user['ally_request'])])['ally_tag'] ?? ''));
         if (!empty($_POST['bcancel'])) {
             Database::query('UPDATE {{table}} SET `ally_request`=0 WHERE universe_id = {{universe}} AND `id`=?', 'users', [$user['id']]);
-            [$lang['request_text'], $lang['button_text']] = [str_replace('%s', $allyTag, $lang['Canceled_a_request_text']), $lang['Ok']];
+            [$lang['request_text'], $lang['button_text']] = [Language::format($lang['Canceled_a_request_text'], ['alliance' => $allyTag]), $lang['Ok']];
         } else {
-            [$lang['request_text'], $lang['button_text']] = [str_replace('%s', $allyTag, $lang['Waiting_a_request_text']), $lang['Delete_apply']];
+            [$lang['request_text'], $lang['button_text']] = [Language::format($lang['Waiting_a_request_text'], ['alliance' => $allyTag]), $lang['Delete_apply']];
         }
         Page::display(Template::render('alliance_apply_waitform', $lang), $lang['Your_request']);
     }
@@ -137,7 +137,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             Page::message($lang['have_not_name'], $lang['make_alliance']);
         }
         if (self::tagTaken($newTag)) {
-            Page::message(str_replace('%s', htmlspecialchars($newTag), $lang['always_exist']), $lang['make_alliance']);
+            Page::message(Language::format($lang['always_exist'], ['alliance' => htmlspecialchars($newTag)]), $lang['make_alliance']);
         }
         // The founder must still be without alliance (a second request may have created one).
         $created = Database::transaction(static function () use ($newName, $newTag, $user): bool {
@@ -154,7 +154,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             Page::message($lang['it_is_not_posible_to_apply'], $lang['make_alliance']);
         }
         $tag = htmlspecialchars($newTag);
-        Page::display(MessageBox::form(str_replace('%s', $tag, $lang['ally_maked']), str_replace('%s', $tag, $lang['alliance_has_been_maked']), '', $lang['Ok'], true), $lang['make_alliance']);
+        Page::display(MessageBox::form(Language::format($lang['ally_maked'], ['alliance' => $tag]), Language::format($lang['alliance_has_been_maked'], ['alliance' => $tag]), '', $lang['Ok'], true), $lang['make_alliance']);
     }
 
     /** Same search as index.php?page=search. */
@@ -197,7 +197,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         $textApply = $allyrow['ally_request'] ?: $lang['There_is_no_a_text_apply'];
         Page::display(Template::render('alliance_applyform', [
             'allyid' => $allyid, 'chars_count' => mb_strlen($textApply, 'UTF-8'), 'text_apply' => Html::escape($textApply),
-            'Write_to_alliance' => str_replace('%s', htmlspecialchars((string) $allyrow['ally_tag']), $lang['Write_to_alliance']),
+            'Write_to_alliance' => Language::format($lang['Write_to_alliance'], ['alliance' => htmlspecialchars((string) $allyrow['ally_tag'])]),
         ] + $lang), $lang['Write_to_alliance']);
     }
 
@@ -296,10 +296,10 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                 Database::query("UPDATE {{table}} SET `ally_id` = 0, `ally_name` = '', `ally_rank_id` = 0 WHERE universe_id = {{universe}} AND `id` = ?", 'users', [$user['id']]);
                 Database::query('UPDATE {{table}} SET `ally_members` = GREATEST(`ally_members` - 1, 0) WHERE universe_id = {{universe}} AND `id` = ?', 'alliance', [$allyId]);
             });
-            $lang['Go_out_welldone'] = str_replace('%s', $allianceName, $lang['Go_out_welldone']);
+            $lang['Go_out_welldone'] = Language::format($lang['Go_out_welldone'], ['alliance' => $allianceName]);
             Page::display(MessageBox::form($lang['Go_out_welldone'], '', 'index.php?page=alliance', $lang['Ok'], true));
         }
-        $lang['Want_go_out'] = str_replace('%s', $allianceName, $lang['Want_go_out']);
+        $lang['Want_go_out'] = Language::format($lang['Want_go_out'], ['alliance' => $allianceName]);
         Page::display(MessageBox::form($lang['Want_go_out'], '', 'index.php?page=alliance&mode=exit&yes=1', $lang['sys_yes'], true));
     }
 
@@ -528,7 +528,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             }
             $u['functions'] = $ally['ally_owner'] == $u['id'] || $rank == $u['id'] || !$this->can('kick') ? '' : Template::render('alliance_admin_members_function', [
                 'Expel_user' => $lang['Expel_user'], 'Set_range' => $lang['Set_range'],
-                'You_are_sure_want_kick_to' => str_replace('%s', Html::escape($u['username']), $lang['You_are_sure_want_kick_to']), 'id' => $u['id'],
+                'You_are_sure_want_kick_to' => Language::format($lang['You_are_sure_want_kick_to'], ['username' => (string) $u['username']]), 'id' => $u['id'],
                 'csrf_token' => Csrf::token(),
             ]);
             $u['ally_range'] = $rank != $u['id'] ? $range : '';
@@ -540,7 +540,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
                     $ranks[] = ['value' => $a + 1, 'name' => $b['name'], 'selected' => $u['ally_rank_id'] - 1 == $a];
                 }
                 $list .= Template::render('alliance_admin_members_row_edit', [
-                    'Rank_for' => str_replace('%s', $u['username'], $lang['Rank_for']), 'ranks' => $ranks, 'id' => $u['id'],
+                    'Rank_for' => Language::format($lang['Rank_for'], ['username' => Html::escape($u['username'])]), 'ranks' => $ranks, 'id' => $u['id'],
                     'Save' => $lang['Save'], 'Novate' => $lang['Novate'], 'csrf_token' => Csrf::token(),
                 ]);
             }
@@ -585,7 +585,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             $parse['list'] .= Template::render('alliance_admin_request_row', ['time' => date('Y-m-d h:i:s', $r['ally_register_time']), 'username' => Html::escape($r['username'])] + $r);
         }
         if ($show !== 0) {
-            $s['Request_from'] = str_replace('%s', $s['username'], $lang['Request_from']);
+            $s['Request_from'] = Language::format($lang['Request_from'], ['username' => $s['username']]);
             $parse['request'] = Template::render('alliance_admin_request_form', $s + ['csrf_token' => Csrf::token()] + $lang);
         } else {
             $parse['request'] = '';
@@ -602,7 +602,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         $this->denyUnless($this->can('administer'), $lang['Members_list']);
         $value = self::allianceText($_POST[$field] ?? null, $maxLength);
         if ($column === 'ally_tag' && $value !== '' && $value !== $this->ally['ally_tag'] && self::tagTaken($value, (int) $this->ally['id'])) {
-            Page::message(str_replace('%s', htmlspecialchars($value), $lang['always_exist']), $lang['Alliance_admin']);
+            Page::message(Language::format($lang['always_exist'], ['alliance' => htmlspecialchars($value)]), $lang['Alliance_admin']);
         }
         if ($value !== '') {
             $this->ally[$column] = $value;
@@ -612,7 +612,7 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
             }
         }
         Page::display(Template::render('alliance_admin_rename', [
-            'question' => str_replace('%s', htmlspecialchars($this->ally[$column]), $lang['How_you_will_call_the_alliance_in_the_future']),
+            'question' => $lang['How_you_will_call_the_alliance_in_the_future'],
             'New_name' => $lang['New_name'], 'Change' => $lang['Change'], 'name' => $field, 'Return_to_overview' => $lang['Return_to_overview'],
         ]), $lang['Alliance_admin']);
     }

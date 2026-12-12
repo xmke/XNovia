@@ -97,7 +97,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         $level = $level > 100 ? 100 : $level;
         $parse = [
             'resource_row' => $rows,
-            'Production_of_resources_in_the_planet' => str_replace('%s', $planet['name'], $lang['Production_of_resources_in_the_planet']),
+            'Production_of_resources_in_the_planet' => Language::format($lang['Production_of_resources_in_the_planet'], ['planet' => $planet['name']]),
             'energy_basic_income' => $game_config['energy_basic_income'] * $game_config['resource_multiplier'],
         ] + $lang;
         foreach (self::RESOURCES as $name) {
@@ -122,6 +122,6 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         if ($values !== []) {
             Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$values, $planet['id']]);
         }
-        Page::display(Template::render('resources', $parse), $lang['Production_of_resources_in_the_planet']);
+        Page::display(Template::render('resources', $parse), $parse['Production_of_resources_in_the_planet']);
     }
 }
