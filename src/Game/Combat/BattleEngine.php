@@ -47,8 +47,6 @@ final class BattleEngine
     {
         $attacker = $this->deploy($attackerUnits, $attackerTech);
         $defender = $this->deploy($defenderUnits, $defenderTech);
-        $attacker['rapidFire'] = $this->rapidFireThresholds($attacker['types'], $defender['types']);
-        $defender['rapidFire'] = $this->rapidFireThresholds($defender['types'], $attacker['types']);
 
         $rounds = [];
         for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
@@ -120,6 +118,7 @@ final class BattleEngine
             $maxHull = ($prices[$type][Element::RESOURCE_METAL] + $prices[$type][Element::RESOURCE_CRYSTAL]) / 10 * $tech->hullFactor();
             $maxShield = $combat[$type][Element::ID_COMBAT_SHIELDS] * $tech->shieldFactor();
             $side['types'][] = $type;
+            $side['rapidFire'][] = $combat[$type][Element::ID_COMBAT_RAPID_FIRE] ?? [];
             $side['intact'][] = $count;
             $side['hull'][] = [];
             $side['shield'][] = [];
@@ -132,29 +131,6 @@ final class BattleEngine
             $side['hullScale'][] = $this->randMax / $maxHull;
         }
         return $side;
-    }
-
-    /**
-     * mt_rand() thresholds: a shooter of index s fires again after hitting target index t
-     * when mt_rand() < $thresholds[s][t].
-     * @param list<int> $shooters
-     * @param list<int> $targets
-     * @return array<int, array<int, int>>
-     */
-    private function rapidFireThresholds(array $shooters, array $targets): array
-    {
-        $combat = GameData::combat();
-        $thresholds = [];
-        foreach ($shooters as $s => $shooter) {
-            $thresholds[$s] = [];
-            foreach ($targets as $t => $target) {
-                $rapidFire = (int) ($combat[$shooter][Element::ID_COMBAT_RAPID_FIRE][$target] ?? 1);
-                if ($rapidFire > 1) {
-                    $thresholds[$s][$t] = (int) round((1 - 1 / $rapidFire) * $this->randMax);
-                }
-            }
-        }
-        return $thresholds;
     }
 
     /**
@@ -181,7 +157,7 @@ final class BattleEngine
         $bounce = $target['bounce'];
         $explodeBelow = $target['explodeBelow'];
         $hullScale = $target['hullScale'];
-        $randMax = $this->randMax;
+        $targetTypes = $target['types'];
 
         $shots = 0;
         $damageDone = 0.0;
@@ -194,9 +170,9 @@ final class BattleEngine
                 continue;
             }
             $rapidFire = $shooters['rapidFire'][$s];
-            $shots += $count;
             for ($shooter = 0; $shooter < $count; $shooter++) {
                 do {
+                    ++$shots;
                     // Pick a random unit, then its type by binary search on the cumulative counts.
                     $pick = mt_rand(0, $lastIndex);
                     $low = 0;
@@ -210,6 +186,7 @@ final class BattleEngine
                         }
                     }
                     $t = $low;
+                    $rate = $rapidFire[$targetTypes[$t]] ?? 1;
                     $index = $low === 0 ? $pick : $pick - $cumulative[$low - 1];
                     $damageDone += $damage;
                     // Damaged units occupy indexes [0, damaged); the intact ones follow.
@@ -250,7 +227,7 @@ final class BattleEngine
                     }
                     $hulls[$t][$index] = $hull;
                     $shields[$t][$index] = $shield;
-                } while (isset($rapidFire[$t]) && mt_rand() < $rapidFire[$t] && ++$shots);
+                } while ($rate > 1 && mt_rand(1, $rate) > 1);
             }
         }
         return new FireStatistics($shots, $damageDone, $absorbed);
