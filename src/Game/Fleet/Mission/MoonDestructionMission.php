@@ -65,7 +65,7 @@ final class MoonDestructionMission implements FleetMission
                     // The moon survived: the death stars may be lost.
                     $chance2 = (int) round(min(100.0, sqrt($diameter) / 2));
                     $deathStarLossChance = Language::format($lang['sys_destruc_rip'], ['chance' => $chance2]);
-                    if (mt_rand(0, 100) <= $chance2) {
+                    if (mt_rand(1, 100) <= $chance2) {
                         (new ScoreChange())->unitSet($CurrentSet, -1)->apply((int) $CurrentUser['id']);
                         $finalMessage = $lang['sys_destruc_echec'];
                         Database::query('DELETE FROM {{table}} WHERE universe_id = {{universe}} AND `fleet_id` = ?;', 'fleets', [$FleetRow['fleet_id']]);
