@@ -117,8 +117,9 @@ final class AttackMission implements FleetMission
             // Raider experience point and raid counter.
             Database::query('UPDATE {{table}} SET `xp_raid` = ? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$CurrentUser['xp_raid'] + 1, $CurrentUserID]);
             if (in_array($FleetResult, ['a', 'r', 'w'], true)) {
-                $counter = $FleetResult == 'a' ? $CurrentUser['raids_won'] + 1 : $CurrentUser['raids_lost'] + 1;
-                Database::query('UPDATE {{table}} SET `raids_won` =?, `raids` =? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$counter, $CurrentUser['raids'] + 1, $CurrentUserID]);
+                $column = $FleetResult == 'a' ? 'raids_won' : 'raids_lost';
+                $counter = $CurrentUser[$column] + 1;
+                Database::query('UPDATE {{table}} SET `' . $column . '` =?, `raids` =? WHERE universe_id = {{universe}} AND id = ? LIMIT 1 ;', 'users', [$counter, $CurrentUser['raids'] + 1, $CurrentUserID]);
             }
             // Report summary for the defender (same colours as the attacker's).
             $report2 = CombatReport::summary($rid, CombatReport::color((string) $FleetResult), $lang['sys_mess_attack_report'], $coordinates);
