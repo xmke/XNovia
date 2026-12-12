@@ -153,7 +153,11 @@ final class BuildingQueue
             $entry = explode(',', $QueueArray[$ID]);
             if ($Element == $entry[0]) {
                 $entry[1] = (int) $entry[1] + $LevelShift;
-                $entry[2] = ElementCost::buildTime($CurrentUser, $CurrentPlanet, $entry[0], $entry[1]);
+                // Same duration as add(): a demolition down to level N takes half the time of
+                // the level above the one it tears down (N + 2), like the information page.
+                $entry[2] = ($entry[4] ?? 'build') === 'destroy'
+                    ? ElementCost::buildTime($CurrentUser, $CurrentPlanet, (int) $entry[0], $entry[1] + 2) / 2
+                    : ElementCost::buildTime($CurrentUser, $CurrentPlanet, (int) $entry[0], $entry[1]);
             }
             $BuildEndTime += $entry[2];
             $entry[3] = $BuildEndTime;

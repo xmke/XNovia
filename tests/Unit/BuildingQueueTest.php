@@ -63,4 +63,23 @@ final class BuildingQueueTest extends TestCase
 
         self::assertSame([[11, 'build'], [10, 'destroy'], [11, 'build'], [12, 'build']], self::entries($planet));
     }
+
+    public function testRemovingAnEntryKeepsTheDurationOfALaterDemolition(): void
+    {
+        $expected = self::planet(10);
+        BuildingQueue::add($expected, [], self::MINE, true);
+        BuildingQueue::add($expected, [], self::MINE, false);
+
+        $planet = self::planet(10);
+        BuildingQueue::add($planet, [], self::MINE, true);
+        BuildingQueue::add($planet, [], self::MINE, true);
+        BuildingQueue::add($planet, [], self::MINE, false);
+        BuildingQueue::remove($planet, [], 2);
+
+        self::assertSame(self::entries($expected), self::entries($planet));
+        self::assertEquals(
+            (float) explode(',', explode(';', $expected['b_building_id'])[1])[2],
+            (float) explode(',', explode(';', $planet['b_building_id'])[1])[2]
+        );
+    }
 }
