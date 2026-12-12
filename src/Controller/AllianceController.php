@@ -520,7 +520,8 @@ final class AllianceController implements \Xmke\Xnova\Http\Controller
         while ($u = $rows->fetch(PDO::FETCH_BOTH)) {
             $u['i'] = ++$i;
             $u['points'] = Format::number($u['total_points'] ?? 0);
-            $u['onlinetime'] = (intdiv(time() - (int) $u['onlinetime'], 3600) % 24) . ' d';
+            // Days since the last activity.
+            $u['onlinetime'] = intdiv(max(0, time() - (int) $u['onlinetime']), 86400) . ' d';
             if ($ally['ally_owner'] == $u['id']) {
                 $range = $ally['ally_owner_range'] == '' ? $lang['Founder'] : $ally['ally_owner_range'];
             } elseif ($u['ally_rank_id'] == 0 || !isset($this->ranks[$u['ally_rank_id'] - 1]['name'])) {
