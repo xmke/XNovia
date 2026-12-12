@@ -54,7 +54,7 @@ final class ResourceFloorTest extends TestCase
             self::assertSame(3, substr_count(self::source($path), '= GREATEST(`'), $path);
         }
         self::assertSame(2, substr_count(self::source('src/Game/Fleet/Mission/RecyclingMission.php'), '= GREATEST(`'));
-        self::assertSame(3, substr_count(self::source('src/Controller/Admin/AddMoneyController.php'), '= GREATEST(`'));
+        self::assertSame(3, substr_count(self::source('src/Controller/Admin/PlayerToolsController.php'), '= GREATEST(`'));
         self::assertSame(3, substr_count(self::source('src/Game/Queue/BuildingQueue.php'), '= max(0, $CurrentPlanet['));
         self::assertSame(3, substr_count(self::source('src/View/ConstructionPages.php'), '= max(0, $WorkingPlanet['));
     }
