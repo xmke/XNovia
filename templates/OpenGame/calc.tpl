@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>OGame Clone</title>
 	<link rel="stylesheet" type="text/css" href="./{{skin_path}}formate.css">
+<link rel="stylesheet" href="css/responsive.css?v={{asset_v}}">
 </head>
 <center>
 <body>

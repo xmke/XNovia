@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="{{page_language}}">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
 {{#if defined_login}}
@@ -21,5 +22,6 @@
 <script src="scripts/tooltip.js?v={{asset_v}}" defer></script>
 <script src="scripts/actions.js?v={{asset_v}}" defer></script>
 <script nonce="{{csp_nonce}}">if (window.opener) { document.documentElement.classList.add('xn-popup'); }</script>
+<link rel="stylesheet" href="css/responsive.css?v={{asset_v}}">
 </head>
 <body{{#if body_class}} class="{{body_class}}"{{/if}}>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{page_language}}">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta charset="{{ENCODING}}">
 <title>{{title}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
@@ -11,5 +12,6 @@
 <script src="scripts/tooltip.js?v={{asset_v}}" defer></script>
 <script src="scripts/actions.js?v={{asset_v}}" defer></script>
 <script src="scripts/admin.js?v={{asset_v}}" defer></script>
+<link rel="stylesheet" href="css/responsive.css?v={{asset_v}}">
 </head>
 <body{{#if body_class}} class="{{body_class}}"{{/if}}>

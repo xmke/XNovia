@@ -1,4 +1,4 @@
-<center>
+<center class="xn-page">
 {{{content}}}
 </center>
 {{#if footer}}

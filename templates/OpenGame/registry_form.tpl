@@ -2,7 +2,7 @@
 <br/><br/>
 <h2><span style="font-size:xx-large">{{registry}}</span><br><img src="images/xnova.png" align="top" border="0"></h2>
 <form action="" method="post" accept-charset="UTF-8">
-<table width="438">
+<table class="xn-registration" width="438">
 <tbody>
 	  <tr>
 	    <td colspan="2" class="c"><b>{{{form}}}</b></td>

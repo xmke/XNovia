@@ -1,4 +1,4 @@
-<tr>
+<tr class="xn-item">
 	<th class="l">
 		<span class="xn-sale-thumb{{#if sale}} is-on{{/if}}">
 		<a href="index.php?page=infos&gid={{tech_id}}">

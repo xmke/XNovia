@@ -1,5 +1,5 @@
 <script src="scripts/fleets.js?v={{asset_v}}"></script>
-<br><center>
+<br><center class="xn-scroll">
 <table width="519" border="0" cellpadding="0" cellspacing="1">
 <tr height="20">
 	<td colspan="9" class="c">
@@ -64,7 +64,7 @@
 	<th>{{count}}</th>
 	{{#if satellite}}<th></th><th></th>{{/if}}
 	{{^satellite}}<th><a href="#" data-click="maxShip shortInfo" data-args="[&quot;ship{{id}}&quot;]">{{../fl_selmax}}</a> </th>
-	<th><input name="ship{{id}}" size="10" value="0" data-focus="clear-zero" data-blur="restore-zero" alt="{{name}}{{max}}" data-change="shortInfo" data-keyup="shortInfo" /></th>{{/satellite}}
+	<th><input name="ship{{id}}" size="10" inputmode="numeric" value="0" data-focus="clear-zero" data-blur="restore-zero" alt="{{name}}{{max}}" data-change="shortInfo" data-keyup="shortInfo" /></th>{{/satellite}}
 </tr>
 {{/each}}
 <tr height="20">

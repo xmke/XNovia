@@ -1,5 +1,5 @@
 
-<tr>
+<tr class="xn-item">
 	<td class="l">
 		<span class="xn-sale-thumb{{#if sale}} is-on{{/if}}">
 		<a href="index.php?page=infos&gid={{i}}">

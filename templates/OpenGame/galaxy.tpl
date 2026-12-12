@@ -1,6 +1,6 @@
 <div style="top: 10px;" id="content">
 <script src="scripts/galaxy.js?v={{asset_v}}" data-origin="{{origin}}" data-token="{{csrf_token}}"></script>
-<body style="overflow: hidden;"><br><br>
+<br>
 <form action="index.php?page=galaxy&amp;mode=1" method="post" id="galaxy_form">
 <input type="hidden" id="auto" value="dr">
 <table border="0">
@@ -44,7 +44,7 @@
 </table>
 </form>
 {{/with}}
-<table width="569"><tbody>
+<div class="xn-scroll"><table width="569"><tbody>
 <tr>
 	<td class="c" colspan="8">{{Solar_system}} {{galaxy}}:{{system}}</td>
 </tr><tr>
@@ -122,4 +122,4 @@
 <tr style="display: none;" id="fleetstatusrow">
 	<th class="c" colspan="8"><!--<div id="fleetstatus"></div>--><table style="font-weight: bold" width="100%" id="fleetstatustable"><!-- will be filled with content later on while processing ajax replys --></table></th>
 </tr>
-</tbody></table></div>
+</tbody></table></div></div>

@@ -7,12 +7,12 @@
 <tbody>
 <tr style="vertical-align: top;">
 	<td style="padding-right: 4px;">
-		{{User_name}} <input name="username" value="" type="text">
-		{{Password}} <input name="password" value="" type="password">
+		<label for="username">{{User_name}}</label> <input id="username" name="username" value="" type="text">
+		<label for="password">{{Password}}</label> <input id="password" name="password" value="" type="password">
 	</td>
 </tr><tr>
 	<td style="padding-right: 4px;">
-		{{Remember_me}} <input name="rememberme" type="checkbox"> <input name="submit" value="{{Login}}" type="submit">
+		<label for="rememberme">{{Remember_me}}</label> <input id="rememberme" name="rememberme" type="checkbox"> <input name="submit" value="{{Login}}" type="submit">
 	</td>
 </tr><tr>
 	<td style="padding-right: 4px;">

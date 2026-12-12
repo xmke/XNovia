@@ -1,6 +1,6 @@
 <script src="scripts/time.js?v={{asset_v}}"></script>
 <br>
-<table width="519">
+<table class="xn-overview" width="519">
 	<tr><td class="c" colspan="4"><a href="index.php?page=overview&mode=renameplanet" title="{{Planet_menu}}">{{Planet}} "{{planet_name}}"</a> ({{user_username}})</td></tr>
 
 {{#if user_unreadMails}}
@@ -23,13 +23,13 @@
 	<tr><td colspan="4" class="c">{{Events}}</td>
 	</tr>
 	{{{fleet_list}}}
-	<tr><th>{{#if moon_id}}<a href="index.php?page=overview&amp;cp={{moon_id}}&amp;re=0" title="{{moon}}"><img src="{{skin_path}}planeten/{{moon_image}}.jpg" height="50" width="50"></a>{{/if}}<br>{{{moon}}}</th>
+	<tr class="xn-orbit"><th>{{#if moon_id}}<a href="index.php?page=overview&amp;cp={{moon_id}}&amp;re=0" title="{{moon}}"><img src="{{skin_path}}planeten/{{moon_image}}.jpg" height="50" width="50"></a>{{/if}}<br>{{{moon}}}</th>
 	<th colspan="2"><img src="{{skin_path}}planeten/{{planet_image}}.jpg" height="200" width="200"><br>{{#if building}}{{{building_script}}}{{building_name}} ({{building_level}})<br /><div id="blc" class="z"><span id="blc-time">{{building_duration}}</span><br>{{{building_form}}}</div><script nonce="{{csp_nonce}}">startBuildCountdown({{building_seconds}});</script>{{/if}}{{^building}}{{Free}}{{/building}}</th>
 	<th class="s"><table class="s" align="top" border="0"><tr>{{#each planet_rows}}{{#each planets}}<th>{{name}}<br><a href="index.php?page=overview&amp;cp={{id}}&amp;re=0" title="{{name}}"><img src="{{../../skin_path}}planeten/small/s_{{image}}.jpg" height="50" width="50"></a><br><center>{{#if build_name}}{{build_name}} ({{build_level}})<br><font color="#7f7f7f">({{build_time}})</font>{{/if}}{{^build_name}}{{../../Free}}{{/build_name}}</center></th>{{/each}}{{#if more}}</tr><tr>{{/if}}{{/each}}</tr></table></th></tr>
 	<tr><th>{{Diameter}}</th>
 	<th colspan="3">{{planet_diameter}} km (<a title="{{Developed_fields}}">{{planet_field_current}}</a> / <a title="{{max_eveloped_fields}}">{{planet_field_max}}</a> {{fields}})</th></tr>
 	<tr><th>{{Developed_fields}}</th>
-	<th colspan="3" align="center"><div  style="border: 1px solid rgb(153, 153, 255); width: 400px;"><div  id="CaseBarre" style="background-color: {{case_barre_barcolor}}; width: {{case_barre}}px;"><span style="color:#CCF19F">{{case_pourcentage}}</span></div></div></th></tr>
+	<th colspan="3" align="center"><div  style="border: 1px solid rgb(153, 153, 255); width: 400px;"><div  id="CaseBarre" style="background-color: {{case_barre_barcolor}}; width: calc({{case_barre}} * .25%);"><span style="color:#CCF19F">{{case_pourcentage}}</span></div></div></th></tr>
 	<tr><th>{{ov_off_level}}</th><th colspan="3" align="center"><table border="0" width="100%"><tbody><tr>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_mines}} : {{lvl_miner}}</b></td>
 		<td align="center" width="50%" style="background-color: transparent;"><b>{{ov_off_raids}} : {{lvl_raid}}</b></td></tr></tbody></table></th></tr>
