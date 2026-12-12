@@ -75,6 +75,10 @@ final class OverviewController implements \Xmke\Xnova\Http\Controller
                 if (Colony::hasFleets($planetrow)) {
                     Page::message($lang['colony_fleet_in_flight'], $lang['colony_abandon']);
                 }
+                // The research would never end: the player could not start another one.
+                if ((int) $user['b_tech_planet'] === (int) $planetrow['id']) {
+                    Page::message($lang['colony_research_running'], $lang['colony_abandon']);
+                }
                 Colony::abandon($user, $planetrow);
                 Database::query('UPDATE {{table}} SET `current_planet` = `id_planet` WHERE universe_id = {{universe}} AND `id` = ? LIMIT 1', 'users', [$user['id']]);
                 Page::message($lang['deletemessage_ok'], $lang['colony_abandon']);
