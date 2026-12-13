@@ -11,8 +11,8 @@ server (MySQL 8.0+, MariaDB 10.6+).
 | `compose.nginx.yaml` | Override: `app` becomes PHP-FPM and a `web` nginx container serves the game. |
 | `.env.example` | Settings to copy into `.env`. |
 | `docker/entrypoint.sh` | Runs `install/cli.php` (install or upgrade the database, first administrator), starts cron and the background workers, then the server. |
-| `docker/crontab` | Scheduled tasks of the game container (`/etc/cron.d/xnovia`): stock exchange closes every 5 minutes. |
-| `docker/nginx.conf`, `docker/php.ini`, `docker/php-extensions.sh` | nginx site, PHP settings, PHP extensions. |
+| `docker/crontab` | BusyBox crond runs the stock exchange task every 5 minutes from `/etc/crontabs/root`. |
+| `docker/nginx.conf`, `docker/php.ini`, `Dockerfile` | nginx site, PHP settings, PHP extensions. |
 
 Requirements: Docker Engine 24+ with Compose v2.24+ (Docker Desktop on Windows/macOS).
 
@@ -194,7 +194,9 @@ and start with `docker compose --profile db up -d` (no `--build`). The nginx set
 
 ## Updating
 
-The Apache and PHP-FPM images build PHP `intl` against ICU and check the extension at startup
+The Apache and PHP-FPM images use Alpine 3.25 packages, including the MariaDB backup client.
+They keep UID and GID 33 for existing volumes. Custom PHP settings go in `/etc/php85/conf.d/`.
+Both images install PHP `intl` with the full ICU data set and check the extension at startup
 before database migrations. Rebuild custom PHP images or install `intl` in the base image
 before switching to this release. The JSON catalogs are read from the application image.
 The nginx image continues to serve static assets only.
