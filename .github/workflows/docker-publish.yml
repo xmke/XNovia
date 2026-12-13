@@ -111,8 +111,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
           push: true
-          # Always start from the newest PHP patch release of the base image.
+          # Refresh Debian security updates without recompiling unchanged extensions.
           pull: true
+          no-cache-filters: apache-security
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
             ${{ env.IMAGE }}:${{ steps.version.outputs.minor }}
@@ -128,8 +129,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
           push: true
-          # Always start from the newest PHP patch release of the base image.
+          # Refresh Debian security updates without recompiling unchanged extensions.
           pull: true
+          no-cache-filters: fpm-security
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-fpm
             ${{ env.IMAGE }}:latest-fpm
@@ -144,8 +146,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: XNOVIA_VERSION=${{ steps.version.outputs.version }}
           push: true
-          # Always start from the newest PHP patch release of the base image.
+          # Refresh Alpine packages even if the nginx base digest is unchanged.
           pull: true
+          no-cache-filters: nginx
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-nginx
             ${{ env.IMAGE }}:latest-nginx

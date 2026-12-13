@@ -322,7 +322,7 @@ with `strace` on the Apache image: about 27 file system calls per page against 2
   files are not logged; nginx writes its log by blocks of 64 KiB; PHP-FPM does not log the
   requests nginx already logs.
 * nginx keeps pages and request bodies in memory (`fastcgi_buffers`, `client_body_buffer_size`,
-  a tmpfs on `/var/cache/nginx`) instead of temporary files, and serves styles and scripts
+  a tmpfs on `/var/lib/nginx/tmp`) instead of temporary files, and serves styles and scripts
   compressed at build time (`gzip_static`). Scripts and styles requested with their version
   (`?v=`) are kept one year by browsers (`immutable`).
 * The database is the remaining disk user. MySQL writes its log at every commit
