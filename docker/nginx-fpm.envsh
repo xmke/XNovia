@@ -1,5 +1,6 @@
 #!/bin/sh
-# Sourced by the nginx image's entrypoint before the templates are rendered: address of PHP-FPM.
+set -eu
+if [ "${1:-}" != nginx ]; then exec "$@"; fi
 # XNOVIA_FPM_SOCKET (unix socket in a shared volume, see compose.nginx.yaml) wins over
 # XNOVIA_FPM_HOST (TCP port 9000).
 if [ -n "${XNOVIA_FPM_SOCKET:-}" ]; then
@@ -7,3 +8,5 @@ if [ -n "${XNOVIA_FPM_SOCKET:-}" ]; then
 else
     export XNOVIA_FPM_ADDRESS="${XNOVIA_FPM_HOST:-app}:9000"
 fi
+envsubst '${XNOVIA_FPM_ADDRESS}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
+exec "$@"
