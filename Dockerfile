@@ -41,18 +41,25 @@ RUN mkdir -p /app/cache/templates /app/cache/admin /app/cache/language /app/cach
 # --- PHP with the extensions the game needs ------------------------------------
 # pdo_mysql (database), gd (banner image), bcmath (large numbers), intl (ICU messages), opcache.
 # mbstring, json and Argon2id password hashing are built into the official images.
-FROM php:${PHP_VERSION}-apache AS apache-php
+FROM php:${PHP_VERSION}-apache-trixie AS apache-php
 ENV TZ=UTC
 COPY --chmod=0755 docker/php-extensions.sh /usr/local/bin/xnovia-php-extensions
 RUN xnovia-php-extensions
 
-FROM php:${PHP_VERSION}-fpm AS fpm-php
+FROM php:${PHP_VERSION}-fpm-trixie AS fpm-php
 ENV TZ=UTC
 COPY --chmod=0755 docker/php-extensions.sh /usr/local/bin/xnovia-php-extensions
 RUN xnovia-php-extensions
+
+# Refresh Debian security fixes independently of the cached extension builds.
+FROM apache-php AS apache-security
+RUN --mount=type=bind,source=docker/debian-security.sh,target=/tmp/security.sh sh /tmp/security.sh
+
+FROM fpm-php AS fpm-security
+RUN --mount=type=bind,source=docker/debian-security.sh,target=/tmp/security.sh sh /tmp/security.sh
 
 # --- fpm -----------------------------------------------------------------------
-FROM fpm-php AS fpm
+FROM fpm-security AS fpm
 ARG XNOVIA_VERSION
 LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \
@@ -80,7 +87,28 @@ CMD ["php-fpm"]
 EXPOSE 9000
 
 # --- nginx -----------------------------------------------------------------------
-FROM nginx:stable-alpine AS nginx
+# Keep application sources and build tools out of every layer served by nginx.
+FROM busybox:stable AS assets
+WORKDIR /public
+COPY --parents css emoticones images scripts skins favicon.ico robots.txt ./
+# nginx checks that the index exists before redirecting / internally to PHP-FPM.
+RUN touch index.php \
+ && find . -name '*.sh' -delete \
+ && find . -type d -exec chmod 755 {} + \
+ && find . -type f -exec chmod 644 {} + \
+ && find . -type f \( -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.txt' -o -name '*.ico' \) \
+        -size +1k -exec gzip -9 -k {} \;
+
+FROM alpine:3.25 AS nginx
+# Minimum revisions for CVE-2026-4738, CVE-2026-140044 and CVE-2026-107891.
+# Omit optional modules that pull in libxml2 (CVE-2025-8732).
+RUN apk upgrade --no-cache \
+ && apk add --no-cache nginx gettext-envsubst \
+ && apk info -e 'zlib>=1.4-r0' 'busybox>=1.38.0-r9' 'musl>=1.2.6-r7' \
+ && ! apk info -e libxml2 \
+ && mkdir -p /etc/nginx/conf.d \
+ && ln -s /dev/stdout /var/log/nginx/access.log \
+ && ln -s /dev/stderr /var/log/nginx/error.log
 ARG XNOVIA_VERSION
 LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \
@@ -90,18 +118,15 @@ LABEL org.opencontainers.image.title="XNovia" \
 ENV XNOVIA_FPM_HOST=app
 COPY docker/nginx-main.conf /etc/nginx/nginx.conf
 COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
-COPY --chmod=0755 docker/nginx-fpm.envsh /docker-entrypoint.d/15-xnovia-fpm.envsh
-COPY --from=source /app /var/www/html
-# nginx only serves static files; PHP code and settings stay in the fpm container.
-# Styles, scripts and other text files are also stored gzip-compressed for gzip_static.
-RUN cd /var/www/html && rm -rf vendor src includes templates language config cache db install help backups \
-        composer.json composer.lock Dockerfile compose*.yaml docker \
- && find . -type f \( -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.txt' -o -name '*.ico' \) \
-        -size +1k -exec gzip -9 -k {} \;
+COPY --chmod=0755 docker/nginx-fpm.envsh /usr/local/bin/xnovia-nginx
+COPY --from=assets /public /var/www/html
+STOPSIGNAL SIGQUIT
+ENTRYPOINT ["xnovia-nginx"]
+CMD ["nginx", "-g", "daemon off;"]
 EXPOSE 80
 
 # --- apache (default) ----------------------------------------------------------
-FROM apache-php AS apache
+FROM apache-security AS apache
 ARG XNOVIA_VERSION
 LABEL org.opencontainers.image.title="XNovia" \
       org.opencontainers.image.version="${XNOVIA_VERSION}" \

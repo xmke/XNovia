@@ -32,7 +32,7 @@ services:
       - fpm-socket:/run/xnovia
     # Request bodies and responses too large for nginx's buffers go to memory, not to the disk.
     tmpfs:
-      - /var/cache/nginx:size=64m
+      - /var/lib/nginx/tmp:size=64m
     sysctls:
       net.core.somaxconn: "4096"
     ulimits:
