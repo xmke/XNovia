@@ -70,7 +70,7 @@ containers on one database may all start them: one of each works, the others sta
 | `XNOVIA_VERSION` | `latest` | Tag of the images: a version (`1.2.0`) or `latest`. |
 | `XNOVIA_CRON` | `1` | `0` disables the scheduled tasks in the container (the closes are then paid by the players' pages). |
 | `XNOVIA_WORKER` | `1` | `0` does not start the background workers in the container: run `install/resource-worker.php`, `install/queue-worker.php` and `install/fleet-worker.php` elsewhere, or the game no longer progresses. |
-| `XNOVIA_WORKER_INTERVAL` | `1` | Seconds between two ticks of the workers. |
+| `XNOVIA_WORKER_INTERVAL` | `1` | Seconds between resource worker ticks only. |
 | `XNOVIA_WORKER_IDLE_INTERVAL` | `30` | Every planet credited at least this often (players absent). |
 | `XNOVIA_BACKUP_DIR` | `/var/backups/xnovia` | Database backup taken at start when migrations are pending (volume `backups`); empty disables it. |
 | `XNOVIA_DB_IMAGE` | `mysql:8.4` | Image of the bundled database: `mysql:8.4`, `mysql:8.0`, `mariadb:11.4`, `mariadb:10.11`, `mariadb:10.6`... |
@@ -353,3 +353,21 @@ with `strace` on the Apache image: about 27 file system calls per page against 2
   XAMPP instead (see [development.md](development.md)).
 * The images run PHP as `www-data`; only `cache/` (with `cache/templates/`, `cache/admin/`, `cache/language/` and `cache/compiled/`) and
   `config/` are writable, checked and repaired at every start.
+
+## Local realtime test (Linux containers)
+
+Run from the repository root with Docker Desktop in Linux container mode. This project has its
+own MySQL volume, a loopback-only Apache port and disposable credentials. Never deploy this
+Compose file on a public server.
+
+```powershell
+docker compose -f compose.realtime.yaml up -d --build --wait
+Get-Content tests/realtime.php -Raw | docker compose -f compose.realtime.yaml exec -T -u www-data app php
+docker compose -f compose.realtime.yaml logs -f app
+docker compose -f compose.realtime.yaml exec -u www-data app sh
+```
+
+Open http://127.0.0.1:18085/ and log in with the test account in compose.realtime.yaml.
+The smoke test needs planet 1 idle. Each run completes one energy research level and consumes
+one empty game event. On Linux pipe the script with `cat tests/realtime.php`.
+Rebuild after editing PHP. Stop with `docker compose -f compose.realtime.yaml down` (keeps data).

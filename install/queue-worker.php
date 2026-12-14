@@ -8,7 +8,7 @@ declare(strict_types=1);
  * ships, defenses and missiles of the shipyards. The pages only change the queues.
  *
  *   php install/queue-worker.php                    runs until stopped (Ctrl+C, SIGTERM)
- *   php install/queue-worker.php --interval=0.5     tick every half second (default 1)
+ *   php install/queue-worker.php --interval=0.5     Windows polling only
  *   php install/queue-worker.php --universe=2       one universe only
  *   php install/queue-worker.php --once             one tick, then exit
  *   php install/queue-worker.php --quiet            errors and start/stop only
@@ -41,4 +41,4 @@ $worker = new QueueWorker();
 exit($loop->run(static function (array $universes, float $now) use ($worker): array {
     $worker->tick($universes, $now);
     return ['building steps' => $worker->stats['buildings'], 'research completed' => $worker->stats['research'], 'shipyard deliveries' => $worker->stats['shipyards']];
-}, recordLastRun: true));
+}, recordLastRun: true, next: $worker->nextDeadline(...)));

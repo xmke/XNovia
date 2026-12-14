@@ -14,6 +14,22 @@ final class DueEvents
 {
     public const LIMIT = 100;
 
+    public static function nextDeadline(): ?int
+    {
+        $at = Database::fetchColumn(
+            'SELECT MIN(at_time) FROM (
+                SELECT MIN(fleet_end_stay) AS at_time FROM {{table}}fleets
+                  WHERE universe_id = {{universe}} AND fleet_mess = 0 AND fleet_mission = 15
+                UNION ALL SELECT MIN(fleet_start_time) FROM {{table}}fleets
+                  WHERE universe_id = {{universe}} AND fleet_mess = 0 AND fleet_mission <> 15
+                UNION ALL SELECT MIN(fleet_end_time) FROM {{table}}fleets
+                  WHERE universe_id = {{universe}} AND fleet_mess <> 0
+                UNION ALL SELECT MIN(impact_time) FROM {{table}}missile_attacks WHERE universe_id = {{universe}}
+            ) AS deadlines', ''
+        );
+        return $at === null ? null : (int) $at;
+    }
+
     /** @return array{fleets: list<int>, missiles: list<int>} */
     public static function find(int $now): array
     {

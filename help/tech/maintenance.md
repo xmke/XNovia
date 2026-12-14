@@ -73,6 +73,23 @@ Only one worker works per database: another one started waits as a standby. It w
 database migrations are pending, and survives a database restart (it reconnects).
 *Administration → Health* shows whether it runs and when it last credited the planets.
 
+## Realtime scheduling
+
+[Schémas et fonctionnement détaillé du temps réel](realtime-data.md)
+
+On Linux the queue and fleet CLI processes use ReactPHP timers and Unix datagrams
+(`cache/queue_worker.sock`, `cache/fleet_worker.sock`, mode 0600). Run the web process and
+workers under the same account with the same local cache directory. Each worker binds after
+taking its MySQL lock, processes overdue rows, then waits for the earliest deadline across
+universes. Game times are in seconds. PHP writes wake the relevant process after commit.
+Rollback discards notifications. Each wake reads current state, including cancellations.
+
+A recovery pass runs at least every 30 seconds when idle. Direct SQL edits, a lost notification
+or a separate container without the shared socket can therefore be delayed by up to 30 seconds
+plus processing time. Use one application container for immediate notifications.
+Windows retains interval polling. On Linux `--interval` applies only to the resource worker.
+See [Docker test instructions](docker.md#local-realtime-test-linux-containers).
+
 ## Queue worker
 The building, research and shipyard queues progress in a second background process:
 
@@ -83,7 +100,7 @@ php install/queue-worker.php
 It completes the constructions and demolitions, pays and starts the next entries, completes the
 research and delivers the ships, defenses and missiles. Same rules as the resource worker (run it
 all the time, as the web server account; one per database, others stand by), and the options
-`--interval`, `--universe`, `--once`, `--quiet` and `--max-runtime`. *Administration → Health*
+`--universe`, `--once`, `--quiet` and `--max-runtime`. *Administration → Health*
 shows whether it runs and the oldest construction or research it has not completed yet.
 
 ## Fleet worker

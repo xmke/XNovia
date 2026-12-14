@@ -45,7 +45,8 @@ Security fixes of the PHP engine ship as patch releases of each branch. The game
 * `display_errors = Off` (forced by the application) and an `error_log` outside the document root.
 * PHP settings of the web server (the Docker images use `docker/php.ini`): `expose_php = Off`,
   `allow_url_include = Off`, `allow_url_fopen = Off`, `zend.assertions = -1` and
-  `disable_functions = exec,passthru,shell_exec,system,proc_open,proc_nice,popen,pcntl_exec,pcntl_fork,dl,show_source,highlight_file,fsockopen,pfsockopen,stream_socket_client,stream_socket_server,curl_exec,curl_multi_exec,ftp_connect,ftp_ssl_connect,putenv`.
+  `disable_functions = exec,passthru,shell_exec,system,proc_open,proc_nice,popen,pcntl_exec,pcntl_fork,dl,show_source,highlight_file,fsockopen,pfsockopen,curl_exec,curl_multi_exec,ftp_connect,ftp_ssl_connect,putenv`.
+  The realtime workers need `stream_socket_client` and `stream_socket_server`. These APIs can also open network connections. Restrict egress at the container boundary.
   Put `disable_functions` in the php.ini of the web server only (Debian/Ubuntu:
   `/etc/php/8.5/apache2/php.ini` or `/etc/php/8.5/fpm/php.ini`, or `php_admin_value[disable_functions]`
   in the FPM pool), or start `install/backup.php` with `php -d disable_functions=`, since it runs

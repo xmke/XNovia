@@ -61,6 +61,19 @@ final class FleetWorker
         }
     }
 
+    /** @param list<int> $universes */
+    public function nextDeadline(array $universes): ?int
+    {
+        $next = null;
+        foreach ($universes as $id) {
+            $at = Universe::within($id, static fn () => DueEvents::nextDeadline());
+            if ($at !== null && ($next === null || $at < $next)) {
+                $next = $at;
+            }
+        }
+        return $next;
+    }
+
     /** Runs the fleets and missiles due at $now in the current universe. */
     public function process(array $config, int $now): void
     {

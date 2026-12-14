@@ -42,6 +42,35 @@ final class QueueWorker
 {
     /** Planets of each kind processed per tick and universe: the rest at the next tick. */
     public const int BATCH = 500;
+    private ?float $nextUnit = null;
+
+    /** @param list<int> $universes */
+    public function nextDeadline(array $universes): ?float
+    {
+        $next = $this->nextUnit;
+        foreach ($universes as $id) {
+            $at = Universe::within($id, static fn () => Database::fetchColumn(
+                "SELECT MIN(at_time) FROM (
+                    SELECT MIN(b_building) AS at_time FROM {{table}}planets
+                    WHERE universe_id = {{universe}} AND destroyed = 0
+                      AND (b_building > 0 OR (b_building = 0 AND b_building_id > '0'))
+                    UNION ALL SELECT MIN(b_tech) FROM {{table}}planets
+                    WHERE universe_id = {{universe}} AND b_tech > 0 AND b_tech_id <> 0
+                ) AS deadlines", ''
+            ));
+            if ($at !== null && ($next === null || (float) $at < $next)) {
+                $next = (float) $at;
+            }
+        }
+        return $next;
+    }
+
+    private function scheduleUnit(?float $at): void
+    {
+        if ($at !== null && ($this->nextUnit === null || $at < $this->nextUnit)) {
+            $this->nextUnit = ceil($at);
+        }
+    }
 
     /** @var array{buildings: int, research: int, shipyards: int} steps applied by the last tick */
     public array $stats = ['buildings' => 0, 'research' => 0, 'shipyards' => 0];
@@ -59,6 +88,7 @@ final class QueueWorker
     /** @param list<int> $universes */
     public function tick(array $universes, float $now): void
     {
+        $this->nextUnit = null;
         $this->stats = ['buildings' => 0, 'research' => 0, 'shipyards' => 0];
         foreach ($universes as $universe) {
             Universe::within($universe, function () use ($universe, $now): void {
@@ -116,23 +146,34 @@ final class QueueWorker
         }
     }
 
+    /** @return \Generator<int, array<string, mixed>> */
+    private function activeShipyards(): \Generator
+    {
+        // A later page may contain the earliest completion.
+        $after = 0;
+        do {
+            $planets = BackgroundWorker::retry(static fn () => Database::fetchAll(
+                "SELECT p.id, p.b_hangar_id, p.b_hangar, p.hangar, p.nano_factory, ur.rpg_technocrat, ur.rpg_defender
+                 FROM {{table}}planets AS p JOIN {{table}}users_rpg AS ur ON ur.player_id = p.id_owner
+                 WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND p.b_hangar_id > ''
+                   AND p.id > ? ORDER BY p.id LIMIT " . self::BATCH, '', [$after]
+            ));
+            foreach ($planets as $planet) {
+                $after = (int) $planet['id'];
+                yield $planet;
+            }
+        } while (count($planets) === self::BATCH);
+    }
+
     /** Delivers the ships, defenses and missiles whose build time has passed. */
     public function shipyards(int $now): void
     {
-        $planets = BackgroundWorker::retry(static fn () => Database::fetchAll(
-            "SELECT p.id, p.b_hangar_id, p.b_hangar, p.hangar, p.nano_factory, ur.rpg_technocrat, ur.rpg_defender
-             FROM {{table}}planets AS p JOIN {{table}}users_rpg AS ur ON ur.player_id = p.id_owner
-             WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND p.b_hangar_id > '' ORDER BY p.id LIMIT " . self::BATCH,
-            ''
-        ));
-        if ($planets === []) {
-            return;
-        }
-        foreach ($planets as $planet) {
+        foreach ($this->activeShipyards() as $planet) {
             // Read without a lock first: most queues have no unit ready at this tick.
             $bonuses = ['rpg_technocrat' => $planet['rpg_technocrat'], 'rpg_defender' => $planet['rpg_defender']];
             $next = (new Shipyard($planet, $bonuses))->nextUnitAt();
             if ($next === null || $next > $now) {
+                $this->scheduleUnit($next);
                 continue;
             }
             $this->stats['shipyards'] += BackgroundWorker::retry(fn (): int => Database::transaction(function () use ($planet): int {
@@ -143,6 +184,7 @@ final class QueueWorker
                 $shipyard = new Shipyard($locked, $owner);
                 $shipyard->updateQueue();
                 $shipyard->save(false);
+                $this->scheduleUnit($shipyard->nextUnitAt());
                 return $shipyard->saved ? 1 : 0;
             }));
         }

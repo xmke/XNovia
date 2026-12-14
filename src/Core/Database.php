@@ -119,6 +119,10 @@ final class Database
                 $statement->bindValue(is_int($position) ? $position + 1 : $position, $value, $type);
             }
             $statement->execute();
+            if (PHP_OS_FAMILY !== 'Windows' && preg_match('/^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i', $sql)
+                && $statement->rowCount() > 0) {
+                WorkerWakeup::changed($table, $sql, $connection->inTransaction());
+            }
             // A write that changed no row (e.g. an interval claim that is not due) leaves the
             // settings as they are: the cache files stay valid.
             if ($table === 'config' && !preg_match('/^\s*SELECT\b/i', $sql)
@@ -196,11 +200,13 @@ final class Database
             $result = $operation();
             try {
                 $connection->commit();
+                WorkerWakeup::finish(true);
             } catch (PDOException $exception) {
                 throw DatabaseException::fromPdo($exception, 'COMMIT');
             }
             return $result;
         } catch (Throwable $error) {
+            WorkerWakeup::finish(false);
             try {
                 if ($connection->inTransaction()) {
                     $connection->rollBack();

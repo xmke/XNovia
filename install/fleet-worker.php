@@ -9,7 +9,7 @@ declare(strict_types=1);
  * missiles at their impact. The pages only send, recall and order fleets.
  *
  *   php install/fleet-worker.php                    runs until stopped (Ctrl+C, SIGTERM)
- *   php install/fleet-worker.php --interval=0.5     tick every half second (default 1)
+ *   php install/fleet-worker.php --interval=0.5     Windows polling only
  *   php install/fleet-worker.php --universe=2       one universe only
  *   php install/fleet-worker.php --once             one tick, then exit
  *   php install/fleet-worker.php --quiet            errors and start/stop only
@@ -42,4 +42,4 @@ $worker = new FleetWorker();
 exit($loop->run(static function (array $universes, float $now) use ($worker): array {
     $worker->tick($universes, $now);
     return ['fleet events' => $worker->stats['fleets'], 'missile impacts' => $worker->stats['missiles']];
-}, recordLastRun: true));
+}, recordLastRun: true, next: $worker->nextDeadline(...)));

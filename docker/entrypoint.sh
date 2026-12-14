@@ -139,9 +139,9 @@ if [ "${XNOVIA_WORKER:-1}" = "1" ]; then
     case "$worker_interval" in ''|*[!0-9.]*) worker_interval=1 ;; esac
     case "$worker_idle" in ''|*[!0-9.]*) worker_idle=30 ;; esac
     start_worker resource-worker.php "--quiet --interval=$worker_interval --idle-interval=$worker_idle"
-    start_worker queue-worker.php "--quiet --interval=$worker_interval"
-    start_worker fleet-worker.php "--quiet --interval=$worker_interval"
-    echo "[xnovia] Resource, queue and fleet workers started (tick $worker_interval s)."
+    start_worker queue-worker.php "--quiet"
+    start_worker fleet-worker.php "--quiet"
+    echo "[xnovia] Resource worker (tick $worker_interval s) and realtime queue and fleet workers started."
 fi
 
 exec "$@"
