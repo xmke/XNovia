@@ -18,7 +18,7 @@ The same statements work on MySQL 8.0+ and MariaDB 10.6+ (`mysql` or `mariadb` c
 ```sql
 CREATE DATABASE xnovia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'xnovia'@'localhost' IDENTIFIED BY '<a strong password>';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, TRIGGER, REFERENCES
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, CREATE VIEW, SHOW VIEW, ALTER, INDEX, DROP, TRIGGER, REFERENCES
     ON xnovia.* TO 'xnovia'@'localhost';
 ```
 

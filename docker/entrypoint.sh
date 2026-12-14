@@ -111,8 +111,8 @@ if [ "${XNOVIA_CRON:-1}" = "1" ] && [ "$(id -u)" = "0" ]; then
     echo "[xnovia] Scheduled tasks started (cron)."
 fi
 
-# Background workers: install/resource-worker.php adds the production of every planet in real
-# time, install/queue-worker.php completes the constructions, research and shipyard units,
+# Background workers: install/resource-worker.php maintains the rates for the live SQL view,
+# install/queue-worker.php completes the constructions, research and shipyard units,
 # install/fleet-worker.php runs the fleet missions and missiles; the pages only read and change them. Each one is restarted when it stops; output goes to the
 # container logs. XNOVIA_WORKER=0 leaves them to another container or the host. Several
 # containers on one database may all start them: one of each works, the others stand by.

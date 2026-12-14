@@ -133,7 +133,7 @@ try {
     $code = $error->driverCode;
     $fail(match ($code) {
         1419 => 'Creating triggers needs log_bin_trust_function_creators=1 or the SUPER privilege.',
-        1142, 1227 => 'The database account lacks a privilege (CREATE, ALTER, INDEX, TRIGGER, REFERENCES...).',
+        1142, 1227 => 'The database account lacks a privilege (CREATE, CREATE VIEW, DROP, ALTER, INDEX, TRIGGER, REFERENCES...).',
         default => "Schema installation failed (database error {$code}).",
     } . " Reference {$error->reference}: {$error->summary()}");
 } catch (RuntimeException $exception) {

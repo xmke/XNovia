@@ -110,7 +110,7 @@ Prepare the database on your MySQL 8.0+ or MariaDB 10.6+ server (see
 ```sql
 CREATE DATABASE xnovia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'xnovia'@'%' IDENTIFIED BY '<password>';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, TRIGGER, REFERENCES
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, CREATE VIEW, SHOW VIEW, ALTER, INDEX, DROP, TRIGGER, REFERENCES
     ON xnovia.* TO 'xnovia'@'%';
 ```
 
@@ -176,6 +176,20 @@ Same `.env` as in setup 2, without the profile:
 ```
 docker compose -f compose.yaml -f compose.nginx.yaml up -d --build
 ```
+
+## Fresh installation tests
+
+Run the release checks from the repository root with Bash, curl and Docker Compose.
+Each command builds local images and installs the game on an empty database.
+
+```bash
+bash tests/fresh-install.sh apache  # Apache and MySQL 8.4
+bash tests/fresh-install.sh nginx   # nginx, PHP-FPM and MariaDB 11.4
+```
+
+Each run uses its own Compose project and a random loopback port. It checks the login form,
+migration status, all three worker sockets and heartbeats, live resource calculations and
+scheduled events. The script removes its temporary containers and volumes on exit.
 
 ## Using the published images
 
