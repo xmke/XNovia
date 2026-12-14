@@ -68,15 +68,22 @@ final class WorkerWakeup
 
     public static function changed(string $table, string $sql, bool $transaction): void
     {
+        if (in_array($table, ['config', 'game_events'], true)
+            || ($table === 'planets' && preg_match('/^\s*INSERT/i', $sql))
+            || str_contains($sql, 'production_dirty = production_dirty + 1')) {
+            self::signal('resource_worker', $transaction);
+        }
         if (in_array($table, ['fleets', 'missile_attacks'], true)
             || ($table === '' && preg_match('/{{table}}(fleets|missile_attacks)\b/i', $sql))) {
-            $name = 'fleet_worker';
+            self::signal('fleet_worker', $transaction);
         } elseif (($table === 'planets' || $table === '')
             && preg_match('/\bb_(building|tech|hangar)(_id)?\x60?\s*=/i', $sql)) {
-            $name = 'queue_worker';
-        } else {
-            return;
+            self::signal('queue_worker', $transaction);
         }
+    }
+
+    private static function signal(string $name, bool $transaction): void
+    {
         if ($name !== self::$listening) {
             self::$pending[$name] = true;
             if (!$transaction) {

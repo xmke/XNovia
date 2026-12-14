@@ -102,10 +102,9 @@ Password recovery and email verification use PHP's `mail()`. Configure `sendmail
 `SMTP`/`smtp_port` (Windows), or a local relay such as msmtp or Postfix.
 
 ## Background workers (required)
-The resources are produced by `install/resource-worker.php`, the queues (buildings, research,
+Production rates are maintained by `install/resource-worker.php`, the queues (buildings, research,
 shipyard) progress in `install/queue-worker.php` and the fleets fly in `install/fleet-worker.php`.
-All three must run all the time, as the web server account (see [maintenance.md](maintenance.md#resource-worker)). Without them the resources no
-longer grow and nothing gets built. With systemd, for example `/etc/systemd/system/xnovia-worker.service`
+All three must run all the time, as the web server account (see [maintenance.md](maintenance.md#resource-worker)). Without them rates become stale, queues stall and fleets stop. With systemd, for example `/etc/systemd/system/xnovia-worker.service`
 (and the same with `queue-worker.php` and `fleet-worker.php` in `xnovia-queue-worker.service` and `xnovia-fleet-worker.service`):
 ```
 [Unit]

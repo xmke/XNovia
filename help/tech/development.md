@@ -14,7 +14,7 @@ Then run the installer at `http://127.0.0.1:8000/install/`. XAMPP works too (pro
 `C:\xampp\php\php.exe install\resource-worker.php`, `install\queue-worker.php` and `install\fleet-worker.php`
 (or `composer worker`, `composer queue-worker` and `composer fleet-worker`).
 
-The resources grow, the queues progress and the fleets fly only while the workers run (see [maintenance.md](maintenance.md#resource-worker));
+Production rates change, the queues progress and the fleets fly only while the workers run (see [maintenance.md](maintenance.md#resource-worker));
 it waits while database migrations are pending (`php install/cli.php`). `--once` runs a single
 tick, handy to check a change of production.
 

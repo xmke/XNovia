@@ -49,7 +49,7 @@ The full game rules that depend on these values are described in [../game/README
 
 ## Resource worker
 
-The resources of the planets are produced by a background process, not by the pages:
+SQL projects current stocks from the rates maintained by this process:
 
 ```
 php install/resource-worker.php
@@ -61,24 +61,23 @@ Run it as the web server account: it reads and writes the settings cache. Option
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--interval=<s>` | `1` | Seconds between two ticks: planets of the players seen in the last 15 minutes and targets of the fleets arriving soon. |
-| `--idle-interval=<s>` | `30` | Every planet credited at least this often. |
+| `--interval=<s>` | `1` | Polling interval on native Windows. |
 | `--sweep=<s>` | `300` | Every production computed again this often (changes not marked). |
 | `--universe=<id>` | all | One universe only. |
-| `--once` | | One tick, then exit (exit code 2 when database migrations are pending). |
+| `--once` | | Recompute rates and checkpoint all available planets, then exit (exit code 2 when database migrations are pending). |
 | `--quiet` | | Only start, stop, standby and errors. |
 | `--max-runtime=<s>` | `0` | Exit after this time (for a supervisor that restarts it). |
 
 Only one worker works per database: another one started waits as a standby. It waits as well while
 database migrations are pending, and survives a database restart (it reconnects).
-*Administration → Health* shows whether it runs and when it last credited the planets.
+*Administration → Health* shows whether it runs and when it last checked production rates.
 
 ## Realtime scheduling
 
 [Schémas et fonctionnement détaillé du temps réel](realtime-data.md)
 
-On Linux the queue and fleet CLI processes use ReactPHP timers and Unix datagrams
-(`cache/queue_worker.sock`, `cache/fleet_worker.sock`, mode 0600). Run the web process and
+On Linux all three CLI processes use ReactPHP timers and Unix datagrams
+(`cache/resource_worker.sock`, `cache/queue_worker.sock`, `cache/fleet_worker.sock`, mode 0600). Run the web process and
 workers under the same account with the same local cache directory. Each worker binds after
 taking its MySQL lock, processes overdue rows, then waits for the earliest deadline across
 universes. Game times are in seconds. PHP writes wake the relevant process after commit.
@@ -87,7 +86,7 @@ Rollback discards notifications. Each wake reads current state, including cancel
 A recovery pass runs at least every 30 seconds when idle. Direct SQL edits, a lost notification
 or a separate container without the shared socket can therefore be delayed by up to 30 seconds
 plus processing time. Use one application container for immediate notifications.
-Windows retains interval polling. On Linux `--interval` applies only to the resource worker.
+Windows retains interval polling. Linux workers use deadline timers.
 See [Docker test instructions](docker.md#local-realtime-test-linux-containers).
 
 ## Queue worker

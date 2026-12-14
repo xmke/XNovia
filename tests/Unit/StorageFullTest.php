@@ -106,7 +106,7 @@ final class StorageFullTest extends TestCase
             'metal_rate' => '1.5', 'crystal_rate' => '0.5', 'deuterium_rate' => '0', 'produced_at' => '1000.5'];
         $rates = ResourceUpdate::rates($planet);
         self::assertSame(['amount', 'rate', 'max'], array_keys($rates['metal']));
-        self::assertSame(['amount' => 10000.0, 'rate' => 1.5, 'max' => 10000.0], $rates['metal']);
+        self::assertSame(['amount' => 10000.5, 'rate' => 1.5, 'max' => 10000.0], $rates['metal']);
         self::assertSame(2.0, ResourceUpdate::age($planet, 1002.5));
         self::assertStringContainsString('resource.amount >= resource.max', (string) file_get_contents(dirname(__DIR__, 2) . '/scripts/resources.js'));
     }

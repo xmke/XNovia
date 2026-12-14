@@ -64,12 +64,12 @@ final class MonitoringController implements \Xmke\Xnova\Http\Controller
             ];
         }
         // Background worker of the resources (install/resource-worker.php): holds a MySQL lock
-        // while it runs; last credit of the planets of this universe.
+        // while it runs. A quiet planet can go hours without a balance write.
         $workerRunning = BackgroundWorker::isRunning('resource_worker');
-        $credited = (int) Database::fetchColumn('SELECT MAX(produced_at) FROM {{table}} WHERE universe_id = {{universe}} AND planet_type = 1', 'planets');
+        $credited = BackgroundWorker::lastRun('resource_worker', Universe::id());
         $workerLate = !$workerRunning || ($credited > 0 && $now - $credited > 120);
         $tasks[] = [
-            'name' => $lang['gm_health_task_worker'], 'interval' => Format::duration(1),
+            'name' => $lang['gm_health_task_worker'], 'interval' => Format::duration(30),
             'last' => $credited > 0 ? GmView::date($credited, true) : '-', 'ago' => $credited > 0 ? Format::duration(max(0, $now - $credited)) : '',
             'state' => !$workerRunning ? $lang['gm_health_stopped'] : ($workerLate ? $lang['gm_health_late'] : $lang['gm_health_ok']),
             'state_class' => !$workerRunning ? 'adm-no' : ($workerLate ? 'adm-warn' : 'adm-yes'),

@@ -3,12 +3,11 @@
 declare(strict_types=1);
 
 /**
- * Background worker of the resources (Game\Planet\ResourceWorker): adds the production of every
+ * Background worker of the resources (Game\Planet\ResourceWorker): maintains production rates for each
  * planet in real time. The pages only read the resources.
  *
  *   php install/resource-worker.php                    runs until stopped (Ctrl+C, SIGTERM)
- *   php install/resource-worker.php --interval=0.5     tick every half second (default 1)
- *   php install/resource-worker.php --idle-interval=30 planets of absent players every 30 s
+ *   php install/resource-worker.php --interval=0.5     Windows polling only
  *   php install/resource-worker.php --sweep=300        every rate computed again every 300 s
  *   php install/resource-worker.php --universe=2       one universe only
  *   php install/resource-worker.php --once             one tick, then exit (tests, cron)
@@ -38,13 +37,12 @@ require_once ROOT_PATH . 'includes/constants.php';
 require ROOT_PATH . 'includes/vars.php'; // $resource, $reslist, $ProdGrid: production formulas
 set_time_limit(0);
 
-$options = BackgroundWorker::options(['idle-interval:', 'sweep:']);
+$options = BackgroundWorker::options(['sweep:']);
 $loop = BackgroundWorker::fromOptions('resource_worker', $options);
 $worker = new ResourceWorker(
-    idleInterval: max($loop->interval(), (float) ($options['idle-interval'] ?? 30)),
     sweepInterval: max(10.0, (float) ($options['sweep'] ?? 300)),
 );
-exit($loop->run(static function (array $universes, float $now) use ($worker): array {
-    $worker->tick($universes, $now);
+exit($loop->run(static function (array $universes, float $now) use ($worker, $options): array {
+    $worker->tick($universes, $now, isset($options['once']));
     return ['planet credits' => $worker->stats['credited'], 'rates computed' => $worker->stats['rates']];
-}));
+}, recordLastRun: true, next: $worker->nextDeadline(...)));

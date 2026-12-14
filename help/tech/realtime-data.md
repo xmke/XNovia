@@ -1,7 +1,7 @@
 # Le temps réel dans XNovia
 
 Une construction se termine à 14 h 05. Même si le joueur ferme son navigateur à 14 h 01,
-le serveur termine la construction à l’échéance. Deux programmes PHP restent actifs en
+le serveur termine la construction à l’échéance. Trois programmes PHP restent actifs en
 arrière-plan. On les appelle des *workers*.
 
 ```text
@@ -48,18 +48,78 @@ avant de la traiter. Le schéma omet les contrôles de secours.
  Chantiers             Expéditions       Deutérium
  Défenses              Impacts
        │                  │                  │
- À l’échéance       À l’échéance       Intervalle existant
+ À l’échéance       À l’échéance       Calcul à la lecture
        └──────────────────┼──────────────────┘
                           ▼
                         MySQL
 ```
 
 Le chantier fabrique les missiles. Le worker des flottes traite leur arrivée.
-Le worker de ressources conserve ses intervalles habituels.
+MySQL calcule les stocks à chaque lecture. Le troisième worker met à jour les taux de production.
 
 Le temps réel concerne ici **l’état du jeu sur le serveur**. Le navigateur découvre les
 changements quand il reçoit de nouvelles données. Cette architecture ne pousse aucune mise
 à jour vers un onglet ouvert.
+
+## Ressources en temps réel
+
+Avec 100 unités de métal et un gain de 4 unités par seconde, deux requêtes espacées
+de 250 ms donnent des valeurs différentes, même si aucun joueur ne se connecte.
+
+```text
+Stock enregistré à 12 h 00       100
+Lecture 250 ms plus tard         101
+Lecture 500 ms plus tard         102
+Achat de 80 à cet instant         22  ← nouveau stock enregistré
+Lecture 250 ms après l’achat      23
+```
+
+Pour consulter les soldes actuels, utiliser la vue créée par la migration 0031.
+Adapter le préfixe et les identifiants à l’installation.
+
+```sql
+SELECT id, metal, crystal, deuterium, UNIX_TIMESTAMP(NOW(6)) AS instant
+FROM game_planets_live
+WHERE universe_id = 1 AND id = 1;
+```
+
+La table physique `game_planets` garde les stocks au dernier enregistrement et sa date
+`produced_at`. Une lecture de la vue ne modifie aucune ligne. MySQL utilise la même heure
+pour toute la requête. Le calcul conserve les fractions et le navigateur arrondit à l’unité
+inférieure pour l’affichage. La réponse JSON indique un âge nul pour éviter de compter
+deux fois la production.
+
+### Dépenses, livraisons et changements de taux
+
+- [LiveResources](../../src/Game/Planet/LiveResources.php) ajoute au stock enregistré
+  le temps écoulé multiplié par le taux par seconde. La production s’arrête à la
+  capacité de stockage. Une livraison peut la dépasser. La consommation ne descend pas
+  sous zéro. Les lunes et les planètes détruites ne produisent rien.
+- [Database](../../src/Core/Database.php) applique le calcul aux lectures de stocks et
+  aux écritures du jeu sur les planètes. Pour une dépense, MySQL vérifie le solde et
+  le débite dans la même requête. Même un débit de deutérium seul actualise les trois
+  soldes, puisqu’ils partagent le même horodatage. Débris, cargaisons et comptes de
+  bourse conservent leurs propres règles.
+- Après une modification de mine, de stockage, de pourcentage ou de bonus, le signal
+  réveille [ResourceWorker](../../src/Game/Planet/ResourceWorker.php). Il enregistre
+  la production à l’ancien taux avant d’appliquer le nouveau dans la même transaction.
+  Il programme aussi les débuts et fins des événements de production.
+- Si le worker s’arrête, les stocks continuent d’évoluer au dernier taux connu. Un
+  changement de taux prend effet quand le worker le traite. Le réveil de secours contrôle
+  les lignes marquées. Une vérification globale a lieu toutes les cinq minutes.
+  Une indisponibilité prolongée ne permet pas de reconstituer les taux intermédiaires.
+
+Un débit SQL direct sur la table physique peut utiliser un solde périmé. Passer par les
+requêtes du jeu ou actualiser explicitement les trois stocks et leur date ensemble.
+Les anciennes options Docker `XNOVIA_WORKER_INTERVAL` et `XNOVIA_WORKER_IDLE_INTERVAL`
+ne règlent plus la production.
+
+Le [test MySQL](../../tests/live-resources.php) contrôle les fractions, les limites,
+les paiements et les livraisons dans une transaction annulée sur la pile de test.
+
+```powershell
+Get-Content tests/live-resources.php -Raw | docker compose -f compose.realtime.yaml exec -T -u www-data app php
+```
 
 ## Comment PHP attend une échéance
 
@@ -148,6 +208,7 @@ chercher la prochaine échéance et les événements échus dans [DueEvents](../
 Les processus PHP web et CLI doivent voir les mêmes sockets locales sous le même compte.
 Dans le conteneur de test, elles appartiennent à `www-data` avec les droits `0600`.
 
+- `cache/resource_worker.sock` pour [resource-worker.php](../../install/resource-worker.php)
 - `cache/queue_worker.sock` pour [queue-worker.php](../../install/queue-worker.php)
 - `cache/fleet_worker.sock` pour [fleet-worker.php](../../install/fleet-worker.php)
 
@@ -167,7 +228,7 @@ Depuis la racine du dépôt, dans PowerShell, démarrer la [pile de test](../../
 ```powershell
 docker compose -f compose.realtime.yaml up -d --build --wait
 docker compose -f compose.realtime.yaml ps
-docker compose -f compose.realtime.yaml exec -T app ls -l cache/queue_worker.sock cache/fleet_worker.sock
+docker compose -f compose.realtime.yaml exec -T app ls -l cache/resource_worker.sock cache/queue_worker.sock cache/fleet_worker.sock
 ```
 
 Ouvrir [XNovia local](http://127.0.0.1:18085/). Dans l’administration, contrôler la santé
@@ -183,7 +244,7 @@ Get-Content tests/realtime.php -Raw | docker compose -f compose.realtime.yaml ex
 docker compose -f compose.realtime.yaml logs --tail 50 app
 ```
 
-Si le site répond mais que les files restent bloquées, vérifier les journaux des deux workers,
+Si le site répond mais que les files restent bloquées, vérifier les journaux des trois workers,
 les droits sur les sockets, les migrations et les verrous MySQL. Un délai proche de 30 secondes
 suggère une notification perdue. Vérifier en priorité que l’émetteur voit la même socket
 que le worker actif.

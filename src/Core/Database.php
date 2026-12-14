@@ -11,6 +11,7 @@ use PDOException;
 use PDOStatement;
 use SensitiveParameter;
 use Throwable;
+use Xmke\Xnova\Game\Planet\LiveResources;
 
 /**
  * PDO access layer. Every statement is prepared; values are always bound.
@@ -107,7 +108,7 @@ final class Database
                 // An integer from the session, never from the request: safe to inline.
                 $sql = str_replace('{{universe}}', (string) Universe::id(), $sql);
             }
-            $prepared = str_replace('{{table}}', $identifier, $sql);
+            $prepared = str_replace('{{table}}', $identifier, LiveResources::statement($sql, $table));
             $statement = $connection->prepare($prepared);
             foreach ($parameters as $position => $value) {
                 $type = match (true) {
@@ -161,7 +162,8 @@ final class Database
         if (preg_match_all('/\{\{table\}\}(\w+)/', $sql, $matches)) {
             $tables = [...$tables, ...$matches[1]];
         }
-        if (array_intersect($tables, self::UNIVERSE_TABLES) !== []) {
+        // The live view shares the planets scope but has no rows of its own to reset.
+        if (array_intersect($tables, self::UNIVERSE_TABLES) !== [] || in_array('planets_live', $tables, true)) {
             throw new LogicException('Statement on a game table without universe_id: ' . preg_replace('/\s+/', ' ', substr($sql, 0, 200)));
         }
     }

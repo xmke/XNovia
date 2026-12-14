@@ -40,7 +40,7 @@ final class StockExchangeTest extends TestCase
         self::assertCount(2, $payments);
         self::assertSame([], $connection->matching('/^UPDATE game_stock_accounts SET last_metal/'));
         foreach ($payments as $sql) {
-            self::assertStringContainsString('p.metal = p.metal + ?', $sql);
+            self::assertStringContainsString('p.metal = ' . \Xmke\Xnova\Game\Planet\LiveResources::amount('metal', 'p.') . ' + ?', $sql);
             self::assertStringContainsString('s.last_metal = s.last_metal + ?', $sql);
         }
         $first = array_values(array_filter($connection->statements, static fn (array $s): bool => $s['sql'] === $payments[0]))[0];
