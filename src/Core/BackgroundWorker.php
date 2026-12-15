@@ -27,6 +27,7 @@ final class BackgroundWorker
     private const array GONE = [2006, 2013, 4031];
 
     private bool $running = true;
+    private ?WorkerWakeup $wakeup = null;
 
     public function __construct(
         private readonly string $name,
@@ -126,9 +127,10 @@ final class BackgroundWorker
     /**
      * Runs the loop until stopped.
      * @param callable(list<int>, float): array<string, int|float> $tick one pass over the universes; returns counters
+     * @param null|callable(list<int>): (int|float|null) $next earliest Unix timestamp after the pass
      * @return int exit code: 0 stopped, 1 error, 2 migrations pending (--once)
      */
-    public function run(callable $tick, bool $recordLastRun = false): int
+    public function run(callable $tick, bool $recordLastRun = false, ?callable $next = null): int
     {
         if (!Config::exists()) {
             $this->fail('the game is not installed.');
@@ -149,11 +151,14 @@ final class BackgroundWorker
         $errors = 0;
         $waiting = '';
 
-        $this->say("started (tick {$this->interval} s).", true);
+        $realtime = $next !== null && !$this->once && PHP_OS_FAMILY !== 'Windows';
+        $this->say($realtime ? 'started (ReactPHP, Unix socket).' : "started (tick {$this->interval} s).", true);
         while ($this->running) {
             $tickStart = microtime(true);
+            $deadline = $tickStart + $this->interval;
             try {
                 if (!$hasLock) {
+                    $this->closeSocket();
                     Database::reset();
                     self::prepareSession();
                     if ((int) Database::fetchColumn('SELECT GET_LOCK(?, 0)', '', [$lockName]) !== 1) {
@@ -201,8 +206,15 @@ final class BackgroundWorker
                     $universesAt = $tickStart;
                 }
 
+                if ($realtime) {
+                    $this->wakeup ??= new WorkerWakeup($this->name);
+                }
                 foreach ($tick($universes, $tickStart) as $key => $value) {
                     $totals[$key] = ($totals[$key] ?? 0) + $value;
+                }
+                if ($realtime) {
+                    // Bound recovery time for missed notifications and refresh the heartbeat.
+                    $deadline = min($tickStart + 30, $next($universes) ?? INF);
                 }
                 if ($recordLastRun) {
                     $completedAt = time();
@@ -247,9 +259,18 @@ final class BackgroundWorker
             if ($this->maxRuntime > 0 && $now - $startedAt >= $this->maxRuntime) {
                 break;
             }
-            $this->sleep($this->interval - ($now - $tickStart));
+            if ($this->wakeup && $this->running) {
+                $delay = $deadline > $now ? $deadline - $now : 0.05;
+                if ($this->maxRuntime > 0) {
+                    $delay = min($delay, $startedAt + $this->maxRuntime - $now);
+                }
+                $this->wakeup->wait($delay);
+            } else {
+                $this->sleep($this->interval - ($now - $tickStart));
+            }
         }
 
+        $this->closeSocket();
         if ($hasLock) {
             try {
                 Database::fetchColumn('SELECT RELEASE_LOCK(?)', '', [$lockName]);
@@ -286,10 +307,17 @@ final class BackgroundWorker
         return dirname(__DIR__, 2) . "/cache/{$name}-{$universe}.heartbeat";
     }
 
+    private function closeSocket(): void
+    {
+        $this->wakeup?->close();
+        $this->wakeup = null;
+    }
+
     private function handleSignals(): void
     {
         $stop = function (): void {
             $this->running = false;
+            $this->wakeup?->stop();
         };
         if (function_exists('pcntl_async_signals')) {
             pcntl_async_signals(true);

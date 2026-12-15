@@ -1,0 +1,40 @@
+name: xnovia-realtime
+services:
+  db:
+    image: mysql:8.4
+    command: --log-bin-trust-function-creators=1
+    environment:
+      MYSQL_DATABASE: realtime
+      MYSQL_USER: realtime
+      MYSQL_PASSWORD: local-test
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+  app:
+    build:
+      context: .
+      target: apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18085:80"
+    environment:
+      XNOVIA_DB_HOST: db
+      XNOVIA_DB_NAME: realtime
+      XNOVIA_DB_USER: realtime
+      XNOVIA_DB_PASSWORD: local-test
+      XNOVIA_DB_PREFIX: game_
+      XNOVIA_ADMIN_NAME: rtadmin
+      XNOVIA_ADMIN_EMAIL: rtadmin@example.invalid
+      XNOVIA_ADMIN_PASSWORD: local-debug-only
+      XNOVIA_OPEN_GAME: "1"
+      XNOVIA_CRON: "0"
+      XNOVIA_BACKUP_DIR: ""
+volumes:
+  data:

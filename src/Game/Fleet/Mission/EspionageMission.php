@@ -51,8 +51,7 @@ final class EspionageMission implements FleetMission
     	}
     	$TargetUserID = $TargetPlanet['id_owner'];
         $TargetUser   = Player::withTechnology(['id' => $TargetUserID]);
-    	// Resources and units of the target are kept up to date by the background workers (the
-    	// planets targeted by a fleet are credited at every tick).
+        // The target query includes production up to the SQL statement timestamp.
 
     	$MaterialsInfo   = EspionageReport::section($TargetPlanet, 0, $lang['sys_spy_maretials']);
     	$PlanetFleetInfo = EspionageReport::section($TargetPlanet, 1, $lang['sys_spy_fleet']);

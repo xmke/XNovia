@@ -61,6 +61,14 @@ WORKDIR /var/www/html
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 COPY --chmod=0600 docker/crontab /etc/crontabs/root
 COPY docker/php.ini /etc/php85/conf.d/zz-xnovia.ini
+# Check the production autoloader and Unix datagrams with the final PHP settings.
+RUN --mount=type=bind,from=vendor,source=/app/vendor,target=/tmp/vendor \
+    php -r 'require "/tmp/vendor/autoload.php"; \
+        $loop = new React\EventLoop\StreamSelectLoop(); \
+        $server = stream_socket_server("udg:///tmp/xnovia-build.sock", $errno, $error, STREAM_SERVER_BIND); \
+        $client = stream_socket_client("udg:///tmp/xnovia-build.sock"); \
+        if (!$server || !$client || fwrite($client, "1") !== 1 || stream_socket_recvfrom($server, 1) !== "1") exit(1); \
+        unlink("/tmp/xnovia-build.sock");'
 ENTRYPOINT ["xnovia-entrypoint"]
 
 # PHPUnit needs XML extensions that the game does not use.

@@ -27,11 +27,14 @@ On Windows/XAMPP, enable `extension=intl` in the active `php.ini`. Verify it for
 SAPI, then restart Apache or PHP-FPM so web requests use the extension. The Apache and PHP-FPM
 Docker images include it.
 
+Linux workers use ReactPHP from composer.lock and Unix datagrams. Enable stream_socket_server
+and stream_socket_client, and run PHP CLI and web requests with the same writable cache directory.
+
 ## Database account
 
-The installer creates the tables, five triggers on the users table and one foreign key. The account
+The installer creates tables, triggers, foreign keys and the live resource view. The account
 used by the game therefore needs, on its database: `SELECT`, `INSERT`, `UPDATE`, `DELETE`,
-`CREATE`, `ALTER`, `INDEX`, `DROP` (needed by `TRUNCATE` in the error log tool and by the web
+`CREATE`, `CREATE VIEW`, `SHOW VIEW` (backups), `ALTER`, `INDEX`, `DROP` (needed by `TRUNCATE` in the error log tool and by the web
 installer to remove its tables when an installation fails), `TRIGGER` and `REFERENCES`.
 
 When binary logging is enabled (the default on MySQL 8, optional on MariaDB), creating triggers

@@ -12,35 +12,8 @@ use Xmke\Xnova\Core\Universe;
 use Xmke\Xnova\Game\Player;
 
 /**
- * Background production of the resources (install/resource-worker.php runs it in a loop).
- *
- * Each tick, for each universe:
- *  1. rates(): the planets marked production_dirty get their production computed again in PHP
- *     (ResourceUpdate::production()) and stored: per hour, energy, storage, per second.
- *  2. credit(): the resources produced since produced_at are added by SQL, a few hundred
- *     planets per statement, with the stored rates: never above the storage, never below zero.
- *
- * Concurrency with the pages and the fleets:
- *  - every credit is relative (metal = metal + produced) and computed by the database from the
- *    row it locks, so a debit or a credit made by the game at the same moment (metal = metal - ?)
- *    is never lost, and the game no longer writes absolute resource values;
- *  - the worker's session uses READ COMMITTED and short transactions: a chunk locks only the
- *    rows it changes, for a few milliseconds, in id order; a deadlock or a lock wait timeout
- *    is retried, and a lost connection opened again;
- *  - the worker never waits for a planet another transaction holds (a battle locks its target
- *    while it is computed, a page while it pays): its chunks lock their rows with SKIP LOCKED
- *    and leave a held planet to the next tick (produced_at keeps its credit exact). Otherwise
- *    one held planet stopped the whole tick for up to innodb_lock_wait_timeout per attempt.
- *    refreshPlanets() (queue and fleet workers, before a payment) waits instead: it must see
- *    the planet up to date;
- *  - a planet marked while its rates are computed stays marked (production_dirty is cleared only
- *    when it still holds the value read), and is not credited until its rates are computed:
- *    the time since its last credit is then counted with the new production, as the pages did.
- *
- * Planets of the players seen in the last minutes, and the planets targeted by a fleet that
- * arrives soon, are credited at every tick; the others every idleInterval seconds (fewer row
- * writes, hence less disk and binary log). A full sweep computes every rate again every
- * sweepInterval seconds, in case a change was not marked.
+ * Maintain production rates. MySQL projects balances between mutations.
+ * Explicit checkpoints remain available to --once and fleet/queue transactions.
  */
 final class ResourceWorker
 {
@@ -51,8 +24,8 @@ final class ResourceWorker
 
     /** @var array<int, string> universe => signature of the settings the rates depend on */
     private array $signatures = [];
-    /** @var array<int, float> universe => time of the last idle credit */
-    private array $lastIdle = [];
+    /** Earliest sweep or production event across universes. */
+    private ?float $next = null;
     /** @var array<int, float> universe => time of the last full sweep */
     private array $lastSweep = [];
 
@@ -60,10 +33,7 @@ final class ResourceWorker
     public array $stats = ['credited' => 0, 'rates' => 0, 'statements' => 0];
 
     public function __construct(
-        private readonly float $idleInterval = 30.0,
         private readonly float $sweepInterval = 300.0,
-        private readonly int $activeSeconds = 900,
-        private readonly int $fleetLookahead = 120,
     ) {
     }
 
@@ -71,12 +41,16 @@ final class ResourceWorker
      * One pass over every given universe.
      * @param list<int> $universes
      */
-    public function tick(array $universes, float $now): void
+    public function tick(array $universes, float $now, bool $checkpoint = false): void
     {
+        $this->next = null;
         $this->stats = ['credited' => 0, 'rates' => 0, 'statements' => 0];
         foreach ($universes as $universe) {
-            Universe::within($universe, function () use ($universe, $now): void {
+            Universe::within($universe, function () use ($universe, $now, $checkpoint): void {
                 $this->tickUniverse($universe, $now);
+                if ($checkpoint) {
+                    $this->creditAll($now);
+                }
             });
         }
     }
@@ -101,12 +75,26 @@ final class ResourceWorker
             $this->lastSweep[$universe] = $now;
         }
 
-        if ($now - ($this->lastIdle[$universe] ?? 0) >= $this->idleInterval) {
-            $this->creditAll($now);
-            $this->lastIdle[$universe] = $now;
-        } else {
-            $this->creditActive($now);
+        $this->schedule($this->lastSweep[$universe] + $this->sweepInterval);
+        foreach (json_decode((string) ($config[Config::EVENTS] ?? '[]'), true) ?: [] as $event) {
+            if ($event['type'] === 'production') {
+                foreach (['starts_at', 'ends_at'] as $key) {
+                    if ($event[$key] > $now) {
+                        $this->schedule((float) $event[$key]);
+                    }
+                }
+            }
         }
+    }
+
+    private function schedule(float $at): void
+    {
+        $this->next = min($this->next ?? INF, $at);
+    }
+
+    public function nextDeadline(): ?float
+    {
+        return $this->next;
     }
 
     /**
@@ -174,18 +162,21 @@ final class ResourceWorker
     }
 
     /**
-     * Stores the production of a batch of planets in one statement (one commit). With
+     * Stores the production of a batch of planets in one transaction. With
      * $skipLocked, a planet held by another transaction stays marked: computed at the next tick.
      * @param list<array{0: int, 1: int, 2: array<string, float|int>}> $rows id, production_dirty read, values
      */
     private function storeRates(array $rows, bool $skipLocked = true): void
     {
         if (!$skipLocked) {
-            $this->retry(fn () => $this->updateRates($rows));
+            $this->retry(fn () => Database::transaction(fn () => $this->updateRates($rows)));
             return;
         }
         $this->retry(fn () => Database::transaction(function () use ($rows): void {
             $free = array_flip(self::lockFree(array_map(static fn (array $row): int => $row[0], $rows)));
+            if (count($free) < count($rows)) {
+                $this->schedule(microtime(true) + 0.25);
+            }
             $rows = array_values(array_filter($rows, static fn (array $row): bool => isset($free[$row[0]])));
             if ($rows !== []) {
                 $this->updateRates($rows);
@@ -196,6 +187,15 @@ final class ResourceWorker
     /** @param list<array{0: int, 1: int, 2: array<string, float|int>}> $rows */
     private function updateRates(array $rows): void
     {
+        // Close the old rate interval under the same row locks as the rate change.
+        // A separate statement avoids relying on assignment order in a joined UPDATE.
+        $ids = array_column($rows, 0);
+        $set = array_map(static fn (string $type): string => "$type = " . LiveResources::amount($type), LiveResources::TYPES);
+        $set[] = 'produced_at = ' . LiveResources::NOW;
+        Database::query('UPDATE {{table}} SET ' . implode(', ', $set)
+            . ' WHERE universe_id = {{universe}} AND id IN (' . Database::placeholders(count($ids)) . ')'
+            . ' AND produced_at > 0 AND produced_at < ' . LiveResources::NOW, 'planets', $ids);
+        $this->stats['statements']++;
         $columns = array_keys($rows[0][2]);
         $select = [];
         $parameters = [];
@@ -212,13 +212,12 @@ final class ResourceWorker
         $set = array_map(static fn (string $column): string => "p.`{$column}` = v.`{$column}`", $columns);
         // Cleared only if nobody marked the planet meanwhile: otherwise computed again.
         // A planet never credited (new) counts its production from its creation.
-        $set[] = 'p.production_dirty = IF(p.production_dirty = v.dirty, 0, p.production_dirty)';
-        $set[] = 'p.produced_at = IF(p.produced_at = 0, COALESCE(p.last_update, ?), p.produced_at)';
-        $parameters[] = time();
-        // Run inside the caller's transaction, or retried alone (autocommit).
+        $set[] = 'p.production_dirty = 0';
+        $set[] = 'p.produced_at = IF(p.produced_at = 0, COALESCE(NULLIF(p.last_update, 0), ' . LiveResources::NOW . '), p.produced_at)';
+        // A concurrent invalidation leaves this row marked for the next pass.
         Database::query(
             'UPDATE {{table}}planets AS p JOIN (' . implode(' UNION ALL ', $select) . ') AS v ON v.id = p.id
-             SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}}',
+             SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}} AND p.production_dirty = v.dirty',
             '', $parameters
         );
         $this->stats['rates'] += count($rows);
@@ -299,40 +298,6 @@ final class ResourceWorker
                 return $ids === [] ? 0 : $this->credit($ids, $now);
             }));
         }
-    }
-
-    /**
-     * Credits the planets that someone may look at now: those of the players seen in the last
-     * activeSeconds, and the targets of the fleets that arrive within fleetLookahead seconds.
-     */
-    public function creditActive(float $now): void
-    {
-        $ids = $this->retry(fn () => Database::fetchAll(
-            'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND onlinetime >= ?',
-            'users', [(int) $now - $this->activeSeconds]
-        ));
-        $owners = array_map(static fn (array $row): int => (int) $row['id'], $ids);
-        $planets = [];
-        if ($owners !== []) {
-            foreach (array_chunk($owners, self::CHUNK) as $chunk) {
-                foreach ($this->retry(static fn () => Database::fetchAll(
-                    'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND id_owner IN (' . Database::placeholders(count($chunk)) . ') AND planet_type = 1 AND destroyed = 0',
-                    'planets', $chunk
-                )) as $row) {
-                    $planets[(int) $row['id']] = true;
-                }
-            }
-        }
-        foreach ($this->retry(fn () => Database::fetchAll(
-            'SELECT DISTINCT p.id FROM {{table}}fleets AS f
-             JOIN {{table}}planets AS p ON p.universe_id = f.universe_id AND p.galaxy = f.fleet_end_galaxy
-                AND p.system = f.fleet_end_system AND p.planet = f.fleet_end_planet AND p.planet_type = 1
-             WHERE f.universe_id = {{universe}} AND f.fleet_mess = 0 AND f.fleet_start_time <= ?',
-            '', [(int) $now + $this->fleetLookahead]
-        )) as $row) {
-            $planets[(int) $row['id']] = true;
-        }
-        $this->creditIds(array_keys($planets), $now);
     }
 
     /**

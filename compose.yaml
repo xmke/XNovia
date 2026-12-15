@@ -39,8 +39,6 @@ services:
       XNOVIA_SQL_DEBUG: ${XNOVIA_SQL_DEBUG:-}
       # Background workers (install/resource-worker.php, queue-worker.php, fleet-worker.php); 0 disables them.
       XNOVIA_WORKER: ${XNOVIA_WORKER:-1}
-      XNOVIA_WORKER_INTERVAL: ${XNOVIA_WORKER_INTERVAL:-1}
-      XNOVIA_WORKER_IDLE_INTERVAL: ${XNOVIA_WORKER_IDLE_INTERVAL:-30}
       # Backup taken at start when the new image brings database migrations ("" disables it).
       XNOVIA_BACKUP_DIR: ${XNOVIA_BACKUP_DIR-/var/backups/xnovia}
       # Requests in progress at most (Apache image, docker/apache.conf); each holds one MySQL

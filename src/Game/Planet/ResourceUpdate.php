@@ -89,7 +89,7 @@ final class ResourceUpdate
     }
 
     /**
-     * Resources, gain per second and storage capacity of a planet as the worker stored them:
+     * Resources, gain per second and storage capacity of a planet at the time of the query:
      * lets the browser estimate the resources between two refreshes (scripts/resources.js).
      * @return array<string, array{amount: float, rate: float, max: float}>
      */
@@ -97,7 +97,7 @@ final class ResourceUpdate
     {
         $rates = [];
         foreach (['metal', 'crystal', 'deuterium'] as $type) {
-            $rates[$type] = ['amount' => floor((float) $planet[$type]), 'rate' => (float) ($planet[$type . '_rate'] ?? 0), 'max' => (float) $planet[$type . '_max']];
+            $rates[$type] = ['amount' => (float) $planet[$type], 'rate' => (float) ($planet[$type . '_rate'] ?? 0), 'max' => (float) $planet[$type . '_max']];
         }
         return $rates;
     }

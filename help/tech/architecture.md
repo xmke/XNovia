@@ -40,29 +40,19 @@ browser ──► index.php ──► Http\Kernel::run()
 
 ## Resources: background worker
 
-The resources are produced by one long-running process, `install/resource-worker.php`
-(`Game\Planet\ResourceWorker`), not by the pages: a page, the resource bar
-(`index.php?page=resources_json`) and the fleets only read them.
+The SQL view `<prefix>planets_live` projects stocks at query time from the balances in
+`planets`, their shared timestamp `produced_at` and three per-second rates. External readers
+must query the view. Migration 0031 requires CREATE VIEW and DROP privileges. Rebuild the
+view after changing the planet columns.
 
-* The worker stores the production of each planet (per hour, energy, storage, and per second in
-  `metal_rate`, `crystal_rate`, `deuterium_rate`), computed by `Game\Planet\ResourceUpdate::production()`.
-  Whatever changes it (a level, a production setting, satellites, an officer, the energy
-  technology, the vacation mode, an administrator's edit) adds 1 to `planets.production_dirty`
-  (`ResourceUpdate::INVALIDATE`, `invalidatePlanet()`, `invalidatePlayer()`); the worker computes
-  those planets again at its next tick, and every planet every 5 minutes in case a change was
-  not marked. A change of the production settings or a production event is seen at the next tick.
-* At each tick (1 second) the worker adds the production since `produced_at` to the planets of
-  the players seen in the last 15 minutes and to the targets of the fleets arriving within
-  2 minutes; every planet is credited at least every 30 seconds. `last_update` stays the activity
-  time shown in the galaxy.
-* Concurrency: every credit and every debit is relative (`metal = metal + ?`, `metal = metal - ?`)
-  and computed by the database from the row it locks, so nothing written by the game at the same
-  moment is lost. Debits check the resources in the same statement (`WHERE metal >= ?`) and the
-  state they change (queue, research), so a double click pays once. The worker runs in
-  READ COMMITTED with short autocommit statements (a few hundred rows), retries deadlocks and
-  lock wait timeouts, and opens a lost connection again. One worker works per database (MySQL
-  lock `xnovia_resource_worker_<prefix>`); others wait as standbys.
-* *Administration → Health* shows whether the worker runs and its last credit.
+* `LiveResources::statement()` routes resource reads to the view and expands planet
+  mutations and affordability checks using the same clock and production formula.
+  Use the usual `{{table}}` templates, alias joined planets as `p` and bind values.
+  Statements assigning `produced_at` manage their own checkpoints.
+* `install/resource-worker.php` wakes on rate invalidation and production events.
+  It closes the previous rate interval before storing new rates in one transaction.
+  A five-minute sweep covers unmarked changes. Health reports the last successful pass.
+* [Detailed model, SQL examples and limitations](realtime-data.md#ressources-en-temps-réel).
 
 ## Queues: background worker
 The building, research and shipyard queues progress in a second long-running process,

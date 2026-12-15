@@ -27,7 +27,8 @@
         "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
-        "zordius/lightncandy": "^1.2.6"
+        "zordius/lightncandy": "^1.2.6",
+        "react/event-loop": "~1.5"
     },
     "autoload-dev": {
         "psr-4": {

@@ -111,9 +111,10 @@ Back up the database before applying migrations outside Docker (`php install/bac
 `help/`, Markdown and the licence), or when started by hand from the *Actions* tab with the part of
 the version to increment (patch by default, minor or major):
 
-1. checks the PHP syntax;
+1. checks PHP syntax, audits Composer dependencies and runs PHPUnit;
 2. increments `VERSION` (never below the newest `vX.Y.Z` tag);
-3. builds the three images for `linux/amd64` and `linux/arm64` and pushes them to Docker Hub:
+3. tests fresh installations with [both web stacks](docker.md#fresh-installation-tests) before logging in to Docker Hub;
+4. builds the three images for `linux/amd64` and `linux/arm64` and pushes them to Docker Hub:
 
    | Image | Tags |
    |---|---|
@@ -121,7 +122,7 @@ the version to increment (patch by default, minor or major):
    | PHP-FPM | `maxkeb/xnovia:X.Y.Z-fpm`, `maxkeb/xnovia:latest-fpm` |
    | nginx | `maxkeb/xnovia:X.Y.Z-nginx`, `maxkeb/xnovia:latest-nginx` |
 
-4. commits `VERSION` ("Release X.Y.Z [skip release]"), tags it `vX.Y.Z` and creates the GitHub
+5. commits `VERSION` ("Release X.Y.Z [skip release]"), tags it `vX.Y.Z` and creates the GitHub
    release with generated notes.
 
 Nothing is committed or tagged when a build fails.

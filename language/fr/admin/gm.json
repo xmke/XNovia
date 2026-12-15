@@ -292,7 +292,7 @@
   "gm_health_task_snapshot": "Relevé quotidien des points",
   "gm_health_task_cleanup": "Nettoyage des joueurs",
   "gm_health_task_stock": "Clôture de la bourse",
-  "gm_health_task_worker": "Ressources (worker en arrière-plan)",
+  "gm_health_task_worker": "Recalcul des taux de production des ressources (worker)",
   "gm_health_task_queue": "Files de construction (worker) : plus ancienne échéance en retard",
   "gm_health_task_fleet": "Flottes (worker) : plus ancien événement échu",
   "gm_health_stopped": "Arrêté",
