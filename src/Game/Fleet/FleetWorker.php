@@ -115,6 +115,6 @@ final class FleetWorker
              WHERE f.universe_id = {{universe}} AND f.fleet_id IN (' . Database::placeholders(count($fleetIds)) . ')',
             '', $fleetIds
         ));
-        $this->resources->refreshPlanets(array_map(static fn (array $row): int => (int) $row['id'], $planets), $config, microtime(true));
+        $this->resources->refreshPlanets(array_map(static fn (array $row): int => (int) $row['id'], $planets), $config, ResourceWorker::databaseTime());
     }
 }

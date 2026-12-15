@@ -51,7 +51,7 @@ final class ResourceWorker
             Universe::within($universe, function () use ($universe, $now, $checkpoint): void {
                 $this->tickUniverse($universe, $now);
                 if ($checkpoint) {
-                    $this->creditAll($now);
+                    $this->creditAll(self::databaseTime());
                 }
             });
         }
@@ -97,6 +97,11 @@ final class ResourceWorker
     private function schedule(float $at): void
     {
         $this->next = min($this->next ?? INF, $at);
+    }
+
+    public static function databaseTime(): float
+    {
+        return (float) Database::fetchColumn('SELECT ' . LiveResources::NOW, '');
     }
 
     public function nextDeadline(): ?float
