@@ -19,6 +19,14 @@ final class LiveResources
             . " AND $stock < {$stock}_max, LEAST({$stock}_max, GREATEST(0, $stock + ($now - $at) * {$stock}_rate)), $stock)";
     }
 
+    /** @return list<string> SQL assignments before changing any production input. */
+    public static function checkpoint(): array
+    {
+        $set = array_map(static fn (string $type): string => "$type = " . self::amount($type), self::TYPES);
+        $set[] = 'produced_at = GREATEST(produced_at, ' . self::NOW . ')';
+        return $set;
+    }
+
     /**
      * Only game SQL templates pass through here. Planet joins use alias p.
      * Keep the original table for housekeeping, rate calculations and checkpoints.
@@ -33,7 +41,7 @@ final class LiveResources
         if (preg_match('~^\s*SELECT\b~i', $sql) && preg_match('~\b(metal|crystal|deuterium)\b|(?:SELECT\s+|\.)\*~i', $sql)) {
             return preg_replace("~$pattern~", $target . '_live', $sql);
         }
-        if (!preg_match("~^\s*UPDATE\s+$pattern~i", $sql) || str_contains($sql, 'produced_at')) {
+        if (!preg_match("~^\s*UPDATE\s+$pattern~i", $sql)) {
             return $sql;
         }
         // Scope assignments to the SET clause. Preserve the LHS and project only
@@ -42,10 +50,15 @@ final class LiveResources
             return $sql;
         }
         [, $head, $set, $where] = $parts;
-        $alias = $table === '' ? 'p.' : '';
+        if (preg_match('~\bproduced_at\x60?\s*=~i', $set)) {
+            return $sql;
+        }
+        $alias = preg_match("~^\\s*UPDATE\\s+$pattern\\s+(?:AS\\s+)?(?!SET\\b|JOIN\\b|LEFT\\b|INNER\\b)(\\w+)\\s~i", $head, $match)
+            ? $match[1] . '.' : '';
+        $qualifier = preg_quote($alias, '~');
         $assigned = [];
         foreach (self::TYPES as $type) {
-            $column = "(?<![.`\\w])(?:p\\.)?(?:`$type`|$type)(?!\\w)";
+            $column = "(?<![.`\\w])(?:$qualifier)?(?:`$type`|$type)(?!\\w)";
             if (!preg_match("~$column\\s*=~i", $set)) {
                 continue;
             }

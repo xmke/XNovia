@@ -207,8 +207,7 @@ final class ResourceWorker
         // Close the old rate interval under the same row locks as the rate change.
         // A separate statement avoids relying on assignment order in a joined UPDATE.
         $ids = array_column($rows, 0);
-        $set = array_map(static fn (string $type): string => "$type = " . LiveResources::amount($type), LiveResources::TYPES);
-        $set[] = 'produced_at = ' . LiveResources::NOW;
+        $set = LiveResources::checkpoint();
         Database::query('UPDATE {{table}} SET ' . implode(', ', $set)
             . ' WHERE universe_id = {{universe}} AND id IN (' . Database::placeholders(count($ids)) . ')'
             . ' AND produced_at > 0 AND produced_at < ' . LiveResources::NOW, 'planets', $ids);
@@ -251,7 +250,11 @@ final class ResourceWorker
                 throw new \InvalidArgumentException('Invalid production setting');
             }
         }
-        $read = static fn () => Database::fetch('SELECT p.*, ps.solar_satellite FROM ' . PlanetUnits::JOIN_SHIPS
+        $read = static fn () => Database::fetch('SELECT p.planet_type, p.temp_max, p.metal_store, p.crystal_store,
+            p.deuterium_store, p.metal_mine, p.crystal_mine, p.deuterium_synthesizer, p.solar_plant, p.fusion_plant,
+            ps.solar_satellite, p.metal, p.crystal, p.deuterium, p.metal_rate, p.crystal_rate, p.deuterium_rate,
+            p.energy_max, p.energy_used, p.metal_max, p.crystal_max, p.deuterium_max, p.produced_at,
+            ' . PlanetUnits::PRODUCTION_PERCENTAGES . ' FROM ' . PlanetUnits::JOIN_SHIPS
             . ' WHERE p.universe_id = {{universe}} AND p.id = ? AND p.id_owner = ?
                 AND p.destroyed = 0 AND p.planet_type = 1 FOR UPDATE', '', [$id, $owner]);
         $planet = $read();
@@ -259,8 +262,7 @@ final class ResourceWorker
             return [];
         }
         $values = $settings + ResourceUpdate::production($settings + $planet, self::players([$owner])[$owner], $config);
-        $set = array_map(static fn ($type) => "$type = " . LiveResources::amount($type), LiveResources::TYPES);
-        $set[] = 'produced_at = GREATEST(produced_at, ' . LiveResources::NOW . ')';
+        $set = LiveResources::checkpoint();
         foreach (array_keys($values) as $column) {
             $set[] = Database::identifier($column) . ' = ?';
         }
