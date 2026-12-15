@@ -20,7 +20,9 @@ use Xmke\Xnova\Core\Database;
 final class ResourceUpdate
 {
     /** Assignment that marks the production of a planet to be computed again (planets table). */
-    public const string INVALIDATE = 'production_dirty = production_dirty + 1';
+    // Preserve an earlier calendar cutoff when a worker wakes after the deadline.
+    public const string INVALIDATE = 'production_dirty = production_dirty + 1, rate_until = '
+        . 'LEAST(UNIX_TIMESTAMP(NOW(6)), COALESCE(NULLIF(rate_until, 0), UNIX_TIMESTAMP(NOW(6))))';
 
     /** Capacity of a storage building: 5000 * floor(2.5 * exp(20 * level / 33)), plus the storekeeper bonus. */
     public static function storageCapacity($level, $user): float
@@ -118,6 +120,6 @@ final class ResourceUpdate
     /** Something of the player that changes the production of all its planets (officer, technology...). */
     public static function invalidatePlayer(int $playerId): void
     {
-        Database::query('UPDATE {{table}} SET ' . self::INVALIDATE . ' WHERE universe_id = {{universe}} AND id_owner = ?', 'planets', [$playerId]);
+        Database::query('UPDATE {{table}} SET ' . self::INVALIDATE . ', shipyard_due = IF(shipyard_due IS NULL, NULL, 0) WHERE universe_id = {{universe}} AND id_owner = ?', 'planets', [$playerId]);
     }
 }

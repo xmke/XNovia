@@ -9,6 +9,8 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Game\ElementCost;
+use Xmke\Xnova\Game\VacationMode;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\CostText;
@@ -26,6 +28,29 @@ use Xmke\Xnova\Game\Queue\ResearchQueue;
  */
 final class ConstructionPages
 {
+    public static function buildingAction(array $planet, array $user, int $id, int $queued): string
+    {
+        global $lang;
+        $next = ElementCost::level($user, $planet, $id) + 1;
+        $label = $next === 1 ? $lang['BuildFirstLevel'] : $lang['BuildNextLevel'] . ' ' . $next;
+        $allowed = $queued < MAX_BUILDING_QUEUE_SIZE && !VacationMode::isActive($user);
+        if ($id === 31 && !ResearchQueue::canUpgradeLab($user)) {
+            $label = $lang['in_working'];
+            $allowed = false;
+        } elseif ($planet['field_current'] >= PlanetFields::max($planet) - $queued) {
+            $label = $lang['NoMoreSpace'];
+            $allowed = false;
+        } elseif ($allowed && $queued > 0) {
+            $label = $lang['InBuildQueue'];
+        }
+        return Template::render('building_upgrade', [
+            'i' => $id, 'csrf_token' => Csrf::token(), 'BuildClickLabel' => $label,
+            'allowed' => $allowed,
+            'ready' => $queued > 0 || ElementCost::isBuyable($user, $planet, $id),
+            'cost' => $allowed && !$queued ? json_encode(ElementCost::price($user, $planet, $id), JSON_THROW_ON_ERROR) : '',
+        ]);
+    }
+
     public static function buildings(&$CurrentPlanet, $CurrentUser) {
         global $lang, $resource, $reslist, $game_config;
 
@@ -106,29 +131,14 @@ final class ConstructionPages
 
         $Queue = BuildingQueueView::render( $CurrentPlanet, $CurrentUser );
 
-        if ($Queue['lenght'] < MAX_BUILDING_QUEUE_SIZE) {
-            $CanBuildElement = true;
-        } else {
-            $CanBuildElement = false;
-        }
-
         $SubTemplate         = Template::get('buildings_builds_row');
         $BuildingPage        = "";
         foreach($lang['tech'] as $Element => $ElementName) {
             if (in_array($Element, $Allowed[$CurrentPlanet['planet_type']])) {
-                $CurrentMaxFields      = PlanetFields::max($CurrentPlanet);
-                if ($CurrentPlanet["field_current"] < ($CurrentMaxFields - $Queue['lenght'])) {
-                    $RoomIsOk = true;
-                } else {
-                    $RoomIsOk = false;
-                }
-
                 if (\Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $CurrentPlanet, $Element)) {
-                    $HaveResources        = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Element, true, false);
                     $parse                 = array();
                     $parse['i'] = $Element;
                     $parse['sale'] = \Xmke\Xnova\Game\Sales::discount((int) $Element);
-                    $parse['csrf_token'] = Csrf::token();
                     $BuildingLevel         = $CurrentPlanet[$resource[$Element]];
                     $parse['nivel']        = ($BuildingLevel == 0) ? "" : " (". $lang['level'] ." ". $BuildingLevel .")";
                     $parse['n']            = $ElementName;
@@ -138,50 +148,7 @@ final class ConstructionPages
                     $parse['price']        = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Element);
                     $parse['rest_price']   = \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Element);
                     $parse['energy']       = CostText::energy($CurrentUser, $CurrentPlanet, $Element);
-                    $NextBuildLevel        = $CurrentPlanet[$resource[$Element]] + 1;
-
-                    $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-                    $parse["BuildStartOK"]    = false;
-
-                    if ($RoomIsOk && $CanBuildElement) {
-                        if ($Queue['lenght'] == 0) {
-                            if ($NextBuildLevel == 1) {
-                                $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-                                if ( $HaveResources == true ) {
-                                    $parse["BuildStartOK"]    = true;
-                                } else {
-                                    $parse["BuildStartOK"]    = false;
-                                }
-                            } else {
-                                $parse["BuildClickLabel"] = $lang['BuildNextLevel'] ." ". $NextBuildLevel;
-                                if ( $HaveResources == true ) {
-                                    $parse["BuildStartOK"]    = true;
-                                } else {
-                                    $parse["BuildStartOK"]    = false;
-                                }
-                            }
-                        } else {
-                            $parse["BuildClickLabel"] = $lang['InBuildQueue'];
-                            $parse["BuildStartOK"]    = true;
-                        }
-                    } elseif ($RoomIsOk && !$CanBuildElement) {
-                        if ($NextBuildLevel == 1) {
-                            $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-                            $parse["BuildStartOK"]    = false;
-                        } else {
-                            $parse["BuildClickLabel"] = $lang['BuildNextLevel'] ." ". $NextBuildLevel;
-                            $parse["BuildStartOK"]    = false;
-                        }
-                    } else {
-                        $parse["BuildClickLabel"] = $lang['NoMoreSpace'];
-                        $parse["BuildStartOK"]    = false;
-                    }
-                    // Research lab: not while a research is running (checked last, it wins).
-                    if ($Element == 31 && !ResearchQueue::canUpgradeLab($CurrentUser)) {
-                        $parse["BuildClickLabel"] = $lang['in_working'];
-                        $parse["BuildStartOK"]    = false;
-                    }
-
+                    $parse['upgrade'] = self::buildingAction($CurrentPlanet, $CurrentUser, $Element, $Queue['lenght']);
                     $BuildingPage .= Template::renderString($SubTemplate, $parse);
                 }
             }
@@ -364,7 +331,10 @@ final class ConstructionPages
                         $LevelToDo = 1 + $CurrentUser[$resource[$Tech]];
                         $RowParse['next_level'] = $LevelToDo == 1 ? false : $LevelToDo;
                         // The lab being built or upgraded blocks research (configuration).
-                        if ($CanBeDone && ResearchQueue::labAvailable( $CurrentPlanet )) {
+                        if (!VacationMode::isActive($CurrentUser) && ResearchQueue::labAvailable($CurrentPlanet)) {
+                            $RowParse['ready'] = $CanBeDone;
+                            $RowParse['cost'] = json_encode(ElementCost::price($CurrentUser, $CurrentPlanet, $Tech), JSON_THROW_ON_ERROR);
+                            $RowParse['csrf_token'] = Csrf::token();
                             $RowParse['link_form'] = true;
                         } else {
                             $RowParse['link_locked'] = true;
@@ -476,17 +446,9 @@ final class ConstructionPages
         $PageTable = "";
         foreach ($types[Element::TYPE_SHIP] as $shipId) {
             if ($shipyard->checkAvailability($shipId)) {
-                // Available to build.
-                // Check that at least one unit can be bought
-                $CanBuildOne         = \Xmke\Xnova\Game\ElementCost::isBuyable($currentUser, $currentPlanet, $shipId, false);
-                // Calculate the build time.
-                $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-                // Quantity field, only when the element can be built
-                $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
-                if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $maxElements > MAX_FLEET_OR_DEFS_PER_ROW) {
-                    $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
-                }
-                $PageTable .= Template::render('buildings_unit_row', self::unitRow($currentUser, $currentPlanet, (int) $shipId, $BuildOneElementTime, $CanBuildOne ? ++$tableIndex : false, $maxElements, false));
+                $PageTable .= Template::render('buildings_unit_row', self::unitRow(
+                    $currentUser, $currentPlanet, $shipyard, (int) $shipId, ++$tableIndex, false
+                ));
             }
         }
 
@@ -525,29 +487,14 @@ final class ConstructionPages
 
         // -------------------------------------------------------------------------------------------------------
         // Build the shipyard page.
-        $TabIndex  = 0;
+        $tableIndex = 0;
         $PageTable = "";
         $types = \Xmke\Xnova\Game\GameData::types();
         foreach ($types[Element::TYPE_DEFENSE] as $shipId) {
             if ($shipyard->checkAvailability($shipId)) {
-                // Available to build.
-
-                // Calculate the build time.
-                $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-                // Quantity field, only when the element can be built
-                $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
-                $tab = false;
-                $full = '';
-                if (bccomp($maxElements, 0) > 0) {
-                    $tab = ++$TabIndex;
-                    if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $maxElements > MAX_FLEET_OR_DEFS_PER_ROW) {
-                        $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
-                    }
-                } elseif ($shipyard->remainingRoom($shipId) === 0) {
-                    // Only when the limit itself is reached (a lack of resources shows no field, as for any unit).
-                    $full = $lang[in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME]) ? 'shipyard_limit_reached' : 'shipyard_silo_full'] ?? '';
-                }
-                $PageTable .= Template::render('buildings_unit_row', self::unitRow($currentUser, $currentPlanet, (int) $shipId, $BuildOneElementTime, $tab, $maxElements, true, $full));
+                $PageTable .= Template::render('buildings_unit_row', self::unitRow(
+                    $currentUser, $currentPlanet, $shipyard, (int) $shipId, ++$tableIndex, true
+                ));
             }
         }
 
@@ -607,14 +554,18 @@ final class ConstructionPages
         ]);
     }
 
-    /**
-     * Data of a shipyard or defense row (template buildings_unit_row): $tab is the tab index of
-     * the quantity field (false: no field), $full the message shown instead of it.
-     */
-    private static function unitRow(array $user, array $planet, int $shipId, $buildTime, $tab, $maxElements, bool $defense, string $full = ''): array
+    private static function unitRow(array $user, array $planet, Shipyard $shipyard, int $shipId, int $tab, bool $defense): array
     {
         global $lang, $resource;
 
+        $room = $shipyard->remainingRoom($shipId);
+        $limit = min($room ?? PHP_INT_MAX, MAX_FLEET_OR_DEFS_PER_ROW > 0 ? MAX_FLEET_OR_DEFS_PER_ROW : PHP_INT_MAX);
+        $maxElements = min($limit, $shipyard->getMaximumBuildableElementsCount($shipId));
+        $full = '';
+        if ($room === 0) {
+            $dome = in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME], true);
+            $full = $lang[$dome ? 'shipyard_limit_reached' : 'shipyard_silo_full'];
+        }
         $count = (int) $planet[$resource[$shipId]];
         return [
             'id' => $shipId,
@@ -626,9 +577,12 @@ final class ConstructionPages
             'count_label' => Format::number($count),
             'thumbnail' => \Xmke\Xnova\View\SaleRibbon::thumbnail($shipId),
             'price' => \Xmke\Xnova\View\CostText::price($user, $planet, $shipId, false),
-            'time' => CostText::buildTime($buildTime),
+            'time' => CostText::buildTime($shipyard->getBuildTime($shipId, 1)),
             'defense' => $defense,
-            'buildable' => $tab !== false,
+            'buildable' => $room !== 0 && !VacationMode::isActive($user),
+            'ready' => $maxElements > 0,
+            'limit' => $limit,
+            'unit_cost' => json_encode($shipyard->unitCost($shipId), JSON_THROW_ON_ERROR),
             'tab' => $tab,
             'max_args' => json_encode(['fmenge:' . $shipId, (string) $maxElements]),
             'max_label' => number_format((float) $maxElements, 0, ',', '.'),

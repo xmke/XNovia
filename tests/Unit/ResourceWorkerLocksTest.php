@@ -40,7 +40,7 @@ final class ResourceWorkerLocksTest extends TestCase
         self::assertStringContainsString('id IN (?, ?)', $updates[0]);
         self::assertStringNotContainsString('BETWEEN', $updates[0]);
         $update = array_values(array_filter($pdo->statements, static fn (array $s): bool => str_starts_with($s['sql'], 'UPDATE game_planets SET')))[0];
-        self::assertSame([1000.0, 1000.0, 1000.0, 1000.0, 3, 7, 1000.0], array_values($update['parameters']));
+        self::assertSame([1000.0, 1000.0, 1000.0, 1000.0, 3, 7, 1000.0, 1000.0], array_values($update['parameters']));
     }
 
     public function testNothingLockedNothingWritten(): void

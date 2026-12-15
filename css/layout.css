@@ -104,7 +104,11 @@ button.xn-link {
     text-align: inherit;
     cursor: pointer;
 }
-button.xn-link:hover,
+button.xn-link:disabled {
+    cursor: default;
+    text-decoration: none;
+}
+button.xn-link:enabled:hover,
 button.xn-link:focus-visible {
     color: #cdd7f8;
     text-decoration: underline;

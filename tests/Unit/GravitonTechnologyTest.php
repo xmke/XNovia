@@ -38,7 +38,7 @@ final class GravitonTechnologyTest extends TestCase
         $planet = ['metal' => '0', 'crystal' => '0', 'deuterium' => '0', 'energy_max' => '300000', 'energy_used' => '-250000', 'laboratory' => '12'];
         self::assertTrue(ElementCost::isBuyable($user, $planet, Element::ID_RESEARCH_GRAVITON_TECHNOLOGY));
 
-        $planet['energy_max'] = '299999';
+        $planet['energy_max'] = '299999.9';
         self::assertFalse(ElementCost::isBuyable($user, $planet, Element::ID_RESEARCH_GRAVITON_TECHNOLOGY));
     }
 

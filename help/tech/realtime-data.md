@@ -205,6 +205,10 @@ chercher la prochaine échéance et les événements échus dans [DueEvents](../
 
 ### Déploiement et limites
 
+Si plusieurs conteneurs utilisent la même base sans partager leurs sockets, définir
+`XNOVIA_DISTRIBUTED=1` sur chaque worker. Le contrôle de secours passe alors à une
+seconde, au prix de lectures SQL supplémentaires.
+
 Les processus PHP web et CLI doivent voir les mêmes sockets locales sous le même compte.
 Dans le conteneur de test, elles appartiennent à `www-data` avec les droits `0600`.
 

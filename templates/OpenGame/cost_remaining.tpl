@@ -1,1 +1,1 @@
-<br><font color="#7f7f7f">{{{Rest_ress}}}: {{#each rests}}{{{label}}}: <b style="color: {{color}};">{{amount}}</b> {{/each}}</font>
+<br><font color="#7f7f7f">{{{Rest_ress}}}: {{#each rests}}{{{label}}}: <b data-rest="{{resource}}" data-amount="{{cost}}" style="color: {{color}};">{{amount}}</b> {{/each}}</font>

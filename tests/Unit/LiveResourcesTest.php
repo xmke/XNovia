@@ -43,6 +43,14 @@ final class LiveResourcesTest extends TestCase
         self::assertSame(1, substr_count($live, 'p.produced_at = GREATEST'));
     }
 
+    public function testCheckpointFilterDoesNotBypassSettlement(): void
+    {
+        $sql = 'UPDATE {{table}}planets AS home SET home.metal = home.metal - ? WHERE home.produced_at > 0';
+        $live = LiveResources::statement($sql, '');
+        self::assertStringContainsString('home.metal = ' . LiveResources::amount('metal', 'home.'), $live);
+        self::assertStringContainsString('home.produced_at = GREATEST', $live);
+    }
+
     public function testMerchantAndAdminKeepTheOtherBalances(): void
     {
         $sql = 'UPDATE {{table}} SET crystal = crystal + ?, `deuterium` = `deuterium` - ?

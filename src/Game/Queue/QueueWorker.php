@@ -42,7 +42,10 @@ final class QueueWorker
 {
     /** Planets of each kind processed per tick and universe: the rest at the next tick. */
     public const int BATCH = 500;
+    /** @var array<int, float> */
+    private array $speed = [];
     private ?float $nextUnit = null;
+    private float $backoff = 0.05;
 
     /** @param list<int> $universes */
     public function nextDeadline(array $universes): ?float
@@ -54,14 +57,22 @@ final class QueueWorker
                     SELECT MIN(b_building) AS at_time FROM {{table}}planets
                     WHERE universe_id = {{universe}} AND destroyed = 0
                       AND (b_building > 0 OR (b_building = 0 AND b_building_id > '0'))
+                    UNION ALL SELECT MIN(shipyard_due) FROM {{table}}planets
+                    WHERE universe_id = {{universe}} AND destroyed = 0 AND shipyard_due > 0
                     UNION ALL SELECT MIN(b_tech) FROM {{table}}planets
-                    WHERE universe_id = {{universe}} AND b_tech > 0 AND b_tech_id <> 0
+                    WHERE universe_id = {{universe}} AND destroyed = 0 AND b_tech > 0 AND b_tech_id <> 0
                 ) AS deadlines", ''
             ));
             if ($at !== null && ($next === null || (float) $at < $next)) {
                 $next = (float) $at;
             }
         }
+        $now = microtime(true);
+        if ($next !== null && $next <= $now && array_sum($this->stats) === 0) {
+            $this->backoff = min(2.0, $this->backoff * 2);
+            return $now + $this->backoff;
+        }
+        $this->backoff = 0.05;
         return $next;
     }
 
@@ -95,6 +106,21 @@ final class QueueWorker
                 global $game_config;
                 // Speeds and running events, as the pages see them (build times, costs).
                 $game_config = ResourceWorker::settings($universe, (int) $now);
+                foreach (json_decode((string) ($game_config[\Xmke\Xnova\Core\Config::EVENTS] ?? '[]'), true) ?: [] as $event) {
+                    if ($event['type'] === 'build') {
+                        foreach (['starts_at', 'ends_at'] as $key) {
+                            if ($event[$key] > $now) {
+                                $this->scheduleUnit((float) $event[$key]);
+                            }
+                        }
+                    }
+                }
+                $speed = (float) $game_config['game_speed'];
+                if (($this->speed[$universe] ?? null) !== $speed) {
+                    Database::query('UPDATE {{table}} SET shipyard_due = 0 WHERE universe_id = {{universe}}
+                        AND destroyed = 0 AND shipyard_due > 0', 'planets');
+                    $this->speed[$universe] = $speed;
+                }
                 $this->buildings($game_config, (int) $now);
                 $this->research((int) $now);
                 $this->shipyards((int) $now);
@@ -119,7 +145,7 @@ final class QueueWorker
             return;
         }
         // A construction that starts is paid with the resources produced up to now.
-        $this->resources->refreshPlanets($ids, $config, microtime(true));
+        $this->resources->refreshPlanets($ids, $config, ResourceWorker::databaseTime());
         foreach ($ids as $id) {
             $this->stats['buildings'] += BackgroundWorker::retry(fn (): int => Database::transaction(function () use ($id, $now): int {
                 [$planet, $player] = $this->load($id, 'buildings');
@@ -135,7 +161,7 @@ final class QueueWorker
     public function research(int $now): void
     {
         $ids = array_map('intval', array_column(BackgroundWorker::retry(static fn () => Database::fetchAll(
-            'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND b_tech BETWEEN 1 AND ? AND b_tech_id <> 0 ORDER BY id LIMIT ' . self::BATCH,
+            'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND destroyed = 0 AND b_tech BETWEEN 1 AND ? AND b_tech_id <> 0 ORDER BY id LIMIT ' . self::BATCH,
             'planets', [$now]
         )), 'id'));
         foreach ($ids as $id) {
@@ -147,7 +173,7 @@ final class QueueWorker
     }
 
     /** @return \Generator<int, array<string, mixed>> */
-    private function activeShipyards(): \Generator
+    private function activeShipyards(int $now): \Generator
     {
         // A later page may contain the earliest completion.
         $after = 0;
@@ -156,7 +182,7 @@ final class QueueWorker
                 "SELECT p.id, p.b_hangar_id, p.b_hangar, p.hangar, p.nano_factory, ur.rpg_technocrat, ur.rpg_defender
                  FROM {{table}}planets AS p JOIN {{table}}users_rpg AS ur ON ur.player_id = p.id_owner
                  WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND p.b_hangar_id > ''
-                   AND p.id > ? ORDER BY p.id LIMIT " . self::BATCH, '', [$after]
+                   AND p.shipyard_due <= ? AND p.id > ? ORDER BY p.id LIMIT " . self::BATCH, '', [$now, $after]
             ));
             foreach ($planets as $planet) {
                 $after = (int) $planet['id'];
@@ -168,11 +194,16 @@ final class QueueWorker
     /** Delivers the ships, defenses and missiles whose build time has passed. */
     public function shipyards(int $now): void
     {
-        foreach ($this->activeShipyards() as $planet) {
+        foreach ($this->activeShipyards($now) as $planet) {
             // Read without a lock first: most queues have no unit ready at this tick.
             $bonuses = ['rpg_technocrat' => $planet['rpg_technocrat'], 'rpg_defender' => $planet['rpg_defender']];
             $next = (new Shipyard($planet, $bonuses))->nextUnitAt();
             if ($next === null || $next > $now) {
+                Database::query('UPDATE {{table}} SET shipyard_due = ?
+                    WHERE universe_id = {{universe}} AND id = ? AND b_hangar_id = ? AND b_hangar = ?
+                      AND hangar = ? AND nano_factory = ? AND shipyard_due <= ?', 'planets',
+                    [$next === null ? null : (int) ceil($next), $planet['id'], $planet['b_hangar_id'],
+                        $planet['b_hangar'], $planet['hangar'], $planet['nano_factory'], $now]);
                 $this->scheduleUnit($next);
                 continue;
             }

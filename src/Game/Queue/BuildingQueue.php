@@ -287,7 +287,7 @@ final class BuildingQueue
         // the queue must still be the one read. Changes by difference, never below zero.
         $completed = Database::query(
             "UPDATE {{table}} SET {$column} = GREATEST({$column} + ?, 0), `b_building` = 0, `b_building_id` = ?,
-                `field_current` = GREATEST(`field_current` + ?, 0), `field_max` = GREATEST(`field_max` + ?, 0), "
+                shipyard_due = IF(shipyard_due IS NULL, NULL, 0), `field_current` = GREATEST(`field_current` + ?, 0), `field_max` = GREATEST(`field_max` + ?, 0), "
             . \Xmke\Xnova\Game\Planet\ResourceUpdate::INVALIDATE . '
              WHERE universe_id = {{universe}} AND `id` = ? AND COALESCE(`b_building_id`, \'\') = ? AND `b_building` = ?',
             'planets', [$step, $newQueue, $fieldsStep, $maxStep, $CurrentPlanet['id'], $CurrentQueue, $CurrentPlanet['b_building']]
