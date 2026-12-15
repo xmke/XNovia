@@ -7,6 +7,7 @@ namespace Xmke\Xnova\View;
 
 use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
+use Xmke\Xnova\Http\Request;
 
 use Xmke\Xnova\Game\PlanetFields;
 use Xmke\Xnova\Game\ElementCost;
@@ -388,22 +389,18 @@ final class ConstructionPages
      * read again.
      * @param array<int, int> $orders element => count
      */
-    private static function order(array &$planet, array $user, array $orders): Shipyard
+    private static function order(array $planet, array $user, array $orders): void
     {
         for ($attempt = 0; ; $attempt++) {
             $shipyard = Shipyard::reload($planet, $user);
             foreach ($orders as $shipId => $count) {
                 $shipyard->appendQueue($shipId, $count);
             }
-            $saved = $shipyard->save();
-            if ($shipyard->saved) {
-                $planet = $saved;
-                return $shipyard;
+            $shipyard->save();
+            if ($shipyard->saved || $attempt >= 2) {
+                return;
             }
             self::reload($planet);
-            if ($attempt >= 2) {
-                return Shipyard::reload($planet, $user); // not saved: the page shows the stored queue
-            }
         }
     }
 
@@ -417,7 +414,6 @@ final class ConstructionPages
             return;
         }
 
-        $shipyard = Shipyard::factory($currentPlanet, $currentUser);
         if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
             $orders = [];
             foreach ($_POST['fmenge'] as $shipId => $count) {
@@ -436,8 +432,11 @@ final class ConstructionPages
 
                 $orders[$shipId] = $count;
             }
-            $shipyard = self::order($currentPlanet, $currentUser, $orders);
+            self::order($currentPlanet, $currentUser, $orders);
+            // The queue timer reloads the page. Never let it replay the order POST.
+            Request::redirect('index.php?page=buildings&mode=fleet');
         }
+        $shipyard = Shipyard::factory($currentPlanet, $currentUser);
 
         // -------------------------------------------------------------------------------------------------------
         // Build the shipyard page.
@@ -474,7 +473,6 @@ final class ConstructionPages
             return;
         }
 
-        $shipyard = Shipyard::factory($currentPlanet, $currentUser);
         if (isset($_POST['fmenge']) && is_array($_POST['fmenge'])) {
             $orders = self::quantities($_POST['fmenge']);
             if ($orders === null) {
@@ -482,8 +480,10 @@ final class ConstructionPages
                 http_response_code(400);
                 Page::message($lang['shipyard_invalid_quantity'], $lang['Defense']);
             }
-            $shipyard = self::order($currentPlanet, $currentUser, $orders);
+            self::order($currentPlanet, $currentUser, $orders);
+            Request::redirect('index.php?page=buildings&mode=defense');
         }
+        $shipyard = Shipyard::factory($currentPlanet, $currentUser);
 
         // -------------------------------------------------------------------------------------------------------
         // Build the shipyard page.
