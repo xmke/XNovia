@@ -102,6 +102,15 @@ final class QueueWorker
                 global $game_config;
                 // Speeds and running events, as the pages see them (build times, costs).
                 $game_config = ResourceWorker::settings($universe, (int) $now);
+                foreach (json_decode((string) ($game_config[\Xmke\Xnova\Core\Config::EVENTS] ?? '[]'), true) ?: [] as $event) {
+                    if ($event['type'] === 'build') {
+                        foreach (['starts_at', 'ends_at'] as $key) {
+                            if ($event[$key] > $now) {
+                                $this->scheduleUnit((float) $event[$key]);
+                            }
+                        }
+                    }
+                }
                 $this->buildings($game_config, (int) $now);
                 $this->research((int) $now);
                 $this->shipyards((int) $now);
@@ -126,7 +135,7 @@ final class QueueWorker
             return;
         }
         // A construction that starts is paid with the resources produced up to now.
-        $this->resources->refreshPlanets($ids, $config, microtime(true));
+        $this->resources->refreshPlanets($ids, $config, ResourceWorker::databaseTime());
         foreach ($ids as $id) {
             $this->stats['buildings'] += BackgroundWorker::retry(fn (): int => Database::transaction(function () use ($id, $now): int {
                 [$planet, $player] = $this->load($id, 'buildings');

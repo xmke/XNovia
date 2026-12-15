@@ -77,6 +77,10 @@ final class WorkerWakeup
             || str_contains($sql, 'production_dirty = production_dirty + 1')) {
             self::signal('resource_worker', $transaction);
         }
+        if (in_array($table, ['config', 'game_events'], true)
+            || preg_match('/\b(rpg_technocrat|rpg_defender)\b/i', $sql)) {
+            self::signal('queue_worker', $transaction);
+        }
         if (in_array($table, ['fleets', 'missile_attacks'], true)
             || ($table === '' && preg_match('/{{table}}(fleets|missile_attacks)\b/i', $sql))) {
             self::signal('fleet_worker', $transaction);
