@@ -22,7 +22,7 @@ function bar(state = STATE, answer = null, actions = '') {
     });
     window.eval(SOURCE);
     const text = (type) => window.document.querySelector(`[data-resource="${type}"]`).textContent;
-    return { window, text, tick: (seconds) => { now += seconds * 1000; timers[1000]?.(); }, refresh: () => timers[30000]() };
+    return { window, text, tick: (seconds) => { now += seconds * 1000; return timers[1000]?.(); }, refresh: () => timers[30000]() };
 }
 
 test('building turns green at the exact threshold and locks again after a debit', async () => {
@@ -132,4 +132,25 @@ test('an unreadable starting state leaves the server values', () => {
     window.eval(SOURCE);
     assert.equal(timers.length, 0);
     assert.equal(window.document.querySelector('[data-resource="metal"]').textContent, '1.000');
+});
+
+test('Resources waits for server balances and colors production settings', async () => {
+    const answer = { planet: 1, resources: STATE, energy: { available: 0, max: 0 } };
+    const { window, tick, text } = bar(STATE, answer, `
+        <form id="production-settings"><select><option>100</option><option>60</option>
+        <option>30</option><option>0</option></select></form>
+        <span data-storage="metal"></span><div data-fill="metal"></div><font data-capacity="metal">10 k</font>`);
+    const select = window.document.querySelector('select');
+    assert.equal(select.style.backgroundColor, 'lime');
+    select.value = '30';
+    select.dispatchEvent(new window.Event('change'));
+    assert.equal(select.style.color, 'white');
+    assert.equal(select.options[1].style.backgroundColor, 'yellow');
+    assert.equal(select.options[3].style.backgroundColor, 'black');
+    answer.resources = { ...STATE, metal: { ...STATE.metal, amount: 2500 } };
+    const request = tick(5);
+    assert.equal(text('metal'), '1.000');
+    await request;
+    assert.equal(text('metal'), '2.500');
+    assert.equal(window.document.querySelector('[data-storage]').textContent, '25%');
 });

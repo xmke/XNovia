@@ -20,9 +20,9 @@
 {{{resource_row}}}
 <tr>
 	<th height="22">{{Stores_capacity}}</th>
-	<td class="k"><font color="{{#if metal_full}}#ff0000{{/if}}{{^metal_full}}#00ff00{{/metal_full}}">{{metal_max}} {{k}}</font></td>
-	<td class="k"><font color="{{#if crystal_full}}#ff0000{{/if}}{{^crystal_full}}#00ff00{{/crystal_full}}">{{crystal_max}} {{k}}</font></td>
-	<td class="k"><font color="{{#if deuterium_full}}#ff0000{{/if}}{{^deuterium_full}}#00ff00{{/deuterium_full}}">{{deuterium_max}} {{k}}</font></td>
+	<td class="k"><font data-capacity="metal" color="{{#if metal_full}}#ff0000{{/if}}{{^metal_full}}#00ff00{{/metal_full}}">{{metal_max}} {{k}}</font></td>
+	<td class="k"><font data-capacity="crystal" color="{{#if crystal_full}}#ff0000{{/if}}{{^crystal_full}}#00ff00{{/crystal_full}}">{{crystal_max}} {{k}}</font></td>
+	<td class="k"><font data-capacity="deuterium" color="{{#if deuterium_full}}#ff0000{{/if}}{{^deuterium_full}}#00ff00{{/deuterium_full}}">{{deuterium_max}} {{k}}</font></td>
 	<td class="k"><span style="color:#00ff00">-</span></td>
 	<td class="k"><input name="action" value="{{Calcule}}" type="submit"></td>
 </tr><tr>
@@ -36,7 +36,7 @@
 </table>
 </form>
 <br>
-<table width="569">
+<table id="production-periods" width="569">
 <tbody>
 <tr>
 	<td class="c" colspan="4">{{Widespread_production}}</td>
@@ -70,30 +70,30 @@
 	<td class="c" colspan="3">{{Storage_state}}</td>
 </tr><tr>
 	<th>{{Metal}}</th>
-	<th>{{metal_storage}}</th>
+	<th data-storage="metal">{{metal_storage}}</th>
 	<th width="250">
 		<div style="border: 1px solid rgb(153, 153, 255); width: 250px;">
-		<div id="AlmMBar" style="background-color: {{metal_storage_barcolor}}; width: {{metal_storage_bar}}px;">
+		<div id="AlmMBar" data-fill="metal" style="background-color: {{metal_storage_barcolor}}; width: {{metal_storage_bar}}px;">
 		&nbsp;
 		</div>
 		</div>
 	</th>
 </tr><tr>
 	<th>{{Crystal}}</th>
-	<th>{{crystal_storage}}</th>
+	<th data-storage="crystal">{{crystal_storage}}</th>
 	<th width="250">
 		<div style="border: 1px solid rgb(153, 153, 255); width: 250px;">
-		<div id="AlmCBar" style="background-color: {{crystal_storage_barcolor}}; width: {{crystal_storage_bar}}px; opacity: 0.98;">
+		<div id="AlmCBar" data-fill="crystal" style="background-color: {{crystal_storage_barcolor}}; width: {{crystal_storage_bar}}px; opacity: 0.98;">
 		&nbsp;
 		</div>
 		</div>
 	</th>
 </tr><tr>
 	<th>{{Deuterium}}</th>
-	<th>{{deuterium_storage}}</th>
+	<th data-storage="deuterium">{{deuterium_storage}}</th>
 	<th width="250">
 		<div style="border: 1px solid rgb(153, 153, 255); width: 250px;">
-		<div id="AlmDBar" style="background-color: {{deuterium_storage_barcolor}}; width: {{deuterium_storage_bar}}px;">
+		<div id="AlmDBar" data-fill="deuterium" style="background-color: {{deuterium_storage_barcolor}}; width: {{deuterium_storage_bar}}px;">
 		&nbsp;
 		</div>
 		</div>
