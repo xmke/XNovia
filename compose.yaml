@@ -38,6 +38,7 @@ services:
       XNOVIA_CRON: ${XNOVIA_CRON:-1}
       XNOVIA_SQL_DEBUG: ${XNOVIA_SQL_DEBUG:-}
       # Background workers (install/resource-worker.php, queue-worker.php, fleet-worker.php); 0 disables them.
+      XNOVIA_DISTRIBUTED: ${XNOVIA_DISTRIBUTED:-0}
       XNOVIA_WORKER: ${XNOVIA_WORKER:-1}
       # Backup taken at start when the new image brings database migrations ("" disables it).
       XNOVIA_BACKUP_DIR: ${XNOVIA_BACKUP_DIR-/var/backups/xnovia}

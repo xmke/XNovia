@@ -214,7 +214,7 @@ final class BackgroundWorker
                 }
                 if ($realtime) {
                     // Bound recovery time for missed notifications and refresh the heartbeat.
-                    $deadline = min($tickStart + 30, $next($universes) ?? INF);
+                    $deadline = min($tickStart + (getenv('XNOVIA_DISTRIBUTED') === '1' ? 1 : 30), $next($universes) ?? INF);
                 }
                 if ($recordLastRun) {
                     $completedAt = time();
