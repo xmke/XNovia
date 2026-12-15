@@ -120,14 +120,30 @@ final class ResourceWorker
         GameEvents::forget();
         $config = Config::forUniverse($universe);
         GameEvents::apply($config, $now);
+        $config['__rate_time'] = $now;
         return $config;
+    }
+
+    public static function boundary(array $config, int $now): int
+    {
+        $next = PHP_INT_MAX;
+        foreach (json_decode((string) ($config[Config::EVENTS] ?? '[]'), true) ?: [] as $event) {
+            if ($event['type'] === 'production') {
+                foreach (['starts_at', 'ends_at'] as $key) {
+                    if ($event[$key] > $now) {
+                        $next = min($next, (int) $event[$key]);
+                    }
+                }
+            }
+        }
+        return $next === PHP_INT_MAX ? 0 : $next;
     }
 
     /** Settings the stored rates depend on. */
     public static function signature(array $config): string
     {
         $keys = ['resource_multiplier', 'energy_multiplier', 'metal_basic_income', 'crystal_basic_income', 'deuterium_basic_income'];
-        return implode('|', array_map(static fn (string $key): string => (string) ($config[$key] ?? ''), $keys));
+        return self::boundary($config, (int) ($config['__rate_time'] ?? time())) . '|' . implode('|', array_map(static fn (string $key): string => (string) ($config[$key] ?? ''), $keys));
     }
 
     /**
@@ -139,6 +155,7 @@ final class ResourceWorker
         if ($ids === []) {
             return;
         }
+        $boundary = self::boundary($config, (int) ($config['__rate_time'] ?? time()));
         $after = 0;
         do {
             $where = $sweep ? 'p.id > ?' : 'p.production_dirty > 0 AND p.id > ?';
@@ -148,7 +165,7 @@ final class ResourceWorker
                 array_push($parameters, ...$ids);
             }
             $planets = $this->retry(static fn () => Database::fetchAll(
-                'SELECT p.id, p.id_owner, p.planet_type, p.production_dirty, p.production_version, p.temp_max, p.metal_store, p.crystal_store, p.deuterium_store,
+                'SELECT p.id, p.id_owner, p.planet_type, p.production_dirty, p.production_version, p.rate_until, p.temp_max, p.metal_store, p.crystal_store, p.deuterium_store,
                 p.metal_mine, p.crystal_mine, p.deuterium_synthesizer, p.solar_plant, p.fusion_plant, ps.solar_satellite,
                 p.metal_max, p.crystal_max, p.deuterium_max, p.energy_max, p.energy_used, p.metal_perhour, p.crystal_perhour,
                 p.deuterium_perhour, p.metal_rate, p.crystal_rate, p.deuterium_rate, ' . PlanetUnits::PRODUCTION_PERCENTAGES . ' FROM ' . PlanetUnits::JOIN_SHIPS . " WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND {$where} ORDER BY p.id LIMIT " . self::RATES_BATCH,
@@ -162,6 +179,7 @@ final class ResourceWorker
             $rows = [];
             foreach ($planets as $planet) {
                 $values = ResourceUpdate::production($planet, $players[(int) $planet['id_owner']] ?? [], $config);
+                $values['rate_until'] = $boundary;
                 if ((int) $planet['production_dirty'] === 0 && !self::changed($planet, $values)) {
                     continue;
                 }
@@ -262,6 +280,7 @@ final class ResourceWorker
             return [];
         }
         $values = $settings + ResourceUpdate::production($settings + $planet, self::players([$owner])[$owner], $config);
+        $values['rate_until'] = self::boundary($config, time());
         $set = LiveResources::checkpoint();
         foreach (array_keys($values) as $column) {
             $set[] = Database::identifier($column) . ' = ?';
@@ -340,8 +359,8 @@ final class ResourceWorker
                 // Due planets of the range not held by another transaction, locked in id order.
                 $ids = array_map('intval', array_column(Database::fetchAll(
                     'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND id BETWEEN ? AND ? AND planet_type = 1
-                       AND destroyed = 0 AND production_dirty = 0 AND produced_at < ? ORDER BY id FOR UPDATE SKIP LOCKED',
-                    'planets', [$low, $low + self::CHUNK - 1, $now]
+                       AND destroyed = 0 AND production_dirty = 0 AND (rate_until = 0 OR rate_until >= ?) AND produced_at < ? ORDER BY id FOR UPDATE SKIP LOCKED',
+                    'planets', [$low, $low + self::CHUNK - 1, $now, $now]
                 ), 'id'));
                 return $ids === [] ? 0 : $this->credit($ids, $now);
             }));
@@ -406,8 +425,8 @@ final class ResourceWorker
         $statement = Database::query(
             'UPDATE {{table}} SET ' . self::creditSet() . '
              WHERE universe_id = {{universe}} AND id IN (' . Database::placeholders(count($ids)) . ')
-               AND destroyed = 0 AND production_dirty = 0 AND produced_at < ?',
-            'planets', [$now, $now, $now, $now, ...$ids, $now]
+               AND destroyed = 0 AND production_dirty = 0 AND (rate_until = 0 OR rate_until >= ?) AND produced_at < ?',
+            'planets', [$now, $now, $now, $now, ...$ids, $now, $now]
         );
         $this->stats['statements']++;
         return $statement->rowCount();

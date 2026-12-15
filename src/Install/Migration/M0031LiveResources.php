@@ -27,7 +27,7 @@ final class M0031LiveResources implements Migration
         foreach ($columns as $column) {
             $name = '`' . str_replace('`', '``', $column) . '`';
             $fields[] = in_array($column, LiveResources::TYPES, true)
-                ? LiveResources::amount($column, 'p.') . " AS $name"
+                ? LiveResources::amount($column, 'p.', in_array('rate_until', $columns, true)) . " AS $name"
                 : "p.$name";
         }
         $connection->exec("CREATE OR REPLACE ALGORITHM=MERGE SQL SECURITY INVOKER VIEW `{$table}_live` AS SELECT "

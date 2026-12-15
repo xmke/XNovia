@@ -69,8 +69,10 @@ try {
         $settings = static fn (int $mine, int $energy) => \Xmke\Xnova\Game\Planet\ResourceWorker::changeSettings(
             1, 1, ['metal_mine_percent' => $mine, 'solar_plant_percent' => $energy, 'fusion_plant_percent' => 0,
             'solar_satellite_percent' => 0], ['resource_multiplier' => 1]);
+        Database::query('UPDATE {{table}} SET rate_until = produced_at + 6 WHERE universe_id = {{universe}} AND id = 1', 'planets');
+        checkBalance(abs($read()['metal'] - 22) < 0.00001, 'Expired bonus stopped during worker downtime');
         $full = $settings(10, 10);
-        checkBalance($full['metal'] >= 30 && $full['metal_rate'] > 0, 'Previous rate settled');
+        checkBalance($full['metal'] >= 22 && $full['metal_rate'] > 0, 'Previous rate settled');
         $half = $settings(5, 10);
         checkBalance($half['metal_rate'] > 0 && $half['metal_rate'] < $full['metal_rate'], 'Mine at 50%');
         $off = $settings(5, 0);
