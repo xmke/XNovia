@@ -21,6 +21,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         global $user, $planetrow, $lang, $ProdGrid, $resource, $reslist, $game_config;
         $player = $user;
         $planet = $planetrow;
+        Language::load('buildings');
         Language::load('resources');
         // Moons do not produce resources.
         if ($planet['planet_type'] == 3) {
@@ -108,6 +109,19 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         $parse['production_level_bar'] = $level * 2.5;
         $parse['production_level'] = "{$level}%";
         $parse['production_level_barcolor'] = '#00ff00';
+        $queue = (string) $planetrow['b_building_id'];
+        $queued = $queue && $queue !== '0' ? count(explode(';', $queue)) : 0;
+        $parse['upgrades'] = [];
+        $ids = $planetrow['planet_type'] == 3 ? [12, 22, 23, 24] : [1, 2, 3, 4, 12, 22, 23, 24];
+        foreach ($ids as $id) {
+            if (\Xmke\Xnova\Game\TechTree::isAvailable($player, $planetrow, $id)) {
+                $parse['upgrades'][] = [
+                    'name' => $lang['tech'][$id], 'level' => $planetrow[$resource[$id]],
+                    'price' => \Xmke\Xnova\View\CostText::price($player, $planetrow, $id),
+                    'upgrade' => \Xmke\Xnova\View\ConstructionPages::buildingAction($planetrow, $player, $id, $queued),
+                ];
+            }
+        }
         Page::display(Template::render('resources', $parse), $parse['Production_of_resources_in_the_planet']);
     }
 }

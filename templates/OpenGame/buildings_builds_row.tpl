@@ -17,15 +17,6 @@
 		{{{rest_price}}}
 	</td>
 	<td class="k">
-	{{#if BuildStartOK}}
-		<form class="xn-link-form" action="index.php?page=buildings" method="post">
-            <input type="hidden" name="csrf_token" value="{{csrf_token}}">
-            <input type="hidden" name="building" value="{{i}}">
-            <button class="xn-link" type="submit" name="cmd" value="insert"><font color="#00FF00">{{BuildClickLabel}}</font></button>
-        </form>
-	{{/if}}
-	{{^BuildStartOK}}
-		<font color="#FF0000">{{BuildClickLabel}}</font>
-	{{/BuildStartOK}}
+    {{{upgrade}}}
 	</td>
 </tr>

@@ -9,6 +9,8 @@ use Xmke\Xnova\Common\Language;
 use Xmke\Xnova\Core\Database;
 
 use Xmke\Xnova\Game\PlanetFields;
+use Xmke\Xnova\Game\ElementCost;
+use Xmke\Xnova\Game\VacationMode;
 use Xmke\Xnova\View\Template;
 use Xmke\Xnova\Security\Csrf;
 use Xmke\Xnova\View\CostText;
@@ -26,6 +28,29 @@ use Xmke\Xnova\Game\Queue\ResearchQueue;
  */
 final class ConstructionPages
 {
+    public static function buildingAction(array $planet, array $user, int $id, int $queued): string
+    {
+        global $lang;
+        $next = ElementCost::level($user, $planet, $id) + 1;
+        $label = $next === 1 ? $lang['BuildFirstLevel'] : $lang['BuildNextLevel'] . ' ' . $next;
+        $allowed = $queued < MAX_BUILDING_QUEUE_SIZE && !VacationMode::isActive($user);
+        if ($id === 31 && !ResearchQueue::canUpgradeLab($user)) {
+            $label = $lang['in_working'];
+            $allowed = false;
+        } elseif ($planet['field_current'] >= PlanetFields::max($planet) - $queued) {
+            $label = $lang['NoMoreSpace'];
+            $allowed = false;
+        } elseif ($allowed && $queued > 0) {
+            $label = $lang['InBuildQueue'];
+        }
+        return Template::render('building_upgrade', [
+            'i' => $id, 'csrf_token' => Csrf::token(), 'BuildClickLabel' => $label,
+            'allowed' => $allowed,
+            'ready' => $queued > 0 || ElementCost::isBuyable($user, $planet, $id),
+            'cost' => $allowed && !$queued ? json_encode(ElementCost::price($user, $planet, $id), JSON_THROW_ON_ERROR) : '',
+        ]);
+    }
+
     public static function buildings(&$CurrentPlanet, $CurrentUser) {
         global $lang, $resource, $reslist, $game_config;
 
@@ -106,29 +131,14 @@ final class ConstructionPages
 
         $Queue = BuildingQueueView::render( $CurrentPlanet, $CurrentUser );
 
-        if ($Queue['lenght'] < MAX_BUILDING_QUEUE_SIZE) {
-            $CanBuildElement = true;
-        } else {
-            $CanBuildElement = false;
-        }
-
         $SubTemplate         = Template::get('buildings_builds_row');
         $BuildingPage        = "";
         foreach($lang['tech'] as $Element => $ElementName) {
             if (in_array($Element, $Allowed[$CurrentPlanet['planet_type']])) {
-                $CurrentMaxFields      = PlanetFields::max($CurrentPlanet);
-                if ($CurrentPlanet["field_current"] < ($CurrentMaxFields - $Queue['lenght'])) {
-                    $RoomIsOk = true;
-                } else {
-                    $RoomIsOk = false;
-                }
-
                 if (\Xmke\Xnova\Game\TechTree::isAvailable($CurrentUser, $CurrentPlanet, $Element)) {
-                    $HaveResources        = \Xmke\Xnova\Game\ElementCost::isBuyable($CurrentUser, $CurrentPlanet, $Element, true, false);
                     $parse                 = array();
                     $parse['i'] = $Element;
                     $parse['sale'] = \Xmke\Xnova\Game\Sales::discount((int) $Element);
-                    $parse['csrf_token'] = Csrf::token();
                     $BuildingLevel         = $CurrentPlanet[$resource[$Element]];
                     $parse['nivel']        = ($BuildingLevel == 0) ? "" : " (". $lang['level'] ." ". $BuildingLevel .")";
                     $parse['n']            = $ElementName;
@@ -138,50 +148,7 @@ final class ConstructionPages
                     $parse['price']        = \Xmke\Xnova\View\CostText::price($CurrentUser, $CurrentPlanet, $Element);
                     $parse['rest_price']   = \Xmke\Xnova\View\CostText::remaining($CurrentUser, $CurrentPlanet, $Element);
                     $parse['energy']       = CostText::energy($CurrentUser, $CurrentPlanet, $Element);
-                    $NextBuildLevel        = $CurrentPlanet[$resource[$Element]] + 1;
-
-                    $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-                    $parse["BuildStartOK"]    = false;
-
-                    if ($RoomIsOk && $CanBuildElement) {
-                        if ($Queue['lenght'] == 0) {
-                            if ($NextBuildLevel == 1) {
-                                $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-                                if ( $HaveResources == true ) {
-                                    $parse["BuildStartOK"]    = true;
-                                } else {
-                                    $parse["BuildStartOK"]    = false;
-                                }
-                            } else {
-                                $parse["BuildClickLabel"] = $lang['BuildNextLevel'] ." ". $NextBuildLevel;
-                                if ( $HaveResources == true ) {
-                                    $parse["BuildStartOK"]    = true;
-                                } else {
-                                    $parse["BuildStartOK"]    = false;
-                                }
-                            }
-                        } else {
-                            $parse["BuildClickLabel"] = $lang['InBuildQueue'];
-                            $parse["BuildStartOK"]    = true;
-                        }
-                    } elseif ($RoomIsOk && !$CanBuildElement) {
-                        if ($NextBuildLevel == 1) {
-                            $parse["BuildClickLabel"] = $lang['BuildFirstLevel'];
-                            $parse["BuildStartOK"]    = false;
-                        } else {
-                            $parse["BuildClickLabel"] = $lang['BuildNextLevel'] ." ". $NextBuildLevel;
-                            $parse["BuildStartOK"]    = false;
-                        }
-                    } else {
-                        $parse["BuildClickLabel"] = $lang['NoMoreSpace'];
-                        $parse["BuildStartOK"]    = false;
-                    }
-                    // Research lab: not while a research is running (checked last, it wins).
-                    if ($Element == 31 && !ResearchQueue::canUpgradeLab($CurrentUser)) {
-                        $parse["BuildClickLabel"] = $lang['in_working'];
-                        $parse["BuildStartOK"]    = false;
-                    }
-
+                    $parse['upgrade'] = self::buildingAction($CurrentPlanet, $CurrentUser, $Element, $Queue['lenght']);
                     $BuildingPage .= Template::renderString($SubTemplate, $parse);
                 }
             }
@@ -364,7 +331,10 @@ final class ConstructionPages
                         $LevelToDo = 1 + $CurrentUser[$resource[$Tech]];
                         $RowParse['next_level'] = $LevelToDo == 1 ? false : $LevelToDo;
                         // The lab being built or upgraded blocks research (configuration).
-                        if ($CanBeDone && ResearchQueue::labAvailable( $CurrentPlanet )) {
+                        if (!VacationMode::isActive($CurrentUser) && ResearchQueue::labAvailable($CurrentPlanet)) {
+                            $RowParse['ready'] = $CanBeDone;
+                            $RowParse['cost'] = json_encode(ElementCost::price($CurrentUser, $CurrentPlanet, $Tech), JSON_THROW_ON_ERROR);
+                            $RowParse['csrf_token'] = Csrf::token();
                             $RowParse['link_form'] = true;
                         } else {
                             $RowParse['link_locked'] = true;

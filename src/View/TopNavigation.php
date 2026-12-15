@@ -77,6 +77,7 @@ final class TopNavigation
 
             // Starting point of the live resource bar (scripts/resources.js).
             $parse['planet_id'] = (int) $CurrentPlanet['id'];
+            $parse['energy_max_raw'] = (float) $CurrentPlanet['energy_max'];
             $parse['resources_state'] = json_encode(ResourceUpdate::rates($CurrentPlanet), JSON_THROW_ON_ERROR);
 
             // Message

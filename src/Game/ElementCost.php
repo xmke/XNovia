@@ -85,7 +85,7 @@ final class ElementCost
             if ($resource !== 'energy_max') {
                 $cost = Sales::applyExact($cost, $discount);
             }
-            if (bccomp($cost, number_format((float) ($planet[$resource] ?? 0), 0, '.', '')) > 0) {
+            if (bccomp($cost, number_format(floor((float) ($planet[$resource] ?? 0)), 0, '.', '')) > 0) {
                 return false;
             }
         }

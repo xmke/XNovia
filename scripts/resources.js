@@ -38,6 +38,13 @@
         return;
     }
     let stateTime = Date.now();
+    let energyMax = Number(table.dataset.energyMax);
+    const actions = Array.from(document.querySelectorAll('button[data-buy-cost]'), (button) => {
+        const costs = Object.entries(JSON.parse(button.dataset.buyCost)).filter(([, cost]) => cost > 0);
+        const row = button.closest('tr');
+        const details = row ? row.querySelectorAll('[data-price], [data-rest]') : [];
+        return { button, costs, details };
+    });
 
     // Same format as Format::number(): floor, dots between thousands.
     const format = (value) => Math.floor(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -66,9 +73,30 @@
 
     const render = () => {
         const seconds = (Date.now() - stateTime) / 1000;
+        const balances = { energy_max: energyMax };
         for (const [type, resource] of Object.entries(state)) {
             const amount = estimate(resource, seconds);
+            balances[type] = Math.floor(amount);
             show(cells[type], format(amount), amount > resource.max);
+        }
+        for (const { button, costs, details } of actions) {
+            const ready = costs.every(([type, cost]) => balances[type] >= cost);
+            if (button.disabled === ready) {
+                button.disabled = !ready;
+                button.querySelector('font').color = ready ? '#00FF00' : RED;
+            }
+            for (const node of details) {
+                const type = node.dataset.price || node.dataset.rest;
+                if (!finite(balances[type])) continue;
+                const remainder = balances[type] - Number(node.dataset.amount);
+                if (node.dataset.price) {
+                    node.style.color = remainder < 0 ? 'red' : 'lime';
+                    node.title = remainder < 0 ? format(remainder) : '';
+                } else {
+                    node.style.color = remainder < 0 ? 'rgb(127, 95, 96)' : 'rgb(95, 127, 108)';
+                    node.textContent = format(remainder);
+                }
+            }
         }
     };
 
@@ -92,6 +120,7 @@
             // Live SQL balances already include production up to the query.
             stateTime = Date.now() - (finite(data.age) && data.age > 0 ? Math.min(data.age, 3600) * 1000 : 0);
             const energy = data.energy;
+            energyMax = energy.max;
             show(cells.energy, `${format(energy.available)}/${format(energy.max)}`, energy.available < 0);
             render();
         } catch {

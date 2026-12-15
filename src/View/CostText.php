@@ -24,6 +24,7 @@ final class CostText
         foreach (self::nonZeroCosts($user, $planet, $element, $incremental) as $resource => $cost) {
             $available = (float) ($planet[$resource] ?? 0);
             $costs[] = [
+                'resource' => $resource, 'cost' => $cost,
                 'label' => self::label($resource),
                 'amount' => Format::number($cost),
                 'missing' => $cost > $available ? Format::number($cost - $available) : false,
@@ -69,6 +70,7 @@ final class CostText
         foreach (self::nonZeroCosts($user, $planet, $element, $incremental) as $resource => $cost) {
             $rest = (float) ($planet[$resource] ?? 0) - $cost;
             $rests[] = [
+                'resource' => $resource, 'cost' => $cost,
                 'label' => self::label($resource),
                 'color' => $rest < 0 ? 'rgb(127, 95, 96)' : 'rgb(95, 127, 108)',
                 'amount' => Format::number($rest),

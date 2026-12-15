@@ -35,6 +35,15 @@
 </tbody>
 </table>
 </form>
+{{#if upgrades}}
+<br>
+<table width="569">
+<tr><td class="c" colspan="3">{{BuildNextLevel}}</td></tr>
+{{#each upgrades}}
+<tr><th class="l">{{name}} ({{level}})</th><td class="l">{{{price}}}</td><td class="k">{{{upgrade}}}</td></tr>
+{{/each}}
+</table>
+{{/if}}
 <br>
 <table width="569">
 <tbody>
