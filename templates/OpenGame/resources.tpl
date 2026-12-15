@@ -1,5 +1,5 @@
 <br>
-<form action="" method="post">
+<form id="production-settings" action="" method="post">
 <table width="569">
 <tbody>
 <tr>

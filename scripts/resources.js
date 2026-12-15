@@ -10,6 +10,18 @@
     'use strict';
 
     const REFRESH_MS = 30000;
+    const settings = document.getElementById('production-settings');
+    const paint = (element) => {
+        const percent = Number(element.value);
+        element.style.backgroundColor = percent === 0 ? 'black' : percent <= 30 ? '#bc1717' : percent <= 60 ? 'yellow' : 'lime';
+        element.style.color = percent <= 30 ? 'white' : 'black';
+    };
+    const colorSettings = () => settings?.querySelectorAll('select').forEach((select) => {
+        Array.from(select.options).forEach(paint);
+        paint(select);
+        select.addEventListener('change', () => paint(select));
+    });
+    colorSettings();
     const TICK_MS = 1000;
     const RED = '#FF0000';
 
