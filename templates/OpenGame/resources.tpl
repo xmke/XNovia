@@ -12,10 +12,10 @@
 	<th width="60">{{Energy}}</th>
 </tr><tr>
 	<th height="22">{{Basic_income}}</th>
-	<td class="k">{{metal_basic_income}}</td>
-	<td class="k">{{crystal_basic_income}}</td>
-	<td class="k">{{deuterium_basic_income}}</td>
-	<td class="k">{{energy_basic_income}}</td>
+	<td class="k">{{{metal_basic_income}}}</td>
+	<td class="k">{{{crystal_basic_income}}}</td>
+	<td class="k">{{{deuterium_basic_income}}}</td>
+	<td class="k">{{{energy_basic_income}}}</td>
 </tr>
 {{{resource_row}}}
 <tr>
