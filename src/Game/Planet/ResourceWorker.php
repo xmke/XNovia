@@ -136,7 +136,7 @@ final class ResourceWorker
                 array_push($parameters, ...$ids);
             }
             $planets = $this->retry(static fn () => Database::fetchAll(
-                'SELECT p.id, p.id_owner, p.planet_type, p.production_dirty, p.temp_max, p.metal_store, p.crystal_store, p.deuterium_store,
+                'SELECT p.id, p.id_owner, p.planet_type, p.production_dirty, p.production_version, p.temp_max, p.metal_store, p.crystal_store, p.deuterium_store,
                 p.metal_mine, p.crystal_mine, p.deuterium_synthesizer, p.solar_plant, p.fusion_plant, ps.solar_satellite,
                 p.metal_max, p.crystal_max, p.deuterium_max, p.energy_max, p.energy_used, p.metal_perhour, p.crystal_perhour,
                 p.deuterium_perhour, p.metal_rate, p.crystal_rate, p.deuterium_rate, ' . PlanetUnits::PRODUCTION_PERCENTAGES . ' FROM ' . PlanetUnits::JOIN_SHIPS . " WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND {$where} ORDER BY p.id LIMIT " . self::RATES_BATCH,
@@ -153,7 +153,7 @@ final class ResourceWorker
                 if ((int) $planet['production_dirty'] === 0 && !self::changed($planet, $values)) {
                     continue;
                 }
-                $rows[] = [(int) $planet['id'], (int) $planet['production_dirty'], $values];
+                $rows[] = [(int) $planet['id'], (int) $planet['production_dirty'], $values, (int) $planet['production_version']];
             }
             if ($rows !== []) {
                 $this->storeRates($rows, $skipLocked);
@@ -164,7 +164,7 @@ final class ResourceWorker
     /**
      * Stores the production of a batch of planets in one transaction. With
      * $skipLocked, a planet held by another transaction stays marked: computed at the next tick.
-     * @param list<array{0: int, 1: int, 2: array<string, float|int>}> $rows id, production_dirty read, values
+     * @param list<array{0: int, 1: int, 2: array<string, float|int>, 3: int}> $rows id, production_dirty read, values
      */
     private function storeRates(array $rows, bool $skipLocked = true): void
     {
@@ -184,7 +184,7 @@ final class ResourceWorker
         }));
     }
 
-    /** @param list<array{0: int, 1: int, 2: array<string, float|int>}> $rows */
+    /** @param list<array{0: int, 1: int, 2: array<string, float|int>, 3: int}> $rows */
     private function updateRates(array $rows): void
     {
         // Close the old rate interval under the same row locks as the rate change.
@@ -199,25 +199,26 @@ final class ResourceWorker
         $columns = array_keys($rows[0][2]);
         $select = [];
         $parameters = [];
-        foreach ($rows as $index => [$id, $dirty, $values]) {
-            $fields = ['? AS id', '? AS dirty'];
+        foreach ($rows as $index => [$id, $dirty, $values, $version]) {
+            $fields = ['? AS id', '? AS dirty', '? AS revision'];
             foreach ($columns as $column) {
                 $fields[] = '? AS `' . $column . '`';
             }
             // Column names on the first row only (UNION takes them from it).
             $select[] = 'SELECT ' . ($index === 0 ? implode(', ', $fields) : implode(', ', array_fill(0, count($fields), '?')));
             // Strings: PDO binds every other value as a string anyway, and floats keep their digits.
-            array_push($parameters, $id, $dirty, ...array_map(static fn ($value): string => (string) $value, array_values($values)));
+            array_push($parameters, $id, $dirty, $version, ...array_map(static fn ($value): string => (string) $value, array_values($values)));
         }
         $set = array_map(static fn (string $column): string => "p.`{$column}` = v.`{$column}`", $columns);
         // Cleared only if nobody marked the planet meanwhile: otherwise computed again.
         // A planet never credited (new) counts its production from its creation.
         $set[] = 'p.production_dirty = 0';
+        $set[] = 'p.production_version = p.production_version + 1';
         $set[] = 'p.produced_at = IF(p.produced_at = 0, COALESCE(NULLIF(p.last_update, 0), ' . LiveResources::NOW . '), p.produced_at)';
         // A concurrent invalidation leaves this row marked for the next pass.
         Database::query(
             'UPDATE {{table}}planets AS p JOIN (' . implode(' UNION ALL ', $select) . ') AS v ON v.id = p.id
-             SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}} AND p.production_dirty = v.dirty',
+             SET ' . implode(', ', $set) . ' WHERE p.universe_id = {{universe}} AND p.production_dirty = v.dirty AND p.production_version = v.revision',
             '', $parameters
         );
         $this->stats['rates'] += count($rows);

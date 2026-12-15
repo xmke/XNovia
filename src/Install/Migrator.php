@@ -40,6 +40,7 @@ use Xmke\Xnova\Install\Migration\M0028QueueIndexes;
 use Xmke\Xnova\Install\Migration\M0029WideProduction;
 use Xmke\Xnova\Install\Migration\M0030PlayerLookupIndexes;
 use Xmke\Xnova\Install\Migration\M0031LiveResources;
+use Xmke\Xnova\Install\Migration\M0032ProductionVersion;
 use Xmke\Xnova\Version;
 
 /**
@@ -105,6 +106,7 @@ final class Migrator
             new M0029WideProduction(),
             new M0030PlayerLookupIndexes(),
             new M0031LiveResources(),
+            new M0032ProductionVersion(),
         ];
     }
 
