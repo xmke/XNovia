@@ -7,6 +7,7 @@ namespace Xmke\Xnova\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Xmke\Xnova\Game\Element;
 use Xmke\Xnova\Game\Fleet\Mission\AttackMission;
+use Xmke\Xnova\Game\Fleet\Mission\ColonizationMission;
 use Xmke\Xnova\Game\Fleet\Mission\ExpeditionMission;
 use Xmke\Xnova\Game\GameData;
 use Xmke\Xnova\Game\Shipyard;
@@ -24,7 +25,7 @@ final class FleetMissionFixesTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 2) . '/includes/constants.php';
-        foreach (['lang', 'resource', 'reslist', 'pricelist', 'requirements', 'messfields'] as $name) {
+        foreach (['lang', 'resource', 'reslist', 'pricelist', 'requirements', 'messfields', 'game_config'] as $name) {
             $this->saved[$name] = $GLOBALS[$name] ?? null;
         }
         $GLOBALS['resource'] = GameData::columns();
@@ -43,6 +44,62 @@ final class FleetMissionFixesTest extends TestCase
         foreach ($this->saved as $name => $value) {
             $GLOBALS[$name] = $value;
         }
+    }
+
+    public static function colonies(): array
+    {
+        return [
+            ['208,1;', 0, 1, '', 0],
+            ['208,3;', 0, 1, '208,2;', 2],
+            ['208,3;', 1, 3, '', 0],
+            ['208,1;203,5;', 0, 1, '203,5;', 5],
+            ['208,3;203,5;', 0, 1, '208,2;203,5;', 7],
+            ['208,3;203,5;', 1, 3, '203,5;', 5],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('colonies')]
+    public function testColonyDelivery(string $ships, int $all, int $used, string $back, int $count): void
+    {
+        $GLOBALS['game_config'] = ['initial_fields' => 163, 'metal_basic_income' => 20, 'crystal_basic_income' => 10, 'deuterium_basic_income' => 0];
+        $GLOBALS['lang'] = json_decode(file_get_contents(dirname(__DIR__, 2) . '/language/fr/system.json'), true);
+        $GLOBALS['messfields'][1] = 'new_message';
+        $db = ScriptedPdo::install([
+            '/SELECT count/i' => [[0 => 0]],
+            '/SELECT `id` FROM game_planets/' => [['id' => 42]],
+        ]);
+        (new ColonizationMission())->process(self::fleet([
+            'fleet_mission' => 7, 'fleet_array' => $ships, 'fleet_amount' => $used + $count,
+            'fleet_dismantle' => $all, 'fleet_resource_crystal' => 20, 'fleet_resource_deuterium' => 30,
+        ]));
+        $delivery = self::statements($db, '/^UPDATE game_planets SET `metal`/');
+        self::assertCount(1, $delivery);
+        self::assertSame([100 + 3000 * $used, 20 + 6000 * $used, 30 + 3000 * $used, 1, 2, 4, 1], array_values($delivery[0]['parameters']));
+        if ($count === 0) {
+            self::assertCount(1, $db->matching('/^DELETE FROM game_fleets/'));
+        } else {
+            $return = self::statements($db, '/^UPDATE game_fleets SET fleet_array/');
+            self::assertSame([$back, $count, 5], array_values($return[0]['parameters']));
+            self::assertStringContainsString('fleet_resource_metal = 0, fleet_resource_crystal = 0, fleet_resource_deuterium = 0', $return[0]['sql']);
+        }
+    }
+
+    public function testLaterColonyWaitsForEarlierArrival(): void
+    {
+        $db = ScriptedPdo::install(['/SELECT fleet_id FROM game_fleets/' => [['fleet_id' => 8]]]);
+        (new ColonizationMission())->process(self::fleet(['fleet_mission' => 7, 'fleet_array' => '208,1;']));
+        self::assertCount(1, $db->statements);
+        self::assertStringContainsString('fleet_start_time < ?', $db->statements[0]['sql']);
+    }
+
+    public function testOccupiedColonyReturnsIntact(): void
+    {
+        $GLOBALS['lang'] = json_decode(file_get_contents(dirname(__DIR__, 2) . '/language/fr/system.json'), true);
+        $GLOBALS['messfields'][1] = 'new_message';
+        $db = ScriptedPdo::install(['/SELECT count/i' => [[0 => 1]]]);
+        (new ColonizationMission())->process(self::fleet(['fleet_mission' => 7, 'fleet_array' => '208,3;203,1;', 'fleet_dismantle' => 1]));
+        self::assertCount(1, $db->matching('/^UPDATE game_fleets SET `fleet_mess` = .1. WHERE/'));
+        self::assertSame([], $db->matching('/fleet_resource_|^UPDATE game_planets|^DELETE FROM game_fleets/'));
     }
 
     private static function fleet(array $fields = []): array

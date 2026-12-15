@@ -101,7 +101,15 @@ storage limit.
 ## Colonization
 
 * Requires a colony ship and a free position; you can own at most 9 planets (moons not counted).
-* One colony ship is consumed; the other ships and the cargo stay on the new planet.
+* Sending a fleet does not reserve the position. The earliest arrival has priority.
+  If the slot is taken, the planet limit is reached or founding fails, the entire fleet
+  returns with its cargo. Flight fuel is spent in all cases.
+* All ships contribute cargo space. On success, the colony receives all the metal, crystal
+  and deuterium carried, in addition to its starting resources.
+* One colony ship is dismantled. Each dismantled ship adds 30% of its construction cost
+  to the colony (3,000 metal, 6,000 crystal and 3,000 deuterium).
+* With multiple colony ships, choose whether to send the extra ones home (default) or
+  dismantle them too. All other ship types always return empty after success.
 * Size depends on the position. For the default 163-field setting, the random base ranges are:
 
 | Positions | Base fields (before the random bonus of −100 to +110) |

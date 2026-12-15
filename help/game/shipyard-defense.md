@@ -48,7 +48,8 @@ Notes:
 * **Solar satellites** do not fly; they produce energy (see [Resources](resources.md)) and are
   destroyed easily in battle.
 * **Espionage probes** carry the espionage mission; **recyclers** collect debris; the **colony ship**
-  founds a new planet and is consumed.
+  founds a new planet and is dismantled there for 30% of its cost.
+  See [Colonization](fleets.md#colonization) for surplus ships and cargo.
 * **Death stars** and the **Supernova** can destroy moons.
 
 ## Defenses

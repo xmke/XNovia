@@ -1,4 +1,7 @@
 {
+  "fl_colony_recovery": "Un colonisateur sera démantelé sur la colonie pour récupérer 30 % de son coût.",
+  "fl_colony_return": "Renvoyer les colonisateurs en surplus",
+  "fl_colony_all": "Démanteler tous les colonisateurs",
   "fl_title": "Flottes",
   "fl_expttl": "Expéditions",
   "fl_id": "N°",

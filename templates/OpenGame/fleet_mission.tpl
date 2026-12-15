@@ -57,6 +57,25 @@ function getStorageFaktor() {
 		<th><font color="red">{{fl_bad_mission}}</font></th>
 	</tr>
 	{{/missions}}
+	{{#if extra_colonizers}}
+	<tr id="colony-options" hidden>
+		<th align="left">
+			{{fl_colony_recovery}}<br>
+			<label><input type="radio" name="dismantle" value="0" checked> {{fl_colony_return}}</label><br>
+			<label><input type="radio" name="dismantle" value="1"> {{fl_colony_all}}</label>
+		</th>
+	</tr>
+	<script nonce="{{csp_nonce}}">
+	{
+		const options = document.getElementById('colony-options');
+		const form = options.closest('form');
+		const refresh = () => options.hidden = !form.querySelector('input[name="mission"][value="7"]:checked');
+		form.addEventListener('change', refresh);
+		window.addEventListener('pageshow', refresh);
+		refresh();
+	}
+	</script>
+	{{/if}}
 	{{/expedition}}
 	</tbody>
 	</table>

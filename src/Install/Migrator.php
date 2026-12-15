@@ -43,6 +43,7 @@ use Xmke\Xnova\Install\Migration\M0031LiveResources;
 use Xmke\Xnova\Install\Migration\M0032ProductionVersion;
 use Xmke\Xnova\Install\Migration\M0033ShipyardDeadline;
 use Xmke\Xnova\Install\Migration\M0034ProductionBoundary;
+use Xmke\Xnova\Install\Migration\M0035ColonyShips;
 use Xmke\Xnova\Version;
 
 /**
@@ -111,6 +112,7 @@ final class Migrator
             new M0032ProductionVersion(),
             new M0033ShipyardDeadline(),
             new M0034ProductionBoundary(),
+            new M0035ColonyShips(),
         ];
     }
 
