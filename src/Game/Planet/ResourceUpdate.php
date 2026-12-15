@@ -118,6 +118,6 @@ final class ResourceUpdate
     /** Something of the player that changes the production of all its planets (officer, technology...). */
     public static function invalidatePlayer(int $playerId): void
     {
-        Database::query('UPDATE {{table}} SET ' . self::INVALIDATE . ' WHERE universe_id = {{universe}} AND id_owner = ?', 'planets', [$playerId]);
+        Database::query('UPDATE {{table}} SET ' . self::INVALIDATE . ', shipyard_due = IF(shipyard_due IS NULL, NULL, 0) WHERE universe_id = {{universe}} AND id_owner = ?', 'planets', [$playerId]);
     }
 }

@@ -85,7 +85,7 @@ final class WorkerWakeup
             || ($table === '' && preg_match('/{{table}}(fleets|missile_attacks)\b/i', $sql))) {
             self::signal('fleet_worker', $transaction);
         } elseif (($table === 'planets' || $table === '')
-            && preg_match('/\bb_(building|tech|hangar)(_id)?\x60?\s*=/i', $sql)) {
+            && preg_match('/\b(shipyard_due|b_(building|tech|hangar)(_id)?)\x60?\s*=/i', $sql)) {
             self::signal('queue_worker', $transaction);
         }
     }

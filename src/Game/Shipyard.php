@@ -142,13 +142,13 @@ final class Shipyard
 
         $sql = 'UPDATE ' . PlanetUnits::updateTarget($columns) . ' SET ' . $set . <<<SQL_EOF
   b_hangar_id = ?,
-  b_hangar    = ?
+  shipyard_due = ?, b_hangar    = ?
   WHERE p.universe_id = {{universe}} AND p.id = ? AND b_hangar_id <=> ? AND b_hangar <=> ?{$guard}
   /*save*/
 SQL_EOF;
         $this->_currentPlanet['b_hangar'] = $this->_start;
         // A joined update counts the rows changed in each table.
-        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_start, $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart, ...$guardParameters])->rowCount() > 0;
+        $saved = Database::query($sql, '', [...$parameters, $this->_currentPlanet['b_hangar_id'], $this->_queue === [] ? null : ($activity ? 0 : (int) ceil($this->nextUnitAt())), $this->_start, $this->_currentPlanet['id'], $this->_storedQueue, $this->_storedStart, ...$guardParameters])->rowCount() > 0;
         $this->saved = $saved;
         // Units completed by another request at the same time are not counted twice.
         if ($saved && $this->_built !== []) {

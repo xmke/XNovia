@@ -42,6 +42,8 @@ final class QueueWorker
 {
     /** Planets of each kind processed per tick and universe: the rest at the next tick. */
     public const int BATCH = 500;
+    /** @var array<int, float> */
+    private array $speed = [];
     private ?float $nextUnit = null;
     private float $backoff = 0.05;
 
@@ -55,6 +57,8 @@ final class QueueWorker
                     SELECT MIN(b_building) AS at_time FROM {{table}}planets
                     WHERE universe_id = {{universe}} AND destroyed = 0
                       AND (b_building > 0 OR (b_building = 0 AND b_building_id > '0'))
+                    UNION ALL SELECT MIN(shipyard_due) FROM {{table}}planets
+                    WHERE universe_id = {{universe}} AND destroyed = 0 AND shipyard_due > 0
                     UNION ALL SELECT MIN(b_tech) FROM {{table}}planets
                     WHERE universe_id = {{universe}} AND destroyed = 0 AND b_tech > 0 AND b_tech_id <> 0
                 ) AS deadlines", ''
@@ -111,6 +115,12 @@ final class QueueWorker
                         }
                     }
                 }
+                $speed = (float) $game_config['game_speed'];
+                if (($this->speed[$universe] ?? null) !== $speed) {
+                    Database::query('UPDATE {{table}} SET shipyard_due = 0 WHERE universe_id = {{universe}}
+                        AND destroyed = 0 AND shipyard_due > 0', 'planets');
+                    $this->speed[$universe] = $speed;
+                }
                 $this->buildings($game_config, (int) $now);
                 $this->research((int) $now);
                 $this->shipyards((int) $now);
@@ -163,7 +173,7 @@ final class QueueWorker
     }
 
     /** @return \Generator<int, array<string, mixed>> */
-    private function activeShipyards(): \Generator
+    private function activeShipyards(int $now): \Generator
     {
         // A later page may contain the earliest completion.
         $after = 0;
@@ -172,7 +182,7 @@ final class QueueWorker
                 "SELECT p.id, p.b_hangar_id, p.b_hangar, p.hangar, p.nano_factory, ur.rpg_technocrat, ur.rpg_defender
                  FROM {{table}}planets AS p JOIN {{table}}users_rpg AS ur ON ur.player_id = p.id_owner
                  WHERE p.universe_id = {{universe}} AND p.destroyed = 0 AND p.b_hangar_id > ''
-                   AND p.id > ? ORDER BY p.id LIMIT " . self::BATCH, '', [$after]
+                   AND p.shipyard_due <= ? AND p.id > ? ORDER BY p.id LIMIT " . self::BATCH, '', [$now, $after]
             ));
             foreach ($planets as $planet) {
                 $after = (int) $planet['id'];
@@ -184,11 +194,16 @@ final class QueueWorker
     /** Delivers the ships, defenses and missiles whose build time has passed. */
     public function shipyards(int $now): void
     {
-        foreach ($this->activeShipyards() as $planet) {
+        foreach ($this->activeShipyards($now) as $planet) {
             // Read without a lock first: most queues have no unit ready at this tick.
             $bonuses = ['rpg_technocrat' => $planet['rpg_technocrat'], 'rpg_defender' => $planet['rpg_defender']];
             $next = (new Shipyard($planet, $bonuses))->nextUnitAt();
             if ($next === null || $next > $now) {
+                Database::query('UPDATE {{table}} SET shipyard_due = ?
+                    WHERE universe_id = {{universe}} AND id = ? AND b_hangar_id = ? AND b_hangar = ?
+                      AND hangar = ? AND nano_factory = ? AND shipyard_due <= ?', 'planets',
+                    [$next === null ? null : (int) ceil($next), $planet['id'], $planet['b_hangar_id'],
+                        $planet['b_hangar'], $planet['hangar'], $planet['nano_factory'], $now]);
                 $this->scheduleUnit($next);
                 continue;
             }
