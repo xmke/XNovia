@@ -242,6 +242,34 @@ final class ResourceWorker
         $this->stats['statements']++;
     }
 
+    /** Caller holds a transaction. Settle the old rates before changing any production input. */
+    public static function changeSettings(int $id, int $owner, array $settings, array $config): array
+    {
+        $allowed = array_map('trim', explode(',', PlanetUnits::PRODUCTION_PERCENTAGES));
+        foreach ($settings as $column => $value) {
+            if (!in_array($column, $allowed, true) || !is_int($value) || $value < 0 || $value > 10) {
+                throw new \InvalidArgumentException('Invalid production setting');
+            }
+        }
+        $read = static fn () => Database::fetch('SELECT p.*, ps.solar_satellite FROM ' . PlanetUnits::JOIN_SHIPS
+            . ' WHERE p.universe_id = {{universe}} AND p.id = ? AND p.id_owner = ?
+                AND p.destroyed = 0 AND p.planet_type = 1 FOR UPDATE', '', [$id, $owner]);
+        $planet = $read();
+        if (!$planet) {
+            return [];
+        }
+        $values = $settings + ResourceUpdate::production($settings + $planet, self::players([$owner])[$owner], $config);
+        $set = array_map(static fn ($type) => "$type = " . LiveResources::amount($type), LiveResources::TYPES);
+        $set[] = 'produced_at = GREATEST(produced_at, ' . LiveResources::NOW . ')';
+        foreach (array_keys($values) as $column) {
+            $set[] = Database::identifier($column) . ' = ?';
+        }
+        Database::query('UPDATE {{table}} SET ' . implode(', ', $set)
+            . ', production_dirty = 0, production_version = production_version + 1
+               WHERE universe_id = {{universe}} AND id = ? AND id_owner = ?', 'planets', [...array_values($values), $id, $owner]);
+        return $read() ?? [];
+    }
+
     /** Whether the stored production differs from the one just computed. */
     private static function changed(array $planet, array $values): bool
     {

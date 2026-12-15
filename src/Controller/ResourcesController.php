@@ -28,30 +28,30 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
                 $game_config[$name . '_basic_income'] = 0;
             }
         }
-        $set = [];
-        $values = [];
-        if ($_POST) {
+        if ($_POST && (int) $planet['planet_type'] === 1) {
+            $settings = [];
             foreach (['metal_mine', 'crystal_mine', 'deuterium_synthesizer', 'solar_plant', 'fusion_plant', 'solar_satellite'] as $field) {
-                $value = $_POST[$field] ?? null;
-                if ($value !== null && isset($planet[$field . '_percent'])) {
-                    if (!is_numeric($value) || !in_array((int) $value, range(0, 100, 10), true)) {
-                        header('Location: index.php?page=overview');
-                        exit;
-                    }
-                    $planet[$field . '_percent'] = $value / 10;
-                    $set[] = Database::identifier($field . '_percent') . ' = ?';
-                    $values[] = $value / 10;
+                if (!isset($_POST[$field])) {
+                    continue;
                 }
+                if (!is_string($_POST[$field]) || !preg_match('/^(?:0|[1-9]0|100)$/D', $_POST[$field])) {
+                    header('Location: index.php?page=overview');
+                    exit;
+                }
+                $settings[$field . '_percent'] = intdiv((int) $_POST[$field], 10);
+            }
+            if ($settings !== []) {
+                $updated = Database::transaction(static fn () => \Xmke\Xnova\Game\Planet\ResourceWorker::changeSettings(
+                    (int) $planet['id'], (int) $player['id'], $settings, $game_config
+                ));
+                if (!$updated) {
+                    header('Location: index.php?page=overview');
+                    exit;
+                }
+                $planetrow = $planet = $updated + $planet;
             }
         }
-
-        if ($planet['energy_max'] == 0 && $planet['energy_used'] > 0) {
-            $productionPercent = 0;
-        } elseif ($planet['energy_max'] > 0 && ($planet['energy_used'] + $planet['energy_max']) < 0) {
-            $productionPercent = min(100, floor($planet['energy_max'] / $planet['energy_used'] * 100));
-        } else {
-            $productionPercent = 100;
-        }
+        $productionPercent = ResourceUpdate::productionLevel(ResourceUpdate::production($planet, $player, $game_config));
         foreach (self::RESOURCES as $index => $name) {
             $planet[$name . '_max'] = ResourceUpdate::storageCapacity($planet[$resource[22 + $index]], $player);
             $planet[$name . '_perhour'] = 0;
@@ -78,22 +78,13 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
                     'type' => $lang['tech'][$id], 'level' => $id > 200 ? $lang['quantity'] : $lang['level'], 'level_type' => $level,
                 ];
                 foreach ($made as $name => $amount) {
-                    $row[$name . '_type'] = Format::signed(Format::number($amount * 0.01 * $productionPercent));
+                    $row[$name . '_type'] = Format::signed(Format::number($name === 'energy' ? $amount : $amount * 0.01 * $productionPercent));
                 }
                 $rows .= Template::render('resources_row', $row);
             }
         }
 
-        if ($planet['energy_max'] == 0 && $planet['energy_used'] > 0) {
-            $level = 0;
-        } elseif ($planet['energy_max'] > 0 && abs($planet['energy_used']) > $planet['energy_max']) {
-            $level = floor($planet['energy_max'] / $planet['energy_used'] * 100);
-        } elseif ($planet['energy_max'] == 0 && abs($planet['energy_used']) > $planet['energy_max']) {
-            $level = 0;
-        } else {
-            $level = 100;
-        }
-        $level = $level > 100 ? 100 : $level;
+        $level = $productionPercent;
         $parse = [
             'resource_row' => $rows,
             'Production_of_resources_in_the_planet' => Language::format($lang['Production_of_resources_in_the_planet'], ['planet' => $planet['name']]),
@@ -117,11 +108,6 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         $parse['production_level_bar'] = $level * 2.5;
         $parse['production_level'] = "{$level}%";
         $parse['production_level_barcolor'] = '#00ff00';
-        // Production percentages are written only when the form changed them.
-        if ($values !== []) {
-            // The background worker computes the production again at its next tick.
-            Database::query('UPDATE {{table}} SET ' . implode(', ', $set) . ', ' . ResourceUpdate::INVALIDATE . ' WHERE universe_id = {{universe}} AND `id` = ?', 'planets', [...$values, $planet['id']]);
-        }
         Page::display(Template::render('resources', $parse), $parse['Production_of_resources_in_the_planet']);
     }
 }
