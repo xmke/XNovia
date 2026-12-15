@@ -247,7 +247,7 @@ final class QueueWorker
             'buildings' => [
                 'planet_type, b_building, b_building_id, field_current, field_max, metal, crystal, deuterium, '
                     . GameData::selectColumns(Element::TYPE_BUILDING),
-                'u.lang, u.xp_miner', '',
+                'u.lang, u.xp_miner, u.vacation_mode', '',
             ],
             'research' => [
                 'b_tech, b_tech_id', Player::researchColumns(),

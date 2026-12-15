@@ -31,6 +31,14 @@ final class QueueWorkerTest extends TestCase
         self::assertSame([], $offenders);
     }
 
+    public function testBuildingQueueLoadsOwnerVacationMode(): void
+    {
+        self::assertMatchesRegularExpression(
+            "~'buildings' => \\[[^\\]]*\\bu\\.vacation_mode\\b~",
+            self::source('src/Game/Queue/QueueWorker.php')
+        );
+    }
+
     public function testPlayerActionsAreGuardedOnTheQueue(): void
     {
         $queue = self::source('src/Game/Queue/BuildingQueue.php');
