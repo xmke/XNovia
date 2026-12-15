@@ -446,17 +446,9 @@ final class ConstructionPages
         $PageTable = "";
         foreach ($types[Element::TYPE_SHIP] as $shipId) {
             if ($shipyard->checkAvailability($shipId)) {
-                // Available to build.
-                // Check that at least one unit can be bought
-                $CanBuildOne         = \Xmke\Xnova\Game\ElementCost::isBuyable($currentUser, $currentPlanet, $shipId, false);
-                // Calculate the build time.
-                $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-                // Quantity field, only when the element can be built
-                $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
-                if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $maxElements > MAX_FLEET_OR_DEFS_PER_ROW) {
-                    $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
-                }
-                $PageTable .= Template::render('buildings_unit_row', self::unitRow($currentUser, $currentPlanet, (int) $shipId, $BuildOneElementTime, $CanBuildOne ? ++$tableIndex : false, $maxElements, false));
+                $PageTable .= Template::render('buildings_unit_row', self::unitRow(
+                    $currentUser, $currentPlanet, $shipyard, (int) $shipId, ++$tableIndex, false
+                ));
             }
         }
 
@@ -495,29 +487,14 @@ final class ConstructionPages
 
         // -------------------------------------------------------------------------------------------------------
         // Build the shipyard page.
-        $TabIndex  = 0;
+        $tableIndex = 0;
         $PageTable = "";
         $types = \Xmke\Xnova\Game\GameData::types();
         foreach ($types[Element::TYPE_DEFENSE] as $shipId) {
             if ($shipyard->checkAvailability($shipId)) {
-                // Available to build.
-
-                // Calculate the build time.
-                $BuildOneElementTime = $shipyard->getBuildTime($shipId, 1);
-                // Quantity field, only when the element can be built
-                $maxElements = $shipyard->getMaximumBuildableElementsCount($shipId);
-                $tab = false;
-                $full = '';
-                if (bccomp($maxElements, 0) > 0) {
-                    $tab = ++$TabIndex;
-                    if (MAX_FLEET_OR_DEFS_PER_ROW > 0 && $maxElements > MAX_FLEET_OR_DEFS_PER_ROW) {
-                        $maxElements = MAX_FLEET_OR_DEFS_PER_ROW;
-                    }
-                } elseif ($shipyard->remainingRoom($shipId) === 0) {
-                    // Only when the limit itself is reached (a lack of resources shows no field, as for any unit).
-                    $full = $lang[in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME]) ? 'shipyard_limit_reached' : 'shipyard_silo_full'] ?? '';
-                }
-                $PageTable .= Template::render('buildings_unit_row', self::unitRow($currentUser, $currentPlanet, (int) $shipId, $BuildOneElementTime, $tab, $maxElements, true, $full));
+                $PageTable .= Template::render('buildings_unit_row', self::unitRow(
+                    $currentUser, $currentPlanet, $shipyard, (int) $shipId, ++$tableIndex, true
+                ));
             }
         }
 
@@ -577,14 +554,18 @@ final class ConstructionPages
         ]);
     }
 
-    /**
-     * Data of a shipyard or defense row (template buildings_unit_row): $tab is the tab index of
-     * the quantity field (false: no field), $full the message shown instead of it.
-     */
-    private static function unitRow(array $user, array $planet, int $shipId, $buildTime, $tab, $maxElements, bool $defense, string $full = ''): array
+    private static function unitRow(array $user, array $planet, Shipyard $shipyard, int $shipId, int $tab, bool $defense): array
     {
         global $lang, $resource;
 
+        $room = $shipyard->remainingRoom($shipId);
+        $limit = min($room ?? PHP_INT_MAX, MAX_FLEET_OR_DEFS_PER_ROW > 0 ? MAX_FLEET_OR_DEFS_PER_ROW : PHP_INT_MAX);
+        $maxElements = min($limit, $shipyard->getMaximumBuildableElementsCount($shipId));
+        $full = '';
+        if ($room === 0) {
+            $dome = in_array($shipId, [Element::ID_DEFENSE_SMALL_SHIELD_DOME, Element::ID_DEFENSE_LARGE_SHIELD_DOME], true);
+            $full = $lang[$dome ? 'shipyard_limit_reached' : 'shipyard_silo_full'];
+        }
         $count = (int) $planet[$resource[$shipId]];
         return [
             'id' => $shipId,
@@ -596,9 +577,12 @@ final class ConstructionPages
             'count_label' => Format::number($count),
             'thumbnail' => \Xmke\Xnova\View\SaleRibbon::thumbnail($shipId),
             'price' => \Xmke\Xnova\View\CostText::price($user, $planet, $shipId, false),
-            'time' => CostText::buildTime($buildTime),
+            'time' => CostText::buildTime($shipyard->getBuildTime($shipId, 1)),
             'defense' => $defense,
-            'buildable' => $tab !== false,
+            'buildable' => $room !== 0 && !VacationMode::isActive($user),
+            'ready' => $maxElements > 0,
+            'limit' => $limit,
+            'unit_cost' => json_encode($shipyard->unitCost($shipId), JSON_THROW_ON_ERROR),
             'tab' => $tab,
             'max_args' => json_encode(['fmenge:' . $shipId, (string) $maxElements]),
             'max_label' => number_format((float) $maxElements, 0, ',', '.'),

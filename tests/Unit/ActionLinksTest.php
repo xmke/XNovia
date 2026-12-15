@@ -28,6 +28,22 @@ final class ActionLinksTest extends TestCase
         }
     }
 
+    public function testUnitRowsCanBecomeAffordableWithoutReloading(): void
+    {
+        foreach ([true, false] as $defense) {
+            $data = ['id' => 204, 'defense' => $defense, 'ready' => false, 'max_label' => '0',
+                'unit_cost' => '{"metal":100}', 'limit' => 4];
+            $row = \Xmke\Xnova\View\Template::render('buildings_unit_row', ['buildable' => true] + $data);
+            self::assertStringContainsString('data-buy-cost="{&quot;metal&quot;:100}"', $row);
+            self::assertStringContainsString('data-unit-limit="4" disabled', $row);
+            self::assertStringContainsString('max (0)', $row);
+            self::assertSame(2, substr_count($row, ' disabled'));
+            $full = \Xmke\Xnova\View\Template::render('buildings_unit_row', ['full' => 'Full'] + $data);
+            self::assertStringNotContainsString('data-buy-cost', $full);
+            self::assertStringContainsString('Full', $full);
+        }
+    }
+
     public function testConstructionButtonsAreDrawnAsLinks(): void
     {
         $root = dirname(__DIR__, 2);

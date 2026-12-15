@@ -346,6 +346,12 @@ SQL_EOF;
         return ['capacity' => $capacity, 'used' => $used, 'free' => $free, 'max' => $max];
     }
 
+    /** Discounted stocks charged for one unit, excluding energy. */
+    public function unitCost(int $shipId): array
+    {
+        return $this->_updateResources($shipId, 1);
+    }
+
     protected function _updateResources($shipId, $qty)
     {
         global $pricelist;

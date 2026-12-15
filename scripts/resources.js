@@ -43,7 +43,8 @@
         const costs = Object.entries(JSON.parse(button.dataset.buyCost)).filter(([, cost]) => cost > 0);
         const row = button.closest('tr');
         const details = row ? row.querySelectorAll('[data-price], [data-rest]') : [];
-        return { button, costs, details };
+        const input = button.hasAttribute('data-unit-limit') ? row.querySelector('input[name^="fmenge["]') : null;
+        return { button, costs, details, input };
     });
 
     // Same format as Format::number(): floor, dots between thousands.
@@ -79,8 +80,21 @@
             balances[type] = Math.floor(amount);
             show(cells[type], format(amount), amount > resource.max);
         }
-        for (const { button, costs, details } of actions) {
-            const ready = costs.every(([type, cost]) => balances[type] >= cost);
+        for (const { button, costs, details, input } of actions) {
+            let ready = costs.every(([type, cost]) => balances[type] >= cost);
+            if (input) {
+                let max = costs.length ? Number(button.dataset.unitLimit) : 0;
+                for (const [type, cost] of costs) {
+                    max = Math.min(max, Math.floor((balances[type] ?? 0) / cost));
+                }
+                ready = max > 0;
+                if (button.dataset.currentMax !== String(max)) {
+                    button.dataset.currentMax = String(max);
+                    button.dataset.args = JSON.stringify([input.id, String(max)]);
+                    button.querySelector('font').textContent = 'max (' + format(max) + ')';
+                    input.disabled = !ready;
+                }
+            }
             if (button.disabled === ready) {
                 button.disabled = !ready;
                 button.querySelector('font').color = ready ? '#00FF00' : RED;

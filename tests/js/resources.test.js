@@ -55,6 +55,46 @@ test('research checks every stock and maximum energy, leaving hard locks alone',
     assert.ok(locked.disabled);
 });
 
+function unitRow(limit) {
+    return `<table><tr><td><input id="fmenge:204" name="fmenge[204]" disabled value="0">
+        <button type="button" disabled data-click="set-value" data-unit-limit="${limit}"
+            data-buy-cost='{"metal":100,"crystal":50}'><font color="#FF0000">max (0)</font></button>
+        </td></tr></table>`;
+}
+
+test('shipyard max follows the limiting resource, fills on click and preserves manual input', async () => {
+    const { window, tick, refresh } = bar({
+        metal: { amount: 99.5, rate: 0.5, max: 10000 },
+        crystal: { amount: 155, rate: 0, max: 10000 },
+    }, { planet: 1, resources: { ...STATE, crystal: { amount: 49, rate: 0, max: 100 } },
+        energy: { available: 0, max: 0 } }, unitRow(1000));
+    window.eval(readFileSync(new URL('../../scripts/actions.js', import.meta.url), 'utf8'));
+    const input = window.document.querySelector('input');
+    const button = window.document.querySelector('button');
+    tick(1);
+    assert.equal(button.textContent, 'max (1)');
+    assert.equal(button.firstChild.color, '#00FF00');
+    assert.equal(input.disabled, false);
+    input.value = '2';
+    tick(1000);
+    assert.equal(input.value, '2');
+    assert.equal(button.textContent, 'max (3)');
+    button.firstChild.click();
+    assert.equal(input.value, '3');
+    await refresh();
+    assert.equal(button.textContent, 'max (0)');
+    assert.equal(button.firstChild.color, '#FF0000');
+    assert.ok(input.disabled && button.disabled);
+});
+
+test('defense max respects the remaining room and order limit', () => {
+    for (const limit of [1, 4, 9]) {
+        const { window, tick } = bar(STATE, null, unitRow(limit));
+        tick(100);
+        assert.equal(window.document.querySelector('button').textContent, `max (${limit})`);
+    }
+});
+
 test('the bar estimates the gains and stops at the capacity', () => {
     const { text, tick } = bar();
     tick(10);
