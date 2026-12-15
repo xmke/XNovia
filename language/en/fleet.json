@@ -1,4 +1,7 @@
 {
+  "fl_colony_recovery": "One colony ship will be dismantled for 30% of its cost.",
+  "fl_colony_return": "Return extra colony ships",
+  "fl_colony_all": "Dismantle all colony ships",
   "fl_title": "Fleet: ",
   "fl_expttl": "Expeditions",
   "fl_id": "No.",

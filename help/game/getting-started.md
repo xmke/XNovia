@@ -24,7 +24,8 @@ spread over the universe system after system. The home planet has 163 fields (th
 3. Add the deuterium synthesizer, then the robot factory (faster construction) and the research lab.
 4. **Research**: energy technology, combustion drive, computer technology (more fleets at once).
 5. **Shipyard**: small cargo ships to move resources, espionage probes to scout.
-6. **Colonize**: build a colony ship and send it to a free position (up to 9 planets in total).
+6. **[Colonize](fleets.md#colonization)** a free position with a colony ship (up to 9 planets).
+   Bring supplies for the new planet. It also receives 30% of the dismantled ship's cost.
 7. Protect your resources with defenses, keep your fleets moving when you are away, and join an
    alliance.
 

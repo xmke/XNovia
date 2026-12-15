@@ -1,4 +1,7 @@
 {
+  "fl_colony_recovery": "Una nave colonizzatrice sarà smantellata recuperando il 30% del costo.",
+  "fl_colony_return": "Fai rientrare le colonizzatrici in eccesso",
+  "fl_colony_all": "Smantella tutte le colonizzatrici",
   "fl_title": "Flotte",
   "fl_expttl": "Spedizioni",
   "fl_id": "N&deg;",

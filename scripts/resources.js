@@ -1,7 +1,8 @@
 /*
  * Live resource bar (templates/OpenGame/topnav.tpl).
  *
- * The server values are read every 30 seconds from index.php?page=resources_json, which only
+ * On Resources, use only server snapshots every second. On other pages,
+ * the server values are read every 30 seconds from index.php?page=resources_json, which only
  * reads projected SQL balances (src/Game/Planet/LiveResources.php). Between requests,
  * the gains are estimated every second from the production per second, as MySQL counts
  * them: no growth above the storage limit, never below zero. A hidden tab sends no request.
@@ -9,7 +10,19 @@
 (() => {
     'use strict';
 
-    const REFRESH_MS = 30000;
+    const settings = document.getElementById('production-settings');
+    const REFRESH_MS = settings ? 1000 : 30000;
+    const paint = (element) => {
+        const percent = Number(element.value);
+        element.style.backgroundColor = percent === 0 ? 'black' : percent <= 30 ? '#bc1717' : percent <= 60 ? 'yellow' : 'lime';
+        element.style.color = percent <= 30 ? 'white' : 'black';
+    };
+    const colorSettings = () => settings?.querySelectorAll('select').forEach((select) => {
+        Array.from(select.options).forEach(paint);
+        paint(select);
+        select.addEventListener('change', () => paint(select));
+    });
+    colorSettings();
     const TICK_MS = 1000;
     const RED = '#FF0000';
 
@@ -72,11 +85,29 @@
         return Math.max(0, Math.min(resource.max, resource.amount + resource.rate * seconds));
     };
 
+    const storage = Array.from(document.querySelectorAll('[data-storage]'), (cell) => {
+        const type = cell.dataset.storage;
+        const fill = document.querySelector(`[data-fill="${type}"]`);
+        const capacity = document.querySelector(`[data-capacity="${type}"]`);
+        return () => {
+            const resource = state[type];
+            if (!resource || resource.max <= 0) return;
+            const percent = resource.amount / resource.max * 100;
+            const width = Math.floor(percent * 2.5);
+            cell.textContent = Math.floor(percent) + '%';
+            fill.style.width = Math.min(250, width) + 'px';
+            fill.style.backgroundColor = width > 250 ? '#C00000' : width > 200 ? '#C0C000' : '#00C000';
+            capacity.color = percent > 100 ? RED : '#00ff00';
+            const label = format(resource.max / 1000);
+            if (capacity.firstChild) capacity.firstChild.textContent = capacity.textContent.replace(/^[0-9.]+/, label);
+        };
+    });
+
     const render = () => {
         const seconds = (Date.now() - stateTime) / 1000;
         const balances = { energy_max: energyMax };
         for (const [type, resource] of Object.entries(state)) {
-            const amount = estimate(resource, seconds);
+            const amount = settings ? resource.amount : estimate(resource, seconds);
             balances[type] = Math.floor(amount);
             show(cells[type], format(amount), amount > resource.max);
         }
@@ -114,22 +145,29 @@
         }
     };
 
+    let pending = false;
+    let reportDirty = false;
     const refresh = async () => {
         // Hidden tab: no request, the bar is refreshed when it is shown again.
-        if (document.hidden) {
+        if (document.hidden || pending) {
             return;
         }
+        pending = true;
         try {
-            const response = await fetch('index.php?page=resources_json', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+            const signal = settings ? AbortSignal.timeout(5000) : undefined;
+            const response = await fetch('index.php?page=resources_json', { signal, credentials: 'same-origin', headers: { Accept: 'application/json' } });
             if (!response.ok || !(response.headers.get('Content-Type') ?? '').includes('application/json')) {
                 return;
             }
             const data = await response.json();
             // Another planet was selected in another tab: this page keeps its own.
-            // An incomplete answer is ignored: the estimate goes on until the next refresh.
-            if (data === null || data.planet !== planet || !validResources(data.resources) || !validEnergy(data.energy)) {
+            // Ignore incomplete snapshots.
+            if (data === null || data.planet !== planet || !validResources(data.resources) || !validEnergy(data.energy)
+                || (settings && Object.keys(state).some((type) => !data.resources[type]))) {
                 return;
             }
+            reportDirty ||= settings && (energyMax !== data.energy.max || Object.keys(state).some((type) =>
+                state[type].rate !== data.resources[type]?.rate || state[type].max !== data.resources[type]?.max));
             state = data.resources;
             // Live SQL balances already include production up to the query.
             stateTime = Date.now() - (finite(data.age) && data.age > 0 ? Math.min(data.age, 3600) * 1000 : 0);
@@ -137,15 +175,33 @@
             energyMax = energy.max;
             show(cells.energy, `${format(energy.available)}/${format(energy.max)}`, energy.available < 0);
             render();
+            storage.forEach((update) => update());
+            if (reportDirty) {
+                const report = await fetch('index.php?page=resources', { signal, cache: 'no-store' });
+                if (!report.ok) return;
+                const doc = new DOMParser().parseFromString(await report.text(), 'text/html');
+                const form = doc.getElementById('production-settings');
+                if (!form || Number(doc.getElementById('resources')?.dataset.planet) !== planet) return;
+                for (const select of settings.querySelectorAll('select')) {
+                    const next = form.elements.namedItem(select.name);
+                    if (next && select.selectedOptions[0].defaultSelected === false) next.value = select.value;
+                }
+                settings.replaceChildren(...form.childNodes);
+                document.getElementById('production-periods').replaceWith(doc.getElementById('production-periods'));
+                reportDirty = false;
+                colorSettings();
+            }
         } catch {
-            // Network error: keep estimating until the next refresh.
+            // Keep the last snapshot on Resources.
+        } finally {
+            pending = false;
         }
     };
 
-    setInterval(render, TICK_MS);
+    if (!settings) setInterval(render, TICK_MS);
     setInterval(refresh, REFRESH_MS);
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && Date.now() - stateTime >= REFRESH_MS) {
+        if (!document.hidden && (settings || Date.now() - stateTime >= REFRESH_MS)) {
             refresh();
         }
     });

@@ -40,7 +40,7 @@ final class DueEvents
              UNION
              (SELECT 0, fleet_id FROM {{table}}fleets
               WHERE universe_id = {{universe}} AND fleet_mess = 0 AND fleet_mission <> 15 AND fleet_start_time <= ?
-              LIMIT ' . self::LIMIT . ')
+              ORDER BY fleet_start_time, fleet_id LIMIT ' . self::LIMIT . ')
              UNION
              (SELECT 0, fleet_id FROM {{table}}fleets
               WHERE universe_id = {{universe}} AND fleet_mess <> 0 AND fleet_end_time <= ?

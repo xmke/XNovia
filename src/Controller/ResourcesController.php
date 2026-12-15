@@ -16,6 +16,18 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
 {
     private const array RESOURCES = ['metal', 'crystal', 'deuterium'];
 
+    private static function productionText(float $value, bool $colored = true): string
+    {
+        $exact = (int) floor($value);
+        $label = Format::number($exact);
+        $compact = abs($exact) > 99999;
+        if ($compact) {
+            $label = str_replace('.', ',', (string) (intdiv($exact, 100) / 10)) . 'k';
+        }
+        $text = $colored ? Format::signed($exact, $label) : $label;
+        return $compact ? '<span title="' . $exact . '">' . $text . '</span>' : $text;
+    }
+
     public function handle(): void
     {
         global $user, $planetrow, $lang, $ProdGrid, $resource, $reslist, $game_config;
@@ -79,7 +91,7 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
                     'type' => $lang['tech'][$id], 'level' => $id > 200 ? $lang['quantity'] : $lang['level'], 'level_type' => $level,
                 ];
                 foreach ($made as $name => $amount) {
-                    $row[$name . '_type'] = Format::signed(Format::number($name === 'energy' ? $amount : $amount * 0.01 * $productionPercent));
+                    $row[$name . '_type'] = self::productionText($name === 'energy' ? $amount : $amount * 0.01 * $productionPercent);
                 }
                 $rows .= Template::render('resources_row', $row);
             }
@@ -93,35 +105,23 @@ final class ResourcesController implements \Xmke\Xnova\Http\Controller
         ] + $lang;
         foreach (self::RESOURCES as $name) {
             $income = $game_config[$name . '_basic_income'] * $game_config['resource_multiplier'];
-            $parse[$name . '_basic_income'] = $income;
+            $parse[$name . '_basic_income'] = self::productionText($income, false);
             $parse[$name . '_full'] = $planet[$name . '_max'] < $planet[$name];
             $parse[$name . '_max'] = Format::number($planet[$name . '_max'] / 1000);
-            $parse[$name . '_total'] = Format::signed(Format::number(floor(($planet[$name . '_perhour'] * 0.01 * $level) + $income)));
+            $parse[$name . '_total'] = self::productionText(floor(($planet[$name . '_perhour'] * 0.01 * $level) + $income));
             foreach (['daily' => 24, 'weekly' => 24 * 7, 'monthly' => 24 * 30] as $period => $hours) {
-                $parse[$period . '_' . $name] = Format::signed(Format::number(floor($planet[$name . '_perhour'] * $hours * 0.01 * $level + $income * $hours)));
+                $parse[$period . '_' . $name] = self::productionText(floor($planet[$name . '_perhour'] * $hours * 0.01 * $level + $income * $hours));
             }
             $parse[$name . '_storage'] = floor($planet[$name] / $planet[$name . '_max'] * 100) . $lang['o/o'];
             $bar = floor(($planet[$name] / $planet[$name . '_max'] * 100) * 2.5);
             $parse[$name . '_storage_bar'] = $bar > 250 ? 250 : $bar;
             $parse[$name . '_storage_barcolor'] = $bar > 250 ? '#C00000' : ($bar > 200 ? '#C0C000' : '#00C000');
         }
-        $parse['energy_total'] = Format::signed(Format::number(floor(($planet['energy_max'] + $parse['energy_basic_income']) + $planet['energy_used'])));
+        $parse['energy_total'] = self::productionText(floor(($planet['energy_max'] + $parse['energy_basic_income']) + $planet['energy_used']));
+        $parse['energy_basic_income'] = self::productionText($parse['energy_basic_income'], false);
         $parse['production_level_bar'] = $level * 2.5;
         $parse['production_level'] = "{$level}%";
         $parse['production_level_barcolor'] = '#00ff00';
-        $queue = (string) $planetrow['b_building_id'];
-        $queued = $queue && $queue !== '0' ? count(explode(';', $queue)) : 0;
-        $parse['upgrades'] = [];
-        $ids = $planetrow['planet_type'] == 3 ? [12, 22, 23, 24] : [1, 2, 3, 4, 12, 22, 23, 24];
-        foreach ($ids as $id) {
-            if (\Xmke\Xnova\Game\TechTree::isAvailable($player, $planetrow, $id)) {
-                $parse['upgrades'][] = [
-                    'name' => $lang['tech'][$id], 'level' => $planetrow[$resource[$id]],
-                    'price' => \Xmke\Xnova\View\CostText::price($player, $planetrow, $id),
-                    'upgrade' => \Xmke\Xnova\View\ConstructionPages::buildingAction($planetrow, $player, $id, $queued),
-                ];
-            }
-        }
         Page::display(Template::render('resources', $parse), $parse['Production_of_resources_in_the_planet']);
     }
 }

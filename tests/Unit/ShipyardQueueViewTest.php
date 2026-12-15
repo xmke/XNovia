@@ -55,6 +55,17 @@ final class ShipyardQueueViewTest extends TestCase
         self::assertStringNotContainsString('<select', $template);
     }
 
+    public function testQueueRefreshCannotResubmitAnOrder(): void
+    {
+        $pages = (string) file_get_contents(dirname(__DIR__, 2) . '/src/View/ConstructionPages.php');
+        foreach (['fleet', 'defense'] as $mode) {
+            self::assertMatchesRegularExpression(
+                "~self::order\\([^;]+\\);\\s*(?://[^\\n]*\\s*)?Request::redirect\\('index\\.php\\?page=buildings&mode=$mode'\\);~",
+                $pages
+            );
+        }
+    }
+
     public function testOwnedCountsFollowTheDeliveries(): void
     {
         $template = (string) file_get_contents(TEMPLATE_DIR . '/' . TEMPLATE_NAME . '/buildings_script.tpl');

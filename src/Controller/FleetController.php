@@ -242,6 +242,7 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
             'expedition' => $missiontype !== [] && $planet == 16,
             'expedition_label' => $lang['type_mission'][15],
             'missions' => $missions,
+            'extra_colonizers' => isset($missiontype[7]) && ($fleetarray[208] ?? 0) > 1,
             'stay' => $stay,
             'insurance' => $planet != MAX_PLANET_IN_SYSTEM + 1 && Features::enabled('insurance') ? self::insurance($user, $fleetarray, (int) ($destination['id_owner'] ?? 0)) : false,
             'commanders' => Features::enabled('commanders') ? self::commanders((int) $user['id']) : false,
@@ -447,8 +448,13 @@ final class FleetController implements \Xmke\Xnova\Http\Controller
         }
         $userId = (int) $user['id'];
         $planetId = (int) $current['id'];
-        $onLaunched = $quote === null && $commander === null ? null
-            : static fn (int $fleetId): bool => ($quote === null || FleetInsurance::subscribe($fleetId, $userId, $planetId, $quote, time()))
+        $dismantle = $fleetmission === 7 && ($fleetarray[208] ?? 0) > 1 && ($_POST['dismantle'] ?? '') === '1';
+        $onLaunched = static fn (int $fleetId): bool =>
+            (!$dismantle || Database::query(
+                'UPDATE {{table}} SET fleet_dismantle = 1 WHERE universe_id = {{universe}} AND fleet_id = ? AND fleet_owner = ?',
+                'fleets', [$fleetId, $userId]
+            )->rowCount() === 1)
+                && ($quote === null || FleetInsurance::subscribe($fleetId, $userId, $planetId, $quote, time()))
                 && ($commander === null || FleetCommanders::assign((int) $commander['id'], $userId, $fleetId));
         // Create the fleet record and debit the origin planet atomically
         $launched = FleetDeparture::launch($userId, $current, $fleetarray, [$galaxy, $system, $planet, $planettype], $fleetmission,
