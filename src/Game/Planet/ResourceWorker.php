@@ -28,6 +28,8 @@ final class ResourceWorker
     private ?float $next = null;
     /** @var array<int, float> universe => time of the last full sweep */
     private array $lastSweep = [];
+    /** @var array<int, list<int>> */
+    private array $skipped = [];
 
     /** @var array{credited: int, rates: int, statements: int} counters of the last tick */
     public array $stats = ['credited' => 0, 'rates' => 0, 'statements' => 0];
@@ -70,6 +72,11 @@ final class ResourceWorker
         }
 
         $sweep = $now - ($this->lastSweep[$universe] ?? 0) >= $this->sweepInterval;
+        $retry = $this->skipped[$universe] ?? [];
+        $this->skipped[$universe] = [];
+        if (!$sweep && $retry !== []) {
+            $this->rates($config, true, $retry);
+        }
         $this->rates($config, $sweep);
         if ($sweep) {
             $this->lastSweep[$universe] = $now;
@@ -175,6 +182,11 @@ final class ResourceWorker
         $this->retry(fn () => Database::transaction(function () use ($rows): void {
             $free = array_flip(self::lockFree(array_map(static fn (array $row): int => $row[0], $rows)));
             if (count($free) < count($rows)) {
+                foreach ($rows as [$id]) {
+                    if (!isset($free[$id])) {
+                        $this->skipped[Universe::id()][] = $id;
+                    }
+                }
                 $this->schedule(microtime(true) + 0.25);
             }
             $rows = array_values(array_filter($rows, static fn (array $row): bool => isset($free[$row[0]])));
