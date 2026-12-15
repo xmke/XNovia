@@ -61,6 +61,10 @@ WORKDIR /var/www/html
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/xnovia-entrypoint
 COPY --chmod=0600 docker/crontab /etc/crontabs/root
 COPY docker/php.ini /etc/php85/conf.d/zz-xnovia.ini
+# Keep server sockets exclusive to CLI. Both SAPIs still load the common conf.d files.
+RUN sed -n '/^disable_functions =/p' /etc/php85/conf.d/zz-xnovia.ini > /etc/php85/php-cli.ini \
+ && sed -i '/^disable_functions =/d' /etc/php85/conf.d/zz-xnovia.ini \
+ && sed 's/$/,stream_socket_server/' /etc/php85/php-cli.ini >> /etc/php85/php.ini
 # Check the production autoloader and Unix datagrams with the final PHP settings.
 RUN --mount=type=bind,from=vendor,source=/app/vendor,target=/tmp/vendor \
     php -r 'require "/tmp/vendor/autoload.php"; \
