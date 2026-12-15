@@ -43,6 +43,7 @@ final class QueueWorker
     /** Planets of each kind processed per tick and universe: the rest at the next tick. */
     public const int BATCH = 500;
     private ?float $nextUnit = null;
+    private float $backoff = 0.05;
 
     /** @param list<int> $universes */
     public function nextDeadline(array $universes): ?float
@@ -55,13 +56,19 @@ final class QueueWorker
                     WHERE universe_id = {{universe}} AND destroyed = 0
                       AND (b_building > 0 OR (b_building = 0 AND b_building_id > '0'))
                     UNION ALL SELECT MIN(b_tech) FROM {{table}}planets
-                    WHERE universe_id = {{universe}} AND b_tech > 0 AND b_tech_id <> 0
+                    WHERE universe_id = {{universe}} AND destroyed = 0 AND b_tech > 0 AND b_tech_id <> 0
                 ) AS deadlines", ''
             ));
             if ($at !== null && ($next === null || (float) $at < $next)) {
                 $next = (float) $at;
             }
         }
+        $now = microtime(true);
+        if ($next !== null && $next <= $now && array_sum($this->stats) === 0) {
+            $this->backoff = min(2.0, $this->backoff * 2);
+            return $now + $this->backoff;
+        }
+        $this->backoff = 0.05;
         return $next;
     }
 
@@ -135,7 +142,7 @@ final class QueueWorker
     public function research(int $now): void
     {
         $ids = array_map('intval', array_column(BackgroundWorker::retry(static fn () => Database::fetchAll(
-            'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND b_tech BETWEEN 1 AND ? AND b_tech_id <> 0 ORDER BY id LIMIT ' . self::BATCH,
+            'SELECT id FROM {{table}} WHERE universe_id = {{universe}} AND destroyed = 0 AND b_tech BETWEEN 1 AND ? AND b_tech_id <> 0 ORDER BY id LIMIT ' . self::BATCH,
             'planets', [$now]
         )), 'id'));
         foreach ($ids as $id) {
